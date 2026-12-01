@@ -4165,6 +4165,7 @@
   "importNoRecipeInFile": "Nenhuma receita encontrada nesse arquivo.",
   "importFileUnreadable": "Não foi possível ler esse arquivo.",
   "importPdfMobileOnly": "PDFs só podem ser lidos no app para celular. Neste dispositivo, copie o texto da receita e cole-o como texto.",
+  "importPdfScanMobileOnly": "Este PDF é uma digitalização (imagens de páginas) que só o app para celular consegue ler. Neste dispositivo, copie o texto da receita e use Colar texto.",
   "importPhotoMobileOnly": "Fotos só podem ser lidas no app para celular.",
   "scanProductNoRecipe": "Este produto não tem ingredientes nem informação nutricional para salvar como receita.",
   "scanNoRecipePdf": "Nenhuma receita encontrada no PDF. Verifique se as páginas mostram os ingredientes ou os passos, ou cole o texto em vez disso.",

@@ -3727,6 +3727,7 @@
   "importNoRecipeInFile": "In dieser Datei wurde kein Rezept gefunden.",
   "importFileUnreadable": "Diese Datei konnte nicht gelesen werden.",
   "importPdfMobileOnly": "PDFs können nur in der mobilen App gelesen werden. Kopiere auf diesem Gerät den Rezepttext und füge ihn als Text ein.",
+  "importPdfScanMobileOnly": "Dieses PDF ist ein Scan (Bilder von Seiten), den nur die mobile App lesen kann. Kopiere auf diesem Gerät den Rezepttext und nutze Text einfügen.",
   "importPhotoMobileOnly": "Fotos können nur in der mobilen App gelesen werden.",
   "scanProductNoRecipe": "Dieses Produkt hat keine Zutaten oder Nährwerte, die als Rezept gespeichert werden könnten.",
   "scanNoRecipePdf": "Im PDF wurde kein Rezept gefunden. Prüfe, ob die Seiten die Zutaten oder die Schritte zeigen, oder füge den Text stattdessen ein.",

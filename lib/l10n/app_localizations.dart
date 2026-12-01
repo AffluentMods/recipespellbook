@@ -7777,6 +7777,12 @@ abstract class AppLocalizations {
   /// **'PDFs can only be read in the mobile app. On this device, copy the recipe text and use Paste text.'**
   String get importPdfMobileOnly;
 
+  /// Import on a computer: the PDF has no text of its own (a scan), and reading pictures of pages needs the phone app.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is a scan (pictures of pages), which only the mobile app can read. On this device, copy the recipe text and use Paste text.'**
+  String get importPdfScanMobileOnly;
+
   /// No description provided for @importPhotoMobileOnly.
   ///
   /// In en, this message translates to:

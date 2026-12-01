@@ -4165,6 +4165,7 @@
   "importNoRecipeInFile": "在该文件中找不到食谱。",
   "importFileUnreadable": "无法读取该文件。",
   "importPdfMobileOnly": "PDF 只能在移动应用中读取。在此设备上，请复制食谱文本并以文本方式粘贴。",
+  "importPdfScanMobileOnly": "这个 PDF 是扫描件（页面图片），只有手机应用能读取。在此设备上，请复制食谱文字并使用“粘贴文字”。",
   "importPhotoMobileOnly": "照片只能在移动应用中读取。",
   "scanProductNoRecipe": "此产品没有可保存为食谱的配料或营养成分。",
   "scanNoRecipePdf": "PDF 中未找到食谱。请检查页面是否显示了食材或步骤，或改为粘贴文本。",

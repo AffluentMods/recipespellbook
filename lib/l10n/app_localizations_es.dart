@@ -4343,6 +4343,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importPdfMobileOnly => 'Los PDF solo se pueden leer en la app móvil. En este dispositivo, copia el texto de la receta y pégalo como texto.';
 
   @override
+  String get importPdfScanMobileOnly => 'Este PDF es un escaneo (imágenes de páginas) que solo la app móvil puede leer. En este dispositivo, copia el texto de la receta y usa Pegar texto.';
+
+  @override
   String get importPhotoMobileOnly => 'Las fotos solo se pueden leer en la app móvil.';
 
   @override

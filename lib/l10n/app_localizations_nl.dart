@@ -4349,6 +4349,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importPdfMobileOnly => 'PDF\'s kunnen alleen in de mobiele app worden gelezen. Kopieer op dit apparaat de recepttekst en plak die als tekst.';
 
   @override
+  String get importPdfScanMobileOnly => 'Deze pdf is een scan (afbeeldingen van pagina\'s) die alleen de mobiele app kan lezen. Kopieer op dit apparaat de recepttekst en gebruik Tekst plakken.';
+
+  @override
   String get importPhotoMobileOnly => 'Foto\'s kunnen alleen in de mobiele app worden gelezen.';
 
   @override

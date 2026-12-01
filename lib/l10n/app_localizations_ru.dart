@@ -4419,6 +4419,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importPdfMobileOnly => 'PDF можно прочитать только в мобильном приложении. На этом устройстве скопируйте текст рецепта и вставьте его как текст.';
 
   @override
+  String get importPdfScanMobileOnly => 'Этот PDF — скан (изображения страниц), его может прочитать только мобильное приложение. На этом устройстве скопируйте текст рецепта и используйте «Вставить текст».';
+
+  @override
   String get importPhotoMobileOnly => 'Фото можно прочитать только в мобильном приложении.';
 
   @override
