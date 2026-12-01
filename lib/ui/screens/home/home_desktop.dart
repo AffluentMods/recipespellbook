@@ -190,7 +190,7 @@ class DesktopHome extends ConsumerWidget {
                           _RecipeRowSection(
                             title: l10n.homeJumpBackIn,
                             recipes: [
-                              for (final i in ref.watch(jumpBackInProvider(cookbookId)).valueOrNull ??
+                              for (final i in ref.watch(jumpBackInProvider).valueOrNull ??
                                   const <QuickAccessItem>[])
                                 i.recipe,
                             ],

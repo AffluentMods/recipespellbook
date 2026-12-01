@@ -12,12 +12,9 @@ import '../../widgets/app_controls.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/recipe_cards.dart';
 
-/// Provider for recently viewed recipes (no limit)
+/// Recently viewed recipes in every cookbook, up to 100.
 final allRecentRecipesProvider = StreamProvider<List<Recipe>>((ref) {
-  final cookbookId = ref.watch(selectedCookbookIdProvider) ?? 'starter';
-  final dao = ref.watch(recipeDaoProvider);
-  // Watch with a high limit to get all recent recipes
-  return dao.watchRecentlyViewed(cookbookId, limit: 100);
+  return ref.watch(recipeDaoProvider).watchRecentlyViewedRecipes(limit: 100);
 });
 
 class RecentRecipesScreen extends ConsumerWidget {

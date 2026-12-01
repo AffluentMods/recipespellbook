@@ -1306,7 +1306,7 @@ class _JumpBackInRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final items =
-        ref.watch(jumpBackInProvider(cookbookId)).valueOrNull ??
+        ref.watch(jumpBackInProvider).valueOrNull ??
         const <QuickAccessItem>[];
     if (items.isEmpty) return const SizedBox.shrink();
     return _RecipeCarousel(
