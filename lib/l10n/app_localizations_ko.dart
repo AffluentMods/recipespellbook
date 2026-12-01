@@ -4307,6 +4307,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importPdfMobileOnly => 'PDF는 모바일 앱에서만 읽을 수 있습니다. 이 기기에서는 레시피 텍스트를 복사해 텍스트로 붙여넣으세요.';
 
   @override
+  String get importPdfScanMobileOnly => '이 PDF는 스캔(페이지 이미지)이라 모바일 앱에서만 읽을 수 있습니다. 이 기기에서는 레시피 텍스트를 복사해 텍스트 붙여넣기를 사용하세요.';
+
+  @override
   String get importPhotoMobileOnly => '사진은 모바일 앱에서만 읽을 수 있습니다.';
 
   @override

@@ -1991,6 +1991,8 @@
   "importNoRecipeInFile": "No recipe found in that file.",
   "importFileUnreadable": "That file could not be read.",
   "importPdfMobileOnly": "PDFs can only be read in the mobile app. On this device, copy the recipe text and use Paste text.",
+  "importPdfScanMobileOnly": "This PDF is a scan (pictures of pages), which only the mobile app can read. On this device, copy the recipe text and use Paste text.",
+  "@importPdfScanMobileOnly": {"description": "Import on a computer: the PDF has no text of its own (a scan), and reading pictures of pages needs the phone app."},
   "importPhotoMobileOnly": "Photos can only be read in the mobile app.",
   "scanProductNoRecipe": "This product has no ingredients or nutrition facts to save as a recipe.",
   "productNotFound": "Product Not Found",

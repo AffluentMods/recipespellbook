@@ -4165,6 +4165,7 @@
   "importNoRecipeInFile": "W tym pliku nie znaleziono przepisu.",
   "importFileUnreadable": "Nie udało się odczytać tego pliku.",
   "importPdfMobileOnly": "Pliki PDF można odczytać tylko w aplikacji mobilnej. Na tym urządzeniu skopiuj tekst przepisu i wklej go jako tekst.",
+  "importPdfScanMobileOnly": "Ten PDF to skan (obrazy stron), który odczyta tylko aplikacja mobilna. Na tym urządzeniu skopiuj tekst przepisu i użyj opcji Wklej tekst.",
   "importPhotoMobileOnly": "Zdjęcia można odczytać tylko w aplikacji mobilnej.",
   "scanProductNoRecipe": "Ten produkt nie ma składników ani wartości odżywczych, które można zapisać jako przepis.",
   "scanNoRecipePdf": "W pliku PDF nie znaleziono przepisu. Sprawdź, czy strony pokazują składniki lub kroki, albo wklej zamiast tego tekst.",

@@ -23,6 +23,8 @@ import '../../services/recipe_file_importers/file_import_dispatcher.dart';
 import '../../services/recipe_file_importers/import_support.dart';
 import '../../providers/database_provider.dart';
 import '../../services/ocr_service.dart';
+import '../../services/pdf_recipe_text.dart';
+import '../../services/pdf_text_layer.dart';
 import '../../services/recipe_import_engine.dart';
 import '../../services/video_recipe_import.dart';
 import '../screens/book_scan/book_scan_entry.dart';
@@ -358,8 +360,20 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   }
 
   /// [_importFromLink] for a link that is not a video.
-  Future<void> _importFromWebPage(String url, {List<ImportedRecipe> otherwise = const [], String? sourceText}) async {
-    if (!mounted) return;
+  ///
+  /// [temporaryFolder] holds photos [otherwise] points at (a PDF's pages):
+  /// the preview of [otherwise] takes it over, else it is deleted.
+  Future<void> _importFromWebPage(
+    String url, {
+    List<ImportedRecipe> otherwise = const [],
+    String? sourceText,
+    String? temporaryFolder,
+  }) async {
+    void dropFolder() {
+      if (temporaryFolder != null) unawaited(ImportPreviewScreen.deleteTemporaryFolder(temporaryFolder));
+    }
+
+    if (!mounted) return dropFolder();
     final l10n = AppLocalizations.of(context)!;
     var failure = l10n.importNoRecipeAtLink;
     _showLoading(l10n.importProgress);
@@ -367,6 +381,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       final recipe = await RecipeImportEngine.parseFromUrl(url);
       if (hasRecipeContent(recipe)) {
         _hideLoading();
+        dropFolder();
         _showImportPreview([recipe], sourceUrl: url);
         return;
       }
@@ -375,8 +390,9 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     }
     _hideLoading();
     if (otherwise.any(hasRecipeContent)) {
-      _showImportPreview(otherwise, sourceText: sourceText);
+      if (!_showImportPreview(otherwise, sourceText: sourceText, temporaryFolder: temporaryFolder)) dropFolder();
     } else {
+      dropFolder();
       _showError(failure);
     }
   }
@@ -800,7 +816,9 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   static double _lowerConfidence(double? parsed, double read) => parsed != null && parsed < read ? parsed : read;
 
   // ========== PDF IMPORT ==========
-  Future<void> _processPdfFile(String path) async {
+  /// Reads the PDF at [path], or [bytes] where the picker gave no path
+  /// (in the browser). [name] is the file's name, for titles.
+  Future<void> _processPdfFile(String? path, {Uint8List? bytes, String? name}) async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     _showLoading(l10n.readingImage);
@@ -810,20 +828,35 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     String? workFolder;
     var handedOver = false;
     try {
-      final result = await OcrService.instance.processPdf(path, onProgress: (current, total) {
-        if (mounted) _showLoading(l10n.scanProgress(current, total));
-      });
-      workFolder = result.workFolder;
+      // The text the PDF carries itself (a saved web page, a document): exact,
+      // in reading order, and read on every platform. A scan has none.
+      final layer = await compute(PdfTextLayer.read, bytes ?? await File(path!).readAsBytes());
+      final ownText = layer.usable ? tidyPdfRecipeText(layer.text) : null;
 
-      if (result.isEmpty) {
+      // The page pictures: the photos, and the text of a scan.
+      OcrResult? scan;
+      if (supportsOcr && path != null) {
+        scan = await OcrService.instance.processPdf(path, onProgress: (current, total) {
+          if (mounted) _showLoading(l10n.scanProgress(current, total));
+        });
+        workFolder = scan.workFolder;
+      } else if (ownText == null) {
+        _hideLoading();
+        _showError(l10n.importPdfScanMobileOnly);
+        return;
+      }
+      final result = scan;
+      final text = ownText ?? result!.text;
+
+      if (ownText == null && result!.isEmpty) {
         _hideLoading();
         _showError(l10n.scanNoTextPdf);
         return;
       }
 
-      if (result.text.trim().length < 20) {
+      if (text.trim().length < 20) {
         _hideLoading();
-        _showError(l10n.scanLittleTextPdf(result.text.trim().length));
+        _showError(l10n.scanLittleTextPdf(text.trim().length));
         return;
       }
 
@@ -834,10 +867,10 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       // the PDF page where it starts. Falls back to single-recipe parse if only
       // one recipe is detected.
       final recipes = RecipeImportEngine.parseOcrTextMulti(
-        result.text,
-        pageImagePaths: result.pageImagePaths,
-        pageStartLines: result.pageStartLines,
-        pageImageScores: result.pageImageScores,
+        text,
+        pageImagePaths: result?.pageImagePaths,
+        pageStartLines: ownText != null ? layer.pageStartLines : result!.pageStartLines,
+        pageImageScores: result?.pageImageScores,
       );
 
       // A scan nothing could be made of: no ingredient and no step in any of
@@ -852,14 +885,15 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       // (otherwise each recipe should keep its own recovered title)
       if (recipes.length == 1) {
         final r = recipes.first;
-        r.parseConfidence = _lowerConfidence(r.parseConfidence, result.confidence);
-        r.rawOcrText = result.text;
+        // Text read from the file itself has no reading confidence to lower it.
+        if (ownText == null) r.parseConfidence = _lowerConfidence(r.parseConfidence, result!.confidence);
+        r.rawOcrText = text;
         if (RecipeImportEngine.isTitleSuspicious(r.title)) {
-          r.title = p.basenameWithoutExtension(path).replaceAll(RegExp(r'[-_]'), ' ');
+          r.title = p.basenameWithoutExtension(name ?? path ?? 'PDF').replaceAll(RegExp(r'[-_]'), ' ');
         }
         // For single-recipe PDFs, use the highest-scoring page image as cover.
         // Skip null entries (pages with no extractable photo).
-        if (r.imagePath == null || r.imagePath!.isEmpty) {
+        if ((r.imagePath == null || r.imagePath!.isEmpty) && result != null) {
           String? best;
           double bestScore = -1;
           for (var p = 0; p < result.pageImagePaths.length; p++) {
@@ -879,14 +913,33 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         for (var i = 0; i < recipes.length; i++) {
           final r = recipes[i];
           if (RecipeImportEngine.isTitleSuspicious(r.title)) {
-            final base = p.basenameWithoutExtension(path).replaceAll(RegExp(r'[-_]'), ' ');
+            final base = p.basenameWithoutExtension(name ?? path ?? 'PDF').replaceAll(RegExp(r'[-_]'), ' ');
             r.title = l10n.importPdfRecipeNumbered(base, i + 1);
           }
         }
       }
 
+      // A printed web page names where it came from ("Find it online: ..."):
+      // the recipe on that page is the full one, with its photo and times.
+      // What the PDF says is kept for when the page cannot be read.
+      final link = recipes.length == 1 ? recipeLinkIn(text) : null;
+      if (link != null) {
+        final r = recipes.first;
+        r.sourceUrl ??= link;
+        r.notes = r.notes
+            ?.split('\n')
+            .where((line) => !line.contains(link))
+            .join('\n')
+            .trim();
+        if (r.notes?.isEmpty ?? false) r.notes = null;
+        _hideLoading();
+        handedOver = true;
+        await _importFromWebPage(link, otherwise: recipes, sourceText: text, temporaryFolder: workFolder);
+        return;
+      }
+
       _hideLoading();
-      handedOver = _showImportPreview(recipes, sourceText: result.text, temporaryFolder: workFolder);
+      handedOver = _showImportPreview(recipes, sourceText: text, temporaryFolder: workFolder);
     } catch (e) {
       _hideLoading();
       _showError(l10n.failedToImport(e.toString()));
@@ -1053,8 +1106,9 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     final path = picked == null && !isWeb ? file.path : null;
     final ext = p.extension(file.name).replaceFirst('.', '').toLowerCase();
 
-    // PDF is handled separately (OCR flow), and so is a photo. Both need the
-    // text recognition of a phone and a file on the device to point it at.
+    // PDF is handled separately, and so is a photo. A photo needs the text
+    // recognition of a phone and a file on the device to point it at; a PDF
+    // with text of its own is read anywhere, a scanned one on a phone.
     // How the file starts tells them apart from text when the name does not:
     // IMG_2041.jfif, scan.tiff, a photo saved without an extension.
     var kind = ext == 'pdf' ? _FileKind.pdf : (_photoExtensions.contains(ext) ? _FileKind.photo : null);
@@ -1062,13 +1116,13 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     kind ??= _kindOf(start);
     if (!mounted) return;
     if (kind != null) {
-      if (!supportsOcr) {
-        _showError(kind == _FileKind.pdf ? l10n.importPdfMobileOnly : l10n.importPhotoMobileOnly);
+      if (!supportsOcr && kind != _FileKind.pdf) {
+        _showError(l10n.importPhotoMobileOnly);
+      } else if (kind == _FileKind.pdf && (path != null || picked != null)) {
+        _processPdfFile(path, bytes: picked, name: file.name);
       } else if (path == null) {
         // The mobile app reads them, but the picker gave no file to read.
         _showError(l10n.importFileUnreadable);
-      } else if (kind == _FileKind.pdf) {
-        _processPdfFile(path);
       } else {
         _processMultipleImages([path]);
       }

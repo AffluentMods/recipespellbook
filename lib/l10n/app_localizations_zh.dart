@@ -4292,6 +4292,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importPdfMobileOnly => 'PDF 只能在移动应用中读取。在此设备上，请复制食谱文本并以文本方式粘贴。';
 
   @override
+  String get importPdfScanMobileOnly => '这个 PDF 是扫描件（页面图片），只有手机应用能读取。在此设备上，请复制食谱文字并使用“粘贴文字”。';
+
+  @override
   String get importPhotoMobileOnly => '照片只能在移动应用中读取。';
 
   @override

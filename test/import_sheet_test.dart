@@ -16,6 +16,7 @@ import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:path/path.dart' as p;
+import 'package:pdf/widgets.dart' as pw;
 import 'package:recipespellbook/data/nutrition_data.dart';
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/models/imported_recipe.dart';
@@ -375,7 +376,8 @@ void main() {
       final pdf = File(p.join(elsewhere.path, 'Cookbook.PDF'))..writeAsStringSync('%PDF-1.4\n');
       await pickFile(tester, db, PlatformFile(name: 'Cookbook.PDF', path: pdf.path, size: pdf.lengthSync()));
       expect(previewOpen(), isFalse);
-      expect(sheetMessage(tester), 'PDFs can only be read in the mobile app. On this device, copy the recipe text and use Paste text.');
+      // A PDF with no text of its own is a scan: only the phone reads it.
+      expect(sheetMessage(tester), 'This PDF is a scan (pictures of pages), which only the mobile app can read. On this device, copy the recipe text and use Paste text.');
       await clearSnackbar(tester);
 
       // The same for a file that came as bytes with no path to point the
@@ -388,7 +390,7 @@ void main() {
       await pickFile(tester, db, BrowserFile('Cookbook.pdf', utf8.encode('%PDF-1.4\n')));
       expect(tester.takeException(), isNull);
       expect(previewOpen(), isFalse);
-      expect(sheetMessage(tester), startsWith('PDFs can only be read in the mobile app.'));
+      expect(sheetMessage(tester), startsWith('This PDF is a scan'));
       await clearSnackbar(tester);
       debugDefaultTargetPlatformOverride = null;
 
@@ -399,6 +401,32 @@ void main() {
       expect(previewOpen(), isFalse);
       expect(sheetMessage(tester), 'That file could not be read.');
       await clearSnackbar(tester);
+    });
+
+    testWidgets('a PDF with text of its own is read on a computer too', (tester) async {
+      final doc = pw.Document();
+      doc.addPage(pw.Page(
+        build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          for (final line in [
+            'Skillet Cornbread',
+            'Prep Time: 10 minutes Cook Time: 25 minutes',
+            'Ingredients',
+            '1 cup yellow cornmeal',
+            '1 cup all-purpose flour',
+            'Instructions',
+            '1 Preheat the oven to 400 degrees and heat the skillet.',
+            '2 Whisk the dry ingredients together in a bowl.',
+          ])
+            pw.Text(line),
+        ]),
+      ));
+      final bytes = await tester.runAsync(doc.save);
+      final db = await openDb(tester);
+      await pickFile(tester, db, BrowserFile('Cornbread.pdf', bytes!));
+      expect(tester.takeException(), isNull);
+      expect(previewOpen(), isTrue);
+      expect(find.text('Skillet Cornbread'), findsOneWidget);
+      expect(find.text('1 recipe found'), findsOneWidget);
     });
 
     testWidgets('a photo or a PDF is told by how it starts, whatever it is called', (tester) async {
@@ -412,7 +440,7 @@ void main() {
         await clearSnackbar(tester);
       }
       await pickFile(tester, db, BrowserFile('Cookbook', utf8.encode('%PDF-1.4\n')));
-      expect(sheetMessage(tester), startsWith('PDFs can only be read in the mobile app.'));
+      expect(sheetMessage(tester), startsWith('This PDF is a scan'));
       await clearSnackbar(tester);
       debugDefaultTargetPlatformOverride = null;
     });

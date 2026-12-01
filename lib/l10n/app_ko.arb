@@ -4165,6 +4165,7 @@
   "importNoRecipeInFile": "해당 파일에서 레시피를 찾지 못했습니다.",
   "importFileUnreadable": "해당 파일을 읽을 수 없습니다.",
   "importPdfMobileOnly": "PDF는 모바일 앱에서만 읽을 수 있습니다. 이 기기에서는 레시피 텍스트를 복사해 텍스트로 붙여넣으세요.",
+  "importPdfScanMobileOnly": "이 PDF는 스캔(페이지 이미지)이라 모바일 앱에서만 읽을 수 있습니다. 이 기기에서는 레시피 텍스트를 복사해 텍스트 붙여넣기를 사용하세요.",
   "importPhotoMobileOnly": "사진은 모바일 앱에서만 읽을 수 있습니다.",
   "scanProductNoRecipe": "이 제품에는 레시피로 저장할 재료나 영양 정보가 없습니다.",
   "scanNoRecipePdf": "PDF에서 레시피를 찾지 못했습니다. 페이지에 재료나 단계가 보이는지 확인하거나, 대신 텍스트를 붙여넣으세요.",
