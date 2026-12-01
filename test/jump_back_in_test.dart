@@ -1,6 +1,6 @@
 // "Jump back in" on the home screen (phone and desktop) shows today's planned
-// recipes, pinned ones and recently viewed ones, each part switched under
-// "Jump back in" in Settings > Home screen.
+// recipes, pinned ones and recently viewed ones from every cookbook, each
+// part switched under "Jump back in" in Settings > Home screen.
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +17,10 @@ void main() {
 
   late AppDatabase db;
 
-  Future<void> addRecipe(String id, {bool pinned = false, DateTime? viewed}) =>
+  Future<void> addRecipe(String id, {bool pinned = false, DateTime? viewed, String cookbook = 'book'}) =>
       db.into(db.recipes).insert(RecipesCompanion.insert(
             id: id,
-            cookbookId: 'book',
+            cookbookId: cookbook,
             title: 'Recipe $id',
             isPinned: Value(pinned),
             lastViewedAt: Value(viewed),
@@ -32,15 +32,16 @@ void main() {
     addTearDown(container.dispose);
     container.read(settingsProvider);
     await pumpEventQueue(); // settings load from SharedPreferences
-    final sub = container.listen(jumpBackInProvider('book'), (_, _) {});
+    final sub = container.listen(jumpBackInProvider, (_, _) {});
     addTearDown(sub.close);
-    final items = await container.read(jumpBackInProvider('book').future);
+    final items = await container.read(jumpBackInProvider.future);
     return [for (final i in items) (i.recipe.id, i.source)];
   }
 
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.into(db.cookbooks).insert(CookbooksCompanion.insert(id: 'book', name: 'Book'));
+    await db.into(db.cookbooks).insert(CookbooksCompanion.insert(id: 'other', name: 'Other'));
     final now = DateTime.now();
     await addRecipe('planned');
     await addRecipe('pinned', pinned: true);
@@ -79,5 +80,31 @@ void main() {
       (await jumpBackIn({'quick_access_show_history': false})).map((i) => i.$1),
       ['planned', 'pinned'],
     );
+  });
+
+  test('recipes from every cookbook count, not only the one Home shows', () async {
+    final now = DateTime.now();
+    await addRecipe('elsewhere', cookbook: 'other', viewed: now.subtract(const Duration(seconds: 30)));
+    await addRecipe('pinnedElsewhere', cookbook: 'other', pinned: true);
+    expect((await jumpBackIn({})).map((i) => i.$1), [
+      'planned', 'pinned', 'pinnedElsewhere', 'elsewhere', 'seen1', 'seen2',
+    ]);
+  });
+
+  test('a recipe viewed anywhere shows straight away', () async {
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
+    addTearDown(container.dispose);
+    container.read(settingsProvider);
+    await pumpEventQueue();
+    final sub = container.listen(jumpBackInProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect((await container.read(jumpBackInProvider.future)).map((i) => i.recipe.id), isNot(contains('later')));
+
+    await addRecipe('later', cookbook: 'other');
+    await container.read(recipeDaoProvider).updateLastViewed('later');
+    await pumpEventQueue();
+    final items = await container.read(jumpBackInProvider.future);
+    expect(items.where((i) => i.source == QuickAccessSource.recent).first.recipe.id, 'later');
   });
 }

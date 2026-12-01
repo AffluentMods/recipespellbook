@@ -74,7 +74,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
     // 2. Pinned recipes
     try {
       if (settings.quickAccessShowPinned) {
-        final pinned = await recipeDao.getPinnedRecipes(cookbookId);
+        final pinned = await recipeDao.watchPinnedRecipes().first;
         for (final recipe in pinned) {
           if (!seenIds.contains(recipe.id)) {
             items.add(_QuickRecipeItem(recipe: recipe, source: _Source.pinned, addedAt: recipe.updatedAt));
@@ -90,7 +90,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
     try {
       if (settings.quickAccessShowHistory) {
         final recent = await recipeDao
-            .watchRecentlyViewed(cookbookId, limit: settings.quickAccessHistoryCount)
+            .watchRecentlyViewedRecipes(limit: settings.quickAccessHistoryCount)
             .first;
         for (final recipe in recent) {
           if (!seenIds.contains(recipe.id)) {

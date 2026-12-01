@@ -420,6 +420,15 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     return query.watch();
   }
 
+  /// Watch pinned recipes in every cookbook (excludes deleted), A to Z.
+  Stream<List<Recipe>> watchPinnedRecipes() {
+    return (select(recipes)
+          ..where((r) => r.isPinned.equals(true))
+          ..where((r) => r.deletedAt.isNull())
+          ..orderBy([(r) => OrderingTerm(expression: r.title)]))
+        .watch();
+  }
+
   /// Watch recently viewed recipes without cookbook filter (excludes deleted)
   Stream<List<Recipe>> watchRecentlyViewedRecipes({int limit = 10}) {
     final query = select(recipes)
