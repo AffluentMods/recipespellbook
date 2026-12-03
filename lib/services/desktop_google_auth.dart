@@ -108,35 +108,59 @@ class DesktopGoogleAuth {
 
     // ── 5. Wait for the redirect ──
     String? authCode;
+    final deadline = DateTime.now().add(timeout);
+    final iterator = StreamIterator<HttpRequest>(server);
     try {
-      // Cancel closes the server, which ends this wait with a StateError.
-      final request = await server.first.timeout(timeout);
+      while (true) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) {
+          throw TimeoutException('Timed out waiting for redirect', timeout);
+        }
+        // Cancel closes the server, which ends moveNext() with false.
+        final hasNext = await iterator.moveNext().timeout(remaining);
+        if (!hasNext) {
+          debugPrint('[DesktopGoogleAuth] Cancelled');
+          return null;
+        }
 
-      final uri = request.requestedUri;
-      final receivedState = uri.queryParameters['state'];
-      final error = uri.queryParameters['error'];
-      authCode = uri.queryParameters['code'];
+        final request = iterator.current;
+        final uri = request.requestedUri;
+        final isCallbackPath = uri.path.isEmpty || uri.path == '/';
+        final hasOAuthParams = uri.queryParameters.containsKey('code') ||
+            uri.queryParameters.containsKey('error') ||
+            uri.queryParameters.containsKey('state');
+        if (!isCallbackPath || !hasOAuthParams) {
+          request.response.statusCode = HttpStatus.notFound;
+          await request.response.close();
+          continue;
+        }
 
-      if (error != null) {
-        debugPrint('[DesktopGoogleAuth] OAuth error: $error');
-        _sendResponse(request, 'Sign-in was cancelled or failed. You can close this tab.');
-        return null;
+        final receivedState = uri.queryParameters['state'];
+        final error = uri.queryParameters['error'];
+        authCode = uri.queryParameters['code'];
+
+        if (error != null) {
+          debugPrint('[DesktopGoogleAuth] OAuth error: $error');
+          _sendResponse(request, 'Sign-in was cancelled or failed. You can close this tab.');
+          return null;
+        }
+
+        if (receivedState != state) {
+          debugPrint('[DesktopGoogleAuth] State mismatch - possible CSRF');
+          _sendResponse(request, 'Sign-in failed (state mismatch). Please try again.');
+          return null;
+        }
+
+        if (authCode == null) {
+          debugPrint('[DesktopGoogleAuth] No auth code in redirect');
+          _sendResponse(request, 'Sign-in failed. Please try again.');
+          return null;
+        }
+
+        // Show success page in browser
+        _sendResponse(request, 'Signed in successfully! You can close this tab and return to Recipe Spellbook.');
+        break;
       }
-
-      if (receivedState != state) {
-        debugPrint('[DesktopGoogleAuth] State mismatch — possible CSRF');
-        _sendResponse(request, 'Sign-in failed (state mismatch). Please try again.');
-        return null;
-      }
-
-      if (authCode == null) {
-        debugPrint('[DesktopGoogleAuth] No auth code in redirect');
-        _sendResponse(request, 'Sign-in failed. Please try again.');
-        return null;
-      }
-
-      // Show success page in browser
-      _sendResponse(request, 'Signed in successfully! You can close this tab and return to Recipe Spellbook.');
     } on TimeoutException {
       debugPrint('[DesktopGoogleAuth] Timed out waiting for redirect');
       return null;
@@ -144,6 +168,7 @@ class DesktopGoogleAuth {
       debugPrint('[DesktopGoogleAuth] Cancelled');
       return null;
     } finally {
+      await iterator.cancel();
       if (identical(_server, server)) _server = null;
       await server.close();
     }

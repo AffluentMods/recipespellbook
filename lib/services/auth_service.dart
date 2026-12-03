@@ -75,6 +75,7 @@ class AuthUser {
     'name': name,
     'avatarUrl': avatarUrl,
     'tier': tier,
+    'role': role,
     'createdAt': createdAt?.toIso8601String(),
   };
 
@@ -83,9 +84,12 @@ class AuthUser {
 
   String get displayName => name ?? email.split('@').first;
   String get initials {
-    final parts = (name ?? email).split(' ');
+    final trimmedName = name?.trim() ?? '';
+    final source = trimmedName.isNotEmpty ? trimmedName : email.trim();
+    final parts = source.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    return parts[0].substring(0, 1).toUpperCase();
+    if (parts.isNotEmpty) return parts[0][0].toUpperCase();
+    return '?';
   }
 }
 

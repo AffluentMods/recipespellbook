@@ -130,7 +130,11 @@ class ClipRequest {
     }
     try {
       List<int> bytes = base64Url.decode(base64Url.normalize(data));
-      if (compressed) bytes = Inflate(bytes).getBytes();
+      if (compressed) {
+        final output = _BoundedInflateOutput(maxJsonBytes);
+        Inflate.stream(InputStream(bytes), output);
+        bytes = output.getBytes();
+      }
       if (bytes.isEmpty || bytes.length > maxJsonBytes) return null;
       final text = utf8.decode(bytes);
       final decoded = jsonDecode(text);
@@ -141,6 +145,27 @@ class ClipRequest {
       // is read instead.
       return null;
     }
+  }
+}
+
+/// Output stream that stops DEFLATE inflation as soon as it passes [_limit]
+/// bytes, so a small crafted payload cannot expand into tens of megabytes.
+class _BoundedInflateOutput extends OutputStream {
+  _BoundedInflateOutput(this._limit) : super(size: _limit < 65536 ? _limit + 1 : 65536);
+
+  final int _limit;
+
+  @override
+  void writeByte(int value) {
+    if (length + 1 > _limit) throw const FormatException('Clip payload exceeds limit');
+    super.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, [int? len]) {
+    final count = len ?? bytes.length;
+    if (length + count > _limit) throw const FormatException('Clip payload exceeds limit');
+    super.writeBytes(bytes, len);
   }
 }
 

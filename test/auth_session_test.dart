@@ -3,6 +3,7 @@
 // is not JSON or a keychain that cannot be read must not sign the user out,
 // and startup must not hang on "loading" when the keychain fails.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -230,5 +231,60 @@ void main() {
       expect(await DesktopGoogleAuth.signIn(clientId: 'client'), isNull);
       expect(DesktopGoogleAuth.isWaiting, isFalse);
     });
+
+    test('stray requests like /favicon.ico do not abort sign-in', () async {
+      addTearDown(DesktopGoogleAuth.cancel);
+      late Uri capturedAuthUrl;
+      DesktopGoogleAuth.openBrowser = (url) async {
+        capturedAuthUrl = url;
+        return true;
+      };
+
+      final signIn = DesktopGoogleAuth.signIn(clientId: 'client');
+      while (!DesktopGoogleAuth.isWaiting) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      final redirectUri = Uri.parse(capturedAuthUrl.queryParameters['redirect_uri']!);
+      final state = capturedAuthUrl.queryParameters['state']!;
+
+      await HttpOverrides.runWithHttpOverrides(() async {
+        // Browser fetches /favicon.ico before the OAuth redirect arrives.
+        final faviconResp = await http.get(redirectUri.replace(path: '/favicon.ico'));
+        expect(faviconResp.statusCode, 404);
+        expect(DesktopGoogleAuth.isWaiting, isTrue);
+
+        // Now send the actual OAuth callback.
+        final callbackResp = await http.get(redirectUri.replace(queryParameters: {
+          'state': state,
+          'code': 'test_auth_code',
+        }));
+        expect(callbackResp.statusCode, 200);
+      }, _RealHttpOverrides());
+
+      final result = await signIn.timeout(const Duration(seconds: 5));
+      expect(result, isNotNull);
+      expect(result!.code, 'test_auth_code');
+      expect(DesktopGoogleAuth.isWaiting, isFalse);
+    });
+  });
+
+  group('AuthUser', () {
+    test('initials handles extra spaces, empty names, and blank fields', () {
+      expect(const AuthUser(id: '1', email: 'a@b.com', name: 'Jane Doe').initials, 'JD');
+      expect(const AuthUser(id: '1', email: 'a@b.com', name: '  Jane   Doe  ').initials, 'JD');
+      expect(const AuthUser(id: '1', email: 'a@b.com', name: '   ').initials, 'A');
+      expect(const AuthUser(id: '1', email: 'a@b.com', name: '').initials, 'A');
+      expect(const AuthUser(id: '1', email: '').initials, '?');
+    });
+
+    test('toJson preserves role across round-trip', () {
+      const admin = AuthUser(id: '1', email: 'admin@b.com', role: 'admin');
+      final restored = AuthUser.fromJson(admin.toJson());
+      expect(restored.role, 'admin');
+      expect(restored.isAdmin, isTrue);
+    });
   });
 }
+
+class _RealHttpOverrides extends HttpOverrides {}

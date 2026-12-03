@@ -317,4 +317,24 @@ void main() {
     expect(find.text('Close'), findsOneWidget);
     expect(_fetched, isEmpty);
   });
+
+  test('a compressed clip payload that inflates past the limit is dropped', () {
+    // 512 KB of repeated text compresses well under maxDataLength (16 KB)
+    // but exceeds maxJsonBytes (256 KB) once inflated.
+    final hugeJson = jsonEncode({'@type': 'Recipe', 'name': 'A' * (512 * 1024)});
+    final packed = Deflate(utf8.encode(hugeJson)).getBytes();
+    final encoded = base64Url.encode(packed).replaceAll('=', '');
+    expect(encoded.length, lessThan(ClipRequest.maxDataLength));
+
+    final req = ClipRequest.fromParameters({
+      'url': _page,
+      'data': encoded,
+      'z': '1',
+    });
+
+    expect(req, isNotNull);
+    expect(req!.url, _page);
+    expect(req.jsonLd, isNull);
+    expect(req.data, isNull);
+  });
 }
