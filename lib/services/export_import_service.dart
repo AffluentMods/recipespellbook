@@ -858,14 +858,17 @@ class ExportImportService {
 
   /// Import from a .zip file exported by [exportFullZip].
   /// Reads data.json and restores images from the images/ folder.
-  Future<ImportResult> importFromZipFile({ImportProgressCallback? onProgress}) async {
+  Future<ImportResult> importFromZipFile({
+    ImportProgressCallback? onProgress,
+    bool updateExisting = false,
+  }) async {
     final (picked, refusal) = await _pickBackup(const ['zip']);
     if (picked == null) return refusal!;
     if (picked.path != null) {
-      return importFromZipPath(picked.path!, onProgress: onProgress);
+      return importFromZipPath(picked.path!, onProgress: onProgress, updateExisting: updateExisting);
     }
     if (picked.bytes != null) {
-      return importFromZipBytes(picked.bytes!, onProgress: onProgress);
+      return importFromZipBytes(picked.bytes!, onProgress: onProgress, updateExisting: updateExisting);
     }
     return ImportResult(success: false, message: 'Could not read zip file', failure: ImportFailure.unreadable);
   }
@@ -907,18 +910,31 @@ class ExportImportService {
   /// decompress one at a time and are released after writing. Large
   /// backups (hundreds of MB of images) used to OOM-kill the app when
   /// the whole archive was decoded from bytes on the UI isolate.
-  Future<ImportResult> importFromZipPath(String path, {ImportProgressCallback? onProgress}) async {
+  Future<ImportResult> importFromZipPath(
+    String path, {
+    ImportProgressCallback? onProgress,
+    bool updateExisting = false,
+  }) async {
     InputStreamBase? input;
     try {
       input = openZipInputStream(path);
       if (input == null) {
         // No file streams on this platform (web), so read it into memory.
-        return await importFromZipBytes(await File(path).readAsBytes(), onProgress: onProgress);
+        return await importFromZipBytes(
+          await File(path).readAsBytes(),
+          onProgress: onProgress,
+          updateExisting: updateExisting,
+        );
       }
       // Reads the list of files only: nothing is unpacked until asked for,
       // and then within the limits of [restoreLimits].
       final archive = ZipDecoder().decodeBuffer(input);
-      return await _importFromArchive(archive, unzip: restoreLimits(input.length), onProgress: onProgress);
+      return await _importFromArchive(
+        archive,
+        unzip: restoreLimits(input.length),
+        onProgress: onProgress,
+        updateExisting: updateExisting,
+      );
     } catch (e) {
       return _unreadableBackup(e);
     } finally {
@@ -927,10 +943,19 @@ class ExportImportService {
   }
 
   /// Import from zip bytes (web fallback — keeps everything in memory).
-  Future<ImportResult> importFromZipBytes(Uint8List zipBytes, {ImportProgressCallback? onProgress}) async {
+  Future<ImportResult> importFromZipBytes(
+    Uint8List zipBytes, {
+    ImportProgressCallback? onProgress,
+    bool updateExisting = false,
+  }) async {
     try {
       final archive = ZipDecoder().decodeBytes(zipBytes);
-      return await _importFromArchive(archive, unzip: restoreLimits(zipBytes.length), onProgress: onProgress);
+      return await _importFromArchive(
+        archive,
+        unzip: restoreLimits(zipBytes.length),
+        onProgress: onProgress,
+        updateExisting: updateExisting,
+      );
     } catch (e) {
       return _unreadableBackup(e);
     }
@@ -976,6 +1001,7 @@ class ExportImportService {
     Archive archive, {
     required BoundedUnzip unzip,
     ImportProgressCallback? onProgress,
+    bool updateExisting = false,
   }) async {
     // Find data.json. A backup that was unzipped and zipped again (Finder,
     // Explorer) holds everything one folder down, so look there too.
@@ -1063,7 +1089,7 @@ class ExportImportService {
     }
 
     // Now import using the standard import path
-    final result = await _restore(data, photos: photos, onProgress: onProgress);
+    final result = await _restore(data, photos: photos, onProgress: onProgress, updateExisting: updateExisting);
 
     // What was unpacked for nothing goes again: the photos of recipes that
     // were here already, and every one of them when the restore failed.
@@ -1131,7 +1157,10 @@ class ExportImportService {
 
   /// Lets the user pick a backup and restores it. Whatever goes wrong comes
   /// back as an [ImportResult], this never throws.
-  Future<ImportResult> importFromFile({ImportProgressCallback? onProgress}) async {
+  Future<ImportResult> importFromFile({
+    ImportProgressCallback? onProgress,
+    bool updateExisting = false,
+  }) async {
     final (pickedFile, refusal) = await _pickBackup(const ['json', 'zip']);
     if (pickedFile == null) return refusal!;
     try {
@@ -1142,10 +1171,18 @@ class ExportImportService {
       // which left the "Importing..." message up with nothing after it.
       if (ext == '.zip') {
         if (pickedFile.path != null) {
-          return await importFromZipPath(pickedFile.path!, onProgress: onProgress);
+          return await importFromZipPath(
+            pickedFile.path!,
+            onProgress: onProgress,
+            updateExisting: updateExisting,
+          );
         }
         if (pickedFile.bytes != null) {
-          return await importFromZipBytes(pickedFile.bytes!, onProgress: onProgress);
+          return await importFromZipBytes(
+            pickedFile.bytes!,
+            onProgress: onProgress,
+            updateExisting: updateExisting,
+          );
         }
         return ImportResult(success: false, message: 'Could not read zip file', failure: ImportFailure.unreadable);
       }
@@ -1166,7 +1203,7 @@ class ExportImportService {
           failure: ImportFailure.notABackup,
         );
       }
-      return await importData(data, onProgress: onProgress);
+      return await importData(data, onProgress: onProgress, updateExisting: updateExisting);
     } catch (e) {
       return _unreadableBackup(e);
     }
@@ -1214,8 +1251,12 @@ class ExportImportService {
   //  IMPORT — MAIN
   // ──────────────────────────────────────────
 
-  Future<ImportResult> importData(Map<String, dynamic> data, {ImportProgressCallback? onProgress}) {
-    return _restore(data, onProgress: onProgress);
+  Future<ImportResult> importData(
+    Map<String, dynamic> data, {
+    ImportProgressCallback? onProgress,
+    bool updateExisting = false,
+  }) {
+    return _restore(data, onProgress: onProgress, updateExisting: updateExisting);
   }
 
   /// Restores [data]. [photos] holds, for the image names a zip backup
@@ -1227,6 +1268,7 @@ class ExportImportService {
     Map<String, dynamic> data, {
     _UnpackedPhotos? photos,
     ImportProgressCallback? onProgress,
+    bool updateExisting = false,
   }) async {
     int recipesImported = 0, recipesSkipped = 0, cookbooksImported = 0;
     int shoppingListsImported = 0, mealPlansImported = 0, tagsImported = 0;
@@ -1261,7 +1303,7 @@ class ExportImportService {
         // one cookbook in it is a cookbook someone shared, and that never
         // changes a recipe or a cookbook the person receiving it has.
         final plans = await _placeCookbooks(cookbooks, ids, unpacked, embeddedImages,
-            ownLibrary: data.containsKey('cookbooks'));
+            ownLibrary: data.containsKey('cookbooks'), updateExisting: updateExisting);
 
         // Custom Categories
         if (data.containsKey('customCategories')) {
@@ -1387,6 +1429,7 @@ class ExportImportService {
     _UnpackedPhotos photos,
     List<_EmbeddedImage> embeddedImages, {
     required bool ownLibrary,
+    bool updateExisting = false,
   }) async {
     // Live cookbooks by name. The ones made here join in as they are
     // created, so two cookbooks of one name in a backup stay two.
@@ -1408,27 +1451,59 @@ class ExportImportService {
 
     for (final cookbook in cookbooks) {
       final cookbookData = cookbook.info;
+      final baseName = (cookbookData['name'] as String?)?.trim().isNotEmpty == true
+          ? (cookbookData['name'] as String).trim()
+          : 'Imported Cookbook';
+      final sameNameId = cookbookByName[baseName.toLowerCase()];
+
       final actions = <_RecipeAction>[];
+      final replaceIds = <String?>[];
       var arrivingHere = 0;
       // The cookbook that holds the recipes of this one that are here already.
       String? knownIn;
-      for (final recipeData in cookbook.recipes) {
-        final recipe = recipeData as Map<String, dynamic>;
-        final local = localStarters[recipe['id']];
-        final action = local == null
-            ? _RecipeAction.add
-            : await _starterAction(recipe, local, photos.files, replaceUntouched: ownLibrary);
-        if (action == _RecipeAction.add) {
-          arrivingHere++;
-        } else {
-          knownIn ??= local!.cookbookId;
+
+      if (updateExisting && sameNameId != null) {
+        final existingByTitle = <String, String>{};
+        for (final r in await (db.select(db.recipes)
+              ..where((t) => t.cookbookId.equals(sameNameId) & t.deletedAt.isNull()))
+            .get()) {
+          existingByTitle.putIfAbsent(r.title.trim().toLowerCase(), () => r.id);
         }
-        actions.add(action);
+        for (final recipeData in cookbook.recipes) {
+          final recipe = recipeData as Map<String, dynamic>;
+          final titleKey = (recipe['title'] as String? ?? '').trim().toLowerCase();
+          final existingId = existingByTitle[titleKey];
+          if (existingId != null) {
+            actions.add(_RecipeAction.replace);
+            replaceIds.add(existingId);
+          } else {
+            actions.add(_RecipeAction.add);
+            replaceIds.add(null);
+            arrivingHere++;
+          }
+        }
+      } else {
+        for (final recipeData in cookbook.recipes) {
+          final recipe = recipeData as Map<String, dynamic>;
+          final local = localStarters[recipe['id']];
+          final action = local == null
+              ? _RecipeAction.add
+              : await _starterAction(recipe, local, photos.files, replaceUntouched: ownLibrary);
+          if (action == _RecipeAction.add) {
+            arrivingHere++;
+          } else {
+            knownIn ??= local!.cookbookId;
+          }
+          actions.add(action);
+          replaceIds.add(action == _RecipeAction.replace ? local!.id : null);
+        }
       }
 
       // Name handling: keep the ORIGINAL cookbook name whenever possible.
       // The old unconditional "(imported)" suffix meant a full restore
       // left every cookbook renamed, tedious to undo by hand.
+      //  • Same-name cookbook exists and updateExisting is true: update it in
+      //    place so community publication links stay intact.
       //  • Same-name cookbook exists but is EMPTY (e.g. the default
       //    "My Recipes" on a fresh install): import straight into it.
       //  • Same-name cookbook exists with recipes: suffix to disambiguate,
@@ -1438,16 +1513,15 @@ class ExportImportService {
       //  • Every recipe of it is here already, in a cookbook of whatever
       //    name (the default cookbook renamed on either phone): that
       //    cookbook stands in for it, and none is created.
-      final baseName = (cookbookData['name'] as String?)?.trim().isNotEmpty == true
-          ? (cookbookData['name'] as String).trim()
-          : 'Imported Cookbook';
-      final sameNameId = cookbookByName[baseName.toLowerCase()];
-
       final String cookbookId;
       // Whether the cookbook is this restore's to describe. One that only
       // stands in keeps its own description and cover.
       var restoreDetails = true;
-      if (arrivingHere == 0 && liveCookbookIds.contains(knownIn)) {
+      if (updateExisting && sameNameId != null) {
+        cookbookId = sameNameId;
+        await (db.update(db.cookbooks)..where((t) => t.id.equals(cookbookId)))
+            .write(CookbooksCompanion(updatedAt: Value(DateTime.now())));
+      } else if (arrivingHere == 0 && liveCookbookIds.contains(knownIn)) {
         cookbookId = knownIn!;
         restoreDetails = false;
       } else if (sameNameId == null) {
@@ -1472,7 +1546,7 @@ class ExportImportService {
       arriving[cookbookId] = (arriving[cookbookId] ?? 0) + arrivingHere;
       final originalId = cookbookData['id'];
       if (originalId is String) ids.cookbooks[originalId] = cookbookId;
-      plans.add(_CookbookPlan(cookbookId, cookbook.recipes, actions));
+      plans.add(_CookbookPlan(cookbookId, cookbook.recipes, actions, replaceIds));
 
       // Cookbook description + cover. Cover arrives either as a file a zip
       // restore has just unpacked, or as base64 inside the JSON. A cookbook
@@ -1794,7 +1868,9 @@ class ExportImportService {
           // the backup's id collided with rows still in the trash, and let
           // a file choose text that later ends up in file names.
           final replacing = action == _RecipeAction.replace;
-          final newRecipeId = replacing ? originalId : 'recipe_${_uuid.v4()}';
+          final newRecipeId = replacing
+              ? (index < plan.replaceIds.length ? (plan.replaceIds[index] ?? originalId) : originalId)
+              : 'recipe_${_uuid.v4()}';
           ids.recipes[originalId] = newRecipeId;
 
           // A field the file does not have is left alone. That only shows
@@ -1821,6 +1897,7 @@ class ExportImportService {
             isFavorite: flag('isFavorite'),
             isPinned: flag('isPinned'),
             imagePath: cover != null ? Value(cover) : const Value.absent(),
+            imageServerPath: replacing && cover != null ? const Value(null) : const Value.absent(),
             nutritionJson: field('nutritionJson'),
             createdAt: createdAt != null ? Value(createdAt) : const Value.absent(),
             // Backups made before this was saved get today, as they always did.
@@ -1905,6 +1982,9 @@ class ExportImportService {
           // A starter that is replaced has none to clear out first: with a
           // tag on it, it would not count as untouched.
           final tagIds = recipe['tagIds'] as List?;
+          if (replacing && tagIds != null) {
+            batch.deleteWhere(db.recipeTags, (t) => t.recipeId.equals(newRecipeId));
+          }
           for (final tagId in tagIds ?? const []) {
             final tagHere = ids.tags[tagId] ?? tagId;
             if (!knownTagIds.contains(tagHere)) continue;
@@ -2346,7 +2426,8 @@ class _CookbookPlan {
   final String cookbookId;
   final List recipes;
   final List<_RecipeAction> actions;
-  const _CookbookPlan(this.cookbookId, this.recipes, this.actions);
+  final List<String?> replaceIds;
+  const _CookbookPlan(this.cookbookId, this.recipes, this.actions, [this.replaceIds = const []]);
 }
 
 /// Which row stands in for each row of the backup. A restore gives

@@ -729,6 +729,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (context.mounted) showBackupRestoreResult(context, result);
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.sync_rounded),
+            title: const Text('Import & update existing'),
+            subtitle: const Text('Updates matching cookbooks and recipes in place, adds new ones'),
+            onTap: () async {
+              Navigator.pop(sheetCtx);
+              final result = await restoreBackupWithProgress(
+                context,
+                (onProgress) => service.importFromFile(onProgress: onProgress, updateExisting: true),
+              );
+              if (context.mounted) showBackupRestoreResult(context, result);
+            },
+          ),
           const SizedBox(height: 16),
         ]),
       ),
