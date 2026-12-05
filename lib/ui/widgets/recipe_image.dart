@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../services/image_service.dart';
 import '../../theme/recipe_tile_generator.dart';
@@ -212,8 +213,12 @@ class _ServerRecipeImage extends StatefulWidget {
 
 class _ServerRecipeImageState extends State<_ServerRecipeImage> {
   static final Map<String, String> _urlCache = {};
-  static final Set<String> _resolving = {};
+  static final Map<String, List<void Function(String)>> _waiters = {};
+  static final Set<String> _queued = {};
+  static Timer? _flushTimer;
   String? _url;
+  String? _waitingPath;
+  void Function(String)? _listener;
 
   @override
   void initState() {
@@ -225,25 +230,87 @@ class _ServerRecipeImageState extends State<_ServerRecipeImage> {
   void didUpdateWidget(covariant _ServerRecipeImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.path != widget.path) {
+      _detachListener();
       _url = null;
       _resolve();
     }
   }
 
+  @override
+  void dispose() {
+    _detachListener();
+    super.dispose();
+  }
+
+  void _detachListener() {
+    final p = _waitingPath;
+    final fn = _listener;
+    if (p != null && fn != null) {
+      final list = _waiters[p];
+      list?.remove(fn);
+      if (list != null && list.isEmpty) _waiters.remove(p);
+    }
+    _waitingPath = null;
+    _listener = null;
+  }
+
   void _resolve() {
-    final cached = _urlCache[widget.path];
+    final path = widget.path;
+    final cached = _urlCache[path];
     if (cached != null) {
       _url = cached;
       return;
     }
-    if (_resolving.contains(widget.path)) return;
-    _resolving.add(widget.path);
-    ImageService.instance.getImageUrl(widget.path).then((url) {
-      _resolving.remove(widget.path);
-      if (url != null) _urlCache[widget.path] = url;
-      if (mounted && url != null) setState(() => _url = url);
+    void onResolved(String url) {
+      if (!mounted || widget.path != path) return;
+      setState(() => _url = url);
+    }
+    _waitingPath = path;
+    _listener = onResolved;
+    final firstForPath = !_waiters.containsKey(path);
+    (_waiters[path] ??= []).add(onResolved);
+    if (firstForPath) {
+      _queued.add(path);
+      if (_queued.length >= 200) {
+        _flushTimer?.cancel();
+        _flushTimer = null;
+        _flushQueue();
+      } else {
+        _flushTimer ??= Timer(const Duration(milliseconds: 40), () {
+          _flushTimer = null;
+          _flushQueue();
+        });
+      }
+    }
+  }
+
+  static void _flushQueue() {
+    if (_queued.isEmpty) return;
+    final batch = _queued.take(200).toList();
+    _queued.removeAll(batch);
+    if (_queued.isNotEmpty) {
+      _flushTimer ??= Timer(const Duration(milliseconds: 40), () {
+        _flushTimer = null;
+        _flushQueue();
+      });
+    }
+    ImageService.instance.getImageUrls(batch).then((urls) {
+      for (final path in batch) {
+        final url = urls[path];
+        final listeners = _waiters.remove(path);
+        if (url != null) {
+          _urlCache[path] = url;
+          if (listeners != null) {
+            for (final fn in listeners) {
+              fn(url);
+            }
+          }
+        }
+      }
     }).catchError((_) {
-      _resolving.remove(widget.path);
+      for (final path in batch) {
+        _waiters.remove(path);
+      }
     });
   }
 

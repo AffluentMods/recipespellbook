@@ -206,6 +206,7 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
   Future<void> login(String userId) async {
     await RevenueCatService.instance.login(userId);
     _syncState();
+    await _verifyWithServer();
   }
 
   /// Log out of RevenueCat on sign-out.
@@ -224,6 +225,12 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
       var checked = true;
       if (supportsRevenueCatSdk) {
         await RevenueCatService.instance.refreshStatus();
+        // Also re-read backend tier when signed in so a Stripe/web purchase
+        // shows up on mobile without signing out and back in.
+        if (AuthService.instance.isSignedIn) {
+          await _refreshFromAccount();
+          await _verifyWithServer();
+        }
       } else {
         checked = await _refreshFromAccount();
       }
@@ -302,9 +309,15 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
 
     try {
       final tier = await RevenueCatService.instance.restorePurchases();
+      // Also check the backend account on mobile so Stripe/web purchases
+      // restore cleanly alongside App Store / Play purchases.
+      if (AuthService.instance.isSignedIn) {
+        await _refreshFromAccount();
+        await _verifyWithServer();
+      }
       _syncState();
       state = state.copyWith(isLoading: false);
-      return tier != SubscriptionTier.free;
+      return state.isPaid || tier != SubscriptionTier.free;
     } catch (e) {
       state = state.copyWith(isLoading: false);
       // Offline is not "no purchases found": say the check failed.
@@ -318,11 +331,22 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final newTier =
-      await RevenueCatService.instance.purchasePackage(package);
+      var newTier = await RevenueCatService.instance.purchasePackage(package);
+      if (newTier == SubscriptionTier.free) {
+        // Store purchase succeeded but CustomerInfo didn't reflect it yet:
+        // force a restore so entitlements/receipts settle immediately.
+        try {
+          newTier = await RevenueCatService.instance.restorePurchases();
+        } catch (e) {
+          debugPrint('[Sub] Post-purchase restore fallback failed: $e');
+        }
+      }
+      if (newTier != null && newTier != SubscriptionTier.free) {
+        await _verifyWithServer();
+      }
       _syncState();
       state = state.copyWith(isLoading: false);
-      return newTier != null;
+      return newTier != null && newTier != SubscriptionTier.free;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,

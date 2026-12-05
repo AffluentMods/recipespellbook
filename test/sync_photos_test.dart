@@ -26,8 +26,10 @@ class _Server {
   int pushes = 0;
   bool refusesPictures = false;
 
-  /// The cookbooks it sends back with every push.
+  /// The cookbooks and recipes it sends back with every push.
   List<Map<String, dynamic>> cookbooksToPull = [];
+  List<Map<String, dynamic>> recipesToPull = [];
+  int presignBatches = 0;
 
   /// The cookbooks and recipes last pushed, by id.
   final cookbooks = <String, Map<String, dynamic>>{};
@@ -44,6 +46,13 @@ class _Server {
             if (refusesPictures) return json({'error': 'Daily upload limit reached'}, 429);
             pictures++;
             return json({'path': 'user1/picture$pictures.png', 'url': 'https://files.invalid/$pictures'});
+          case '/v1/images/presign-batch':
+            presignBatches++;
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            final paths = (body['paths'] as List? ?? const []).cast<String>();
+            return json({
+              'urls': {for (final p in paths) p: 'https://files.invalid/${p.split('/').last}'},
+            });
           case '/v1/images/user1/other_device.png':
             return json({'url': 'https://files.invalid/other_device.png'});
           case '/v1/sync/push':
@@ -55,7 +64,7 @@ class _Server {
             for (final r in (sent['recipes'] as List? ?? const []).cast<Map<String, dynamic>>()) {
               recipes[r['id'] as String] = r;
             }
-            return json({'serverTime': now, 'cursor': now, 'cookbooks': cookbooksToPull});
+            return json({'serverTime': now, 'cursor': now, 'cookbooks': cookbooksToPull, 'recipes': recipesToPull});
           case '/v1/family/shared':
             return json({'serverTime': now, 'shares': <Object>[]});
         }
@@ -165,6 +174,42 @@ void main() {
         await until(() => server.pictures == 8);
         expect(server.pictures, 8);
         expect(SyncService.instance.photosStuck, isFalse);
+      }, () => server.client);
+    });
+
+    test('synced recipe photos from another device are downloaded locally via presign-batch', () async {
+      await http.runWithClient(() async {
+        server.cookbooksToPull = [
+          {
+            'id': 'book',
+            'name': 'Synced Book',
+            'createdAt': '2026-01-01T00:00:00.000Z',
+            'updatedAt': '2026-01-02T00:00:00.000Z',
+          },
+        ];
+        server.recipesToPull = [
+          {
+            'id': 'rec1',
+            'cookbookId': 'book',
+            'title': 'Synced Pasta',
+            'imagePath': 'user1/pasta_other.png',
+            'createdAt': '2026-01-01T00:00:00.000Z',
+            'updatedAt': '2026-01-02T00:00:00.000Z',
+          },
+        ];
+        await sync();
+
+        final row = await (phone.db.select(phone.db.recipes)..where((r) => r.id.equals('rec1'))).getSingle();
+        expect(row.imageServerPath, 'user1/pasta_other.png');
+        expect(row.imagePath, isNotNull);
+        expect(File(row.imagePath!).existsSync(), isTrue);
+        expect(server.presignBatches, 1);
+        expect(server.pictures, 0);
+
+        // Next sync keeps the local file without calling presign-batch again.
+        await sync();
+        expect(server.presignBatches, 1);
+        expect(server.pictures, 0);
       }, () => server.client);
     });
   });

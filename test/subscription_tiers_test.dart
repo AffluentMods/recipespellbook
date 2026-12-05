@@ -73,6 +73,15 @@ void main() {
 
       expect(rc.currentTier, SubscriptionTier.family);
     });
+
+    test('Google Play base-plan product ID suffix still grants Premium', () {
+      final info = _info();
+      info['allPurchasedProductIdentifiers'] = ['${RCConfig.premiumLifetimeId}:base-plan'];
+      rc.debugSyncFromCustomerInfo(info);
+
+      expect(rc.currentTier, SubscriptionTier.premium);
+      expect(rc.storeTier, SubscriptionTier.premium);
+    });
   });
 
   group('Restore on a phone', () {

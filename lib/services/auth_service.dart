@@ -211,6 +211,10 @@ class AuthService {
     final result = await _refreshUser(jwt);
     final user = result.user;
     if (user == null) return null;
+    if (result.renewedToken != null) {
+      _currentJwt = result.renewedToken;
+      await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: result.renewedToken!));
+    }
     _currentUser = user;
     try {
       await _saveUser(user);
@@ -235,9 +239,10 @@ class AuthService {
   /// Restores saved session from secure storage. Never throws: when the
   /// session cannot be read this run starts signed out.
   ///
-  /// The saved session is only deleted when the server says the token is no
-  /// longer valid (401 or 403). An unreachable server, a server error, a rate
-  /// limit or a storage that cannot be read keeps it for the next start.
+  /// The saved session is only deleted when the API explicitly rejects the
+  /// token (HTTP 401 with JSON). A 403 (e.g. Cloudflare WAF), an unreachable
+  /// server, a server error, a rate limit, or storage that cannot be read
+  /// keeps it for the next start.
   Future<AuthState> initialize() async {
     String? jwt;
     String? userJson;
@@ -265,13 +270,15 @@ class AuthService {
     final result = await _refreshUser(jwt);
     final user = result.user;
     if (user != null) {
-      // Server confirmed the JWT is valid: use the refreshed user data.
-      _currentJwt = jwt;
+      // Server confirmed the JWT is valid: use the refreshed user data (and any renewed token).
+      final activeJwt = result.renewedToken ?? jwt;
+      _currentJwt = activeJwt;
       _currentUser = user;
       await _bestEffort('save the account', () => _saveUser(user));
-      // Moves a token saved before the iOS accessibility change to it.
-      if (isIOS) await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: jwt));
-      return AuthState(user: user, jwt: jwt);
+      if (result.renewedToken != null || isIOS) {
+        await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: activeJwt));
+      }
+      return AuthState(user: user, jwt: activeJwt);
     }
 
     if (result.rejected) {
@@ -614,12 +621,11 @@ class AuthService {
 
   /// Refresh user data from the API using existing JWT.
   ///
-  /// `rejected` is true only when the server said the token is no longer
-  /// valid (401 or 403): then the session is over. Anything else without a
-  /// user (offline, a timeout, a 5xx or Cloudflare 52x answer, a 429, an
-  /// answer that is not the account) means the server could not confirm it
-  /// right now, and `error` says why.
-  Future<({AuthUser? user, bool rejected, AuthError? error})> _refreshUser(String jwt) async {
+  /// `rejected` is true only when our API explicitly says the token is no
+  /// longer valid (HTTP 401 with a JSON API response): then the session is
+  /// over. A 403 (e.g. Cloudflare WAF / proxy), offline, a timeout, a 5xx,
+  /// a 429, or an HTML error page keeps the saved session intact.
+  Future<({AuthUser? user, String? renewedToken, bool rejected, AuthError? error})> _refreshUser(String jwt) async {
     try {
       final uri = Uri.parse('$_apiBaseUrl/v1/auth/me');
       final response = await http.get(
@@ -630,21 +636,36 @@ class AuthService {
         },
       ).timeout(const Duration(seconds: 10));
 
-      if (response.statusCode == 401 || response.statusCode == 403) {
-        return (user: null, rejected: true, error: null);
+      if (response.statusCode == 401) {
+        final ct = (response.headers['content-type'] ?? '').toLowerCase();
+        final bodyTrim = response.body.trimLeft();
+        final isApiJson = ct.contains('application/json') || bodyTrim.startsWith('{');
+        if (isApiJson) {
+          return (user: null, renewedToken: null, rejected: true, error: null);
+        }
+        debugPrint('[Auth] /me answered non-JSON 401 (proxy/WAF): keeping the session');
+        return (user: null, renewedToken: null, rejected: false, error: AuthError.network);
       }
       if (response.statusCode != 200) {
         debugPrint('[Auth] /me answered ${response.statusCode}: keeping the session');
-        return (user: null, rejected: false, error: response.statusCode >= 500 ? AuthError.server : AuthError.network);
+        return (
+          user: null,
+          renewedToken: null,
+          rejected: false,
+          error: response.statusCode >= 500 ? AuthError.server : AuthError.network,
+        );
       }
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final userJson = data['user'] as Map<String, dynamic>? ?? data;
-      return (user: AuthUser.fromJson(userJson), rejected: false, error: null);
+      final renewed = data['token'] is String && (data['token'] as String).isNotEmpty
+          ? data['token'] as String
+          : null;
+      return (user: AuthUser.fromJson(userJson), renewedToken: renewed, rejected: false, error: null);
     } catch (e) {
       // Offline, a timeout, or a 200 whose body is not the account (an
       // error page from a proxy): the server did not confirm the token.
       debugPrint('[Auth] Refresh user failed: $e');
-      return (user: null, rejected: false, error: _errorFor(e));
+      return (user: null, renewedToken: null, rejected: false, error: _errorFor(e));
     }
   }
 

@@ -494,15 +494,18 @@ class RevenueCatService {
     // "already purchased" while the app still shows Free.
     final owned = info.allPurchasedProductIdentifiers;
     // Known paid lifetime product ids across App Store / Play / Test Store.
+    // Match both exact IDs and Google Play base-plan suffixes (e.g. id:plan).
     const paidLifetimeIds = <String>[
       RCConfig.premiumLifetimeId, // rs_premium_lifetime
       RCConfig.familyLifetimeId,  // rs_family_lifetime (legacy)
       'lifetime',                 // RevenueCat Test Store
     ];
-    final ownsPaid = owned.any(paidLifetimeIds.contains);
+    bool matchesId(String productId, String expected) =>
+        productId == expected || productId.startsWith('$expected:');
+    final ownsPaid = owned.any((id) => paidLifetimeIds.any((p) => matchesId(id, p)));
 
     if (entitlements.containsKey(RCConfig.familyEntitlement) ||
-        owned.contains(RCConfig.familyLifetimeId)) {
+        owned.any((id) => matchesId(id, RCConfig.familyLifetimeId))) {
       _storeTier = SubscriptionTier.family; // grandfathered legacy family buyers
     } else if (entitlements.isNotEmpty || ownsPaid) {
       _storeTier = SubscriptionTier.premium;

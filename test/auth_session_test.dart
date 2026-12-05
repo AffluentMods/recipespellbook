@@ -75,18 +75,39 @@ void main() {
     expect(jsonDecode(_keychain['auth_user']!)['tier'], 'family');
   });
 
-  for (final status in [401, 403]) {
-    test('a $status ends the session and forgets it', () async {
-      _saveSession();
-      final state = await http.runWithClient(AuthService.instance.initialize, () => _server(status, body: '{}'));
+  test('a JSON 401 ends the session and forgets it', () async {
+    _saveSession();
+    final state = await http.runWithClient(AuthService.instance.initialize, () => _server(401, body: '{}'));
 
-      expect(state.isSignedIn, isFalse);
-      expect(_keychain.containsKey('auth_jwt'), isFalse);
-      expect(_keychain.containsKey('auth_user'), isFalse);
-    });
-  }
+    expect(state.isSignedIn, isFalse);
+    expect(_keychain.containsKey('auth_jwt'), isFalse);
+    expect(_keychain.containsKey('auth_user'), isFalse);
+  });
 
-  for (final status in [500, 502, 503, 520, 522, 429, 404]) {
+  test('a non-JSON 401 (proxy/WAF) keeps the saved session', () async {
+    _saveSession();
+    final state = await http.runWithClient(
+      AuthService.instance.initialize,
+      () => _server(401, body: '<html>Unauthorized</html>'),
+    );
+
+    expect(state.isSignedIn, isTrue);
+    expect(_keychain['auth_jwt'], 'jwt');
+  });
+
+  test('a renewed token from /me is persisted', () async {
+    _saveSession();
+    final state = await http.runWithClient(
+      AuthService.instance.initialize,
+      () => _server(200, body: jsonEncode({'user': _cook, 'token': 'jwt_renewed'})),
+    );
+
+    expect(state.isSignedIn, isTrue);
+    expect(state.jwt, 'jwt_renewed');
+    expect(_keychain['auth_jwt'], 'jwt_renewed');
+  });
+
+  for (final status in [403, 500, 502, 503, 520, 522, 429, 404]) {
     test('a $status keeps the saved session', () async {
       _saveSession();
       final state = await http.runWithClient(

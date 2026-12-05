@@ -424,6 +424,11 @@ class SyncService {
       } catch (e) {
         debugPrint('[Sync] Cover download failed (non-fatal): $e');
       }
+      try {
+        if (await _downloadRecipeImages()) _morePhotos = true;
+      } catch (e) {
+        debugPrint('[Sync] Recipe image download failed (non-fatal): $e');
+      }
     }
 
     this.health.value = health;
@@ -835,6 +840,60 @@ class SyncService {
           .write(CookbooksCompanion(imagePath: Value(local))));
       fetched++;
     }
+  }
+
+  /// Fetch recipe photos that came from another device, saving them locally so
+  /// scrolling and offline viewing use local files with zero server lookups.
+  /// Resolves presigned URLs in one batch request (up to [limit] per sync) and
+  /// returns true when more photos remain for the next background pass.
+  Future<bool> _downloadRecipeImages({int limit = 60}) async {
+    if (!supportsLocalFileSystem) return false;
+    final db = _db!;
+    final waiting = await (db.select(db.recipes)
+          ..where((r) => r.imageServerPath.isNotNull() & r.deletedAt.isNull()))
+        .get();
+
+    final needed = <Recipe>[];
+    for (final r in waiting) {
+      final path = r.imagePath;
+      final cloud = r.imageServerPath!;
+      final hasFile = path != null &&
+          !ImageService.isServerPath(path) &&
+          !path.startsWith('http') &&
+          localFileExists(path);
+      if (hasFile || !ImageService.isServerPath(cloud)) continue;
+      needed.add(r);
+    }
+    if (needed.isEmpty) return false;
+
+    final batch = needed.take(limit).toList();
+    final hasMore = needed.length > batch.length;
+    final cloudPaths = [for (final r in batch) r.imageServerPath!];
+    final urls = await ImageService.instance.getImageUrls(cloudPaths);
+    if (urls.isEmpty) return false;
+
+    var downloaded = 0;
+    const concurrency = 4;
+    for (var i = 0; i < batch.length; i += concurrency) {
+      final chunk = batch.skip(i).take(concurrency).toList();
+      await Future.wait(chunk.map((r) async {
+        final cloud = r.imageServerPath!;
+        final url = urls[cloud];
+        if (url == null) return;
+        final local = await ImageService.instance.downloadAndSaveImage(
+          url,
+          'recipe_${cloud.split('/').last}',
+        );
+        if (local == null) return;
+        await runAsRemote(() => (db.update(db.recipes)..where((t) => t.id.equals(r.id)))
+            .write(RecipesCompanion(imagePath: Value(local))));
+        downloaded++;
+      }));
+    }
+    if (downloaded > 0) {
+      debugPrint('[Sync] Downloaded $downloaded recipe photo(s) locally${hasMore ? ' (more waiting)' : ''}');
+    }
+    return hasMore && downloaded > 0;
   }
 
   /// What a cover from the server becomes here. Like a recipe photo it never
