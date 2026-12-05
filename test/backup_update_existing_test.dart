@@ -1,10 +1,17 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/services/export_import_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late ExportImportService service;
 
@@ -127,5 +134,48 @@ void main() {
     final slowCooker = cookbooks.firstWhere((c) => c.name == 'Slow Cooker and Instant Pot');
     final slowRecipes = await (db.select(db.recipes)..where((r) => r.cookbookId.equals(slowCooker.id))).get();
     expect(slowRecipes.single.title, 'Mississippi Pot Roast');
+  });
+
+  test('importFromZipPath measures packed length before decodeBuffer consumes the stream', () async {
+    final tempDir = Directory.systemTemp.createTempSync('rsb_large_zip_');
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => tempDir.path,
+    );
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), null));
+
+    // Create a zip whose uncompressed payload exceeds restoreLimits(0) (64 MB)
+    // but stays well within restoreLimits(packedLength).
+    final zipPath = p.join(tempDir.path, 'large.zip');
+    final encoder = ZipFileEncoder()..create(zipPath);
+    final dataJson = jsonEncode({
+      'version': '2.0',
+      'cookbooks': [
+        {
+          'cookbook': {'id': 'cb1', 'name': 'Big Book'},
+          'recipes': [
+            {
+              'id': 'r1',
+              'title': 'Big Photo Recipe',
+              'imagePath': 'images/photo.jpg',
+              'ingredients': [{'sortOrder': 0, 'name': 'salt'}],
+              'steps': [{'sortOrder': 0, 'instruction': 'Mix'}],
+            },
+          ],
+        },
+      ],
+    });
+    encoder.addArchiveFile(ArchiveFile('data.json', utf8.encode(dataJson).length, utf8.encode(dataJson)));
+    // 66 MB of incompressible-ish data? Actually 2 x 34 MB stored entries = 68 MB packed & unpacked.
+    final chunk = Uint8List(34 * 1024 * 1024);
+    encoder.addArchiveFile(ArchiveFile.noCompress('images/photo.jpg', chunk.length, chunk));
+    encoder.addArchiveFile(ArchiveFile.noCompress('images/extra.jpg', chunk.length, chunk));
+    encoder.close();
+
+    final result = await service.importFromZipPath(zipPath, updateExisting: true);
+    expect(result.failure, isNot(ImportFailure.tooLarge));
+    expect(result.success, isTrue, reason: result.message);
   });
 }

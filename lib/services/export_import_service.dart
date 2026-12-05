@@ -926,12 +926,13 @@ class ExportImportService {
           updateExisting: updateExisting,
         );
       }
+      final packedLength = input.length;
       // Reads the list of files only: nothing is unpacked until asked for,
       // and then within the limits of [restoreLimits].
       final archive = ZipDecoder().decodeBuffer(input);
       return await _importFromArchive(
         archive,
-        unzip: restoreLimits(input.length),
+        unzip: restoreLimits(packedLength),
         onProgress: onProgress,
         updateExisting: updateExisting,
       );
