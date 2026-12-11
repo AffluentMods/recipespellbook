@@ -138,6 +138,7 @@ class AppSettings {
   final ThemeMode themeMode;
   final bool kitchenBuddyEnabled; // Enables Kitchen Buddy companion mode
   final MeasurementSystem measurementSystem; // US or Metric
+  final bool autoConvertUnits; // When false, recipes always start in their original units
   final Color seedColor; // Derived from appTheme
   final String? currentCookbookId; // Currently selected cookbook
   final String languageCode; // Language code (en, es, de)
@@ -199,6 +200,7 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.kitchenBuddyEnabled = false,
     this.measurementSystem = MeasurementSystem.us,
+    this.autoConvertUnits = true,
     this.currentCookbookId,
     this.languageCode = 'system',
     this.quickAccessShowHistory = true,
@@ -235,6 +237,7 @@ class AppSettings {
     ThemeMode? themeMode,
     bool? kitchenBuddyEnabled,
     MeasurementSystem? measurementSystem,
+    bool? autoConvertUnits,
     String? currentCookbookId,
     String? languageCode,
     bool? quickAccessShowHistory,
@@ -266,6 +269,7 @@ class AppSettings {
       themeMode: themeMode ?? this.themeMode,
       kitchenBuddyEnabled: kitchenBuddyEnabled ?? this.kitchenBuddyEnabled,
       measurementSystem: measurementSystem ?? this.measurementSystem,
+      autoConvertUnits: autoConvertUnits ?? this.autoConvertUnits,
       currentCookbookId: currentCookbookId ?? this.currentCookbookId,
       languageCode: languageCode ?? this.languageCode,
       quickAccessShowHistory: quickAccessShowHistory ?? this.quickAccessShowHistory,
@@ -373,6 +377,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _householdServingsKey = 'household_servings';
   static const _ingredientLayoutKey = 'ingredient_layout';
   static const _showSurpriseMeKey = 'show_surprise_me';
+  static const _autoConvertUnitsKey = 'auto_convert_units';
 
   /// The Home sections turned off, by [HomeSection] name.
   static const homeHiddenSectionsKey = 'home_hidden_sections';
@@ -441,6 +446,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
           (m) => m.name == measurementString,
       orElse: () => MeasurementSystem.us,
     );
+    final autoConvertUnits = prefs.getBool(_autoConvertUnitsKey) ?? true;
 
     // Load current cookbook
     final currentCookbookId = prefs.getString(_cookbookKey);
@@ -543,6 +549,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       themeMode: themeMode,
       kitchenBuddyEnabled: kitchenBuddyEnabled,
       measurementSystem: measurementSystem,
+      autoConvertUnits: autoConvertUnits,
       currentCookbookId: currentCookbookId,
       languageCode: languageCode,
       quickAccessShowHistory: quickAccessShowHistory,
@@ -691,6 +698,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_measurementKey, system.name);
     state = state.copyWith(measurementSystem: system);
+  }
+
+  Future<void> setAutoConvertUnits(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_autoConvertUnitsKey, enabled);
+    state = state.copyWith(autoConvertUnits: enabled);
   }
 
   Future<void> setCurrentCookbook(String? cookbookId) async {

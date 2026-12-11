@@ -200,6 +200,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           currentSystem: s.measurementSystem,
           onSystemSelected: (v) => ref.read(settingsProvider.notifier).setMeasurementSystem(v),
         ) : null,
+        _m('Auto-convert recipe units', 'convert units original metric imperial default') ? SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          secondary: _SettingIcon(Icons.swap_horiz, color: Theme.of(context).colorScheme.primary),
+          title: const Text('Auto-convert recipe units', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+          subtitle: Text(
+            s.autoConvertUnits
+                ? 'Automatically convert ingredients to ${s.measurementSystem.displayName}'
+                : 'Off: always keep each recipe in its original units',
+            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          value: s.autoConvertUnits,
+          onChanged: (v) => ref.read(settingsProvider.notifier).setAutoConvertUnits(v),
+        ) : null,
         _m(l10n.settingsAllergies, 'allergy') ? _Tile(
           icon: Icons.warning_amber,
           title: l10n.settingsAllergies,

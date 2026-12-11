@@ -211,14 +211,35 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     super.initState();
     _tabController = TabController(length: 2, vsync: this, initialIndex: 0);
 
-    // Apply measurement system preference as default conversion
-    final measurementPref = ref.read(settingsProvider).measurementSystem;
-    _unitConversion = measurementPref == MeasurementSystem.metric
-        ? _UnitConversion.toMetric
-        : _UnitConversion.toImperial;
+    // Apply measurement system preference as default conversion (unless auto-convert is off)
+    _unitConversion = _defaultConversionFor(ref.read(settingsProvider));
 
     _loadRecipe();
     _viewTimer.start(widget.recipeId);
+  }
+
+  _UnitConversion _defaultConversionFor(AppSettings settings) {
+    if (!settings.autoConvertUnits) return _UnitConversion.none;
+    return settings.measurementSystem == MeasurementSystem.metric
+        ? _UnitConversion.toMetric
+        : _UnitConversion.toImperial;
+  }
+
+  Future<void> _openUnitSettings() async {
+    final before = ref.read(settingsProvider);
+    await context.push('/settings');
+    if (!mounted) return;
+    final after = ref.read(settingsProvider);
+    if (after.autoConvertUnits != before.autoConvertUnits ||
+        after.measurementSystem != before.measurementSystem) {
+      setState(() => _unitConversion = _defaultConversionFor(after));
+    }
+  }
+
+  String _defaultUnitSummary(AppSettings settings) {
+    return settings.autoConvertUnits
+        ? 'Default: ${settings.measurementSystem.displayName}'
+        : 'Default: Always original';
   }
 
   @override
@@ -526,6 +547,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onScaleChanged: (scale) => setState(() => _scaleFactor = scale),
           unitConversion: _unitConversion,
           onConversionChanged: (mode) => setState(() => _unitConversion = mode),
+          defaultUnitSummary: _defaultUnitSummary(ref.watch(settingsProvider)),
+          onOpenUnitSettings: _openUnitSettings,
           onAddToMealPlan: _showAddToMealPlanSheet,
           onAddToShopping: _showAddToShoppingSheet,
           compact: desktop,
@@ -753,6 +776,8 @@ class _RecipeActionBar extends StatelessWidget {
   final ValueChanged<double> onScaleChanged;
   final _UnitConversion unitConversion;
   final ValueChanged<_UnitConversion> onConversionChanged;
+  final String defaultUnitSummary;
+  final VoidCallback onOpenUnitSettings;
   final VoidCallback onAddToMealPlan;
   final VoidCallback onAddToShopping;
 
@@ -769,6 +794,8 @@ class _RecipeActionBar extends StatelessWidget {
     required this.onScaleChanged,
     required this.unitConversion,
     required this.onConversionChanged,
+    required this.defaultUnitSummary,
+    required this.onOpenUnitSettings,
     required this.onAddToMealPlan,
     required this.onAddToShopping,
     this.compact = false,
@@ -944,7 +971,18 @@ class _RecipeActionBar extends StatelessWidget {
                   child: Text(units.convertResetToOriginal),
                 ),
               ),
-            const SizedBox(height: 16),
+            const Divider(height: 24),
+            ListTile(
+              leading: Icon(Icons.settings_outlined, color: theme.colorScheme.onSurfaceVariant),
+              title: const Text('Change default in Settings'),
+              subtitle: Text(defaultUnitSummary),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.pop(ctx);
+                onOpenUnitSettings();
+              },
+            ),
+            const SizedBox(height: 12),
           ],
         )),
       ),
