@@ -327,24 +327,14 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
 class _StatItem extends StatelessWidget {
   final String value;
   final String label;
-  final IconData? icon;
-  const _StatItem({required this.value, required this.label, this.icon});
+  const _StatItem({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            if (icon != null) ...[
-              const SizedBox(width: 2),
-              Icon(icon, size: 18, color: context.appColors.accent),
-            ],
-          ],
-        ),
+        Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 2),
         Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
       ],

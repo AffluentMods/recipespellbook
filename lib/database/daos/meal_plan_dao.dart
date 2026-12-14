@@ -17,7 +17,7 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     final endOfDay = DateTime(date.year, date.month, date.day + 1);
 
     final query = select(mealPlans).join([
-      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId) & recipes.deletedAt.isNull()),
+      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId)),
     ])
       ..where(mealPlans.deletedAt.isNull())
       ..where(mealPlans.date.isBiggerOrEqualValue(startOfDay))
@@ -40,7 +40,7 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     final endOfRange = DateTime(end.year, end.month, end.day);
 
     final query = select(mealPlans).join([
-      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId) & recipes.deletedAt.isNull()),
+      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId)),
     ])
       ..where(mealPlans.deletedAt.isNull())
       ..where(mealPlans.date.isBiggerOrEqualValue(startOfRange))
@@ -59,7 +59,7 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
   Future<List<MealPlanWithRecipe>> getMealPlansWithRecipesInRange(
       DateTime start, DateTime end) {
     final query = select(mealPlans).join([
-      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId) & recipes.deletedAt.isNull()),
+      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId)),
     ])
       ..where(mealPlans.deletedAt.isNull())
       ..where(mealPlans.date.isBiggerOrEqualValue(DateTime(start.year, start.month, start.day)))
