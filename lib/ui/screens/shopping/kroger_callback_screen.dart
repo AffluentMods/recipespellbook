@@ -30,6 +30,14 @@ class _KrogerCallbackScreenState extends State<KrogerCallbackScreen> {
   }
 
   Future<void> _processCallback() async {
+    if (!kGroceryIntegrationsEnabled) {
+      setState(() {
+        _loading = false;
+        _success = false;
+        _message = 'krogerConnectFailed';
+      });
+      return;
+    }
     if (widget.error != null) {
       setState(() {
         _loading = false;

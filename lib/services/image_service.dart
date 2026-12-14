@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../services/auth_service.dart';
+import '../utils/clip_request.dart' show isLocalOrPrivateHost;
 import '../utils/platform_utils.dart';
 
 // ════════════════════════════════════════════
@@ -712,12 +713,44 @@ class ImageService {
     }
   }
 
+  static const _maxRedirects = 5;
+
   /// GET [uri] as image bytes, or null for a bad status, an oversize body or
   /// something that is not an image.
+  ///
+  /// Follows redirects manually so every hop is re-checked against HTTPS and
+  /// private/loopback host rules before connecting.
   Future<Uint8List?> _fetchImageBytes(http.Client client, Uri uri) async {
-    final streamed = await client.send(http.Request('GET', uri));
+    var current = uri;
+    late http.StreamedResponse streamed;
+
+    for (var hop = 0; hop <= _maxRedirects; hop++) {
+      if (current.scheme != 'https' || current.host.isEmpty || isLocalOrPrivateHost(current.host)) {
+        debugPrint('[ImageService] Refusing non-HTTPS or private image host: ${current.host}');
+        return null;
+      }
+      final req = http.Request('GET', current)..followRedirects = false;
+      streamed = await client.send(req);
+
+      final isRedirect = streamed.statusCode == 301 ||
+          streamed.statusCode == 302 ||
+          streamed.statusCode == 303 ||
+          streamed.statusCode == 307 ||
+          streamed.statusCode == 308;
+      if (!isRedirect) break;
+
+      final location = streamed.headers['location'];
+      unawaited(streamed.stream.listen(null).cancel());
+      if (location == null || location.isEmpty || hop == _maxRedirects) {
+        debugPrint('[ImageService] Redirect failed or exceeded limit');
+        return null;
+      }
+      current = current.resolve(location);
+    }
+
     if (streamed.statusCode != 200) {
       debugPrint('[ImageService] Download failed: ${streamed.statusCode}');
+      unawaited(streamed.stream.listen(null).cancel());
       return null;
     }
     // Reject oversize responses up-front by Content-Length when present…

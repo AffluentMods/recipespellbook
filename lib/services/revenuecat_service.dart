@@ -320,7 +320,8 @@ class RevenueCatService {
   @visibleForTesting
   void debugSyncFromCustomerInfo(Map<String, dynamic> json) => _syncFromCustomerInfo(CustomerInfo.fromJson(json));
 
-  /// Manually set tier (for testing or admin override).
+  /// Manually set tier (for testing only).
+  @visibleForTesting
   void setTier(SubscriptionTier tier) {
     if (tier != _currentTier) {
       _currentTier = tier;
@@ -495,10 +496,10 @@ class RevenueCatService {
     final owned = info.allPurchasedProductIdentifiers;
     // Known paid lifetime product ids across App Store / Play / Test Store.
     // Match both exact IDs and Google Play base-plan suffixes (e.g. id:plan).
-    const paidLifetimeIds = <String>[
+    final paidLifetimeIds = <String>[
       RCConfig.premiumLifetimeId, // rs_premium_lifetime
       RCConfig.familyLifetimeId,  // rs_family_lifetime (legacy)
-      'lifetime',                 // RevenueCat Test Store
+      if (kDebugMode) 'lifetime', // RevenueCat Test Store (debug only)
     ];
     bool matchesId(String productId, String expected) =>
         productId == expected || productId.startsWith('$expected:');

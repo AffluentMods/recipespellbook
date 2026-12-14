@@ -590,12 +590,16 @@ class VideoRecipeImporter {
     const platform = VideoPlatform.tiktok;
     var current = Uri.parse(link.url);
     for (var hop = 0; hop < 6; hop++) {
+      if (current.scheme != 'https' ||
+          !(current.host == 'tiktok.com' || current.host.endsWith('.tiktok.com'))) {
+        throw const VideoImportException(VideoImportFailure.unavailable, platform);
+      }
       final request = http.Request('GET', current)
         ..followRedirects = false
         ..headers.addAll(RecipeImportEngine.pageHeaders(mobile: true));
       final response = await _guard(platform, client.send(request), requestTimeout);
       // Only the address it leads to is wanted, not the page.
-      unawaited(response.stream.drain<void>().catchError((_) {}));
+      unawaited(response.stream.listen(null).cancel());
       final status = response.statusCode;
       if (status >= 300 && status < 400) {
         final location = response.headers['location'];
@@ -685,10 +689,10 @@ class VideoRecipeImporter {
     Uri url, {
     Map<String, String>? headers,
     Duration? timeout,
-  }) {
+  }) async {
     // Read no further than a page can be: a link to the film itself is not
     // downloaded.
-    return _guard(
+    final response = await _guard(
         platform,
         getLimited(
           url,
@@ -698,6 +702,10 @@ class VideoRecipeImporter {
           timeout: timeout ?? requestTimeout,
         ),
         timeout ?? requestTimeout);
+    if (isOverLimit(response, maxPageBytes)) {
+      throw VideoImportException(VideoImportFailure.unavailable, platform);
+    }
+    return response;
   }
 
   /// Runs [work], turning what can go wrong on the way into a

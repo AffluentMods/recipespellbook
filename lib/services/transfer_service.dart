@@ -302,9 +302,18 @@ class TransferService {
 
   /// Downloads the bundle behind [code].
   Future<Map<String, dynamic>> _download(String code) async {
+    final cleanCode = code.trim();
+    if (cleanCode.isEmpty ||
+        cleanCode.contains('/') ||
+        cleanCode.contains('\\') ||
+        cleanCode.contains('..') ||
+        cleanCode.contains('?') ||
+        cleanCode.contains('#')) {
+      throw const TransferException(TransferFailure.codeNotFound);
+    }
     // The claim endpoint doesn't require auth (receiver might not be signed in)
     final response = await _reach(
-      () => _auth.get('/v1/transfer/$code', timeout: const Duration(seconds: 120)),
+      () => _auth.get('/v1/transfer/${Uri.encodeComponent(cleanCode)}', timeout: const Duration(seconds: 120)),
     );
 
     if (response.statusCode == 404) throw const TransferException(TransferFailure.codeNotFound);

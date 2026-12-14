@@ -8,8 +8,12 @@ import '../database/database.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../utils/platform_utils.dart';
 import 'auth_service.dart';
+import 'collab_service.dart';
+import 'family_service.dart';
 import 'grocery_service.dart';
 import 'imported_recipe_saver.dart';
+import 'revenuecat_service.dart';
+import 'sync_service.dart';
 
 /// What "Delete all data" removes from this device besides the database:
 /// the app's photos, everything kept in preferences (every setting, the
@@ -65,6 +69,24 @@ class DeviceDataWiper {
       } catch (e) {
         debugPrint('[Wipe] Photos: $e');
       }
+      if (documentsDir == null) {
+        // Also remove any pending transfer bundle and cached remote photos.
+        try {
+          final supportDir = await getApplicationSupportDirectory();
+          for (final name in const ['transfer_bundle.json', 'transfer_bundle.txt']) {
+            final f = File(p.join(supportDir.path, name));
+            if (f.existsSync()) await f.delete();
+          }
+        } catch (e) {
+          debugPrint('[Wipe] Transfer bundle: $e');
+        }
+        try {
+          final tempDir = await getTemporaryDirectory();
+          await _delete(Directory(p.join(tempDir.path, 'remote_photos')));
+        } catch (e) {
+          debugPrint('[Wipe] Remote photos: $e');
+        }
+      }
     }
 
     try {
@@ -84,6 +106,14 @@ class DeviceDataWiper {
       debugPrint('[Wipe] Session: $e');
     }
     await AuthService.instance.forgetLastBoundUserId();
+    try {
+      await CollabService.instance.reset();
+      FamilyService.instance.reset();
+      SyncService.instance.reset();
+      RevenueCatService.instance.reset();
+    } catch (e) {
+      debugPrint('[Wipe] Service state: $e');
+    }
   }
 
   static Future<void> _wipePhotos(String docs, Set<String> referenced, {required bool shared}) async {

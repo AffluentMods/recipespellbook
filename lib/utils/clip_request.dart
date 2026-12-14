@@ -172,7 +172,12 @@ class _BoundedInflateOutput extends OutputStream {
 /// Whether [host] names this device or a private network: such an address
 /// is never fetched for a link that came from outside the app.
 bool isLocalOrPrivateHost(String host) {
-  final h = host.toLowerCase();
+  // Strip trailing DNS root dot(s) so "localhost." / "127.0.0.1." cannot bypass checks.
+  var h = host.trim().toLowerCase();
+  while (h.endsWith('.')) {
+    h = h.substring(0, h.length - 1);
+  }
+  if (h.isEmpty) return true;
   if (h == 'localhost' || h.endsWith('.localhost')) return true;
   if (h.endsWith('.local') || h.endsWith('.internal') || h.endsWith('.lan')) return true;
   // IPv6 literals (the loopback among them) are not recipe sites.
@@ -186,6 +191,13 @@ bool isLocalOrPrivateHost(String host) {
     if (a == 169 && b == 254) return true; // link-local
     if (a == 172 && b >= 16 && b <= 31) return true; // private
     if (a == 100 && b >= 64 && b <= 127) return true; // carrier-grade NAT
+  }
+  // Reject shorthand / octal / hex IPv4 forms (e.g. 127.1, 0177.0.0.1, 0x7f.1, 2130706433)
+  // whose labels are all numeric/hex so OS resolvers cannot map them to loopback/LAN.
+  final labels = h.split('.');
+  if (labels.every((l) => RegExp(r'^(0x[0-9a-f]+|\d+)$').hasMatch(l))) {
+    // Allow only already-checked standard non-private 4-octet decimal IPv4 without leading zeros.
+    if (m == null || labels.any((l) => l.length > 1 && l.startsWith('0'))) return true;
   }
   // A host name without a dot is a machine on the local network.
   return !h.contains('.');

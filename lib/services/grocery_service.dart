@@ -66,7 +66,7 @@ class CartAddResult {
 class GroceryService {
   static const _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
     // The macOS app is ad-hoc signed with no keychain-access-groups
     // entitlement, so the data protection keychain (the plugin default)
     // refuses every write with -34018. The login keychain works there.
@@ -106,8 +106,6 @@ class GroceryService {
   static const _krogerRedirectUri = 'recipespellbook://kroger-callback';
   static const _krogerAuthUrl =
       'https://api.kroger.com/v1/connect/oauth2/authorize';
-  static const _krogerTokenUrl =
-      'https://api.kroger.com/v1/connect/oauth2/token';
 
   // ────────────────────────────────────────────
   //  CONFIGURATION STATUS
@@ -412,7 +410,7 @@ class GroceryService {
       'client_id': _krogerPublicClientId,
       'redirect_uri': _krogerRedirectUri,
     });
-    debugPrint('[Kroger] OAuth URL: $authUri');
+    if (kDebugMode) debugPrint('[Kroger] OAuth URL: $authUri');
     try {
       return await launchUrl(authUri, mode: LaunchMode.externalApplication);
     } catch (e) {
@@ -496,7 +494,7 @@ class GroceryService {
 
   // ── Product search ──
 
-  static Future<List<GroceryProduct>> krogerSearch(String query) async {
+  static Future<List<GroceryProduct>> krogerSearch(String query, {bool isRetry = false}) async {
     var token = await _storage.read(key: _krogerSearchToken);
     if (token == null) {
       if (!await krogerAuthenticateForSearch()) return [];
@@ -505,8 +503,10 @@ class GroceryService {
     final locationId = await _storage.read(key: _krogerLocationId);
     try {
       var url = 'https://api.kroger.com/v1/products'
-          '?filter.term=${Uri.encodeComponent(query)}&filter.limit=5';
-      if (locationId != null) url += '&filter.locationId=$locationId';
+          '?filter.term=${Uri.encodeQueryComponent(query)}&filter.limit=5';
+      if (locationId != null) {
+        url += '&filter.locationId=${Uri.encodeQueryComponent(locationId)}';
+      }
 
       debugPrint('[Kroger] Search "$query"');
       final resp = await http.get(Uri.parse(url), headers: {
@@ -515,10 +515,10 @@ class GroceryService {
       }).timeout(const Duration(seconds: 15));
       debugPrint('[Kroger] → ${resp.statusCode}');
 
-      if (resp.statusCode == 401) {
+      if (resp.statusCode == 401 && !isRetry) {
         debugPrint('[Kroger] Search token expired, re-auth...');
         if (!await krogerAuthenticateForSearch()) return [];
-        return krogerSearch(query);
+        return await krogerSearch(query, isRetry: true);
       }
       if (resp.statusCode == 200) {
         final products = (jsonDecode(resp.body)['data'] as List?) ?? [];
@@ -557,7 +557,7 @@ class GroceryService {
   // ── Add to cart ──
 
   static Future<CartAddResult> krogerAddToCart(
-      List<Map<String, dynamic>> items) async {
+      List<Map<String, dynamic>> items, {bool isRetry = false}) async {
     final token = await _getKrogerCartToken();
     if (token == null) {
       return const CartAddResult(
@@ -591,8 +591,10 @@ class GroceryService {
           checkoutUrl: 'https://www.kroger.com/cart',
         );
       }
-      if (resp.statusCode == 401) {
-        if (await _krogerRefreshCartToken()) return krogerAddToCart(items);
+      if (resp.statusCode == 401 && !isRetry) {
+        if (await _krogerRefreshCartToken()) {
+          return await krogerAddToCart(items, isRetry: true);
+        }
         return const CartAddResult(
           success: false,
           message: 'Session expired. Please reconnect Kroger.',
@@ -621,7 +623,7 @@ class GroceryService {
     try {
       final resp = await http.get(
         Uri.parse('https://api.kroger.com/v1/locations'
-            '?filter.zipCode.near=$zipCode&filter.limit=5'),
+            '?filter.zipCode.near=${Uri.encodeQueryComponent(zipCode)}&filter.limit=5'),
         headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
       ).timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {

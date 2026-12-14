@@ -68,7 +68,7 @@ class AdminService {
   /// Approve a flag (removes the publication)
   Future<bool> approveFlag(String flagId) async {
     try {
-      final r = await _auth.post('/v1/admin/flags/$flagId/approve', {});
+      final r = await _auth.post('/v1/admin/flags/${Uri.encodeComponent(flagId)}/approve', {});
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -78,7 +78,7 @@ class AdminService {
   /// Reject a flag (keeps the publication published)
   Future<bool> rejectFlag(String flagId) async {
     try {
-      final r = await _auth.post('/v1/admin/flags/$flagId/reject', {});
+      final r = await _auth.post('/v1/admin/flags/${Uri.encodeComponent(flagId)}/reject', {});
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -88,7 +88,7 @@ class AdminService {
   /// Directly approve a pending_review publication (set to published)
   Future<bool> approvePublication(String pubId) async {
     try {
-      final r = await _auth.post('/v1/admin/publications/$pubId/approve', {});
+      final r = await _auth.post('/v1/admin/publications/${Uri.encodeComponent(pubId)}/approve', {});
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -98,7 +98,7 @@ class AdminService {
   /// Directly remove a publication
   Future<bool> removePublication(String pubId) async {
     try {
-      final r = await _auth.post('/v1/admin/publications/$pubId/remove', {});
+      final r = await _auth.post('/v1/admin/publications/${Uri.encodeComponent(pubId)}/remove', {});
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -122,7 +122,7 @@ class AdminService {
   /// Resolve a report ('remove' or 'dismiss')
   Future<bool> resolveReport(String reportId, String action) async {
     try {
-      final r = await _auth.post('/v1/admin/reports/$reportId/resolve', {'action': action});
+      final r = await _auth.post('/v1/admin/reports/${Uri.encodeComponent(reportId)}/resolve', {'action': action});
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -146,7 +146,7 @@ class AdminService {
   /// Resolve an account report ('ban', 'warn', 'dismiss')
   Future<bool> resolveAccountReport(String id, String action) async {
     try {
-      final r = await _auth.post('/v1/admin/account-reports/$id/resolve', {'action': action});
+      final r = await _auth.post('/v1/admin/account-reports/${Uri.encodeComponent(id)}/resolve', {'action': action});
       return r.statusCode == 200;
     } catch (_) {
       return false;

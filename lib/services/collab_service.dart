@@ -110,6 +110,34 @@ class CollabService {
     _dirtyCookbookRecipeIds = {};
   }
 
+  /// Clear all collaboration state on sign-out, account switch, or device wipe
+  /// so a previous account's permissions and cursors never carry over.
+  Future<void> reset() async {
+    _collabListIds = {};
+    _permissions = {};
+    _cookbookPermissions = {};
+    _cookbookOwners = {};
+    _dirtyCookbookRecipeIds = {};
+    _queuedFullPull = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final key in const [
+        _cursorKey,
+        _pushCursorKey,
+        _listsKey,
+        _permsKey,
+        _cookbookPermsKey,
+        _cookbookOwnersKey,
+        _dirtyRecipesKey,
+      ]) {
+        await prefs.remove(key);
+      }
+    } catch (e) {
+      debugPrint('[Collab] reset prefs error: $e');
+    }
+    revision.value++;
+  }
+
   /// Restore the known collab list ids on launch so we push their edits even
   /// before the first pull returns.
   Future<void> load() async {

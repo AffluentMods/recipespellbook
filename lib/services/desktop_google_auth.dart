@@ -74,7 +74,7 @@ class DesktopGoogleAuth {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     _server = server;
     final port = server.port;
-    final redirectUri = 'http://localhost:$port';
+    final redirectUri = 'http://127.0.0.1:$port';
 
     debugPrint('[DesktopGoogleAuth] Listening on $redirectUri');
 
@@ -141,24 +141,24 @@ class DesktopGoogleAuth {
 
         if (error != null) {
           debugPrint('[DesktopGoogleAuth] OAuth error: $error');
-          _sendResponse(request, 'Sign-in was cancelled or failed. You can close this tab.');
+          await _sendResponse(request, 'Sign-in was cancelled or failed. You can close this tab.');
           return null;
         }
 
         if (receivedState != state) {
           debugPrint('[DesktopGoogleAuth] State mismatch - possible CSRF');
-          _sendResponse(request, 'Sign-in failed (state mismatch). Please try again.');
+          await _sendResponse(request, 'Sign-in failed (state mismatch). Please try again.');
           return null;
         }
 
         if (authCode == null) {
           debugPrint('[DesktopGoogleAuth] No auth code in redirect');
-          _sendResponse(request, 'Sign-in failed. Please try again.');
+          await _sendResponse(request, 'Sign-in failed. Please try again.');
           return null;
         }
 
         // Show success page in browser
-        _sendResponse(request, 'Signed in successfully! You can close this tab and return to Recipe Spellbook.');
+        await _sendResponse(request, 'Signed in successfully! You can close this tab and return to Recipe Spellbook.');
         break;
       }
     } on TimeoutException {
@@ -185,7 +185,7 @@ class DesktopGoogleAuth {
 
   // ── Helpers ──
 
-  static void _sendResponse(HttpRequest request, String message) {
+  static Future<void> _sendResponse(HttpRequest request, String message) async {
     request.response
       ..statusCode = 200
       ..headers.contentType = ContentType.html
@@ -218,8 +218,8 @@ class DesktopGoogleAuth {
   </div>
 </body>
 </html>
-''')
-      ..close();
+''');
+    await request.response.close();
   }
 
   /// Generate a random 128-character code verifier for PKCE.

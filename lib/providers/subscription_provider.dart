@@ -211,6 +211,7 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
 
   /// Log out of RevenueCat on sign-out.
   Future<void> logout() async {
+    _verifiedFor = null;
     await RevenueCatService.instance.logout();
     _syncState();
   }
@@ -360,6 +361,7 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
 
   /// Reset to free tier (on sign-out).
   void reset() {
+    _verifiedFor = null;
     RevenueCatService.instance.reset();
     state = const SubscriptionStatus();
   }

@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../utils/clip_request.dart' show isLocalOrPrivateHost;
+
 /// A GET that reads no more of the answer than [maxBytes].
 ///
 /// `http.get` reads the whole body before anyone can look at it: a link to
@@ -14,6 +16,9 @@ import 'package:http/http.dart' as http;
 /// past [maxBytes]; then reading stops, and the answer holds the first
 /// `maxBytes + 1` bytes, so the caller can tell that it was too large.
 ///
+/// Redirects are followed manually (up to 5 hops) so every hop is re-checked
+/// for http/https scheme and non-private host, preventing SSRF via 3xx.
+///
 /// [timeout] is for the answer to start and for each part of the body
 /// after that. [client] is used when given; otherwise one is opened and
 /// closed here (`http.runWithClient` still decides which).
@@ -24,37 +29,61 @@ Future<http.Response> getLimited(
   Duration timeout = const Duration(seconds: 20),
   http.Client? client,
   bool Function(String contentType)? skipBody,
+  bool allowPrivateHost = false,
 }) async {
   final own = client == null ? http.Client() : null;
   final c = client ?? own!;
   try {
-    final request = http.Request('GET', url);
-    if (headers != null) request.headers.addAll(headers);
-    final streamed = await c.send(request).timeout(timeout);
-    final declared = streamed.contentLength;
+    var current = url;
+    http.StreamedResponse? streamed;
+    const maxHops = 5;
+    for (var hop = 0; hop <= maxHops; hop++) {
+      if ((current.scheme != 'http' && current.scheme != 'https') ||
+          current.host.isEmpty ||
+          (!allowPrivateHost && isLocalOrPrivateHost(current.host))) {
+        throw http.ClientException('Blocked unsafe redirect or host', current);
+      }
+      final request = http.Request('GET', current)..followRedirects = false;
+      if (headers != null) request.headers.addAll(headers);
+      final resp = await c.send(request).timeout(timeout);
+      if (resp.statusCode >= 300 && resp.statusCode < 400) {
+        final loc = resp.headers['location'];
+        unawaited(resp.stream.listen(null).cancel());
+        if (loc == null || loc.isEmpty || hop == maxHops) {
+          streamed = resp;
+          break;
+        }
+        current = current.resolve(loc);
+        continue;
+      }
+      streamed = resp;
+      break;
+    }
+    final finalStreamed = streamed!;
+    final declared = finalStreamed.contentLength;
     http.Response answer(List<int> bytes) => http.Response.bytes(
           bytes,
-          streamed.statusCode,
+          finalStreamed.statusCode,
           // The length the answer stated, also when its body was not read.
           headers: {
-            ...streamed.headers,
-            if (declared != null && !streamed.headers.containsKey('content-length')) 'content-length': '$declared',
+            ...finalStreamed.headers,
+            if (declared != null && !finalStreamed.headers.containsKey('content-length')) 'content-length': '$declared',
           },
-          request: streamed.request,
-          reasonPhrase: streamed.reasonPhrase,
-          isRedirect: streamed.isRedirect,
-          persistentConnection: streamed.persistentConnection,
+          request: finalStreamed.request,
+          reasonPhrase: finalStreamed.reasonPhrase,
+          isRedirect: finalStreamed.isRedirect,
+          persistentConnection: finalStreamed.persistentConnection,
         );
 
-    final type = (streamed.headers['content-type'] ?? '').toLowerCase();
+    final type = (finalStreamed.headers['content-type'] ?? '').toLowerCase();
     if ((skipBody?.call(type) ?? false) || (declared != null && declared > maxBytes)) {
       // Not read: cancelling the body closes the connection.
-      unawaited(streamed.stream.listen(null).cancel());
+      unawaited(finalStreamed.stream.listen(null).cancel());
       return answer(const []);
     }
 
     final body = BytesBuilder(copy: false);
-    await for (final chunk in streamed.stream.timeout(timeout)) {
+    await for (final chunk in finalStreamed.stream.timeout(timeout)) {
       if (body.length + chunk.length > maxBytes) {
         body.add(Uint8List.sublistView(Uint8List.fromList(chunk), 0, maxBytes + 1 - body.length));
         break; // leaving the loop cancels the rest of the body

@@ -218,6 +218,17 @@ class SyncService {
   /// Whether this session already asked the server to verify purchases.
   bool _purchaseVerified = false;
 
+  /// Reset in-memory session state on sign-out, account switch, or device wipe.
+  void reset() {
+    _purchaseVerified = false;
+    _photoRefused.clear();
+    _photoRun?.cancel();
+    _photoRun = null;
+    _morePhotos = false;
+    _photosStuck = false;
+    health.value = const SyncHealth();
+  }
+
   /// Kept for existing callers; the journal now tracks pending changes.
   void markPendingChanges() {}
 

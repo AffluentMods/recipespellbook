@@ -82,7 +82,7 @@ class RecipeImportEngine {
     var normalized = url.trim();
 
     // Fix missing scheme
-    if (!normalized.startsWith('http')) {
+    if (!RegExp(r'^https?://', caseSensitive: false).hasMatch(normalized)) {
       normalized = 'https://$normalized';
     }
 

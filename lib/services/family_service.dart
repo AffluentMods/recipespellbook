@@ -245,6 +245,11 @@ class FamilyService {
   FamilyInfo? get currentFamily => _cachedFamily;
   bool get isInFamily => _cachedFamily != null;
 
+  /// Clear cached family info on sign-out or account switch.
+  void reset() {
+    _cachedFamily = null;
+  }
+
   // ────────────────────────────────────
   //  FAMILY CRUD
   // ────────────────────────────────────
@@ -377,7 +382,7 @@ class FamilyService {
 
   Future<bool> removeMember(String targetUserId) async {
     try {
-      final r = await _auth.delete('/v1/family/members/$targetUserId');
+      final r = await _auth.delete('/v1/family/members/${Uri.encodeComponent(targetUserId)}');
       if (r.statusCode == 200) { await getFamily(); return true; }
     } catch (e) { debugPrint('[Family] remove: $e'); }
     return false;
@@ -414,7 +419,7 @@ class FamilyService {
   /// Get all shares for a specific cookbook or list that I own.
   Future<List<FamilyShareInfo>> getSharesForResource(String resourceType, String resourceId) async {
     try {
-      final r = await _auth.get('/v1/family/shares/$resourceType/$resourceId');
+      final r = await _auth.get('/v1/family/shares/${Uri.encodeComponent(resourceType)}/${Uri.encodeComponent(resourceId)}');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
         return (data['shares'] as List).map((s) => FamilyShareInfo.fromJson(s)).toList();
@@ -465,7 +470,7 @@ class FamilyService {
   /// Update permission on an existing share.
   Future<bool> updateSharePermission(String shareId, String permission) async {
     try {
-      final r = await _auth.patch('/v1/family/shares/$shareId', {'permission': permission});
+      final r = await _auth.patch('/v1/family/shares/${Uri.encodeComponent(shareId)}', {'permission': permission});
       return r.statusCode == 200;
     } catch (_) {}
     return false;
@@ -474,7 +479,7 @@ class FamilyService {
   /// Revoke a share.
   Future<bool> revokeShare(String shareId) async {
     try {
-      final r = await _auth.delete('/v1/family/shares/$shareId');
+      final r = await _auth.delete('/v1/family/shares/${Uri.encodeComponent(shareId)}');
       return r.statusCode == 200;
     } catch (_) {}
     return false;
@@ -683,7 +688,7 @@ class FamilyService {
   /// Revoke a share link.
   Future<bool> revokeShareLink(String code) async {
     try {
-      final r = await _auth.delete('/v1/share/$code');
+      final r = await _auth.delete('/v1/share/${Uri.encodeComponent(code)}');
       return r.statusCode == 200;
     } catch (_) {}
     return false;

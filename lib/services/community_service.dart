@@ -760,7 +760,13 @@ class CommunityService {
   /// [pubId] — publication ID, [serverPath] — server path like "userId/hash.jpg".
   static String communityImageUrl(String pubId, String serverPath) {
     final base = AuthService.instance.apiBaseUrl;
-    return '$base/v1/web/images/community/$pubId/$serverPath';
+    final cleanPubId = Uri.encodeComponent(pubId);
+    final segments = serverPath
+        .split('/')
+        .where((s) => s.isNotEmpty && s != '.' && s != '..')
+        .map(Uri.encodeComponent)
+        .join('/');
+    return '$base/v1/web/images/community/$cleanPubId/$segments';
   }
 
   // ────────────────────────────────────
@@ -790,7 +796,7 @@ class CommunityService {
   /// Fetch trending community tags (dynamic, from CommunityTag table).
   Future<List<CommunityTagItem>> getTrendingTags({int limit = 8, String context = 'all'}) async {
     try {
-      final r = await _auth.get('/v1/community/tags/trending?limit=$limit&context=$context');
+      final r = await _auth.get('/v1/community/tags/trending?limit=$limit&context=${Uri.encodeQueryComponent(context)}');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
         return (data['tags'] as List)
@@ -913,7 +919,7 @@ class CommunityService {
   /// (offline, server error), where both leave [detail] null.
   Future<({CommunityDetail? detail, bool notFound})> fetchPublication(String id) async {
     try {
-      final r = await _auth.get('/v1/community/$id');
+      final r = await _auth.get('/v1/community/${Uri.encodeComponent(id)}');
       if (r.statusCode == 200) {
         return (detail: CommunityDetail.fromJson(jsonDecode(r.body)), notFound: false);
       }
@@ -931,7 +937,7 @@ class CommunityService {
   /// Fetch a creator's public profile with their publications.
   Future<CreatorProfile?> getCreatorProfile(String userId) async {
     try {
-      final r = await _auth.get('/v1/community/creator/$userId');
+      final r = await _auth.get('/v1/community/creator/${Uri.encodeComponent(userId)}');
       if (r.statusCode == 200) {
         return CreatorProfile.fromJson(jsonDecode(r.body));
       }
@@ -949,7 +955,7 @@ class CommunityService {
   /// null when it did not go through (offline, signed out, server error).
   Future<({bool following, int followerCount})?> followCreator(String userId) async {
     try {
-      final r = await _auth.post('/v1/community/creator/$userId/follow', {});
+      final r = await _auth.post('/v1/community/creator/${Uri.encodeComponent(userId)}/follow', {});
       if (r.statusCode == 200) return _followState(jsonDecode(r.body));
     } catch (e) {
       debugPrint('[Community] follow: $e');
@@ -962,7 +968,7 @@ class CommunityService {
   /// successful unfollow.
   Future<({bool following, int followerCount})?> unfollowCreator(String userId) async {
     try {
-      final r = await _auth.delete('/v1/community/creator/$userId/follow');
+      final r = await _auth.delete('/v1/community/creator/${Uri.encodeComponent(userId)}/follow');
       if (r.statusCode == 200) return _followState(jsonDecode(r.body));
     } catch (e) {
       debugPrint('[Community] unfollow: $e');
@@ -987,7 +993,7 @@ class CommunityService {
   Future<CommunityDetail?> download(String publicationId) async {
     try {
       final deviceId = await getDeviceId();
-      final r = await _auth.post('/v1/community/$publicationId/download', {
+      final r = await _auth.post('/v1/community/${Uri.encodeComponent(publicationId)}/download', {
         'deviceId': deviceId,
       });
       if (r.statusCode == 200) {
@@ -1043,7 +1049,7 @@ class CommunityService {
   /// Track download of a single community recipe.
   Future<void> trackRecipeDownload(String recipeId) async {
     try {
-      await _auth.post('/v1/community/recipes/$recipeId/download', {});
+      await _auth.post('/v1/community/recipes/${Uri.encodeComponent(recipeId)}/download', {});
     } catch (e) {
       debugPrint('[Community] trackRecipeDownload: $e');
     }
@@ -1063,7 +1069,7 @@ class CommunityService {
       String recipeId, bool cooked) async {
     try {
       final r = await _auth.post(
-        '/v1/community/recipes/$recipeId/cooked',
+        '/v1/community/recipes/${Uri.encodeComponent(recipeId)}/cooked',
         {'cooked': cooked},
       );
       if (r.statusCode == 200) {
@@ -1088,7 +1094,7 @@ class CommunityService {
   /// without auth — `cooked` will be false for signed-out callers.
   Future<CookedState?> getRecipeCookedState(String recipeId) async {
     try {
-      final r = await _auth.get('/v1/community/recipes/$recipeId/cooked');
+      final r = await _auth.get('/v1/community/recipes/${Uri.encodeComponent(recipeId)}/cooked');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body) as Map<String, dynamic>;
         return CookedState(
@@ -1136,7 +1142,7 @@ class CommunityService {
     String? imagePath,
   }) async {
     try {
-      final r = await _auth.put('/v1/community/$publicationId/recipes', {
+      final r = await _auth.put('/v1/community/${Uri.encodeComponent(publicationId)}/recipes', {
         'recipes': recipes,
         if (imageCount != null) 'imageCount': imageCount,
         if (totalImageBytes != null) 'totalImageBytes': totalImageBytes,
@@ -1463,7 +1469,7 @@ class CommunityService {
     int rating,
   ) async {
     try {
-      final r = await _auth.post('/v1/community/$publicationId/rate', {
+      final r = await _auth.post('/v1/community/${Uri.encodeComponent(publicationId)}/rate', {
         'rating': rating,
       });
       if (r.statusCode == 200) {
@@ -1483,7 +1489,7 @@ class CommunityService {
   /// Get my rating for a publication.
   Future<int?> getMyRating(String publicationId) async {
     try {
-      final r = await _auth.get('/v1/community/$publicationId/my-rating');
+      final r = await _auth.get('/v1/community/${Uri.encodeComponent(publicationId)}/my-rating');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
         return data['rating'] as int?;
@@ -1508,7 +1514,7 @@ class CommunityService {
       if (description != null) body['description'] = description;
       if (tags != null) body['tags'] = tags;
 
-      final r = await _auth.patch('/v1/community/$publicationId', body);
+      final r = await _auth.patch('/v1/community/${Uri.encodeComponent(publicationId)}', body);
       return r.statusCode == 200;
     } catch (e) {
       debugPrint('[Community] updatePublication: $e');
@@ -1560,7 +1566,7 @@ class CommunityService {
   /// Unpublish one of my cookbooks.
   Future<bool> unpublish(String publicationId) async {
     try {
-      final r = await _auth.delete('/v1/community/$publicationId');
+      final r = await _auth.delete('/v1/community/${Uri.encodeComponent(publicationId)}');
       return r.statusCode == 200;
     } catch (_) {}
     return false;
@@ -1574,7 +1580,7 @@ class CommunityService {
   /// Returns a record with success and optional error string.
   Future<({bool success, String? error})> reportAccount(String userId, String reason) async {
     try {
-      final r = await _auth.post('/v1/community/creator/$userId/report', {'reason': reason});
+      final r = await _auth.post('/v1/community/creator/${Uri.encodeComponent(userId)}/report', {'reason': reason});
       if (r.statusCode == 200) return (success: true, error: null);
       // Parse error
       try {
@@ -1591,7 +1597,7 @@ class CommunityService {
   /// Report a publication.
   Future<bool> report(String publicationId, String reason, {String? details}) async {
     try {
-      final r = await _auth.post('/v1/community/$publicationId/report', {
+      final r = await _auth.post('/v1/community/${Uri.encodeComponent(publicationId)}/report', {
         'reason': reason,
         if (details != null) 'details': details,
       });

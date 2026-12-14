@@ -456,10 +456,11 @@ class AuthService {
       final result = await _refreshUser(token);
       final user = result.user;
       if (user != null) {
-        _currentJwt = token;
+        final activeJwt = result.renewedToken ?? token;
+        _currentJwt = activeJwt;
         _currentUser = user;
-        await _persistSession(token, user, 'transfer');
-        return AuthState(user: user, jwt: token);
+        await _persistSession(activeJwt, user, 'transfer');
+        return AuthState(user: user, jwt: activeJwt);
       }
 
       // JWT expired — build a user from the bundle info anyway?
@@ -610,8 +611,10 @@ class AuthService {
         return AuthState(user: user, jwt: jwt);
       }
 
-      // The server's own text is English and for us: log it, show ours.
-      debugPrint('[Auth] Sign-in refused (${response.statusCode}): ${response.body}');
+      // The server's own text is English and for us: log details in debug only.
+      debugPrint(kDebugMode
+          ? '[Auth] Sign-in refused (${response.statusCode}): ${response.body}'
+          : '[Auth] Sign-in refused (${response.statusCode})');
       return AuthState(error: response.statusCode >= 500 ? AuthError.server : AuthError.signInFailed);
     } catch (e) {
       debugPrint('[Auth] Sign-in exchange failed: $e');

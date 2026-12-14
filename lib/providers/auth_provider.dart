@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/auth_service.dart';
+import '../services/collab_service.dart';
+import '../services/family_service.dart';
 import '../services/notification_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/sync_service.dart';
@@ -53,9 +55,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (kIsWeb) {
         final bridgeResult = await _tryWebBridgeSignIn();
         if (bridgeResult != null && bridgeResult.isSignedIn) {
-          state = bridgeResult;
-          await _service.saveLastBoundUserId(bridgeResult.user!.id);
-          _syncAuthToServices();
+          await _handleSignInResult(bridgeResult);
           return;
         }
       }
@@ -149,9 +149,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final lastBoundUserId = await _service.getLastBoundUserId();
 
     if (lastBoundUserId != null && lastBoundUserId != newUserId) {
-      // Different account — clear sync state so new account gets a full sync.
-      // Local data is NEVER deleted. It stays on device for all accounts.
+      // Different account — clear sync and cached per-account state so the new
+      // account gets a full sync without inheriting the previous account's
+      // permissions, family cache, or purchase flags. Local data is NEVER deleted.
       debugPrint('[Auth] Account switch (local data preserved)');
+      await _clearAuthFromServices();
       await SyncService.instance.clearLastSyncAt();
     }
 
@@ -170,7 +172,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> signOut() async {
     await _service.signOut();
     state = const AuthState.initial();
-    _clearAuthFromServices();
+    await _clearAuthFromServices();
   }
 
   /// Delete the user's account and sign out.
@@ -179,7 +181,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final success = await _service.deleteAccount();
     if (success) {
       state = const AuthState.initial();
-      _clearAuthFromServices();
+      await _clearAuthFromServices();
     } else {
       state = state.copyWith(isLoading: false, error: AuthError.deleteFailed);
     }
@@ -265,16 +267,26 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // so setTierFromBackend() must come after to override.
       RevenueCatService.instance.login(user.id).then((_) {
         RevenueCatService.instance.setTierFromBackend(user.tier);
+      }).catchError((Object e) {
+        debugPrint('[Auth] RevenueCat login failed: $e');
+        RevenueCatService.instance.setTierFromBackend(user.tier);
       });
     }
   }
 
-  void _clearAuthFromServices() {
+  Future<void> _clearAuthFromServices() async {
     if (supportsFirebaseMessaging) {
       NotificationService.instance.clearAuth();
     }
-    RevenueCatService.instance.logout();
+    try {
+      await RevenueCatService.instance.logout();
+    } catch (e) {
+      debugPrint('[Auth] RevenueCat logout failed: $e');
+    }
     RevenueCatService.instance.reset();
+    await CollabService.instance.reset();
+    FamilyService.instance.reset();
+    SyncService.instance.reset();
   }
 }
 

@@ -31,6 +31,7 @@ import 'services/ocr_service.dart';
 import 'services/recipe_import_engine.dart';
 import 'services/video_recipe_import.dart';
 import 'services/desktop_window_service.dart';
+import 'services/grocery_service.dart' show kGroceryIntegrationsEnabled;
 import 'services/home_widget_service.dart';
 import 'services/sync_service.dart';
 import 'services/transfer_service.dart';
@@ -425,7 +426,9 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
   String? _routeForDeepLink(Uri uri) {
     // Kroger OAuth redirect (grocery integration). Flutter's deep linking used
     // to be the only thing that could route this (and it dropped the host).
-    if (uri.scheme == InviteLinkParser.customScheme && uri.host == 'kroger-callback') {
+    if (kGroceryIntegrationsEnabled &&
+        uri.scheme == InviteLinkParser.customScheme &&
+        uri.host == 'kroger-callback') {
       return Uri(
         path: '/kroger-callback',
         queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
