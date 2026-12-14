@@ -245,7 +245,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   @override
   void didUpdateWidget(covariant RecipeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.recipeId != widget.recipeId) _viewTimer.start(widget.recipeId);
+    if (oldWidget.recipeId != widget.recipeId) {
+      _viewTimer.start(widget.recipeId);
+      _loadRecipe();
+    }
   }
 
   @override
@@ -1342,7 +1345,8 @@ class _ScaleSheetState extends State<_ScaleSheet> {
         ],
       ),
     );
-    if (result != null) _apply(result);
+    controller.dispose();
+    if (mounted && result != null) _apply(result);
   }
 
   @override
@@ -2660,10 +2664,10 @@ class _RecipeAppBar extends StatelessWidget {
       // Filter out current cookbook
       final others = list.where((c) => c.id != recipe.cookbookId).toList();
 
+      final newNameCtrl = TextEditingController();
       Responsive.showAdaptiveSheet(
         context,
         builder: (ctx) {
-          final newNameCtrl = TextEditingController();
           return StatefulBuilder(
             builder: (ctx, setSheetState) => SafeArea(
               child: ConstrainedBox(
@@ -2742,7 +2746,7 @@ class _RecipeAppBar extends StatelessWidget {
             ),
           );
         },
-      );
+      ).whenComplete(newNameCtrl.dispose);
     });
   }
 
@@ -3714,9 +3718,22 @@ class _ServerImageState extends State<_ServerImage> {
     _loadUrl();
   }
 
+  @override
+  void didUpdateWidget(covariant _ServerImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path) {
+      setState(() {
+        _url = null;
+        _loading = true;
+      });
+      _loadUrl();
+    }
+  }
+
   Future<void> _loadUrl() async {
-    final url = await ImageService.instance.getImageUrl(widget.path);
-    if (mounted) {
+    final path = widget.path;
+    final url = await ImageService.instance.getImageUrl(path);
+    if (mounted && widget.path == path) {
       setState(() {
         _url = url;
         _loading = false;

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -105,7 +104,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   Future<void> _init() async {
     final lastSync = await _service.getLastSyncAt();
-    if (lastSync != null && mounted) {
+    if (!mounted) return;
+    if (lastSync != null) {
       state = state.copyWith(lastSyncAt: lastSync);
     }
 

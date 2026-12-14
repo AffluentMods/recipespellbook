@@ -106,13 +106,13 @@ class RecipeSpellbookApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorTheme = ref.watch(appColorThemeProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final settings = ref.watch(settingsProvider);
+    final languageCode = ref.watch(settingsProvider.select((s) => s.languageCode));
     final textScale = ref.watch(textScaleProvider);
     final customPalettes = ref.watch(customThemePalettesProvider);
 
-    final Locale? locale = settings.languageCode == 'system'
+    final Locale? locale = languageCode == 'system'
         ? null
-        : Locale(settings.languageCode);
+        : Locale(languageCode);
 
     return _AppLifecycleManager(
       child: MaterialApp.router(
@@ -475,6 +475,8 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     }
   }
 
+  StreamSubscription<SharedMedia>? _shareMediaSub;
+
   // ── Share intent handling ──────────────────────────────────────────
   void _initShareHandler() {
     if (!supportsShareHandler) return;
@@ -482,12 +484,12 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
 
     // Cold start — app was launched via share
     handler.getInitialSharedMedia().then((SharedMedia? media) {
-      if (media != null) _handleSharedMedia(media);
+      if (mounted && media != null) _handleSharedMedia(media);
     });
 
     // Warm start — app already running, user shares to it
-    handler.sharedMediaStream.listen((SharedMedia media) {
-      _handleSharedMedia(media);
+    _shareMediaSub = handler.sharedMediaStream.listen((SharedMedia media) {
+      if (mounted) _handleSharedMedia(media);
     });
   }
 
@@ -814,6 +816,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _deepLinkSub?.cancel();
+    _shareMediaSub?.cancel();
     HomeWidgetService.instance.stop();
     PrepReminderService.instance.stop();
     super.dispose();

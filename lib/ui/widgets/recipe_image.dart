@@ -14,10 +14,15 @@ import 'placeholder_image.dart';
 class FileExistsCache {
   static final _cache = <String, bool>{};
 
-  /// Returns true if the file exists (cached after first check).
+  /// Returns true if the file exists (positive results cached to avoid
+  /// repeated sync I/O; negative results are not permanently cached so files
+  /// downloaded or restored later appear without manual invalidation).
   static bool exists(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) return true;
-    return _cache[path] ??= localFileExists(path);
+    if (_cache[path] == true) return true;
+    final ok = localFileExists(path);
+    if (ok) _cache[path] = true;
+    return ok;
   }
 
   /// Invalidate a path (e.g. after saving a new image).
@@ -181,6 +186,9 @@ class RecipeImage extends StatelessWidget {
 
   /// Clear the file-existence cache entirely.
   static void clearCache() => FileExistsCache.clear();
+
+  /// Clear cached presigned server image URLs (e.g. on sign-out / account switch).
+  static void clearUrlCache() => _ServerRecipeImageState.clearUrlCache();
 }
 
 /// Renders a cloud server-path image ("userId/hash.jpg") in cards/thumbnails.
@@ -212,10 +220,19 @@ class _ServerRecipeImage extends StatefulWidget {
 }
 
 class _ServerRecipeImageState extends State<_ServerRecipeImage> {
-  static final Map<String, String> _urlCache = {};
+  static const _urlTtl = Duration(hours: 12);
+  static final Map<String, ({String url, DateTime cachedAt})> _urlCache = {};
   static final Map<String, List<void Function(String)>> _waiters = {};
   static final Set<String> _queued = {};
   static Timer? _flushTimer;
+
+  static void clearUrlCache() {
+    _urlCache.clear();
+    _queued.clear();
+    _flushTimer?.cancel();
+    _flushTimer = null;
+  }
+
   String? _url;
   String? _waitingPath;
   void Function(String)? _listener;
@@ -257,10 +274,11 @@ class _ServerRecipeImageState extends State<_ServerRecipeImage> {
   void _resolve() {
     final path = widget.path;
     final cached = _urlCache[path];
-    if (cached != null) {
-      _url = cached;
+    if (cached != null && DateTime.now().difference(cached.cachedAt) < _urlTtl) {
+      _url = cached.url;
       return;
     }
+    if (cached != null) _urlCache.remove(path);
     void onResolved(String url) {
       if (!mounted || widget.path != path) return;
       setState(() => _url = url);
@@ -299,7 +317,7 @@ class _ServerRecipeImageState extends State<_ServerRecipeImage> {
         final url = urls[path];
         final listeners = _waiters.remove(path);
         if (url != null) {
-          _urlCache[path] = url;
+          _urlCache[path] = (url: url, cachedAt: DateTime.now());
           if (listeners != null) {
             for (final fn in listeners) {
               fn(url);

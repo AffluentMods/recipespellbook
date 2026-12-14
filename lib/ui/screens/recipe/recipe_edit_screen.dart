@@ -560,6 +560,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     final recipeDao = ref.read(recipeDaoProvider);
     final tagsDao = ref.read(tagsDaoProvider);
     final recipe = await recipeDao.getRecipeById(widget.recipeId!);
+    if (!mounted) return;
 
     if (recipe == null) {
       setState(() => _isLoading = false);
@@ -595,10 +596,12 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
     // Load existing tags
     final tags = await tagsDao.getTagsForRecipe(widget.recipeId!);
+    if (!mounted) return;
     _selectedTagIds = tags.map((t) => t.id).toList();
 
     // Load ingredients
     final ingredients = await recipeDao.getIngredientsForRecipe(widget.recipeId!);
+    if (!mounted) return;
     for (final ing in ingredients) {
       // Detect section headers (stored with notes='__header__')
       if (ing.notes == '__header__') {
@@ -615,6 +618,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
     // Load steps with images
     final steps = await recipeDao.getStepsForRecipe(widget.recipeId!);
+    if (!mounted) return;
     for (final step in steps) {
       _steps.add(EditableStep(
         id: step.id,
@@ -636,6 +640,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
     // Load linked recipes (per-ingredient)
     final linksMap = await recipeDao.getIngredientLinksMap(widget.recipeId!);
+    if (!mounted) return;
     _ingredientLinksMap = linksMap;
 
     setState(() => _isLoading = false);
@@ -2439,6 +2444,18 @@ class _PhotoPicker extends StatelessWidget {
           Text(l10n.tapToSelectPhoto, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
         ])
             : Stack(children: [
+          if (hasImage && ImageService.isServerPath(imagePath!))
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: RecipeImage.large(
+                  imagePath: imagePath,
+                  width: double.infinity,
+                  height: 200,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
           // Show "Default" badge for asset images
           if (hasAsset && !hasImage)
             Positioned(top: 8, left: 8, child: Container(

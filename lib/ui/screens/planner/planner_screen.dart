@@ -36,11 +36,6 @@ final selectedPlannerDateProvider = StateProvider<DateTime>((ref) {
   return DateTime(now.year, now.month, now.day);
 });
 
-final mealPlansForDateProvider = StreamProvider.family<List<MealPlanWithRecipe>, DateTime>((ref, date) {
-  final dao = ref.watch(mealPlanDaoProvider);
-  return dao.watchMealPlansWithRecipesForDate(date);
-});
-
 /// Meals (recipe-joined) for a [start, end) range — powers the Month grid in one
 /// stream instead of a watch per day. autoDispose so months no longer on screen
 /// tear down their Drift subscription instead of accumulating for the session.

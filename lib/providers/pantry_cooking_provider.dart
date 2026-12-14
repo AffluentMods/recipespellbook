@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/auth_service.dart';
 import '../services/cook_history_service.dart';
 import '../services/pantry_cooking_service.dart';
 import '../services/pantry_matcher.dart';
@@ -11,6 +10,7 @@ import '../services/pantry_service.dart';
 import '../services/pantry_sync.dart';
 import '../services/recipe_suggestion_service.dart';
 import '../utils/week_start.dart';
+import 'auth_provider.dart';
 import 'database_provider.dart';
 import 'settings_provider.dart';
 
@@ -114,7 +114,7 @@ final pantryProvider = AsyncNotifierProvider<PantryNotifier, PantryState>(Pantry
 /// Whether the signed-in account's pantry is the family pantry ("Share my
 /// pantry" in Family). The family screen refreshes it when that changes.
 final familyPantryInUseProvider = FutureProvider<bool>((ref) async {
-  final userId = AuthService.instance.currentUser?.id;
+  final userId = ref.watch(authProvider.select((a) => a.user?.id));
   return userId != null && await PantrySync.usesFamilyPantry(userId);
 });
 
@@ -162,7 +162,7 @@ final dinnerShuffleProvider =
 /// Dinner suggestions for [day] (midnight): not planned that week or the
 /// seven days after it, not made or opened lately, each with its reason.
 final dinnerSuggestionsProvider =
-    FutureProvider.family<List<DinnerSuggestion>, DateTime>((ref, day) async {
+    FutureProvider.autoDispose.family<List<DinnerSuggestion>, DateTime>((ref, day) async {
   final matches = await ref.watch(pantryMatchesProvider.future);
   final pantry = await ref.watch(pantryProvider.future);
   final plans = await ref.watch(plannedRecipeDaysProvider.future);

@@ -68,23 +68,21 @@ final allRecipesProvider = StreamProvider<List<Recipe>>((ref) {
 });
 
 /// Recipes in a cookbook stream
-final recipesInCookbookProvider = StreamProvider.family<List<Recipe>, String>((ref, cookbookId) {
+final recipesInCookbookProvider = StreamProvider.autoDispose.family<List<Recipe>, String>((ref, cookbookId) {
   final dao = ref.watch(recipeDaoProvider);
   return dao.watchRecipesForCookbook(cookbookId);
+});
+
+/// Single recipe lookup by id (cached while watched)
+final recipeByIdProvider = FutureProvider.autoDispose.family<Recipe?, String>((ref, recipeId) {
+  final dao = ref.watch(recipeDaoProvider);
+  return dao.getRecipeById(recipeId);
 });
 
 /// Favorite recipes stream
 final favoriteRecipesProvider = StreamProvider<List<Recipe>>((ref) {
   final dao = ref.watch(recipeDaoProvider);
   return dao.watchFavoriteRecipes();
-});
-
-/// Pinned recipes stream (global) - derived from all recipes
-final pinnedRecipesProvider = StreamProvider<List<Recipe>>((ref) {
-  final dao = ref.watch(recipeDaoProvider);
-  return dao.watchAllRecipesGlobal().map(
-        (recipes) => recipes.where((r) => r.isPinned).toList(),
-  );
 });
 
 /// Recently viewed recipes stream
@@ -94,7 +92,7 @@ final recentRecipesProvider = StreamProvider<List<Recipe>>((ref) {
 });
 
 /// Recipe count for a specific cookbook
-final recipeCountProvider = FutureProvider.family<int, String>((ref, cookbookId) {
+final recipeCountProvider = FutureProvider.autoDispose.family<int, String>((ref, cookbookId) {
   final dao = ref.watch(recipeDaoProvider);
   return dao.getRecipeCountForCookbook(cookbookId);
 });
@@ -127,6 +125,12 @@ final defaultShoppingItemsProvider = StreamProvider<List<ShoppingListItem>>((ref
   return dao.watchItemsInList(listId);
 });
 
+/// Shopping items stream for a specific list
+final shoppingItemsForListProvider = StreamProvider.autoDispose.family<List<ShoppingListItem>, String>((ref, listId) {
+  final dao = ref.watch(shoppingDaoProvider);
+  return dao.watchItemsInList(listId);
+});
+
 /// Shopping categories stream
 final shoppingCategoriesProvider = StreamProvider<List<ShoppingCategory>>((ref) {
   final dao = ref.watch(shoppingDaoProvider);
@@ -136,13 +140,13 @@ final shoppingCategoriesProvider = StreamProvider<List<ShoppingCategory>>((ref) 
 // ============ MEAL PLAN PROVIDERS ============
 
 /// Meal plans for a specific date
-final mealPlansForDateProvider = StreamProvider.family<List<MealPlanWithRecipe>, DateTime>((ref, date) {
+final mealPlansForDateProvider = StreamProvider.autoDispose.family<List<MealPlanWithRecipe>, DateTime>((ref, date) {
   final dao = ref.watch(mealPlanDaoProvider);
   return dao.watchMealPlansWithRecipesForDate(date);
 });
 
 /// Meal counts for calendar display
-final mealCountsForRangeProvider = StreamProvider.family<Map<DateTime, int>, (DateTime, DateTime)>((ref, range) {
+final mealCountsForRangeProvider = StreamProvider.autoDispose.family<Map<DateTime, int>, (DateTime, DateTime)>((ref, range) {
   final dao = ref.watch(mealPlanDaoProvider);
   return dao.watchMealCountsForDateRangeAlt(range.$1, range.$2);
 });
@@ -156,7 +160,7 @@ final allTagsProvider = StreamProvider<List<Tag>>((ref) {
 });
 
 /// Tags for a recipe
-final tagsForRecipeProvider = StreamProvider.family<List<Tag>, String>((ref, recipeId) {
+final tagsForRecipeProvider = StreamProvider.autoDispose.family<List<Tag>, String>((ref, recipeId) {
   final dao = ref.watch(tagsDaoProvider);
   return dao.watchTagsForRecipe(recipeId);
 });

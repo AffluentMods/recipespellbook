@@ -558,7 +558,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         final url = link == null ? null : _normalizeAndValidateUrl(link);
         if (url != null) {
           final around = body.replaceAll(_links, ' ').trim();
-          return around.isEmpty ? _importFromLink(url) : _importPastedText(around, link: url);
+          return await (around.isEmpty ? _importFromLink(url) : _importPastedText(around, link: url));
         }
         _showError(AppLocalizations.of(context)!.addRecipeInvalidJson);
         return;
@@ -594,7 +594,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       // behind the link. Only a text that is a whole recipe by itself, with
       // ingredients and steps, is taken for what it says.
       if (link != null && !recipes.any((r) => r.ingredients.isNotEmpty && r.instructions.isNotEmpty)) {
-        return _importFromLink(link, otherwise: recipes, sourceText: text);
+        return await _importFromLink(link, otherwise: recipes, sourceText: text);
       }
       if (!recipes.any(hasRecipeContent)) {
         _showError(l10n.addRecipeNoRecipeInText);

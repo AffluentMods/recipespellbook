@@ -16,7 +16,7 @@ final nutritionCalculatorProvider = Provider<NutritionCalculator>((ref) {
 });
 
 /// Provider for USDA food search results
-final usdaSearchProvider = FutureProvider.family<List<UsdaFoodResult>, String>((ref, query) async {
+final usdaSearchProvider = FutureProvider.autoDispose.family<List<UsdaFoodResult>, String>((ref, query) async {
   if (query.trim().isEmpty) return [];
   final usdaService = ref.watch(usdaServiceProvider);
   return usdaService.searchFoods(query);

@@ -6,6 +6,7 @@ import '../services/family_service.dart';
 import '../services/notification_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/sync_service.dart';
+import '../ui/widgets/recipe_image.dart';
 import '../utils/platform_utils.dart';
 
 // ════════════════════════════════════════════
@@ -287,6 +288,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await CollabService.instance.reset();
     FamilyService.instance.reset();
     SyncService.instance.reset();
+    RecipeImage.clearUrlCache();
   }
 }
 

@@ -239,6 +239,7 @@ class AppSettings {
     MeasurementSystem? measurementSystem,
     bool? autoConvertUnits,
     String? currentCookbookId,
+    bool clearCurrentCookbook = false,
     String? languageCode,
     bool? quickAccessShowHistory,
     int? quickAccessHistoryCount,
@@ -270,7 +271,7 @@ class AppSettings {
       kitchenBuddyEnabled: kitchenBuddyEnabled ?? this.kitchenBuddyEnabled,
       measurementSystem: measurementSystem ?? this.measurementSystem,
       autoConvertUnits: autoConvertUnits ?? this.autoConvertUnits,
-      currentCookbookId: currentCookbookId ?? this.currentCookbookId,
+      currentCookbookId: clearCurrentCookbook ? null : (currentCookbookId ?? this.currentCookbookId),
       languageCode: languageCode ?? this.languageCode,
       quickAccessShowHistory: quickAccessShowHistory ?? this.quickAccessShowHistory,
       quickAccessHistoryCount: quickAccessHistoryCount ?? this.quickAccessHistoryCount,
@@ -710,10 +711,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final prefs = await SharedPreferences.getInstance();
     if (cookbookId != null) {
       await prefs.setString(_cookbookKey, cookbookId);
+      state = state.copyWith(currentCookbookId: cookbookId);
     } else {
       await prefs.remove(_cookbookKey);
+      state = state.copyWith(clearCurrentCookbook: true);
     }
-    state = state.copyWith(currentCookbookId: cookbookId);
   }
 
   Future<void> setLanguage(String languageCode) async {
@@ -831,7 +833,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   /// Every preference this notifier keeps, including ones older versions
   /// kept (the nerd mode switch, settings that no longer have a screen).
   static const _ownKeys = [
-    _themeKey, _themeModeKey, _kitchenBuddyKey, _legacyNerdModeKey, _measurementKey, _cookbookKey,
+    _themeKey, _themeModeKey, _kitchenBuddyKey, _legacyNerdModeKey, _measurementKey, _autoConvertUnitsKey, _cookbookKey,
     _languageKey, _quickAccessHistoryKey, _quickAccessHistoryCountKey, _quickAccessMealPlanKey,
     _quickAccessPinnedKey, _recipePlaceholderKey, _cookbookPlaceholderKey, _allergensKey,
     _recipeEditLayoutKey, _textScaleKey, _weekStartDayKey, _householdServingsKey, _ingredientLayoutKey,
@@ -900,23 +902,32 @@ final appColorThemeProvider = Provider<AppColorTheme>((ref) {
 /// Returns null for non-custom themes.
 final customThemePalettesProvider = Provider<({ThemePalette light, ThemePalette dark})?>(
   (ref) {
-    final settings = ref.watch(settingsProvider);
-    if (!settings.appTheme.isCustom) return null;
+    final slice = ref.watch(settingsProvider.select((s) => (
+          isCustom: s.appTheme.isCustom,
+          bg: s.customBgColor,
+          primary: s.customPrimaryColor,
+          accent: s.customAccentColor,
+          darkLinked: s.customDarkLinked,
+          darkBg: s.customDarkBgColor,
+          darkPrimary: s.customDarkPrimaryColor,
+          darkAccent: s.customDarkAccentColor,
+        )));
+    if (!slice.isCustom) return null;
 
-    final bg = settings.customBgColor ?? const Color(0xFFF5F5F5);
-    final primary = settings.customPrimaryColor ?? const Color(0xFF6750A4);
-    final accent = settings.customAccentColor ?? const Color(0xFF7D5260);
+    final bg = slice.bg ?? const Color(0xFFF5F5F5);
+    final primary = slice.primary ?? const Color(0xFF6750A4);
+    final accent = slice.accent ?? const Color(0xFF7D5260);
 
     final ThemePalette darkPalette;
-    if (!settings.customDarkLinked &&
-        settings.customDarkBgColor != null &&
-        settings.customDarkPrimaryColor != null &&
-        settings.customDarkAccentColor != null) {
+    if (!slice.darkLinked &&
+        slice.darkBg != null &&
+        slice.darkPrimary != null &&
+        slice.darkAccent != null) {
       // Independent dark colors
       darkPalette = ThemePalette.deriveFrom(
-        bg: settings.customDarkBgColor!,
-        primary: settings.customDarkPrimaryColor!,
-        accent: settings.customDarkAccentColor!,
+        bg: slice.darkBg!,
+        primary: slice.darkPrimary!,
+        accent: slice.darkAccent!,
         isDark: true,
       );
     } else {

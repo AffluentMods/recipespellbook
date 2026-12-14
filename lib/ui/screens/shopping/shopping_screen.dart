@@ -196,7 +196,9 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     CollabService.instance.syncNow();
     CollabService.instance.revision.addListener(_onCollabRevision);
     _collabTimer = Timer.periodic(const Duration(seconds: 6), (_) {
-      if (mounted) CollabService.instance.syncNow();
+      if (mounted && CollabService.instance.collabListIds.isNotEmpty) {
+        CollabService.instance.syncNow();
+      }
     });
     // The list on screen can move to a new id (sharing the default list,
     // a clash in sync): follow it.
@@ -386,7 +388,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final shoppingDao = ref.watch(shoppingDaoProvider);
 
     // Unchecked counts across all lists → "items in your other lists" hint.
     final listCounts = ref.watch(shoppingListCountsProvider).maybeWhen(
@@ -457,10 +458,9 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
       child: Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: _wrapWithQuickAdd(context, StreamBuilder<List<ShoppingListItem>>(
-          stream: shoppingDao.watchItemsInList(_currentListId),
-          builder: (context, snapshot) {
-            final items = snapshot.data ?? [];
+        child: _wrapWithQuickAdd(context, Builder(
+          builder: (context) {
+            final items = ref.watch(shoppingItemsForListProvider(_currentListId)).valueOrNull ?? const <ShoppingListItem>[];
             final uncheckedItems = items.where((i) =>
             !i.isChecked || _recentlyCheckedIds.contains(i.id)).toList();
             final checkedItems = items.where((i) =>
@@ -1177,7 +1177,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           ),
         ],
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
 
   void _renameList(BuildContext context, ShoppingList list) {
@@ -1206,7 +1206,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           ),
         ],
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
 
   void _deleteList(BuildContext context, ShoppingList list) {
@@ -1235,7 +1235,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 for (final s in shares) {
                   await FamilyService.instance.revokeShare(s.id);
                 }
-                setState(() => _sharedListCounts.remove(list.id));
+                if (mounted) setState(() => _sharedListCounts.remove(list.id));
                 if (context.mounted) AppSnackbar.success(context, l10n.shoppingSharingStopped);
               },
               child: Text(l10n.shoppingStopSharingOnly),
@@ -3126,7 +3126,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
           ),
         ],
       ),
-    );
+    ).whenComplete(editController.dispose);
     _ensureKeyboardVisible();
   }
 
@@ -3285,15 +3285,16 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
           ),
           FilledButton.icon(
             onPressed: () {
+              final text = textController.text;
               Navigator.pop(ctx);
-              _processImportedLines(textController.text);
+              _processImportedLines(text);
             },
             icon: const Icon(Icons.add, size: 18),
             label: Text(l10n.shoppingAddItems),
           ),
         ],
       ),
-    );
+    ).whenComplete(textController.dispose);
   }
 
   void _showPhotoSourcePicker() {
@@ -3848,13 +3849,10 @@ class _SectionGroupedList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shoppingDao = ref.watch(shoppingDaoProvider);
-
     // Load custom shopping category names to resolve IDs like SHOP_xxx
-    return StreamBuilder<List<ShoppingCategory>>(
-      stream: shoppingDao.watchAllShoppingCategories(),
-      builder: (context, catSnapshot) {
-        final dbCategories = catSnapshot.data ?? [];
+    final dbCategories = ref.watch(shoppingCategoriesProvider).valueOrNull ?? const <ShoppingCategory>[];
+    return Builder(
+      builder: (context) {
         final categoryNameMap = <String, String>{for (final c in dbCategories) c.id: c.name};
 
         String resolveCategoryName(String id) {
@@ -3953,8 +3951,6 @@ class _RecipeGroupedList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recipeDao = ref.watch(recipeDaoProvider);
-
     final grouped = <String?, List<ShoppingListItem>>{};
     for (final item in items) {
       grouped.putIfAbsent(item.recipeId, () => []).add(item);
@@ -3972,10 +3968,11 @@ class _RecipeGroupedList extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 32),
       children: [
         for (final recipeId in sortedKeys) ...[
-          FutureBuilder<Recipe?>(
-            future: recipeId != null ? recipeDao.getRecipeById(recipeId) : Future.value(null),
-            builder: (context, snapshot) {
-              final recipe = snapshot.data;
+          Builder(
+            builder: (context) {
+              final recipe = recipeId != null
+                  ? ref.watch(recipeByIdProvider(recipeId)).valueOrNull
+                  : null;
               final title = recipe?.title ?? AppLocalizations.of(context)!.shoppingAddedManually;
               return _ShopGroupLabel(
                 title,
@@ -4041,7 +4038,6 @@ class _ShoppingItemTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final shoppingDao = ref.read(shoppingDaoProvider);
-    final recipeDao = ref.watch(recipeDaoProvider);
 
     final parsed = parseIngredient(item.name);
     final emoji = IngredientImages.getEmoji(parsed.name, unit: parsed.unit, amount: parsed.amount);
@@ -4294,10 +4290,9 @@ class _ShoppingItemTile extends ConsumerWidget {
                             ),
                           ),
                         if (showRecipeLink && sources.isEmpty && item.recipeId != null && !item.isChecked)
-                          FutureBuilder<Recipe?>(
-                            future: recipeDao.getRecipeById(item.recipeId!),
-                            builder: (context, snapshot) {
-                              final recipe = snapshot.data;
+                          Builder(
+                            builder: (context) {
+                              final recipe = ref.watch(recipeByIdProvider(item.recipeId!)).valueOrNull;
                               if (recipe == null) return const SizedBox.shrink();
                               return GestureDetector(
                                 onTap: () => context.push('/recipe/${recipe.id}'),
@@ -4478,7 +4473,7 @@ void _showShoppingItemEditor(
         )),
       ),
     ),
-  );
+  ).whenComplete(controller.dispose);
 }
 
 // ============ GROUPS ============
@@ -4568,12 +4563,10 @@ class _CategoryDropdown extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final shoppingDao = ref.watch(shoppingDaoProvider);
+    final categories = ref.watch(shoppingCategoriesProvider).valueOrNull ?? const <ShoppingCategory>[];
 
-    return StreamBuilder<List<ShoppingCategory>>(
-      stream: shoppingDao.watchAllShoppingCategories(),
-      builder: (context, snapshot) {
-        final categories = snapshot.data ?? [];
+    return Builder(
+      builder: (context) {
 
         // Build unique set of category IDs to avoid duplicates
         final categoryIds = categories.map((c) => c.id).toSet();
