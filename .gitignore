@@ -14,8 +14,13 @@ migrate_working_dir/
 .env
 .env.flutter
 android/key.properties
-../ZestSSH/android/upload-keystore.jks
+*.jks
+*.keystore
 **/settings.local.json
+.claude/
+.run/
+l10n_untranslated_report.json
+/android/build/
 
 # Signing secrets — never commit
 *.p8

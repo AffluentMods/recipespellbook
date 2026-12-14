@@ -29,9 +29,6 @@ dependencies:
   # Navigation
   go_router: ^14.8.1
 
-  # UI
-  photo_view: ^0.15.0
-
   # Firebase / Notifications
   firebase_core: ^3.12.1
   firebase_messaging: ^15.2.4
@@ -136,11 +133,6 @@ flutter:
     # (offline first launch and printing, no request to Google). SIL OFL, licenses beside them.
     - assets/google_fonts/
     - assets/images/faqs/
-    - assets/rpg/pets/
-    - assets/images/icon.png
-    - assets/images/splash_logo.png
-    - assets/images/cookbook_placeholder_normal.png
-    - assets/images/recipe_placeholder_normal.png
     - assets/images/3rd-party/instacart_carrot.png
     - assets/images/3rd-party/instacart_carrot_white.png
     - assets/animations/
