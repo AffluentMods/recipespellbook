@@ -14,17 +14,23 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
 
   /// Get all tags ordered by sort order
   Future<List<Tag>> getAllTags() {
-    return (select(tags)..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
+    return (select(tags)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
+        .get();
   }
 
   /// Watch all tags
   Stream<List<Tag>> watchAllTags() {
-    return (select(tags)..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).watch();
+    return (select(tags)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
+        .watch();
   }
 
   /// Get a single tag by ID
   Future<Tag?> getTagById(String id) {
-    return (select(tags)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (select(tags)..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// Insert a new tag
@@ -34,16 +40,20 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
 
   /// Update a tag
   Future<bool> updateTag(Tag tag) async {
-    final ok = await update(tags).replace(tag);
-    await SyncJournal.touch(attachedDatabase, SyncJournal.tags, tag.id);
-    return ok;
+    return transaction(() async {
+      final ok = await update(tags).replace(tag);
+      await SyncJournal.touch(attachedDatabase, SyncJournal.tags, tag.id);
+      return ok;
+    });
   }
 
   /// Delete a tag and its recipe associations
   Future<void> deleteTag(String tagId) async {
-    await (delete(recipeTags)..where((rt) => rt.tagId.equals(tagId))).go();
-    await (delete(tags)..where((t) => t.id.equals(tagId))).go();
-    await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.tags, tagId);
+    await transaction(() async {
+      await (delete(recipeTags)..where((rt) => rt.tagId.equals(tagId))).go();
+      await (delete(tags)..where((t) => t.id.equals(tagId))).go();
+      await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.tags, tagId);
+    });
   }
 
   // ============ RECIPE-TAG ASSOCIATIONS ============
@@ -76,21 +86,26 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
   }
 
   /// Ids of the recipes that carry every one of [tagIds], from one query,
-  /// updated as tags are added to or taken off recipes.
+  /// updated as tags are added to or taken off recipes. Handles shared-cookbook
+  /// prefixed tag ids ("ownerId:tag_quick") via [_shownAs].
   Stream<Set<String>> watchRecipeIdsWithAllTags(Set<String> tagIds) {
-    final matched = recipeTags.tagId.count(distinct: true);
-    final query = selectOnly(recipeTags)
+    if (tagIds.isEmpty) return Stream.value(const <String>{});
+    final matched = tags.id.count(distinct: true);
+    final query = selectOnly(recipeTags).join([
+      innerJoin(tags, _shownAs, useColumns: false),
+    ])
       ..addColumns([recipeTags.recipeId])
-      ..where(recipeTags.tagId.isIn(tagIds))
+      ..where(tags.id.isIn(tagIds) & tags.deletedAt.isNull())
       ..groupBy([recipeTags.recipeId], having: matched.equals(tagIds.length));
     return query.watch().map((rows) => {for (final row in rows) row.read(recipeTags.recipeId)!});
   }
 
   /// Add a tag to a recipe
   Future<void> addTagToRecipe(String recipeId, String tagId) async {
+    final local = await _localTagIds();
     final current = await _tagIdsOf(recipeId);
     await setTagsForRecipe(recipeId, [
-      for (final id in current) _shownId(id, await _localTagIds()) ?? id,
+      for (final id in current) _shownId(id, local) ?? id,
       tagId,
     ]);
   }
@@ -134,21 +149,24 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
     }
     if (next.length == existing.length && next.containsAll(existing)) return;
 
-    await (delete(recipeTags)..where((rt) => rt.recipeId.equals(recipeId))).go();
-    for (final tagId in next) {
-      await into(recipeTags).insert(
-        RecipeTagsCompanion.insert(recipeId: recipeId, tagId: tagId),
-        mode: InsertMode.insertOrIgnore,
-      );
-    }
-    await _touchRecipe(recipeId);
-    if (owner != null) await SyncJournal.touch(attachedDatabase, SyncJournal.recipeTags, recipeId);
+    await transaction(() async {
+      await (delete(recipeTags)..where((rt) => rt.recipeId.equals(recipeId))).go();
+      for (final tagId in next) {
+        await into(recipeTags).insert(
+          RecipeTagsCompanion.insert(recipeId: recipeId, tagId: tagId),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+      await _touchRecipe(recipeId);
+      if (owner != null) await SyncJournal.touch(attachedDatabase, SyncJournal.recipeTags, recipeId);
+    });
   }
 
   Future<List<String>> _tagIdsOf(String recipeId) async =>
       (await (select(recipeTags)..where((rt) => rt.recipeId.equals(recipeId))).get()).map((rt) => rt.tagId).toList();
 
-  Future<Set<String>> _localTagIds() async => (await select(tags).get()).map((t) => t.id).toSet();
+  Future<Set<String>> _localTagIds() async =>
+      (await (select(tags)..where((t) => t.deletedAt.isNull())).get()).map((t) => t.id).toSet();
 
   /// The tag here a stored recipe tag shows as (see [_shownAs]), or null.
   static String? _shownId(String stored, Set<String> local) {
@@ -170,12 +188,15 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
     return row?.readNullable<String>('owner');
   }
 
-  /// Get recipe count for a tag
+  /// Get recipe count for a tag (excludes soft-deleted recipes)
   Future<int> getRecipeCountForTag(String tagId) async {
-    final count = recipeTags.recipeId.count();
-    final query = selectOnly(recipeTags)
+    final recipes = attachedDatabase.recipes;
+    final count = recipeTags.recipeId.count(distinct: true);
+    final query = selectOnly(recipeTags).join([
+      innerJoin(recipes, recipes.id.equalsExp(recipeTags.recipeId), useColumns: false),
+    ])
       ..addColumns([count])
-      ..where(recipeTags.tagId.equals(tagId));
+      ..where(recipeTags.tagId.equals(tagId) & recipes.deletedAt.isNull());
 
     final result = await query.getSingle();
     return result.read(count) ?? 0;
@@ -185,7 +206,10 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
 
   /// Check if tags table is empty
   Future<bool> hasNoTags() async {
-    final result = await (select(tags)..limit(1)).get();
+    final result = await (select(tags)
+      ..where((t) => t.deletedAt.isNull())
+      ..limit(1))
+        .get();
     return result.isEmpty;
   }
 

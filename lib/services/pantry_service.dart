@@ -93,9 +93,15 @@ class PantryService {
     try {
       final raw = prefs.getString(_infoKey);
       if (raw != null) {
-        for (final e in (jsonDecode(raw) as Map<String, dynamic>).entries) {
-          final v = e.value as Map<String, dynamic>;
-          _info[e.key] = (added: (v['a'] as num).toInt(), frozen: v['f'] == 1);
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          for (final e in decoded.entries) {
+            if (e.key is! String || e.value is! Map) continue;
+            final v = e.value as Map;
+            final added = v['a'];
+            if (added is! num) continue;
+            _info[e.key as String] = (added: added.toInt(), frozen: v['f'] == 1);
+          }
         }
       }
     } catch (_) {
@@ -140,6 +146,19 @@ class PantryService {
 
   Future<void> _saveBasics({bool edit = true, int? stamp}) async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_basicsKey, jsonEncode(_basics.toList()..sort()));
+    await _stamp(prefs, edit: edit, stamp: stamp);
+  }
+
+  /// Persist both items/info and basics in one pass with a single timestamp
+  /// and at most one [onLocalChange] notification.
+  Future<void> _saveAll({bool edit = true, int? stamp}) async {
+    final prefs = await SharedPreferences.getInstance();
+    _info.removeWhere((name, _) => !_items.contains(name));
+    await prefs.setString(_key, jsonEncode(_items.toList()..sort()));
+    await prefs.setString(_infoKey, jsonEncode({
+      for (final e in _info.entries) e.key: {'a': e.value.added, if (e.value.frozen) 'f': 1},
+    }));
     await prefs.setString(_basicsKey, jsonEncode(_basics.toList()..sort()));
     await _stamp(prefs, edit: edit, stamp: stamp);
   }
@@ -206,8 +225,7 @@ class PantryService {
       ..clear()
       ..addAll(read.items);
     _basics = read.basics;
-    await _save(stamp: stampedAt);
-    await _saveBasics(stamp: stampedAt);
+    await _saveAll(stamp: stampedAt);
     revision.value++;
   }
 
@@ -228,8 +246,7 @@ class PantryService {
     }
     _basics.addAll(read.basics);
     _items.removeAll(_basics);
-    await _save();
-    await _saveBasics();
+    await _saveAll();
     revision.value++;
   }
 
@@ -253,8 +270,11 @@ class PantryService {
       _basics.add(normalized);
       pantryChanged |= _items.remove(normalized);
     }
-    await _saveBasics();
-    if (pantryChanged) await _save();
+    if (pantryChanged) {
+      await _saveAll();
+    } else {
+      await _saveBasics();
+    }
   }
 
   Future<void> removeBasic(String name) async {
@@ -270,9 +290,12 @@ class PantryService {
   Future<void> moveBasicToPantry(String name) async {
     await _ensureLoaded();
     final normalized = _normalize(name);
+    if (normalized.isEmpty) return;
     _basics.remove(normalized);
-    await _saveBasics();
-    await addItems([normalized]);
+    if (_items.add(normalized)) {
+      _info[normalized] = (added: now().millisecondsSinceEpoch, frozen: false);
+    }
+    await _saveAll();
   }
 
   // ── Pantry items ──

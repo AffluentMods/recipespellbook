@@ -155,7 +155,7 @@ class ExportImportService {
   // ──────────────────────────────────────────
 
   Future<List<Map<String, dynamic>>> _exportAllCookbooks({bool embedImages = true}) async {
-    final cookbooks = await db.select(db.cookbooks).get();
+    final cookbooks = await (db.select(db.cookbooks)..where((t) => t.deletedAt.isNull())).get();
     // Each table read once for the whole library, not four queries a recipe.
     final children = await _RecipeChildren.read(db);
     final result = <Map<String, dynamic>>[];
@@ -240,12 +240,12 @@ class ExportImportService {
   }
 
   Future<List<Map<String, dynamic>>> _exportShoppingLists() async {
-    final lists = await db.select(db.shoppingLists).get();
+    final lists = await (db.select(db.shoppingLists)..where((t) => t.deletedAt.isNull())).get();
     final result = <Map<String, dynamic>>[];
 
     for (final list in lists) {
       final items = await (db.select(db.shoppingListItems)
-        ..where((t) => t.listId.equals(list.id))
+        ..where((t) => t.listId.equals(list.id) & t.deletedAt.isNull())
         ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
           .get();
 
@@ -266,7 +266,7 @@ class ExportImportService {
   }
 
   Future<List<Map<String, dynamic>>> _exportMealPlans() async {
-    final plans = await db.select(db.mealPlans).get();
+    final plans = await (db.select(db.mealPlans)..where((t) => t.deletedAt.isNull())).get();
     return plans.map((mp) => {
       'id': mp.id, 'date': mp.date.toIso8601String(),
       'time': mp.time?.toIso8601String(), 'name': mp.name,
@@ -278,7 +278,7 @@ class ExportImportService {
   }
 
   Future<List<Map<String, dynamic>>> _exportTags() async {
-    final allTags = await db.select(db.tags).get();
+    final allTags = await (db.select(db.tags)..where((t) => t.deletedAt.isNull())).get();
     return allTags.map((t) => {
       'id': t.id, 'name': t.name, 'color': t.color,
       'icon': t.icon, 'sortOrder': t.sortOrder, 'isBuiltIn': t.isBuiltIn,
@@ -286,7 +286,7 @@ class ExportImportService {
   }
 
   Future<List<Map<String, dynamic>>> _exportCustomCategories() async {
-    final cats = await db.select(db.customCategories).get();
+    final cats = await (db.select(db.customCategories)..where((t) => t.deletedAt.isNull())).get();
     return cats.map((c) => {
       'id': c.id, 'cookbookId': c.cookbookId, 'name': c.name,
       'emoji': c.emoji, 'sortOrder': c.sortOrder,
@@ -294,7 +294,7 @@ class ExportImportService {
   }
 
   Future<List<Map<String, dynamic>>> _exportCustomCourses() async {
-    final courses = await db.select(db.customCourses).get();
+    final courses = await (db.select(db.customCourses)..where((t) => t.deletedAt.isNull())).get();
     return courses.map((c) => {
       'id': c.id, 'cookbookId': c.cookbookId, 'name': c.name,
       'emoji': c.emoji, 'sortOrder': c.sortOrder,
@@ -588,6 +588,7 @@ class ExportImportService {
     };
 
     // schema.org Recipe JSON-LD files (interop with other apps)
+    final usedRecipePaths = <String>{};
     for (final cbData in cookbooks) {
       final cbMap = cbData as Map<String, dynamic>;
       final cbName = cbMap['name'] as String? ?? 'Cookbook';
@@ -595,7 +596,18 @@ class ExportImportService {
         final r = recData as Map<String, dynamic>;
         final title = r['title'] as String? ?? 'Untitled';
         final safeTitle = title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-        textFiles['recipes/$safeTitle.json'] =
+        var entryPath = 'recipes/$safeTitle.json';
+        if (!usedRecipePaths.add(entryPath)) {
+          final idSuffix = (r['id'] as String? ?? '').replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
+          var suffix = idSuffix.isNotEmpty ? idSuffix : '${usedRecipePaths.length}';
+          entryPath = 'recipes/${safeTitle}_$suffix.json';
+          var n = 2;
+          while (!usedRecipePaths.add(entryPath)) {
+            entryPath = 'recipes/${safeTitle}_${suffix}_$n.json';
+            n++;
+          }
+        }
+        textFiles[entryPath] =
             const JsonEncoder.withIndent('  ').convert(_toSchemaOrgRecipe(r, cbName));
       }
     }
@@ -1188,12 +1200,19 @@ class ExportImportService {
         return ImportResult(success: false, message: 'Could not read zip file', failure: ImportFailure.unreadable);
       }
 
-      // Standard .json import
+      // Standard .json import (cap at 100 MB before loading into memory)
+      const maxJsonBackupBytes = 100 * 1024 * 1024;
       String content;
       if (pickedFile.bytes != null) {
+        if (pickedFile.bytes!.length > maxJsonBackupBytes) {
+          return _tooLargeBackup();
+        }
         content = utf8.decode(pickedFile.bytes!);
       } else {
         final file = File(pickedFile.path!);
+        if (await file.length() > maxJsonBackupBytes) {
+          return _tooLargeBackup();
+        }
         content = await file.readAsString();
       }
       final data = jsonDecode(content);
@@ -2051,9 +2070,15 @@ class ExportImportService {
   /// nothing from the backup, not even an id, goes into a path.
   Future<void> _saveEmbeddedImages(List<_EmbeddedImage> images) async {
     if (images.isEmpty) return;
+    // ~28 MB base64 ≈ 21 MB raw image bytes
+    const maxBase64Chars = 28 * 1024 * 1024;
     try {
       final imagesDir = await _restoredImagesDir();
       for (final image in images) {
+        if (image.base64.length > maxBase64Chars) {
+          debugPrint('[Import] Skipped oversized embedded image (${image.base64.length} chars)');
+          continue;
+        }
         final file = File(p.join(imagesDir.path, '${_uuid.v4()}.jpg'));
         try {
           await file.writeAsBytes(base64Decode(image.base64));

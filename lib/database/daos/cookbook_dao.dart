@@ -13,6 +13,7 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
   /// Watch all cookbooks
   Stream<List<Cookbook>> watchAllCookbooks() {
     return (select(cookbooks)
+      ..where((c) => c.deletedAt.isNull())
       ..orderBy([(c) => OrderingTerm(expression: c.name)]))
         .watch();
   }
@@ -20,18 +21,19 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
   /// Get all cookbooks
   Future<List<Cookbook>> getAllCookbooks() {
     return (select(cookbooks)
+      ..where((c) => c.deletedAt.isNull())
       ..orderBy([(c) => OrderingTerm(expression: c.name)]))
         .get();
   }
 
   /// Get cookbook by ID
   Future<Cookbook?> getCookbookById(String id) {
-    return (select(cookbooks)..where((c) => c.id.equals(id))).getSingleOrNull();
+    return (select(cookbooks)..where((c) => c.id.equals(id) & c.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// Watch a single cookbook
   Stream<Cookbook?> watchCookbook(String id) {
-    return (select(cookbooks)..where((c) => c.id.equals(id))).watchSingleOrNull();
+    return (select(cookbooks)..where((c) => c.id.equals(id) & c.deletedAt.isNull())).watchSingleOrNull();
   }
 
   /// Insert a cookbook
@@ -116,7 +118,9 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
             await (delete(db.ingredients)..where((t) => t.recipeId.isIn(chunk))).go();
             await (delete(db.steps)..where((t) => t.recipeId.isIn(chunk))).go();
             await (delete(db.recipeTags)..where((t) => t.recipeId.isIn(chunk))).go();
-            await (delete(db.recipeLinks)..where((t) => t.sourceRecipeId.isIn(chunk))).go();
+            await (delete(db.recipeLinks)
+              ..where((t) => t.sourceRecipeId.isIn(chunk) | t.linkedRecipeId.isIn(chunk)))
+                .go();
           }
           await (delete(recipes)..where((r) => r.cookbookId.equals(id))).go();
           await (delete(db.customCategories)..where((c) => c.cookbookId.equals(id))).go();
@@ -127,6 +131,9 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
 
   /// Get the default/first cookbook
   Future<Cookbook?> getDefaultCookbook() {
-    return (select(cookbooks)..limit(1)).getSingleOrNull();
+    return (select(cookbooks)
+      ..where((c) => c.deletedAt.isNull())
+      ..limit(1))
+        .getSingleOrNull();
   }
 }

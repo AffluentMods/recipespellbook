@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 import '../database.dart';
 import '../sync_journal.dart';
 import '../tables/ingredients.dart';
@@ -146,27 +147,31 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
   }
 
   /// Get recipe count by course (case-insensitive)
-  Future<int> getRecipeCountByCourse(String cookbookId, String courseId) {
-    final query = select(recipes)
-      ..where((t) => t.cookbookId.equals(cookbookId))
-      ..where((t) => t.courseId.lower().equals(courseId.toLowerCase()))
-      ..where((t) => t.deletedAt.isNull());
-    return query.get().then((list) => list.length);
+  Future<int> getRecipeCountByCourse(String cookbookId, String courseId) async {
+    final count = recipes.id.count();
+    final query = selectOnly(recipes)
+      ..addColumns([count])
+      ..where(recipes.cookbookId.equals(cookbookId) &
+          recipes.courseId.lower().equals(courseId.toLowerCase()) &
+          recipes.deletedAt.isNull());
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
   }
 
   /// Get recipe count by category (case-insensitive, handles comma-separated multi-category)
-  Future<int> getRecipeCountByCategory(String cookbookId, String categoryId) {
+  Future<int> getRecipeCountByCategory(String cookbookId, String categoryId) async {
     final cat = categoryId.toLowerCase();
-    final query = select(recipes)
-      ..where((t) => t.cookbookId.equals(cookbookId))
-      ..where((t) =>
-      t.categoryId.lower().equals(cat) |
-      t.categoryId.lower().like('$cat,%') |
-      t.categoryId.lower().like('%,$cat,%') |
-      t.categoryId.lower().like('%,$cat')
-      )
-      ..where((t) => t.deletedAt.isNull());
-    return query.get().then((list) => list.length);
+    final count = recipes.id.count();
+    final query = selectOnly(recipes)
+      ..addColumns([count])
+      ..where(recipes.cookbookId.equals(cookbookId) &
+          (recipes.categoryId.lower().equals(cat) |
+              recipes.categoryId.lower().like('$cat,%') |
+              recipes.categoryId.lower().like('%,$cat,%') |
+              recipes.categoryId.lower().like('%,$cat')) &
+          recipes.deletedAt.isNull());
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
   }
 
   Future<void> updateRecipeNutrition(String recipeId, String? nutritionJson) {
@@ -371,25 +376,29 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
 
   /// Empty trash (permanently delete all soft-deleted recipes)
   Future<void> emptyTrash() async {
-    final deletedRecipes = await (select(recipes)
-      ..where((r) => r.deletedAt.isNotNull())).get();
+    await transaction(() async {
+      final deletedRecipes = await (select(recipes)
+        ..where((r) => r.deletedAt.isNotNull())).get();
 
-    for (final recipe in deletedRecipes) {
-      await permanentlyDeleteRecipe(recipe.id);
-    }
+      for (final recipe in deletedRecipes) {
+        await permanentlyDeleteRecipe(recipe.id);
+      }
+    });
   }
 
   /// Auto-cleanup: Delete recipes older than 30 days in trash
   Future<void> cleanupOldDeletedRecipes() async {
-    final cutoffDate = DateTime.now().subtract(const Duration(days: 30));
+    await transaction(() async {
+      final cutoffDate = DateTime.now().subtract(const Duration(days: 30));
 
-    final oldDeletedRecipes = await (select(recipes)
-      ..where((r) => r.deletedAt.isNotNull())
-      ..where((r) => r.deletedAt.isSmallerThanValue(cutoffDate))).get();
+      final oldDeletedRecipes = await (select(recipes)
+        ..where((r) => r.deletedAt.isNotNull())
+        ..where((r) => r.deletedAt.isSmallerThanValue(cutoffDate))).get();
 
-    for (final recipe in oldDeletedRecipes) {
-      await permanentlyDeleteRecipe(recipe.id);
-    }
+      for (final recipe in oldDeletedRecipes) {
+        await permanentlyDeleteRecipe(recipe.id);
+      }
+    });
   }
 
   // ============ UPDATED METHODS WITH SOFT DELETE FILTER ============
@@ -481,87 +490,101 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
   }
 
   Future<void> duplicateRecipe(String recipeId, {String? newId, String? targetCookbookId}) async {
-    final id = newId ?? 'recipe_${DateTime.now().millisecondsSinceEpoch}';
-    // Get the original recipe
-    final recipe = await getRecipeById(recipeId);
-    if (recipe == null) throw Exception('Recipe not found');
+    final id = newId ?? 'recipe_${const Uuid().v4()}';
+    await transaction(() async {
+      // Get the original recipe
+      final recipe = await getRecipeById(recipeId);
+      if (recipe == null) throw Exception('Recipe not found');
 
-    final isCopy = targetCookbookId == null || targetCookbookId == recipe.cookbookId;
+      final isCopy = targetCookbookId == null || targetCookbookId == recipe.cookbookId;
 
-    // Insert the duplicated recipe
-    await insertRecipe(RecipesCompanion.insert(
-      id: id,
-      cookbookId: targetCookbookId ?? recipe.cookbookId,
-      title: isCopy ? '${recipe.title} (Copy)' : recipe.title,
-      description: Value(recipe.description),
-      servings: Value(recipe.servings),
-      prepTimeMinutes: Value(recipe.prepTimeMinutes),
-      cookTimeMinutes: Value(recipe.cookTimeMinutes),
-      sourceUrl: Value(recipe.sourceUrl),
-      imagePath: Value(recipe.imagePath),
-      courseId: Value(recipe.courseId),
-      categoryId: Value(recipe.categoryId),
-      rating: Value(recipe.rating),
-      notes: Value(recipe.notes),
-      nutritionJson: Value(recipe.nutritionJson),
-      isFavorite: const Value(false),
-      isPinned: const Value(false),
-    ));
-
-    // Copy ingredients
-    final ings = await getIngredientsForRecipe(recipeId);
-    for (var i = 0; i < ings.length; i++) {
-      final ing = ings[i];
-      await insertIngredient(IngredientsCompanion.insert(
-        id: '${id}_ing_$i',
-        recipeId: id,
-        sortOrder: ing.sortOrder,
-        name: ing.name,
-        amount: Value(ing.amount),
-        unit: Value(ing.unit),
-        notes: Value(ing.notes),
+      // Insert the duplicated recipe
+      await insertRecipe(RecipesCompanion.insert(
+        id: id,
+        cookbookId: targetCookbookId ?? recipe.cookbookId,
+        title: isCopy ? '${recipe.title} (Copy)' : recipe.title,
+        description: Value(recipe.description),
+        servings: Value(recipe.servings),
+        prepTimeMinutes: Value(recipe.prepTimeMinutes),
+        cookTimeMinutes: Value(recipe.cookTimeMinutes),
+        sourceUrl: Value(recipe.sourceUrl),
+        imagePath: Value(recipe.imagePath),
+        courseId: Value(recipe.courseId),
+        categoryId: Value(recipe.categoryId),
+        rating: Value(recipe.rating),
+        notes: Value(recipe.notes),
+        nutritionJson: Value(recipe.nutritionJson),
+        isFavorite: const Value(false),
+        isPinned: const Value(false),
       ));
-    }
 
-    // Copy steps
-    final stps = await getStepsForRecipe(recipeId);
-    for (var i = 0; i < stps.length; i++) {
-      final stp = stps[i];
-      await insertStep(StepsCompanion.insert(
-        id: '${id}_step_$i',
-        recipeId: id,
-        sortOrder: stp.sortOrder,
-        instruction: stp.instruction,
-        durationMinutes: Value(stp.durationMinutes),
-        imagePath: Value(stp.imagePath),
-      ));
-    }
-
-    // Copy recipe links (ingredient→sub-recipe references)
-    final origLinks = await (select(recipeLinks)
-      ..where((l) => l.sourceRecipeId.equals(recipeId)))
-      .get();
-
-    if (origLinks.isNotEmpty) {
-      // Build a map from old ingredient IDs to new ingredient IDs (by index/sortOrder)
-      final ingIdMap = <String, String>{};
+      // Copy ingredients
+      final ings = await getIngredientsForRecipe(recipeId);
       for (var i = 0; i < ings.length; i++) {
-        ingIdMap[ings[i].id] = '${id}_ing_$i';
-      }
-
-      for (final link in origLinks) {
-        final newIngId = ingIdMap[link.ingredientId];
-        if (newIngId == null) continue;
-
-        await into(recipeLinks).insertOnConflictUpdate(RecipeLinksCompanion.insert(
-          sourceRecipeId: id,
-          ingredientId: newIngId,
-          linkedRecipeId: link.linkedRecipeId,
-          scale: Value(link.scale),
-          sortOrder: Value(link.sortOrder),
+        final ing = ings[i];
+        await insertIngredient(IngredientsCompanion.insert(
+          id: '${id}_ing_$i',
+          recipeId: id,
+          sortOrder: ing.sortOrder,
+          name: ing.name,
+          amount: Value(ing.amount),
+          unit: Value(ing.unit),
+          notes: Value(ing.notes),
         ));
       }
-    }
+
+      // Copy steps (preserving section header notes)
+      final stps = await getStepsForRecipe(recipeId);
+      for (var i = 0; i < stps.length; i++) {
+        final stp = stps[i];
+        await insertStep(StepsCompanion.insert(
+          id: '${id}_step_$i',
+          recipeId: id,
+          sortOrder: stp.sortOrder,
+          instruction: stp.instruction,
+          durationMinutes: Value(stp.durationMinutes),
+          imagePath: Value(stp.imagePath),
+          notes: Value(stp.notes),
+        ));
+      }
+
+      // Copy recipe tags
+      final origTags = await (select(recipeTags)
+        ..where((rt) => rt.recipeId.equals(recipeId)))
+        .get();
+      for (final rt in origTags) {
+        await into(recipeTags).insert(
+          RecipeTagsCompanion.insert(recipeId: id, tagId: rt.tagId),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+
+      // Copy recipe links (ingredient→sub-recipe references)
+      final origLinks = await (select(recipeLinks)
+        ..where((l) => l.sourceRecipeId.equals(recipeId)))
+        .get();
+
+      if (origLinks.isNotEmpty) {
+        // Build a map from old ingredient IDs to new ingredient IDs (by index/sortOrder)
+        final ingIdMap = <String, String>{};
+        for (var i = 0; i < ings.length; i++) {
+          ingIdMap[ings[i].id] = '${id}_ing_$i';
+        }
+
+        for (final link in origLinks) {
+          final newIngId = ingIdMap[link.ingredientId];
+          if (newIngId == null) continue;
+
+          await into(recipeLinks).insertOnConflictUpdate(RecipeLinksCompanion.insert(
+            sourceRecipeId: id,
+            ingredientId: newIngId,
+            linkedRecipeId: link.linkedRecipeId,
+            scale: Value(link.scale),
+            sortOrder: Value(link.sortOrder),
+          ));
+        }
+      }
+    });
   }
 
   /// Toggle pin status (takes recipeId and new pin state)
@@ -607,12 +630,14 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
 
   /// Remove a link from a specific ingredient to a specific recipe
   Future<void> removeIngredientRecipeLink(String sourceId, String ingredientId, String linkedId) async {
-    await (delete(recipeLinks)
-      ..where((l) => l.sourceRecipeId.equals(sourceId))
-      ..where((l) => l.ingredientId.equals(ingredientId))
-      ..where((l) => l.linkedRecipeId.equals(linkedId)))
-        .go();
-    await _touch(sourceId);
+    await transaction(() async {
+      await (delete(recipeLinks)
+        ..where((l) => l.sourceRecipeId.equals(sourceId))
+        ..where((l) => l.ingredientId.equals(ingredientId))
+        ..where((l) => l.linkedRecipeId.equals(linkedId)))
+          .go();
+      await _touch(sourceId);
+    });
   }
 
   /// Links travel with their source recipe in sync, so it must look changed.
@@ -627,12 +652,14 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
       String linkedId,
       double newScale,
       ) async {
-    await (update(recipeLinks)
-      ..where((l) => l.sourceRecipeId.equals(sourceId))
-      ..where((l) => l.ingredientId.equals(ingredientId))
-      ..where((l) => l.linkedRecipeId.equals(linkedId)))
-        .write(RecipeLinksCompanion(scale: drift.Value(newScale)));
-    await _touch(sourceId);
+    await transaction(() async {
+      await (update(recipeLinks)
+        ..where((l) => l.sourceRecipeId.equals(sourceId))
+        ..where((l) => l.ingredientId.equals(ingredientId))
+        ..where((l) => l.linkedRecipeId.equals(linkedId)))
+          .write(RecipeLinksCompanion(scale: drift.Value(newScale)));
+      await _touch(sourceId);
+    });
   }
 
   /// Get linked recipes for a specific ingredient (with scale info)
@@ -693,12 +720,15 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     return result;
   }
 
-  /// Get ingredient IDs that have links (for UI sorting)
+  /// Get ingredient IDs that have active links (for UI sorting)
   Future<Set<String>> getLinkedIngredientIds(String sourceId) async {
-    final links = await (select(recipeLinks)
-      ..where((l) => l.sourceRecipeId.equals(sourceId)))
-        .get();
-    return links.map((l) => l.ingredientId).toSet();
+    final query = select(recipeLinks).join([
+      innerJoin(recipes, recipes.id.equalsExp(recipeLinks.linkedRecipeId)),
+    ])
+      ..where(recipeLinks.sourceRecipeId.equals(sourceId))
+      ..where(recipes.deletedAt.isNull());
+    final rows = await query.get();
+    return rows.map((row) => row.readTable(recipeLinks).ingredientId).toSet();
   }
 
   /// Count how many *other* recipes link to the given recipeId.

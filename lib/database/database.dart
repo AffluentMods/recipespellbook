@@ -78,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
 
   // Accessors for DAOs
@@ -102,6 +102,7 @@ class AppDatabase extends _$AppDatabase {
     return MigrationStrategy(
       onCreate: (Migrator m) async {
         await m.createAll();
+        await _createIndexes();
         await _seedDefaultData();
       },
       beforeOpen: (details) async {
@@ -138,40 +139,7 @@ class AppDatabase extends _$AppDatabase {
           }
         }
         if (from < 5) {
-          // Add indices for common query patterns
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipes_cookbook_deleted ON recipes (cookbook_id, deleted_at)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipes_favorite ON recipes (is_favorite) WHERE is_favorite = 1',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipes_updated ON recipes (updated_at)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipes_deleted_at ON recipes (deleted_at) WHERE deleted_at IS NOT NULL',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_ingredients_recipe ON ingredients (recipe_id)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_steps_recipe ON steps (recipe_id)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipe_tags_recipe ON recipe_tags (recipe_id)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipe_links_source ON recipe_links (source_recipe_id)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_recipe_links_linked ON recipe_links (linked_recipe_id)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_shopping_items_list ON shopping_list_items (list_id)',
-          );
-          await customStatement(
-            'CREATE INDEX IF NOT EXISTS idx_meal_plans_date ON meal_plans (date)',
-          );
+          await _createIndexes();
         }
         if (from < 6) {
           // Section headers inside instructions: a step with notes == '__header__'
@@ -258,7 +226,79 @@ class AppDatabase extends _$AppDatabase {
             }
           }
         }
+        if (from < 14) {
+          // Backfill indexes that previously only ran on upgrades from <5, plus
+          // recipe_id / tag_id lookup indexes for fresh and upgraded installs.
+          await _createIndexes();
+        }
       },
+    );
+  }
+
+  /// Creates all secondary indexes (idempotent; checks table existence so
+  /// partial-schema test migrations and older DBs never fail).
+  Future<void> _createIndexes() async {
+    final tables = (await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    ).get())
+        .map((r) => r.read<String>('name'))
+        .toSet();
+
+    Future<void> ensureIndex(String table, String sql) async {
+      if (tables.contains(table)) await customStatement(sql);
+    }
+
+    await ensureIndex(
+      'recipes',
+      'CREATE INDEX IF NOT EXISTS idx_recipes_cookbook_deleted ON recipes (cookbook_id, deleted_at)',
+    );
+    await ensureIndex(
+      'recipes',
+      'CREATE INDEX IF NOT EXISTS idx_recipes_favorite ON recipes (is_favorite) WHERE is_favorite = 1',
+    );
+    await ensureIndex(
+      'recipes',
+      'CREATE INDEX IF NOT EXISTS idx_recipes_updated ON recipes (updated_at)',
+    );
+    await ensureIndex(
+      'recipes',
+      'CREATE INDEX IF NOT EXISTS idx_recipes_deleted_at ON recipes (deleted_at) WHERE deleted_at IS NOT NULL',
+    );
+    await ensureIndex(
+      'ingredients',
+      'CREATE INDEX IF NOT EXISTS idx_ingredients_recipe ON ingredients (recipe_id)',
+    );
+    await ensureIndex(
+      'steps',
+      'CREATE INDEX IF NOT EXISTS idx_steps_recipe ON steps (recipe_id)',
+    );
+    await ensureIndex(
+      'recipe_tags',
+      'CREATE INDEX IF NOT EXISTS idx_recipe_tags_recipe ON recipe_tags (recipe_id)',
+    );
+    await ensureIndex(
+      'recipe_tags',
+      'CREATE INDEX IF NOT EXISTS idx_recipe_tags_tag ON recipe_tags (tag_id)',
+    );
+    await ensureIndex(
+      'recipe_links',
+      'CREATE INDEX IF NOT EXISTS idx_recipe_links_source ON recipe_links (source_recipe_id)',
+    );
+    await ensureIndex(
+      'recipe_links',
+      'CREATE INDEX IF NOT EXISTS idx_recipe_links_linked ON recipe_links (linked_recipe_id)',
+    );
+    await ensureIndex(
+      'shopping_list_items',
+      'CREATE INDEX IF NOT EXISTS idx_shopping_items_list ON shopping_list_items (list_id)',
+    );
+    await ensureIndex(
+      'meal_plans',
+      'CREATE INDEX IF NOT EXISTS idx_meal_plans_date ON meal_plans (date)',
+    );
+    await ensureIndex(
+      'meal_plans',
+      'CREATE INDEX IF NOT EXISTS idx_meal_plans_recipe ON meal_plans (recipe_id)',
     );
   }
 

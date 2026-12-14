@@ -28,14 +28,16 @@ class NutritionCalculator {
     final ingredientResults = <IngredientNutritionResult>[];
     var totalNutrition = NutritionData.empty;
     int matchedCount = 0;
+    // Skip section header dividers — they are display-only, not ingredients.
+    final realIngredients = ingredients.where((i) => i.notes != '__header__').toList();
     // The recipe's own language where its names tell it (a Spanish recipe
     // in an English app), otherwise the app's.
     final language = ingredientLanguageOf(
-      ingredients.map((i) => i.name),
+      realIngredients.map((i) => i.name),
       appLanguage: languageCode,
     );
 
-    for (final ingredient in ingredients) {
+    for (final ingredient in realIngredients) {
       // ── Priority 1: Check for linked recipe nutrition ──
       // If this ingredient maps to a linked recipe, use that recipe's nutrition
       // instead of USDA lookup. The ingredient name is matched against the keys

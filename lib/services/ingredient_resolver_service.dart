@@ -186,6 +186,7 @@ class _ResolveTask {
   final String? parentIngredientId;
   final double cumulativeScale;
   final int? plannedServings;
+  final Set<String> ancestors;
 
   const _ResolveTask({
     required this.recipeId,
@@ -194,6 +195,7 @@ class _ResolveTask {
     this.parentIngredientId,
     this.cumulativeScale = 1.0,
     this.plannedServings,
+    this.ancestors = const {},
   });
 }
 
@@ -252,18 +254,20 @@ class IngredientResolverService {
     for (final conflict in resolvedConflicts) {
       for (final selectedId in conflict.selectedRecipeIds) {
         if (!existingIds.contains(selectedId)) {
-          final option = conflict.options.firstWhere(
-                (o) => o.recipeId == selectedId,
-          );
-          final parentNode = previousResult.recipes.firstWhere(
-                (r) => r.recipeId == conflict.parentRecipeId,
-          );
+          final option = conflict.options
+              .where((o) => o.recipeId == selectedId)
+              .firstOrNull;
+          final parentNode = previousResult.recipes
+              .where((r) => r.recipeId == conflict.parentRecipeId)
+              .firstOrNull;
+          if (option == null || parentNode == null) continue;
           newTasks.add(_ResolveTask(
             recipeId: selectedId,
             depth: parentNode.depth + 1,
             parentRecipeId: conflict.parentRecipeId,
             parentIngredientId: conflict.ingredient.id,
             cumulativeScale: parentNode.scale * option.scale,
+            ancestors: {parentNode.recipeId},
           ));
         }
       }
@@ -306,26 +310,29 @@ class IngredientResolverService {
       RecipeDao dao, {
         Set<String>? existingVisited,
       }) async {
-    final visited = existingVisited?.toSet() ?? <String>{};
     final recipes = <ResolvedRecipeNode>[];
     final conflicts = <MultiLinkConflict>[];
     final cycles = <String>{};
     bool hitRecipeLimit = false;
     bool hitDepthLimit = false;
+    int totalIngredientsCollected = 0;
 
     final queue = List<_ResolveTask>.from(initialTasks);
 
     while (queue.isNotEmpty) {
-      if (recipes.length >= ResolutionLimits.maxRecipes) {
+      if (recipes.length >= ResolutionLimits.maxRecipes ||
+          totalIngredientsCollected >= ResolutionLimits.maxIngredients) {
         hitRecipeLimit = true;
-        debugPrint('[IngredientResolver] Hit ${ResolutionLimits.maxRecipes} recipe limit');
+        debugPrint('[IngredientResolver] Hit resolution limit (recipes=${recipes.length}, ingredients=$totalIngredientsCollected)');
         break;
       }
 
       final task = queue.removeAt(0);
 
-      // Cycle detection
-      if (visited.contains(task.recipeId)) {
+      // Cycle detection along the current ancestry path (allows diamond DAGs
+      // where two different recipes legitimately share a sub-recipe).
+      if (task.ancestors.contains(task.recipeId) ||
+          (existingVisited != null && existingVisited.contains(task.recipeId))) {
         cycles.add(task.recipeId);
         debugPrint('[IngredientResolver] Cycle: ${task.recipeId}');
         continue;
@@ -338,7 +345,7 @@ class IngredientResolverService {
         continue;
       }
 
-      visited.add(task.recipeId);
+      final nextAncestors = {...task.ancestors, task.recipeId};
 
       final recipe = await dao.getRecipeById(task.recipeId);
       if (recipe == null) continue;
@@ -383,6 +390,7 @@ class IngredientResolverService {
             parentRecipeId: recipe.id,
             parentIngredientId: ing.id,
             cumulativeScale: task.cumulativeScale * link.scale,
+            ancestors: nextAncestors,
           ));
         } else {
           // Multi-link → conflict
@@ -409,6 +417,7 @@ class IngredientResolverService {
         }
       }
 
+      totalIngredientsCollected += directIngredients.length;
       recipes.add(ResolvedRecipeNode(
         recipeId: recipe.id,
         title: recipe.title,

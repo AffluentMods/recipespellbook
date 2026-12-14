@@ -711,6 +711,6 @@ void _migration() {
     final row = await (old.select(old.cookbooks)..where((c) => c.id.equals('community_x'))).getSingle();
     expect((row.communitySourceId, row.communitySourceVersion), ('pub1', 4));
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 13);
+    expect(version.read<int>('user_version'), old.schemaVersion);
   });
 }

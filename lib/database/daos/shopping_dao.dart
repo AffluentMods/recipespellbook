@@ -17,21 +17,27 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   // ============ SHOPPING LISTS ============
 
   Stream<List<ShoppingList>> watchAllLists() {
-    return (select(shoppingLists)..orderBy([(t) => OrderingTerm(expression: t.name)])).watch();
+    return (select(shoppingLists)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([(t) => OrderingTerm(expression: t.name)]))
+        .watch();
   }
 
   Future<List<ShoppingList>> getAllLists() {
-    return (select(shoppingLists)..orderBy([(t) => OrderingTerm(expression: t.name)])).get();
+    return (select(shoppingLists)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([(t) => OrderingTerm(expression: t.name)]))
+        .get();
   }
 
   Future<ShoppingList?> getListById(String id) {
-    return (select(shoppingLists)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (select(shoppingLists)..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// The user's default shopping list, if one is marked.
   Future<ShoppingList?> getDefaultList() async {
     final rows = await (select(shoppingLists)
-          ..where((t) => t.isDefault.equals(true)))
+          ..where((t) => t.isDefault.equals(true) & t.deletedAt.isNull()))
         .get();
     return rows.isNotEmpty ? rows.first : null;
   }
@@ -106,7 +112,8 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   /// Powers the bottom-nav total badge, the per-list counts in the list
   /// dropdown, and the "items in other lists" indicator.
   Stream<Map<String, int>> watchUncheckedCountsByList() {
-    final query = select(shoppingListItems)..where((t) => t.isChecked.equals(false));
+    final query = select(shoppingListItems)
+      ..where((t) => t.isChecked.equals(false) & t.deletedAt.isNull());
     return query.watch().map((items) {
       final counts = <String, int>{};
       for (final it in items) {
@@ -118,7 +125,7 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
 
   Stream<List<ShoppingListItem>> watchItemsInList(String listId) {
     return (select(shoppingListItems)
-      ..where((t) => t.listId.equals(listId))
+      ..where((t) => t.listId.equals(listId) & t.deletedAt.isNull())
       ..orderBy([
             (t) => OrderingTerm(expression: t.isChecked),
             (t) => OrderingTerm(expression: t.sortOrder),
@@ -128,7 +135,7 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
 
   Future<List<ShoppingListItem>> getItemsForList(String listId) {
     return (select(shoppingListItems)
-      ..where((t) => t.listId.equals(listId))
+      ..where((t) => t.listId.equals(listId) & t.deletedAt.isNull())
       ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
         .get();
   }
@@ -151,9 +158,11 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   }
 
   Future<void> deleteItem(String id) async {
-    final ids = await _itemIds(shoppingListItems.id.equals(id));
-    await (delete(shoppingListItems)..where((t) => t.id.equals(id))).go();
-    await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.shoppingListItems, id, parentId: ids[id]);
+    await transaction(() async {
+      final ids = await _itemIds(shoppingListItems.id.equals(id));
+      await (delete(shoppingListItems)..where((t) => t.id.equals(id))).go();
+      await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.shoppingListItems, id, parentId: ids[id]);
+    });
   }
 
   /// Move an item to a different shopping list.
@@ -196,17 +205,21 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   }
 
   Future<void> deleteCheckedItems(String listId) async {
-    final ids = await _itemIds(shoppingListItems.listId.equals(listId) & shoppingListItems.isChecked.equals(true));
-    await (delete(shoppingListItems)
-      ..where((t) => t.listId.equals(listId) & t.isChecked.equals(true)))
-        .go();
-    await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.shoppingListItems, ids.keys, parents: ids);
+    await transaction(() async {
+      final ids = await _itemIds(shoppingListItems.listId.equals(listId) & shoppingListItems.isChecked.equals(true));
+      await (delete(shoppingListItems)
+        ..where((t) => t.listId.equals(listId) & t.isChecked.equals(true)))
+          .go();
+      await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.shoppingListItems, ids.keys, parents: ids);
+    });
   }
 
   Future<void> deleteAllItemsInList(String listId) async {
-    final ids = await _itemIds(shoppingListItems.listId.equals(listId));
-    await (delete(shoppingListItems)..where((t) => t.listId.equals(listId))).go();
-    await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.shoppingListItems, ids.keys, parents: ids);
+    await transaction(() async {
+      final ids = await _itemIds(shoppingListItems.listId.equals(listId));
+      await (delete(shoppingListItems)..where((t) => t.listId.equals(listId))).go();
+      await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.shoppingListItems, ids.keys, parents: ids);
+    });
   }
 
   // ============ SMART STACKING ============
@@ -272,119 +285,121 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
       existing['unit'] = fmtUnit;
     }
 
-    // Get all unchecked items in the list for matching
-    final existingItems = await (select(shoppingListItems)
-      ..where((t) => t.listId.equals(listId) & t.isChecked.equals(false)))
-        .get();
+    return transaction(() async {
+      // Get all unchecked items in the list for matching
+      final existingItems = await (select(shoppingListItems)
+        ..where((t) => t.listId.equals(listId) & t.isChecked.equals(false) & t.deletedAt.isNull()))
+          .get();
 
-    // Build a lookup: normalizedName → existing item
-    final existingByName = <String, ShoppingListItem>{};
-    for (final item in existingItems) {
-      final parsed = parseIngredient(item.name);
-      final normalized = normalizeIngredientName(parsed.name);
-      existingByName[normalized] = item;
-    }
-
-    for (final ing in aggregated.values) {
-      final ingredientName = ing['name'] ?? '';
-      if (ingredientName.isEmpty) continue;
-
-      final amount = ing['amount'] ?? '';
-      final unit = ing['unit'] ?? '';
-      final categoryId = ing['categoryId'] ?? 'other';
-
-      // Build display name for this ingredient
-      final displayParts = <String>[];
-      if (amount.isNotEmpty) displayParts.add(amount);
-      if (unit.isNotEmpty) displayParts.add(unit);
-      displayParts.add(ingredientName);
-      final displayName = displayParts.join(' ');
-
-      // Create a source entry for this recipe
-      final newSource = <String, String>{
-        'recipeId': recipeId,
-        'recipeName': recipeName,
-        'amount': amount,
-        'unit': unit,
-        'ingredientName': ingredientName,
-      };
-
-      // Check for existing matching item
-      final normalized = normalizeIngredientName(ingredientName);
-      final existing = existingByName[normalized];
-
-      if (existing != null) {
-        // Found a match! Combine amounts
-        final sources = ShoppingSourceTracker.parseSources(existing.note);
-
-        if (sources.isEmpty && existing.recipeId != null) {
-          // Legacy item with recipeId but no source tracking — bootstrap it
-          final existingParsed = parseIngredient(existing.name);
-          sources.add(<String, String>{
-            'recipeId': existing.recipeId!,
-            'recipeName': '', // Will be resolved at display time
-            'amount': existingParsed.amount != null ? formatAmount(existingParsed.amount!) : '',
-            'unit': existingParsed.unit ?? '',
-            'ingredientName': existingParsed.name,
-          });
-        }
-
-        // Check if this recipe already contributed to this item
-        final existingSourceIdx = sources.indexWhere(
-              (s) => s['recipeId'] == recipeId,
-        );
-
-        if (existingSourceIdx >= 0) {
-          // Update existing recipe contribution (re-scaling case)
-          sources[existingSourceIdx] = newSource;
-        } else {
-          // Add new recipe source
-          sources.add(newSource);
-        }
-
-        // Recalculate combined display name
-        final combinedName = _buildCombinedDisplayName(sources);
-        final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
-
-        await (update(shoppingListItems)..where((t) => t.id.equals(existing.id)))
-            .write(ShoppingListItemsCompanion(
-          name: Value(combinedName),
-          note: Value(sourcesJson),
-          recipeId: Value(recipeId), // Keep most recent recipe as primary
-          shoppingCategoryId: Value(categoryId),
-          updatedAt: Value(DateTime.now()),
-        ));
-
-        combinedCount++;
-      } else {
-        // No match - insert new item with source tracking
-        final sources = [newSource];
-        final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
-        final itemId = 'item_${now}_$addedCount';
-
-        await insertItem(ShoppingListItemsCompanion.insert(
-          id: itemId,
-          listId: listId,
-          name: displayName,
-          shoppingCategoryId: Value(categoryId),
-          sortOrder: Value(addedCount),
-          recipeId: Value(recipeId),
-          note: Value(sourcesJson),
-        ));
-
-        // Add to lookup so subsequent ingredients in this batch can stack
-        final newItem = await (select(shoppingListItems)
-          ..where((t) => t.id.equals(itemId)))
-            .getSingleOrNull();
-        if (newItem != null) {
-          existingByName[normalized] = newItem;
-        }
-
-        addedCount++;
+      // Build a lookup: normalizedName → existing item
+      final existingByName = <String, ShoppingListItem>{};
+      for (final item in existingItems) {
+        final parsed = parseIngredient(item.name);
+        final normalized = normalizeIngredientName(parsed.name);
+        existingByName[normalized] = item;
       }
-    }
 
-    return (added: addedCount, combined: combinedCount);
+      for (final ing in aggregated.values) {
+        final ingredientName = ing['name'] ?? '';
+        if (ingredientName.isEmpty) continue;
+
+        final amount = ing['amount'] ?? '';
+        final unit = ing['unit'] ?? '';
+        final categoryId = ing['categoryId'] ?? 'other';
+
+        // Build display name for this ingredient
+        final displayParts = <String>[];
+        if (amount.isNotEmpty) displayParts.add(amount);
+        if (unit.isNotEmpty) displayParts.add(unit);
+        displayParts.add(ingredientName);
+        final displayName = displayParts.join(' ');
+
+        // Create a source entry for this recipe
+        final newSource = <String, String>{
+          'recipeId': recipeId,
+          'recipeName': recipeName,
+          'amount': amount,
+          'unit': unit,
+          'ingredientName': ingredientName,
+        };
+
+        // Check for existing matching item
+        final normalized = normalizeIngredientName(ingredientName);
+        final existing = existingByName[normalized];
+
+        if (existing != null) {
+          // Found a match! Combine amounts
+          final sources = ShoppingSourceTracker.parseSources(existing.note);
+
+          if (sources.isEmpty && existing.recipeId != null) {
+            // Legacy item with recipeId but no source tracking — bootstrap it
+            final existingParsed = parseIngredient(existing.name);
+            sources.add(<String, String>{
+              'recipeId': existing.recipeId!,
+              'recipeName': '', // Will be resolved at display time
+              'amount': existingParsed.amount != null ? formatAmount(existingParsed.amount!) : '',
+              'unit': existingParsed.unit ?? '',
+              'ingredientName': existingParsed.name,
+            });
+          }
+
+          // Check if this recipe already contributed to this item
+          final existingSourceIdx = sources.indexWhere(
+                (s) => s['recipeId'] == recipeId,
+          );
+
+          if (existingSourceIdx >= 0) {
+            // Update existing recipe contribution (re-scaling case)
+            sources[existingSourceIdx] = newSource;
+          } else {
+            // Add new recipe source
+            sources.add(newSource);
+          }
+
+          // Recalculate combined display name
+          final combinedName = _buildCombinedDisplayName(sources);
+          final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
+
+          await (update(shoppingListItems)..where((t) => t.id.equals(existing.id)))
+              .write(ShoppingListItemsCompanion(
+            name: Value(combinedName),
+            note: Value(sourcesJson),
+            recipeId: Value(recipeId), // Keep most recent recipe as primary
+            shoppingCategoryId: Value(categoryId),
+            updatedAt: Value(DateTime.now()),
+          ));
+
+          combinedCount++;
+        } else {
+          // No match - insert new item with source tracking
+          final sources = [newSource];
+          final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
+          final itemId = 'item_${now}_$addedCount';
+
+          await insertItem(ShoppingListItemsCompanion.insert(
+            id: itemId,
+            listId: listId,
+            name: displayName,
+            shoppingCategoryId: Value(categoryId),
+            sortOrder: Value(addedCount),
+            recipeId: Value(recipeId),
+            note: Value(sourcesJson),
+          ));
+
+          // Add to lookup so subsequent ingredients in this batch can stack
+          final newItem = await (select(shoppingListItems)
+            ..where((t) => t.id.equals(itemId)))
+              .getSingleOrNull();
+          if (newItem != null) {
+            existingByName[normalized] = newItem;
+          }
+
+          addedCount++;
+        }
+      }
+
+      return (added: addedCount, combined: combinedCount);
+    });
   }
 
   /// Build a combined display name from multiple sources
@@ -464,60 +479,64 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   /// If an item has multiple recipe sources, only that recipe's contribution
   /// is removed and the amounts are recalculated.
   Future<void> removeRecipeContributions(String listId, String recipeId) async {
-    final items = await (select(shoppingListItems)
-      ..where((t) => t.listId.equals(listId) & t.isChecked.equals(false)))
-        .get();
+    await transaction(() async {
+      final items = await (select(shoppingListItems)
+        ..where((t) => t.listId.equals(listId) & t.isChecked.equals(false) & t.deletedAt.isNull()))
+          .get();
 
-    for (final item in items) {
-      final sources = ShoppingSourceTracker.parseSources(item.note);
+      for (final item in items) {
+        final sources = ShoppingSourceTracker.parseSources(item.note);
 
-      if (sources.isEmpty) {
-        // No source tracking - check recipeId field
-        if (item.recipeId == recipeId) {
-          await deleteItem(item.id);
+        if (sources.isEmpty) {
+          // No source tracking - check recipeId field
+          if (item.recipeId == recipeId) {
+            await deleteItem(item.id);
+          }
+          continue;
         }
-        continue;
+
+        // Remove this recipe's contribution
+        sources.removeWhere((s) => s['recipeId'] == recipeId);
+
+        if (sources.isEmpty) {
+          // No sources left - delete the item
+          await deleteItem(item.id);
+        } else {
+          // Recalculate combined display
+          final combinedName = _buildCombinedDisplayName(sources);
+          final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
+          final newPrimaryRecipe = sources.isNotEmpty ? sources.first['recipeId'] : null;
+
+          await (update(shoppingListItems)..where((t) => t.id.equals(item.id)))
+              .write(ShoppingListItemsCompanion(
+            name: Value(combinedName),
+            note: Value(sourcesJson),
+            recipeId: Value(newPrimaryRecipe),
+            updatedAt: Value(DateTime.now()),
+          ));
+        }
       }
-
-      // Remove this recipe's contribution
-      sources.removeWhere((s) => s['recipeId'] == recipeId);
-
-      if (sources.isEmpty) {
-        // No sources left - delete the item
-        await deleteItem(item.id);
-      } else {
-        // Recalculate combined display
-        final combinedName = _buildCombinedDisplayName(sources);
-        final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
-        final newPrimaryRecipe = sources.isNotEmpty ? sources.first['recipeId'] : null;
-
-        await (update(shoppingListItems)..where((t) => t.id.equals(item.id)))
-            .write(ShoppingListItemsCompanion(
-          name: Value(combinedName),
-          note: Value(sourcesJson),
-          recipeId: Value(newPrimaryRecipe),
-          updatedAt: Value(DateTime.now()),
-        ));
-      }
-    }
+    });
   }
 
   // ============ SHOPPING CATEGORIES ============
 
   Future<List<ShoppingCategory>> getAllShoppingCategories() {
     return (select(shoppingCategories)
+      ..where((t) => t.deletedAt.isNull())
       ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
         .get();
   }
 
   Stream<List<ShoppingCategory>> watchAllShoppingCategories() {
     return (select(shoppingCategories)
+      ..where((t) => t.deletedAt.isNull())
       ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
         .watch();
   }
 
   Future<ShoppingCategory?> getShoppingCategoryById(String id) {
-    return (select(shoppingCategories)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (select(shoppingCategories)..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   Future<void> insertShoppingCategory(ShoppingCategoriesCompanion category) {
@@ -525,20 +544,26 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   }
 
   Future<void> updateShoppingCategoryName(String id, String name) async {
-    await (update(shoppingCategories)..where((t) => t.id.equals(id)))
-        .write(ShoppingCategoriesCompanion(name: Value(name)));
-    await SyncJournal.touch(attachedDatabase, SyncJournal.shoppingCategories, id);
+    await transaction(() async {
+      await (update(shoppingCategories)..where((t) => t.id.equals(id)))
+          .write(ShoppingCategoriesCompanion(name: Value(name)));
+      await SyncJournal.touch(attachedDatabase, SyncJournal.shoppingCategories, id);
+    });
   }
 
   Future<void> updateShoppingCategorySortOrder(String id, int sortOrder) async {
-    await (update(shoppingCategories)..where((t) => t.id.equals(id)))
-        .write(ShoppingCategoriesCompanion(sortOrder: Value(sortOrder)));
-    await SyncJournal.touch(attachedDatabase, SyncJournal.shoppingCategories, id);
+    await transaction(() async {
+      await (update(shoppingCategories)..where((t) => t.id.equals(id)))
+          .write(ShoppingCategoriesCompanion(sortOrder: Value(sortOrder)));
+      await SyncJournal.touch(attachedDatabase, SyncJournal.shoppingCategories, id);
+    });
   }
 
   Future<void> deleteShoppingCategory(String id) async {
-    await (delete(shoppingCategories)..where((t) => t.id.equals(id))).go();
-    await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.shoppingCategories, id);
+    await transaction(() async {
+      await (delete(shoppingCategories)..where((t) => t.id.equals(id))).go();
+      await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.shoppingCategories, id);
+    });
   }
 
   // ============ USER INGREDIENT MAPPINGS ============

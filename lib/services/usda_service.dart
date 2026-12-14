@@ -11,15 +11,23 @@ class UsdaService {
 
   /// Whether bundled data has been loaded into the database
   bool _bundledDataLoaded = false;
+  Future<void>? _initializing;
 
   UsdaService({required UsdaDao usdaDao}) : _usdaDao = usdaDao;
 
   // ============ INITIALIZATION ============
 
-  /// Initialize the service, loading bundled data if needed
-  Future<void> initialize() async {
-    if (_bundledDataLoaded) return;
+  /// Initialize the service, loading bundled data if needed.
+  /// Deduplicates concurrent calls so bundled data is only loaded once.
+  Future<void> initialize() {
+    if (_bundledDataLoaded) return Future.value();
+    return _initializing ??= _doInitialize().catchError((Object e, StackTrace st) {
+      _initializing = null;
+      Error.throwWithStackTrace(e, st);
+    });
+  }
 
+  Future<void> _doInitialize() async {
     final hasBundled = await _usdaDao.hasBundledData();
     if (!hasBundled) {
       await _loadBundledData();
@@ -111,7 +119,7 @@ class UsdaService {
     // Require a minimum score to avoid garbage matches
     if (bestScore < 0.15) {
       debugPrint('USDA: No good match for "$ingredientName" (best: "${bestResult.description}" score: ${bestScore.toStringAsFixed(2)})');
-      return bestResult.copyWith(isUncertainMatch: true);
+      return null;
     }
 
     // Mark as uncertain if score is mediocre

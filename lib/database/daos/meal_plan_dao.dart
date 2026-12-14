@@ -17,8 +17,9 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     final endOfDay = DateTime(date.year, date.month, date.day + 1);
 
     final query = select(mealPlans).join([
-      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId)),
+      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId) & recipes.deletedAt.isNull()),
     ])
+      ..where(mealPlans.deletedAt.isNull())
       ..where(mealPlans.date.isBiggerOrEqualValue(startOfDay))
       ..where(mealPlans.date.isSmallerThanValue(endOfDay))
       ..orderBy([OrderingTerm(expression: mealPlans.time)]);
@@ -39,8 +40,9 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     final endOfRange = DateTime(end.year, end.month, end.day);
 
     final query = select(mealPlans).join([
-      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId)),
+      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId) & recipes.deletedAt.isNull()),
     ])
+      ..where(mealPlans.deletedAt.isNull())
       ..where(mealPlans.date.isBiggerOrEqualValue(startOfRange))
       ..where(mealPlans.date.isSmallerThanValue(endOfRange))
       ..orderBy([OrderingTerm(expression: mealPlans.time)]);
@@ -57,8 +59,9 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
   Future<List<MealPlanWithRecipe>> getMealPlansWithRecipesInRange(
       DateTime start, DateTime end) {
     final query = select(mealPlans).join([
-      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId)),
+      leftOuterJoin(recipes, recipes.id.equalsExp(mealPlans.recipeId) & recipes.deletedAt.isNull()),
     ])
+      ..where(mealPlans.deletedAt.isNull())
       ..where(mealPlans.date.isBiggerOrEqualValue(DateTime(start.year, start.month, start.day)))
       ..where(mealPlans.date.isSmallerThanValue(DateTime(end.year, end.month, end.day)))
       ..orderBy([OrderingTerm(expression: mealPlans.date)]);
@@ -118,20 +121,24 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
   }
 
   Future<void> deleteMealPlan(String id) async {
-    await (delete(mealPlans)..where((t) => t.id.equals(id))).go();
-    await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.mealPlans, id);
+    await transaction(() async {
+      await (delete(mealPlans)..where((t) => t.id.equals(id))).go();
+      await SyncJournal.recordDeletion(attachedDatabase, SyncJournal.mealPlans, id);
+    });
   }
 
   Future<void> deletePastMealPlans() async {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
-    final ids = await (selectOnly(mealPlans)
-          ..addColumns([mealPlans.id])
-          ..where(mealPlans.date.isSmallerThanValue(startOfDay)))
-        .map((r) => r.read(mealPlans.id)!)
-        .get();
-    await (delete(mealPlans)..where((t) => t.date.isSmallerThanValue(startOfDay))).go();
-    await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.mealPlans, ids);
+    await transaction(() async {
+      final ids = await (selectOnly(mealPlans)
+            ..addColumns([mealPlans.id])
+            ..where(mealPlans.date.isSmallerThanValue(startOfDay)))
+          .map((r) => r.read(mealPlans.id)!)
+          .get();
+      await (delete(mealPlans)..where((t) => t.date.isSmallerThanValue(startOfDay))).go();
+      await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.mealPlans, ids);
+    });
   }
 
   Stream<List<MealPlan>> watchMealPlansForDate(String cookbookId, DateTime date) {
@@ -141,6 +148,7 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     final endOfDay = DateTime(date.year, date.month, date.day + 1);
 
     return (select(mealPlans)
+      ..where((t) => t.deletedAt.isNull())
       ..where((t) => t.date.isBiggerOrEqualValue(startOfDay))
       ..where((t) => t.date.isSmallerThanValue(endOfDay))
       ..orderBy([(t) => OrderingTerm(expression: t.time)]))
@@ -153,6 +161,7 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     final endNormalized = DateTime(end.year, end.month, end.day, 23, 59, 59);
 
     return (select(mealPlans)
+      ..where((t) => t.deletedAt.isNull())
       ..where((t) => t.date.isBiggerOrEqualValue(startNormalized))
       ..where((t) => t.date.isSmallerOrEqualValue(endNormalized))
       ..orderBy([(t) => OrderingTerm(expression: t.date)]))
@@ -161,6 +170,7 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
 
   Future<List<MealPlan>> getMealPlansInRange(String cookbookId, DateTime start, DateTime end) {
     return (select(mealPlans)
+      ..where((t) => t.deletedAt.isNull())
       ..where((t) => t.date.isBiggerOrEqualValue(start))
       ..where((t) => t.date.isSmallerThanValue(end)))
         .get();
@@ -213,41 +223,10 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
         .write(MealPlansCompanion(servings: Value(servings), updatedAt: Value(DateTime.now())));
   }
 
-  Stream<Map<DateTime, int>> watchMealCountsForDateRange(DateTime startDate, DateTime endDate) {
-    // Query to get count of meal plans per day in the date range
-    final query = customSelect(
-      '''
-    SELECT date, COUNT(*) as count 
-    FROM meal_plans 
-    WHERE date >= ? AND date <= ?
-    GROUP BY date
-    ''',
-      variables: [
-        Variable.withDateTime(startDate),
-        Variable.withDateTime(endDate),
-      ],
-      readsFrom: {mealPlans},
-    );
-
-    return query.watch().map((rows) {
-      final Map<DateTime, int> result = {};
-      for (final row in rows) {
-        final dateInt = row.read<int>('date');
-        final date = DateTime.fromMillisecondsSinceEpoch(dateInt);
-        // Normalize to just date (no time)
-        final normalizedDate = DateTime(date.year, date.month, date.day);
-        final count = row.read<int>('count');
-        result[normalizedDate] = count;
-      }
-      return result;
-    });
-  }
-
-// Alternative implementation if the above doesn't work with your Drift version:
-
   Stream<Map<DateTime, int>> watchMealCountsForDateRangeAlt(DateTime startDate, DateTime endDate) {
     // Watch all meal plans in the date range
     final query = select(mealPlans)
+      ..where((mp) => mp.deletedAt.isNull())
       ..where((mp) => mp.date.isBiggerOrEqualValue(startDate))
       ..where((mp) => mp.date.isSmallerOrEqualValue(endDate));
 
