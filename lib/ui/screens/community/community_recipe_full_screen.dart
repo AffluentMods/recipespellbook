@@ -179,8 +179,9 @@ class _CommunityRecipeFullScreenState
   void didUpdateWidget(covariant CommunityRecipeFullScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.recipe.id != widget.recipe.id ||
-        oldWidget.recipe.title != widget.recipe.title ||
-        oldWidget.publicationId != widget.publicationId) {
+        oldWidget.publicationId != widget.publicationId ||
+        RecipeTranslationService.fingerprintForCommunity(oldWidget.recipe) !=
+            RecipeTranslationService.fingerprintForCommunity(widget.recipe)) {
       _detectedLanguage =
           RecipeTranslationService.detectCommunityRecipeLanguage(widget.recipe);
       _translated = null;
@@ -203,6 +204,8 @@ class _CommunityRecipeFullScreenState
     final normTarget = normalizeLanguageCode(targetLangCode) ?? targetLangCode;
     final currentRecipe = widget.recipe;
     final currentPubId = widget.publicationId;
+    final currentFp =
+        RecipeTranslationService.fingerprintForCommunity(currentRecipe);
 
     if (_translated != null && _translatedLang == normTarget) {
       setState(() => _showTranslated = true);
@@ -219,7 +222,9 @@ class _CommunityRecipeFullScreenState
       );
       if (!mounted ||
           widget.recipe.id != currentRecipe.id ||
-          widget.publicationId != currentPubId) {
+          widget.publicationId != currentPubId ||
+          RecipeTranslationService.fingerprintForCommunity(widget.recipe) !=
+              currentFp) {
         return;
       }
       setState(() {

@@ -332,12 +332,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         steps: steps,
         notes: recipe.notes,
       );
-      if (_translation != null &&
-          (_translation!.recipeId != recipe.id ||
-              _translation!.fingerprint !=
-                  RecipeTranslationService.fingerprintFor(recipe, ingredients, steps))) {
-        _translation = null;
-        _showTranslated = false;
+      if (_translation != null) {
+        if (_translation!.recipeId != recipe.id ||
+            _translation!.fingerprint !=
+                RecipeTranslationService.fingerprintFor(recipe, ingredients, steps)) {
+          _translation = null;
+          _showTranslated = false;
+        } else {
+          _translation = RecipeTranslationService.rehydrateOnCurrent(
+            _translation!,
+            ingredients,
+            steps,
+          );
+        }
       }
       _isLoading = false;
     });
@@ -373,7 +380,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         return;
       }
       setState(() {
-        _translation = result;
+        _translation = RecipeTranslationService.rehydrateOnCurrent(
+          result,
+          _ingredients,
+          _steps,
+        );
         _showTranslated = true;
         _isTranslating = false;
       });

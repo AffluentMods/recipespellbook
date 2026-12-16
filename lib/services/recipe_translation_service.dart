@@ -429,7 +429,7 @@ class RecipeTranslationService {
   /// Re-apply cached translated text fields onto the current [ingredients] and
   /// [steps] so non-text edits (amounts, durations, photos) are never clobbered
   /// by an older cached copy.
-  static TranslatedRecipe _rehydrateOnCurrent(
+  static TranslatedRecipe rehydrateOnCurrent(
     TranslatedRecipe cached,
     List<Ingredient> currentIngredients,
     List<Step> currentSteps,
@@ -481,7 +481,7 @@ class RecipeTranslationService {
 
     final mem = _memoryCache[key];
     if (mem != null) {
-      return _rehydrateOnCurrent(mem, ingredients, steps);
+      return rehydrateOnCurrent(mem, ingredients, steps);
     }
 
     final disk = await _readFromDisk(key, recipe, ingredients, steps);

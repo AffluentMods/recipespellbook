@@ -759,5 +759,71 @@ void main() {
 
       expect(find.text('Classic Garlic Butter Chicken'), findsOneWidget);
     });
+
+    testWidgets('CommunityRecipeFullScreen resets translation when recipe body changes with same title', (tester) async {
+      tester.view.physicalSize = const Size(1200, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      SharedPreferences.setMockInitialValues({'languageCode': 'es'});
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+
+      const recipeV1 = CommunityRecipe(
+        id: 'cr_1',
+        title: 'Classic Garlic Butter Chicken',
+        description: 'Seared chicken thighs simmered in a rich garlic butter sauce until tender.',
+        ingredients: [
+          CommunityIngredient(sortOrder: 0, amount: '2', unit: 'tbsp', name: 'butter'),
+        ],
+        steps: [
+          CommunityStep(sortOrder: 0, instruction: 'Melt the butter in a large pan over medium heat.'),
+        ],
+        tags: ['dinner'],
+      );
+      const recipeV2 = CommunityRecipe(
+        id: 'cr_1',
+        title: 'Classic Garlic Butter Chicken',
+        description: 'Seared chicken thighs simmered in a rich garlic butter sauce until tender.',
+        ingredients: [
+          CommunityIngredient(sortOrder: 0, amount: '3', unit: 'tbsp', name: 'salted butter'),
+        ],
+        steps: [
+          CommunityStep(sortOrder: 0, instruction: 'Melt the butter and sear chicken until golden brown.'),
+        ],
+        tags: ['dinner'],
+      );
+
+      Widget buildApp(CommunityRecipe recipe) => ProviderScope(
+            child: MaterialApp(
+              locale: const Locale('es'),
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: CommunityRecipeFullScreen(
+                publicationId: 'pub_1',
+                recipe: recipe,
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(buildApp(recipeV1));
+      await pumpRounds(tester, rounds: 4);
+
+      await tester.ensureVisible(find.text('Traducir a Español'));
+      await tester.tap(find.text('Traducir a Español'));
+      await pumpRounds(tester, rounds: 4);
+      expect(find.text('Ver original'), findsOneWidget);
+
+      // Update widget with same id/title/publicationId but different body.
+      await tester.pumpWidget(buildApp(recipeV2));
+      await tester.pump();
+
+      expect(find.text('Ver original'), findsNothing);
+      expect(find.text('Traducir a Español'), findsOneWidget);
+    });
   });
 }
