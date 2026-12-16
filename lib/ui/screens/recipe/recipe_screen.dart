@@ -344,12 +344,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   }
 
   Future<void> _translateTo(String targetLangCode) async {
-    if (_recipe == null || _isTranslating) return;
+    final recipe = _recipe;
+    if (recipe == null || _isTranslating) return;
     final l10n = AppLocalizations.of(context)!;
     final normTarget = normalizeLanguageCode(targetLangCode) ?? targetLangCode;
 
     // If we already hold this exact translation in state, just toggle it on.
-    if (_translation != null && _translation!.targetLang == normTarget) {
+    if (_translation != null &&
+        _translation!.recipeId == recipe.id &&
+        _translation!.targetLang == normTarget) {
       setState(() => _showTranslated = true);
       return;
     }
@@ -357,13 +360,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     setState(() => _isTranslating = true);
     try {
       final result = await RecipeTranslationService.instance.translateRecipe(
-        recipe: _recipe!,
+        recipe: recipe,
         ingredients: _ingredients,
         steps: _steps,
         targetLang: normTarget,
         sourceLang: _detectedLanguage,
       );
-      if (!mounted) return;
+      if (!mounted || widget.recipeId != recipe.id) return;
       setState(() {
         _translation = result;
         _showTranslated = true;
@@ -371,7 +374,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       });
     } catch (e) {
       debugPrint('[RecipeScreen] Translation failed: $e');
-      if (!mounted) return;
+      if (!mounted || widget.recipeId != recipe.id) return;
       setState(() => _isTranslating = false);
       AppSnackbar.info(context, l10n.translationFailed);
     }
@@ -683,8 +686,6 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     final readOnlyShared =
         CollabService.instance.isCollabCookbook(_recipe!.cookbookId) &&
             !CollabService.instance.canEditCookbook(_recipe!.cookbookId);
-    final showTranslateBanner =
-        _isTranslating || (_showTranslated && _translation != null) || languageMismatch;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -768,19 +769,18 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           compact: desktop,
           touch: !desktop,
         ),
-        if (showTranslateBanner) ...[
-          const SizedBox(height: 12),
-          _TranslateBanner(
-            appLanguageCode: appLang,
-            isTranslating: _isTranslating,
-            activeTranslation: _showTranslated ? _translation : null,
-            canSave: !readOnlyShared,
-            onTranslateToAppLanguage: () => _translateTo(appLang),
-            onChooseLanguage: _showTranslateLanguageSheet,
-            onShowOriginal: _showOriginal,
-            onSaveTranslation: _confirmSaveTranslation,
-          ),
-        ],
+        const SizedBox(height: 12),
+        _TranslateBanner(
+          appLanguageCode: appLang,
+          languageMismatch: languageMismatch,
+          isTranslating: _isTranslating,
+          activeTranslation: _showTranslated ? _translation : null,
+          canSave: !readOnlyShared,
+          onTranslateToAppLanguage: () => _translateTo(appLang),
+          onChooseLanguage: _showTranslateLanguageSheet,
+          onShowOriginal: _showOriginal,
+          onSaveTranslation: _confirmSaveTranslation,
+        ),
         const SizedBox(height: 16),
         _ImprovedAllergyWarning(
           recipeId: widget.recipeId,
@@ -4009,6 +4009,7 @@ class _ServerImageState extends State<_ServerImage> {
 /// original, or saving the translation over the recipe.
 class _TranslateBanner extends StatelessWidget {
   final String appLanguageCode;
+  final bool languageMismatch;
   final bool isTranslating;
   final TranslatedRecipe? activeTranslation;
   final bool canSave;
@@ -4019,6 +4020,7 @@ class _TranslateBanner extends StatelessWidget {
 
   const _TranslateBanner({
     required this.appLanguageCode,
+    required this.languageMismatch,
     required this.isTranslating,
     required this.activeTranslation,
     required this.canSave,
@@ -4037,11 +4039,14 @@ class _TranslateBanner extends StatelessWidget {
     final appLangName =
         translationLanguageForCode(appLanguageCode)?.nativeName ??
             appLanguageCode.toUpperCase();
+    final highlighted = isTranslating || activeTranslation != null || languageMismatch;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
+        color: highlighted
+            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35)
+            : theme.colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: c.hairline),
       ),
@@ -4125,20 +4130,28 @@ class _TranslateBanner extends StatelessWidget {
                     Icon(
                       Icons.translate_rounded,
                       size: 18,
-                      color: theme.colorScheme.primary,
+                      color: highlighted
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(
-                        onTap: onTranslateToAppLanguage,
+                        onTap: languageMismatch
+                            ? onTranslateToAppLanguage
+                            : onChooseLanguage,
                         borderRadius: BorderRadius.circular(8),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
-                            l10n.translateToLanguage(appLangName),
+                            languageMismatch
+                                ? l10n.translateToLanguage(appLangName)
+                                : l10n.translateRecipe,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.primary,
+                              color: highlighted
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface,
                             ),
                           ),
                         ),

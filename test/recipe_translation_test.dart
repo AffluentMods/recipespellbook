@@ -455,7 +455,7 @@ void main() {
       await closeScreenAndDb(tester, container, db);
     });
 
-    testWidgets('hides Translate banner when recipe already matches app language', (tester) async {
+    testWidgets('always shows Translate recipe button even when recipe matches app language', (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -482,8 +482,8 @@ void main() {
       );
       await pumpRounds(tester, rounds: 8);
 
-      // App is English, recipe is English -> no auto-banner clutter.
-      expect(find.text('Translate to English'), findsNothing);
+      // App is English, recipe is English -> still shows Translate recipe button.
+      expect(find.text('Translate recipe'), findsOneWidget);
 
       await closeScreenAndDb(tester, container, db);
     });
