@@ -12,6 +12,7 @@ import 'collab_service.dart';
 import 'family_service.dart';
 import 'grocery_service.dart';
 import 'imported_recipe_saver.dart';
+import 'recipe_translation_service.dart';
 import 'revenuecat_service.dart';
 import 'sync_service.dart';
 
@@ -111,6 +112,7 @@ class DeviceDataWiper {
       FamilyService.instance.reset();
       SyncService.instance.reset();
       RevenueCatService.instance.reset();
+      RecipeTranslationService.instance.clearCache();
     } catch (e) {
       debugPrint('[Wipe] Service state: $e');
     }

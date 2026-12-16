@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../services/collab_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
+import '../services/recipe_translation_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/sync_service.dart';
 import '../ui/widgets/recipe_image.dart';
@@ -289,6 +290,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     FamilyService.instance.reset();
     SyncService.instance.reset();
     RecipeImage.clearUrlCache();
+    RecipeTranslationService.instance.clearCache();
   }
 }
 

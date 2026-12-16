@@ -656,7 +656,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
               scale: _scaleFactor,
               onScaleChanged: (s) => setState(() => _scaleFactor = s),
               onOpenScaleSheet: _openScaleSheet,
-              onCook: () => launchCookingMode(context, widget.recipeId, scaleFactor: _scaleFactor),
+              onCook: () => launchCookingMode(
+                context,
+                widget.recipeId,
+                scaleFactor: _scaleFactor,
+                translatedRecipe: _showTranslated ? _translation : null,
+              ),
             )
           : null,
       // Decide by the ACTUAL width this screen is given, not the whole window:
@@ -824,6 +829,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onPrint: _printRecipe,
           onShare: _showShareSheet,
           onTranslate: _showTranslateLanguageSheet,
+          translatedRecipe: _showTranslated ? _translation : null,
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
           currentScale: _scaleFactor,
@@ -896,6 +902,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onPrint: _printRecipe,
           onShare: _showShareSheet,
           onTranslate: _showTranslateLanguageSheet,
+          translatedRecipe: _showTranslated ? _translation : null,
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
           currentScale: _scaleFactor,
@@ -2533,6 +2540,7 @@ class _RecipeAppBar extends StatelessWidget {
   final VoidCallback? onPrint;
   final VoidCallback? onShare;
   final VoidCallback? onTranslate;
+  final TranslatedRecipe? translatedRecipe;
   final bool isDetailPane;
   final VoidCallback? onClose;
   final double currentScale;
@@ -2545,6 +2553,7 @@ class _RecipeAppBar extends StatelessWidget {
     this.onPrint,
     this.onShare,
     this.onTranslate,
+    this.translatedRecipe,
     this.isDetailPane = false,
     this.onClose,
     this.currentScale = 1.0,
@@ -2821,7 +2830,12 @@ class _RecipeAppBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     switch (action) {
       case 'cook':
-        launchCookingMode(context, recipe.id, scaleFactor: currentScale);
+        launchCookingMode(
+          context,
+          recipe.id,
+          scaleFactor: currentScale,
+          translatedRecipe: translatedRecipe,
+        );
         break;
       case 'enhance':
         final changed = await Navigator.of(context).push<bool>(

@@ -5,9 +5,11 @@ import '../../../data/ingredient_images.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/cookbook_provider.dart';
+import '../../../providers/settings_provider.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/community_service.dart';
 import '../../../services/community_recipe_saver.dart';
+import '../../../services/recipe_translation_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/native_file_image.dart';
 import '../../widgets/app_snackbar.dart';
@@ -143,7 +145,7 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
   }
 }
 
-class CommunityRecipeFullScreen extends ConsumerWidget {
+class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
   final CommunityRecipe recipe;
   final String publicationId;
 
@@ -154,9 +156,182 @@ class CommunityRecipeFullScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CommunityRecipeFullScreen> createState() =>
+      _CommunityRecipeFullScreenState();
+}
+
+class _CommunityRecipeFullScreenState
+    extends ConsumerState<CommunityRecipeFullScreen> {
+  String? _detectedLanguage;
+  CommunityRecipe? _translated;
+  String? _translatedLang;
+  bool _showTranslated = false;
+  bool _isTranslating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _detectedLanguage =
+        RecipeTranslationService.detectCommunityRecipeLanguage(widget.recipe);
+  }
+
+  @override
+  void didUpdateWidget(covariant CommunityRecipeFullScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.recipe.id != widget.recipe.id ||
+        oldWidget.recipe.title != widget.recipe.title ||
+        oldWidget.publicationId != widget.publicationId) {
+      _detectedLanguage =
+          RecipeTranslationService.detectCommunityRecipeLanguage(widget.recipe);
+      _translated = null;
+      _translatedLang = null;
+      _showTranslated = false;
+      _isTranslating = false;
+    }
+  }
+
+  String _effectiveAppLanguage(BuildContext context) {
+    final setting = ref.watch(settingsProvider.select((s) => s.languageCode));
+    final norm = normalizeLanguageCode(setting);
+    if (norm != null) return norm;
+    return normalizeLanguageCode(Localizations.localeOf(context).languageCode) ?? 'en';
+  }
+
+  Future<void> _translateTo(String targetLangCode) async {
+    if (_isTranslating) return;
+    final l10n = AppLocalizations.of(context)!;
+    final normTarget = normalizeLanguageCode(targetLangCode) ?? targetLangCode;
+    final currentRecipe = widget.recipe;
+    final currentPubId = widget.publicationId;
+
+    if (_translated != null && _translatedLang == normTarget) {
+      setState(() => _showTranslated = true);
+      return;
+    }
+
+    setState(() => _isTranslating = true);
+    try {
+      final result = await RecipeTranslationService.instance.translateCommunityRecipe(
+        recipe: currentRecipe,
+        publicationId: currentPubId,
+        targetLang: normTarget,
+        sourceLang: _detectedLanguage,
+      );
+      if (!mounted ||
+          widget.recipe.id != currentRecipe.id ||
+          widget.publicationId != currentPubId) {
+        return;
+      }
+      setState(() {
+        _translated = result;
+        _translatedLang = normTarget;
+        _showTranslated = true;
+        _isTranslating = false;
+      });
+    } catch (e) {
+      debugPrint('[CommunityRecipeFullScreen] Translation failed: $e');
+      if (!mounted) return;
+      setState(() => _isTranslating = false);
+      AppSnackbar.info(context, l10n.translationFailed);
+    }
+  }
+
+  void _showOriginal() {
+    if (!_showTranslated) return;
+    setState(() => _showTranslated = false);
+  }
+
+  void _showTranslateLanguageSheet() {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final appLang = normalizeLanguageCode(ref.read(settingsProvider).languageCode) ??
+        normalizeLanguageCode(Localizations.localeOf(context).languageCode) ??
+        'en';
+    final activeLang = _showTranslated ? _translatedLang : null;
+
+    final ordered = [
+      ...kTranslationLanguages.where((l) => l.code == appLang),
+      ...kTranslationLanguages.where((l) => l.code != appLang),
+    ];
+
+    Responsive.showAdaptiveSheet(
+      context,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              const SheetHandle(top: 0),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Icon(Icons.translate_rounded, color: theme.colorScheme.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.chooseLanguage,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Divider(height: 1),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    if (_showTranslated) ...[
+                      ListTile(
+                        leading: const Icon(Icons.undo_rounded),
+                        title: Text(l10n.showOriginal),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _showOriginal();
+                        },
+                      ),
+                      const Divider(height: 1),
+                    ],
+                    for (final lang in ordered)
+                      ListTile(
+                        title: Text(lang.nativeName),
+                        subtitle: lang.nativeName == lang.englishName
+                            ? null
+                            : Text(lang.englishName),
+                        trailing: activeLang == lang.code
+                            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                            : null,
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _translateTo(lang.code);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final publicationId = widget.publicationId;
+    final recipe = (_showTranslated && _translated != null) ? _translated! : widget.recipe;
+    final appLang = _effectiveAppLanguage(context);
+    final languageMismatch =
+        _detectedLanguage != null && _detectedLanguage != appLang;
     final hasImage = recipe.imagePath != null && recipe.imagePath!.isNotEmpty;
 
     final ingredientsSection = <Widget>[
@@ -225,7 +400,7 @@ class CommunityRecipeFullScreen extends ConsumerWidget {
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                   icon: const Icon(Icons.download_rounded, color: Colors.white, size: 26),
                   tooltip: l10n.communitySaveRecipe,
-                  onPressed: () => _showSavePicker(context, ref, recipe, publicationId),
+                  onPressed: () => _showSavePicker(context, ref, widget.recipe, publicationId),
                 ),
               ),
             ],
@@ -300,6 +475,16 @@ class CommunityRecipeFullScreen extends ConsumerWidget {
 
                   // ── Quick stats bar ──
                   _StatsBar(recipe: recipe),
+                  const SizedBox(height: 12),
+                  _CommunityTranslateBar(
+                    appLanguageCode: appLang,
+                    languageMismatch: languageMismatch,
+                    isTranslating: _isTranslating,
+                    activeTargetLang: _showTranslated ? _translatedLang : null,
+                    onTranslateToAppLanguage: () => _translateTo(appLang),
+                    onChooseLanguage: _showTranslateLanguageSheet,
+                    onShowOriginal: _showOriginal,
+                  ),
 
                   // ── Rating ──
                   if (recipe.rating != null && recipe.rating! > 0) ...[
@@ -899,6 +1084,157 @@ class _StepSectionHeader extends StatelessWidget {
           color: theme.colorScheme.primary,
         ),
       ),
+    );
+  }
+}
+
+/// Inline translate bar on read-only Community recipe previews.
+class _CommunityTranslateBar extends StatelessWidget {
+  final String appLanguageCode;
+  final bool languageMismatch;
+  final bool isTranslating;
+  final String? activeTargetLang;
+  final VoidCallback onTranslateToAppLanguage;
+  final VoidCallback onChooseLanguage;
+  final VoidCallback onShowOriginal;
+
+  const _CommunityTranslateBar({
+    required this.appLanguageCode,
+    required this.languageMismatch,
+    required this.isTranslating,
+    required this.activeTargetLang,
+    required this.onTranslateToAppLanguage,
+    required this.onChooseLanguage,
+    required this.onShowOriginal,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final appLangName =
+        translationLanguageForCode(appLanguageCode)?.nativeName ??
+            appLanguageCode.toUpperCase();
+    final highlighted =
+        isTranslating || activeTargetLang != null || languageMismatch;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: highlighted
+            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35)
+            : theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+        ),
+      ),
+      child: isTranslating
+          ? Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.translatingRecipe,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            )
+          : activeTargetLang != null
+              ? Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.translate_rounded,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.translatedToLanguage(
+                            translationLanguageForCode(activeTargetLang)
+                                    ?.nativeName ??
+                                activeTargetLang!.toUpperCase(),
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: onShowOriginal,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      ),
+                      child: Text(l10n.showOriginal),
+                    ),
+                    TextButton.icon(
+                      onPressed: onChooseLanguage,
+                      icon: const Icon(Icons.language_rounded, size: 16),
+                      label: Text(l10n.chooseLanguage),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Icon(
+                      Icons.translate_rounded,
+                      size: 18,
+                      color: highlighted
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InkWell(
+                        onTap: languageMismatch
+                            ? onTranslateToAppLanguage
+                            : onChooseLanguage,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            languageMismatch
+                                ? l10n.translateToLanguage(appLangName)
+                                : l10n.translateRecipe,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: highlighted
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.language_rounded, size: 20),
+                      tooltip: l10n.chooseLanguage,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: onChooseLanguage,
+                    ),
+                  ],
+                ),
     );
   }
 }

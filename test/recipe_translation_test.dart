@@ -11,7 +11,10 @@ import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/services/auth_service.dart';
+import 'package:recipespellbook/services/collab_service.dart';
+import 'package:recipespellbook/services/community_service.dart';
 import 'package:recipespellbook/services/recipe_translation_service.dart';
+import 'package:recipespellbook/ui/screens/community/community_recipe_full_screen.dart';
 import 'package:recipespellbook/ui/screens/recipe/recipe_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -348,6 +351,86 @@ void main() {
       expect(savedSteps[1].durationMinutes, 5);
       expect(savedSteps[1].instruction, startsWith('es: Melt the butter'));
     });
+
+    test('saveTranslationToDatabase marks recipe dirty in editable shared cookbooks', () async {
+      CollabService.instance.resetForTesting();
+      addTearDown(CollabService.instance.resetForTesting);
+      await CollabService.instance.markCollabCookbook('shared_cb', 'edit');
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final recipe = _sampleRecipe().copyWith(id: 'r_shared', cookbookId: 'shared_cb');
+      await db.into(db.recipes).insert(RecipesCompanion.insert(
+            id: recipe.id,
+            cookbookId: recipe.cookbookId,
+            title: recipe.title,
+          ));
+
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+      final translated = await RecipeTranslationService.instance.translateRecipe(
+        recipe: recipe,
+        ingredients: const [],
+        steps: const [],
+        targetLang: 'es',
+      );
+      await RecipeTranslationService.instance.saveTranslationToDatabase(db, recipe, translated);
+
+      expect(CollabService.instance.dirtyCookbookRecipeIds, contains('r_shared'));
+    });
+
+    test('translateCommunityRecipe translates, caches, and preserves amounts and headers', () async {
+      var hits = 0;
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient((_) => hits++);
+
+      const commRecipe = CommunityRecipe(
+        id: 'cr_1',
+        title: 'Classic Garlic Butter Chicken',
+        description: 'Seared chicken thighs simmered in a rich garlic butter sauce until tender.',
+        notes: 'Serve over warm rice.',
+        ingredients: [
+          CommunityIngredient(sortOrder: 0, name: 'Sauce', notes: '__header__'),
+          CommunityIngredient(sortOrder: 1, amount: '2', unit: 'tbsp', name: 'butter', notes: 'unsalted'),
+        ],
+        steps: [
+          CommunityStep(sortOrder: 0, instruction: 'Prep', notes: '__header__'),
+          CommunityStep(sortOrder: 1, instruction: 'Melt the butter in a large pan.', durationMinutes: 5),
+        ],
+        tags: ['dinner'],
+      );
+
+      final translated = await RecipeTranslationService.instance.translateCommunityRecipe(
+        recipe: commRecipe,
+        publicationId: 'pub_1',
+        targetLang: 'es',
+      );
+
+      expect(hits, 1);
+      expect(translated.title, 'es: Classic Garlic Butter Chicken');
+      expect(translated.ingredients[0].notes, '__header__');
+      expect(translated.ingredients[0].name, 'es: Sauce');
+      expect(translated.ingredients[1].amount, '2');
+      expect(translated.ingredients[1].name, 'es: butter');
+      expect(translated.steps[0].notes, '__header__');
+      expect(translated.steps[1].durationMinutes, 5);
+
+      // Cached on second call
+      await RecipeTranslationService.instance.translateCommunityRecipe(
+        recipe: commRecipe,
+        publicationId: 'pub_1',
+        targetLang: 'es',
+      );
+      expect(hits, 1);
+
+      // clearCache() clears memory cache
+      RecipeTranslationService.instance.clearCache();
+      await RecipeTranslationService.instance.translateCommunityRecipe(
+        recipe: commRecipe,
+        publicationId: 'pub_1',
+        targetLang: 'es',
+      );
+      expect(hits, 2);
+    });
   });
 
   group('RecipeScreen translate UI', () {
@@ -486,6 +569,62 @@ void main() {
       expect(find.text('Translate recipe'), findsOneWidget);
 
       await closeScreenAndDb(tester, container, db);
+    });
+
+    testWidgets('CommunityRecipeFullScreen translates and toggles original', (tester) async {
+      tester.view.physicalSize = const Size(1200, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      SharedPreferences.setMockInitialValues({'languageCode': 'es'});
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+
+      const commRecipe = CommunityRecipe(
+        title: 'Classic Garlic Butter Chicken',
+        description: 'Seared chicken thighs simmered in a rich garlic butter sauce until tender.',
+        ingredients: [
+          CommunityIngredient(sortOrder: 0, amount: '2', unit: 'tbsp', name: 'butter'),
+        ],
+        steps: [
+          CommunityStep(sortOrder: 0, instruction: 'Melt the butter in a large pan over medium heat.'),
+        ],
+        tags: ['dinner'],
+      );
+
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(
+            locale: Locale('es'),
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CommunityRecipeFullScreen(
+              publicationId: 'pub_1',
+              recipe: commRecipe,
+            ),
+          ),
+        ),
+      );
+      await pumpRounds(tester, rounds: 4);
+
+      expect(find.text('Traducir a Español'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Traducir a Español'));
+      await tester.tap(find.text('Traducir a Español'));
+      await pumpRounds(tester, rounds: 4);
+
+      expect(find.text('es: Classic Garlic Butter Chicken'), findsOneWidget);
+      expect(find.text('Ver original'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Ver original'));
+      await tester.tap(find.text('Ver original'));
+      await tester.pump();
+
+      expect(find.text('Classic Garlic Butter Chicken'), findsOneWidget);
     });
   });
 }

@@ -13,6 +13,7 @@ import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/providers/pantry_cooking_provider.dart' show cookHistoryProvider;
 import 'package:recipespellbook/services/cook_history_service.dart';
 import 'package:recipespellbook/services/cooking_timer_alerts.dart';
+import 'package:recipespellbook/services/recipe_translation_service.dart';
 
 import '../../../ui/widgets/nutrition_widgets.dart';
 import '../../ui/widgets/font_size_control.dart';
@@ -27,13 +28,20 @@ import '../../theme/app_colors.dart';
 // import 'kitchen_buddy/kitchen_buddy_integration.dart';
 
 /// Launches cooking mode for a recipe
-void launchCookingMode(BuildContext context, String recipeId,
-    {double scaleFactor = 1.0}) {
+void launchCookingMode(
+  BuildContext context,
+  String recipeId, {
+  double scaleFactor = 1.0,
+  TranslatedRecipe? translatedRecipe,
+}) {
   Navigator.of(context).push(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (context) =>
-          CookingModeScreen(recipeId: recipeId, scaleFactor: scaleFactor),
+      builder: (context) => CookingModeScreen(
+        recipeId: recipeId,
+        scaleFactor: scaleFactor,
+        translatedRecipe: translatedRecipe,
+      ),
     ),
   );
 }
@@ -45,8 +53,16 @@ class CookingModeScreen extends ConsumerStatefulWidget {
   /// the steps and the ingredient list match what the user scaled to. 1.0 = off.
   final double scaleFactor;
 
-  const CookingModeScreen(
-      {super.key, required this.recipeId, this.scaleFactor = 1.0});
+  /// Optional view-only translation carried over from [RecipeScreen] so
+  /// cooking mode shows the translated title, ingredients, and steps.
+  final TranslatedRecipe? translatedRecipe;
+
+  const CookingModeScreen({
+    super.key,
+    required this.recipeId,
+    this.scaleFactor = 1.0,
+    this.translatedRecipe,
+  });
 
   @override
   ConsumerState<CookingModeScreen> createState() => _CookingModeScreenState();
@@ -246,10 +262,19 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       } catch (_) {}
     }
 
+    final translated = widget.translatedRecipe;
+    final useTranslation = translated != null && translated.recipeId == recipe.id;
+    final displayRecipe = useTranslation ? translated.applyToRecipe(recipe) : recipe;
+    final displayIngredients = useTranslation ? translated.ingredients : ingredients;
+    final displaySteps = useTranslation
+        ? translated.steps.where((s) => s.notes != '__header__').toList()
+        : steps;
+
+    if (!mounted) return;
     setState(() {
-      _recipe = recipe;
-      _ingredients = ingredients;
-      _steps = steps;
+      _recipe = displayRecipe;
+      _ingredients = displayIngredients;
+      _steps = displaySteps;
       _nutrition = nutrition;
       _isLoading = false;
     });

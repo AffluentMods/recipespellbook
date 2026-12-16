@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/database.dart';
 import 'auth_service.dart';
+import 'collab_service.dart';
+import 'community_service.dart';
 
 /// A language that recipes can be translated into.
 class TranslationLanguage {
@@ -139,17 +141,24 @@ class RecipeTranslationService {
   static final _sepRegex = RegExp(r'\s*\[\[\[\s*RSB_SEP\s*\]\]\]\s*', caseSensitive: false);
 
   final LinkedHashMap<String, TranslatedRecipe> _memoryCache = LinkedHashMap();
+  final LinkedHashMap<String, CommunityRecipe> _communityMemoryCache = LinkedHashMap();
   bool _backendUnavailable = false;
 
   /// Optional test hook to override HTTP calls.
   @visibleForTesting
   http.Client? debugHttpClient;
 
+  /// Clear all in-memory cached translations (e.g. on sign-out or device wipe).
+  void clearCache() {
+    _memoryCache.clear();
+    _communityMemoryCache.clear();
+    _backendUnavailable = false;
+  }
+
   /// Reset caches and backend-availability flag for tests.
   @visibleForTesting
   void resetForTesting() {
-    _memoryCache.clear();
-    _backendUnavailable = false;
+    clearCache();
     debugHttpClient = null;
   }
 
@@ -583,7 +592,158 @@ class RecipeTranslationService {
       }
     });
 
+    // If this recipe belongs to a shared cookbook the user can edit, mark it
+    // dirty so collaborators receive the saved translation on the next collab push.
+    if (CollabService.instance.canEditCookbook(recipe.cookbookId)) {
+      await CollabService.instance.markRecipeDirty(recipe.id);
+    }
+
     await invalidateForRecipe(recipe.id);
+  }
+
+  /// Detect the primary language of a Community recipe preview offline.
+  static String? detectCommunityRecipeLanguage(CommunityRecipe recipe) {
+    final buffer = StringBuffer(recipe.title);
+    if (recipe.description != null && recipe.description!.isNotEmpty) {
+      buffer.write(' ');
+      buffer.write(recipe.description);
+    }
+    for (final ing in recipe.ingredients) {
+      buffer.write(' ');
+      buffer.write(ing.name);
+      if (ing.unit != null && ing.unit!.isNotEmpty) {
+        buffer.write(' ');
+        buffer.write(ing.unit);
+      }
+    }
+    for (final step in recipe.steps) {
+      buffer.write(' ');
+      buffer.write(step.instruction);
+    }
+    if (recipe.notes != null && recipe.notes!.isNotEmpty) {
+      buffer.write(' ');
+      buffer.write(recipe.notes);
+    }
+    return detectTextLanguage(buffer.toString());
+  }
+
+  /// Translate a read-only [CommunityRecipe] into [targetLang], preserving
+  /// amounts, durations, images, tags, links, and `__header__` sentinels.
+  Future<CommunityRecipe> translateCommunityRecipe({
+    required CommunityRecipe recipe,
+    required String publicationId,
+    required String targetLang,
+    String? sourceLang,
+  }) async {
+    final normTarget = normalizeLanguageCode(targetLang) ?? targetLang;
+    final normSource = normalizeLanguageCode(sourceLang);
+    final cacheKey = 'community::$publicationId::${recipe.id ?? recipe.title}::$normTarget';
+    final cached = _communityMemoryCache[cacheKey];
+    if (cached != null) return cached;
+
+    final slots = <String>[];
+    int addSlot(String text) {
+      final idx = slots.length;
+      slots.add(text);
+      return idx;
+    }
+
+    final titleIdx = addSlot(recipe.title);
+    final descIdx = (recipe.description != null && recipe.description!.trim().isNotEmpty)
+        ? addSlot(recipe.description!)
+        : null;
+    final notesIdx = (recipe.notes != null && recipe.notes!.trim().isNotEmpty)
+        ? addSlot(recipe.notes!)
+        : null;
+
+    final ingIndices = <({int? name, int? unit, int? notes})>[];
+    for (final ing in recipe.ingredients) {
+      final isHeader = ing.notes == '__header__';
+      final nameIdx = ing.name.trim().isNotEmpty ? addSlot(ing.name) : null;
+      final unitIdx = (!isHeader && ing.unit != null && ing.unit!.trim().isNotEmpty)
+          ? addSlot(ing.unit!)
+          : null;
+      final noteIdx = (!isHeader && ing.notes != null && ing.notes!.trim().isNotEmpty)
+          ? addSlot(ing.notes!)
+          : null;
+      ingIndices.add((name: nameIdx, unit: unitIdx, notes: noteIdx));
+    }
+
+    final stepIndices = <({int? instruction, int? notes})>[];
+    for (final step in recipe.steps) {
+      final isHeader = step.notes == '__header__';
+      final instrIdx = step.instruction.trim().isNotEmpty ? addSlot(step.instruction) : null;
+      final noteIdx = (!isHeader && step.notes != null && step.notes!.trim().isNotEmpty)
+          ? addSlot(step.notes!)
+          : null;
+      stepIndices.add((instruction: instrIdx, notes: noteIdx));
+    }
+
+    final translatedTexts = await _translateBatch(
+      slots,
+      targetLang: normTarget,
+      sourceLang: normSource,
+    );
+
+    final translatedIngredients = <CommunityIngredient>[
+      for (var i = 0; i < recipe.ingredients.length; i++)
+        CommunityIngredient(
+          sortOrder: recipe.ingredients[i].sortOrder,
+          amount: recipe.ingredients[i].amount,
+          unit: ingIndices[i].unit != null
+              ? translatedTexts[ingIndices[i].unit!]
+              : recipe.ingredients[i].unit,
+          name: ingIndices[i].name != null
+              ? translatedTexts[ingIndices[i].name!]
+              : recipe.ingredients[i].name,
+          notes: ingIndices[i].notes != null
+              ? translatedTexts[ingIndices[i].notes!]
+              : recipe.ingredients[i].notes,
+        ),
+    ];
+
+    final translatedSteps = <CommunityStep>[
+      for (var i = 0; i < recipe.steps.length; i++)
+        CommunityStep(
+          sortOrder: recipe.steps[i].sortOrder,
+          instruction: stepIndices[i].instruction != null
+              ? translatedTexts[stepIndices[i].instruction!]
+              : recipe.steps[i].instruction,
+          durationMinutes: recipe.steps[i].durationMinutes,
+          imagePath: recipe.steps[i].imagePath,
+          notes: stepIndices[i].notes != null
+              ? translatedTexts[stepIndices[i].notes!]
+              : recipe.steps[i].notes,
+        ),
+    ];
+
+    final result = CommunityRecipe(
+      id: recipe.id,
+      title: translatedTexts[titleIdx],
+      description: descIdx != null ? translatedTexts[descIdx] : recipe.description,
+      servings: recipe.servings,
+      prepTimeMinutes: recipe.prepTimeMinutes,
+      cookTimeMinutes: recipe.cookTimeMinutes,
+      sourceUrl: recipe.sourceUrl,
+      imagePath: recipe.imagePath,
+      categoryId: recipe.categoryId,
+      courseId: recipe.courseId,
+      rating: recipe.rating,
+      notes: notesIdx != null ? translatedTexts[notesIdx] : recipe.notes,
+      nutritionJson: recipe.nutritionJson,
+      ingredients: translatedIngredients,
+      steps: translatedSteps,
+      tags: recipe.tags,
+      recipeLinks: recipe.recipeLinks,
+      cookCount: recipe.cookCount,
+    );
+
+    _communityMemoryCache.remove(cacheKey);
+    _communityMemoryCache[cacheKey] = result;
+    while (_communityMemoryCache.length > _maxMemoryEntries) {
+      _communityMemoryCache.remove(_communityMemoryCache.keys.first);
+    }
+    return result;
   }
 
   /// Remove cached translations for [recipeId].
