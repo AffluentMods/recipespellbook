@@ -475,6 +475,10 @@ void main() {
       MeasurementSystem system,
       List<(String, String, String)> rows,
     ) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       SharedPreferences.setMockInitialValues({'measurement_system': system.name});
       final db = (await tester.runAsync(() async {
         final db = await openDb();
