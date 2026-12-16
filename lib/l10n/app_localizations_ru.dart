@@ -13951,4 +13951,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get plannerPrepAhead => 'Подготовить накануне';
+
+  @override
+  String get translateRecipe => 'Перевести рецепт';
+
+  @override
+  String translateToLanguage(String language) {
+    return 'Перевести на $language';
+  }
+
+  @override
+  String get translatingRecipe => 'Перевод...';
+
+  @override
+  String translatedToLanguage(String language) {
+    return 'Переведено на $language';
+  }
+
+  @override
+  String get showOriginal => 'Показать оригинал';
+
+  @override
+  String get chooseLanguage => 'Выбрать язык';
+
+  @override
+  String get saveTranslation => 'Сохранить перевод';
+
+  @override
+  String get saveTranslationConfirmTitle => 'Сохранить перевод?';
+
+  @override
+  String saveTranslationConfirmMessage(String language) {
+    return 'Исходный текст рецепта в вашей библиотеке будет заменен переводом на $language.';
+  }
+
+  @override
+  String get translationSaved => 'Перевод сохранен в рецепте';
+
+  @override
+  String get translationFailed => 'Не удалось перевести рецепт. Проверьте подключение и попробуйте снова.';
 }

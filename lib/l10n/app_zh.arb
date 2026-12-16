@@ -5130,5 +5130,16 @@
   "prepReminderItems": "{items}和{last}",
   "prepReminderMore": "还有 {count} 项",
   "prepReminderTime": "提醒时间",
-  "plannerPrepAhead": "需提前一天准备"
+  "plannerPrepAhead": "需提前一天准备",
+  "translateRecipe": "翻译食谱",
+  "translateToLanguage": "翻译为{language}",
+  "translatingRecipe": "正在翻译...",
+  "translatedToLanguage": "已翻译为{language}",
+  "showOriginal": "显示原文",
+  "chooseLanguage": "选择语言",
+  "saveTranslation": "保存翻译",
+  "saveTranslationConfirmTitle": "保存翻译？",
+  "saveTranslationConfirmMessage": "这将用{language}翻译替换食谱库中的原始食谱文本。",
+  "translationSaved": "翻译已保存到食谱",
+  "translationFailed": "无法翻译食谱。请检查网络连接后重试。"
 }

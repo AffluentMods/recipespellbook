@@ -13566,4 +13566,43 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get plannerPrepAhead => '전날 미리 준비';
+
+  @override
+  String get translateRecipe => '레시피 번역';
+
+  @override
+  String translateToLanguage(String language) {
+    return '$language(으)로 번역';
+  }
+
+  @override
+  String get translatingRecipe => '번역 중...';
+
+  @override
+  String translatedToLanguage(String language) {
+    return '$language(으)로 번역됨';
+  }
+
+  @override
+  String get showOriginal => '원본 보기';
+
+  @override
+  String get chooseLanguage => '언어 선택';
+
+  @override
+  String get saveTranslation => '번역 저장';
+
+  @override
+  String get saveTranslationConfirmTitle => '번역을 저장할까요?';
+
+  @override
+  String saveTranslationConfirmMessage(String language) {
+    return '라이브러리의 원래 레시피 텍스트가 $language 번역으로 대체됩니다.';
+  }
+
+  @override
+  String get translationSaved => '번역이 레시피에 저장되었습니다';
+
+  @override
+  String get translationFailed => '레시피를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
 }

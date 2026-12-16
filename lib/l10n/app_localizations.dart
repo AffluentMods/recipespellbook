@@ -23622,6 +23622,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prep the day before'**
   String get plannerPrepAhead;
+
+  /// No description provided for @translateRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate recipe'**
+  String get translateRecipe;
+
+  /// No description provided for @translateToLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to {language}'**
+  String translateToLanguage(String language);
+
+  /// No description provided for @translatingRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating...'**
+  String get translatingRecipe;
+
+  /// No description provided for @translatedToLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated to {language}'**
+  String translatedToLanguage(String language);
+
+  /// No description provided for @showOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get showOriginal;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get chooseLanguage;
+
+  /// No description provided for @saveTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save translation'**
+  String get saveTranslation;
+
+  /// No description provided for @saveTranslationConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save translation?'**
+  String get saveTranslationConfirmTitle;
+
+  /// No description provided for @saveTranslationConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace the original recipe text in your library with the {language} translation.'**
+  String saveTranslationConfirmMessage(String language);
+
+  /// No description provided for @translationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation saved to recipe'**
+  String get translationSaved;
+
+  /// No description provided for @translationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not translate recipe. Check your connection and try again.'**
+  String get translationFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

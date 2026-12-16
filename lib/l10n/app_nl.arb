@@ -5130,5 +5130,16 @@
   "prepReminderItems": "{items} en {last}",
   "prepReminderMore": "+{count} meer",
   "prepReminderTime": "Tijdstip van de herinnering",
-  "plannerPrepAhead": "De dag ervoor voorbereiden"
+  "plannerPrepAhead": "De dag ervoor voorbereiden",
+  "translateRecipe": "Recept vertalen",
+  "translateToLanguage": "Vertaal naar {language}",
+  "translatingRecipe": "Vertalen...",
+  "translatedToLanguage": "Vertaald naar {language}",
+  "showOriginal": "Toon origineel",
+  "chooseLanguage": "Kies taal",
+  "saveTranslation": "Vertaling opslaan",
+  "saveTranslationConfirmTitle": "Vertaling opslaan?",
+  "saveTranslationConfirmMessage": "Dit vervangt de oorspronkelijke recepttekst in je bibliotheek door de vertaling in {language}.",
+  "translationSaved": "Vertaling opgeslagen in recept",
+  "translationFailed": "Kan het recept niet vertalen. Controleer je verbinding en probeer het opnieuw."
 }

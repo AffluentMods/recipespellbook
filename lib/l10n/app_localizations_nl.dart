@@ -13717,4 +13717,43 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerPrepAhead => 'De dag ervoor voorbereiden';
+
+  @override
+  String get translateRecipe => 'Recept vertalen';
+
+  @override
+  String translateToLanguage(String language) {
+    return 'Vertaal naar $language';
+  }
+
+  @override
+  String get translatingRecipe => 'Vertalen...';
+
+  @override
+  String translatedToLanguage(String language) {
+    return 'Vertaald naar $language';
+  }
+
+  @override
+  String get showOriginal => 'Toon origineel';
+
+  @override
+  String get chooseLanguage => 'Kies taal';
+
+  @override
+  String get saveTranslation => 'Vertaling opslaan';
+
+  @override
+  String get saveTranslationConfirmTitle => 'Vertaling opslaan?';
+
+  @override
+  String saveTranslationConfirmMessage(String language) {
+    return 'Dit vervangt de oorspronkelijke recepttekst in je bibliotheek door de vertaling in $language.';
+  }
+
+  @override
+  String get translationSaved => 'Vertaling opgeslagen in recept';
+
+  @override
+  String get translationFailed => 'Kan het recept niet vertalen. Controleer je verbinding en probeer het opnieuw.';
 }

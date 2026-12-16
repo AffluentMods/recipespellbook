@@ -22,6 +22,7 @@ import '../../../providers/database_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../services/image_service.dart';
 import '../../../services/recipe_print_service.dart';
+import '../../../services/recipe_translation_service.dart';
 import '../../../services/shopping_list_generator.dart';
 import '../../../services/collab_service.dart';
 import '../../../services/sync_service.dart';
@@ -198,6 +199,26 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   bool _plannedScaleApplied = false;
   _UnitConversion _unitConversion = _UnitConversion.none;
 
+  // On-demand recipe translation state
+  String? _detectedLanguage;
+  TranslatedRecipe? _translation;
+  bool _showTranslated = false;
+  bool _isTranslating = false;
+
+  Recipe get _displayRecipe =>
+      (_showTranslated && _translation != null) ? _translation!.applyToRecipe(_recipe!) : _recipe!;
+  List<Ingredient> get _displayIngredients =>
+      (_showTranslated && _translation != null) ? _translation!.ingredients : _ingredients;
+  List<Step> get _displaySteps =>
+      (_showTranslated && _translation != null) ? _translation!.steps : _steps;
+
+  String _effectiveAppLanguage(BuildContext context) {
+    final setting = ref.watch(settingsProvider.select((s) => s.languageCode));
+    final norm = normalizeLanguageCode(setting);
+    if (norm != null) return norm;
+    return normalizeLanguageCode(Localizations.localeOf(context).languageCode) ?? 'en';
+  }
+
   late TabController _tabController;
 
   /// The recipe counts as viewed ("Jump back in", recently viewed) only once
@@ -304,8 +325,187 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       _steps = steps;
       _nutrition = nutrition;
       _ingredientLinksMap = ingredientLinksMap;
+      _detectedLanguage = RecipeTranslationService.detectRecipeLanguage(
+        title: recipe.title,
+        description: recipe.description,
+        ingredients: ingredients,
+        steps: steps,
+        notes: recipe.notes,
+      );
+      if (_translation != null &&
+          (_translation!.recipeId != recipe.id ||
+              _translation!.fingerprint !=
+                  RecipeTranslationService.fingerprintFor(recipe, ingredients, steps))) {
+        _translation = null;
+        _showTranslated = false;
+      }
       _isLoading = false;
     });
+  }
+
+  Future<void> _translateTo(String targetLangCode) async {
+    if (_recipe == null || _isTranslating) return;
+    final l10n = AppLocalizations.of(context)!;
+    final normTarget = normalizeLanguageCode(targetLangCode) ?? targetLangCode;
+
+    // If we already hold this exact translation in state, just toggle it on.
+    if (_translation != null && _translation!.targetLang == normTarget) {
+      setState(() => _showTranslated = true);
+      return;
+    }
+
+    setState(() => _isTranslating = true);
+    try {
+      final result = await RecipeTranslationService.instance.translateRecipe(
+        recipe: _recipe!,
+        ingredients: _ingredients,
+        steps: _steps,
+        targetLang: normTarget,
+        sourceLang: _detectedLanguage,
+      );
+      if (!mounted) return;
+      setState(() {
+        _translation = result;
+        _showTranslated = true;
+        _isTranslating = false;
+      });
+    } catch (e) {
+      debugPrint('[RecipeScreen] Translation failed: $e');
+      if (!mounted) return;
+      setState(() => _isTranslating = false);
+      AppSnackbar.info(context, l10n.translationFailed);
+    }
+  }
+
+  void _showOriginal() {
+    if (!_showTranslated) return;
+    setState(() => _showTranslated = false);
+  }
+
+  Future<void> _confirmSaveTranslation() async {
+    if (_recipe == null || _translation == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final langLabel =
+        translationLanguageForCode(_translation!.targetLang)?.nativeName ??
+            _translation!.targetLang.toUpperCase();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.saveTranslationConfirmTitle),
+        content: Text(l10n.saveTranslationConfirmMessage(langLabel)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.actionSave),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _recipe == null || _translation == null) return;
+
+    await RecipeTranslationService.instance.saveTranslationToDatabase(
+      ref.read(databaseProvider),
+      _recipe!,
+      _translation!,
+    );
+    if (!mounted) return;
+    setState(() {
+      _translation = null;
+      _showTranslated = false;
+    });
+    await _loadRecipe();
+    if (mounted) {
+      AppSnackbar.success(context, l10n.translationSaved);
+    }
+  }
+
+  void _showTranslateLanguageSheet() {
+    if (_recipe == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final appLang = normalizeLanguageCode(ref.read(settingsProvider).languageCode) ??
+        normalizeLanguageCode(Localizations.localeOf(context).languageCode) ??
+        'en';
+    final activeLang = _showTranslated ? _translation?.targetLang : null;
+
+    // Put the user's app language first, followed by the rest in order.
+    final ordered = [
+      ...kTranslationLanguages.where((l) => l.code == appLang),
+      ...kTranslationLanguages.where((l) => l.code != appLang),
+    ];
+
+    Responsive.showAdaptiveSheet(
+      context,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              const SheetHandle(top: 0),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Icon(Icons.translate_rounded, color: theme.colorScheme.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.chooseLanguage,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Divider(height: 1),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    if (_showTranslated) ...[
+                      ListTile(
+                        leading: const Icon(Icons.undo_rounded),
+                        title: Text(l10n.showOriginal),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _showOriginal();
+                        },
+                      ),
+                      const Divider(height: 1),
+                    ],
+                    for (final lang in ordered)
+                      ListTile(
+                        title: Text(lang.nativeName),
+                        subtitle: lang.nativeName == lang.englishName
+                            ? null
+                            : Text(lang.englishName),
+                        trailing: activeLang == lang.code
+                            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                            : null,
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _translateTo(lang.code);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _navigateToEdit() async {
@@ -388,18 +588,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   }
 
   List<Ingredient> get _sortedIngredients {
-    if (_ingredientLinksMap.isEmpty) return _ingredients;
+    final active = _displayIngredients;
+    if (_ingredientLinksMap.isEmpty) return active;
 
     bool isLinked(Ingredient ing) => _ingredientLinksMap.containsKey(ing.id);
 
-    final linked = _ingredients.where(isLinked).toList();
-    final rest = _ingredients.where((i) => !isLinked(i)).toList();
+    final linked = active.where(isLinked).toList();
+    final rest = active.where((i) => !isLinked(i)).toList();
     return [...linked, ...rest];
   }
 
   /// Ingredient names (excluding section headers) used to anchor bare counts
   /// when scaling amounts embedded in the instruction steps.
-  List<String> get _ingredientNamesForScaling => _ingredients
+  List<String> get _ingredientNamesForScaling => _displayIngredients
       .where((i) => i.notes != '__header__')
       .map((i) => i.name)
       .toList();
@@ -409,9 +610,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.read(settingsProvider);
     await RecipePrintService.printRecipe(
-      recipe: _recipe!,
-      ingredients: _ingredients,
-      steps: _steps,
+      recipe: _displayRecipe,
+      ingredients: _displayIngredients,
+      steps: _displaySteps,
       scale: _scaleFactor,
       columnarLayout: settings.ingredientLayout == IngredientLayout.columnar,
       labels: {
@@ -475,6 +676,16 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   Widget _recipeInfoBlock(ThemeData theme, AppLocalizations l10n) {
     final desktop = Responsive.isDesktopLayout(context);
     final c = context.appColors;
+    final display = _displayRecipe;
+    final appLang = _effectiveAppLanguage(context);
+    final languageMismatch =
+        _detectedLanguage != null && _detectedLanguage != appLang;
+    final readOnlyShared =
+        CollabService.instance.isCollabCookbook(_recipe!.cookbookId) &&
+            !CollabService.instance.canEditCookbook(_recipe!.cookbookId);
+    final showTranslateBanner =
+        _isTranslating || (_showTranslated && _translation != null) || languageMismatch;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -483,9 +694,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           children: [
             Expanded(
               child: Tooltip(
-                message: _recipe!.title,
+                message: display.title,
                 child: Text(
-                  normalizeTitle(_recipe!.title).title,
+                  normalizeTitle(display.title).title,
                   style: desktop
                       ? theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -517,10 +728,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         ],
         const SizedBox(height: 12),
         RecipeTagsDisplay(recipeId: widget.recipeId),
-        if (_recipe!.description != null && _recipe!.description!.isNotEmpty) ...[
+        if (display.description != null && display.description!.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
-            _recipe!.description!,
+            display.description!,
             style: desktop
                 ? theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)
                 : theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.5, color: c.textSecondary),
@@ -557,6 +768,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           compact: desktop,
           touch: !desktop,
         ),
+        if (showTranslateBanner) ...[
+          const SizedBox(height: 12),
+          _TranslateBanner(
+            appLanguageCode: appLang,
+            isTranslating: _isTranslating,
+            activeTranslation: _showTranslated ? _translation : null,
+            canSave: !readOnlyShared,
+            onTranslateToAppLanguage: () => _translateTo(appLang),
+            onChooseLanguage: _showTranslateLanguageSheet,
+            onShowOriginal: _showOriginal,
+            onSaveTranslation: _confirmSaveTranslation,
+          ),
+        ],
         const SizedBox(height: 16),
         _ImprovedAllergyWarning(
           recipeId: widget.recipeId,
@@ -593,12 +817,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     return CustomScrollView(
       slivers: [
         _RecipeAppBar(
-          recipe: _recipe!,
+          recipe: _displayRecipe,
           ref: ref,
           onEdit: _navigateToEdit,
           onReload: _loadRecipe,
           onPrint: _printRecipe,
           onShare: _showShareSheet,
+          onTranslate: _showTranslateLanguageSheet,
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
           currentScale: _scaleFactor,
@@ -640,9 +865,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                   Expanded(
                     flex: 60,
                     child: _InstructionsTab(
-                      steps: _steps,
+                      steps: _displaySteps,
                       recipeId: widget.recipeId,
-                      notes: _recipe!.notes,
+                      notes: _displayRecipe.notes,
                       l10n: l10n,
                       scaleFactor: _scaleFactor,
                       ingredientNames: _ingredientNamesForScaling,
@@ -664,12 +889,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     return NestedScrollView(
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         _RecipeAppBar(
-          recipe: _recipe!,
+          recipe: _displayRecipe,
           ref: ref,
           onEdit: _navigateToEdit,
           onReload: _loadRecipe,
           onPrint: _printRecipe,
           onShare: _showShareSheet,
+          onTranslate: _showTranslateLanguageSheet,
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
           currentScale: _scaleFactor,
@@ -762,7 +988,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             ),
           ),
           // Instructions tab
-          _InstructionsTab(steps: _steps, recipeId: widget.recipeId, notes: _recipe!.notes, l10n: l10n, scaleFactor: _scaleFactor, ingredientNames: _ingredientNamesForScaling),
+          _InstructionsTab(steps: _displaySteps, recipeId: widget.recipeId, notes: _displayRecipe.notes, l10n: l10n, scaleFactor: _scaleFactor, ingredientNames: _ingredientNamesForScaling),
         ],
       ),
     );
@@ -2306,6 +2532,7 @@ class _RecipeAppBar extends StatelessWidget {
   final VoidCallback onReload;
   final VoidCallback? onPrint;
   final VoidCallback? onShare;
+  final VoidCallback? onTranslate;
   final bool isDetailPane;
   final VoidCallback? onClose;
   final double currentScale;
@@ -2317,6 +2544,7 @@ class _RecipeAppBar extends StatelessWidget {
     required this.onReload,
     this.onPrint,
     this.onShare,
+    this.onTranslate,
     this.isDetailPane = false,
     this.onClose,
     this.currentScale = 1.0,
@@ -2479,6 +2707,7 @@ class _RecipeAppBar extends StatelessWidget {
               PopupMenuItem(value: 'cook', child: Row(children: [const Icon(Icons.local_fire_department_outlined), const SizedBox(width: 12), Text(l10n.cookingMode)])),
               if (!readOnlyShared)
                 PopupMenuItem(value: 'enhance', child: Row(children: [const Icon(Icons.auto_awesome_outlined), const SizedBox(width: 12), Text(l10n.recipeEnhanceWithAi)])),
+              PopupMenuItem(value: 'translate', child: Row(children: [const Icon(Icons.translate_rounded), const SizedBox(width: 12), Text(l10n.translateRecipe)])),
               const PopupMenuDivider(),
               PopupMenuItem(value: 'share', child: Row(children: [const Icon(Icons.share_outlined), const SizedBox(width: 12), Text(l10n.actionShare)])),
               PopupMenuItem(value: 'print', child: Row(children: [const Icon(Icons.print_outlined), const SizedBox(width: 12), Text(l10n.printRecipe)])),
@@ -2599,6 +2828,9 @@ class _RecipeAppBar extends StatelessWidget {
           MaterialPageRoute(builder: (_) => RecipeEnhanceScreen(recipeId: recipe.id)),
         );
         if (changed == true) onReload();
+        break;
+      case 'translate':
+        onTranslate?.call();
         break;
       case 'share':
         onShare?.call();
@@ -3769,5 +4001,157 @@ class _ServerImageState extends State<_ServerImage> {
       );
     }
     return image;
+  }
+}
+
+/// Inline banner on the recipe screen for 1-tap translation to the app's
+/// language, picking a specific target language, toggling back to the
+/// original, or saving the translation over the recipe.
+class _TranslateBanner extends StatelessWidget {
+  final String appLanguageCode;
+  final bool isTranslating;
+  final TranslatedRecipe? activeTranslation;
+  final bool canSave;
+  final VoidCallback onTranslateToAppLanguage;
+  final VoidCallback onChooseLanguage;
+  final VoidCallback onShowOriginal;
+  final VoidCallback onSaveTranslation;
+
+  const _TranslateBanner({
+    required this.appLanguageCode,
+    required this.isTranslating,
+    required this.activeTranslation,
+    required this.canSave,
+    required this.onTranslateToAppLanguage,
+    required this.onChooseLanguage,
+    required this.onShowOriginal,
+    required this.onSaveTranslation,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
+
+    final appLangName =
+        translationLanguageForCode(appLanguageCode)?.nativeName ??
+            appLanguageCode.toUpperCase();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.hairline),
+      ),
+      child: isTranslating
+          ? Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.translatingRecipe,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            )
+          : activeTranslation != null
+              ? Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.translate_rounded,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.translatedToLanguage(
+                            translationLanguageForCode(activeTranslation!.targetLang)
+                                    ?.nativeName ??
+                                activeTranslation!.targetLang.toUpperCase(),
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: onShowOriginal,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      ),
+                      child: Text(l10n.showOriginal),
+                    ),
+                    TextButton.icon(
+                      onPressed: onChooseLanguage,
+                      icon: const Icon(Icons.language_rounded, size: 16),
+                      label: Text(l10n.chooseLanguage),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      ),
+                    ),
+                    if (canSave)
+                      FilledButton.tonal(
+                        onPressed: onSaveTranslation,
+                        style: FilledButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        ),
+                        child: Text(l10n.saveTranslation),
+                      ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Icon(
+                      Icons.translate_rounded,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InkWell(
+                        onTap: onTranslateToAppLanguage,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            l10n.translateToLanguage(appLangName),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.language_rounded, size: 20),
+                      tooltip: l10n.chooseLanguage,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: onChooseLanguage,
+                    ),
+                  ],
+                ),
+    );
   }
 }

@@ -5130,5 +5130,16 @@
   "prepReminderItems": "{items}, {last}",
   "prepReminderMore": "+{count}개 더",
   "prepReminderTime": "알림 시간",
-  "plannerPrepAhead": "전날 미리 준비"
+  "plannerPrepAhead": "전날 미리 준비",
+  "translateRecipe": "레시피 번역",
+  "translateToLanguage": "{language}(으)로 번역",
+  "translatingRecipe": "번역 중...",
+  "translatedToLanguage": "{language}(으)로 번역됨",
+  "showOriginal": "원본 보기",
+  "chooseLanguage": "언어 선택",
+  "saveTranslation": "번역 저장",
+  "saveTranslationConfirmTitle": "번역을 저장할까요?",
+  "saveTranslationConfirmMessage": "라이브러리의 원래 레시피 텍스트가 {language} 번역으로 대체됩니다.",
+  "translationSaved": "번역이 레시피에 저장되었습니다",
+  "translationFailed": "레시피를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요."
 }

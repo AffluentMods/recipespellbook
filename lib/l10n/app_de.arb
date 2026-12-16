@@ -4692,5 +4692,16 @@
   "prepReminderItems": "{items} und {last}",
   "prepReminderMore": "+{count} weitere",
   "prepReminderTime": "Uhrzeit der Erinnerung",
-  "plannerPrepAhead": "Am Vortag vorbereiten"
+  "plannerPrepAhead": "Am Vortag vorbereiten",
+  "translateRecipe": "Rezept übersetzen",
+  "translateToLanguage": "In {language} übersetzen",
+  "translatingRecipe": "Übersetze...",
+  "translatedToLanguage": "Übersetzt in {language}",
+  "showOriginal": "Original anzeigen",
+  "chooseLanguage": "Sprache wählen",
+  "saveTranslation": "Übersetzung speichern",
+  "saveTranslationConfirmTitle": "Übersetzung speichern?",
+  "saveTranslationConfirmMessage": "Dadurch wird der ursprüngliche Rezepttext in deiner Bibliothek durch die Übersetzung in {language} ersetzt.",
+  "translationSaved": "Übersetzung im Rezept gespeichert",
+  "translationFailed": "Rezept konnte nicht übersetzt werden. Prüfe deine Verbindung und versuche es erneut."
 }

@@ -5130,5 +5130,16 @@
   "prepReminderItems": "{items} i {last}",
   "prepReminderMore": "+{count} więcej",
   "prepReminderTime": "Godzina przypomnienia",
-  "plannerPrepAhead": "Przygotuj dzień wcześniej"
+  "plannerPrepAhead": "Przygotuj dzień wcześniej",
+  "translateRecipe": "Przetłumacz przepis",
+  "translateToLanguage": "Przetłumacz na {language}",
+  "translatingRecipe": "Tłumaczenie...",
+  "translatedToLanguage": "Przetłumaczono na {language}",
+  "showOriginal": "Pokaż oryginał",
+  "chooseLanguage": "Wybierz język",
+  "saveTranslation": "Zapisz tłumaczenie",
+  "saveTranslationConfirmTitle": "Zapisać tłumaczenie?",
+  "saveTranslationConfirmMessage": "Spowoduje to zastąpienie oryginalnego tekstu przepisu w bibliotece tłumaczeniem na język {language}.",
+  "translationSaved": "Tłumaczenie zapisane w przepisie",
+  "translationFailed": "Nie udało się przetłumaczyć przepisu. Sprawdź połączenie i spróbuj ponownie."
 }

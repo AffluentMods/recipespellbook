@@ -5130,5 +5130,16 @@
   "prepReminderItems": "{items}と{last}",
   "prepReminderMore": "ほか{count}件",
   "prepReminderTime": "通知の時刻",
-  "plannerPrepAhead": "前日に下ごしらえ"
+  "plannerPrepAhead": "前日に下ごしらえ",
+  "translateRecipe": "レシピを翻訳",
+  "translateToLanguage": "{language}に翻訳",
+  "translatingRecipe": "翻訳中...",
+  "translatedToLanguage": "{language}に翻訳済み",
+  "showOriginal": "原文を表示",
+  "chooseLanguage": "言語を選択",
+  "saveTranslation": "翻訳を保存",
+  "saveTranslationConfirmTitle": "翻訳を保存しますか？",
+  "saveTranslationConfirmMessage": "ライブラリ内の元のレシピテキストが{language}の翻訳に置き換わります。",
+  "translationSaved": "翻訳をレシピに保存しました",
+  "translationFailed": "レシピを翻訳できませんでした。接続を確認してもう一度お試しください。"
 }

@@ -4154,5 +4154,16 @@
   "prepReminderItems": "{items} e {last}",
   "prepReminderMore": "+{count} altri",
   "prepReminderTime": "Ora del promemoria",
-  "plannerPrepAhead": "Da preparare il giorno prima"
+  "plannerPrepAhead": "Da preparare il giorno prima",
+  "translateRecipe": "Traduci ricetta",
+  "translateToLanguage": "Traduci in {language}",
+  "translatingRecipe": "Traduzione...",
+  "translatedToLanguage": "Tradotto in {language}",
+  "showOriginal": "Mostra originale",
+  "chooseLanguage": "Scegli lingua",
+  "saveTranslation": "Salva traduzione",
+  "saveTranslationConfirmTitle": "Salvare la traduzione?",
+  "saveTranslationConfirmMessage": "Questo sostituirà il testo originale della ricetta nella tua libreria con la traduzione in {language}.",
+  "translationSaved": "Traduzione salvata nella ricetta",
+  "translationFailed": "Impossibile tradurre la ricetta. Controlla la connessione e riprova."
 }

@@ -13534,4 +13534,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerPrepAhead => '需提前一天准备';
+
+  @override
+  String get translateRecipe => '翻译食谱';
+
+  @override
+  String translateToLanguage(String language) {
+    return '翻译为$language';
+  }
+
+  @override
+  String get translatingRecipe => '正在翻译...';
+
+  @override
+  String translatedToLanguage(String language) {
+    return '已翻译为$language';
+  }
+
+  @override
+  String get showOriginal => '显示原文';
+
+  @override
+  String get chooseLanguage => '选择语言';
+
+  @override
+  String get saveTranslation => '保存翻译';
+
+  @override
+  String get saveTranslationConfirmTitle => '保存翻译？';
+
+  @override
+  String saveTranslationConfirmMessage(String language) {
+    return '这将用$language翻译替换食谱库中的原始食谱文本。';
+  }
+
+  @override
+  String get translationSaved => '翻译已保存到食谱';
+
+  @override
+  String get translationFailed => '无法翻译食谱。请检查网络连接后重试。';
 }

@@ -13717,4 +13717,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerPrepAhead => 'Prep the day before';
+
+  @override
+  String get translateRecipe => 'Translate recipe';
+
+  @override
+  String translateToLanguage(String language) {
+    return 'Translate to $language';
+  }
+
+  @override
+  String get translatingRecipe => 'Translating...';
+
+  @override
+  String translatedToLanguage(String language) {
+    return 'Translated to $language';
+  }
+
+  @override
+  String get showOriginal => 'Show original';
+
+  @override
+  String get chooseLanguage => 'Choose language';
+
+  @override
+  String get saveTranslation => 'Save translation';
+
+  @override
+  String get saveTranslationConfirmTitle => 'Save translation?';
+
+  @override
+  String saveTranslationConfirmMessage(String language) {
+    return 'This will replace the original recipe text in your library with the $language translation.';
+  }
+
+  @override
+  String get translationSaved => 'Translation saved to recipe';
+
+  @override
+  String get translationFailed => 'Could not translate recipe. Check your connection and try again.';
 }

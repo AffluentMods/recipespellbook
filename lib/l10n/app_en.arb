@@ -7,8 +7,12 @@
   "stepsSectionsCount": "{steps, plural, =1{1 step} other{{steps} steps}} · {sections, plural, =1{1 section} other{{sections} sections}}",
   "@stepsSectionsCount": {
     "placeholders": {
-      "steps": { "type": "int" },
-      "sections": { "type": "int" }
+      "steps": {
+        "type": "int"
+      },
+      "sections": {
+        "type": "int"
+      }
     }
   },
   "@@locale": "en",
@@ -110,14 +114,26 @@
   "isbnAddedBody": "Now add the recipes you cook from it.",
   "isbnAddRecipes": "Add recipes from this book",
   "isbnPages": "{count} pages",
-  "@isbnPages": {"placeholders": {"count": {"type": "int"}}},
+  "@isbnPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "isbnScanBookDetected": "That's a book barcode. Opening the cookbook scanner.",
   "isbnCameraUnavailable": "Camera unavailable. You can still type the ISBN below.",
   "bookScanAction": "Scan pages",
   "bookScanFromBook": "Scan pages from this book",
   "bookScanIntroTitle": "Scan pages from this book",
   "bookScanIntroBody": "Photograph the recipe pages one after another. They are read on this device and each recipe is filed under {book}.",
-  "@bookScanIntroBody": {"placeholders": {"book": {"type": "String"}}},
+  "@bookScanIntroBody": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanTipLightTitle": "Flat page, good light",
   "bookScanTipLightBody": "Shadows and curled pages are harder to read.",
   "bookScanTipOrderTitle": "One page after another",
@@ -134,26 +150,90 @@
   "bookScanCameraDenied": "Camera access is off for Recipe Spellbook. Turn it on in Settings, or choose photos you already took.",
   "bookScanScannerFailed": "The scanner could not be opened. You can still choose photos you already took.",
   "bookScanLostPages": "{count, plural, =1{An earlier scan was interrupted. Its page is still on this device.} other{An earlier scan was interrupted. Its {count} pages are still on this device.}}",
-  "@bookScanLostPages": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanLostPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanReadLostPages": "{count, plural, =1{Read 1 page} other{Read {count} pages}}",
-  "@bookScanReadLostPages": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanReadLostPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanReadOnly": "You can only view this cookbook, so recipes cannot be added to it.",
   "bookScanReadingTitle": "Reading your pages",
   "bookScanReadingProgress": "Page {current} of {total}",
-  "@bookScanReadingProgress": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@bookScanReadingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanFindingRecipes": "Finding the recipes",
   "bookScanFound": "{count, plural, =0{No recipes found} =1{Found 1 recipe} other{Found {count} recipes}}",
-  "@bookScanFound": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
-  "@bookScanPageCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanPage": "p. {page}",
-  "@bookScanPage": {"description": "Shown on screen; the space is non-breaking so the number stays with its label.", "placeholders": {"page": {"type": "String"}}},
+  "@bookScanPage": {
+    "description": "Shown on screen; the space is non-breaking so the number stays with its label.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanPages": "pp. {pages}",
-  "@bookScanPages": {"placeholders": {"pages": {"type": "String"}}},
+  "@bookScanPages": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanSource": "{book}, p. {page}",
-  "@bookScanSource": {"placeholders": {"book": {"type": "String"}, "page": {"type": "String"}}},
+  "@bookScanSource": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanSourcePages": "{book}, pp. {pages}",
-  "@bookScanSourcePages": {"placeholders": {"book": {"type": "String"}, "pages": {"type": "String"}}},
+  "@bookScanSourcePages": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanNoPageNumbers": "No page numbers found",
   "bookScanSetPageNumbers": "Set page numbers",
   "bookScanChangePageNumbers": "Page numbers",
@@ -161,9 +241,21 @@
   "bookScanFirstPageLabel": "First page",
   "bookScanFirstPageHelp": "The number printed on the first page you scanned. The rest follow in order.",
   "bookScanIngredientCount": "{count, plural, =0{No ingredients} =1{1 ingredient} other{{count} ingredients}}",
-  "@bookScanIngredientCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanIngredientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanStepCount": "{count, plural, =0{No steps} =1{1 step} other{{count} steps}}",
-  "@bookScanStepCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanStepCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanIssueTitle": "Needs a title",
   "bookScanIssueIngredients": "No ingredients found",
   "bookScanIssueSteps": "No steps found",
@@ -177,36 +269,106 @@
   "bookScanSplitEditedNote": "Both halves are read again from the page, so your edits to this recipe will be replaced.",
   "bookScanSplitFailed": "That line cannot start a second recipe.",
   "bookScanAddAll": "{count, plural, =1{Add 1 recipe} other{Add {count} recipes}}",
-  "@bookScanAddAll": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanAddAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanAdding": "Adding {current} of {total}",
-  "@bookScanAdding": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@bookScanAdding": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanAdded": "{count, plural, =1{Added 1 recipe to {book}} other{Added {count} recipes to {book}}}",
-  "@bookScanAdded": {"placeholders": {"count": {"type": "int"}, "book": {"type": "String"}}},
+  "@bookScanAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanAddFailed": "{count, plural, =1{1 recipe could not be added} other{{count} recipes could not be added}}",
-  "@bookScanAddFailed": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanAddFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanChooseCookbookTitle": "Choose a cookbook",
   "bookScanChooseCookbook": "Choose the cookbook the scanned recipes should go to.",
   "bookScanNoCookbook": "There is no cookbook that recipes can be added to.",
   "bookScanCookbookGoneChoose": "{book} is no longer on this device. Choose the cookbook these recipes should go to.",
-  "@bookScanCookbookGoneChoose": {"placeholders": {"book": {"type": "String"}}},
+  "@bookScanCookbookGoneChoose": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanCookbookGone": "{book} is no longer on this device, and there is no other cookbook to add these recipes to.",
-  "@bookScanCookbookGone": {"placeholders": {"book": {"type": "String"}}},
+  "@bookScanCookbookGone": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanMore": "Scan more pages",
   "bookScanEmptyTitle": "No recipes found",
   "bookScanEmptyBody": "The pages were read, but none of them looked like a recipe. Try again with the whole page in the photo.",
   "bookScanNothingReadTitle": "Nothing could be read",
   "bookScanNothingReadBody": "{count, plural, =1{The page could not be read. Try again in good light, with the whole page in the photo.} other{None of the {count} pages could be read. Try again in good light, with the whole page in the photo.}}",
-  "@bookScanNothingReadBody": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanNothingReadBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanNothingLeftTitle": "Nothing left to add",
   "bookScanNothingLeftBody": "Every recipe that was found has been added or discarded. Scan more pages, or go back.",
   "bookScanTryAgain": "Scan again",
   "bookScanUnreadPages": "{count, plural, =1{1 page could not be read. Scan it again to add what is missing.} other{{count} pages could not be read. Scan them again to add what is missing.}}",
-  "@bookScanUnreadPages": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanUnreadPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanUnreadPhotos": "{count, plural, =1{Photo {photos} could not be read. Scan that page again to add what is missing.} other{Photos {photos} could not be read. Scan those pages again to add what is missing.}}",
-  "@bookScanUnreadPhotos": {"description": "photos is the place of each unread page in the scan: 3, or 3, 7, 9.", "placeholders": {"count": {"type": "int"}, "photos": {"type": "String"}}},
+  "@bookScanUnreadPhotos": {
+    "description": "photos is the place of each unread page in the scan: 3, or 3, 7, 9.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "photos": {
+        "type": "String"
+      }
+    }
+  },
   "bookScanDiscardTitle": "Discard this scan?",
   "bookScanDiscardBody": "{count, plural, =1{The recipe that was found will not be added.} other{The {count} recipes that were found will not be added.}}",
-  "@bookScanDiscardBody": {"placeholders": {"count": {"type": "int"}}},
+  "@bookScanDiscardBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanKeepReviewing": "Keep reviewing",
   "bookScanEditTitle": "Edit recipe",
   "bookScanFieldPage": "Page",
@@ -215,7 +377,16 @@
   "bookScanStepsHelp": "One step per line.",
   "bookScanViewPage": "View the page",
   "bookScanPageOf": "Page {current} of {total}",
-  "@bookScanPageOf": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@bookScanPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "bookScanOptions": "More options",
   "recipeSourceOpen": "Open the source",
   "cookbookEdit": "Edit Cookbook",
@@ -1884,9 +2055,13 @@
   "goToShoppingList": "Go to Shopping List",
   "tryAgain": "Try Again",
   "scannerCameraError": "The camera or the barcode reader could not start.",
-  "@scannerCameraError": {"description": "Barcode and QR scanners: the camera or the barcode reader failed to start. A Try Again button follows."},
+  "@scannerCameraError": {
+    "description": "Barcode and QR scanners: the camera or the barcode reader failed to start. A Try Again button follows."
+  },
   "scannerCameraDenied": "Allow camera access for Recipe Spellbook in your phone's settings to scan.",
-  "@scannerCameraDenied": {"description": "Barcode and QR scanners: camera permission was refused."},
+  "@scannerCameraDenied": {
+    "description": "Barcode and QR scanners: camera permission was refused."
+  },
   "skipForNow": "Skip for now",
   "skipDuplicates": "Skip dupes",
   "deselectAll": "Deselect all",
@@ -1992,7 +2167,9 @@
   "importFileUnreadable": "That file could not be read.",
   "importPdfMobileOnly": "PDFs can only be read in the mobile app. On this device, copy the recipe text and use Paste text.",
   "importPdfScanMobileOnly": "This PDF is a scan (pictures of pages), which only the mobile app can read. On this device, copy the recipe text and use Paste text.",
-  "@importPdfScanMobileOnly": {"description": "Import on a computer: the PDF has no text of its own (a scan), and reading pictures of pages needs the phone app."},
+  "@importPdfScanMobileOnly": {
+    "description": "Import on a computer: the PDF has no text of its own (a scan), and reading pictures of pages needs the phone app."
+  },
   "importPhotoMobileOnly": "Photos can only be read in the mobile app.",
   "scanProductNoRecipe": "This product has no ingredients or nutrition facts to save as a recipe.",
   "productNotFound": "Product Not Found",
@@ -2338,7 +2515,17 @@
   "aiImportToCookbook": "Import to Cookbook",
   "aiImportSuccess": "Recipe imported successfully!",
   "aiImportedInto": "{count, plural, =1{Recipe imported into {cookbook}.} other{{count} recipes imported into {cookbook}.}}",
-  "@aiImportedInto": {"description": "Shown in place of the usual success message when the cookbook that was asked for no longer exists and another one was used.", "placeholders": {"count": {"type": "int"}, "cookbook": {"type": "String"}}},
+  "@aiImportedInto": {
+    "description": "Shown in place of the usual success message when the cookbook that was asked for no longer exists and another one was used.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cookbook": {
+        "type": "String"
+      }
+    }
+  },
   "aiNoCookbook": "There is no cookbook to import into. Add a cookbook first.",
   "aiPreviewImport": "Preview & Import",
   "aiPromptCopied": "Prompt copied! Paste it into any AI with your recipe.",
@@ -3793,29 +3980,89 @@
   "publicationPushUpdate": "Push update",
   "publicationChanged": "Changed",
   "publicationsChangedCount": "{count, plural, =1{1 cookbook changed since it was published} other{{count} cookbooks changed since they were published}}",
-  "@publicationsChangedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsChangedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllChanged": "Update all changed",
   "publicationsUpdateAllConfirmTitle": "{count, plural, =1{Update 1 cookbook?} other{Update {count} cookbooks?}}",
-  "@publicationsUpdateAllConfirmTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsUpdateAllConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllTitle": "Updating your published cookbooks",
   "publicationsUpdateAllChecking": "Checking for changes ({current}/{total})",
-  "@publicationsUpdateAllChecking": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@publicationsUpdateAllChecking": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllCurrent": "Cookbook {current} of {total}",
-  "@publicationsUpdateAllCurrent": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@publicationsUpdateAllCurrent": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllStop": "Stop",
   "publicationsUpdateAllStopping": "Stopping...",
   "publicationsUpdateAllDone": "Update finished",
   "publicationsUpdateAllStopped": "Update stopped",
   "publicationsUpdateAllUpdated": "{count, plural, =1{1 updated} other{{count} updated}}",
-  "@publicationsUpdateAllUpdated": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsUpdateAllUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllUnchanged": "{count, plural, =1{1 already up to date} other{{count} already up to date}}",
-  "@publicationsUpdateAllUnchanged": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsUpdateAllUnchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllNoSource": "{count, plural, =1{1 is not linked to a cookbook on this device. Update it on its own with Push update.} other{{count} are not linked to a cookbook on this device. Update them one by one with Push update.}}",
-  "@publicationsUpdateAllNoSource": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsUpdateAllNoSource": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllFailed": "{count, plural, =1{1 could not be updated:} other{{count} could not be updated:}}",
-  "@publicationsUpdateAllFailed": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsUpdateAllFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllNotRun": "{count, plural, =1{1 more was not updated. Run Update all changed again to finish.} other{{count} more were not updated. Run Update all changed again to finish.}}",
-  "@publicationsUpdateAllNotRun": {"placeholders": {"count": {"type": "int"}}},
+  "@publicationsUpdateAllNotRun": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "publicationsUpdateAllRateLimited": "Community is limiting uploads right now. Try the rest again later.",
   "publicationsUpdateAllNameNotSaved": "The recipes were updated, but the new name was not saved.",
   "publicationsUpdateAllNothing": "Nothing needed an update.",
@@ -5782,16 +6029,27 @@
   "familyAloneHint": "No one else has joined yet. Invite someone to start sharing.",
   "familyYou": "You",
   "familyPantrySwitch": "Share my pantry with the family",
-  "@familyPantrySwitch": {"description": "Family screen: switch that makes this account use the one pantry shared by the family members who turn it on."},
+  "@familyPantrySwitch": {
+    "description": "Family screen: switch that makes this account use the one pantry shared by the family members who turn it on."
+  },
   "familyPantryHint": "Everyone who turns this on uses one pantry: what one of you adds or uses up, the others see.",
   "familyPantrySharedBy": "Sharing the pantry: {names}",
-  "@familyPantrySharedBy": {"description": "Family screen, under the pantry switch: who shares the pantry. names: member names joined with commas (the user is \"You\").", "placeholders": {"names": {"type": "String"}}},
+  "@familyPantrySharedBy": {
+    "description": "Family screen, under the pantry switch: who shares the pantry. names: member names joined with commas (the user is \"You\").",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "familyPantryNobody": "Nobody shares their pantry yet.",
   "familyPantryOn": "Your pantry is now the family pantry.",
   "familyPantryOff": "Your pantry is your own again, with a copy of what was in the family pantry.",
   "familyPantryFailed": "Pantry sharing could not be changed. Please try again.",
   "pantryFamilyShared": "This is your family's pantry: changes here show for everyone sharing it.",
-  "@pantryFamilyShared": {"description": "Pantry screen, near the top, while the pantry is the family pantry."},
+  "@pantryFamilyShared": {
+    "description": "Pantry screen, near the top, while the pantry is the family pantry."
+  },
   "familyErrorSubscription": "A Premium plan is required to create a family.",
   "familyErrorFull": "This family is full.",
   "familyErrorAlreadyInFamily": "You're already in a family. Leave it first to join another.",
@@ -5960,32 +6218,70 @@
   },
   "syncNotInPlan": "Cloud Sync is not included in your plan",
   "transferRowsLeftOut": "{count, plural, =1{1 item could not be saved on this device.} other{{count} items could not be saved on this device.}} To try once more, enter the same code again within a day.",
-  "@transferRowsLeftOut": {"placeholders": {"count": {"type": "int"}}},
+  "@transferRowsLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPhotosLeftOut": "{count, plural, =1{Backup saved, but 1 photo is not in it.} other{Backup saved, but {count} photos are not in it.}} Photos kept only in the cloud need an internet connection. Connect and make the backup again to include them.",
-  "@backupPhotosLeftOut": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPhotosLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleteAllDataAccountFailed": "Your account could not be deleted, so nothing was deleted. Check your internet connection and try again.",
   "addRecipeSheetTitle": "Add a recipe",
   "addRecipeSheetSubtitle": "Paste a link from Instagram, TikTok, a website, anywhere.",
   "addRecipeSheetPlatformLink": "{platform} link",
-  "@addRecipeSheetPlatformLink": {"description": "Chip shown above the link field when a pasted link is recognised, e.g. 'Instagram link'.", "placeholders": {"platform": {"type": "String"}}},
+  "@addRecipeSheetPlatformLink": {
+    "description": "Chip shown above the link field when a pasted link is recognised, e.g. 'Instagram link'.",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "addRecipeSheetLinkHint": "Paste a recipe link…",
   "addRecipeSheetPasteFromClipboard": "Paste link from clipboard",
   "addRecipeSheetImportFromLink": "Import recipe from link",
   "addRecipeSheetImportFrom": "Import from {platform}",
-  "@addRecipeSheetImportFrom": {"description": "Main button when the pasted link is from a known platform, e.g. 'Import from TikTok'.", "placeholders": {"platform": {"type": "String"}}},
+  "@addRecipeSheetImportFrom": {
+    "description": "Main button when the pasted link is from a known platform, e.g. 'Import from TikTok'.",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "addRecipeSheetImportRecipe": "Import recipe",
   "addRecipeSheetOtherWay": "or another way",
-  "@addRecipeSheetOtherWay": {"description": "Divider label above the other ways to add a recipe (photo, text, file, AI, scan)."},
+  "@addRecipeSheetOtherWay": {
+    "description": "Divider label above the other ways to add a recipe (photo, text, file, AI, scan)."
+  },
   "addRecipeSheetPhoto": "Photo",
   "addRecipeSheetPasteText": "Paste text",
   "addRecipeSheetAi": "AI",
   "addRecipeSheetScan": "Scan",
-  "@addRecipeSheetScan": {"description": "Tile that opens the barcode/QR scanner."},
+  "@addRecipeSheetScan": {
+    "description": "Tile that opens the barcode/QR scanner."
+  },
   "addRecipeSheetHowToImport": "How to import",
   "addRecipeSheetTypeItIn": "Type it in",
-  "@addRecipeSheetTypeItIn": {"description": "Link that opens an empty recipe to type in by hand."},
+  "@addRecipeSheetTypeItIn": {
+    "description": "Link that opens an empty recipe to type in by hand."
+  },
   "addRecipeSheetGrabbing": "Grabbing the recipe from {platform}…",
-  "@addRecipeSheetGrabbing": {"placeholders": {"platform": {"type": "String"}}},
+  "@addRecipeSheetGrabbing": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "addRecipeNothingToPaste": "Nothing to paste, copy a recipe link first.",
   "addRecipePasteLinkFirst": "Paste a recipe link first.",
   "addRecipeNotALink": "That doesn’t look like a recipe link. Paste a link starting with https://, or use “Paste text” below.",
@@ -5997,21 +6293,62 @@
   "addRecipeLinkNotFound": "That link couldn’t be found. Double-check the URL.",
   "addRecipeLinkUnreadable": "We couldn’t read a recipe from that link. Try a different link, or paste the recipe text below.",
   "addRecipeAddedToShopping": "Added to shopping list: {item}",
-  "@addRecipeAddedToShopping": {"placeholders": {"item": {"type": "String"}}},
+  "@addRecipeAddedToShopping": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "addRecipeAddToShoppingFailed": "Failed to add to shopping list: {error}",
-  "@addRecipeAddToShoppingFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@addRecipeAddToShoppingFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "paywallHeadline": "Sync recipes, cookbooks and more\nwith your family",
-  "@paywallHeadline": {"description": "Paywall headline. The line break keeps it on two balanced lines."},
+  "@paywallHeadline": {
+    "description": "Paywall headline. The line break keeps it on two balanced lines."
+  },
   "recipeEnhanceWithAi": "Enhance with AI",
   "featureGateRequiresTier": "Requires {tier} or higher",
-  "@featureGateRequiresTier": {"description": "Under a locked feature. {tier} is a plan name: Free, Premium or Family.", "placeholders": {"tier": {"type": "String"}}},
+  "@featureGateRequiresTier": {
+    "description": "Under a locked feature. {tier} is a plan name: Free, Premium or Family.",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
   "featureGateUpgradeBody": "This feature requires {tier} or higher. Upgrade to access {feature} and more.",
-  "@featureGateUpgradeBody": {"description": "{tier} is a plan name (Premium, Family); {feature} is a feature name such as Cloud Sync.", "placeholders": {"tier": {"type": "String"}, "feature": {"type": "String"}}},
+  "@featureGateUpgradeBody": {
+    "description": "{tier} is a plan name (Premium, Family); {feature} is a feature name such as Cloud Sync.",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
   "gatedFeatureCreatorPage": "Creator Page",
   "gatedFeatureCustomDomain": "Custom Domain",
   "storageLimitReachedTitle": "Storage Limit Reached",
   "storageLimitReachedBody": "You've used {used} MB of your {limit} limit. Delete some photos or upgrade for more storage.",
-  "@storageLimitReachedBody": {"description": "{used} is a number of megabytes like 48.5; {limit} is a size like 50 MB.", "placeholders": {"used": {"type": "String"}, "limit": {"type": "String"}}},
+  "@storageLimitReachedBody": {
+    "description": "{used} is a number of megabytes like 48.5; {limit} is a size like 50 MB.",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "familySheetPermCanEdit": "Can edit",
   "familySheetPermCanEditDesc": "Add & edit recipes",
   "familySheetPermViewOnly": "View only",
@@ -6034,7 +6371,13 @@
   "enhanceCopied": "Copied! Paste it into ChatGPT, Claude, or any AI.",
   "enhanceRecipeUpdated": "Recipe updated.",
   "enhanceUpdateFailed": "Couldn't update the recipe: {error}",
-  "@enhanceUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@enhanceUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "enhanceBackToEdit": "Back to edit",
   "enhanceLoadFailed": "Couldn't load this recipe.",
   "enhanceIntroTitle": "Clean up this recipe with any AI",
@@ -6047,11 +6390,37 @@
   "enhancePreviewChanges": "Preview changes",
   "enhanceAccept": "Accept & update recipe",
   "enhanceSectionsAdded": "{count, plural, =1{+1 section} other{+{count} sections}}",
-  "@enhanceSectionsAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@enhanceSectionsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "enhanceIngredientCount": "Ingredients {before} → {after}",
-  "@enhanceIngredientCount": {"description": "Ingredient count before and after the AI edit.", "placeholders": {"before": {"type": "int"}, "after": {"type": "int"}}},
+  "@enhanceIngredientCount": {
+    "description": "Ingredient count before and after the AI edit.",
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
   "enhanceStepCount": "Steps {before} → {after}",
-  "@enhanceStepCount": {"description": "Step count before and after the AI edit.", "placeholders": {"before": {"type": "int"}, "after": {"type": "int"}}},
+  "@enhanceStepCount": {
+    "description": "Step count before and after the AI edit.",
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
   "enhanceCourseAdded": "Course added",
   "enhanceCategoryAdded": "Category added",
   "enhanceFormattingRefined": "Formatting refined",
@@ -6062,7 +6431,13 @@
   "enhanceAdded": "Added",
   "enhanceRemoved": "Removed",
   "aiRecipesFound": "{count, plural, =1{1 Recipe Found} other{{count} Recipes Found}}",
-  "@aiRecipesFound": {"placeholders": {"count": {"type": "int"}}},
+  "@aiRecipesFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiCopyPromptHelp": "Copy this prompt, paste it into any AI (ChatGPT, Claude, Gemini) along with your recipe, then paste the response below.",
   "aiWeirdFormatTip": "Have recipes in a weird format? Paste them into any free AI (ChatGPT, Claude, etc.) with this prompt and it'll convert them for you. Works with spreadsheets, emails, screenshots, and more!",
   "aiPasteResponseTitle": "Paste AI Response",
@@ -6070,24 +6445,70 @@
   "nutriSheetReviewTitle": "Nutrition Review",
   "nutriSheetReviewHint": "Tap ingredients below to change their USDA match or enter values manually.",
   "nutriSheetManuallyEdited": "{count} manually edited",
-  "@nutriSheetManuallyEdited": {"description": "Number of ingredients whose nutrition was edited by hand.", "placeholders": {"count": {"type": "int"}}},
+  "@nutriSheetManuallyEdited": {
+    "description": "Number of ingredients whose nutrition was edited by hand.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutritionCalCount": "{count} cal",
-  "@nutritionCalCount": {"description": "Calories, short form, e.g. '250 cal'.", "placeholders": {"count": {"type": "int"}}},
+  "@nutritionCalCount": {
+    "description": "Calories, short form, e.g. '250 cal'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutritionCalUnit": "cal",
-  "@nutritionCalUnit": {"description": "Short unit label shown under a calorie number."},
+  "@nutritionCalUnit": {
+    "description": "Short unit label shown under a calorie number."
+  },
   "nutriSheetTapIngredientHint": "Tap any ingredient to change its USDA match or enter nutrition manually.",
   "nutriSheetResultsFound": "{count, plural, =1{1 result found} other{{count} results found}}",
-  "@nutriSheetResultsFound": {"placeholders": {"count": {"type": "int"}}},
+  "@nutriSheetResultsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutriSheetCalPerServing": "{count} cal per serving",
-  "@nutriSheetCalPerServing": {"placeholders": {"count": {"type": "int"}}},
+  "@nutriSheetCalPerServing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutriSheetLinkedRecipe": "Linked Recipe",
   "nutriSheetRecipesLinked": "{count, plural, =1{1 recipe linked} other{{count} recipes linked}}",
-  "@nutriSheetRecipesLinked": {"placeholders": {"count": {"type": "int"}}},
+  "@nutriSheetRecipesLinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutriSheetCalTotal": "{count} cal total",
-  "@nutriSheetCalTotal": {"placeholders": {"count": {"type": "int"}}},
+  "@nutriSheetCalTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nutriSheetNoData": "No nutrition data",
   "nutriSheetFromRecipe": "Nutrition from {recipe}",
-  "@nutriSheetFromRecipe": {"placeholders": {"recipe": {"type": "String"}}},
+  "@nutriSheetFromRecipe": {
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "nutriSheetFromLinkedRecipe": "Nutrition from linked recipe",
   "nutriSheetNoDataOpenRecipe": "No nutrition data. Open the recipe to calculate it first.",
   "nutriSheetRecipeScale": "Recipe scale",
@@ -6100,67 +6521,178 @@
   "listGenSelectIngredients": "Select Ingredients",
   "listGenReviewAdd": "Review & Add",
   "listGenInRecipe": "in {recipe}",
-  "@listGenInRecipe": {"description": "Under an ingredient: the recipe it belongs to.", "placeholders": {"recipe": {"type": "String"}}},
+  "@listGenInRecipe": {
+    "description": "Under an ingredient: the recipe it belongs to.",
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "listGenLinksTo": "{count, plural, =1{Links to 1 recipe. Select which to include:} other{Links to {count} recipes. Select which to include:}}",
-  "@listGenLinksTo": {"placeholders": {"count": {"type": "int"}}},
+  "@listGenLinksTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "listGenSelectedOf": "{selected}/{total} ingredients",
-  "@listGenSelectedOf": {"placeholders": {"selected": {"type": "int"}, "total": {"type": "int"}}},
+  "@listGenSelectedOf": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "listGenLinkedBadge": "linked",
-  "@listGenLinkedBadge": {"description": "Small badge on an ingredient that links to another recipe."},
+  "@listGenLinkedBadge": {
+    "description": "Small badge on an ingredient that links to another recipe."
+  },
   "listGenPantryBadge": "pantry",
-  "@listGenPantryBadge": {"description": "Small badge on an ingredient that is already in the pantry."},
+  "@listGenPantryBadge": {
+    "description": "Small badge on an ingredient that is already in the pantry."
+  },
   "listGenSeeBelow": "See \"{title}\" below",
-  "@listGenSeeBelow": {"placeholders": {"title": {"type": "String"}}},
+  "@listGenSeeBelow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "shoppingSharingStopped": "Sharing stopped",
   "shoppingStopSharingOnly": "Stop Sharing Only",
   "shoppingShopOnInstacart": "Shop on Instacart",
   "shoppingNamedItemRemoved": "{name} removed",
-  "@shoppingNamedItemRemoved": {"placeholders": {"name": {"type": "String"}}},
+  "@shoppingNamedItemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "exportLinkedTitle": "Export Linked Recipes?",
   "exportLinkedBody": "{count, plural, =1{This recipe has 1 linked recipe:} other{This recipe has {count} linked recipes:}}",
-  "@exportLinkedBody": {"placeholders": {"count": {"type": "int"}}},
+  "@exportLinkedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportLinkedQuestion": "Would you like to include them in the export so the links are preserved when imported?",
   "exportOnlyRecipe": "Only {title}",
-  "@exportOnlyRecipe": {"placeholders": {"title": {"type": "String"}}},
+  "@exportOnlyRecipe": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportLinkedAll": "Export All",
   "pdfLinkedRecipes": "Linked Recipes",
   "taxonomyCourseExists": "Course \"{name}\" already exists",
-  "@taxonomyCourseExists": {"placeholders": {"name": {"type": "String"}}},
+  "@taxonomyCourseExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "taxonomyCategoryExists": "Category \"{name}\" already exists",
-  "@taxonomyCategoryExists": {"placeholders": {"name": {"type": "String"}}},
+  "@taxonomyCategoryExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "taxonomyCreateError": "Error creating: {error}",
-  "@taxonomyCreateError": {"placeholders": {"error": {"type": "String"}}},
+  "@taxonomyCreateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "shareViewerLiveCollab": "live collaboration",
-  "@shareViewerLiveCollab": {"description": "Appended after the item count, e.g. '5 items · live collaboration'."},
+  "@shareViewerLiveCollab": {
+    "description": "Appended after the item count, e.g. '5 items · live collaboration'."
+  },
   "shareViewerAddedToLists": "Added to your lists",
   "cookbookPeopleTitle": "People in this cookbook",
   "cravingMoreSteps": "{count, plural, =1{+ 1 more step} other{+ {count} more steps}}",
-  "@cravingMoreSteps": {"placeholders": {"count": {"type": "int"}}},
+  "@cravingMoreSteps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authSignedInAs": "Signed in as {name}",
-  "@authSignedInAs": {"placeholders": {"name": {"type": "String"}}},
+  "@authSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "authSignedOut": "Signed out",
   "accountStatFollowers": "followers",
   "accountStatFollowing": "following",
   "settingsSwitchedToImported": "Switched to imported cookbook",
   "resetFailedNothingDeleted": "Reset failed: no data was deleted. ({error})",
-  "@resetFailedNothingDeleted": {"placeholders": {"error": {"type": "String"}}},
+  "@resetFailedNothingDeleted": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "selectedOfTotal": "{selected} of {total}",
-  "@selectedOfTotal": {"placeholders": {"selected": {"type": "int"}, "total": {"type": "int"}}},
+  "@selectedOfTotal": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "platformStripSemantics": "Works with Instagram, TikTok, YouTube, Pinterest and any recipe website",
   "previewRecipeTitle": "Grandma's Famous Chocolate Cake",
-  "@previewRecipeTitle": {"description": "Sample recipe title in the text size preview."},
+  "@previewRecipeTitle": {
+    "description": "Sample recipe title in the text size preview."
+  },
   "previewRecipeIngredients": "2 cups flour, 1 cup sugar, 3 eggs",
-  "@previewRecipeIngredients": {"description": "Sample ingredients in the text size preview."},
+  "@previewRecipeIngredients": {
+    "description": "Sample ingredients in the text size preview."
+  },
   "previewIngredientFlour": "• 2 cups all-purpose flour",
-  "@previewIngredientFlour": {"description": "Sample ingredient line in the font size preview."},
+  "@previewIngredientFlour": {
+    "description": "Sample ingredient line in the font size preview."
+  },
   "previewIngredientVanilla": "• 1 tsp vanilla extract",
-  "@previewIngredientVanilla": {"description": "Sample ingredient line in the font size preview."},
+  "@previewIngredientVanilla": {
+    "description": "Sample ingredient line in the font size preview."
+  },
   "themePreviewRecipe": "Butter Chicken",
-  "@themePreviewRecipe": {"description": "Sample recipe name in the custom theme preview."},
+  "@themePreviewRecipe": {
+    "description": "Sample recipe name in the custom theme preview."
+  },
   "themePreviewPrimary": "Primary",
-  "@themePreviewPrimary": {"description": "Sample primary button in the custom theme preview."},
+  "@themePreviewPrimary": {
+    "description": "Sample primary button in the custom theme preview."
+  },
   "themePreviewSecondary": "Secondary",
-  "@themePreviewSecondary": {"description": "Sample secondary button in the custom theme preview."},
+  "@themePreviewSecondary": {
+    "description": "Sample secondary button in the custom theme preview."
+  },
   "nutriSheetEditedStatus": "Manually edited",
   "nutriSheetZeroWater": "Water, no calories",
   "nutriSheetZeroBones": "Bones for stock, not eaten",
@@ -6169,7 +6701,13 @@
   "nutriSheetZeroPinch": "A pinch, too little to count",
   "nutriSheetLinkedNoNutrition": "{title}: no nutrition data",
   "productReportMismatch": "Doesn't match the label? View or fix",
-  "@nutriSheetLinkedNoNutrition": {"placeholders": {"title": {"type": "String"}}},
+  "@nutriSheetLinkedNoNutrition": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "clipScreenTitle": "Recipe from your browser",
   "clipChooseCookbookTitle": "Save to which cookbook?",
   "clipChooseCookbookMessage": "Pick the cookbook for the recipe from your browser.",
@@ -6195,24 +6733,66 @@
   "videoImportNoRecipe": "No recipe found in this video’s description or captions.",
   "videoImportUnavailable": "This video is private, removed or not available.",
   "videoImportRateLimited": "{platform} is limiting requests right now. Try again in a few minutes.",
-  "@videoImportRateLimited": {"placeholders": {"platform": {"type": "String"}}},
+  "@videoImportRateLimited": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "videoImportOffline": "Couldn’t reach {platform}. Check your internet connection and try again.",
-  "@videoImportOffline": {"placeholders": {"platform": {"type": "String"}}},
+  "@videoImportOffline": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "videoImportTimedOut": "{platform} took too long to answer. Try again.",
-  "@videoImportTimedOut": {"placeholders": {"platform": {"type": "String"}}},
+  "@videoImportTimedOut": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "videoImportBlocked": "{platform} didn’t let the app read this video. Copy the description, then use Paste text.",
-  "@videoImportBlocked": {"placeholders": {"platform": {"type": "String"}}},
+  "@videoImportBlocked": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "videoImportInstagramBlocked": "Instagram didn’t share this post’s caption. Open the post, copy the caption, then use Paste text.",
   "videoImportUnreadable": "Couldn’t read this video’s page. Try again later, or copy the description and use Paste text.",
   "aiVideoTextIncluded": "The video’s text is copied together with the prompt. Paste both into your AI chat, then paste its answer below.",
   "plannedServingsHeading": "How many people",
   "plannedServingsPeople": "{count, plural, =1{1 person} other{{count} people}}",
-  "@plannedServingsPeople": {"placeholders": {"count": {"type": "int"}}},
+  "@plannedServingsPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannedServingsRecipeDefault": "Recipe's servings",
   "plannedServingsAsWritten": "As written: {servings}",
-  "@plannedServingsAsWritten": {"placeholders": {"servings": {"type": "String"}}},
+  "@plannedServingsAsWritten": {
+    "placeholders": {
+      "servings": {
+        "type": "String"
+      }
+    }
+  },
   "plannedServingsBadge": "For {count}",
-  "@plannedServingsBadge": {"placeholders": {"count": {"type": "int"}}},
+  "@plannedServingsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannedServingsSaveUsual": "Save as our usual",
   "plannedServingsUsual": "Our usual",
   "plannedServingsFewer": "Fewer people",
@@ -6224,16 +6804,40 @@
   "cookbookUpdateBannerBody": "The creator changed this cookbook since you downloaded it.",
   "cookbookUpdateReview": "Review",
   "cookbookUpdateSheetTitle": "Update \"{name}\"",
-  "@cookbookUpdateSheetTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@cookbookUpdateSheetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "cookbookUpdateChecking": "Checking what changed…",
   "cookbookUpdateLoadFailed": "Could not load the update. Check your connection and try again.",
   "cookbookUpdateUpToDate": "This cookbook is already up to date.",
   "cookbookUpdateNewRecipes": "{count, plural, =1{1 new recipe} other{{count} new recipes}}",
-  "@cookbookUpdateNewRecipes": {"placeholders": {"count": {"type": "int"}}},
+  "@cookbookUpdateNewRecipes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cookbookUpdateChangedRecipes": "{count, plural, =1{1 changed recipe} other{{count} changed recipes}}",
-  "@cookbookUpdateChangedRecipes": {"placeholders": {"count": {"type": "int"}}},
+  "@cookbookUpdateChangedRecipes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cookbookUpdateRemovedRecipes": "{count, plural, =1{1 recipe removed by the creator} other{{count} recipes removed by the creator}}",
-  "@cookbookUpdateRemovedRecipes": {"placeholders": {"count": {"type": "int"}}},
+  "@cookbookUpdateRemovedRecipes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cookbookUpdateNewDetails": "New title or description from the creator",
   "cookbookUpdateWillUpdate": "Updates to the new version",
   "cookbookUpdateYoursDiffers": "Your copy has changes of its own",
@@ -6244,33 +6848,79 @@
   "cookbookUpdateSkip": "Skip this update",
   "cookbookUpdateApplying": "Updating the cookbook…",
   "cookbookUpdateDone": "\"{name}\" is up to date",
-  "@cookbookUpdateDone": {"placeholders": {"name": {"type": "String"}}},
+  "@cookbookUpdateDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "cookbookUpdateFailed": "The update could not be saved. Nothing in your cookbook was changed.",
   "widgetTodaysMealsTitle": "Today's meals",
-  "@widgetTodaysMealsTitle": {"description": "Name of the Today's meals home screen widget and its heading."},
+  "@widgetTodaysMealsTitle": {
+    "description": "Name of the Today's meals home screen widget and its heading."
+  },
   "widgetTodaysMealsEmpty": "Nothing planned today",
-  "@widgetTodaysMealsEmpty": {"description": "Today's meals widget when no meal is planned for today."},
+  "@widgetTodaysMealsEmpty": {
+    "description": "Today's meals widget when no meal is planned for today."
+  },
   "widgetTodaysMealsDescription": "Today's planned meals. Tap one to open its recipe.",
-  "@widgetTodaysMealsDescription": {"description": "Today's meals widget description in the system widget picker."},
+  "@widgetTodaysMealsDescription": {
+    "description": "Today's meals widget description in the system widget picker."
+  },
   "widgetShoppingListTitle": "Shopping list",
-  "@widgetShoppingListTitle": {"description": "Name of the Shopping list home screen widget, and its heading when the list has no name."},
+  "@widgetShoppingListTitle": {
+    "description": "Name of the Shopping list home screen widget, and its heading when the list has no name."
+  },
   "widgetShoppingListEmpty": "Your list is empty",
-  "@widgetShoppingListEmpty": {"description": "Shopping list widget when nothing is left to buy."},
+  "@widgetShoppingListEmpty": {
+    "description": "Shopping list widget when nothing is left to buy."
+  },
   "widgetShoppingListDescription": "What is left to buy on your shopping list.",
-  "@widgetShoppingListDescription": {"description": "Shopping list widget description in the system widget picker."},
+  "@widgetShoppingListDescription": {
+    "description": "Shopping list widget description in the system widget picker."
+  },
   "pantryCookTitle": "What can I make?",
-  "@pantryCookTitle": {"description": "Title of the page that ranks recipes by what is in the pantry, and of its Home card."},
+  "@pantryCookTitle": {
+    "description": "Title of the page that ranks recipes by what is in the pantry, and of its Home card."
+  },
   "pantryCookHomeEmpty": "Add what's in your pantry and see which recipes you can cook",
   "pantryCookHomeSetUp": "Add items",
   "pantryCookHomeOpen": "See recipes",
   "pantryCookHomeReady": "{count, plural, =0{None ready yet} =1{1 ready now} other{{count} ready now}}",
-  "@pantryCookHomeReady": {"description": "Home card: how many recipes can be cooked with nothing to buy.", "placeholders": {"count": {"type": "int"}}},
+  "@pantryCookHomeReady": {
+    "description": "Home card: how many recipes can be cooked with nothing to buy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookHomeFew": "{count, plural, =1{1 missing 1 or 2 things} other{{count} missing 1 or 2 things}}",
-  "@pantryCookHomeFew": {"description": "Home card: how many recipes need only one or two things bought.", "placeholders": {"count": {"type": "int"}}},
+  "@pantryCookHomeFew": {
+    "description": "Home card: how many recipes need only one or two things bought.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookItemsInPantry": "{count, plural, =0{Your pantry is empty} =1{1 item in your pantry} other{{count} items in your pantry}}",
-  "@pantryCookItemsInPantry": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryCookItemsInPantry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookRecipesUsing": "{count, plural, =0{No recipes use them yet} =1{1 recipe uses them} other{{count} recipes use them}}",
-  "@pantryCookRecipesUsing": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryCookRecipesUsing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookEditPantry": "Edit pantry",
   "pantryCookEmptyTitle": "What's in your pantry?",
   "pantryCookEmptyBody": "Add what you have on hand and see which of your recipes you can cook right now, and what is missing for the rest.",
@@ -6280,48 +6930,132 @@
   "pantryCookAllCourses": "All courses",
   "pantryCookAllCookbooks": "All cookbooks",
   "pantryCookCookbookCount": "{count} of {total}",
-  "@pantryCookCookbookCount": {"description": "A cookbook in the What can I make menu: how many of its recipes use something in the pantry, of all its recipes.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "@pantryCookCookbookCount": {
+    "description": "A cookbook in the What can I make menu: how many of its recipes use something in the pantry, of all its recipes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookNoResults": "Nothing uses your pantry yet",
   "pantryCookNoResultsHint": "Add a few more things you have to see recipes here.",
   "pantryCookNoFilterResults": "No recipes match these filters",
   "pantryCookCovered": "{covered} of {total} in your pantry",
-  "@pantryCookCovered": {"description": "How many of a recipe's ingredients are in the pantry.", "placeholders": {"covered": {"type": "int"}, "total": {"type": "int"}}},
+  "@pantryCookCovered": {
+    "description": "How many of a recipe's ingredients are in the pantry.",
+    "placeholders": {
+      "covered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookMissingLabel": "Missing:",
-  "@pantryCookMissingLabel": {"description": "Label before the list of ingredients a recipe still needs."},
+  "@pantryCookMissingLabel": {
+    "description": "Label before the list of ingredients a recipe still needs."
+  },
   "pantryCookHaveIt": "Have {item}? Tap to add it to your pantry",
-  "@pantryCookHaveIt": {"description": "Tooltip on a missing ingredient: tapping it adds it to the pantry.", "placeholders": {"item": {"type": "String"}}},
+  "@pantryCookHaveIt": {
+    "description": "Tooltip on a missing ingredient: tapping it adds it to the pantry.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryCookMoreMissing": "+{count} more",
-  "@pantryCookMoreMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryCookMoreMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCookAddMissing": "Add missing",
   "pantryCookAddMissingTooltip": "Add missing to shopping list",
   "pantryCookAddedToPantry": "Added {item} to your pantry",
-  "@pantryCookAddedToPantry": {"placeholders": {"item": {"type": "String"}}},
+  "@pantryCookAddedToPantry": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryCookRecentlyBought": "Recently bought",
   "pantryCookAddAll": "Add all",
   "pantryCookAlwaysHave": "Always have",
-  "@pantryCookAlwaysHave": {"description": "Section for basics like water, salt and pepper that never count as missing."},
+  "@pantryCookAlwaysHave": {
+    "description": "Section for basics like water, salt and pepper that never count as missing."
+  },
   "pantryCookAlwaysHaveHint": "Left out of every recipe, so they never show as missing.",
   "pantryCookAddBasicHint": "Add a basic",
   "pantryCookPaletteSubtitle": "Recipes you can cook with what you have",
   "pantryCookSeeRecipes": "See what you can make",
   "dinnerTitle": "What's for dinner?",
-  "@dinnerTitle": {"description": "Heading of the dinner suggestions on Home."},
+  "@dinnerTitle": {
+    "description": "Heading of the dinner suggestions on Home."
+  },
   "dinnerShowOthers": "Show others",
   "dinnerPlannerSuggestions": "Suggestions",
   "dinnerReasonAllInPantry": "All in your pantry",
   "dinnerReasonFavouriteWeeks": "{weeks, plural, =1{A favorite you haven't made in 1 week} other{A favorite you haven't made in {weeks} weeks}}",
-  "@dinnerReasonFavouriteWeeks": {"description": "Why a recipe is suggested: a favorite last made this many weeks ago.", "placeholders": {"weeks": {"type": "int"}}},
+  "@dinnerReasonFavouriteWeeks": {
+    "description": "Why a recipe is suggested: a favorite last made this many weeks ago.",
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
   "dinnerReasonFavourite": "One of your favorites",
   "dinnerReasonMissing": "{count, plural, =1{Just 1 thing to buy} other{Just {count} things to buy}}",
-  "@dinnerReasonMissing": {"description": "Why a recipe is suggested: only this many ingredients need buying.", "placeholders": {"count": {"type": "int"}}},
+  "@dinnerReasonMissing": {
+    "description": "Why a recipe is suggested: only this many ingredients need buying.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dinnerReasonQuick": "Quick: {minutes} min",
-  "@dinnerReasonQuick": {"description": "Why a recipe is suggested: it takes this many minutes in total.", "placeholders": {"minutes": {"type": "int"}}},
+  "@dinnerReasonQuick": {
+    "description": "Why a recipe is suggested: it takes this many minutes in total.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "dinnerReasonLastMade": "{weeks, plural, =1{Last made 1 week ago} other{Last made {weeks} weeks ago}}",
-  "@dinnerReasonLastMade": {"placeholders": {"weeks": {"type": "int"}}},
+  "@dinnerReasonLastMade": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
   "dinnerReasonNotOpened": "{weeks, plural, =1{Not opened in 1 week} other{Not opened in {weeks} weeks}}",
-  "@dinnerReasonNotOpened": {"placeholders": {"weeks": {"type": "int"}}},
+  "@dinnerReasonNotOpened": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
   "dinnerReasonRated": "{stars, plural, =1{Rated 1 star} other{Rated {stars} stars}}",
-  "@dinnerReasonRated": {"placeholders": {"stars": {"type": "int"}}},
+  "@dinnerReasonRated": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
   "dinnerReasonNew": "Not tried yet",
   "dinnerReasonFromLibrary": "From your cookbooks",
   "pantryNowTitle": "On hand now",
@@ -6329,27 +7063,69 @@
   "pantryClearNow": "Clear all",
   "pantryClearNowTitle": "Clear everything on hand?",
   "pantryClearNowMessage": "{count, plural, =1{This removes 1 item. Your Always have list stays.} other{This removes {count} items. Your Always have list stays.}}",
-  "@pantryClearNowMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryClearNowMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryAddedAgo": "{count, plural, =0{Added today} =1{Added yesterday} other{Added {count} days ago}}",
-  "@pantryAddedAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryAddedAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryAddedWeeksAgo": "{count, plural, =1{Added 1 week ago} other{Added {count} weeks ago}}",
-  "@pantryAddedWeeksAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryAddedWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryFrozenAgo": "{count, plural, =0{Frozen today} =1{Frozen yesterday} other{Frozen {count} days ago}}",
-  "@pantryFrozenAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryFrozenAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryFrozenWeeks": "{count, plural, =1{Frozen 1 week ago} other{Frozen {count} weeks ago}}",
-  "@pantryFrozenWeeks": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryFrozenWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryMoveToFreezer": "Put in the freezer",
   "pantryTakeOutOfFreezer": "Take out of the freezer",
   "pantryMakeAlwaysHave": "Move to Always have",
   "pantryMovedToAlwaysHave": "Moved {item} to Always have",
-  "@pantryMovedToAlwaysHave": {"placeholders": {"item": {"type": "String"}}},
+  "@pantryMovedToAlwaysHave": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryFreezerSection": "Freezer",
   "pantryStillHaveTitle": "Still have these?",
   "pantryStillHaveHint": "These have probably been used up or gone off. Keep what you still have.",
   "pantryKeep": "Keep",
   "pantryRemoveThese": "Remove these",
   "pantryItemsToCheck": "{count, plural, =1{1 item to check} other{{count} items to check}}",
-  "@pantryItemsToCheck": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryItemsToCheck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCommonButton": "Add common ingredients",
   "pantryCommonTitle": "Common ingredients",
   "pantryCommonHint": "Tick what you keep in your kitchen, then add them all at once.",
@@ -6358,9 +7134,21 @@
   "pantryCommonSelectAll": "Select all",
   "pantryCommonSelectNone": "Select none",
   "pantryCommonAddCount": "{count, plural, =0{Add} =1{Add 1 ingredient} other{Add {count} ingredients}}",
-  "@pantryCommonAddCount": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryCommonAddCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryCommonAdded": "{count, plural, =1{Added 1 ingredient} other{Added {count} ingredients}}",
-  "@pantryCommonAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@pantryCommonAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pantryPackBaking": "Flour and baking",
   "pantryPackSpices": "Spices and seasonings",
   "pantryPackHerbs": "Dried herbs",
@@ -6396,7 +7184,13 @@
   "pantryHowItWorks": "How it works",
   "shoppingPutAway": "Put away",
   "shoppingPutAwayDone": "{count, plural, =1{Put 1 item in your pantry} other{Put {count} items in your pantry}}",
-  "@shoppingPutAwayDone": {"placeholders": {"count": {"type": "int"}}},
+  "@shoppingPutAwayDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shoppingPutAwayClear": "Remove from list",
   "shoppingPutAwayNothing": "Nothing ticked goes in a pantry",
   "guidesTipTitle": "New here?",
@@ -6621,127 +7415,365 @@
   "notifChannelCookingTimers": "Cooking timers",
   "notifChannelCookingTimersDesc": "When a timer in cooking mode finishes",
   "communityFollowFailed": "Could not change who you follow. Check your connection and try again.",
-  "@communityFollowFailed": {"description": "Snackbar on a creator's profile when following or unfollowing did not go through."},
+  "@communityFollowFailed": {
+    "description": "Snackbar on a creator's profile when following or unfollowing did not go through."
+  },
   "communityPublishPhotosUnsupported": "Some photos are in a format this device cannot read (such as HEIC), so they were left out of:",
-  "@communityPublishPhotosUnsupported": {"description": "On the publish screen once published: some photos were in a format the device cannot read (HEIC or AVIF) and were left out. The recipe titles follow in a list."},
+  "@communityPublishPhotosUnsupported": {
+    "description": "On the publish screen once published: some photos were in a format the device cannot read (HEIC or AVIF) and were left out. The recipe titles follow in a list."
+  },
   "communityPublishIncludeNotes": "Include my notes",
-  "@communityPublishIncludeNotes": {"description": "Switch on the Community publish screen: also publish the notes the person wrote on their recipes. Off by default."},
+  "@communityPublishIncludeNotes": {
+    "description": "Switch on the Community publish screen: also publish the notes the person wrote on their recipes. Off by default."
+  },
   "communityPublishIncludeNotesSubtitle": "Publish the notes you wrote on each recipe. Your own star ratings are never published.",
-  "@communityPublishIncludeNotesSubtitle": {"description": "Under the \"Include my notes\" switch on the publish screen."},
+  "@communityPublishIncludeNotesSubtitle": {
+    "description": "Under the \"Include my notes\" switch on the publish screen."
+  },
   "publicationsUpdateAllConfirmBody": "Each one gets the recipes from its cookbook on this device. Photos go only to the ones published with photos, and your notes only where you chose to include them. Ratings and downloads are kept.",
-  "@publicationsUpdateAllConfirmBody": {"description": "Body of the confirmation before Update all in My Publications. Each publication is updated with the photo and notes choices it was published with."},
+  "@publicationsUpdateAllConfirmBody": {
+    "description": "Body of the confirmation before Update all in My Publications. Each publication is updated with the photo and notes choices it was published with."
+  },
   "communityRepublishDetailsNotSaved": "The recipes were updated, but the new title, description or tags were not saved. Try again from My Publications.",
-  "@communityRepublishDetailsNotSaved": {"description": "Snackbar after updating a published cookbook from the publish screen: the recipes went in but the edited title, description or tags did not."},
+  "@communityRepublishDetailsNotSaved": {
+    "description": "Snackbar after updating a published cookbook from the publish screen: the recipes went in but the edited title, description or tags did not."
+  },
   "communityRepublishDetailsUnavailable": "The publication's title, description and tags could not be loaded, so they stay as they are. The recipes are still updated.",
-  "@communityRepublishDetailsUnavailable": {"description": "On the publish screen when updating a publication whose title, description and tags could not be loaded: those fields are locked and kept as they are."},
+  "@communityRepublishDetailsUnavailable": {
+    "description": "On the publish screen when updating a publication whose title, description and tags could not be loaded: those fields are locked and kept as they are."
+  },
   "communitySaveRecipeFailed": "Could not save the recipe. Check your connection and try again.",
-  "@communitySaveRecipeFailed": {"description": "Error when saving a Community or shared recipe into a cookbook did not work (for example offline)."},
+  "@communitySaveRecipeFailed": {
+    "description": "Error when saving a Community or shared recipe into a cookbook did not work (for example offline)."
+  },
   "communityRecipeNoLongerAvailable": "This recipe is no longer available in the Community.",
-  "@communityRecipeNoLongerAvailable": {"description": "A Community recipe that was removed, unpublished or put under review since it was shown."},
+  "@communityRecipeNoLongerAvailable": {
+    "description": "A Community recipe that was removed, unpublished or put under review since it was shown."
+  },
   "communityLoadFailed": "Could not load this. Check your connection and try again.",
-  "@communityLoadFailed": {"description": "Shown with a Retry button when a Community page (feed, cookbook, recipe, My Publications) could not load."},
+  "@communityLoadFailed": {
+    "description": "Shown with a Retry button when a Community page (feed, cookbook, recipe, My Publications) could not load."
+  },
   "cookbookUpdateSourceGone": "This cookbook is no longer available in the Community, so there is nothing to update from. Your copy stays as it is.",
-  "@cookbookUpdateSourceGone": {"description": "In the update sheet of a downloaded Community cookbook whose publication was unpublished, removed or put under review."},
+  "@cookbookUpdateSourceGone": {
+    "description": "In the update sheet of a downloaded Community cookbook whose publication was unpublished, removed or put under review."
+  },
   "communityDownloadSelectionChanged": "The creator just changed this cookbook. Check your selection and try again.",
-  "@communityDownloadSelectionChanged": {"description": "Saving picked recipes of a Community cookbook found that the creator changed it since it was shown; it is reloaded so the person can pick again."},
+  "@communityDownloadSelectionChanged": {
+    "description": "Saving picked recipes of a Community cookbook found that the creator changed it since it was shown; it is reloaded so the person can pick again."
+  },
   "communityReportFailed": "Could not send the report. Check your connection and try again.",
-  "@communityReportFailed": {"description": "Error when a report of Community content did not go through (the person is signed in)."},
+  "@communityReportFailed": {
+    "description": "Error when a report of Community content did not go through (the person is signed in)."
+  },
   "shareLinkPhotosLeftOut": "{count, plural, one{The link leaves out 1 photo that took too long to upload.} other{The link leaves out {count} photos that took too long to upload.}}",
-  "@shareLinkPhotosLeftOut": {"description": "After a one-time share link was made: some photos were left out because they took too long to upload.", "placeholders": {"count": {"type": "int"}}},
+  "@shareLinkPhotosLeftOut": {
+    "description": "After a one-time share link was made: some photos were left out because they took too long to upload.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareLinkFailedTitle": "Could not create the link",
-  "@shareLinkFailedTitle": {"description": "Title of the dialog when a recipe share link could not be made."},
+  "@shareLinkFailedTitle": {
+    "description": "Title of the dialog when a recipe share link could not be made."
+  },
   "shareLinkFailedBody": "Check your connection and try again, or share the recipe as text instead.",
-  "@shareLinkFailedBody": {"description": "Body of the dialog when a recipe share link could not be made; the buttons are Retry and Share as text."},
+  "@shareLinkFailedBody": {
+    "description": "Body of the dialog when a recipe share link could not be made; the buttons are Retry and Share as text."
+  },
   "shareLinkShareAsText": "Share as text",
-  "@shareLinkShareAsText": {"description": "Button in the dialog when a share link could not be made: share the recipe as text instead."},
+  "@shareLinkShareAsText": {
+    "description": "Button in the dialog when a share link could not be made: share the recipe as text instead."
+  },
   "shareCookbookTooLarge": "This cookbook is too big for a one-time link. Share its recipes one at a time, or post the cookbook to the Community.",
-  "@shareCookbookTooLarge": {"description": "Error when a cookbook is too large to send as a one-time share link."},
+  "@shareCookbookTooLarge": {
+    "description": "Error when a cookbook is too large to send as a one-time share link."
+  },
   "nutriSheetAmountNotWeighed": "check the amount",
-  "@nutriSheetAmountNotWeighed": {"description": "Nutrition sheet, in brackets after an ingredient whose food was found but whose amount or unit could not be turned into grams, so it adds nothing yet."},
+  "@nutriSheetAmountNotWeighed": {
+    "description": "Nutrition sheet, in brackets after an ingredient whose food was found but whose amount or unit could not be turned into grams, so it adds nothing yet."
+  },
   "nutriSheetLookupFailed": "Could not be looked up",
-  "@nutriSheetLookupFailed": {"description": "Nutrition sheet, the status of an ingredient whose nutrition lookup failed with an error."},
+  "@nutriSheetLookupFailed": {
+    "description": "Nutrition sheet, the status of an ingredient whose nutrition lookup failed with an error."
+  },
   "fileImportEmpty": "This file is empty.",
-  "@fileImportEmpty": {"description": "Import > File: the picked file holds nothing."},
+  "@fileImportEmpty": {
+    "description": "Import > File: the picked file holds nothing."
+  },
   "fileImportUnsupported": "This file type is not supported.",
-  "@fileImportUnsupported": {"description": "Import > File: a photo, a video, a Word document or another kind of file the app does not read."},
+  "@fileImportUnsupported": {
+    "description": "Import > File: a photo, a video, a Word document or another kind of file the app does not read."
+  },
   "fileImportNotText": "This file is damaged or is not a text file.",
-  "@fileImportNotText": {"description": "Import > File: a file with a recipe extension that holds something other than text."},
+  "@fileImportNotText": {
+    "description": "Import > File: a file with a recipe extension that holds something other than text."
+  },
   "fileImportRichText": "Rich text files are not supported. Save the recipe as plain text and retry.",
-  "@fileImportRichText": {"description": "Import > File: an RTF document."},
+  "@fileImportRichText": {
+    "description": "Import > File: an RTF document."
+  },
   "fileImportUnknownXml": "This XML file is not a recipe export the app can read.",
-  "@fileImportUnknownXml": {"description": "Import > File: XML that is none of the recipe exports the app reads."},
+  "@fileImportUnknownXml": {
+    "description": "Import > File: XML that is none of the recipe exports the app reads."
+  },
   "fileImportDamagedZip": "This ZIP file is damaged or incomplete. Export it again and retry.",
-  "@fileImportDamagedZip": {"description": "Import > File: a ZIP file that does not open."},
+  "@fileImportDamagedZip": {
+    "description": "Import > File: a ZIP file that does not open."
+  },
   "fileImportOwnBackup": "This is a Recipe Spellbook backup. Restore it from Settings, Import Data.",
-  "@fileImportOwnBackup": {"description": "Import > File: a backup of this app found where single recipes were expected."},
+  "@fileImportOwnBackup": {
+    "description": "Import > File: a backup of this app found where single recipes were expected."
+  },
   "fileImportDamaged": "This {app} file is damaged or incomplete. Export it again and retry.",
-  "@fileImportDamaged": {"description": "Import > File: an export of another recipe app that is damaged or cut short.", "placeholders": {"app": {"type": "String", "example": "Paprika"}}},
+  "@fileImportDamaged": {
+    "description": "Import > File: an export of another recipe app that is damaged or cut short.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Paprika"
+      }
+    }
+  },
   "fileImportNoRecipes": "This file does not contain any {app} recipes.",
-  "@fileImportNoRecipes": {"description": "Import > File: an archive with the name of another app's export that holds none of its recipes.", "placeholders": {"app": {"type": "String", "example": "MasterCook"}}},
+  "@fileImportNoRecipes": {
+    "description": "Import > File: an archive with the name of another app's export that holds none of its recipes.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "MasterCook"
+      }
+    }
+  },
   "fileImportTooLarge": "This file unpacks to more than the app can read at once. Export fewer recipes at a time and retry.",
-  "@fileImportTooLarge": {"description": "Import > File: an archive that unpacks to far more than any recipe export (a zip bomb, or an entry of gigabytes)."},
+  "@fileImportTooLarge": {
+    "description": "Import > File: an archive that unpacks to far more than any recipe export (a zip bomb, or an entry of gigabytes)."
+  },
   "importPdfRecipeNumbered": "{name}, recipe {number}",
-  "@importPdfRecipeNumbered": {"description": "Title of a recipe read from a PDF of several recipes whose own title could not be read: the PDF's file name and the recipe's place in it.", "placeholders": {"name": {"type": "String", "example": "Holiday cookies"}, "number": {"type": "int", "example": "3"}}},
+  "@importPdfRecipeNumbered": {
+    "description": "Title of a recipe read from a PDF of several recipes whose own title could not be read: the PDF's file name and the recipe's place in it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Holiday cookies"
+      },
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "aiImportPasteFirst": "Paste or load the AI response first.",
-  "@aiImportPasteFirst": {"description": "AI import: Preview was tapped with nothing pasted."},
+  "@aiImportPasteFirst": {
+    "description": "AI import: Preview was tapped with nothing pasted."
+  },
   "aiImportedCount": "{count, plural, one{{count} recipe imported successfully!} other{{count} recipes imported successfully!}}",
-  "@aiImportedCount": {"description": "AI import: several recipes were imported.", "placeholders": {"count": {"type": "int"}}},
+  "@aiImportedCount": {
+    "description": "AI import: several recipes were imported.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiImportErrInRecipe": "Recipe {number}: {problem}",
-  "@aiImportErrInRecipe": {"description": "AI import: a problem in one recipe of the pasted answer, counted from 1.", "placeholders": {"number": {"type": "int"}, "problem": {"type": "String"}}},
+  "@aiImportErrInRecipe": {
+    "description": "AI import: a problem in one recipe of the pasted answer, counted from 1.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
   "aiImportErrNoRecipes": "No recipes found. The answer needs at least one recipe.",
-  "@aiImportErrNoRecipes": {"description": "AI import: the pasted answer holds no recipe."},
+  "@aiImportErrNoRecipes": {
+    "description": "AI import: the pasted answer holds no recipe."
+  },
   "aiImportErrInvalidJson": "This is not valid recipe JSON. Check that the whole answer was copied.",
-  "@aiImportErrInvalidJson": {"description": "AI import: the pasted text cannot be read as JSON."},
+  "@aiImportErrInvalidJson": {
+    "description": "AI import: the pasted text cannot be read as JSON."
+  },
   "aiImportErrCutOff": "A bracket is opened and never closed. The answer may have been cut off.",
-  "@aiImportErrCutOff": {"description": "AI import: the pasted JSON ends before a bracket is closed."},
+  "@aiImportErrCutOff": {
+    "description": "AI import: the pasted JSON ends before a bracket is closed."
+  },
   "aiImportErrOutsideBrackets": "\"{field}\" stands outside the brackets of a recipe. A bracket or a quote may be missing, or it is a remark to take out.",
-  "@aiImportErrOutsideBrackets": {"description": "AI import: a recipe field name stands outside any recipe object in the pasted JSON.", "placeholders": {"field": {"type": "String", "example": "ingredients"}}},
+  "@aiImportErrOutsideBrackets": {
+    "description": "AI import: a recipe field name stands outside any recipe object in the pasted JSON.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "ingredients"
+      }
+    }
+  },
   "aiImportErrBlockUnreadable": "Block {block} of {count} could not be read. A bracket or a quote may be missing.",
-  "@aiImportErrBlockUnreadable": {"description": "AI import: the answer holds several JSON blocks and one meant as a recipe cannot be read.", "placeholders": {"block": {"type": "int"}, "count": {"type": "int"}}},
+  "@aiImportErrBlockUnreadable": {
+    "description": "AI import: the answer holds several JSON blocks and one meant as a recipe cannot be read.",
+    "placeholders": {
+      "block": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiImportErrMissingTitle": "The \"title\" field is missing.",
-  "@aiImportErrMissingTitle": {"description": "AI import: a recipe without a title. The field name stays in English."},
+  "@aiImportErrMissingTitle": {
+    "description": "AI import: a recipe without a title. The field name stays in English."
+  },
   "aiImportErrMissingIngredients": "The \"ingredients\" list is missing.",
-  "@aiImportErrMissingIngredients": {"description": "AI import: a recipe without an ingredients list. The field name stays in English."},
+  "@aiImportErrMissingIngredients": {
+    "description": "AI import: a recipe without an ingredients list. The field name stays in English."
+  },
   "aiImportErrNoIngredients": "The \"ingredients\" list is empty. A recipe needs at least one ingredient.",
-  "@aiImportErrNoIngredients": {"description": "AI import: a recipe with an empty ingredients list."},
+  "@aiImportErrNoIngredients": {
+    "description": "AI import: a recipe with an empty ingredients list."
+  },
   "aiImportErrIngredientInvalid": "Ingredient {number} is not a valid object.",
-  "@aiImportErrIngredientInvalid": {"description": "AI import: an ingredient entry that is not a JSON object.", "placeholders": {"number": {"type": "int"}}},
+  "@aiImportErrIngredientInvalid": {
+    "description": "AI import: an ingredient entry that is not a JSON object.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "aiImportErrIngredientNoName": "Ingredient {number} has no \"name\".",
-  "@aiImportErrIngredientNoName": {"description": "AI import: an ingredient without a name. The field name stays in English.", "placeholders": {"number": {"type": "int"}}},
+  "@aiImportErrIngredientNoName": {
+    "description": "AI import: an ingredient without a name. The field name stays in English.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "aiImportErrMissingSteps": "The \"steps\" list is missing.",
-  "@aiImportErrMissingSteps": {"description": "AI import: a recipe without a steps list. The field name stays in English."},
+  "@aiImportErrMissingSteps": {
+    "description": "AI import: a recipe without a steps list. The field name stays in English."
+  },
   "aiImportErrNoSteps": "The \"steps\" list is empty. A recipe needs at least one step.",
-  "@aiImportErrNoSteps": {"description": "AI import: a recipe with an empty steps list."},
+  "@aiImportErrNoSteps": {
+    "description": "AI import: a recipe with an empty steps list."
+  },
   "aiImportErrStepInvalid": "Step {number} is not a valid object.",
-  "@aiImportErrStepInvalid": {"description": "AI import: a step entry that is not a JSON object.", "placeholders": {"number": {"type": "int"}}},
+  "@aiImportErrStepInvalid": {
+    "description": "AI import: a step entry that is not a JSON object.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "aiImportErrStepNoInstruction": "Step {number} has no \"instruction\".",
-  "@aiImportErrStepNoInstruction": {"description": "AI import: a step without its instruction text. The field name stays in English.", "placeholders": {"number": {"type": "int"}}},
+  "@aiImportErrStepNoInstruction": {
+    "description": "AI import: a step without its instruction text. The field name stays in English.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "barcodeDataSource": "Data from Open Food Facts (community-sourced)",
-  "@barcodeDataSource": {"description": "Barcode scan result: where the product data comes from."},
+  "@barcodeDataSource": {
+    "description": "Barcode scan result: where the product data comes from."
+  },
   "barcodeDataUpdated": "updated {date}",
-  "@barcodeDataUpdated": {"description": "Barcode scan result, after the data source: when the product record was last changed, a month and a year.", "placeholders": {"date": {"type": "String", "example": "Mar 2026"}}},
+  "@barcodeDataUpdated": {
+    "description": "Barcode scan result, after the data source: when the product record was last changed, a month and a year.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Mar 2026"
+      }
+    }
+  },
   "barcodeRecordIncomplete": "This record looks incomplete. Some details may be missing or out of date.",
-  "@barcodeRecordIncomplete": {"description": "Barcode scan result: the product record has few fields filled in."},
+  "@barcodeRecordIncomplete": {
+    "description": "Barcode scan result: the product record has few fields filled in."
+  },
   "importGuidePopularTag": "POPULAR",
-  "@importGuidePopularTag": {"description": "Import guides: tag on the guides of the most used apps."},
+  "@importGuidePopularTag": {
+    "description": "Import guides: tag on the guides of the most used apps."
+  },
   "importGuideOpenInApp": "Open in Recipe Spellbook",
-  "@importGuideOpenInApp": {"description": "Import guides: title of the step that picks the exported file in this app."},
+  "@importGuideOpenInApp": {
+    "description": "Import guides: title of the step that picks the exported file in this app."
+  },
   "importGuideReviewImport": "Review & Import",
-  "@importGuideReviewImport": {"description": "Import guides: title of the last step."},
+  "@importGuideReviewImport": {
+    "description": "Import guides: title of the last step."
+  },
   "importGuideExportRecipes": "Export Recipes",
-  "@importGuideExportRecipes": {"description": "Import guides: title of the step that exports from the other app."},
+  "@importGuideExportRecipes": {
+    "description": "Import guides: title of the step that exports from the other app."
+  },
   "importGuideOpenApp": "Open {app}",
-  "@importGuideOpenApp": {"description": "Import guides: title of the first step, with the other app's name.", "placeholders": {"app": {"type": "String", "example": "Mela"}}},
+  "@importGuideOpenApp": {
+    "description": "Import guides: title of the first step, with the other app's name.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Mela"
+      }
+    }
+  },
   "importGuideExportAs": "Export as {format}",
-  "@importGuideExportAs": {"description": "Import guides: step title, with a file format such as ZIP or CSV.", "placeholders": {"format": {"type": "String", "example": "CSV"}}},
+  "@importGuideExportAs": {
+    "description": "Import guides: step title, with a file format such as ZIP or CSV.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "CSV"
+      }
+    }
+  },
   "importGuideGoToSite": "Go to {site}",
-  "@importGuideGoToSite": {"description": "Import guides: step title, with a website.", "placeholders": {"site": {"type": "String", "example": "plantoeat.com"}}},
+  "@importGuideGoToSite": {
+    "description": "Import guides: step title, with a website.",
+    "placeholders": {
+      "site": {
+        "type": "String",
+        "example": "plantoeat.com"
+      }
+    }
+  },
   "importGuidePickFile": "Open Recipe Spellbook, tap +, choose \"File\", and select the {file} file.",
-  "@importGuidePickFile": {"description": "Import guides: how to pick the exported file in this app. 'File' is the button of the add recipe sheet.", "placeholders": {"file": {"type": "String", "example": ".melarecipes"}}},
+  "@importGuidePickFile": {
+    "description": "Import guides: how to pick the exported file in this app. 'File' is the button of the add recipe sheet.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": ".melarecipes"
+      }
+    }
+  },
   "importGuideOpenSettings": "Open {app} and go to Settings.",
-  "@importGuideOpenSettings": {"description": "Import guides: first step for an app whose export is in its settings.", "placeholders": {"app": {"type": "String", "example": "Mela"}}},
+  "@importGuideOpenSettings": {
+    "description": "Import guides: first step for an app whose export is in its settings.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Mela"
+      }
+    }
+  },
   "importGuideLogIn": "Log in to your {app} instance on a computer.",
-  "@importGuideLogIn": {"description": "Import guides: first step for a self-hosted recipe manager.", "placeholders": {"app": {"type": "String", "example": "Mealie"}}},
+  "@importGuideLogIn": {
+    "description": "Import guides: first step for a self-hosted recipe manager.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Mealie"
+      }
+    }
+  },
   "importGuidePaprikaSubtitle": "Import all recipes from Paprika 3 with photos",
   "importGuidePaprikaStep1": "Open Paprika 3 on your device. Go to Settings or the File menu.",
   "importGuidePaprikaStep2Title": "Export All Recipes",
@@ -6807,188 +7839,560 @@
   "importGuideSamsungFoodStep2Tip": "If you previously used Whisk, the format is the same.",
   "importGuideSamsungFoodStep4": "Samsung Food recipe data will be parsed and ready to import.",
   "communityPublishDailyLimitReached": "You've reached today's photo upload limit. Try again tomorrow.",
-  "@communityPublishDailyLimitReached": {"description": "Publish/update stopped part way because the server says today's photo upload allowance is used up. Not retried until tomorrow."},
+  "@communityPublishDailyLimitReached": {
+    "description": "Publish/update stopped part way because the server says today's photo upload allowance is used up. Not retried until tomorrow."
+  },
   "communityPublishPhotosDropped": "{count, plural, =1{The server did not keep 1 photo, so it was left out. It is sent again with the next update.} other{The server did not keep {count} photos, so they were left out. They are sent again with the next update.}}",
-  "@communityPublishPhotosDropped": {"description": "A publish or update went through, but the server did not keep some photos (they were not the publisher's own Community uploads). They are sent again with the next update.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@communityPublishPhotosDropped": {
+    "description": "A publish or update went through, but the server did not keep some photos (they were not the publisher's own Community uploads). They are sent again with the next update.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "backupRestoreNoFile": "No file selected.",
-  "@backupRestoreNoFile": {"description": "Restore a backup: the file picker was closed without a file."},
+  "@backupRestoreNoFile": {
+    "description": "Restore a backup: the file picker was closed without a file."
+  },
   "backupRestoreTooLarge": "This backup unpacks to more than the app can handle, so nothing was imported. It may be damaged.",
-  "@backupRestoreTooLarge": {"description": "Restore a backup: a file in the ZIP unpacks to more than the app can handle (a damaged file or a zip bomb). Nothing was imported."},
+  "@backupRestoreTooLarge": {
+    "description": "Restore a backup: a file in the ZIP unpacks to more than the app can handle (a damaged file or a zip bomb). Nothing was imported."
+  },
   "backupRestoreNothing": "Nothing to import.",
-  "@backupRestoreNothing": {"description": "Restore a backup: it held nothing to import."},
+  "@backupRestoreNothing": {
+    "description": "Restore a backup: it held nothing to import."
+  },
   "backupRestoreImported": "Imported: {items}",
-  "@backupRestoreImported": {"description": "Restore a backup: what came in. {items} is a comma-separated list such as '2 cookbooks, 40 recipes', possibly followed by '(3 duplicates skipped)'.", "placeholders": {"items": {"type": "String", "example": "2 cookbooks, 40 recipes"}}},
+  "@backupRestoreImported": {
+    "description": "Restore a backup: what came in. {items} is a comma-separated list such as '2 cookbooks, 40 recipes', possibly followed by '(3 duplicates skipped)'.",
+    "placeholders": {
+      "items": {
+        "type": "String",
+        "example": "2 cookbooks, 40 recipes"
+      }
+    }
+  },
   "backupRestoreCookbooks": "{count, plural, =1{1 cookbook} other{{count} cookbooks}}",
-  "@backupRestoreCookbooks": {"description": "Restore a backup: part of the list in backupRestoreImported.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@backupRestoreCookbooks": {
+    "description": "Restore a backup: part of the list in backupRestoreImported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "backupRestoreRecipes": "{count, plural, =1{1 recipe} other{{count} recipes}}",
-  "@backupRestoreRecipes": {"description": "Restore a backup: part of the list in backupRestoreImported.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@backupRestoreRecipes": {
+    "description": "Restore a backup: part of the list in backupRestoreImported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "backupRestoreShoppingLists": "{count, plural, =1{1 shopping list} other{{count} shopping lists}}",
-  "@backupRestoreShoppingLists": {"description": "Restore a backup: part of the list in backupRestoreImported.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@backupRestoreShoppingLists": {
+    "description": "Restore a backup: part of the list in backupRestoreImported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "backupRestoreMealPlans": "{count, plural, =1{1 planned meal} other{{count} planned meals}}",
-  "@backupRestoreMealPlans": {"description": "Restore a backup: part of the list in backupRestoreImported. Meals planned in the meal planner.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@backupRestoreMealPlans": {
+    "description": "Restore a backup: part of the list in backupRestoreImported. Meals planned in the meal planner.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "backupRestoreTags": "{count, plural, =1{1 tag} other{{count} tags}}",
-  "@backupRestoreTags": {"description": "Restore a backup: part of the list in backupRestoreImported.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@backupRestoreTags": {
+    "description": "Restore a backup: part of the list in backupRestoreImported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "backupRestoreSkipped": "{count, plural, =1{(1 duplicate skipped)} other{({count} duplicates skipped)}}",
-  "@backupRestoreSkipped": {"description": "Restore a backup: recipes already in the library that were not added again. Follows the list in backupRestoreImported.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@backupRestoreSkipped": {
+    "description": "Restore a backup: recipes already in the library that were not added again. Follows the list in backupRestoreImported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "importPreviewOwnExport": "{count, plural, =1{Recipe Spellbook export (1 recipe)} other{Recipe Spellbook export ({count} recipes)}}",
-  "@importPreviewOwnExport": {"description": "Import preview: where the recipes came from, for a JSON export of this app.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@importPreviewOwnExport": {
+    "description": "Import preview: where the recipes came from, for a JSON export of this app.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "barcodeNovaUnprocessed": "Unprocessed",
-  "@barcodeNovaUnprocessed": {"description": "Barcode result: NOVA group 1 (unprocessed or minimally processed food)."},
+  "@barcodeNovaUnprocessed": {
+    "description": "Barcode result: NOVA group 1 (unprocessed or minimally processed food)."
+  },
   "barcodeNovaProcessedIngredients": "Processed ingredients",
-  "@barcodeNovaProcessedIngredients": {"description": "Barcode result: NOVA group 2 (processed culinary ingredients such as oil or sugar)."},
+  "@barcodeNovaProcessedIngredients": {
+    "description": "Barcode result: NOVA group 2 (processed culinary ingredients such as oil or sugar)."
+  },
   "barcodeNovaProcessedFood": "Processed food",
-  "@barcodeNovaProcessedFood": {"description": "Barcode result: NOVA group 3 (processed food)."},
+  "@barcodeNovaProcessedFood": {
+    "description": "Barcode result: NOVA group 3 (processed food)."
+  },
   "barcodeNovaUltraProcessed": "Ultra-processed",
-  "@barcodeNovaUltraProcessed": {"description": "Barcode result: NOVA group 4 (ultra-processed food)."},
+  "@barcodeNovaUltraProcessed": {
+    "description": "Barcode result: NOVA group 4 (ultra-processed food)."
+  },
   "barcodeScoreUnknown": "Unknown",
-  "@barcodeScoreUnknown": {"description": "Barcode result: a NOVA group the app does not know."},
+  "@barcodeScoreUnknown": {
+    "description": "Barcode result: a NOVA group the app does not know."
+  },
   "barcodeNutriScoreExcellent": "Excellent",
-  "@barcodeNutriScoreExcellent": {"description": "Barcode result: Nutri-Score A."},
+  "@barcodeNutriScoreExcellent": {
+    "description": "Barcode result: Nutri-Score A."
+  },
   "barcodeNutriScoreGood": "Good",
-  "@barcodeNutriScoreGood": {"description": "Barcode result: Nutri-Score B."},
+  "@barcodeNutriScoreGood": {
+    "description": "Barcode result: Nutri-Score B."
+  },
   "barcodeNutriScoreAverage": "Average",
-  "@barcodeNutriScoreAverage": {"description": "Barcode result: Nutri-Score C."},
+  "@barcodeNutriScoreAverage": {
+    "description": "Barcode result: Nutri-Score C."
+  },
   "barcodeNutriScorePoor": "Poor",
-  "@barcodeNutriScorePoor": {"description": "Barcode result: Nutri-Score D."},
+  "@barcodeNutriScorePoor": {
+    "description": "Barcode result: Nutri-Score D."
+  },
   "barcodeNutriScoreBad": "Bad",
-  "@barcodeNutriScoreBad": {"description": "Barcode result: Nutri-Score E."},
+  "@barcodeNutriScoreBad": {
+    "description": "Barcode result: Nutri-Score E."
+  },
   "barcodeAdditives": "Additives",
-  "@barcodeAdditives": {"description": "Barcode result: heading of the food additives section."},
+  "@barcodeAdditives": {
+    "description": "Barcode result: heading of the food additives section."
+  },
   "barcodeAdditivesFound": "{count} found",
-  "@barcodeAdditivesFound": {"description": "Barcode result: how many additives the product lists, beside the Additives heading.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@barcodeAdditivesFound": {
+    "description": "Barcode result: how many additives the product lists, beside the Additives heading.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "barcodeAdditivesCaution": "{count} caution",
-  "@barcodeAdditivesCaution": {"description": "Barcode result: how many of the additives call for caution.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@barcodeAdditivesCaution": {
+    "description": "Barcode result: how many of the additives call for caution.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "barcodeAdditivesModerate": "{count} moderate",
-  "@barcodeAdditivesModerate": {"description": "Barcode result: how many of the additives are of moderate concern.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@barcodeAdditivesModerate": {
+    "description": "Barcode result: how many of the additives are of moderate concern.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "barcodeAdditiveNotInDatabase": "Not in database",
-  "@barcodeAdditiveNotInDatabase": {"description": "Barcode result: an additive the app has no information on."},
+  "@barcodeAdditiveNotInDatabase": {
+    "description": "Barcode result: an additive the app has no information on."
+  },
   "shoppingSharedCanTick": "Shared list · you can tick items off, but not add or remove them",
-  "@shoppingSharedCanTick": {"description": "Shopping list banner: a list shared with you where you may tick items but not add or remove them."},
+  "@shoppingSharedCanTick": {
+    "description": "Shopping list banner: a list shared with you where you may tick items but not add or remove them."
+  },
   "shoppingSharedViewOnly": "Shared list · view only",
-  "@shoppingSharedViewOnly": {"description": "Shopping list banner: a list shared with you that you can only look at."},
+  "@shoppingSharedViewOnly": {
+    "description": "Shopping list banner: a list shared with you that you can only look at."
+  },
   "shoppingImportedItems": "{count, plural, =1{Imported 1 item} other{Imported {count} items}}",
-  "@shoppingImportedItems": {"description": "Shopping: a shopping list file was imported with this many items.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@shoppingImportedItems": {
+    "description": "Shopping: a shopping list file was imported with this many items.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "shoppingImportWrongFile": "This file is not a Recipe Spellbook shopping list export.",
-  "@shoppingImportWrongFile": {"description": "Shopping: the picked file is not a shopping list exported from this app."},
+  "@shoppingImportWrongFile": {
+    "description": "Shopping: the picked file is not a shopping list exported from this app."
+  },
   "groceryInstacartStores": "Costco, Publix, Safeway, Aldi, Sprouts and 1,500+ more stores",
-  "@groceryInstacartStores": {"description": "Order online sheet: stores reachable through Instacart (store names stay as they are)."},
+  "@groceryInstacartStores": {
+    "description": "Order online sheet: stores reachable through Instacart (store names stay as they are)."
+  },
   "groceryKrogerStores": "Kroger, Fred Meyer, Ralphs, Harris Teeter and more",
-  "@groceryKrogerStores": {"description": "Order online sheet: stores reachable through Kroger (store names stay as they are)."},
+  "@groceryKrogerStores": {
+    "description": "Order online sheet: stores reachable through Kroger (store names stay as they are)."
+  },
   "webImportBlocked": "The site blocked our request. Copy the recipe text and paste it instead.",
-  "@webImportBlocked": {"description": "Import from a link: the site refused the request (HTTP 401, 403, 451)."},
+  "@webImportBlocked": {
+    "description": "Import from a link: the site refused the request (HTTP 401, 403, 451)."
+  },
   "webImportRateLimited": "The site is turning away requests for now. Try again in a minute.",
-  "@webImportRateLimited": {"description": "Import from a link: the site answered 429 (too many requests)."},
+  "@webImportRateLimited": {
+    "description": "Import from a link: the site answered 429 (too many requests)."
+  },
   "webImportSiteError": "The site is having problems right now (HTTP {code}). Try again later.",
-  "@webImportSiteError": {"description": "Import from a link: the site answered with a server error (HTTP 5xx).", "placeholders": {"code": {"type": "int", "example": "503"}}},
+  "@webImportSiteError": {
+    "description": "Import from a link: the site answered with a server error (HTTP 5xx).",
+    "placeholders": {
+      "code": {
+        "type": "int",
+        "example": "503"
+      }
+    }
+  },
   "webImportHttpError": "The page could not be loaded (HTTP {code}).",
-  "@webImportHttpError": {"description": "Import from a link: the page did not load, with this HTTP status.", "placeholders": {"code": {"type": "int", "example": "503"}}},
+  "@webImportHttpError": {
+    "description": "Import from a link: the page did not load, with this HTTP status.",
+    "placeholders": {
+      "code": {
+        "type": "int",
+        "example": "503"
+      }
+    }
+  },
   "webImportNotAWebPage": "{kind, select, pdf{No recipe found: that link is a PDF, not a web page.} image{No recipe found: that link is an image, not a web page.} video{No recipe found: that link is a video, not a web page.} audio{No recipe found: that link is an audio file, not a web page.} zip{No recipe found: that link is a ZIP file, not a web page.} other{No recipe found: that link is a file, not a web page.}}",
-  "@webImportNotAWebPage": {"description": "Import from a link: the link is a file, not a web page. kind is pdf, image, video, audio, zip or other.", "placeholders": {"kind": {"type": "String", "example": "pdf"}}},
+  "@webImportNotAWebPage": {
+    "description": "Import from a link: the link is a file, not a web page. kind is pdf, image, video, audio, zip or other.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "pdf"
+      }
+    }
+  },
   "webImportPageTooLarge": "No recipe found: that page is too large to read.",
-  "@webImportPageTooLarge": {"description": "Import from a link: the page is larger than the app reads."},
+  "@webImportPageTooLarge": {
+    "description": "Import from a link: the page is larger than the app reads."
+  },
   "webImportUnreadableEncoding": "That page uses a text encoding ({charset}) this app cannot read.",
-  "@webImportUnreadableEncoding": {"description": "Import from a link: the page is in a character set the app has no table for.", "placeholders": {"charset": {"type": "String", "example": "shift_jis"}}},
+  "@webImportUnreadableEncoding": {
+    "description": "Import from a link: the page is in a character set the app has no table for.",
+    "placeholders": {
+      "charset": {
+        "type": "String",
+        "example": "shift_jis"
+      }
+    }
+  },
   "webImportNoRecipeInVideo": "No recipe found in that video's description.",
-  "@webImportNoRecipeInVideo": {"description": "Import from a link: a YouTube page whose description holds no recipe."},
+  "@webImportNoRecipeInVideo": {
+    "description": "Import from a link: a YouTube page whose description holds no recipe."
+  },
   "webImportTimedOut": "The website took too long to respond. Try again later.",
-  "@webImportTimedOut": {"description": "Import from a link: the site did not answer in time."},
+  "@webImportTimedOut": {
+    "description": "Import from a link: the site did not answer in time."
+  },
   "pantryCookOptionalMissing": "Optional: {items}",
-  "@pantryCookOptionalMissing": {"description": "On a recipe in What can I make?: garnish or serving ingredients (under a Garnish or To serve section, or marked optional) that are not in the pantry. They do not count as missing.", "placeholders": {"items": {"type": "String", "example": "maraschino cherry, mint"}}},
+  "@pantryCookOptionalMissing": {
+    "description": "On a recipe in What can I make?: garnish or serving ingredients (under a Garnish or To serve section, or marked optional) that are not in the pantry. They do not count as missing.",
+    "placeholders": {
+      "items": {
+        "type": "String",
+        "example": "maraschino cherry, mint"
+      }
+    }
+  },
   "pantryCookRecipesInCookbookUsing": "{count, plural, =0{No recipes in {cookbook} use them yet} =1{1 recipe in {cookbook} uses them} other{{count} recipes in {cookbook} use them}}",
-  "@pantryCookRecipesInCookbookUsing": {"description": "Header line in What can I make? while a cookbook is chosen: how many recipes in that cookbook use what is in the pantry. Follows the items count, as in: 61 items in your pantry · 109 recipes in Cocktails use them.", "placeholders": {"count": {"type": "int"}, "cookbook": {"type": "String", "example": "Cocktails"}}},
+  "@pantryCookRecipesInCookbookUsing": {
+    "description": "Header line in What can I make? while a cookbook is chosen: how many recipes in that cookbook use what is in the pantry. Follows the items count, as in: 61 items in your pantry · 109 recipes in Cocktails use them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cookbook": {
+        "type": "String",
+        "example": "Cocktails"
+      }
+    }
+  },
   "settingsHomeScreen": "Home screen",
-  "@settingsHomeScreen": {"description": "Settings entry and page title: turn the sections of the Home screen on and off."},
+  "@settingsHomeScreen": {
+    "description": "Settings entry and page title: turn the sections of the Home screen on and off."
+  },
   "settingsHomeScreenSubtitle": "Choose what shows on Home",
-  "@settingsHomeScreenSubtitle": {"description": "Subtitle of the Home screen entry in Settings."},
+  "@settingsHomeScreenSubtitle": {
+    "description": "Subtitle of the Home screen entry in Settings."
+  },
   "homeSettingsIntro": "Turn off what you do not use to keep Home tidy. The greeting, the search bar and the add button always stay.",
-  "@homeSettingsIntro": {"description": "Top of Settings > Home screen."},
+  "@homeSettingsIntro": {
+    "description": "Top of Settings > Home screen."
+  },
   "homeSettingsGroupPlanning": "Planning",
-  "@homeSettingsGroupPlanning": {"description": "Group title in Settings > Home screen: the week's meals, the shopping list, what the pantry covers and dinner ideas."},
+  "@homeSettingsGroupPlanning": {
+    "description": "Group title in Settings > Home screen: the week's meals, the shopping list, what the pantry covers and dinner ideas."
+  },
   "homeSettingsGroupTips": "Tips and reminders",
-  "@homeSettingsGroupTips": {"description": "Group title in Settings > Home screen."},
+  "@homeSettingsGroupTips": {
+    "description": "Group title in Settings > Home screen."
+  },
   "homeSectionLibraryChips": "Library shortcuts",
-  "@homeSectionLibraryChips": {"description": "Home section switch: the All recipes, Favorites and Cookbooks chips under the search bar."},
+  "@homeSectionLibraryChips": {
+    "description": "Home section switch: the All recipes, Favorites and Cookbooks chips under the search bar."
+  },
   "homeSectionLibraryChipsDesc": "All recipes, Favorites and Cookbooks under the search bar",
   "homeSectionNextSevenDaysDesc": "The meals you planned for the week ahead",
   "homeSectionShoppingList": "Shopping list",
-  "@homeSectionShoppingList": {"description": "Home section switch: the shopping list at a glance."},
+  "@homeSectionShoppingList": {
+    "description": "Home section switch: the shopping list at a glance."
+  },
   "homeSectionShoppingListDesc": "What is still to buy, ticked off with a tap",
   "homeSectionWhatCanIMakeDesc": "How many recipes your pantry covers",
   "homeSectionDinnerDesc": "A few dinner ideas, each with a reason",
   "homeSectionJumpBackInDesc": "Today's meals, pinned and recently viewed recipes",
   "homeSectionFavoritesDesc": "Your favorite recipes in a row",
   "homeSectionBrowse": "Courses and categories",
-  "@homeSectionBrowse": {"description": "Home section switch: the course and category chips to browse the cookbook by."},
+  "@homeSectionBrowse": {
+    "description": "Home section switch: the course and category chips to browse the cookbook by."
+  },
   "homeSectionBrowseDesc": "Browse the cookbook by course and category",
   "homeSectionCookbooksDesc": "Your cookbook shelf, to switch with a tap",
   "homeSectionCravingDesc": "A button by the greeting that suggests a recipe for your mood",
   "homeSectionGuides": "Guides tip",
-  "@homeSectionGuides": {"description": "Home section switch: the New here? card that points to the how-to guides."},
+  "@homeSectionGuides": {
+    "description": "Home section switch: the New here? card that points to the how-to guides."
+  },
   "homeSectionGuidesDesc": "New here? A card with the how-to guides, until you close it",
   "homeSectionBackup": "Backup reminder",
-  "@homeSectionBackup": {"description": "Home section switch: the banner shown when cloud sync is off."},
+  "@homeSectionBackup": {
+    "description": "Home section switch: the banner shown when cloud sync is off."
+  },
   "homeSectionBackupDesc": "A reminder when cloud sync is off and recipes are not backed up",
   "homeSectionCookbookUpdates": "Cookbook updates",
-  "@homeSectionCookbookUpdates": {"description": "Home section switch: the Update available notice for a cookbook saved from Community."},
+  "@homeSectionCookbookUpdates": {
+    "description": "Home section switch: the Update available notice for a cookbook saved from Community."
+  },
   "homeSectionCookbookUpdatesDesc": "A notice when a cookbook from Community has an update",
   "homeJumpBackInMeals": "Today's planned meals",
-  "@homeJumpBackInMeals": {"description": "Under Jump back in in Settings > Home screen: show today's planned recipes in it."},
+  "@homeJumpBackInMeals": {
+    "description": "Under Jump back in in Settings > Home screen: show today's planned recipes in it."
+  },
   "homeJumpBackInPinned": "Pinned recipes",
   "homeJumpBackInRecent": "Recently viewed recipes",
   "homeJumpBackInRecentCount": "How many recently viewed to show",
-  "@homeJumpBackInRecentCount": {"description": "Label of the slider (3 to 20) under Recently viewed recipes in Settings > Home screen."},
+  "@homeJumpBackInRecentCount": {
+    "description": "Label of the slider (3 to 20) under Recently viewed recipes in Settings > Home screen."
+  },
   "homeEditHomeScreen": "Edit Home screen",
-  "@homeEditHomeScreen": {"description": "Small text button at the bottom of Home that opens Settings > Home screen."},
+  "@homeEditHomeScreen": {
+    "description": "Small text button at the bottom of Home that opens Settings > Home screen."
+  },
   "homeAllSectionsHidden": "Every section of Home is turned off.",
-  "@homeAllSectionsHidden": {"description": "On Home, above Edit Home screen, when every optional section is turned off in Settings > Home screen."},
+  "@homeAllSectionsHidden": {
+    "description": "On Home, above Edit Home screen, when every optional section is turned off in Settings > Home screen."
+  },
   "cookbookPdfAction": "Print or save as PDF",
-  "@cookbookPdfAction": {"description": "Cookbook menu and cookbook edit screen: make the whole cookbook into one PDF (cover, contents, every recipe) to print or share."},
+  "@cookbookPdfAction": {
+    "description": "Cookbook menu and cookbook edit screen: make the whole cookbook into one PDF (cover, contents, every recipe) to print or share."
+  },
   "cookbookPdfSubtitle": "A cover, contents and every recipe, ready to print or share",
   "cookbookPdfIncludePhotos": "Include photos",
   "cookbookPdfPhotosHint": "Without photos the file is smaller and uses less ink.",
   "cookbookPdfPageSize": "Page size",
   "cookbookPdfLetter": "Letter",
-  "@cookbookPdfLetter": {"description": "The US Letter paper size (8.5 by 11 inches), in the PDF options."},
+  "@cookbookPdfLetter": {
+    "description": "The US Letter paper size (8.5 by 11 inches), in the PDF options."
+  },
   "cookbookPdfA4": "A4",
-  "@cookbookPdfA4": {"description": "The A4 paper size, in the PDF options."},
+  "@cookbookPdfA4": {
+    "description": "The A4 paper size, in the PDF options."
+  },
   "cookbookPdfMake": "Make PDF",
   "cookbookPdfPreparing": "Getting the recipes ready",
   "cookbookPdfProgress": "Adding recipe {current} of {total}",
-  "@cookbookPdfProgress": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@cookbookPdfProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "cookbookPdfFinishing": "Putting the pages together",
   "cookbookPdfReady": "Your PDF is ready",
   "cookbookPdfPages": "{count, plural, =1{1 page} other{{count} pages}}",
-  "@cookbookPdfPages": {"placeholders": {"count": {"type": "int"}}},
+  "@cookbookPdfPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cookbookPdfLeftOut": "{count, plural, =1{1 recipe could not be added.} other{{count} recipes could not be added.}}",
-  "@cookbookPdfLeftOut": {"description": "After making a cookbook PDF: recipes that could not be laid out and are missing from it (rare).", "placeholders": {"count": {"type": "int"}}},
+  "@cookbookPdfLeftOut": {
+    "description": "After making a cookbook PDF: recipes that could not be laid out and are missing from it (rare).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cookbookPdfFailed": "The PDF could not be made. Please try again.",
   "cookbookPdfNoRecipes": "This cookbook has no recipes yet.",
   "cookbookPdfContents": "Contents",
-  "@cookbookPdfContents": {"description": "Heading of the table of contents page in a cookbook PDF."},
+  "@cookbookPdfContents": {
+    "description": "Heading of the table of contents page in a cookbook PDF."
+  },
   "cookbookPdfOtherRecipes": "Other recipes",
-  "@cookbookPdfOtherRecipes": {"description": "In a cookbook PDF's contents: the group of recipes that have no course."},
+  "@cookbookPdfOtherRecipes": {
+    "description": "In a cookbook PDF's contents: the group of recipes that have no course."
+  },
   "printLabelServes": "Serves {servings}",
-  "@printLabelServes": {"description": "Printed recipe: how many it serves, as the recipe gives it (such as 4 or 4-6).", "placeholders": {"servings": {"type": "String"}}},
+  "@printLabelServes": {
+    "description": "Printed recipe: how many it serves, as the recipe gives it (such as 4 or 4-6).",
+    "placeholders": {
+      "servings": {
+        "type": "String"
+      }
+    }
+  },
   "prepRemindersName": "Prep reminders",
-  "@prepRemindersName": {"description": "Settings > Notifications switch, and the name of the Android notification channel, for the reminders the evening before a planned meal."},
+  "@prepRemindersName": {
+    "description": "Settings > Notifications switch, and the name of the Android notification channel, for the reminders the evening before a planned meal."
+  },
   "prepRemindersDesc": "The evening before a planned meal: what to take out of the freezer, soak or marinate",
-  "@prepRemindersDesc": {"description": "Under the Prep reminders switch, and the Android notification channel description."},
+  "@prepRemindersDesc": {
+    "description": "Under the Prep reminders switch, and the Android notification channel description."
+  },
   "prepReminderTitle": "Prep for tomorrow",
-  "@prepReminderTitle": {"description": "Title of the notification the evening before planned meals that need prep."},
+  "@prepReminderTitle": {
+    "description": "Title of the notification the evening before planned meals that need prep."
+  },
   "prepReminderThaw": "Take the {items} out of the freezer for {recipe}.",
-  "@prepReminderThaw": {"description": "One line of the prep notification. items: pantry items in the freezer (one, or a list made with prepReminderItems); recipe: the recipe title.", "placeholders": {"items": {"type": "String"}, "recipe": {"type": "String"}}},
+  "@prepReminderThaw": {
+    "description": "One line of the prep notification. items: pantry items in the freezer (one, or a list made with prepReminderItems); recipe: the recipe title.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "prepReminderSoak": "Soak the {items} for {recipe}.",
-  "@prepReminderSoak": {"description": "One line of the prep notification: dried beans or grains to soak. items: ingredient names; recipe: the recipe title.", "placeholders": {"items": {"type": "String"}, "recipe": {"type": "String"}}},
+  "@prepReminderSoak": {
+    "description": "One line of the prep notification: dried beans or grains to soak. items: ingredient names; recipe: the recipe title.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "prepReminderMarinate": "Marinate the {items} for {recipe}.",
-  "@prepReminderMarinate": {"description": "One line of the prep notification: meat or fish to marinate. items: ingredient names; recipe: the recipe title.", "placeholders": {"items": {"type": "String"}, "recipe": {"type": "String"}}},
+  "@prepReminderMarinate": {
+    "description": "One line of the prep notification: meat or fish to marinate. items: ingredient names; recipe: the recipe title.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "prepReminderAhead": "{recipe} needs time ahead. Check the recipe tonight.",
-  "@prepReminderAhead": {"description": "One line of the prep notification when the recipe needs hours or a night ahead (chilling, rising, resting) and nothing more precise was found.", "placeholders": {"recipe": {"type": "String"}}},
+  "@prepReminderAhead": {
+    "description": "One line of the prep notification when the recipe needs hours or a night ahead (chilling, rising, resting) and nothing more precise was found.",
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "prepReminderItems": "{items} and {last}",
-  "@prepReminderItems": {"description": "Joins the last of several items to the others (already joined with commas) in a prep notification line.", "placeholders": {"items": {"type": "String"}, "last": {"type": "String"}}},
+  "@prepReminderItems": {
+    "description": "Joins the last of several items to the others (already joined with commas) in a prep notification line.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "prepReminderMore": "+{count} more",
-  "@prepReminderMore": {"description": "End of a prep notification that names only its first line.", "placeholders": {"count": {"type": "int"}}},
+  "@prepReminderMore": {
+    "description": "End of a prep notification that names only its first line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prepReminderTime": "Reminder time",
-  "@prepReminderTime": {"description": "Settings > Notifications: the time of day prep reminders come, the evening before."},
+  "@prepReminderTime": {
+    "description": "Settings > Notifications: the time of day prep reminders come, the evening before."
+  },
   "plannerPrepAhead": "Prep the day before",
-  "@plannerPrepAhead": {"description": "Small line on a planned meal in the planner when the recipe needs prep the day before (thawing, soaking, marinating, chilling)."}
+  "@plannerPrepAhead": {
+    "description": "Small line on a planned meal in the planner when the recipe needs prep the day before (thawing, soaking, marinating, chilling)."
+  },
+  "translateRecipe": "Translate recipe",
+  "translateToLanguage": "Translate to {language}",
+  "@translateToLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "translatingRecipe": "Translating...",
+  "translatedToLanguage": "Translated to {language}",
+  "@translatedToLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "showOriginal": "Show original",
+  "chooseLanguage": "Choose language",
+  "saveTranslation": "Save translation",
+  "saveTranslationConfirmTitle": "Save translation?",
+  "saveTranslationConfirmMessage": "This will replace the original recipe text in your library with the {language} translation.",
+  "@saveTranslationConfirmMessage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "translationSaved": "Translation saved to recipe",
+  "translationFailed": "Could not translate recipe. Check your connection and try again."
 }

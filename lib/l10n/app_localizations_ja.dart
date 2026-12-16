@@ -13538,4 +13538,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerPrepAhead => '前日に下ごしらえ';
+
+  @override
+  String get translateRecipe => 'レシピを翻訳';
+
+  @override
+  String translateToLanguage(String language) {
+    return '$languageに翻訳';
+  }
+
+  @override
+  String get translatingRecipe => '翻訳中...';
+
+  @override
+  String translatedToLanguage(String language) {
+    return '$languageに翻訳済み';
+  }
+
+  @override
+  String get showOriginal => '原文を表示';
+
+  @override
+  String get chooseLanguage => '言語を選択';
+
+  @override
+  String get saveTranslation => '翻訳を保存';
+
+  @override
+  String get saveTranslationConfirmTitle => '翻訳を保存しますか？';
+
+  @override
+  String saveTranslationConfirmMessage(String language) {
+    return 'ライブラリ内の元のレシピテキストが$languageの翻訳に置き換わります。';
+  }
+
+  @override
+  String get translationSaved => '翻訳をレシピに保存しました';
+
+  @override
+  String get translationFailed => 'レシピを翻訳できませんでした。接続を確認してもう一度お試しください。';
 }
