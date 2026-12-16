@@ -143,13 +143,17 @@ class RecipeTranslationService {
   final LinkedHashMap<String, TranslatedRecipe> _memoryCache = LinkedHashMap();
   final LinkedHashMap<String, CommunityRecipe> _communityMemoryCache = LinkedHashMap();
   bool _backendUnavailable = false;
+  int _cacheGeneration = 0;
 
   /// Optional test hook to override HTTP calls.
   @visibleForTesting
   http.Client? debugHttpClient;
 
-  /// Clear all in-memory cached translations (e.g. on sign-out or device wipe).
+  /// Clear all in-memory cached translations (e.g. on sign-out or device wipe)
+  /// and invalidate any in-flight translation requests so they cannot
+  /// repopulate the cache after clearing.
   void clearCache() {
+    _cacheGeneration++;
     _memoryCache.clear();
     _communityMemoryCache.clear();
     _backendUnavailable = false;
@@ -422,6 +426,47 @@ class RecipeTranslationService {
     return sha256.convert(utf8.encode(buf.toString())).toString().substring(0, 16);
   }
 
+  /// Re-apply cached translated text fields onto the current [ingredients] and
+  /// [steps] so non-text edits (amounts, durations, photos) are never clobbered
+  /// by an older cached copy.
+  static TranslatedRecipe _rehydrateOnCurrent(
+    TranslatedRecipe cached,
+    List<Ingredient> currentIngredients,
+    List<Step> currentSteps,
+  ) {
+    final ingById = {for (final i in cached.ingredients) i.id: i};
+    final stepById = {for (final s in cached.steps) s.id: s};
+    return TranslatedRecipe(
+      recipeId: cached.recipeId,
+      sourceLang: cached.sourceLang,
+      targetLang: cached.targetLang,
+      fingerprint: cached.fingerprint,
+      title: cached.title,
+      description: cached.description,
+      notes: cached.notes,
+      ingredients: [
+        for (final cur in currentIngredients)
+          ingById[cur.id] == null
+              ? cur
+              : cur.copyWith(
+                  name: ingById[cur.id]!.name,
+                  unit: Value(ingById[cur.id]!.unit),
+                  notes: Value(ingById[cur.id]!.notes),
+                ),
+      ],
+      steps: [
+        for (final cur in currentSteps)
+          stepById[cur.id] == null
+              ? cur
+              : cur.copyWith(
+                  instruction: stepById[cur.id]!.instruction,
+                  notes: Value(stepById[cur.id]!.notes),
+                ),
+      ],
+      translatedAt: cached.translatedAt,
+    );
+  }
+
   /// Return a cached translation for [recipe] into [targetLang], if one exists
   /// and still matches the recipe's current content.
   Future<TranslatedRecipe?> getCached({
@@ -435,7 +480,9 @@ class RecipeTranslationService {
     final key = _cacheKey(recipe.id, normTarget, fp);
 
     final mem = _memoryCache[key];
-    if (mem != null) return mem;
+    if (mem != null) {
+      return _rehydrateOnCurrent(mem, ingredients, steps);
+    }
 
     final disk = await _readFromDisk(key, recipe, ingredients, steps);
     if (disk != null) {
@@ -455,6 +502,7 @@ class RecipeTranslationService {
     String? sourceLang,
     bool forceRefresh = false,
   }) async {
+    final gen = _cacheGeneration;
     final normTarget = normalizeLanguageCode(targetLang) ?? targetLang;
     final normSource = normalizeLanguageCode(sourceLang);
     final fp = fingerprintFor(recipe, ingredients, steps);
@@ -549,20 +597,35 @@ class RecipeTranslationService {
       translatedAt: DateTime.now(),
     );
 
-    _putMemory(key, result);
-    await _saveToDisk(key, result);
+    if (_cacheGeneration == gen) {
+      _putMemory(key, result);
+      await _saveToDisk(key, result);
+    }
     return result;
   }
 
   /// Overwrite [recipe] and its ingredients/steps in the local database with
   /// [translated], preserving amounts, durations, photos, links, tags, and
   /// section-header sentinels.
-  Future<void> saveTranslationToDatabase(
+  ///
+  /// Returns false without writing if the recipe in the database was modified
+  /// or deleted since [translated] was produced (fingerprint mismatch).
+  Future<bool> saveTranslationToDatabase(
     AppDatabase db,
     Recipe recipe,
     TranslatedRecipe translated,
   ) async {
-    await db.transaction(() async {
+    final saved = await db.transaction(() async {
+      final current = await db.recipeDao.getRecipeById(recipe.id);
+      if (current == null) return false;
+      final currentIngs = await db.recipeDao.getIngredientsForRecipe(recipe.id);
+      final currentSteps = await db.recipeDao.getStepsForRecipe(recipe.id);
+      final currentFp = fingerprintFor(current, currentIngs, currentSteps);
+      if (currentFp != translated.fingerprint) {
+        debugPrint('[Translate] Aborting save: recipe ${recipe.id} changed since translation');
+        return false;
+      }
+
       await (db.update(db.recipes)..where((r) => r.id.equals(recipe.id))).write(
         RecipesCompanion(
           title: Value(translated.title),
@@ -590,7 +653,10 @@ class RecipeTranslationService {
           ),
         );
       }
+      return true;
     });
+
+    if (!saved) return false;
 
     // If this recipe belongs to a shared cookbook the user can edit, mark it
     // dirty so collaborators receive the saved translation on the next collab push.
@@ -599,6 +665,7 @@ class RecipeTranslationService {
     }
 
     await invalidateForRecipe(recipe.id);
+    return true;
   }
 
   /// Detect the primary language of a Community recipe preview offline.
@@ -627,6 +694,33 @@ class RecipeTranslationService {
     return detectTextLanguage(buffer.toString());
   }
 
+  /// Stable fingerprint for a Community recipe's translatable text.
+  static String fingerprintForCommunity(CommunityRecipe recipe) {
+    final buf = StringBuffer()
+      ..writeln(recipe.title)
+      ..writeln(recipe.description ?? '')
+      ..writeln(recipe.notes ?? '');
+    for (final ing in recipe.ingredients) {
+      buf
+        ..write(ing.amount ?? '')
+        ..write('|')
+        ..write(ing.name)
+        ..write('|')
+        ..write(ing.unit ?? '')
+        ..write('|')
+        ..writeln(ing.notes ?? '');
+    }
+    for (final s in recipe.steps) {
+      buf
+        ..write(s.durationMinutes ?? '')
+        ..write('|')
+        ..write(s.instruction)
+        ..write('|')
+        ..writeln(s.notes ?? '');
+    }
+    return sha256.convert(utf8.encode(buf.toString())).toString().substring(0, 16);
+  }
+
   /// Translate a read-only [CommunityRecipe] into [targetLang], preserving
   /// amounts, durations, images, tags, links, and `__header__` sentinels.
   Future<CommunityRecipe> translateCommunityRecipe({
@@ -635,9 +729,11 @@ class RecipeTranslationService {
     required String targetLang,
     String? sourceLang,
   }) async {
+    final gen = _cacheGeneration;
     final normTarget = normalizeLanguageCode(targetLang) ?? targetLang;
     final normSource = normalizeLanguageCode(sourceLang);
-    final cacheKey = 'community::$publicationId::${recipe.id ?? recipe.title}::$normTarget';
+    final fp = fingerprintForCommunity(recipe);
+    final cacheKey = 'community::$publicationId::${recipe.id ?? recipe.title}::$normTarget::$fp';
     final cached = _communityMemoryCache[cacheKey];
     if (cached != null) return cached;
 
@@ -738,10 +834,12 @@ class RecipeTranslationService {
       cookCount: recipe.cookCount,
     );
 
-    _communityMemoryCache.remove(cacheKey);
-    _communityMemoryCache[cacheKey] = result;
-    while (_communityMemoryCache.length > _maxMemoryEntries) {
-      _communityMemoryCache.remove(_communityMemoryCache.keys.first);
+    if (_cacheGeneration == gen) {
+      _communityMemoryCache.remove(cacheKey);
+      _communityMemoryCache[cacheKey] = result;
+      while (_communityMemoryCache.length > _maxMemoryEntries) {
+        _communityMemoryCache.remove(_communityMemoryCache.keys.first);
+      }
     }
     return result;
   }

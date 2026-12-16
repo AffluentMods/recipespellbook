@@ -366,7 +366,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         targetLang: normTarget,
         sourceLang: _detectedLanguage,
       );
-      if (!mounted || widget.recipeId != recipe.id) return;
+      if (!mounted || widget.recipeId != recipe.id || _recipe == null) return;
+      final currentFp = RecipeTranslationService.fingerprintFor(_recipe!, _ingredients, _steps);
+      if (currentFp != result.fingerprint) {
+        setState(() => _isTranslating = false);
+        return;
+      }
       setState(() {
         _translation = result;
         _showTranslated = true;
@@ -411,7 +416,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     );
     if (confirmed != true || !mounted || _recipe == null || _translation == null) return;
 
-    await RecipeTranslationService.instance.saveTranslationToDatabase(
+    final saved = await RecipeTranslationService.instance.saveTranslationToDatabase(
       ref.read(databaseProvider),
       _recipe!,
       _translation!,
@@ -423,7 +428,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     });
     await _loadRecipe();
     if (mounted) {
-      AppSnackbar.success(context, l10n.translationSaved);
+      if (saved) {
+        AppSnackbar.success(context, l10n.translationSaved);
+      } else {
+        AppSnackbar.info(context, l10n.translationFailed);
+      }
     }
   }
 

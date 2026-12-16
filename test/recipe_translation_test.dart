@@ -365,6 +365,8 @@ void main() {
             id: recipe.id,
             cookbookId: recipe.cookbookId,
             title: recipe.title,
+            description: Value(recipe.description),
+            notes: Value(recipe.notes),
           ));
 
       RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
@@ -430,6 +432,137 @@ void main() {
         targetLang: 'es',
       );
       expect(hits, 2);
+
+      // Updated community publication content invalidates cache
+      const updatedComm = CommunityRecipe(
+        id: 'cr_1',
+        title: 'Classic Garlic Butter Chicken (Updated)',
+        description: 'Seared chicken thighs simmered in a rich garlic butter sauce until tender.',
+        ingredients: [
+          CommunityIngredient(sortOrder: 1, amount: '3', unit: 'tbsp', name: 'butter'),
+        ],
+        steps: [
+          CommunityStep(sortOrder: 1, instruction: 'Melt the butter in a large pan.', durationMinutes: 5),
+        ],
+        tags: ['dinner'],
+      );
+      final updatedTranslated = await RecipeTranslationService.instance.translateCommunityRecipe(
+        recipe: updatedComm,
+        publicationId: 'pub_1',
+        targetLang: 'es',
+      );
+      expect(hits, 3);
+      expect(updatedTranslated.title, 'es: Classic Garlic Butter Chicken (Updated)');
+    });
+
+    test('cached translation rehydrates updated ingredient amounts and step durations', () async {
+      var hits = 0;
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient((_) => hits++);
+
+      final recipe = _sampleRecipe();
+      final ings = _sampleIngredients();
+      final steps = _sampleSteps();
+
+      await RecipeTranslationService.instance.translateRecipe(
+        recipe: recipe,
+        ingredients: ings,
+        steps: steps,
+        targetLang: 'es',
+      );
+      expect(hits, 1);
+
+      // Amount changes from 2 -> 6 and duration from 5 -> 12 without text changing.
+      final updatedIngs = [
+        ings[0],
+        ings[1].copyWith(amount: const Value('6')),
+        ings[2],
+      ];
+      final updatedSteps = [
+        steps[0],
+        steps[1].copyWith(durationMinutes: const Value(12)),
+      ];
+
+      final cached = await RecipeTranslationService.instance.translateRecipe(
+        recipe: recipe,
+        ingredients: updatedIngs,
+        steps: updatedSteps,
+        targetLang: 'es',
+      );
+      expect(hits, 1);
+      expect(cached.ingredients[1].amount, '6');
+      expect(cached.ingredients[1].name, 'es: unsalted butter');
+      expect(cached.steps[1].durationMinutes, 12);
+    });
+
+    test('saveTranslationToDatabase aborts if recipe changed since translation', () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final recipe = _sampleRecipe();
+      await db.into(db.recipes).insert(RecipesCompanion.insert(
+            id: recipe.id,
+            cookbookId: recipe.cookbookId,
+            title: recipe.title,
+            description: Value(recipe.description),
+            notes: Value(recipe.notes),
+          ));
+
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+      final translated = await RecipeTranslationService.instance.translateRecipe(
+        recipe: recipe,
+        ingredients: const [],
+        steps: const [],
+        targetLang: 'es',
+      );
+
+      // Simulate concurrent edit before user confirms Save translation.
+      await (db.update(db.recipes)..where((r) => r.id.equals(recipe.id)))
+          .write(const RecipesCompanion(title: Value('Newer Edited Title')));
+
+      final ok = await RecipeTranslationService.instance
+          .saveTranslationToDatabase(db, recipe, translated);
+      expect(ok, isFalse);
+
+      final current = await db.recipeDao.getRecipeById(recipe.id);
+      expect(current!.title, 'Newer Edited Title');
+    });
+
+    test('clearCache prevents in-flight translation from repopulating cache', () async {
+      var hits = 0;
+      RecipeTranslationService.instance.debugHttpClient = MockClient((req) async {
+        hits++;
+        // Simulate wipe/sign-out happening while the request is in flight.
+        if (hits == 1) RecipeTranslationService.instance.clearCache();
+        final q = req.url.queryParameters['q'] ?? '';
+        final translated = q
+            .split('\n[[[RSB_SEP]]]\n')
+            .map((part) => 'es: $part')
+            .join('\n[[[RSB_SEP]]]\n');
+        return http.Response(
+          jsonEncode([
+            [
+              [translated, q]
+            ]
+          ]),
+          200,
+        );
+      });
+
+      final recipe = _sampleRecipe();
+      await RecipeTranslationService.instance.translateRecipe(
+        recipe: recipe,
+        ingredients: const [],
+        steps: const [],
+        targetLang: 'es',
+      );
+      // Because clearCache() ran mid-flight, nothing was written to cache.
+      final cached = await RecipeTranslationService.instance.getCached(
+        recipe: recipe,
+        ingredients: const [],
+        steps: const [],
+        targetLang: 'es',
+      );
+      expect(cached, isNull);
     });
   });
 
