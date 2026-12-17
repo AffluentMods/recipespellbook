@@ -67,7 +67,7 @@ class FamilyInfo {
     name: json['name'] as String,
     ownerId: json['ownerId'] as String,
     inviteCode: json['inviteCode'] as String,
-    maxMembers: json['maxMembers'] as int? ?? 5,
+    maxMembers: json['maxMembers'] as int? ?? 30,
     myRole: json['myRole'] as String? ?? 'member',
     members: (json['members'] as List?)?.map((m) => FamilyMemberInfo.fromJson(m)).toList() ?? [],
     createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
@@ -176,7 +176,7 @@ class FamilyInvitePreview {
 
   factory FamilyInvitePreview.fromJson(Map<String, dynamic> json) {
     final count = (json['memberCount'] as num?)?.toInt() ?? 0;
-    final max = (json['maxMembers'] as num?)?.toInt() ?? 5;
+    final max = (json['maxMembers'] as num?)?.toInt() ?? 30;
     return FamilyInvitePreview(
       familyName: (json['familyName'] as String?) ?? '',
       ownerName: json['ownerName'] as String?,

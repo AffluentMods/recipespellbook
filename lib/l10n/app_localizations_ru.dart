@@ -5545,7 +5545,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get featureCloudStorageLimited => 'Облачное хранилище: ограничено';
 
   @override
-  String get featureFamilySharing5 => 'Семейный доступ (5 человек)';
+  String get featureFamilySharing5 => 'Семейный доступ (30 человек)';
 
   @override
   String get featureCloudStorage => 'Облачное хранилище';
@@ -9606,7 +9606,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallFamilyFeature1 => 'Всё из Премиум';
 
   @override
-  String get paywallFamilyFeature2 => 'Синхронизация для семьи до 5 человек';
+  String get paywallFamilyFeature2 => 'Синхронизация для семьи до 30 человек';
 
   @override
   String get paywallFamilyFeature3 => 'Общие кулинарные книги и списки покупок';
@@ -9976,7 +9976,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cloudSyncEnabled => 'Облачная синхронизация включена';
 
   @override
-  String get sharedWithMembers => 'Для семьи до 5 человек';
+  String get sharedWithMembers => 'Для семьи до 30 человек';
 
   @override
   String get yourForever => 'навсегда';
@@ -10310,13 +10310,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPlanFamily => 'Семейный';
 
   @override
-  String get paywallSublineFamily => 'разовая · для 5 человек';
+  String get paywallSublineFamily => 'разовая · для 30 человек';
 
   @override
   String get paywallFeatureEverythingPremium => 'Всё из Премиум';
 
   @override
-  String get paywallFeatureFamilySync => 'Синхронизация для семьи до 5 человек';
+  String get paywallFeatureFamilySync => 'Синхронизация для семьи до 30 человек';
 
   @override
   String get paywallFeatureSharedCookbooks => 'Общие кулинарные книги и списки покупок';

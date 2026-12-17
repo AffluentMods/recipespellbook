@@ -5406,7 +5406,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get featureCloudStorageLimited => 'クラウドストレージ：制限あり';
 
   @override
-  String get featureFamilySharing5 => 'ファミリー共有（5名）';
+  String get featureFamilySharing5 => 'ファミリー共有（30名）';
 
   @override
   String get featureCloudStorage => 'クラウドストレージ';
@@ -9391,7 +9391,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallFamilyFeature1 => 'プレミアムのすべて';
 
   @override
-  String get paywallFamilyFeature2 => '最大5人の家族で同期';
+  String get paywallFamilyFeature2 => '最大30人の家族で同期';
 
   @override
   String get paywallFamilyFeature3 => '共有クックブック＆買い物リスト';
@@ -9761,7 +9761,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudSyncEnabled => 'クラウド同期が有効';
 
   @override
-  String get sharedWithMembers => '最大5人と共有';
+  String get sharedWithMembers => '最大30人と共有';
 
   @override
   String get yourForever => '永久にあなたのもの';
@@ -10095,13 +10095,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPlanFamily => 'ファミリー';
 
   @override
-  String get paywallSublineFamily => '一回払い · 5人でシェア';
+  String get paywallSublineFamily => '一回払い · 30人でシェア';
 
   @override
   String get paywallFeatureEverythingPremium => 'プレミアムのすべて';
 
   @override
-  String get paywallFeatureFamilySync => '最大5人の家族で同期';
+  String get paywallFeatureFamilySync => '最大30人の家族で同期';
 
   @override
   String get paywallFeatureSharedCookbooks => '共有クックブック＆買い物リスト';

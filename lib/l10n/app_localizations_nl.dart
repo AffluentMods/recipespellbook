@@ -5469,7 +5469,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get featureCloudStorageLimited => 'Cloudopslag: beperkt';
 
   @override
-  String get featureFamilySharing5 => 'Gezinsdeling (5 leden)';
+  String get featureFamilySharing5 => 'Gezinsdeling (30 leden)';
 
   @override
   String get featureCloudStorage => 'Cloudopslag';
@@ -9501,7 +9501,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get paywallFamilyFeature1 => 'Alles in Premium';
 
   @override
-  String get paywallFamilyFeature2 => 'Tot 5 gezinsleden samen synchroniseren';
+  String get paywallFamilyFeature2 => 'Tot 30 gezinsleden samen synchroniseren';
 
   @override
   String get paywallFamilyFeature3 => 'Gedeelde kookboeken & boodschappenlijsten';
@@ -9877,7 +9877,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get cloudSyncEnabled => 'Cloudsynchronisatie ingeschakeld';
 
   @override
-  String get sharedWithMembers => 'Gedeeld met maximaal 5 leden';
+  String get sharedWithMembers => 'Gedeeld met maximaal 30 leden';
 
   @override
   String get yourForever => 'voor altijd van jou';
@@ -10211,13 +10211,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get paywallPlanFamily => 'Familie';
 
   @override
-  String get paywallSublineFamily => 'eenmalig · delen met 5 personen';
+  String get paywallSublineFamily => 'eenmalig · delen met 30 personen';
 
   @override
   String get paywallFeatureEverythingPremium => 'Alles in Premium';
 
   @override
-  String get paywallFeatureFamilySync => 'Tot 5 gezinsleden samen synchroniseren';
+  String get paywallFeatureFamilySync => 'Tot 30 gezinsleden samen synchroniseren';
 
   @override
   String get paywallFeatureSharedCookbooks => 'Gedeelde kookboeken & boodschappenlijsten';

@@ -5401,7 +5401,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get featureCloudStorageLimited => '云存储：有限';
 
   @override
-  String get featureFamilySharing5 => '家庭共享（5人）';
+  String get featureFamilySharing5 => '家庭共享（30人）';
 
   @override
   String get featureCloudStorage => '云存储';
@@ -9386,7 +9386,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallFamilyFeature1 => '包含高级版全部功能';
 
   @override
-  String get paywallFamilyFeature2 => '最多5位家庭成员同步';
+  String get paywallFamilyFeature2 => '最多30位家庭成员同步';
 
   @override
   String get paywallFamilyFeature3 => '共享食谱书和购物清单';
@@ -9756,7 +9756,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudSyncEnabled => '云同步已启用';
 
   @override
-  String get sharedWithMembers => '最多与5名成员共享';
+  String get sharedWithMembers => '最多与30名成员共享';
 
   @override
   String get yourForever => '永久拥有';
@@ -10090,13 +10090,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallPlanFamily => '家庭版';
 
   @override
-  String get paywallSublineFamily => '一次性 · 与5人共享';
+  String get paywallSublineFamily => '一次性 · 与30人共享';
 
   @override
   String get paywallFeatureEverythingPremium => '包含高级版全部功能';
 
   @override
-  String get paywallFeatureFamilySync => '最多5位家庭成员同步';
+  String get paywallFeatureFamilySync => '最多30位家庭成员同步';
 
   @override
   String get paywallFeatureSharedCookbooks => '共享食谱书和购物清单';

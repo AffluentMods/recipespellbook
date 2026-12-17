@@ -5416,7 +5416,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get featureCloudStorageLimited => '클라우드 저장공간: 제한됨';
 
   @override
-  String get featureFamilySharing5 => '가족 공유 (5명)';
+  String get featureFamilySharing5 => '가족 공유 (30명)';
 
   @override
   String get featureCloudStorage => '클라우드 저장공간';
@@ -9405,7 +9405,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paywallFamilyFeature1 => '프리미엄의 모든 기능';
 
   @override
-  String get paywallFamilyFeature2 => '최대 5명의 가족과 함께 동기화';
+  String get paywallFamilyFeature2 => '최대 30명의 가족과 함께 동기화';
 
   @override
   String get paywallFamilyFeature3 => '공유 요리책 & 쇼핑 목록';
@@ -9775,7 +9775,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudSyncEnabled => '클라우드 동기화 활성화됨';
 
   @override
-  String get sharedWithMembers => '최대 5명과 공유';
+  String get sharedWithMembers => '최대 30명과 공유';
 
   @override
   String get yourForever => '영원히 소유';
@@ -10109,13 +10109,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paywallPlanFamily => '패밀리';
 
   @override
-  String get paywallSublineFamily => '일회성 · 5명과 공유';
+  String get paywallSublineFamily => '일회성 · 30명과 공유';
 
   @override
   String get paywallFeatureEverythingPremium => '프리미엄의 모든 기능';
 
   @override
-  String get paywallFeatureFamilySync => '최대 5명의 가족과 함께 동기화';
+  String get paywallFeatureFamilySync => '최대 30명의 가족과 함께 동기화';
 
   @override
   String get paywallFeatureSharedCookbooks => '공유 요리책 & 쇼핑 목록';

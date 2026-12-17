@@ -9748,7 +9748,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureFamilySharing5.
   ///
   /// In en, this message translates to:
-  /// **'Family sharing (5 members)'**
+  /// **'Family sharing (30 members)'**
   String get featureFamilySharing5;
 
   /// No description provided for @featureCloudStorage.
@@ -16918,7 +16918,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallFamilyFeature2.
   ///
   /// In en, this message translates to:
-  /// **'Up to 5 family members sync together'**
+  /// **'Up to 30 family members sync together'**
   String get paywallFamilyFeature2;
 
   /// No description provided for @paywallFamilyFeature3.
@@ -17602,7 +17602,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedWithMembers.
   ///
   /// In en, this message translates to:
-  /// **'Shared with up to 5 members'**
+  /// **'Shared with up to 30 members'**
   String get sharedWithMembers;
 
   /// No description provided for @yourForever.
@@ -18238,7 +18238,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSublineFamily.
   ///
   /// In en, this message translates to:
-  /// **'one-time · share with 5 people'**
+  /// **'one-time · share with 30 people'**
   String get paywallSublineFamily;
 
   /// No description provided for @paywallFeatureEverythingPremium.
@@ -18250,7 +18250,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallFeatureFamilySync.
   ///
   /// In en, this message translates to:
-  /// **'Up to 5 family members sync together'**
+  /// **'Up to 30 family members sync together'**
   String get paywallFeatureFamilySync;
 
   /// No description provided for @paywallFeatureSharedCookbooks.
