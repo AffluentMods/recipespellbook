@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 class IngredientLayoutSettingsScreen extends ConsumerWidget {
   const IngredientLayoutSettingsScreen({super.key});
@@ -107,9 +108,11 @@ class _LayoutOptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

@@ -297,18 +297,21 @@ class _MiniRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ...List.generate(5, (i) {
-          final star = i + 1;
-          return Icon(
-            star <= rating ? Icons.star : Icons.star_border,
-            size: 14,
-            color: star <= rating ? Theme.of(context).accentText : theme.colorScheme.outline.withValues(alpha: 0.3),
-          );
-        }),
-      ],
+    return Semantics(
+      label: AppLocalizations.of(context)!.ratingOutOfFive(rating),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...List.generate(5, (i) {
+            final star = i + 1;
+            return Icon(
+              star <= rating ? Icons.star : Icons.star_border,
+              size: 14,
+              color: star <= rating ? Theme.of(context).accentText : theme.colorScheme.outline.withValues(alpha: 0.3),
+            );
+          }),
+        ],
+      ),
     );
   }
 }

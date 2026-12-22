@@ -2124,6 +2124,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
                         label: Text(l10n.nutritionOpenRecipe(selectedRecipe.title)),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 44),
+                          maximumSize: Size.infinite,
                         ),
                       ),
                     ),

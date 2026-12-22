@@ -33,6 +33,7 @@ import '../pantry_cooking/pantry_cooking_widgets.dart';
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
 import 'home_week.dart';
+import '../../widgets/tap_area.dart';
 
 /// The phone / tablet home in one scrolling column: a greeting with the
 /// cookbook switcher and "Add", search and the library, then the next planned
@@ -291,59 +292,61 @@ class _Header extends ConsumerWidget {
                     Material(
                       color: Colors.transparent,
                       borderRadius: Radii.mdAll,
-                      child: InkWell(
-                        borderRadius: Radii.mdAll,
-                        onTap: () => showCookbookPicker(context, ref),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            Space.xxs,
-                            Space.xs,
-                            Space.xs,
-                            Space.xs,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      cookbook?.name ?? l10n.appTitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: c.textSecondary,
+                      child: TapArea(
+                        child: InkWell(
+                          borderRadius: Radii.mdAll,
+                          onTap: () => showCookbookPicker(context, ref),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              Space.xxs,
+                              Space.xs,
+                              Space.xs,
+                              Space.xs,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        cookbook?.name ?? l10n.appTitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: c.textSecondary,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Icon(
-                                    Icons.expand_more_rounded,
-                                    size: 18,
-                                    color: c.accentText,
-                                  ),
-                                  if (recipeCount > 0 && !large)
-                                    Text(
-                                      ', ${l10n.countRecipes(recipeCount)}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: c.textTertiary,
-                                      ),
+                                    Icon(
+                                      Icons.expand_more_rounded,
+                                      size: 18,
+                                      color: c.accentText,
                                     ),
-                                ],
-                              ),
-                              // Large text: the count gets a line of its own.
-                              if (recipeCount > 0 && large)
-                                Text(
-                                  l10n.countRecipes(recipeCount),
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: c.textTertiary,
-                                  ),
+                                    if (recipeCount > 0 && !large)
+                                      Text(
+                                        ', ${l10n.countRecipes(recipeCount)}',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: c.textTertiary,
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                            ],
+                                // Large text: the count gets a line of its own.
+                                if (recipeCount > 0 && large)
+                                  Text(
+                                    l10n.countRecipes(recipeCount),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: c.textTertiary,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

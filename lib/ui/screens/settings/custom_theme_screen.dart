@@ -6,6 +6,7 @@ import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/color_picker_dialog.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 // ════════════════════════════════════════════════════════════
 //  CUSTOM THEME SCREEN
@@ -385,12 +386,14 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: theme.accentText),
         const SizedBox(width: 8),
-        Text(
-          label,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.accentText,
-            letterSpacing: 0.3,
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: theme.accentText,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
       ],
@@ -546,11 +549,11 @@ class _PreviewCard extends StatelessWidget {
                         Row(children: [
                           Icon(Icons.timer_outlined, size: 12, color: palette.onSurface.withValues(alpha: 0.5)),
                           const SizedBox(width: 3),
-                          Text(AppLocalizations.of(context)!.durationMinutes(45), style: TextStyle(color: palette.onSurface.withValues(alpha: 0.5), fontSize: 11)),
+                          Flexible(child: Text(AppLocalizations.of(context)!.durationMinutes(45), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.onSurface.withValues(alpha: 0.5), fontSize: 11))),
                           const SizedBox(width: 10),
                           Icon(Icons.people_outline_rounded, size: 12, color: palette.onSurface.withValues(alpha: 0.5)),
                           const SizedBox(width: 3),
-                          Text(AppLocalizations.of(context)!.countServings(4), style: TextStyle(color: palette.onSurface.withValues(alpha: 0.5), fontSize: 11)),
+                          Flexible(child: Text(AppLocalizations.of(context)!.countServings(4), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.onSurface.withValues(alpha: 0.5), fontSize: 11))),
                         ]),
                       ],
                     )),
@@ -664,9 +667,10 @@ class _PresetGrid extends StatelessWidget {
       itemCount: themes.length,
       itemBuilder: (context, index) {
         final t = themes[index];
-        return GestureDetector(
+        return Clickable(
           onTap: () => onSelect(t),
-          child: Container(
+          focusRadius: BorderRadius.circular(12),
+          builder: (context, _) => Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               boxShadow: [

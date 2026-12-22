@@ -16,6 +16,7 @@ import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/community_image.dart';
 import '../community/community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
+import '../../widgets/app_controls.dart';
 
 // ═══════════════════════════════════════════════════════════════
 // "WHAT ARE YOU CRAVING?" — FULL-SCREEN DISCOVERY FLOW
@@ -629,9 +630,11 @@ class _MoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedScale(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedScale(
         scale: isSelected ? 1.02 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedContainer(
@@ -711,9 +714,11 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -767,9 +772,11 @@ class _SourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedScale(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedScale(
         scale: isSelected ? 1.02 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedContainer(

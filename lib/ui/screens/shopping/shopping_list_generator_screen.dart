@@ -18,6 +18,7 @@ import '../../../utils/shopping_amounts.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../widgets/app_controls.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // SHOPPING LIST GENERATOR SCREEN
@@ -1679,9 +1680,9 @@ class _LinkedIngredientRow extends StatelessWidget {
                     fontStyle: FontStyle.italic,
                   ),
                 ),
-                GestureDetector(
+                Clickable(
                   onTap: () => onScrollToRecipe(linkedId),
-                  child: Padding(
+                  builder: (context, _) => Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

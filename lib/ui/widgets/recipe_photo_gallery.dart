@@ -84,11 +84,11 @@ class _RecipePhotoPagerState extends State<RecipePhotoPager> {
           onPageChanged: (page) => setState(() => _page = page),
           itemBuilder: (context, i) => Semantics(
             image: true,
-            button: true,
-            label: l10n.photoPosition(i + 1, total),
-            child: GestureDetector(
+            child: Clickable(
               onTap: _open,
-              child: _photo(
+              semanticLabel: l10n.photoPosition(i + 1, total),
+              focusRadius: BorderRadius.zero,
+              builder: (context, _) => _photo(
                 widget.sources[i],
                 fit: BoxFit.cover,
                 cacheHeight: (800 * MediaQuery.devicePixelRatioOf(context)).toInt(),

@@ -86,9 +86,10 @@ class _TagPickerState extends ConsumerState<TagPicker> {
             final selectedTags = allTags.where((t) => _selectedTagIds.contains(t.id)).toList();
 
             if (selectedTags.isEmpty) {
-              return GestureDetector(
+              return Clickable(
                 onTap: () => _showTagSelector(context),
-                child: Container(
+                focusRadius: BorderRadius.circular(12),
+                builder: (context, _) => Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainerHighest,

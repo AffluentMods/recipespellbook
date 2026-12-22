@@ -929,27 +929,31 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
             child: Row(
               children: [
                 // Check-off control (round) — distinct from selection (square).
-                Tooltip(
-                  message: done ? l10n.shoppingUncheck : l10n.shoppingMarkBought,
-                  waitDuration: const Duration(milliseconds: 700),
-                  child: InkResponse(
-                    onTap: widget.onToggle,
-                    radius: 16,
-                    child: Padding(
-                      padding: const EdgeInsets.all(Space.xs + 2),
-                      child: AnimatedContainer(
-                        duration: Motion.fast,
-                        width: 19,
-                        height: 19,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: done ? c.accent : Colors.transparent,
-                          border: Border.all(
-                            color: done ? c.accent : c.textPrimary.withValues(alpha: 0.35),
-                            width: 1.5,
+                Semantics(
+                  container: true,
+                  checked: done,
+                  child: Tooltip(
+                    message: done ? l10n.shoppingUncheck : l10n.shoppingMarkBought,
+                    waitDuration: const Duration(milliseconds: 700),
+                    child: InkResponse(
+                      onTap: widget.onToggle,
+                      radius: 16,
+                      child: Padding(
+                        padding: const EdgeInsets.all(Space.xs + 2),
+                        child: AnimatedContainer(
+                          duration: Motion.fast,
+                          width: 19,
+                          height: 19,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: done ? c.accent : Colors.transparent,
+                            border: Border.all(
+                              color: done ? c.accent : c.textPrimary.withValues(alpha: 0.35),
+                              width: 1.5,
+                            ),
                           ),
+                          child: done ? Icon(Icons.check_rounded, size: 13, color: c.onAccent) : null,
                         ),
-                        child: done ? Icon(Icons.check_rounded, size: 13, color: c.onAccent) : null,
                       ),
                     ),
                   ),

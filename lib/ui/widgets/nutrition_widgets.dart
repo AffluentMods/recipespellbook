@@ -456,6 +456,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                         label: Text(l10n.calculateNutrients),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
+                          maximumSize: Size.infinite,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -559,6 +560,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                   label: Text(l10n.actionSave),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
+                    maximumSize: Size.infinite,
                   ),
                 ),
               ),

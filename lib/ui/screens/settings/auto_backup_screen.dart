@@ -241,7 +241,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: FilledButton(
             onPressed: running || _restoring ? null : _backUpNow,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), maximumSize: Size.infinite),
             child: Text(running ? l10n.autoBackupRunning : l10n.autoBackupNow),
           ),
         ),

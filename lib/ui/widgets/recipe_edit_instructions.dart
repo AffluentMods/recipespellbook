@@ -926,10 +926,12 @@ class _StepCardState extends State<_StepCard> {
   // Compact checkbox + text row, used only while multi-selecting.
   Widget _selectionRow(BuildContext context, ThemeData theme, AppColors c) {
     final l10n = AppLocalizations.of(context)!;
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Container(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(12),
+      builder: (context, _) => Container(
         decoration: BoxDecoration(
           color: isSelected ? c.accent.withValues(alpha: 0.12) : c.surfaceRaised,
           borderRadius: BorderRadius.circular(12),

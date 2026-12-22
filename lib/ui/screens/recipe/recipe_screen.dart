@@ -61,6 +61,7 @@ import '../community/community_publish_screen.dart';
 import 'recipe_enhance_screen.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/calm_page_transitions.dart';
+import '../../widgets/tap_area.dart';
 
 
 // ============ MAIN SCREEN ============
@@ -1445,9 +1446,11 @@ class _ScaleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
@@ -2681,7 +2684,7 @@ class _CookBar extends StatelessWidget {
                 onPressed: onCook,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(double.infinity, 52),
-                  maximumSize: const Size(double.infinity, 52),
+                  maximumSize: Size.infinite,
                   textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 child: Text(AppLocalizations.of(context)!.startCooking),
@@ -2716,12 +2719,14 @@ class _HeroButton extends StatelessWidget {
       child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: fg)),
     );
     if (onPressed == null) return button;
-    return Tooltip(
-      message: tooltip ?? '',
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const CircleBorder(),
-        child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: button),
+    return TapArea(
+      child: Tooltip(
+        message: tooltip ?? '',
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: button),
+        ),
       ),
     );
   }
@@ -2832,7 +2837,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
     // The whole line ticks the ingredient off; held, it offers substitutes.
     final row = Material(
       type: MaterialType.transparency,
-      child: MergeSemantics(
+      child: TapArea(
         child: Semantics(
           checked: isChecked,
           child: InkWell(
@@ -2927,9 +2932,9 @@ class _CheckableIngredientRow extends ConsumerWidget {
           ...linkedRecipes.map((linkedRecipe) {
             return Padding(
               padding: const EdgeInsets.only(left: 42, top: 4),
-              child: GestureDetector(
+              child: Clickable(
                 onTap: () => context.push('/recipe/${linkedRecipe.id}'),
-                child: Row(
+                builder: (context, _) => Row(
                   children: [
                     Icon(Icons.subdirectory_arrow_right,
                         size: 14, color: theme.accentText),

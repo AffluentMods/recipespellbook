@@ -380,7 +380,7 @@ class _SignInButtons extends ConsumerWidget {
             foregroundColor: c.textPrimary,
             side: BorderSide(color: c.textPrimary.withValues(alpha: 0.18)),
             minimumSize: const Size.fromHeight(46),
-            maximumSize: const Size.fromHeight(46),
+            maximumSize: Size.infinite,
             shape: shape,
           ),
           child: Row(
@@ -391,9 +391,12 @@ class _SignInButtons extends ConsumerWidget {
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
               const SizedBox(width: Space.md),
-              Text(
-                l10n.continueWithGoogle,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  l10n.continueWithGoogle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -405,12 +408,12 @@ class _SignInButtons extends ConsumerWidget {
           FilledButton.icon(
             onPressed: auth.signInWithApple,
             icon: const Icon(Icons.apple, size: 20),
-            label: Text(l10n.continueWithApple),
+            label: Text(l10n.continueWithApple, textAlign: TextAlign.center),
             style: FilledButton.styleFrom(
               backgroundColor: dark ? Colors.white : Colors.black,
               foregroundColor: dark ? Colors.black : Colors.white,
               minimumSize: const Size.fromHeight(46),
-              maximumSize: const Size.fromHeight(46),
+              maximumSize: Size.infinite,
               shape: shape,
             ),
           ),
@@ -605,7 +608,7 @@ void showSubscriptionSheet(
                   label: Text(l10n.manageSubscription),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    maximumSize: const Size.fromHeight(48),
+                    maximumSize: Size.infinite,
                   ),
                 ),
               ),

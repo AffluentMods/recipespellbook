@@ -58,6 +58,7 @@ import '../../widgets/keycap.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/recipe_title.dart';
+import '../../widgets/tap_area.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -1804,52 +1805,54 @@ class _ModernHeader extends StatelessWidget {
                   child: Material(
                   color: Colors.transparent,
                   borderRadius: Radii.mdAll,
-                  child: InkWell(
-                    onTap: onListTap,
-                    borderRadius: Radii.mdAll,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.xs, Space.xs),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              listName,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontSize: 28,
-                                height: 1.15,
-                                letterSpacing: -0.4,
-                                fontWeight: FontWeight.w600,
-                                color: c.textPrimary,
+                  child: TapArea(
+                    child: InkWell(
+                      onTap: onListTap,
+                      borderRadius: Radii.mdAll,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.xs, Space.xs),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                listName,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontSize: 28,
+                                  height: 1.15,
+                                  letterSpacing: -0.4,
+                                  fontWeight: FontWeight.w600,
+                                  color: c.textPrimary,
+                                ),
+                                // Already large: grows only a little, on a second
+                                // line when it has to.
+                                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                                maxLines: textGrowth(context) > 1.2 ? 2 : 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              // Already large: grows only a little, on a second
-                              // line when it has to.
-                              textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-                              maxLines: textGrowth(context) > 1.2 ? 2 : 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          const SizedBox(width: Space.xs),
-                          Icon(Icons.expand_more_rounded, color: c.accentText),
-                          // Items waiting in OTHER lists — tap to switch.
-                          if (otherListsCount > 0) ...[
                             const SizedBox(width: Space.xs),
-                            Tooltip(
-                              message: l10n.shoppingLists,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: c.selectedFill,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '+${otherListsCount > 99 ? '99+' : otherListsCount}',
-                                  style: TextStyle(color: c.accentText, fontSize: 12, fontWeight: FontWeight.w700),
+                            Icon(Icons.expand_more_rounded, color: c.accentText),
+                            // Items waiting in OTHER lists — tap to switch.
+                            if (otherListsCount > 0) ...[
+                              const SizedBox(width: Space.xs),
+                              Tooltip(
+                                message: l10n.shoppingLists,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: c.selectedFill,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '+${otherListsCount > 99 ? '99+' : otherListsCount}',
+                                    style: TextStyle(color: c.accentText, fontSize: 12, fontWeight: FontWeight.w700),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -2611,7 +2614,7 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
                 if (_result?.checkoutUrl != null)
                   widget.provider == GroceryProvider.instacart
                   // Instacart branded CTA per design guidelines
-                      ? GestureDetector(
+                      ? Clickable(
                     onTap: () async {
                       Navigator.pop(context);
                       debugPrint('[SendToStore] Opening checkout: ${_result!.checkoutUrl}');
@@ -2622,7 +2625,7 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
                         debugPrint('[SendToStore] Failed to open checkout: $e');
                       }
                     },
-                    child: Container(
+                    builder: (context, _) => Container(
                       height: 46,
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       decoration: BoxDecoration(
@@ -3947,29 +3950,31 @@ class _ShoppingItemTile extends ConsumerWidget {
                       ),
                     // Round CHECK-OFF control — keeps its "bought" meaning even
                     // during multi-select. View-only members can't use it.
-                    Semantics(
-                      checked: done,
-                      label: done ? AppLocalizations.of(context)!.shoppingUncheck : AppLocalizations.of(context)!.shoppingMarkBought,
-                      child: InkResponse(
-                        onTap: canCheck ? toggleCheck : null,
-                        radius: 22,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Center(
-                            child: AnimatedContainer(
-                              duration: Motion.fast,
-                              width: 23,
-                              height: 23,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: done ? c.accent : Colors.transparent,
-                                border: Border.all(
-                                  color: done ? c.accent : c.textPrimary.withValues(alpha: canCheck ? 0.3 : 0.12),
-                                  width: 1.5,
+                    TapArea(
+                      child: Semantics(
+                        checked: done,
+                        label: done ? AppLocalizations.of(context)!.shoppingUncheck : AppLocalizations.of(context)!.shoppingMarkBought,
+                        child: InkResponse(
+                          onTap: canCheck ? toggleCheck : null,
+                          radius: 22,
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Center(
+                              child: AnimatedContainer(
+                                duration: Motion.fast,
+                                width: 23,
+                                height: 23,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: done ? c.accent : Colors.transparent,
+                                  border: Border.all(
+                                    color: done ? c.accent : c.textPrimary.withValues(alpha: canCheck ? 0.3 : 0.12),
+                                    width: 1.5,
+                                  ),
                                 ),
+                                child: done ? Icon(Icons.check_rounded, size: 16, color: c.onAccent) : null,
                               ),
-                              child: done ? Icon(Icons.check_rounded, size: 16, color: c.onAccent) : null,
                             ),
                           ),
                         ),
@@ -4040,11 +4045,11 @@ class _ShoppingItemTile extends ConsumerWidget {
                                 final detail = source.detail.isNotEmpty ? ' (${source.detail})' : '';
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 2),
-                                  child: GestureDetector(
+                                  child: Clickable(
                                     onTap: source.recipeId.isNotEmpty
                                         ? () => context.push('/recipe/${source.recipeId}')
                                         : null,
-                                    child: Row(
+                                    builder: (context, _) => Row(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Padding(
@@ -4082,11 +4087,11 @@ class _ShoppingItemTile extends ConsumerWidget {
                             ),
                           ),
                         if (showRecipeLink && !hasMultipleSources && sources.length == 1 && !item.isChecked)
-                          GestureDetector(
+                          Clickable(
                             onTap: sources.first.recipeId.isNotEmpty
                                 ? () => context.push('/recipe/${sources.first.recipeId}')
                                 : null,
-                            child: Text(
+                            builder: (context, _) => Text(
                               sources.first.recipeName,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.accentText,
@@ -4099,9 +4104,9 @@ class _ShoppingItemTile extends ConsumerWidget {
                             builder: (context) {
                               final recipe = ref.watch(recipeByIdProvider(item.recipeId!)).valueOrNull;
                               if (recipe == null) return const SizedBox.shrink();
-                              return GestureDetector(
+                              return Clickable(
                                 onTap: () => context.push('/recipe/${recipe.id}'),
-                                child: Text(
+                                builder: (context, _) => Text(
                                   recipe.title,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.accentText,

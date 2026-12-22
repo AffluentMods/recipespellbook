@@ -306,6 +306,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
                   },
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 52),
+                    maximumSize: Size.infinite,
                     elevation: 0,
                     backgroundColor: context.appColors.fill,
                     foregroundColor: context.appColors.textPrimary,

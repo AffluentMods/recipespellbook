@@ -20,6 +20,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 /// What is wrong with a pasted AI answer, in the user's language.
 String aiImportErrorMessage(AiImportError e, AppLocalizations l10n) {
@@ -516,9 +517,9 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  GestureDetector(
+                  Clickable(
                     onTap: () => setState(() => _showPromptPreview = !_showPromptPreview),
-                    child: Row(
+                    builder: (context, _) => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(

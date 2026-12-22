@@ -281,15 +281,17 @@ class _DesktopSelectionToolbar extends StatelessWidget {
               action(bar.destructive),
               if (bar.onClear != null) ...[
                 divider(),
-                Tooltip(
-                  message: withShortcut(l10n.selectionClear, l10n.keyEsc),
-                  child: IconButton(
-                    onPressed: bar.onClear,
-                    icon: Icon(Icons.close_rounded, size: 18, color: c.textSecondary),
-                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                    padding: EdgeInsets.zero,
-                    style: IconButton.styleFrom(
-                      shape: const RoundedRectangleBorder(borderRadius: Radii.mdAll),
+                MergeSemantics(
+                  child: Tooltip(
+                    message: withShortcut(l10n.selectionClear, l10n.keyEsc),
+                    child: IconButton(
+                      onPressed: bar.onClear,
+                      icon: Icon(Icons.close_rounded, size: 18, color: c.textSecondary),
+                      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                      padding: EdgeInsets.zero,
+                      style: IconButton.styleFrom(
+                        shape: const RoundedRectangleBorder(borderRadius: Radii.mdAll),
+                      ),
                     ),
                   ),
                 ),
