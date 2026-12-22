@@ -11,6 +11,8 @@ import 'web_page_decoder.dart';
 import '../models/imported_recipe.dart';
 import '../utils/clip_request.dart' show isLocalOrPrivateHost;
 import '../utils/ingredient_utils.dart' show mealMasterIngredient;
+import '../utils/app_text.dart';
+import '../utils/duration_format.dart';
 import 'recipe_file_importers/mastercook_importer.dart';
 import 'recipe_file_importers/skipped_recipes.dart';
 
@@ -2059,8 +2061,8 @@ class RecipeImportEngine {
     if (prep == null || cook == null || total == null) return null;
     final rest = total - prep - cook;
     if (rest < 5) return null;
-    final hours = rest ~/ 60, minutes = rest % 60;
-    return 'Resting or chilling: ${[if (hours > 0) '$hours h', if (minutes > 0) '$minutes min'].join(' ')}';
+    final l10n = AppText.current;
+    return l10n.recipeRestingNote(formatDurationMinutes(l10n, rest)!);
   }
 
   /// The nutrition facts of schema.org data as one line for the notes.

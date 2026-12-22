@@ -29,6 +29,7 @@ import 'tables/steps.dart';
 import 'tables/usda_foods.dart';
 import 'tables/user_docs.dart';
 import 'tables/user_ingredient_mappings.dart';
+import '../utils/app_text.dart';
 
 export 'daos/category_dao.dart';
 export 'daos/cookbook_dao.dart';
@@ -458,7 +459,7 @@ class AppDatabase extends _$AppDatabase {
     await into(cookbooks).insert(
       CookbooksCompanion.insert(
         id: SeededDefaults.starterCookbookId,
-        name: 'My Recipes',
+        name: AppText.current.defaultCookbookName,
       ),
       mode: InsertMode.insertOrIgnore,
     );

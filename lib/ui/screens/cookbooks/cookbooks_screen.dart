@@ -753,7 +753,7 @@ class _CookbookGrid extends ConsumerWidget {
                   onPressed: () {
                     SharePlus.instance.share(ShareParams(
                       text: link.url,
-                      subject: 'Shared from Recipe Spellbook',
+                      subject: AppLocalizations.of(ctx)!.cookbooksShareFromApp,
                       sharePositionOrigin: shareOrigin(ctx),
                     ));
                   },
@@ -955,7 +955,7 @@ void _showCookbookMembers(BuildContext context, Cookbook cookbook, List<_Cookboo
           for (final m in members)
             ListTile(
               leading: _Avatar(member: m, size: 40),
-              title: Text(m.name ?? 'Member'),
+              title: Text(m.name ?? AppLocalizations.of(ctx)!.cookbookMember),
             ),
           const SizedBox(height: 8),
         ],

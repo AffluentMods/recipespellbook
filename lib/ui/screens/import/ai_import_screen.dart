@@ -237,8 +237,8 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                           if (recipeCount > 1)
                             Text(
                               skipped.isEmpty
-                                  ? 'Untick any you don\'t want to import.'
-                                  : '$keepCount of $recipeCount will be imported.',
+                                  ? AppLocalizations.of(context)!.aiUntickHint
+                                  : AppLocalizations.of(context)!.aiKeepCount(keepCount, recipeCount),
                               style: theme.textTheme.bodySmall
                                   ?.copyWith(color: theme.colorScheme.outline),
                             ),
@@ -312,12 +312,10 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                           },
                     icon: const Icon(Icons.add),
                     label: Text(keepCount == 0
-                        ? 'Nothing selected'
-                        : keepCount > 1
-                            ? 'Import $keepCount Recipes'
-                            : recipeCount > 1
-                                ? 'Import 1 Recipe'
-                                : 'Import to Cookbook'),
+                        ? AppLocalizations.of(context)!.aiNothingSelected
+                        : recipeCount > 1
+                            ? AppLocalizations.of(context)!.importCountRecipes(keepCount)
+                            : AppLocalizations.of(context)!.aiImportToCookbook),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -506,8 +504,8 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                         size: 18,
                       ),
                       label: Text(_promptCopied
-                          ? 'Copied!'
-                          : 'Copy Prompt'),
+                          ? AppLocalizations.of(context)!.aiCopied
+                          : AppLocalizations.of(context)!.aiCopyPrompt),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -522,7 +520,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          _showPromptPreview ? 'Hide prompt' : 'View prompt',
+                          _showPromptPreview ? AppLocalizations.of(context)!.aiHidePrompt : AppLocalizations.of(context)!.aiViewPrompt,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.accentText,
                           ),
@@ -651,7 +649,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _pickJsonFile,
                     icon: const Icon(Icons.file_open, size: 18),
-                    label: Text(_fileName ?? 'Load file'),
+                    label: Text(_fileName ?? AppLocalizations.of(context)!.aiLoadJsonFile),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
@@ -814,15 +812,15 @@ class _AiRecipePreviewCardState extends State<_AiRecipePreviewCard> {
                         value: widget.included,
                         onChanged: (v) => onIncludedChanged(v ?? false),
                         semanticLabel: widget.included
-                            ? 'Import ${data['title'] ?? 'this recipe'}'
-                            : 'Leave out ${data['title'] ?? 'this recipe'}',
+                            ? AppLocalizations.of(context)!.aiIncludeRecipe('${data['title'] ?? AppLocalizations.of(context)!.aiUntitledRecipe}')
+                            : AppLocalizations.of(context)!.aiLeaveOutRecipe('${data['title'] ?? AppLocalizations.of(context)!.aiUntitledRecipe}'),
                       ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            data['title'] ?? 'Untitled Recipe',
+                            data['title'] ?? AppLocalizations.of(context)!.aiUntitledRecipe,
                             style: theme.textTheme.titleSmall
                                 ?.copyWith(fontWeight: FontWeight.w600),
                             maxLines: 2,
@@ -898,7 +896,10 @@ class _AiRecipePreviewCardState extends State<_AiRecipePreviewCard> {
                         if (data['servings'] != null)
                           _MetaChip(
                               icon: Icons.people,
-                              label: AppLocalizations.of(context)!.aiServingsLabel('${data['servings']}')),
+                              label: switch (int.tryParse('${data['servings']}')) {
+                                final int n => AppLocalizations.of(context)!.aiServingsLabel(n),
+                                null => '${data['servings']}',
+                              }),
                         if (data['prepTimeMinutes'] != null)
                           _MetaChip(
                               icon: Icons.timer_outlined,

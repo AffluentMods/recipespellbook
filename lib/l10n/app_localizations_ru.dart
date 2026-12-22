@@ -31,7 +31,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$steps шага',
       many: '$steps шагов',
       few: '$steps шага',
-      one: '1 шаг',
+      one: '$steps шаг',
     );
     String _temp1 = intl.Intl.pluralLogic(
       sections,
@@ -39,7 +39,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$sections раздела',
       many: '$sections разделов',
       few: '$sections раздела',
-      one: '1 раздел',
+      one: '$sections раздел',
     );
     return '$_temp0, $_temp1';
   }
@@ -738,7 +738,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
       zero: 'Нет рецептов',
     );
     return '$_temp0';
@@ -851,7 +851,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count товара',
       many: '$count товаров',
       few: '$count товара',
-      one: '1 товар',
+      one: '$count товар',
       zero: 'Нет товаров',
     );
     return '$_temp0';
@@ -1173,7 +1173,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String trashDaysLeft(int days) {
-    return 'Осталось $days дней';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Осталось',
+      many: 'Осталось',
+      few: 'Осталось',
+      one: 'Остался',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'дня',
+      many: 'дней',
+      few: 'дня',
+      one: 'день',
+    );
+    return '$_temp0 $days $_temp1';
   }
 
   @override
@@ -1391,7 +1407,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String cookbookDeleteMessage(int count) {
-    return 'Эта книга содержит $count рецептов. Они будут перемещены в корзину.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Эта книга содержит $count $_temp0. Всё будет перемещено в корзину.';
   }
 
   @override
@@ -1735,7 +1759,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count минуты назад',
       many: '$count минут назад',
       few: '$count минуты назад',
-      one: '1 минуту назад',
+      one: '$count минуту назад',
     );
     return '$_temp0';
   }
@@ -1748,7 +1772,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count часа назад',
       many: '$count часов назад',
       few: '$count часа назад',
-      one: '1 час назад',
+      one: '$count час назад',
     );
     return '$_temp0';
   }
@@ -1761,7 +1785,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count дня назад',
       many: '$count дней назад',
       few: '$count дня назад',
-      one: '1 день назад',
+      one: '$count день назад',
     );
     return '$_temp0';
   }
@@ -1774,7 +1798,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count недели назад',
       many: '$count недель назад',
       few: '$count недели назад',
-      one: '1 неделю назад',
+      one: '$count неделю назад',
     );
     return '$_temp0';
   }
@@ -1787,7 +1811,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count месяца назад',
       many: '$count месяцев назад',
       few: '$count месяца назад',
-      one: '1 месяц назад',
+      one: '$count месяц назад',
     );
     return '$_temp0';
   }
@@ -1800,7 +1824,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count года назад',
       many: '$count лет назад',
       few: '$count года назад',
-      one: '1 год назад',
+      one: '$count год назад',
     );
     return '$_temp0';
   }
@@ -1813,7 +1837,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count минуты',
       many: '$count минут',
       few: '$count минуты',
-      one: '1 минуту',
+      one: '$count минуту',
     );
     return 'через $_temp0';
   }
@@ -1826,7 +1850,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count часа',
       many: '$count часов',
       few: '$count часа',
-      one: '1 час',
+      one: '$count час',
     );
     return 'через $_temp0';
   }
@@ -1844,7 +1868,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count ч',
       many: '$count ч',
       few: '$count ч',
-      one: '1 ч',
+      one: '$count ч',
     );
     return '$_temp0';
   }
@@ -1862,7 +1886,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
       zero: 'Нет рецептов',
     );
     return '$_temp0';
@@ -1876,7 +1900,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count ингредиента',
       many: '$count ингредиентов',
       few: '$count ингредиента',
-      one: '1 ингредиент',
+      one: '$count ингредиент',
       zero: 'Нет ингредиентов',
     );
     return '$_temp0';
@@ -1890,7 +1914,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count шага',
       many: '$count шагов',
       few: '$count шага',
-      one: '1 шаг',
+      one: '$count шаг',
       zero: 'Нет шагов',
     );
     return '$_temp0';
@@ -1904,7 +1928,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count товара',
       many: '$count товаров',
       few: '$count товара',
-      one: '1 товар',
+      one: '$count товар',
       zero: 'Нет товаров',
     );
     return '$_temp0';
@@ -2078,7 +2102,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count порции',
       many: '$count порций',
       few: '$count порции',
-      one: '1 порция',
+      one: '$count порция',
     );
     return '$_temp0';
   }
@@ -2290,7 +2314,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingMappingsInfo(int count) {
-    return 'Нажмите категорию для изменения расположения. ($count привязок)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'привязки',
+      many: 'привязок',
+      few: 'привязки',
+      one: 'привязка',
+    );
+    return 'Нажмите категорию для изменения расположения. ($count $_temp0)';
   }
 
   @override
@@ -2332,7 +2364,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String recipesTotal(int count) {
-    return '$count рецептов всего';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$count $_temp0 всего';
   }
 
   @override
@@ -2594,7 +2634,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String addedItemsToList(int count) {
-    return '$count товаров добавлено в список';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$_temp0 $count $_temp1 в список';
   }
 
   @override
@@ -3120,7 +3176,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String nutritionServings(int count) {
-    return '$count порций';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'порции',
+      many: 'порций',
+      few: 'порции',
+      one: 'порция',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -4293,7 +4357,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта импортировано',
       many: '$count рецептов импортировано',
       few: '$count рецепта импортировано',
-      one: '1 рецепт импортирован',
+      one: '$count рецепт импортирован',
     );
     return '$_temp0';
   }
@@ -4306,7 +4370,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
     );
     return 'Импортировать $_temp0';
   }
@@ -5146,8 +5210,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiTip4 => 'Если JSON содержит ошибки, попросите AI исправить их';
 
   @override
-  String aiServingsLabel(String count) {
-    return '$count порций';
+  String aiServingsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'порции',
+      many: 'порций',
+      few: 'порции',
+      one: 'порция',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -5345,7 +5417,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String reviewAndAddItems(int count) {
-    return 'Просмотреть и добавить ($count товаров)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return 'Просмотреть и добавить ($count $_temp0)';
   }
 
   @override
@@ -5448,12 +5528,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String deleteRecipesConfirm(int count) {
-    return 'Удалить $count рецепт(ов)?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Удалить $count $_temp0?';
   }
 
   @override
   String courseSetForRecipes(int count) {
-    return 'Блюдо установлено для $count рецепт(ов)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Блюдо установлено для $count $_temp0';
   }
 
   @override
@@ -5503,7 +5599,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String recipesFavorited(int count) {
-    return '$count рецепт(ов) добавлено в избранное';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1 в избранное';
   }
 
   @override
@@ -5705,7 +5817,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String starterRecipesAdded(int count) {
-    return '$count начальных рецептов добавлено! 🎉';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'начального рецепта',
+      many: 'начальных рецептов',
+      few: 'начальных рецепта',
+      one: 'начальный рецепт',
+    );
+    return '$_temp0 $count $_temp1! 🎉';
   }
 
   @override
@@ -5947,7 +6075,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
     );
     return '$_temp0';
   }
@@ -5962,7 +6090,7 @@ class AppLocalizationsRu extends AppLocalizations {
       few: 'рецепта',
       one: 'рецепт',
     );
-    return 'Эта книга содержит $count $_temp0. Они будут перемещены в корзину.\n\nВы уверены, что хотите удалить \"$name\"?';
+    return 'Эта книга содержит $count $_temp0. Всё будет перемещено в корзину.\n\nВы уверены, что хотите удалить \"$name\"?';
   }
 
   @override
@@ -6646,7 +6774,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tagsApplied(int count) {
-    return '$count тегов применено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Применено',
+      many: 'Применено',
+      few: 'Применено',
+      one: 'Применён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'тега',
+      many: 'тегов',
+      few: 'тега',
+      one: 'тег',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -6659,7 +6803,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tagsRecipeCount(int count) {
-    return '$count рецептов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6813,7 +6965,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityDownloadSuccess(String title, int count) {
-    return 'Скачано \"$title\", добавлено $count рецептов!';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'добавлено',
+      many: 'добавлено',
+      few: 'добавлено',
+      one: 'добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Скачано \"$title\", $_temp0 $count $_temp1!';
   }
 
   @override
@@ -6844,12 +7012,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityServingsCount(int count) {
-    return '$count порций';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'порции',
+      many: 'порций',
+      few: 'порции',
+      one: 'порция',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String communityIngredientCount(int count) {
-    return '$count ингредиентов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ингредиента',
+      many: 'ингредиентов',
+      few: 'ингредиента',
+      one: 'ингредиент',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6913,7 +7097,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String stepsWillBeRemoved(int count) {
-    return 'Эти $count шагов будут безвозвратно удалены.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'удалено',
+      many: 'удалено',
+      few: 'удалено',
+      one: 'удалён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return 'Будет безвозвратно $_temp0 $count $_temp1.';
   }
 
   @override
@@ -6924,7 +7124,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count шага',
       many: '$count шагов',
       few: '$count шага',
-      one: '1 шаг',
+      one: '$count шаг',
     );
     return '$_temp0';
   }
@@ -6946,7 +7146,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count ингредиента',
       many: '$count ингредиентов',
       few: '$count ингредиента',
-      one: '1 ингредиент',
+      one: '$count ингредиент',
     );
     return '$_temp0';
   }
@@ -7173,7 +7373,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String familyMembersCount(int current, int max) {
-    return '$current из $max участников';
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'участника',
+      many: 'участников',
+      few: 'участников',
+      one: 'участника',
+    );
+    return '$current из $max $_temp0';
   }
 
   @override
@@ -7392,7 +7600,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count порции',
       many: '$count порций',
       few: '$count порции',
-      one: '1 порция',
+      one: '$count порция',
     );
     return '$_temp0';
   }
@@ -7408,7 +7616,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$countString сохранения',
       many: '$countString сохранений',
       few: '$countString сохранения',
-      one: '1 сохранение',
+      one: '$countString сохранение',
     );
     return '$_temp0';
   }
@@ -7421,7 +7629,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count фото',
       many: '$count фото',
       few: '$count фото',
-      one: '1 фото',
+      one: '$count фото',
     );
     return '$_temp0';
   }
@@ -7669,7 +7877,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingAddCountItems(int count) {
-    return 'Добавить $count товаров';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return 'Добавить $count $_temp0';
   }
 
   @override
@@ -7715,7 +7931,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingCurrentOfTotal(int current, int total) {
-    return '$current из $total товаров';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товаров',
+      one: 'товара',
+    );
+    return '$current из $total $_temp0';
   }
 
   @override
@@ -7773,12 +7997,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingIngredientsAvailable(int count) {
-    return '$count ингредиентов доступно';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Доступно',
+      many: 'Доступно',
+      few: 'Доступно',
+      one: 'Доступен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ингредиента',
+      many: 'ингредиентов',
+      few: 'ингредиента',
+      one: 'ингредиент',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
   String shoppingItemsAddedCount(int count) {
-    return '$count товаров добавлено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -7786,17 +8042,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingItemsCopiedToClipboard(int count) {
-    return '$count товаров скопировано в буфер';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'скопировано',
+      many: 'скопировано',
+      few: 'скопировано',
+      one: 'скопирован',
+    );
+    return '$count $_temp0 $_temp1 в буфер';
   }
 
   @override
   String shoppingItemsInCart(int count, String provider) {
-    return '$count товаров в корзине $provider';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$count $_temp0 в корзине $provider';
   }
 
   @override
   String shoppingItemsOnInstacartList(int count) {
-    return '$count товаров в списке Instacart';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$count $_temp0 в списке Instacart';
   }
 
   @override
@@ -7881,7 +8169,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String transferImportedSuccess(int count) {
-    return '$count элементов успешно импортировано.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Импортировано $count элемента.',
+      many: 'Импортировано $count элементов.',
+      few: 'Импортировано $count элемента.',
+      one: 'Импортирован $count элемент.',
+      zero: 'Ничего нового не импортировано.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7952,7 +8249,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String importGuideStepsCount(int count) {
-    return '$count шагов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8386,7 +8691,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String faqStepsCount(int count) {
-    return '$count шагов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8624,7 +8937,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityDownloadImagesIncluded(int count) {
-    return '$count изображений включено';
+    return 'Вместе с $count фото';
   }
 
   @override
@@ -8662,7 +8975,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityStepCount(int count) {
-    return '$count шагов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8742,7 +9063,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityPublishRejected(int count) {
-    return '$count отклонено модерацией';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'изображения',
+      many: 'изображений',
+      few: 'изображения',
+      one: 'изображение',
+    );
+    return 'Не удалось загрузить $count $_temp0';
   }
 
   @override
@@ -9283,7 +9612,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String scanLittleTextPdf(int count) {
-    return 'В PDF обнаружено очень мало текста ($count символов). Скан может быть слишком размытым. Попробуйте PDF лучшего качества или вставку текста.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'символа',
+      many: 'символов',
+      few: 'символа',
+      one: 'символ',
+    );
+    return 'В PDF обнаружено очень мало текста ($count $_temp0). Скан может быть слишком размытым. Попробуйте PDF лучшего качества или вставку текста.';
   }
 
   @override
@@ -9294,7 +9631,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String scanLittleTextImage(int count) {
-    return 'Обнаружено очень мало текста ($count символов). Попробуйте сделать более чёткое фото при лучшем освещении или воспользуйтесь вставкой текста.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'символа',
+      many: 'символов',
+      few: 'символа',
+      one: 'символ',
+    );
+    return 'Обнаружено очень мало текста ($count $_temp0). Попробуйте сделать более чёткое фото при лучшем освещении или воспользуйтесь вставкой текста.';
   }
 
   @override
@@ -9422,7 +9767,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityPartialDownloadSuccess(int count, String title) {
-    return '$count рецептов сохранено из \"$title\"';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранено',
+      many: 'Сохранено',
+      few: 'Сохранено',
+      one: 'Сохранён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1 из \"$title\"';
   }
 
   @override
@@ -9709,7 +10070,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name, $count рецептов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$name, $count $_temp0';
   }
 
   @override
@@ -9829,12 +10198,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String recipeListCopyingRecipes(int count) {
-    return 'Копирование $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Копирование $count $_temp0...';
   }
 
   @override
   String recipeListMovingRecipes(int count) {
-    return 'Перемещение $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Перемещение $count $_temp0...';
   }
 
   @override
@@ -9998,7 +10383,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteAccountWarning => 'Будет удалено:\n· Все сохранённые рецепты\n· Все кулинарные книги\n· Публикации в сообществе\n· Все данные аккаунта\n\nЭто нельзя отменить.';
 
   @override
-  String get typeDeleteToConfirmAccount => 'Введи DELETE для подтверждения:';
+  String get typeDeleteToConfirmAccount => 'Введи УДАЛИТЬ для подтверждения:';
 
   @override
   String get deleteForever => 'Удалить навсегда';
@@ -10203,7 +10588,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String cravingFoundRecipes(int count) {
-    return 'Найдено $count рецептов под твоё настроение';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено',
+      many: 'Найдено',
+      few: 'Найдено',
+      one: 'Найден',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1 под твоё настроение';
   }
 
   @override
@@ -10253,12 +10654,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mergeCookbooksMerging(int count) {
-    return 'Объединение $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Объединение $count $_temp0...';
   }
 
   @override
   String mergeCookbooksCreated(String name, int count) {
-    return 'Создана \"$name\" с $count рецептами';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептами',
+      few: 'рецептами',
+      one: 'рецептом',
+    );
+    return 'Создана \"$name\" с $count $_temp0';
   }
 
   @override
@@ -10268,7 +10685,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mergeCookbooksButton(int count) {
-    return 'Объединить $count книг';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'книги',
+      many: 'книг',
+      few: 'книги',
+      one: 'книгу',
+    );
+    return 'Объединить $count $_temp0';
   }
 
   @override
@@ -10404,12 +10829,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String recipeListRecipesCopied(int count) {
-    return '$count рецептов скопировано';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Скопировано',
+      many: 'Скопировано',
+      few: 'Скопировано',
+      one: 'Скопирован',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
   String recipeListRecipesMoved(int count) {
-    return '$count рецептов перемещено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Перемещено',
+      many: 'Перемещено',
+      few: 'Перемещено',
+      one: 'Перемещён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -10454,22 +10911,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String trashBulkRestored(int count) {
-    return '$count рецептов восстановлено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Восстановлено',
+      many: 'Восстановлено',
+      few: 'Восстановлено',
+      one: 'Восстановлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
   String trashBulkDeleteConfirm(int count) {
-    return 'Навсегда удалить $count рецептов? Это нельзя отменить.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Навсегда удалить $count $_temp0? Это нельзя отменить.';
   }
 
   @override
   String trashDeletingCount(int count) {
-    return 'Удаление $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Удаление $count $_temp0...';
   }
 
   @override
   String trashBulkDeleted(int count) {
-    return '$count рецептов удалено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено',
+      many: 'Удалено',
+      few: 'Удалено',
+      one: 'Удалён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -10496,7 +11001,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shareViewerRecipeCount(int count) {
-    return '$count рецептов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -10525,7 +11038,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Этот рецепт ссылается на $count суб-рецепта',
       many: 'Этот рецепт ссылается на $count суб-рецептов',
       few: 'Этот рецепт ссылается на $count суб-рецепта',
-      one: 'Этот рецепт ссылается на 1 суб-рецепт',
+      one: 'Этот рецепт ссылается на $count суб-рецепт',
     );
     return '$_temp0. Снимите отметку с тех, которые не нужно включать.';
   }
@@ -10538,7 +11051,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count других рецептах',
       many: '$count других рецептах',
       few: '$count других рецептах',
-      one: '1 другом рецепте',
+      one: '$count другом рецепте',
     );
     return 'Используется в $_temp0';
   }
@@ -10554,7 +11067,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'автоматически связано $count суб-рецепта',
       many: 'автоматически связано $count суб-рецептов',
       few: 'автоматически связано $count суб-рецепта',
-      one: 'автоматически связан 1 суб-рецепт',
+      one: 'автоматически связан $count суб-рецепт',
     );
     return '$_temp0';
   }
@@ -10576,7 +11089,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Последняя резервная копия была $count дня назад',
       many: 'Последняя резервная копия была $count дней назад',
       few: 'Последняя резервная копия была $count дня назад',
-      one: 'Последняя резервная копия была 1 день назад',
+      one: 'Последняя резервная копия была $count день назад',
     );
     return '$_temp0';
   }
@@ -10601,7 +11114,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Выбранные рецепты ссылаются на $count суб-рецепта. Включить их, чтобы ссылки не сломались?',
       many: 'Выбранные рецепты ссылаются на $count суб-рецептов. Включить их, чтобы ссылки не сломались?',
       few: 'Выбранные рецепты ссылаются на $count суб-рецепта. Включить их, чтобы ссылки не сломались?',
-      one: 'Выбранные рецепты ссылаются на 1 суб-рецепт. Включить его, чтобы ссылка не сломалась?',
+      one: 'Выбранные рецепты ссылаются на $count суб-рецепт. Включить его, чтобы ссылка не сломалась?',
     );
     return '$_temp0';
   }
@@ -10695,7 +11208,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Добавлено $count рецепта в план питания',
       many: 'Добавлено $count рецептов в план питания',
       few: 'Добавлено $count рецепта в план питания',
-      one: 'Добавлен 1 рецепт в план питания',
+      one: 'Добавлен $count рецепт в план питания',
     );
     return '$_temp0';
   }
@@ -10805,7 +11318,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Удалено $count позиции',
       many: 'Удалено $count позиций',
       few: 'Удалено $count позиции',
-      one: 'Удалена 1 позиция',
+      one: 'Удалена $count позиция',
     );
     return '$_temp0';
   }
@@ -11208,7 +11721,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Используется в $count рецептах',
-      one: 'Используется в 1 рецепте',
+      one: 'Используется в $count рецепте',
     );
     return '$_temp0';
   }
@@ -11219,7 +11732,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Не удалось скачать фото: $count',
-      one: 'Не удалось скачать 1 фото',
+      one: 'Не удалось скачать $count фото',
     );
     return '$_temp0';
   }
@@ -11243,7 +11756,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Фото, не прошедшие модерацию ($count), не вошли в:',
-      one: '1 фото не прошло модерацию и не вошло в:',
+      one: '$count фото не прошло модерацию и не вошло в:',
     );
     return '$_temp0';
   }
@@ -11264,7 +11777,7 @@ class AppLocalizationsRu extends AppLocalizations {
       locale: localeName,
       other: 'Достигнут лимит загрузки. Продолжим через $seconds секунд',
       few: 'Достигнут лимит загрузки. Продолжим через $seconds секунды',
-      one: 'Достигнут лимит загрузки. Продолжим через 1 секунду',
+      one: 'Достигнут лимит загрузки. Продолжим через $seconds секунду',
     );
     return '$_temp0';
   }
@@ -12468,7 +12981,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Добавлено $count дня назад',
       many: 'Добавлено $count дней назад',
       few: 'Добавлено $count дня назад',
-      one: 'Добавлено вчера',
+      one: 'Добавлено $count день назад',
       zero: 'Добавлено сегодня',
     );
     return '$_temp0';
@@ -12495,7 +13008,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Заморожено $count дня назад',
       many: 'Заморожено $count дней назад',
       few: 'Заморожено $count дня назад',
-      one: 'Заморожено вчера',
+      one: 'Заморожено $count день назад',
       zero: 'Заморожено сегодня',
     );
     return '$_temp0';
@@ -14135,7 +14648,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Сохранить все рецепты ($count)',
-      one: 'Сохранить этот рецепт',
+      one: 'Сохранить $count рецепт',
     );
     return '$_temp0';
   }
@@ -15377,5 +15890,198 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'Не удалось прочитать $count рецепт из этого файла, его нет в списке.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => 'Снимите отметку с тех, которые не нужно импортировать.';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return 'Будет импортировано: $count из $total.';
+  }
+
+  @override
+  String get aiNothingSelected => 'Ничего не выбрано';
+
+  @override
+  String get aiHidePrompt => 'Скрыть запрос';
+
+  @override
+  String get aiViewPrompt => 'Показать запрос';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return 'Импортировать: $title';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return 'Не импортировать: $title';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return 'По умолчанию: $system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => 'По умолчанию: всегда как в рецепте';
+
+  @override
+  String get unitsChangeDefault => 'Изменить в настройках';
+
+  @override
+  String exampleValue(String example) {
+    return 'напр. $example';
+  }
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рецепта перемещено в \"$name\"',
+      many: '$count рецептов перемещено в \"$name\"',
+      few: '$count рецепта перемещено в \"$name\"',
+      one: '$count рецепт перемещён в \"$name\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рецепта скопировано в \"$name\"',
+      many: '$count рецептов скопировано в \"$name\"',
+      few: '$count рецепта скопировано в \"$name\"',
+      one: '$count рецепт скопирован в \"$name\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => 'По важности';
+
+  @override
+  String get listGenPickAll => 'Выберите рецепт для каждого ингредиента';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return 'Учитываются только первые рецепты (не больше $count). Некоторых связанных рецептов может не быть.';
+  }
+
+  @override
+  String get listGenLinksTooDeep => 'Эти рецепты связаны на многих уровнях. Некоторых может не быть.';
+
+  @override
+  String get storeListTitle => 'Список покупок Recipe Spellbook';
+
+  @override
+  String storeCreatingList(String store) {
+    return 'Создаём список в $store...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return 'Клетчатки ($grams г) слишком много. Обычно в рецепте всего от 5 до 30 г.';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return 'Сахара ($sugar г) больше, чем всех углеводов ($carbs г). Проверьте, как подобраны ингредиенты.';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return 'Белка ($grams г) необычно много. Проверьте, как подобраны ингредиенты.';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return 'Калории не сходятся с белками, углеводами и жирами. Ожидалось около $calories ккал.';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return 'Жира ($grams г) многовато. Проверьте количество масла.';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return 'Импортировано: $source';
+  }
+
+  @override
+  String get importedFromWeb => 'Импортировано из интернета';
+
+  @override
+  String get platformWeb => 'сайт';
+
+  @override
+  String get backupCollecting => 'Собираем данные...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    return 'Скачиваем фото: $count...';
+  }
+
+  @override
+  String get backupWriting => 'Записываем данные...';
+
+  @override
+  String get backupCompressing => 'Сжимаем...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    return 'Записываем копию, фото: $count...';
+  }
+
+  @override
+  String get exportSaveRecipes => 'Сохранить рецепты';
+
+  @override
+  String get exportSaveBackup => 'Сохранить полную копию';
+
+  @override
+  String get exportSubject => 'Экспорт из Recipe Spellbook';
+
+  @override
+  String get backupSubject => 'Полная копия Recipe Spellbook';
+
+  @override
+  String get importedCookbookName => 'Импортированная книга';
+
+  @override
+  String nameImported(String name) {
+    return '$name (импорт)';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name (копия)';
+  }
+
+  @override
+  String get communityAnonymousChef => 'Анонимный повар';
+
+  @override
+  String get untitled => 'Без названия';
+
+  @override
+  String recipeRestingNote(String time) {
+    return 'Отдых или охлаждение: $time';
+  }
+
+  @override
+  String get shareSomeone => 'Кто-то';
+
+  @override
+  String get cookbookMember => 'Участник';
+
+  @override
+  String guidePictureLabel(String title) {
+    return 'Снимок экрана: $title';
   }
 }

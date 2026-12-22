@@ -357,7 +357,7 @@ class _RecipeShareSheet extends StatelessWidget {
     // Include linked recipes
     if (linkedRecipes.isNotEmpty) {
       buffer.writeln('─────────────────────');
-      buffer.writeln('\u{1F517} Linked Recipes:');
+      buffer.writeln('\u{1F517} ${l10n.pdfLinkedRecipes}:');
       buffer.writeln();
       for (final linked in linkedRecipes) {
         buffer.writeln('\u{1F4D6} ${linked.title}');
@@ -421,7 +421,7 @@ class _RecipeShareSheet extends StatelessWidget {
       await file.writeAsBytes(await pdf.save());
 
       final outcome = await shareOrSaveFile(file.path,
-          subject: '${recipe.title} - Recipe', sharePositionOrigin: origin);
+          subject: recipe.title, sharePositionOrigin: origin);
       if (outcome == FileShareOutcome.saved && context.mounted) {
         AppSnackbar.success(context, l10n.successSaved);
       }
@@ -609,7 +609,7 @@ class _RecipeShareSheet extends StatelessWidget {
     await file.writeAsString(json);
 
     final outcome = await shareOrSaveFile(file.path,
-        subject: '${recipe.title} - Recipe Export', sharePositionOrigin: origin);
+        subject: recipe.title, sharePositionOrigin: origin);
     if (outcome == FileShareOutcome.saved && context.mounted) {
       AppSnackbar.success(context, AppLocalizations.of(context)!.successSaved);
     }
@@ -652,11 +652,11 @@ class _RecipeShareSheet extends StatelessWidget {
               mainAxisAlignment: pw.MainAxisAlignment.start,
               children: [
                 if (recipe.servings != null)
-                  _pdfMetaItem('${recipe.servings} servings'),
+                  _pdfMetaItem(l10n.printLabelServes(recipe.servings!)),
                 if (recipe.prepTimeMinutes != null)
-                  _pdfMetaItem('${recipe.prepTimeMinutes} min prep'),
+                  _pdfMetaItem(l10n.sharePrep(recipe.prepTimeMinutes!)),
                 if (recipe.cookTimeMinutes != null)
-                  _pdfMetaItem('${recipe.cookTimeMinutes} min cook'),
+                  _pdfMetaItem(l10n.shareCook(recipe.cookTimeMinutes!)),
               ],
             ),
             pw.SizedBox(height: 24),

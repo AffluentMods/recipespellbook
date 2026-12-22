@@ -185,7 +185,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
                   children: [
                     Icon(size.icon, color: _viewSize == size ? theme.accentText : null),
                     const SizedBox(width: 12),
-                    Text(size.label),
+                    Text(size.label(l10n)),
                   ],
                 ),
               );
@@ -206,7 +206,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
                   children: [
                     Icon(filter.icon, color: _filter == filter ? theme.accentText : null),
                     const SizedBox(width: 12),
-                    Text(filter.label),
+                    Text(filter.label(l10n)),
                   ],
                 ),
               );
@@ -224,7 +224,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
                   children: [
                     Icon(sort.icon, color: _sort == sort ? theme.accentText : null),
                     const SizedBox(width: 12),
-                    Text(sort.label),
+                    Text(sort.label(l10n)),
                   ],
                 ),
               );
@@ -355,39 +355,57 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
 enum _Source { mealPlan, pinned, recent }
 
 enum _ViewSize {
-  small('Small', Icons.view_list),
-  medium('Medium', Icons.grid_view),
-  large('Large', Icons.view_agenda);
+  small(Icons.view_list),
+  medium(Icons.grid_view),
+  large(Icons.view_agenda);
 
-  final String label;
   final IconData icon;
 
-  const _ViewSize(this.label, this.icon);
+  const _ViewSize(this.icon);
+
+  String label(AppLocalizations l10n) => switch (this) {
+        small => l10n.viewSizeSmall,
+        medium => l10n.viewSizeMedium,
+        large => l10n.viewSizeLarge,
+      };
 }
 
 enum _FilterMode {
-  all('All', Icons.all_inclusive),
-  mealPlan('Meal Plan', Icons.calendar_today),
-  pinned('Pinned', Icons.push_pin),
-  recent('Recent', Icons.history);
+  all(Icons.all_inclusive),
+  mealPlan(Icons.calendar_today),
+  pinned(Icons.push_pin),
+  recent(Icons.history);
 
-  final String label;
   final IconData icon;
 
-  const _FilterMode(this.label, this.icon);
+  const _FilterMode(this.icon);
+
+  String label(AppLocalizations l10n) => switch (this) {
+        all => l10n.all,
+        mealPlan => l10n.mealPlanButton,
+        pinned => l10n.badgePinned,
+        recent => l10n.communitySortRecent,
+      };
 }
 
 enum _SortMode {
-  priority('Priority', Icons.sort),
-  aToZ('A → Z', Icons.sort_by_alpha),
-  zToA('Z → A', Icons.sort_by_alpha),
-  newest('Newest', Icons.arrow_downward),
-  oldest('Oldest', Icons.arrow_upward);
+  priority(Icons.sort),
+  aToZ(Icons.sort_by_alpha),
+  zToA(Icons.sort_by_alpha),
+  newest(Icons.arrow_downward),
+  oldest(Icons.arrow_upward);
 
-  final String label;
   final IconData icon;
 
-  const _SortMode(this.label, this.icon);
+  const _SortMode(this.icon);
+
+  String label(AppLocalizations l10n) => switch (this) {
+        priority => l10n.quickAccessSortPriority,
+        aToZ => l10n.sortAToZ,
+        zToA => l10n.sortZToA,
+        newest => l10n.sortNewest,
+        oldest => l10n.sortOldest,
+      };
 }
 
 // ============ DATA MODEL ============

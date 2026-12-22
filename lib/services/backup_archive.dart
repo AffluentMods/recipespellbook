@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../utils/disk_full.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../utils/zip_stream_stub.dart' if (dart.library.io) '../utils/zip_stream_io.dart';
+import '../utils/app_text.dart';
 import 'export_import_service.dart' show ImportFailure;
 import 'recipe_file_importers/file_import_error.dart' show ZipTooLargeException;
 import 'recipe_file_importers/import_support.dart' show BoundedUnzip;
@@ -37,7 +38,7 @@ Map<String, String> backupTextFiles(Map<String, dynamic> manifest, Map<String, d
   for (final cookbook in ((data['cookbooks'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
     final name = cookbook['name'] as String? ?? 'Cookbook';
     for (final r in ((cookbook['recipes'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
-      final title = (r['title'] as String? ?? 'Untitled').replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final title = (r['title'] as String? ?? AppText.current.untitled).replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
       final id = (r['id'] as String? ?? '').replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
       var path = 'recipes/$title.json';
       if (files.containsKey(path)) {
@@ -117,7 +118,7 @@ Map<String, dynamic> _schemaOrg(Map<String, dynamic> r, String cookbookName) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Recipe',
-    'name': r['title'] ?? 'Untitled',
+    'name': r['title'] ?? AppText.current.untitled,
     'description': r['description'],
     if (r['imagePath'] != null) 'image': r['imagePath'],
     'author': {

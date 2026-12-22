@@ -263,7 +263,7 @@
     }
   },
   "trashExpiresToday": "Verloopt vandaag",
-  "trashDaysLeft": "Nog {days} dagen",
+  "trashDaysLeft": "Nog {days} {days, plural, one{dag} other{dagen}}",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -380,7 +380,7 @@
   "cookbookAddCover": "Omslag toevoegen",
   "cookbookTapToAdd": "Tik om omslagafbeelding toe te voegen",
   "cookbookDeleteTitle": "Kookboek verwijderen?",
-  "cookbookDeleteMessage": "Dit kookboek bevat {count} recepten. Ze worden naar de prullenbak verplaatst.",
+  "cookbookDeleteMessage": "Dit kookboek bevat {count} {count, plural, one{recept} other{recepten}}. {count, plural, one{Het wordt} other{Ze worden}} naar de prullenbak verplaatst.",
   "@cookbookDeleteMessage": {
     "placeholders": {
       "count": {
@@ -789,7 +789,7 @@
   },
   "shoppingCategoryName": "Naam",
   "shoppingSearchIngredients": "Ingrediënten zoeken...",
-  "shoppingMappingsInfo": "Tik op categorie om locatie te wijzigen. ({count} mappings)",
+  "shoppingMappingsInfo": "Tik op categorie om locatie te wijzigen. ({count} {count, plural, one{toewijzing} other{toewijzingen}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -854,7 +854,7 @@
   "addPhoto": "Foto toevoegen",
   "addPhotoSubtitle": "Tik om te selecteren uit galerij of camera",
   "viewAllRecipes": "Alle recepten bekijken",
-  "recipesTotal": "{count} recepten in totaal",
+  "recipesTotal": "{count} {count, plural, one{recept} other{recepten}} in totaal",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -1224,7 +1224,7 @@
   "nutritionCalculationFailed": "Kan voeding niet berekenen",
   "nutritionDisclaimer": "Voedingswaarden zijn schattingen op basis van USDA-gegevens.",
   "nutritionPerServing": "Per portie",
-  "nutritionServings": "{count} porties",
+  "nutritionServings": "{count} {count, plural, one{portie} other{porties}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -1972,11 +1972,11 @@
   "aiTip2": "Je kunt ook een foto van een recept maken en met de prompt plakken",
   "aiTip3": "AI zet handgeschreven, gedrukte of webrecepten om",
   "aiTip4": "Als de JSON fouten bevat, vraag de AI dit te corrigeren",
-  "aiServingsLabel": "{count} porties",
+  "aiServingsLabel": "{count} {count, plural, one{portie} other{porties}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2201,7 +2201,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "{count} recept(en) verwijderen?",
+  "deleteRecipesConfirm": "{count} {count, plural, one{recept} other{recepten}} verwijderen?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2209,7 +2209,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Gang ingesteld voor {count} recept(en)",
+  "courseSetForRecipes": "Gang ingesteld voor {count} {count, plural, one{recept} other{recepten}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2258,7 +2258,7 @@
       }
     }
   },
-  "recipesFavorited": "{count} recept(en) toegevoegd aan favorieten",
+  "recipesFavorited": "{count} {count, plural, one{recept} other{recepten}} toegevoegd aan favorieten",
   "upgradeRecipeSpellbook": "Recipe Spellbook upgraden",
   "choosePlanSubtitle": "Kies het juiste plan voor jouw keuken",
   "bestValue": "BESTE WAARDE",
@@ -2327,7 +2327,7 @@
       }
     }
   },
-  "starterRecipesAdded": "{count} startersrecepten toegevoegd! 🎉",
+  "starterRecipesAdded": "{count} {count, plural, one{startersrecept} other{startersrecepten}} toegevoegd! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -2449,7 +2449,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "Dit kookboek bevat {count} {count, plural, =1{recept} other{recepten}}. Ze worden naar de prullenbak verplaatst.\n\nWeet je zeker dat je \"{name}\" wilt verwijderen?",
+  "cookbookDeleteWithRecipes": "Dit kookboek bevat {count} {count, plural, one{recept} other{recepten}}. {count, plural, one{Het wordt} other{Ze worden}} naar de prullenbak verplaatst.\n\nWeet je zeker dat je \"{name}\" wilt verwijderen?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -2639,10 +2639,10 @@
   "settingsShopping": "Boodschappen & Planning",
   "settingsManage": "Beheren",
   "manageTags": "Labels beheren",
-  "tagsApplied": "{count} labels toegepast",
+  "tagsApplied": "{count} {count, plural, one{label} other{labels}} toegepast",
   "tagsEditTitle": "\"{name}\" bewerken",
   "tagsEditComingSoon": "Labels bewerken binnenkort beschikbaar!",
-  "tagsRecipeCount": "{count} recepten",
+  "tagsRecipeCount": "{count} {count, plural, one{recept} other{recepten}}",
   "communityMyPublications": "Mijn publicaties",
   "communitySearchCookbooks": "Kookboeken zoeken...",
   "communitySortRecent": "Recent",
@@ -2686,15 +2686,15 @@
   "communityReportSuccess": "Melding ingediend. Bedankt!",
   "communitySignInToReport": "Inloggen om inhoud te rapporteren",
   "communityDownloadFailed": "Downloaden mislukt",
-  "communityDownloadSuccess": "\"{title}\" gedownload, {count} recepten toegevoegd!",
+  "communityDownloadSuccess": "\"{title}\" gedownload, {count} {count, plural, one{recept} other{recepten}} toegevoegd!",
   "communityDownloadFailedError": "Downloaden mislukt: {error}",
   "communityDownloadCount": "{count} downloads",
   "communityDownloading": "Downloaden...",
   "communityDownloadToMyCookbooks": "Downloaden naar Mijn kookboeken",
   "communityPrepTime": "{minutes} min voorb.",
   "communityCookTime": "{minutes}m koken",
-  "communityServingsCount": "{count} porties",
-  "communityIngredientCount": "{count} ingrediënten",
+  "communityServingsCount": "{count} {count, plural, one{portie} other{porties}}",
+  "communityIngredientCount": "{count} {count, plural, one{ingrediënt} other{ingrediënten}}",
   "deleteRecipesTrashMessage": "Recepten worden naar de prullenbak verplaatst. Je kunt ze later herstellen.",
   "hintTitleExample": "bijv. Oma's appeltaart",
   "hintDescription": "Een korte beschrijving van het recept",
@@ -2714,7 +2714,7 @@
   "scaleAdjustQuantities": "Ingrediënthoeveelheden aanpassen",
   "scaleOriginalLabel": "1x (Origineel)",
   "stepWillBeRemoved": "Deze stap wordt permanent verwijderd.",
-  "stepsWillBeRemoved": "Deze {count} stappen worden permanent verwijderd.",
+  "stepsWillBeRemoved": "{count, plural, one{Deze stap wordt} other{Deze {count} stappen worden}} permanent verwijderd.",
   "stepCount": "{count, plural, =1{1 stap} other{{count} stappen}}",
   "instructionsNoSteps": "Nog geen instructies",
   "instructionsAddStepsGuide": "Voeg stappen toe om door het recept te leiden",
@@ -2793,7 +2793,7 @@
   "familyManage": "Je gezin beheren",
   "familyMemberRemoved": "{displayName} verwijderd",
   "familyMembers": "Leden",
-  "familyMembersCount": "{current} van {max} leden",
+  "familyMembersCount": "{current} van {max} {max, plural, one{lid} other{leden}}",
   "familyNameHint": "Gezinsnaam",
   "familyNewCodeGenerated": "Nieuwe uitnodigingscode gegenereerd",
   "familyOwner": "EIGENAAR",
@@ -2838,7 +2838,7 @@
   "settingsMyPublications": "Mijn publicaties",
   "settingsMyPublicationsSubtitle": "Gepubliceerde kookboeken beheren",
   "settingsShoppingPlanning": "Boodschappen & Planning",
-  "shoppingAddCountItems": "{count} items toevoegen",
+  "shoppingAddCountItems": "{count} {count, plural, one{item} other{items}} toevoegen",
   "shoppingAddIngredient": "Ingrediënt toevoegen",
   "shoppingAddedItemName": "\"{name}\" toegevoegd",
   "shoppingAddedNotFound": "{added} toegevoegd, {failed} niet gevonden",
@@ -2848,7 +2848,7 @@
   "shoppingCouldNotAccessSource": "Kan geen toegang krijgen tot {source}",
   "shoppingCountAdded": "{count} toegevoegd",
   "shoppingCreatingListOn": "Lijst aanmaken op {provider}…",
-  "shoppingCurrentOfTotal": "{current} van {total} items",
+  "shoppingCurrentOfTotal": "{current} van {total} {total, plural, one{item} other{items}}",
   "shoppingDeleteListConfirm": "Weet je zeker dat je \"{name}\" wilt verwijderen?",
   "shoppingErrorReadingImage": "Fout bij lezen afbeelding: {error}",
   "shoppingExportFailed": "Exporteren mislukt: {error}",
@@ -2864,12 +2864,12 @@
   "shoppingImportedList": "Geïmporteerde lijst",
   "shoppingIngredientHint": "bijv. kipfilet, olijfolie",
   "shoppingIngredientName": "Ingrediëntnaam",
-  "shoppingIngredientsAvailable": "{count} ingrediënten beschikbaar",
-  "shoppingItemsAddedCount": "{count} items toegevoegd",
+  "shoppingIngredientsAvailable": "{count} {count, plural, one{ingrediënt} other{ingrediënten}} beschikbaar",
+  "shoppingItemsAddedCount": "{count} {count, plural, one{item} other{items}} toegevoegd",
   "shoppingItemsAddedSuccess": "Items toegevoegd!",
-  "shoppingItemsCopiedToClipboard": "{count} items gekopieerd naar klembord",
-  "shoppingItemsInCart": "{count} items in je {provider}-winkelwagen",
-  "shoppingItemsOnInstacartList": "{count} items op je Instacart-lijst",
+  "shoppingItemsCopiedToClipboard": "{count} {count, plural, one{item} other{items}} gekopieerd naar klembord",
+  "shoppingItemsInCart": "{count} {count, plural, one{item} other{items}} in je {provider}-winkelwagen",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, one{item} other{items}} op je Instacart-lijst",
   "shoppingJustAdded": "Zojuist toegevoegd",
   "shoppingListCopiedOpening": "Lijst gekopieerd! {name} openen...",
   "shoppingListReady": "Boodschappenlijst klaar!",
@@ -2915,7 +2915,7 @@
   "importGuideTime30Sec": "30 sec",
   "importGuideTime1Min": "1 min",
   "importGuideTime2To5Min": "2-5 min",
-  "importGuideStepsCount": "{count} stappen",
+  "importGuideStepsCount": "{count} {count, plural, one{stap} other{stappen}}",
   "importGuideCategorySocial": "Sociale media",
   "importGuideCategoryWebsites": "Websites",
   "importGuideCategoryPhotos": "Foto's & Bestanden",
@@ -3112,7 +3112,7 @@
   "durationCook": "{duration} kooktijd",
   "filterHasPhotosOnly": "Alleen met foto’s",
   "filterHasPhotosOnlySub": "Verberg recepten zonder afbeelding",
-  "filterApply": "Toon {count} resultaten",
+  "filterApply": "Toon {count} {count, plural, one{resultaat} other{resultaten}}",
   "filterNoMatches": "Geen resultaten",
   "previewSavedRecipe": "Opgeslagen",
   "cookbookDownloadAll": "Alle {count} recepten downloaden",
@@ -3164,7 +3164,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} afbeeldingen inbegrepen",
+  "communityDownloadImagesIncluded": "{count} {count, plural, one{foto} other{foto's}} inbegrepen",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -3260,7 +3260,7 @@
       }
     }
   },
-  "communityPublishRejected": "{count} afgewezen door moderatie",
+  "communityPublishRejected": "{count} {count, plural, one{afbeelding kon} other{afbeeldingen konden}} niet worden geüpload",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -3447,7 +3447,7 @@
   "faqImportFailedSubtitle": "Veelvoorkomende oorzaken en oplossingen",
   "faqImportFailedTitle": "Waarom is mijn import mislukt?",
   "faqSeeHowTo": "Bekijk de handleiding",
-  "faqStepsCount": "{count} stappen",
+  "faqStepsCount": "{count} {count, plural, one{stap} other{stappen}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -3530,7 +3530,7 @@
   "nutritionTipMatch": "Tik op een ingrediënt om de USDA-match te wijzigen",
   "nutritionTipSaved": "Je correcties worden opgeslagen voor toekomstige recepten",
   "nutritionTipSpecific": "Kies specifieke types (bijv. \"tarwebloem\" in plaats van alleen \"bloem\")",
-  "scanLittleTextImage": "Heel weinig tekst gedetecteerd ({count} tekens). Probeer een duidelijkere foto met betere verlichting, of gebruik de optie Tekst plakken.",
+  "scanLittleTextImage": "Heel weinig tekst gedetecteerd ({count} {count, plural, one{teken} other{tekens}}). Probeer een duidelijkere foto met betere verlichting, of gebruik de optie Tekst plakken.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -3538,7 +3538,7 @@
       }
     }
   },
-  "scanLittleTextPdf": "Heel weinig tekst gedetecteerd in PDF ({count} tekens). De scan is mogelijk te wazig. Probeer een PDF van betere kwaliteit of gebruik de optie Tekst plakken.",
+  "scanLittleTextPdf": "Heel weinig tekst gedetecteerd in PDF ({count} {count, plural, one{teken} other{tekens}}). De scan is mogelijk te wazig. Probeer een PDF van betere kwaliteit of gebruik de optie Tekst plakken.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -3695,7 +3695,7 @@
   "accountReportsResolved": "Accountmelding opgelost",
   "adminAllClear": "Alles in orde!",
   "adminApprove": "Goedkeuren",
-  "adminByPublisher": "Door {name}, {count} recepten",
+  "adminByPublisher": "Door {name}, {count} {count, plural, one{recept} other{recepten}}",
   "adminContentRemovedResolved": "Inhoud verwijderd & melding opgelost",
   "adminDismissFlag": "Markering afwijzen",
   "adminDismissReport": "Melding afwijzen",
@@ -3767,7 +3767,7 @@
   "communityNoRecipesYet": "Nog geen communityrecepten",
   "communityNoTagsFound": "Geen tags gevonden voor \"{query}\"",
   "communityNotCurrentlyRated": "Nog niet beoordeeld",
-  "communityPartialDownloadSuccess": "{count} recepten opgeslagen uit \"{title}\"",
+  "communityPartialDownloadSuccess": "{count} {count, plural, one{recept} other{recepten}} opgeslagen uit \"{title}\"",
   "communityPublishAnotherCookbook": "+ Nog een kookboek publiceren",
   "communityPublishInProgress": "Publicatie bezig, annuleer eerst de upload",
   "communityPublishToShare": "Publiceer een kookboek om je recepten met iedereen te delen!",
@@ -3836,7 +3836,7 @@
   "cravingCookThis": "Dit recept koken",
   "cravingCountSelected": "{count} geselecteerd",
   "cravingFindRecipes": "Recepten zoeken",
-  "cravingFoundRecipes": "{count} recepten gevonden die bij je passen",
+  "cravingFoundRecipes": "{count} {count, plural, one{recept} other{recepten}} gevonden {count, plural, one{dat bij je past} other{die bij je passen}}",
   "cravingMoodFilling": "Stevig",
   "cravingMoodHint": "We vinden iets dat je lekker vindt",
   "cravingMoodLight": "Licht",
@@ -3918,13 +3918,13 @@
   "menuDrawerSettingsSubtitle": "Thema, taal & voorkeuren",
   "menuDrawerTransferSubtitle": "Verplaats recepten tussen apparaten",
   "menuDrawerYourStuff": "Jouw spullen",
-  "mergeCookbooksButton": "{count} kookboeken samenvoegen",
+  "mergeCookbooksButton": "{count} {count, plural, one{kookboek} other{kookboeken}} samenvoegen",
   "mergeCookbooksCancel": "Annuleren",
-  "mergeCookbooksCreated": "\"{name}\" aangemaakt met {count} recepten",
+  "mergeCookbooksCreated": "\"{name}\" aangemaakt met {count} {count, plural, one{recept} other{recepten}}",
   "mergeCookbooksDefaultName": "Samengevoegd kookboek",
   "mergeCookbooksFailed": "Samenvoegen mislukt: {error}",
   "mergeCookbooksMenu": "Kookboeken samenvoegen",
-  "mergeCookbooksMerging": "{count} recepten samenvoegen...",
+  "mergeCookbooksMerging": "{count} {count, plural, one{recept} other{recepten}} samenvoegen...",
   "mergeCookbooksNameLabel": "Nieuwe kookboeknaam",
   "mergeCookbooksNeedTwo": "Je hebt minstens 2 kookboeken nodig om samen te voegen",
   "mergeCookbooksNoRecipes": "Geen recepten om samen te voegen",
@@ -3988,15 +3988,15 @@
   "premiumActive": "Premium: actief",
   "publishCookbookToStart": "Publiceer een kookboek om hier je statistieken op te bouwen",
   "recipeListCopyToCookbook": "Kopieer naar kookboek",
-  "recipeListCopyingRecipes": "{count} recepten kopiëren...",
+  "recipeListCopyingRecipes": "{count} {count, plural, one{recept} other{recepten}} kopiëren...",
   "recipeListCreateAnotherFirst": "Maak eerst een ander kookboek",
   "recipeListCreateCookbookFirst": "Maak eerst een ander kookboek",
   "recipeListDeselectAll": "Alles deselecteren",
   "recipeListMoveToCookbook": "Verplaats naar kookboek",
-  "recipeListMovingRecipes": "{count} recepten verplaatsen...",
+  "recipeListMovingRecipes": "{count} {count, plural, one{recept} other{recepten}} verplaatsen...",
   "recipeListPinned": "Vastgepind",
-  "recipeListRecipesCopied": "{count} recepten gekopieerd",
-  "recipeListRecipesMoved": "{count} recepten verplaatst",
+  "recipeListRecipesCopied": "{count} {count, plural, one{recept} other{recepten}} gekopieerd",
+  "recipeListRecipesMoved": "{count} {count, plural, one{recept} other{recepten}} verplaatst",
   "recipeListSelectAll": "Alles selecteren",
   "recipeListSizeLarge": "Groot",
   "recipeListSizeMedium": "Middel",
@@ -4024,7 +4024,7 @@
   "shareViewerHoursRemaining": "{hours}u resterend",
   "shareViewerMinutesRemaining": "{minutes}m resterend",
   "shareViewerNoConnection": "Geen internetverbinding",
-  "shareViewerRecipeCount": "{count} recepten",
+  "shareViewerRecipeCount": "{count} {count, plural, one{recept} other{recepten}}",
   "shareViewerSharedBy": "Gedeeld door {name}",
   "shareViewerSharedRecipe": "Gedeeld recept",
   "shareViewerUntitled": "Naamloos recept",
@@ -4038,15 +4038,15 @@
   "sortZToA": "Z tot A",
   "submitReport": "Melding indienen",
   "subscriptionSection": "Abonnement",
-  "trashBulkDeleteConfirm": "{count} recepten permanent verwijderen? Dit kan niet ongedaan worden gemaakt.",
-  "trashBulkDeleted": "{count} recepten verwijderd",
-  "trashBulkRestored": "{count} recepten hersteld",
+  "trashBulkDeleteConfirm": "{count} {count, plural, one{recept} other{recepten}} permanent verwijderen? Dit kan niet ongedaan worden gemaakt.",
+  "trashBulkDeleted": "{count} {count, plural, one{recept} other{recepten}} verwijderd",
+  "trashBulkRestored": "{count} {count, plural, one{recept} other{recepten}} hersteld",
   "trashDeletingAllRecipes": "Recepten verwijderen...",
-  "trashDeletingCount": "{count} recepten verwijderen...",
+  "trashDeletingCount": "{count} {count, plural, one{recept} other{recepten}} verwijderen...",
   "trashDeletingRecipes": "{count} recepten verwijderen...",
   "trashPermanentlyDeleteConfirm": "{count} {count, plural, =1{recept} other{recepten}} permanent verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "trashSelectedCount": "{count} geselecteerd",
-  "typeDeleteToConfirmAccount": "Typ DELETE om te bevestigen:",
+  "typeDeleteToConfirmAccount": "Typ VERWIJDER om te bevestigen:",
   "unfollow": "Ontvolgen",
   "unlockPremium": "Premium ontgrendelen",
   "viewPlansPrice": "Plannen bekijken: $ 6,99",
@@ -4151,7 +4151,7 @@
   "importNeedsReview": "Mogelijk is niet alles goed gelezen. Controleer na het importeren de ingrediënten en stappen.",
   "importingCount": "{current} van {total} importeren...",
   "importStopping": "Stoppen...",
-  "importStoppedCount": "{imported} van {total} recepten geïmporteerd",
+  "importStoppedCount": "{imported} van {total} {total, plural, one{recept} other{recepten}} geïmporteerd",
   "importSomeFailed": "{imported} geïmporteerd, {failed} mislukt",
   "importImagesNotSaved": "{count} {count, plural, =1{afbeelding kon} other{afbeeldingen konden}} niet worden opgeslagen",
   "importEntriesLeftOut": "{count} {count, plural, =1{item zonder ingrediënten of stappen is} other{items zonder ingrediënten of stappen zijn}} weggelaten",
@@ -4167,7 +4167,7 @@
   "scanNoRecipePdf": "Geen recept gevonden in de PDF. Controleer of de pagina's de ingrediënten of de stappen tonen, of plak in plaats daarvan de tekst.",
   "scanNoRecipeImage": "Geen recept gevonden in de afbeelding. Controleer of de foto de ingrediënten of de stappen toont, of plak in plaats daarvan de tekst.",
   "importLinksNotSaved": "koppelingen tussen recepten konden niet worden opgeslagen",
-  "importStoppedSomeFailed": "{imported} van {total} recepten geïmporteerd, {failed} mislukt",
+  "importStoppedSomeFailed": "{imported} van {total} {total, plural, one{recept} other{recepten}} geïmporteerd, {failed} mislukt",
   "importDuplicateCheckFailed": "duplicaten konden niet worden gecontroleerd",
   "scanProductFrom": "Gescand product van {brand}",
   "scanProductNoName": "Dit product heeft geen naam om aan de boodschappenlijst toe te voegen.",
@@ -4217,7 +4217,7 @@
   "isbnAddedTitle": "Toegevoegd aan je kookboeken",
   "isbnAddedBody": "Voeg nu de recepten toe die je eruit kookt.",
   "isbnAddRecipes": "Recepten uit dit boek toevoegen",
-  "isbnPages": "{count} pagina's",
+  "isbnPages": "{count} {count, plural, one{pagina} other{pagina's}}",
   "isbnScanBookDetected": "Dat is een boekbarcode. De kookboekscanner wordt geopend.",
   "isbnCameraUnavailable": "Camera niet beschikbaar. Je kunt het ISBN hieronder nog steeds typen.",
   "bookScanAction": "Pagina's scannen",
@@ -4603,7 +4603,7 @@
   "listGenReviewAdd": "Controleren & toevoegen",
   "listGenInRecipe": "in {recipe}",
   "listGenLinksTo": "{count, plural, =1{Gekoppeld aan 1 recept. Kies wat je wilt opnemen:} other{Gekoppeld aan {count} recepten. Kies wat je wilt opnemen:}}",
-  "listGenSelectedOf": "{selected}/{total} ingrediënten",
+  "listGenSelectedOf": "{selected}/{total} {total, plural, one{ingrediënt} other{ingrediënten}}",
   "listGenLinkedBadge": "gekoppeld",
   "listGenPantryBadge": "voorraad",
   "listGenSeeBelow": "Zie ‘{title}’ hieronder",
@@ -5506,5 +5506,50 @@
   "errorTryAgainHint": "Probeer het opnieuw.",
   "errorDeviceFull": "Er is niet genoeg ruimte op dit apparaat. Maak ruimte vrij en probeer het opnieuw.",
   "communityPublishTooLarge": "Dit kookboek heeft te veel foto's om te publiceren. Laat er een paar weg en probeer het opnieuw.",
-  "importRecipesUnreadable": "{count, plural, =1{1 recept in dit bestand kon niet worden gelezen en staat niet in de lijst.} other{{count} recepten in dit bestand konden niet worden gelezen en staan niet in de lijst.}}"
+  "importRecipesUnreadable": "{count, plural, =1{1 recept in dit bestand kon niet worden gelezen en staat niet in de lijst.} other{{count} recepten in dit bestand konden niet worden gelezen en staan niet in de lijst.}}",
+  "aiUntickHint": "Haal het vinkje weg bij recepten die je niet wilt importeren.",
+  "aiKeepCount": "{count} van {total} worden geïmporteerd.",
+  "aiNothingSelected": "Niets geselecteerd",
+  "aiHidePrompt": "Prompt verbergen",
+  "aiViewPrompt": "Prompt bekijken",
+  "aiIncludeRecipe": "{title} importeren",
+  "aiLeaveOutRecipe": "{title} weglaten",
+  "unitsDefaultIs": "Standaard: {system}",
+  "unitsDefaultOriginal": "Standaard: altijd zoals geschreven",
+  "unitsChangeDefault": "Standaard wijzigen in instellingen",
+  "exampleValue": "bijv. {example}",
+  "recipesMovedTo": "{count, plural, one{Verplaatst naar \"{name}\"} other{{count} recepten verplaatst naar \"{name}\"}}",
+  "recipesCopiedTo": "{count, plural, one{Gekopieerd naar \"{name}\"} other{{count} recepten gekopieerd naar \"{name}\"}}",
+  "quickAccessSortPriority": "Prioriteit",
+  "listGenPickAll": "Kies een recept voor elk ingrediënt",
+  "listGenTooManyRecipes": "Alleen de eerste {count} recepten worden gebruikt. Sommige gekoppelde recepten kunnen ontbreken.",
+  "listGenLinksTooDeep": "Deze recepten zijn over veel niveaus gekoppeld. Sommige kunnen ontbreken.",
+  "storeListTitle": "Boodschappenlijst van Recipe Spellbook",
+  "storeCreatingList": "Lijst maken op {store}...",
+  "nutriWarnFiber": "Vezels ({grams} g) lijken erg hoog. De meeste recepten hebben in totaal 5 tot 30 g.",
+  "nutriWarnSugar": "Suiker ({sugar} g) is meer dan alle koolhydraten ({carbs} g). Controleer de gekoppelde ingrediënten.",
+  "nutriWarnProtein": "Eiwit ({grams} g) is ongewoon hoog. Controleer de gekoppelde ingrediënten.",
+  "nutriWarnCalories": "De calorieën passen niet bij eiwit, koolhydraten en vet. Verwacht: ongeveer {calories} kcal.",
+  "nutriWarnFat": "Vet ({grams} g) lijkt hoog. Controleer de hoeveelheden boter en olie.",
+  "importedFromSource": "Geïmporteerd van {source}",
+  "importedFromWeb": "Geïmporteerd van het web",
+  "platformWeb": "het web",
+  "backupCollecting": "Gegevens verzamelen...",
+  "backupDownloadingPhotos": "{count, plural, one{{count} foto downloaden...} other{{count} foto's downloaden...}}",
+  "backupWriting": "Gegevens schrijven...",
+  "backupCompressing": "Comprimeren...",
+  "backupWritingPhotos": "{count, plural, one{Back-up met {count} foto schrijven...} other{Back-up met {count} foto's schrijven...}}",
+  "exportSaveRecipes": "Recepten opslaan",
+  "exportSaveBackup": "Volledige back-up opslaan",
+  "exportSubject": "Export van Recipe Spellbook",
+  "backupSubject": "Volledige back-up van Recipe Spellbook",
+  "importedCookbookName": "Geïmporteerd kookboek",
+  "nameImported": "{name} (geïmporteerd)",
+  "nameCopy": "{name} (kopie)",
+  "communityAnonymousChef": "Anonieme chef",
+  "untitled": "Naamloos",
+  "recipeRestingNote": "Rusten of koelen: {time}",
+  "shareSomeone": "Iemand",
+  "cookbookMember": "Lid",
+  "guidePictureLabel": "Schermafbeelding: {title}"
 }

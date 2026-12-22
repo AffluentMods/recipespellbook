@@ -263,7 +263,7 @@
     }
   },
   "trashExpiresToday": "Wygasa dziś",
-  "trashDaysLeft": "Pozostało {days} dni",
+  "trashDaysLeft": "{days, plural, one{Pozostał} few{Pozostały} many{Pozostało} other{Pozostało}} {days} {days, plural, one{dzień} few{dni} many{dni} other{dnia}}",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -380,7 +380,7 @@
   "cookbookAddCover": "Dodaj okładkę",
   "cookbookTapToAdd": "Dotknij, aby dodać obraz okładki",
   "cookbookDeleteTitle": "Usunąć książkę?",
-  "cookbookDeleteMessage": "Ta książka zawiera {count} przepisów. Zostaną przeniesione do kosza.",
+  "cookbookDeleteMessage": "Ta książka zawiera {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}. {count, plural, one{Zostanie przeniesiony} few{Zostaną przeniesione} many{Zostaną przeniesione} other{Zostaną przeniesione}} do kosza.",
   "@cookbookDeleteMessage": {
     "placeholders": {
       "count": {
@@ -789,7 +789,7 @@
   },
   "shoppingCategoryName": "Nazwa",
   "shoppingSearchIngredients": "Szukaj składników...",
-  "shoppingMappingsInfo": "Dotknij kategorię, aby zmienić lokalizację. ({count} mapowań)",
+  "shoppingMappingsInfo": "Dotknij kategorię, aby zmienić lokalizację. ({count} {count, plural, one{przypisanie} few{przypisania} many{przypisań} other{przypisania}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -854,7 +854,7 @@
   "addPhoto": "Dodaj zdjęcie",
   "addPhotoSubtitle": "Dotknij, aby wybrać z galerii lub aparatu",
   "viewAllRecipes": "Wyświetl wszystkie przepisy",
-  "recipesTotal": "{count} przepisów łącznie",
+  "recipesTotal": "{count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}} łącznie",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -995,7 +995,7 @@
   "itemName": "Nazwa produktu",
   "addToShoppingList": "Dodaj do listy zakupów",
   "addToList": "Dodaj do listy",
-  "addedItemsToList": "{count} produktów dodano do listy",
+  "addedItemsToList": "Dodano {count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}} do listy",
   "@addedItemsToList": {
     "placeholders": {
       "count": {
@@ -1224,7 +1224,7 @@
   "nutritionCalculationFailed": "Nie można obliczyć wartości odżywczych",
   "nutritionDisclaimer": "Wartości odżywcze są szacunkowe na podstawie danych USDA.",
   "nutritionPerServing": "Na porcję",
-  "nutritionServings": "{count} porcji",
+  "nutritionServings": "{count} {count, plural, one{porcja} few{porcje} many{porcji} other{porcji}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -1972,11 +1972,11 @@
   "aiTip2": "Możesz też zrobić zdjęcie przepisu i wkleić je z promptem",
   "aiTip3": "AI przekonwertuje przepisy ręcznie pisane, drukowane lub ze stron",
   "aiTip4": "Jeśli JSON ma błędy, poproś AI o poprawienie",
-  "aiServingsLabel": "{count} porcji",
+  "aiServingsLabel": "{count} {count, plural, one{porcja} few{porcje} many{porcji} other{porcji}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2113,7 +2113,7 @@
   },
   "shoppingListGeneratorTitle": "Generator listy zakupów",
   "exitShoppingListGeneratorQuestion": "Wyjść z generatora?",
-  "reviewAndAddItems": "Przejrzyj i dodaj ({count} produktów)",
+  "reviewAndAddItems": "Przejrzyj i dodaj ({count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}})",
   "@reviewAndAddItems": {
     "placeholders": {
       "count": {
@@ -2201,7 +2201,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "Usunąć {count} przepis(ów)?",
+  "deleteRecipesConfirm": "Usunąć {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2209,7 +2209,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Danie ustawione dla {count} przepis(ów)",
+  "courseSetForRecipes": "Danie ustawione dla {count} {count, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2258,7 +2258,7 @@
       }
     }
   },
-  "recipesFavorited": "{count} przepis(ów) dodano do ulubionych",
+  "recipesFavorited": "Dodano {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}} do ulubionych",
   "upgradeRecipeSpellbook": "Ulepsz Recipe Spellbook",
   "choosePlanSubtitle": "Wybierz odpowiedni plan dla swojej kuchni",
   "bestValue": "NAJLEPSZA WARTOŚĆ",
@@ -2327,7 +2327,7 @@
       }
     }
   },
-  "starterRecipesAdded": "{count} przepisów startowych dodano! 🎉",
+  "starterRecipesAdded": "Dodano {count} {count, plural, one{przepis startowy} few{przepisy startowe} many{przepisów startowych} other{przepisu startowego}}! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -2449,7 +2449,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "Ta książka zawiera {count} {count, plural, =1{przepis} few{przepisy} many{przepisów} other{przepisu}}. Zostaną przeniesione do kosza.\n\nCzy na pewno chcesz usunąć \"{name}\"?",
+  "cookbookDeleteWithRecipes": "Ta książka zawiera {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}. {count, plural, one{Zostanie przeniesiony} few{Zostaną przeniesione} many{Zostaną przeniesione} other{Zostaną przeniesione}} do kosza.\n\nCzy na pewno chcesz usunąć \"{name}\"?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -2639,10 +2639,10 @@
   "settingsShopping": "Zakupy i planowanie",
   "settingsManage": "Zarządzaj",
   "manageTags": "Zarządzaj tagami",
-  "tagsApplied": "{count} tagów zastosowanych",
+  "tagsApplied": "Zastosowano {count} {count, plural, one{tag} few{tagi} many{tagów} other{tagu}}",
   "tagsEditTitle": "Edytuj \"{name}\"",
   "tagsEditComingSoon": "Edytowanie tagów wkrótce!",
-  "tagsRecipeCount": "{count} przepisów",
+  "tagsRecipeCount": "{count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
   "communityMyPublications": "Moje publikacje",
   "communitySearchCookbooks": "Szukaj książek kucharskich...",
   "communitySortRecent": "Najnowsze",
@@ -2686,15 +2686,15 @@
   "communityReportSuccess": "Zgłoszenie wysłane. Dziękujemy!",
   "communitySignInToReport": "Zaloguj się, aby zgłosić treść",
   "communityDownloadFailed": "Pobieranie nie powiodło się",
-  "communityDownloadSuccess": "Pobrano \"{title}\", dodano {count} przepisów!",
+  "communityDownloadSuccess": "Pobrano \"{title}\", dodano {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}!",
   "communityDownloadFailedError": "Pobieranie nie powiodło się: {error}",
   "communityDownloadCount": "{count} pobrań",
   "communityDownloading": "Pobieranie...",
   "communityDownloadToMyCookbooks": "Pobierz do moich książek kucharskich",
   "communityPrepTime": "{minutes} min przygotowania",
   "communityCookTime": "{minutes}m gotowania",
-  "communityServingsCount": "{count} porcji",
-  "communityIngredientCount": "{count} składników",
+  "communityServingsCount": "{count} {count, plural, one{porcja} few{porcje} many{porcji} other{porcji}}",
+  "communityIngredientCount": "{count} {count, plural, one{składnik} few{składniki} many{składników} other{składnika}}",
   "deleteRecipesTrashMessage": "Przepisy zostaną przeniesione do kosza. Możesz je później przywrócić.",
   "hintTitleExample": "np. Szarlotka babci",
   "hintDescription": "Krótki opis przepisu",
@@ -2714,7 +2714,7 @@
   "scaleAdjustQuantities": "Dostosuj ilości składników",
   "scaleOriginalLabel": "1x (Oryginał)",
   "stepWillBeRemoved": "Ten krok zostanie trwale usunięty.",
-  "stepsWillBeRemoved": "Te {count} kroki zostaną trwale usunięte.",
+  "stepsWillBeRemoved": "{count, plural, one{Ten krok zostanie trwale usunięty} few{Te {count} kroki zostaną trwale usunięte} many{Te {count} kroków zostanie trwale usuniętych} other{Te {count} kroku zostanie trwale usunięte}}.",
   "stepCount": "{count, plural, =1{1 krok} few{{count} kroki} many{{count} kroków} other{{count} kroku}}",
   "instructionsNoSteps": "Brak instrukcji",
   "instructionsAddStepsGuide": "Dodaj kroki, aby poprowadzić przez przepis",
@@ -2793,7 +2793,7 @@
   "familyManage": "Zarządzaj swoją rodziną",
   "familyMemberRemoved": "{displayName} usunięto",
   "familyMembers": "Członkowie",
-  "familyMembersCount": "{current} z {max} członków",
+  "familyMembersCount": "{current} z {max} {max, plural, one{członka} few{członków} many{członków} other{członka}}",
   "familyNameHint": "Nazwa rodziny",
   "familyNewCodeGenerated": "Nowy kod zaproszenia wygenerowany",
   "familyOwner": "WŁAŚCICIEL",
@@ -2838,7 +2838,7 @@
   "settingsMyPublications": "Moje publikacje",
   "settingsMyPublicationsSubtitle": "Zarządzaj opublikowanymi książkami",
   "settingsShoppingPlanning": "Zakupy i planowanie",
-  "shoppingAddCountItems": "Dodaj {count} produktów",
+  "shoppingAddCountItems": "Dodaj {count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}}",
   "shoppingAddIngredient": "Dodaj składnik",
   "shoppingAddedItemName": "Dodano \"{name}\"",
   "shoppingAddedNotFound": "{added} dodano, {failed} nie znaleziono",
@@ -2848,7 +2848,7 @@
   "shoppingCouldNotAccessSource": "Nie można uzyskać dostępu do {source}",
   "shoppingCountAdded": "{count} dodano",
   "shoppingCreatingListOn": "Tworzenie listy na {provider}…",
-  "shoppingCurrentOfTotal": "{current} z {total} produktów",
+  "shoppingCurrentOfTotal": "{current} z {total} {total, plural, one{produktu} few{produktów} many{produktów} other{produktu}}",
   "shoppingDeleteListConfirm": "Czy na pewno chcesz usunąć \"{name}\"?",
   "shoppingErrorReadingImage": "Błąd odczytu obrazu: {error}",
   "shoppingExportFailed": "Eksport nie powiódł się: {error}",
@@ -2864,12 +2864,12 @@
   "shoppingImportedList": "Zaimportowana lista",
   "shoppingIngredientHint": "np. pierś z kurczaka, oliwa z oliwek",
   "shoppingIngredientName": "Nazwa składnika",
-  "shoppingIngredientsAvailable": "{count} składników dostępnych",
-  "shoppingItemsAddedCount": "{count} produktów dodano",
+  "shoppingIngredientsAvailable": "{count} {count, plural, one{składnik dostępny} few{składniki dostępne} many{składników dostępnych} other{składnika dostępnego}}",
+  "shoppingItemsAddedCount": "Dodano {count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}}",
   "shoppingItemsAddedSuccess": "Produkty dodane!",
-  "shoppingItemsCopiedToClipboard": "{count} produktów skopiowanych do schowka",
-  "shoppingItemsInCart": "{count} produktów w koszyku {provider}",
-  "shoppingItemsOnInstacartList": "{count} produktów na liście Instacart",
+  "shoppingItemsCopiedToClipboard": "Skopiowano {count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}} do schowka",
+  "shoppingItemsInCart": "{count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}} w koszyku {provider}",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, one{produkt} few{produkty} many{produktów} other{produktu}} na liście Instacart",
   "shoppingJustAdded": "Właśnie dodano",
   "shoppingListCopiedOpening": "Lista skopiowana! Otwieranie {name}...",
   "shoppingListReady": "Lista zakupów gotowa!",
@@ -2894,7 +2894,7 @@
   "transferDeviceMobileApp": "aplikacja mobilna",
   "transferDeviceThisDevice": "to urządzenie",
   "transferExplanation": "Przenieś wszystkie przepisy, książki kucharskie i plany posiłków z {currentDevice} na {targetDevice}. To jednorazowe kopiowanie, nie synchronizacja.",
-  "transferImportedSuccess": "{count} elementów zaimportowano pomyślnie.",
+  "transferImportedSuccess": "{count, plural, =0{Nie zaimportowano niczego nowego.} one{Zaimportowano {count} element.} few{Zaimportowano {count} elementy.} many{Zaimportowano {count} elementów.} other{Zaimportowano {count} elementu.}}",
   "transferOr": "LUB",
   "transferReceiveOn": "Odbierz na {device}",
   "transferSendFrom": "Wyślij z {device}",
@@ -2915,7 +2915,7 @@
   "importGuideTime30Sec": "30 sek",
   "importGuideTime1Min": "1 min",
   "importGuideTime2To5Min": "2-5 min",
-  "importGuideStepsCount": "{count} kroków",
+  "importGuideStepsCount": "{count} {count, plural, one{krok} few{kroki} many{kroków} other{kroku}}",
   "importGuideCategorySocial": "Media społecznościowe",
   "importGuideCategoryWebsites": "Strony internetowe",
   "importGuideCategoryPhotos": "Zdjęcia i pliki",
@@ -3164,7 +3164,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} zdjęć dołączonych",
+  "communityDownloadImagesIncluded": "Dołączono {count} {count, plural, one{zdjęcie} few{zdjęcia} many{zdjęć} other{zdjęcia}}",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -3205,7 +3205,7 @@
       }
     }
   },
-  "communityStepCount": "{count} kroków",
+  "communityStepCount": "{count} {count, plural, one{krok} few{kroki} many{kroków} other{kroku}}",
   "@communityStepCount": {
     "placeholders": {
       "count": {
@@ -3260,7 +3260,7 @@
       }
     }
   },
-  "communityPublishRejected": "{count} odrzucone przez moderację",
+  "communityPublishRejected": "Nie udało się przesłać {count} {count, plural, one{zdjęcia} few{zdjęć} many{zdjęć} other{zdjęcia}}",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -3447,7 +3447,7 @@
   "faqImportFailedSubtitle": "Najczęstsze przyczyny i rozwiązania",
   "faqImportFailedTitle": "Dlaczego import się nie powiódł?",
   "faqSeeHowTo": "Zobacz przewodnik",
-  "faqStepsCount": "{count} kroków",
+  "faqStepsCount": "{count} {count, plural, one{krok} few{kroki} many{kroków} other{kroku}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -3530,7 +3530,7 @@
   "nutritionTipMatch": "Dotknij składnika, aby zmienić dopasowanie USDA",
   "nutritionTipSaved": "Twoje poprawki są zapisywane dla przyszłych przepisów",
   "nutritionTipSpecific": "Wybierz konkretne rodzaje (np. „mąka pszenna” zamiast samego „mąka”)",
-  "scanLittleTextImage": "Wykryto bardzo mało tekstu ({count} znaków). Spróbuj wyraźniejszego zdjęcia z lepszym oświetleniem lub użyj opcji wklejania tekstu.",
+  "scanLittleTextImage": "Wykryto bardzo mało tekstu ({count} {count, plural, one{znak} few{znaki} many{znaków} other{znaku}}). Spróbuj wyraźniejszego zdjęcia z lepszym oświetleniem lub użyj opcji wklejania tekstu.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -3538,7 +3538,7 @@
       }
     }
   },
-  "scanLittleTextPdf": "Wykryto bardzo mało tekstu w PDF ({count} znaków). Skan może być zbyt rozmazany. Spróbuj PDF lepszej jakości lub użyj opcji wklejania tekstu.",
+  "scanLittleTextPdf": "Wykryto bardzo mało tekstu w PDF ({count} {count, plural, one{znak} few{znaki} many{znaków} other{znaku}}). Skan może być zbyt rozmazany. Spróbuj PDF lepszej jakości lub użyj opcji wklejania tekstu.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -3695,7 +3695,7 @@
   "accountReportsResolved": "Zgłoszenie konta rozwiązane",
   "adminAllClear": "Wszystko czyste!",
   "adminApprove": "Zatwierdź",
-  "adminByPublisher": "Autor: {name}, {count} przepisów",
+  "adminByPublisher": "Autor: {name}, {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
   "adminContentRemovedResolved": "Treść usunięta i zgłoszenie rozwiązane",
   "adminDismissFlag": "Odrzuć flagę",
   "adminDismissReport": "Odrzuć zgłoszenie",
@@ -3767,7 +3767,7 @@
   "communityNoRecipesYet": "Brak przepisów społeczności",
   "communityNoTagsFound": "Nie znaleziono tagów dla \"{query}\"",
   "communityNotCurrentlyRated": "Jeszcze nieoceniony",
-  "communityPartialDownloadSuccess": "{count} przepisów zapisanych z \"{title}\"",
+  "communityPartialDownloadSuccess": "Zapisano {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}} z \"{title}\"",
   "communityPublishAnotherCookbook": "+ Opublikuj kolejną książkę kucharską",
   "communityPublishInProgress": "Publikowanie w toku, najpierw anuluj przesyłanie",
   "communityPublishToShare": "Opublikuj książkę kucharską, aby podzielić się przepisami ze wszystkimi!",
@@ -3836,7 +3836,7 @@
   "cravingCookThis": "Ugotuj ten przepis",
   "cravingCountSelected": "{count} wybranych",
   "cravingFindRecipes": "Znajdź przepisy",
-  "cravingFoundRecipes": "Znaleziono {count} przepisów pasujących do Twojego nastroju",
+  "cravingFoundRecipes": "Znaleziono {count} {count, plural, one{przepis pasujący} few{przepisy pasujące} many{przepisów pasujących} other{przepisu pasującego}} do Twojego nastroju",
   "cravingMoodFilling": "Sycący",
   "cravingMoodHint": "Znajdziemy coś, co polubisz",
   "cravingMoodLight": "Lekki",
@@ -3918,13 +3918,13 @@
   "menuDrawerSettingsSubtitle": "Motyw, język i preferencje",
   "menuDrawerTransferSubtitle": "Przenoś przepisy między urządzeniami",
   "menuDrawerYourStuff": "Twoje rzeczy",
-  "mergeCookbooksButton": "Połącz {count} książek kucharskich",
+  "mergeCookbooksButton": "Połącz {count} {count, plural, one{książkę kucharską} few{książki kucharskie} many{książek kucharskich} other{książki kucharskiej}}",
   "mergeCookbooksCancel": "Anuluj",
-  "mergeCookbooksCreated": "Utworzono \"{name}\" z {count} przepisami",
+  "mergeCookbooksCreated": "Utworzono \"{name}\" z {count} {count, plural, one{przepisem} few{przepisami} many{przepisami} other{przepisu}}",
   "mergeCookbooksDefaultName": "Połączona książka kucharska",
   "mergeCookbooksFailed": "Łączenie nie powiodło się: {error}",
   "mergeCookbooksMenu": "Połącz książki kucharskie",
-  "mergeCookbooksMerging": "Łączenie {count} przepisów...",
+  "mergeCookbooksMerging": "Łączenie {count} {count, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}...",
   "mergeCookbooksNameLabel": "Nazwa nowej książki kucharskiej",
   "mergeCookbooksNeedTwo": "Potrzebujesz co najmniej 2 książek kucharskich do połączenia",
   "mergeCookbooksNoRecipes": "Brak przepisów do połączenia",
@@ -3988,15 +3988,15 @@
   "premiumActive": "Premium: aktywny",
   "publishCookbookToStart": "Opublikuj książkę kucharską, aby zacząć budować statystyki",
   "recipeListCopyToCookbook": "Kopiuj do książki kucharskiej",
-  "recipeListCopyingRecipes": "Kopiowanie {count} przepisów...",
+  "recipeListCopyingRecipes": "Kopiowanie {count} {count, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}...",
   "recipeListCreateAnotherFirst": "Najpierw utwórz inną książkę kucharską",
   "recipeListCreateCookbookFirst": "Najpierw utwórz inną książkę kucharską",
   "recipeListDeselectAll": "Odznacz wszystko",
   "recipeListMoveToCookbook": "Przenieś do książki kucharskiej",
-  "recipeListMovingRecipes": "Przenoszenie {count} przepisów...",
+  "recipeListMovingRecipes": "Przenoszenie {count} {count, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}...",
   "recipeListPinned": "Przypięty",
-  "recipeListRecipesCopied": "{count} przepisów skopiowanych",
-  "recipeListRecipesMoved": "{count} przepisów przeniesionych",
+  "recipeListRecipesCopied": "Skopiowano {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
+  "recipeListRecipesMoved": "Przeniesiono {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
   "recipeListSelectAll": "Zaznacz wszystko",
   "recipeListSizeLarge": "Duży",
   "recipeListSizeMedium": "Średni",
@@ -4024,7 +4024,7 @@
   "shareViewerHoursRemaining": "Pozostało {hours} godz.",
   "shareViewerMinutesRemaining": "Pozostało {minutes} min",
   "shareViewerNoConnection": "Brak połączenia z internetem",
-  "shareViewerRecipeCount": "{count} przepisów",
+  "shareViewerRecipeCount": "{count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
   "shareViewerSharedBy": "Udostępnione przez {name}",
   "shareViewerSharedRecipe": "Udostępniony przepis",
   "shareViewerUntitled": "Przepis bez tytułu",
@@ -4038,15 +4038,15 @@
   "sortZToA": "Z do A",
   "submitReport": "Wyślij zgłoszenie",
   "subscriptionSection": "Subskrypcja",
-  "trashBulkDeleteConfirm": "Trwale usunąć {count} przepisów? Tej operacji nie można cofnąć.",
-  "trashBulkDeleted": "{count} przepisów usuniętych",
-  "trashBulkRestored": "{count} przepisów przywróconych",
+  "trashBulkDeleteConfirm": "Trwale usunąć {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}? Tej operacji nie można cofnąć.",
+  "trashBulkDeleted": "Usunięto {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
+  "trashBulkRestored": "Przywrócono {count} {count, plural, one{przepis} few{przepisy} many{przepisów} other{przepisu}}",
   "trashDeletingAllRecipes": "Usuwanie przepisów...",
-  "trashDeletingCount": "Usuwanie {count} przepisów...",
+  "trashDeletingCount": "Usuwanie {count} {count, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}...",
   "trashDeletingRecipes": "Usuwanie {count} przepisów...",
   "trashPermanentlyDeleteConfirm": "Trwale usunąć {count} przepisów? Tej operacji nie można cofnąć.",
   "trashSelectedCount": "{count} zaznaczonych",
-  "typeDeleteToConfirmAccount": "Wpisz DELETE, aby potwierdzić:",
+  "typeDeleteToConfirmAccount": "Wpisz USUŃ, aby potwierdzić:",
   "unfollow": "Przestań obserwować",
   "unlockPremium": "Odblokuj Premium",
   "viewPlansPrice": "Pokaż plany: $6.99",
@@ -4151,7 +4151,7 @@
   "importNeedsReview": "Część treści mogła zostać odczytana niepoprawnie. Po imporcie sprawdź składniki i kroki.",
   "importingCount": "Importowanie {current} z {total}...",
   "importStopping": "Zatrzymywanie...",
-  "importStoppedCount": "Zaimportowano {imported} z {total} przepisów",
+  "importStoppedCount": "Zaimportowano {imported} z {total} {total, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}",
   "importSomeFailed": "Zaimportowano: {imported}, błędy: {failed}",
   "importImagesNotSaved": "nie udało się zapisać {count, plural, one{{count} obrazu} few{{count} obrazów} many{{count} obrazów} other{{count} obrazu}}",
   "importEntriesLeftOut": "Pominięto {count, plural, one{{count} pozycję} few{{count} pozycje} many{{count} pozycji} other{{count} pozycji}} bez składników i kroków",
@@ -4167,7 +4167,7 @@
   "scanNoRecipePdf": "W pliku PDF nie znaleziono przepisu. Sprawdź, czy strony pokazują składniki lub kroki, albo wklej zamiast tego tekst.",
   "scanNoRecipeImage": "Na obrazie nie znaleziono przepisu. Sprawdź, czy zdjęcie pokazuje składniki lub kroki, albo wklej zamiast tego tekst.",
   "importLinksNotSaved": "nie udało się zapisać powiązań między przepisami",
-  "importStoppedSomeFailed": "Zaimportowano {imported} z {total} przepisów, błędy: {failed}",
+  "importStoppedSomeFailed": "Zaimportowano {imported} z {total} {total, plural, one{przepisu} few{przepisów} many{przepisów} other{przepisu}}, błędy: {failed}",
   "importDuplicateCheckFailed": "nie udało się sprawdzić duplikatów",
   "scanProductFrom": "Zeskanowany produkt marki {brand}",
   "scanProductNoName": "Ten produkt nie ma nazwy, którą można dodać do listy zakupów.",
@@ -4603,7 +4603,7 @@
   "listGenReviewAdd": "Przejrzyj i dodaj",
   "listGenInRecipe": "w przepisie {recipe}",
   "listGenLinksTo": "{count, plural, =1{Połączony z 1 przepisem. Wybierz, czy go uwzględnić:} few{Połączony z {count} przepisami. Wybierz, które uwzględnić:} many{Połączony z {count} przepisami. Wybierz, które uwzględnić:} other{Połączony z {count} przepisami. Wybierz, które uwzględnić:}}",
-  "listGenSelectedOf": "{selected}/{total} składników",
+  "listGenSelectedOf": "{selected}/{total} {total, plural, one{składnika} few{składników} many{składników} other{składnika}}",
   "listGenLinkedBadge": "połączony",
   "listGenPantryBadge": "spiżarnia",
   "listGenSeeBelow": "Zobacz „{title}” poniżej",
@@ -5506,5 +5506,50 @@
   "errorTryAgainHint": "Spróbuj ponownie.",
   "errorDeviceFull": "Na tym urządzeniu brakuje miejsca. Zwolnij miejsce i spróbuj ponownie.",
   "communityPublishTooLarge": "Ta książka kucharska ma za dużo zdjęć, aby ją opublikować. Pomiń część z nich i spróbuj ponownie.",
-  "importRecipesUnreadable": "{count, plural, =1{Nie udało się odczytać 1 przepisu z tego pliku i nie ma go na liście.} other{Nie udało się odczytać {count} przepisów z tego pliku i nie ma ich na liście.}}"
+  "importRecipesUnreadable": "{count, plural, =1{Nie udało się odczytać 1 przepisu z tego pliku i nie ma go na liście.} other{Nie udało się odczytać {count} przepisów z tego pliku i nie ma ich na liście.}}",
+  "aiUntickHint": "Odznacz te, których nie chcesz importować.",
+  "aiKeepCount": "Do zaimportowania: {count} z {total}.",
+  "aiNothingSelected": "Nic nie wybrano",
+  "aiHidePrompt": "Ukryj prompt",
+  "aiViewPrompt": "Pokaż prompt",
+  "aiIncludeRecipe": "Importuj: {title}",
+  "aiLeaveOutRecipe": "Pomiń: {title}",
+  "unitsDefaultIs": "Domyślnie: {system}",
+  "unitsDefaultOriginal": "Domyślnie: zawsze jak w przepisie",
+  "unitsChangeDefault": "Zmień domyślne w ustawieniach",
+  "exampleValue": "np. {example}",
+  "recipesMovedTo": "{count, plural, one{Przeniesiono {count} przepis do \"{name}\"} few{Przeniesiono {count} przepisy do \"{name}\"} many{Przeniesiono {count} przepisów do \"{name}\"} other{Przeniesiono {count} przepisu do \"{name}\"}}",
+  "recipesCopiedTo": "{count, plural, one{Skopiowano {count} przepis do \"{name}\"} few{Skopiowano {count} przepisy do \"{name}\"} many{Skopiowano {count} przepisów do \"{name}\"} other{Skopiowano {count} przepisu do \"{name}\"}}",
+  "quickAccessSortPriority": "Priorytet",
+  "listGenPickAll": "Wybierz przepis dla każdego składnika",
+  "listGenTooManyRecipes": "Używane są tylko pierwsze przepisy (limit: {count}). Może brakować niektórych powiązanych przepisów.",
+  "listGenLinksTooDeep": "Te przepisy są powiązane na wielu poziomach. Niektórych może brakować.",
+  "storeListTitle": "Lista zakupów z Recipe Spellbook",
+  "storeCreatingList": "Tworzenie listy w {store}...",
+  "nutriWarnFiber": "Błonnik ({grams} g) wydaje się bardzo wysoki. Większość przepisów ma łącznie od 5 do 30 g.",
+  "nutriWarnSugar": "Cukru ({sugar} g) jest więcej niż wszystkich węglowodanów ({carbs} g). Sprawdź dopasowanie składników.",
+  "nutriWarnProtein": "Białko ({grams} g) jest nietypowo wysokie. Sprawdź dopasowanie składników.",
+  "nutriWarnCalories": "Kalorie nie zgadzają się z białkiem, węglowodanami i tłuszczem. Oczekiwano około {calories} kcal.",
+  "nutriWarnFat": "Tłuszcz ({grams} g) wydaje się wysoki. Sprawdź ilości masła i oleju.",
+  "importedFromSource": "Zaimportowano z: {source}",
+  "importedFromWeb": "Zaimportowano z internetu",
+  "platformWeb": "internet",
+  "backupCollecting": "Zbieranie danych...",
+  "backupDownloadingPhotos": "{count, plural, one{Pobieranie {count} zdjęcia...} few{Pobieranie {count} zdjęć...} many{Pobieranie {count} zdjęć...} other{Pobieranie {count} zdjęcia...}}",
+  "backupWriting": "Zapisywanie danych...",
+  "backupCompressing": "Kompresowanie...",
+  "backupWritingPhotos": "{count, plural, one{Zapisywanie kopii z {count} zdjęciem...} few{Zapisywanie kopii z {count} zdjęciami...} many{Zapisywanie kopii z {count} zdjęciami...} other{Zapisywanie kopii z {count} zdjęcia...}}",
+  "exportSaveRecipes": "Zapisz przepisy",
+  "exportSaveBackup": "Zapisz pełną kopię zapasową",
+  "exportSubject": "Eksport z Recipe Spellbook",
+  "backupSubject": "Pełna kopia zapasowa Recipe Spellbook",
+  "importedCookbookName": "Zaimportowana książka",
+  "nameImported": "{name} (import)",
+  "nameCopy": "{name} (kopia)",
+  "communityAnonymousChef": "Anonimowy kucharz",
+  "untitled": "Bez tytułu",
+  "recipeRestingNote": "Odpoczynek lub chłodzenie: {time}",
+  "shareSomeone": "Ktoś",
+  "cookbookMember": "Członek",
+  "guidePictureLabel": "Zrzut ekranu: {title}"
 }

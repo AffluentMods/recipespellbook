@@ -527,18 +527,18 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
 
     // Fiber check (>50g per serving is suspicious)
     if (nutrition.fiber != null && nutrition.fiber! > 50) {
-      warnings.add('⚠️ Fiber (${nutrition.fiber!.round()}g) seems very high. Typical recipes have 5-30g total.');
+      warnings.add('⚠️ ${l10n.nutriWarnFiber(nutrition.fiber!.round())}');
     }
 
     // Sugar exceeds carbs (impossible)
     if (nutrition.sugar != null && nutrition.carbohydrates != null &&
         nutrition.sugar! > nutrition.carbohydrates!) {
-      warnings.add('⚠️ Sugar (${nutrition.sugar!.round()}g) exceeds total carbs (${nutrition.carbohydrates!.round()}g). Check ingredient matches.');
+      warnings.add('⚠️ ${l10n.nutriWarnSugar(nutrition.sugar!.round(), nutrition.carbohydrates!.round())}');
     }
 
     // Protein check (>100g per serving is unusual for most recipes)
     if (nutrition.protein != null && nutrition.protein! > 100) {
-      warnings.add('⚠️ Protein (${nutrition.protein!.round()}g) is unusually high. Verify ingredient matches.');
+      warnings.add('⚠️ ${l10n.nutriWarnProtein(nutrition.protein!.round())}');
     }
 
     // Calories sanity check (basic macro math)
@@ -549,13 +549,13 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
           (nutrition.fat! * 9);
       final diff = (nutrition.calories! - calculatedCal).abs();
       if (diff > 200) {
-        warnings.add('⚠️ Calories may be inconsistent with macros. Expected ~${calculatedCal.round()} from P/C/F.');
+        warnings.add('⚠️ ${l10n.nutriWarnCalories(calculatedCal.round())}');
       }
     }
 
     // Fat check
     if (nutrition.fat != null && nutrition.fat! > 150) {
-      warnings.add('⚠️ Fat (${nutrition.fat!.round()}g) seems high. Check butter/oil amounts.');
+      warnings.add('⚠️ ${l10n.nutriWarnFat(nutrition.fat!.round())}');
     }
 
     return warnings;
@@ -673,7 +673,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
                 if (_editedIngredients.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    '${_editedIngredients.length} manually edited',
+                    l10n.nutriSheetManuallyEdited(_editedIngredients.length),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: c.accentText,
                       fontWeight: FontWeight.w600,
@@ -742,7 +742,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
                         Icon(Icons.people_outline_rounded, size: 14, color: c.textTertiary),
                         const SizedBox(width: 4),
                         Text(
-                          '${widget.servings} servings',
+                          l10n.printLabelServes(widget.servings),
                           style: theme.textTheme.labelSmall?.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -911,7 +911,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
                   borderRadius: Radii.smAll,
                 ),
                 child: Text(
-                  '${item.nutrition!.calories!.round()} cal',
+                  AppLocalizations.of(context)!.nutritionCalCount(item.nutrition!.calories!.round()),
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: c.textSecondary,

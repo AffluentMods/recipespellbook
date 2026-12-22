@@ -271,7 +271,7 @@ final router = GoRouter(
               cookbookId: extra?['cookbookId'] ?? 'starter',
               courseId: extra?['courseId'],
               categoryId: extra?['categoryId'],
-              title: extra?['title'] ?? 'Recipes',
+              title: extra?['title'] ?? AppLocalizations.of(context)!.recipesTitle,
             );
           },
         ),

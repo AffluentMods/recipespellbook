@@ -688,7 +688,7 @@ abstract class AppLocalizations {
   /// No description provided for @isbnPages.
   ///
   /// In en, this message translates to:
-  /// **'{count} pages'**
+  /// **'{count} {count, plural, =1{page} other{pages}}'**
   String isbnPages(int count);
 
   /// No description provided for @isbnScanBookDetected.
@@ -2002,7 +2002,7 @@ abstract class AppLocalizations {
   /// No description provided for @trashDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'{days} days left'**
+  /// **'{days} {days, plural, =1{day} other{days}} left'**
   String trashDaysLeft(int days);
 
   /// No description provided for @cookingModeTitle.
@@ -2410,7 +2410,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'This cookbook contains {count} recipes. They will be moved to trash.'**
+  /// **'This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. {count, plural, =1{It} other{They}} will be moved to trash.'**
   String cookbookDeleteMessage(int count);
 
   /// No description provided for @cookbookCannotDelete.
@@ -3880,7 +3880,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingMappingsInfo.
   ///
   /// In en, this message translates to:
-  /// **'Tap the category to change where an ingredient goes. ({count} mappings)'**
+  /// **'Tap the category to change where an ingredient goes. ({count} {count, plural, =1{mapping} other{mappings}})'**
   String shoppingMappingsInfo(int count);
 
   /// No description provided for @shoppingCategoryFor.
@@ -3940,7 +3940,7 @@ abstract class AppLocalizations {
   /// No description provided for @recipesTotal.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes total'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} total'**
   String recipesTotal(int count);
 
   /// No description provided for @coursesTitle.
@@ -5452,7 +5452,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionServings.
   ///
   /// In en, this message translates to:
-  /// **'{count} servings'**
+  /// **'{count} {count, plural, =1{serving} other{servings}}'**
   String nutritionServings(int count);
 
   /// No description provided for @nutritionIngredientBreakdown.
@@ -7720,7 +7720,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStoppedCount.
   ///
   /// In en, this message translates to:
-  /// **'{imported} of {total} recipes imported'**
+  /// **'{imported} of {total} {total, plural, =1{recipe} other{recipes}} imported'**
   String importStoppedCount(int imported, int total);
 
   /// No description provided for @importSomeFailed.
@@ -9058,8 +9058,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiServingsLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count} servings'**
-  String aiServingsLabel(String count);
+  /// **'{count} {count, plural, =1{serving} other{servings}}'**
+  String aiServingsLabel(int count);
 
   /// No description provided for @aiPrepLabel.
   ///
@@ -9580,13 +9580,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteRecipesConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete {count} recipe(s)?'**
+  /// **'Delete {count} {count, plural, =1{recipe} other{recipes}}?'**
   String deleteRecipesConfirm(int count);
 
   /// No description provided for @courseSetForRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Course set for {count} recipe(s)'**
+  /// **'Course set for {count} {count, plural, =1{recipe} other{recipes}}'**
   String courseSetForRecipes(int count);
 
   /// No description provided for @recipeImportedSuccess.
@@ -9670,7 +9670,7 @@ abstract class AppLocalizations {
   /// No description provided for @recipesFavorited.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipe(s) favorited'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} added to favorites'**
   String recipesFavorited(int count);
 
   /// No description provided for @upgradeRecipeSpellbook.
@@ -10066,7 +10066,7 @@ abstract class AppLocalizations {
   /// No description provided for @starterRecipesAdded.
   ///
   /// In en, this message translates to:
-  /// **'Added {count} starter recipes! 🎉'**
+  /// **'Added {count} starter {count, plural, =1{recipe} other{recipes}}! 🎉'**
   String starterRecipesAdded(int count);
 
   /// No description provided for @enterAtLeastOneNutrient.
@@ -10444,7 +10444,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookDeleteWithRecipes.
   ///
   /// In en, this message translates to:
-  /// **'This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. They will be moved to trash.\n\nAre you sure you want to delete \"{name}\"?'**
+  /// **'This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. {count, plural, =1{It} other{They}} will be moved to trash.\n\nAre you sure you want to delete \"{name}\"?'**
   String cookbookDeleteWithRecipes(int count, String name);
 
   /// No description provided for @cookbookDeleteConfirmNamed.
@@ -11716,7 +11716,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsApplied.
   ///
   /// In en, this message translates to:
-  /// **'{count} tags applied'**
+  /// **'{count} {count, plural, =1{tag} other{tags}} applied'**
   String tagsApplied(int count);
 
   /// No description provided for @tagsEditTitle.
@@ -11734,7 +11734,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsRecipeCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}}'**
   String tagsRecipeCount(int count);
 
   /// No description provided for @communityMyPublications.
@@ -11998,7 +11998,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityDownloadSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Downloaded \"{title}\", {count} recipes added!'**
+  /// **'Downloaded \"{title}\", {count} {count, plural, =1{recipe} other{recipes}} added!'**
   String communityDownloadSuccess(String title, int count);
 
   /// No description provided for @communityDownloadFailedError.
@@ -12040,13 +12040,13 @@ abstract class AppLocalizations {
   /// No description provided for @communityServingsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} servings'**
+  /// **'{count} {count, plural, =1{serving} other{servings}}'**
   String communityServingsCount(int count);
 
   /// No description provided for @communityIngredientCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} ingredients'**
+  /// **'{count} {count, plural, =1{ingredient} other{ingredients}}'**
   String communityIngredientCount(int count);
 
   /// No description provided for @deleteRecipesTrashMessage.
@@ -12166,7 +12166,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepsWillBeRemoved.
   ///
   /// In en, this message translates to:
-  /// **'These {count} steps will be permanently removed.'**
+  /// **'{count, plural, =1{This step} other{These {count} steps}} will be permanently removed.'**
   String stepsWillBeRemoved(int count);
 
   /// No description provided for @stepCount.
@@ -12598,7 +12598,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyMembersCount.
   ///
   /// In en, this message translates to:
-  /// **'{current} of {max} members'**
+  /// **'{current} of {max} {max, plural, =1{member} other{members}}'**
   String familyMembersCount(int current, int max);
 
   /// No description provided for @familyNameHint.
@@ -13030,7 +13030,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterApply.
   ///
   /// In en, this message translates to:
-  /// **'Show {count} results'**
+  /// **'Show {count} {count, plural, =1{result} other{results}}'**
   String filterApply(int count);
 
   /// No description provided for @filterNoMatches.
@@ -13312,7 +13312,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingAddCountItems.
   ///
   /// In en, this message translates to:
-  /// **'Add {count} items'**
+  /// **'Add {count} {count, plural, =1{item} other{items}}'**
   String shoppingAddCountItems(int count);
 
   /// No description provided for @shoppingAddIngredient.
@@ -13372,7 +13372,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingCurrentOfTotal.
   ///
   /// In en, this message translates to:
-  /// **'{current} of {total} items'**
+  /// **'{current} of {total} {total, plural, =1{item} other{items}}'**
   String shoppingCurrentOfTotal(int current, int total);
 
   /// No description provided for @shoppingDeleteListConfirm.
@@ -13468,13 +13468,13 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingIngredientsAvailable.
   ///
   /// In en, this message translates to:
-  /// **'{count} ingredients available'**
+  /// **'{count} {count, plural, =1{ingredient} other{ingredients}} available'**
   String shoppingIngredientsAvailable(int count);
 
   /// No description provided for @shoppingItemsAddedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} items added'**
+  /// **'{count} {count, plural, =1{item} other{items}} added'**
   String shoppingItemsAddedCount(int count);
 
   /// No description provided for @shoppingItemsAddedSuccess.
@@ -13486,19 +13486,19 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingItemsCopiedToClipboard.
   ///
   /// In en, this message translates to:
-  /// **'{count} items copied to clipboard'**
+  /// **'{count} {count, plural, =1{item} other{items}} copied to clipboard'**
   String shoppingItemsCopiedToClipboard(int count);
 
   /// No description provided for @shoppingItemsInCart.
   ///
   /// In en, this message translates to:
-  /// **'{count} items in your {provider} cart'**
+  /// **'{count} {count, plural, =1{item} other{items}} in your {provider} cart'**
   String shoppingItemsInCart(int count, String provider);
 
   /// No description provided for @shoppingItemsOnInstacartList.
   ///
   /// In en, this message translates to:
-  /// **'{count} items on your Instacart list'**
+  /// **'{count} {count, plural, =1{item} other{items}} on your Instacart list'**
   String shoppingItemsOnInstacartList(int count);
 
   /// No description provided for @shoppingJustAdded.
@@ -13774,7 +13774,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideStepsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} steps'**
+  /// **'{count} {count, plural, =1{step} other{steps}}'**
   String importGuideStepsCount(int count);
 
   /// No description provided for @importGuideCategorySocial.
@@ -14638,7 +14638,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqStepsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} steps'**
+  /// **'{count} {count, plural, =1{step} other{steps}}'**
   String faqStepsCount(int count);
 
   /// No description provided for @faqAddHeadersTitle.
@@ -15106,7 +15106,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityDownloadImagesIncluded.
   ///
   /// In en, this message translates to:
-  /// **'{count} photos included'**
+  /// **'{count} {count, plural, =1{photo} other{photos}} included'**
   String communityDownloadImagesIncluded(int count);
 
   /// No description provided for @communityDownloadTextOnly.
@@ -15310,7 +15310,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityPublishRejected.
   ///
   /// In en, this message translates to:
-  /// **'{count} images failed to upload'**
+  /// **'{count} {count, plural, =1{image} other{images}} failed to upload'**
   String communityPublishRejected(int count);
 
   /// No description provided for @communityConfigurePublication.
@@ -16336,7 +16336,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanLittleTextPdf.
   ///
   /// In en, this message translates to:
-  /// **'Very little text detected in PDF ({count} characters). The scan may be too blurry. Try a higher quality PDF, or use the Text paste option instead.'**
+  /// **'Very little text detected in PDF ({count} {count, plural, =1{character} other{characters}}). The scan may be too blurry. Try a higher quality PDF, or use the Text paste option instead.'**
   String scanLittleTextPdf(int count);
 
   /// No description provided for @scanNoRecipePdf.
@@ -16354,7 +16354,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanLittleTextImage.
   ///
   /// In en, this message translates to:
-  /// **'Very little text detected ({count} characters). Try a clearer photo with better lighting, or use the Text paste option instead.'**
+  /// **'Very little text detected ({count} {count, plural, =1{character} other{characters}}). Try a clearer photo with better lighting, or use the Text paste option instead.'**
   String scanLittleTextImage(int count);
 
   /// No description provided for @scanNoRecipeImage.
@@ -16582,7 +16582,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityPartialDownloadSuccess.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes saved from \"{title}\"'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} saved from \"{title}\"'**
   String communityPartialDownloadSuccess(int count, String title);
 
   /// No description provided for @communityCannotReportOwn.
@@ -17116,7 +17116,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminByPublisher.
   ///
   /// In en, this message translates to:
-  /// **'By {name}, {count} recipes'**
+  /// **'By {name}, {count} {count, plural, =1{recipe} other{recipes}}'**
   String adminByPublisher(String name, int count);
 
   /// No description provided for @adminApprove.
@@ -17332,13 +17332,13 @@ abstract class AppLocalizations {
   /// No description provided for @recipeListCopyingRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Copying {count} recipes...'**
+  /// **'Copying {count} {count, plural, =1{recipe} other{recipes}}...'**
   String recipeListCopyingRecipes(int count);
 
   /// No description provided for @recipeListMovingRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Moving {count} recipes...'**
+  /// **'Moving {count} {count, plural, =1{recipe} other{recipes}}...'**
   String recipeListMovingRecipes(int count);
 
   /// No description provided for @recipeListCreateAnotherFirst.
@@ -18040,7 +18040,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingFoundRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Found {count} recipes matching your vibe'**
+  /// **'Found {count} {count, plural, =1{recipe} other{recipes}} matching your vibe'**
   String cravingFoundRecipes(int count);
 
   /// No description provided for @cravingNothingFound.
@@ -18136,13 +18136,13 @@ abstract class AppLocalizations {
   /// No description provided for @mergeCookbooksMerging.
   ///
   /// In en, this message translates to:
-  /// **'Merging {count} recipes...'**
+  /// **'Merging {count} {count, plural, =1{recipe} other{recipes}}...'**
   String mergeCookbooksMerging(int count);
 
   /// No description provided for @mergeCookbooksCreated.
   ///
   /// In en, this message translates to:
-  /// **'Created \"{name}\" with {count} recipes'**
+  /// **'Created \"{name}\" with {count} {count, plural, =1{recipe} other{recipes}}'**
   String mergeCookbooksCreated(String name, int count);
 
   /// No description provided for @mergeCookbooksFailed.
@@ -18154,7 +18154,7 @@ abstract class AppLocalizations {
   /// No description provided for @mergeCookbooksButton.
   ///
   /// In en, this message translates to:
-  /// **'Merge {count} cookbooks'**
+  /// **'Merge {count} {count, plural, =1{cookbook} other{cookbooks}}'**
   String mergeCookbooksButton(int count);
 
   /// No description provided for @mergeCookbooksCancel.
@@ -18406,13 +18406,13 @@ abstract class AppLocalizations {
   /// No description provided for @recipeListRecipesCopied.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes copied'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} copied'**
   String recipeListRecipesCopied(int count);
 
   /// No description provided for @recipeListRecipesMoved.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes moved'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} moved'**
   String recipeListRecipesMoved(int count);
 
   /// No description provided for @selectAllBar.
@@ -18490,25 +18490,25 @@ abstract class AppLocalizations {
   /// No description provided for @trashBulkRestored.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes restored'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} restored'**
   String trashBulkRestored(int count);
 
   /// No description provided for @trashBulkDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete {count} recipes? This cannot be undone.'**
+  /// **'Permanently delete {count} {count, plural, =1{recipe} other{recipes}}? This cannot be undone.'**
   String trashBulkDeleteConfirm(int count);
 
   /// No description provided for @trashDeletingCount.
   ///
   /// In en, this message translates to:
-  /// **'Deleting {count} recipes...'**
+  /// **'Deleting {count} {count, plural, =1{recipe} other{recipes}}...'**
   String trashDeletingCount(int count);
 
   /// No description provided for @trashBulkDeleted.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes deleted'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}} deleted'**
   String trashBulkDeleted(int count);
 
   /// No description provided for @shareViewerExpired.
@@ -18550,7 +18550,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareViewerRecipeCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} recipes'**
+  /// **'{count} {count, plural, =1{recipe} other{recipes}}'**
   String shareViewerRecipeCount(int count);
 
   /// No description provided for @shareViewerUntitled.
@@ -19630,7 +19630,7 @@ abstract class AppLocalizations {
   /// No description provided for @importStoppedSomeFailed.
   ///
   /// In en, this message translates to:
-  /// **'{imported} of {total} recipes imported, {failed} failed'**
+  /// **'{imported} of {total} {total, plural, =1{recipe} other{recipes}} imported, {failed} failed'**
   String importStoppedSomeFailed(int imported, int total, int failed);
 
   /// No description provided for @importDuplicateCheckFailed.
@@ -20470,7 +20470,7 @@ abstract class AppLocalizations {
   /// No description provided for @listGenSelectedOf.
   ///
   /// In en, this message translates to:
-  /// **'{selected}/{total} ingredients'**
+  /// **'{selected}/{total} {total, plural, =1{ingredient} other{ingredients}}'**
   String listGenSelectedOf(int selected, int total);
 
   /// Small badge on an ingredient that links to another recipe.
@@ -25902,6 +25902,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 recipe in this file could not be read and is not in the list.} other{{count} recipes in this file could not be read and are not in the list.}}'**
   String importRecipesUnreadable(int count);
+
+  /// AI import, over several found recipes with checkboxes
+  ///
+  /// In en, this message translates to:
+  /// **'Untick any you don\'t want to import.'**
+  String get aiUntickHint;
+
+  /// AI import, how many of the found recipes stay ticked
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} will be imported.'**
+  String aiKeepCount(int count, int total);
+
+  /// AI import button while no recipe is ticked
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected'**
+  String get aiNothingSelected;
+
+  /// Link that folds the AI prompt text away
+  ///
+  /// In en, this message translates to:
+  /// **'Hide prompt'**
+  String get aiHidePrompt;
+
+  /// Link that shows the AI prompt text
+  ///
+  /// In en, this message translates to:
+  /// **'View prompt'**
+  String get aiViewPrompt;
+
+  /// Screen reader text of a ticked checkbox in the AI import
+  ///
+  /// In en, this message translates to:
+  /// **'Import {title}'**
+  String aiIncludeRecipe(String title);
+
+  /// Screen reader text of an unticked checkbox in the AI import
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out {title}'**
+  String aiLeaveOutRecipe(String title);
+
+  /// Under the link to the unit settings; system is US or Metric
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {system}'**
+  String unitsDefaultIs(String system);
+
+  /// Under the link to the unit settings when amounts are never converted
+  ///
+  /// In en, this message translates to:
+  /// **'Default: always as written'**
+  String get unitsDefaultOriginal;
+
+  /// Link in the unit sheet of a recipe to the settings
+  ///
+  /// In en, this message translates to:
+  /// **'Change the default in settings'**
+  String get unitsChangeDefault;
+
+  /// Hint in a number field, with an example number
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {example}'**
+  String exampleValue(String example);
+
+  /// Snackbar after moving recipes to another cookbook
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved to \"{name}\"} other{Moved {count} recipes to \"{name}\"}}'**
+  String recipesMovedTo(int count, String name);
+
+  /// Snackbar after copying recipes to another cookbook
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Copied to \"{name}\"} other{Copied {count} recipes to \"{name}\"}}'**
+  String recipesCopiedTo(int count, String name);
+
+  /// Sort order of the quick access page: planned meals first, then pinned, then recent
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get quickAccessSortPriority;
+
+  /// Button of the shopping list builder while a linked recipe is still to be chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a recipe for every ingredient'**
+  String get listGenPickAll;
+
+  /// Warning in the shopping list builder
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {count} recipes are used. Some linked recipes may be missing.'**
+  String listGenTooManyRecipes(int count);
+
+  /// Warning in the shopping list builder: recipes linked in recipes linked in recipes
+  ///
+  /// In en, this message translates to:
+  /// **'These recipes are linked many levels deep. Some of them may be missing.'**
+  String get listGenLinksTooDeep;
+
+  /// Title of the list the app makes in the shop (Instacart)
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Spellbook shopping list'**
+  String get storeListTitle;
+
+  /// Progress while the list is made in the shop; store is a brand name
+  ///
+  /// In en, this message translates to:
+  /// **'Creating the list on {store}...'**
+  String storeCreatingList(String store);
+
+  /// Warning in the nutrition sheet: a value looks wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Fiber ({grams} g) seems very high. Most recipes have 5 to 30 g in total.'**
+  String nutriWarnFiber(int grams);
+
+  /// Warning in the nutrition sheet: more sugar than carbohydrates cannot be
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar ({sugar} g) is more than all carbs ({carbs} g). Check the ingredient matches.'**
+  String nutriWarnSugar(int sugar, int carbs);
+
+  /// Warning in the nutrition sheet: a value looks wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Protein ({grams} g) is unusually high. Check the ingredient matches.'**
+  String nutriWarnProtein(int grams);
+
+  /// Warning in the nutrition sheet: calories do not fit protein, carbs and fat
+  ///
+  /// In en, this message translates to:
+  /// **'The calories do not fit the protein, carbs and fat. Expected about {calories} kcal.'**
+  String nutriWarnCalories(int calories);
+
+  /// Warning in the nutrition sheet: a value looks wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Fat ({grams} g) seems high. Check the butter and oil amounts.'**
+  String nutriWarnFat(int grams);
+
+  /// Pill over an imported recipe; source is a site or app name
+  ///
+  /// In en, this message translates to:
+  /// **'Imported from {source}'**
+  String importedFromSource(String source);
+
+  /// Pill over a recipe imported from a website
+  ///
+  /// In en, this message translates to:
+  /// **'Imported from the web'**
+  String get importedFromWeb;
+
+  /// The source of a recipe when it is just some website, in place of an app name
+  ///
+  /// In en, this message translates to:
+  /// **'the web'**
+  String get platformWeb;
+
+  /// Progress while a backup is made
+  ///
+  /// In en, this message translates to:
+  /// **'Collecting data...'**
+  String get backupCollecting;
+
+  /// Progress while a backup is made: photos that are only in the cloud
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading {count} photo...} other{Downloading {count} photos...}}'**
+  String backupDownloadingPhotos(int count);
+
+  /// Progress while a backup is made
+  ///
+  /// In en, this message translates to:
+  /// **'Writing data...'**
+  String get backupWriting;
+
+  /// Progress while a backup is made
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing...'**
+  String get backupCompressing;
+
+  /// Progress while the backup file is written
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Writing the backup with {count} photo...} other{Writing the backup with {count} photos...}}'**
+  String backupWritingPhotos(int count);
+
+  /// Title of the save dialog for exported recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Save recipes'**
+  String get exportSaveRecipes;
+
+  /// Title of the save dialog for a full backup
+  ///
+  /// In en, this message translates to:
+  /// **'Save full backup'**
+  String get exportSaveBackup;
+
+  /// Subject line when exported recipes are shared
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Spellbook export'**
+  String get exportSubject;
+
+  /// Subject line when a full backup is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Spellbook full backup'**
+  String get backupSubject;
+
+  /// Name for a cookbook in a backup that has none
+  ///
+  /// In en, this message translates to:
+  /// **'Imported cookbook'**
+  String get importedCookbookName;
+
+  /// Name of an imported cookbook or list when one with that name is here already
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (imported)'**
+  String nameImported(String name);
+
+  /// Title of a duplicated recipe
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (Copy)'**
+  String nameCopy(String name);
+
+  /// Shown for a community member who has set no name
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous chef'**
+  String get communityAnonymousChef;
+
+  /// A cookbook or recipe without a title
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get untitled;
+
+  /// Note added to an imported recipe: the time that is neither prep nor cook
+  ///
+  /// In en, this message translates to:
+  /// **'Resting or chilling: {time}'**
+  String recipeRestingNote(String time);
+
+  /// Who shared something, when no name is known
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get shareSomeone;
+
+  /// A member of a shared cookbook without a name
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get cookbookMember;
+
+  /// Screen reader text of a screenshot in a guide
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot: {title}'**
+  String guidePictureLabel(String title);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

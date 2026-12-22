@@ -536,7 +536,7 @@ class _FaqDetailScreen extends StatelessWidget {
                       description: step.description,
                       tip: step.tip,
                       picture: step.asset == null ? null : 'assets/images/faqs/${step.asset!.filename}',
-                      pictureLabel: step.asset?.description,
+                      pictureLabel: l10n.guidePictureLabel(step.title),
                     ),
                 ],
               ),

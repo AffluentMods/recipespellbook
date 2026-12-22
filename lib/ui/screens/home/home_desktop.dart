@@ -19,6 +19,7 @@ import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
 import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/app_text.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
@@ -458,7 +459,7 @@ class _ShoppingGlanceCardState extends ConsumerState<_ShoppingGlanceCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        unchecked.isEmpty ? list?.name ?? l10n.navShopping : l10n.homeToBuy(unchecked.length),
+                        unchecked.isEmpty ? (list == null ? l10n.navShopping : shownListName(l10n, list.id, list.name)) : l10n.homeToBuy(unchecked.length),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(

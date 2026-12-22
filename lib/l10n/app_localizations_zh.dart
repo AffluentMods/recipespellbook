@@ -5002,7 +5002,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiTip4 => '如果JSON有错误，请让AI修正它';
 
   @override
-  String aiServingsLabel(String count) {
+  String aiServingsLabel(int count) {
     return '$count人份';
   }
 
@@ -9778,7 +9778,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAccountWarning => '以下内容将被删除：\n· 所有保存的食谱\n· 所有食谱书\n· 社区发布内容\n· 所有账号数据\n\n此操作无法撤销。';
 
   @override
-  String get typeDeleteToConfirmAccount => '输入 DELETE 以确认：';
+  String get typeDeleteToConfirmAccount => '输入 删除 以确认：';
 
   @override
   String get deleteForever => '永久删除';
@@ -14925,5 +14925,192 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '此文件中有 $count 个食谱无法读取，未列出。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => '取消勾选不想导入的食谱。';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return '将导入 $total 个中的 $count 个。';
+  }
+
+  @override
+  String get aiNothingSelected => '未选择任何内容';
+
+  @override
+  String get aiHidePrompt => '隐藏提示词';
+
+  @override
+  String get aiViewPrompt => '查看提示词';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return '导入$title';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return '不导入$title';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return '默认：$system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => '默认：始终按原文';
+
+  @override
+  String get unitsChangeDefault => '在设置中更改默认值';
+
+  @override
+  String exampleValue(String example) {
+    return '例如 $example';
+  }
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个食谱移至“$name”',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个食谱复制到“$name”',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => '优先级';
+
+  @override
+  String get listGenPickAll => '请为每种食材选择食谱';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return '仅使用前 $count 个食谱，部分关联食谱可能缺失。';
+  }
+
+  @override
+  String get listGenLinksTooDeep => '这些食谱的关联层级很深，部分食谱可能缺失。';
+
+  @override
+  String get storeListTitle => 'Recipe Spellbook 购物清单';
+
+  @override
+  String storeCreatingList(String store) {
+    return '正在 $store 上创建清单...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return '膳食纤维（$grams 克）似乎过高。大多数食谱总共为 5 至 30 克。';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return '糖（$sugar 克）超过总碳水化合物（$carbs 克）。请检查食材匹配。';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return '蛋白质（$grams 克）异常偏高。请检查食材匹配。';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return '热量与蛋白质、碳水化合物和脂肪不符。预计约为 $calories 千卡。';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return '脂肪（$grams 克）似乎偏高。请检查黄油和油的用量。';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return '导入自 $source';
+  }
+
+  @override
+  String get importedFromWeb => '从网页导入';
+
+  @override
+  String get platformWeb => '网页';
+
+  @override
+  String get backupCollecting => '正在收集数据...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    return '正在下载 $count 张照片...';
+  }
+
+  @override
+  String get backupWriting => '正在写入数据...';
+
+  @override
+  String get backupCompressing => '正在压缩...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    return '正在写入包含 $count 张照片的备份...';
+  }
+
+  @override
+  String get exportSaveRecipes => '保存食谱';
+
+  @override
+  String get exportSaveBackup => '保存完整备份';
+
+  @override
+  String get exportSubject => 'Recipe Spellbook 导出';
+
+  @override
+  String get backupSubject => 'Recipe Spellbook 完整备份';
+
+  @override
+  String get importedCookbookName => '导入的食谱集';
+
+  @override
+  String nameImported(String name) {
+    return '$name（导入）';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name（副本）';
+  }
+
+  @override
+  String get communityAnonymousChef => '匿名厨师';
+
+  @override
+  String get untitled => '无标题';
+
+  @override
+  String recipeRestingNote(String time) {
+    return '静置或冷藏：$time';
+  }
+
+  @override
+  String get shareSomeone => '某人';
+
+  @override
+  String get cookbookMember => '成员';
+
+  @override
+  String guidePictureLabel(String title) {
+    return '截图：$title';
   }
 }

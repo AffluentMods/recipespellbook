@@ -16,6 +16,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../../../utils/taxonomy_translator.dart';
 import '../../../utils/friendly_error.dart';
+import '../../../utils/duration_format.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/platform_brand.dart';
 import '../../../theme/app_colors.dart';
@@ -974,7 +975,7 @@ class _RecipePreviewCard extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 _MetaChip(
                                   icon: Icons.timer_outlined,
-                                  label: _formatTime(recipe.prepTimeMinutes, recipe.cookTimeMinutes),
+                                  label: formatTotalDuration(AppLocalizations.of(context)!, recipe.prepTimeMinutes, recipe.cookTimeMinutes) ?? '',
                                   theme: theme,
                                 ),
                               ],
@@ -1056,13 +1057,6 @@ class _RecipePreviewCard extends StatelessWidget {
       case OwnExport.sourceApp: return 'Recipe Spellbook';
       default: return app;
     }
-  }
-
-  static String _formatTime(int? prep, int? cook) {
-    final total = (prep ?? 0) + (cook ?? 0);
-    if (total == 0) return '';
-    if (total >= 60) return '${total ~/ 60}h ${total % 60}m';
-    return '${total}m';
   }
 }
 

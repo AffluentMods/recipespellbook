@@ -113,7 +113,7 @@
   "isbnAddedTitle": "Added to your cookbooks",
   "isbnAddedBody": "Now add the recipes you cook from it.",
   "isbnAddRecipes": "Add recipes from this book",
-  "isbnPages": "{count} pages",
+  "isbnPages": "{count} {count, plural, =1{page} other{pages}}",
   "@isbnPages": {
     "placeholders": {
       "count": {
@@ -573,7 +573,7 @@
     }
   },
   "trashExpiresToday": "Expires today",
-  "trashDaysLeft": "{days} days left",
+  "trashDaysLeft": "{days} {days, plural, =1{day} other{days}} left",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -690,7 +690,7 @@
   "cookbookAddCover": "Add Cover",
   "cookbookTapToAdd": "Tap to add cover image",
   "cookbookDeleteTitle": "Delete Cookbook?",
-  "cookbookDeleteMessage": "This cookbook contains {count} recipes. They will be moved to trash.",
+  "cookbookDeleteMessage": "This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. {count, plural, =1{It} other{They}} will be moved to trash.",
   "@cookbookDeleteMessage": {
     "placeholders": {
       "count": {
@@ -1100,7 +1100,7 @@
   },
   "shoppingCategoryName": "Name",
   "shoppingSearchIngredients": "Search ingredients...",
-  "shoppingMappingsInfo": "Tap the category to change where an ingredient goes. ({count} mappings)",
+  "shoppingMappingsInfo": "Tap the category to change where an ingredient goes. ({count} {count, plural, =1{mapping} other{mappings}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -1165,7 +1165,7 @@
   "addPhoto": "Add Photo",
   "addPhotoSubtitle": "Tap to select from gallery or camera",
   "viewAllRecipes": "View All Recipes",
-  "recipesTotal": "{count} recipes total",
+  "recipesTotal": "{count} {count, plural, =1{recipe} other{recipes}} total",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -1535,7 +1535,7 @@
   "nutritionCalculationFailed": "Could not calculate nutrition",
   "nutritionDisclaimer": "Nutrition values are estimates based on USDA data. Actual values may vary depending on specific products, preparation methods, and portion sizes.",
   "nutritionPerServing": "Per Serving",
-  "nutritionServings": "{count} servings",
+  "nutritionServings": "{count} {count, plural, =1{serving} other{servings}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -2120,7 +2120,7 @@
     }
   },
   "importStopping": "Stopping...",
-  "importStoppedCount": "{imported} of {total} recipes imported",
+  "importStoppedCount": "{imported} of {total} {total, plural, =1{recipe} other{recipes}} imported",
   "@importStoppedCount": {
     "placeholders": {
       "imported": {
@@ -2534,11 +2534,11 @@
   "aiTip2": "You can also take a photo of a recipe and paste it with the prompt",
   "aiTip3": "The AI will convert handwritten, printed, or web recipes",
   "aiTip4": "If the JSON has errors, try telling the AI to fix it",
-  "aiServingsLabel": "{count} servings",
+  "aiServingsLabel": "{count} {count, plural, =1{serving} other{servings}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2764,7 +2764,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "Delete {count} recipe(s)?",
+  "deleteRecipesConfirm": "Delete {count} {count, plural, =1{recipe} other{recipes}}?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2772,7 +2772,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Course set for {count} recipe(s)",
+  "courseSetForRecipes": "Course set for {count} {count, plural, =1{recipe} other{recipes}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2821,7 +2821,7 @@
       }
     }
   },
-  "recipesFavorited": "{count} recipe(s) favorited",
+  "recipesFavorited": "{count} {count, plural, =1{recipe} other{recipes}} added to favorites",
   "upgradeRecipeSpellbook": "Upgrade Recipe Spellbook",
   "choosePlanSubtitle": "Choose the plan that fits your kitchen",
   "bestValue": "BEST VALUE",
@@ -2894,7 +2894,7 @@
       }
     }
   },
-  "starterRecipesAdded": "Added {count} starter recipes! 🎉",
+  "starterRecipesAdded": "Added {count} starter {count, plural, =1{recipe} other{recipes}}! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -3042,7 +3042,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. They will be moved to trash.\n\nAre you sure you want to delete \"{name}\"?",
+  "cookbookDeleteWithRecipes": "This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. {count, plural, =1{It} other{They}} will be moved to trash.\n\nAre you sure you want to delete \"{name}\"?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -3348,7 +3348,7 @@
   "settingsShopping": "Shopping & Planning",
   "settingsManage": "Manage",
   "manageTags": "Manage Tags",
-  "tagsApplied": "{count} tags applied",
+  "tagsApplied": "{count} {count, plural, =1{tag} other{tags}} applied",
   "@tagsApplied": {
     "placeholders": {
       "count": {
@@ -3365,7 +3365,7 @@
     }
   },
   "tagsEditComingSoon": "Tag editing coming soon!",
-  "tagsRecipeCount": "{count} recipes",
+  "tagsRecipeCount": "{count} {count, plural, =1{recipe} other{recipes}}",
   "@tagsRecipeCount": {
     "placeholders": {
       "count": {
@@ -3495,7 +3495,7 @@
   "communityReportSuccess": "Report submitted. Thank you!",
   "communitySignInToReport": "Sign in to report content",
   "communityDownloadFailed": "Download failed",
-  "communityDownloadSuccess": "Downloaded \"{title}\", {count} recipes added!",
+  "communityDownloadSuccess": "Downloaded \"{title}\", {count} {count, plural, =1{recipe} other{recipes}} added!",
   "@communityDownloadSuccess": {
     "placeholders": {
       "title": {
@@ -3540,7 +3540,7 @@
       }
     }
   },
-  "communityServingsCount": "{count} servings",
+  "communityServingsCount": "{count} {count, plural, =1{serving} other{servings}}",
   "@communityServingsCount": {
     "placeholders": {
       "count": {
@@ -3548,7 +3548,7 @@
       }
     }
   },
-  "communityIngredientCount": "{count} ingredients",
+  "communityIngredientCount": "{count} {count, plural, =1{ingredient} other{ingredients}}",
   "@communityIngredientCount": {
     "placeholders": {
       "count": {
@@ -3582,7 +3582,7 @@
   "scaleAdjustQuantities": "Adjust ingredient quantities",
   "scaleOriginalLabel": "1x (Original)",
   "stepWillBeRemoved": "This step will be permanently removed.",
-  "stepsWillBeRemoved": "These {count} steps will be permanently removed.",
+  "stepsWillBeRemoved": "{count, plural, =1{This step} other{These {count} steps}} will be permanently removed.",
   "@stepsWillBeRemoved": {
     "placeholders": {
       "count": {
@@ -3755,7 +3755,7 @@
     }
   },
   "familyMembers": "Members",
-  "familyMembersCount": "{current} of {max} members",
+  "familyMembersCount": "{current} of {max} {max, plural, =1{member} other{members}}",
   "@familyMembersCount": {
     "placeholders": {
       "current": {
@@ -3938,7 +3938,7 @@
   },
   "filterHasPhotosOnly": "Has photos only",
   "filterHasPhotosOnlySub": "Hide recipes without an image",
-  "filterApply": "Show {count} results",
+  "filterApply": "Show {count} {count, plural, =1{result} other{results}}",
   "@filterApply": {
     "placeholders": {
       "count": {
@@ -4089,7 +4089,7 @@
   "settingsMyPublications": "My publications",
   "settingsMyPublicationsSubtitle": "Manage your published cookbooks",
   "settingsShoppingPlanning": "Shopping and planning",
-  "shoppingAddCountItems": "Add {count} items",
+  "shoppingAddCountItems": "Add {count} {count, plural, =1{item} other{items}}",
   "@shoppingAddCountItems": {
     "placeholders": {
       "count": {
@@ -4158,7 +4158,7 @@
       }
     }
   },
-  "shoppingCurrentOfTotal": "{current} of {total} items",
+  "shoppingCurrentOfTotal": "{current} of {total} {total, plural, =1{item} other{items}}",
   "@shoppingCurrentOfTotal": {
     "placeholders": {
       "current": {
@@ -4212,7 +4212,7 @@
   "shoppingImportedList": "Imported List",
   "shoppingIngredientHint": "e.g., chicken breast, olive oil",
   "shoppingIngredientName": "Ingredient Name",
-  "shoppingIngredientsAvailable": "{count} ingredients available",
+  "shoppingIngredientsAvailable": "{count} {count, plural, =1{ingredient} other{ingredients}} available",
   "@shoppingIngredientsAvailable": {
     "placeholders": {
       "count": {
@@ -4220,7 +4220,7 @@
       }
     }
   },
-  "shoppingItemsAddedCount": "{count} items added",
+  "shoppingItemsAddedCount": "{count} {count, plural, =1{item} other{items}} added",
   "@shoppingItemsAddedCount": {
     "placeholders": {
       "count": {
@@ -4229,7 +4229,7 @@
     }
   },
   "shoppingItemsAddedSuccess": "Items added!",
-  "shoppingItemsCopiedToClipboard": "{count} items copied to clipboard",
+  "shoppingItemsCopiedToClipboard": "{count} {count, plural, =1{item} other{items}} copied to clipboard",
   "@shoppingItemsCopiedToClipboard": {
     "placeholders": {
       "count": {
@@ -4237,7 +4237,7 @@
       }
     }
   },
-  "shoppingItemsInCart": "{count} items in your {provider} cart",
+  "shoppingItemsInCart": "{count} {count, plural, =1{item} other{items}} in your {provider} cart",
   "@shoppingItemsInCart": {
     "placeholders": {
       "count": {
@@ -4248,7 +4248,7 @@
       }
     }
   },
-  "shoppingItemsOnInstacartList": "{count} items on your Instacart list",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, =1{item} other{items}} on your Instacart list",
   "@shoppingItemsOnInstacartList": {
     "placeholders": {
       "count": {
@@ -4372,7 +4372,7 @@
   "importGuideTime30Sec": "30 sec",
   "importGuideTime1Min": "1 min",
   "importGuideTime2To5Min": "2-5 min",
-  "importGuideStepsCount": "{count} steps",
+  "importGuideStepsCount": "{count} {count, plural, =1{step} other{steps}}",
   "@importGuideStepsCount": {
     "placeholders": {
       "count": {
@@ -4523,7 +4523,7 @@
   "faqHowToGuides": "How-to guides",
   "faqCommonQuestions": "Common questions",
   "faqSeeHowTo": "See how-to guide",
-  "faqStepsCount": "{count} steps",
+  "faqStepsCount": "{count} {count, plural, =1{step} other{steps}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -4615,7 +4615,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} photos included",
+  "communityDownloadImagesIncluded": "{count} {count, plural, =1{photo} other{photos}} included",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -4711,7 +4711,7 @@
       }
     }
   },
-  "communityPublishRejected": "{count} images failed to upload",
+  "communityPublishRejected": "{count} {count, plural, =1{image} other{images}} failed to upload",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -4986,7 +4986,7 @@
   "colorPickerSelect": "Select",
   "scanSelectPages": "Select multiple pages",
   "scanNoTextPdf": "No text found in PDF. Try using a clearer scan or the Text paste option instead.",
-  "scanLittleTextPdf": "Very little text detected in PDF ({count} characters). The scan may be too blurry. Try a higher quality PDF, or use the Text paste option instead.",
+  "scanLittleTextPdf": "Very little text detected in PDF ({count} {count, plural, =1{character} other{characters}}). The scan may be too blurry. Try a higher quality PDF, or use the Text paste option instead.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -4996,7 +4996,7 @@
   },
   "scanNoRecipePdf": "No recipe found in PDF. Check that the pages show the ingredients or the steps, or use the Text paste option instead.",
   "scanNoTextImage": "No text found in image. Try taking the photo in better lighting, or use the Text paste option instead.",
-  "scanLittleTextImage": "Very little text detected ({count} characters). Try a clearer photo with better lighting, or use the Text paste option instead.",
+  "scanLittleTextImage": "Very little text detected ({count} {count, plural, =1{character} other{characters}}). Try a clearer photo with better lighting, or use the Text paste option instead.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -5086,7 +5086,7 @@
   "communityFailedToSaveRating": "Failed to save rating. Please try again.",
   "communityDownloadingCookbook": "Downloading cookbook...",
   "communitySavingRecipes": "Saving recipes...",
-  "communityPartialDownloadSuccess": "{count} recipes saved from \"{title}\"",
+  "communityPartialDownloadSuccess": "{count} {count, plural, =1{recipe} other{recipes}} saved from \"{title}\"",
   "@communityPartialDownloadSuccess": {
     "placeholders": {
       "count": {
@@ -5254,7 +5254,7 @@
   "adminContentRemovedResolved": "Content removed & report resolved",
   "adminReportDismissed": "Report dismissed",
   "adminFailedToResolveReport": "Failed to resolve report",
-  "adminByPublisher": "By {name}, {count} recipes",
+  "adminByPublisher": "By {name}, {count} {count, plural, =1{recipe} other{recipes}}",
   "@adminByPublisher": {
     "placeholders": {
       "name": {
@@ -5335,7 +5335,7 @@
   "menuDrawerRating": "rating",
   "recipeListCopyToCookbook": "Copy to Cookbook",
   "recipeListMoveToCookbook": "Move to Cookbook",
-  "recipeListCopyingRecipes": "Copying {count} recipes...",
+  "recipeListCopyingRecipes": "Copying {count} {count, plural, =1{recipe} other{recipes}}...",
   "@recipeListCopyingRecipes": {
     "placeholders": {
       "count": {
@@ -5343,7 +5343,7 @@
       }
     }
   },
-  "recipeListMovingRecipes": "Moving {count} recipes...",
+  "recipeListMovingRecipes": "Moving {count} {count, plural, =1{recipe} other{recipes}}...",
   "@recipeListMovingRecipes": {
     "placeholders": {
       "count": {
@@ -5523,7 +5523,7 @@
   "cravingSourceBothTitle": "Both: surprise me",
   "cravingSourceBothSubtitle": "Mix of yours and community",
   "cravingReshuffle": "Reshuffle",
-  "cravingFoundRecipes": "Found {count} recipes matching your vibe",
+  "cravingFoundRecipes": "Found {count} {count, plural, =1{recipe} other{recipes}} matching your vibe",
   "@cravingFoundRecipes": {
     "placeholders": {
       "count": {
@@ -5546,7 +5546,7 @@
   "mergeCookbooksDefaultName": "Merged Cookbook",
   "mergeCookbooksNeedTwo": "You need at least 2 cookbooks to merge",
   "mergeCookbooksNoRecipes": "No recipes to merge",
-  "mergeCookbooksMerging": "Merging {count} recipes...",
+  "mergeCookbooksMerging": "Merging {count} {count, plural, =1{recipe} other{recipes}}...",
   "@mergeCookbooksMerging": {
     "placeholders": {
       "count": {
@@ -5554,7 +5554,7 @@
       }
     }
   },
-  "mergeCookbooksCreated": "Created \"{name}\" with {count} recipes",
+  "mergeCookbooksCreated": "Created \"{name}\" with {count} {count, plural, =1{recipe} other{recipes}}",
   "@mergeCookbooksCreated": {
     "placeholders": {
       "name": {
@@ -5573,7 +5573,7 @@
       }
     }
   },
-  "mergeCookbooksButton": "Merge {count} cookbooks",
+  "mergeCookbooksButton": "Merge {count} {count, plural, =1{cookbook} other{cookbooks}}",
   "@mergeCookbooksButton": {
     "placeholders": {
       "count": {
@@ -5650,7 +5650,7 @@
   "bulkMoveLabel": "Move",
   "bulkPinned": "Pinned",
   "recipeListCreateCookbookFirst": "Create another cookbook first",
-  "recipeListRecipesCopied": "{count} recipes copied",
+  "recipeListRecipesCopied": "{count} {count, plural, =1{recipe} other{recipes}} copied",
   "@recipeListRecipesCopied": {
     "placeholders": {
       "count": {
@@ -5658,7 +5658,7 @@
       }
     }
   },
-  "recipeListRecipesMoved": "{count} recipes moved",
+  "recipeListRecipesMoved": "{count} {count, plural, =1{recipe} other{recipes}} moved",
   "@recipeListRecipesMoved": {
     "placeholders": {
       "count": {
@@ -5695,7 +5695,7 @@
       }
     }
   },
-  "trashBulkRestored": "{count} recipes restored",
+  "trashBulkRestored": "{count} {count, plural, =1{recipe} other{recipes}} restored",
   "@trashBulkRestored": {
     "placeholders": {
       "count": {
@@ -5703,7 +5703,7 @@
       }
     }
   },
-  "trashBulkDeleteConfirm": "Permanently delete {count} recipes? This cannot be undone.",
+  "trashBulkDeleteConfirm": "Permanently delete {count} {count, plural, =1{recipe} other{recipes}}? This cannot be undone.",
   "@trashBulkDeleteConfirm": {
     "placeholders": {
       "count": {
@@ -5711,7 +5711,7 @@
       }
     }
   },
-  "trashDeletingCount": "Deleting {count} recipes...",
+  "trashDeletingCount": "Deleting {count} {count, plural, =1{recipe} other{recipes}}...",
   "@trashDeletingCount": {
     "placeholders": {
       "count": {
@@ -5719,7 +5719,7 @@
       }
     }
   },
-  "trashBulkDeleted": "{count} recipes deleted",
+  "trashBulkDeleted": "{count} {count, plural, =1{recipe} other{recipes}} deleted",
   "@trashBulkDeleted": {
     "placeholders": {
       "count": {
@@ -5747,7 +5747,7 @@
       }
     }
   },
-  "shareViewerRecipeCount": "{count} recipes",
+  "shareViewerRecipeCount": "{count} {count, plural, =1{recipe} other{recipes}}",
   "@shareViewerRecipeCount": {
     "placeholders": {
       "count": {
@@ -6111,7 +6111,7 @@
   "familyJoinInvalid": "This family invite isn't valid anymore",
   "familyJoinInvalidHint": "The invite code may have been changed. Ask for a new link, or paste another one.",
   "importLinksNotSaved": "links between recipes could not be saved",
-  "importStoppedSomeFailed": "{imported} of {total} recipes imported, {failed} failed",
+  "importStoppedSomeFailed": "{imported} of {total} {total, plural, =1{recipe} other{recipes}} imported, {failed} failed",
   "@importStoppedSomeFailed": {
     "placeholders": {
       "imported": {
@@ -6536,7 +6536,7 @@
       }
     }
   },
-  "listGenSelectedOf": "{selected}/{total} ingredients",
+  "listGenSelectedOf": "{selected}/{total} {total, plural, =1{ingredient} other{ingredients}}",
   "@listGenSelectedOf": {
     "placeholders": {
       "selected": {
@@ -10220,6 +10220,303 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "aiUntickHint": "Untick any you don't want to import.",
+  "@aiUntickHint": {
+    "description": "AI import, over several found recipes with checkboxes"
+  },
+  "aiKeepCount": "{count} of {total} will be imported.",
+  "@aiKeepCount": {
+    "description": "AI import, how many of the found recipes stay ticked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiNothingSelected": "Nothing selected",
+  "@aiNothingSelected": {
+    "description": "AI import button while no recipe is ticked"
+  },
+  "aiHidePrompt": "Hide prompt",
+  "@aiHidePrompt": {
+    "description": "Link that folds the AI prompt text away"
+  },
+  "aiViewPrompt": "View prompt",
+  "@aiViewPrompt": {
+    "description": "Link that shows the AI prompt text"
+  },
+  "aiIncludeRecipe": "Import {title}",
+  "@aiIncludeRecipe": {
+    "description": "Screen reader text of a ticked checkbox in the AI import",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiLeaveOutRecipe": "Leave out {title}",
+  "@aiLeaveOutRecipe": {
+    "description": "Screen reader text of an unticked checkbox in the AI import",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsDefaultIs": "Default: {system}",
+  "@unitsDefaultIs": {
+    "description": "Under the link to the unit settings; system is US or Metric",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsDefaultOriginal": "Default: always as written",
+  "@unitsDefaultOriginal": {
+    "description": "Under the link to the unit settings when amounts are never converted"
+  },
+  "unitsChangeDefault": "Change the default in settings",
+  "@unitsChangeDefault": {
+    "description": "Link in the unit sheet of a recipe to the settings"
+  },
+  "exampleValue": "e.g. {example}",
+  "@exampleValue": {
+    "description": "Hint in a number field, with an example number",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesMovedTo": "{count, plural, =1{Moved to \"{name}\"} other{Moved {count} recipes to \"{name}\"}}",
+  "@recipesMovedTo": {
+    "description": "Snackbar after moving recipes to another cookbook",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesCopiedTo": "{count, plural, =1{Copied to \"{name}\"} other{Copied {count} recipes to \"{name}\"}}",
+  "@recipesCopiedTo": {
+    "description": "Snackbar after copying recipes to another cookbook",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickAccessSortPriority": "Priority",
+  "@quickAccessSortPriority": {
+    "description": "Sort order of the quick access page: planned meals first, then pinned, then recent"
+  },
+  "listGenPickAll": "Choose a recipe for every ingredient",
+  "@listGenPickAll": {
+    "description": "Button of the shopping list builder while a linked recipe is still to be chosen"
+  },
+  "listGenTooManyRecipes": "Only the first {count} recipes are used. Some linked recipes may be missing.",
+  "@listGenTooManyRecipes": {
+    "description": "Warning in the shopping list builder",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listGenLinksTooDeep": "These recipes are linked many levels deep. Some of them may be missing.",
+  "@listGenLinksTooDeep": {
+    "description": "Warning in the shopping list builder: recipes linked in recipes linked in recipes"
+  },
+  "storeListTitle": "Recipe Spellbook shopping list",
+  "@storeListTitle": {
+    "description": "Title of the list the app makes in the shop (Instacart)"
+  },
+  "storeCreatingList": "Creating the list on {store}...",
+  "@storeCreatingList": {
+    "description": "Progress while the list is made in the shop; store is a brand name",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "nutriWarnFiber": "Fiber ({grams} g) seems very high. Most recipes have 5 to 30 g in total.",
+  "@nutriWarnFiber": {
+    "description": "Warning in the nutrition sheet: a value looks wrong",
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnSugar": "Sugar ({sugar} g) is more than all carbs ({carbs} g). Check the ingredient matches.",
+  "@nutriWarnSugar": {
+    "description": "Warning in the nutrition sheet: more sugar than carbohydrates cannot be",
+    "placeholders": {
+      "sugar": {
+        "type": "int"
+      },
+      "carbs": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnProtein": "Protein ({grams} g) is unusually high. Check the ingredient matches.",
+  "@nutriWarnProtein": {
+    "description": "Warning in the nutrition sheet: a value looks wrong",
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnCalories": "The calories do not fit the protein, carbs and fat. Expected about {calories} kcal.",
+  "@nutriWarnCalories": {
+    "description": "Warning in the nutrition sheet: calories do not fit protein, carbs and fat",
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnFat": "Fat ({grams} g) seems high. Check the butter and oil amounts.",
+  "@nutriWarnFat": {
+    "description": "Warning in the nutrition sheet: a value looks wrong",
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "importedFromSource": "Imported from {source}",
+  "@importedFromSource": {
+    "description": "Pill over an imported recipe; source is a site or app name",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "importedFromWeb": "Imported from the web",
+  "@importedFromWeb": {
+    "description": "Pill over a recipe imported from a website"
+  },
+  "platformWeb": "the web",
+  "@platformWeb": {
+    "description": "The source of a recipe when it is just some website, in place of an app name"
+  },
+  "backupCollecting": "Collecting data...",
+  "@backupCollecting": {
+    "description": "Progress while a backup is made"
+  },
+  "backupDownloadingPhotos": "{count, plural, =1{Downloading {count} photo...} other{Downloading {count} photos...}}",
+  "@backupDownloadingPhotos": {
+    "description": "Progress while a backup is made: photos that are only in the cloud",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWriting": "Writing data...",
+  "@backupWriting": {
+    "description": "Progress while a backup is made"
+  },
+  "backupCompressing": "Compressing...",
+  "@backupCompressing": {
+    "description": "Progress while a backup is made"
+  },
+  "backupWritingPhotos": "{count, plural, =1{Writing the backup with {count} photo...} other{Writing the backup with {count} photos...}}",
+  "@backupWritingPhotos": {
+    "description": "Progress while the backup file is written",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSaveRecipes": "Save recipes",
+  "@exportSaveRecipes": {
+    "description": "Title of the save dialog for exported recipes"
+  },
+  "exportSaveBackup": "Save full backup",
+  "@exportSaveBackup": {
+    "description": "Title of the save dialog for a full backup"
+  },
+  "exportSubject": "Recipe Spellbook export",
+  "@exportSubject": {
+    "description": "Subject line when exported recipes are shared"
+  },
+  "backupSubject": "Recipe Spellbook full backup",
+  "@backupSubject": {
+    "description": "Subject line when a full backup is shared"
+  },
+  "importedCookbookName": "Imported cookbook",
+  "@importedCookbookName": {
+    "description": "Name for a cookbook in a backup that has none"
+  },
+  "nameImported": "{name} (imported)",
+  "@nameImported": {
+    "description": "Name of an imported cookbook or list when one with that name is here already",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameCopy": "{name} (Copy)",
+  "@nameCopy": {
+    "description": "Title of a duplicated recipe",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityAnonymousChef": "Anonymous chef",
+  "@communityAnonymousChef": {
+    "description": "Shown for a community member who has set no name"
+  },
+  "untitled": "Untitled",
+  "@untitled": {
+    "description": "A cookbook or recipe without a title"
+  },
+  "recipeRestingNote": "Resting or chilling: {time}",
+  "@recipeRestingNote": {
+    "description": "Note added to an imported recipe: the time that is neither prep nor cook",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSomeone": "Someone",
+  "@shareSomeone": {
+    "description": "Who shared something, when no name is known"
+  },
+  "cookbookMember": "Member",
+  "@cookbookMember": {
+    "description": "A member of a shared cookbook without a name"
+  },
+  "guidePictureLabel": "Screenshot: {title}",
+  "@guidePictureLabel": {
+    "description": "Screen reader text of a screenshot in a guide",
+    "placeholders": {
+      "title": {
+        "type": "String"
       }
     }
   }

@@ -17,6 +17,7 @@ import '../../../utils/ingredient_utils.dart';
 import '../../../utils/shopping_amounts.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/friendly_error.dart';
+import '../../../utils/app_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 
@@ -390,8 +391,8 @@ class _ShoppingListGeneratorScreenState
             onPressed: allResolved ? _onConflictsResolved : null,
             icon: const Icon(Icons.arrow_forward),
             label: Text(allResolved
-                ? 'Continue'
-                : 'Select recipes for all ingredients'),
+                ? AppLocalizations.of(context)!.actionContinue
+                : AppLocalizations.of(context)!.listGenPickAll),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
@@ -474,8 +475,8 @@ class _ShoppingListGeneratorScreenState
                     Expanded(
                       child: Text(
                         _result.hitRecipeLimit
-                            ? 'Reached maximum of ${ResolutionLimits.maxRecipes} recipes. Some linked recipes may not be shown.'
-                            : 'Recipe links are very deep. Some nested recipes may not be shown.',
+                            ? AppLocalizations.of(context)!.listGenTooManyRecipes(ResolutionLimits.maxRecipes)
+                            : AppLocalizations.of(context)!.listGenLinksTooDeep,
                         style: TextStyle(color: theme.colorScheme.onTertiaryContainer, fontSize: 13),
                       ),
                     ),
@@ -927,7 +928,7 @@ class _ShoppingListGeneratorScreenState
         listId = 'list_${DateTime.now().millisecondsSinceEpoch}';
         await shoppingDao.insertList(ShoppingListsCompanion.insert(
           id: listId,
-          name: 'Shopping List',
+          name: AppText.current.defaultShoppingListName,
         ));
       }
 
@@ -1765,7 +1766,7 @@ class _ListDestinationPicker extends StatelessWidget {
                     final isSelected =
                         !isCreatingNewList && selectedListId == list.id;
                     return ChoiceChip(
-                      label: Text(list.name),
+                      label: Text(shownListName(AppLocalizations.of(context)!, list.id, list.name)),
                       selected: isSelected,
                       onSelected: (_) => onListSelected(list.id),
                       selectedColor:

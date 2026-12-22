@@ -8,6 +8,7 @@ import 'sync_refusals.dart';
 import 'collab_service.dart';
 import 'sync_service.dart';
 import '../utils/friendly_error.dart';
+import '../utils/app_text.dart';
 
 const _apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
 
@@ -43,7 +44,7 @@ class FamilyMemberInfo {
     sharePantry: json['sharePantry'] == true,
   );
 
-  String get displayName => name ?? email?.split('@').first ?? 'Unknown';
+  String get displayName => name ?? email?.split('@').first ?? AppText.current.shareUnknownMember;
   bool get isOwner => role == 'owner';
   bool get isAdmin => role == 'admin' || role == 'owner';
 }

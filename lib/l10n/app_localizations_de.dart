@@ -311,7 +311,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String isbnPages(int count) {
-    return '$count Seiten';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seiten',
+      one: 'Seite',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -1140,7 +1146,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String trashDaysLeft(int days) {
-    return '$days Tage übrig';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tage',
+      one: 'Tag',
+    );
+    return '$days $_temp0 übrig';
   }
 
   @override
@@ -1358,7 +1370,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String cookbookDeleteMessage(int count) {
-    return 'Dieses Kochbuch enthält $count Rezepte. Sie werden in den Papierkorb verschoben.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sie werden',
+      one: 'Es wird',
+    );
+    return 'Dieses Kochbuch enthält $count $_temp0. $_temp1 in den Papierkorb verschoben.';
   }
 
   @override
@@ -2229,7 +2253,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String shoppingMappingsInfo(int count) {
-    return 'Tippe auf die Kategorie um die Zuordnung zu ändern. ($count Zuordnungen)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zuordnungen',
+      one: 'Zuordnung',
+    );
+    return 'Tippe auf die Kategorie, um die Zuordnung zu ändern. ($count $_temp0)';
   }
 
   @override
@@ -2271,7 +2301,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recipesTotal(int count) {
-    return '$count Rezepte insgesamt';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 insgesamt';
   }
 
   @override
@@ -3059,7 +3095,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String nutritionServings(int count) {
-    return '$count Portionen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Portionen',
+      one: 'Portion',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -4295,7 +4337,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importStoppedCount(int imported, int total) {
-    return '$imported von $total Rezepten importiert';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Rezepten',
+      one: 'Rezept',
+    );
+    return '$imported von $total $_temp0 importiert';
   }
 
   @override
@@ -5061,8 +5109,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiTip4 => 'Wenn das JSON Fehler hat, bitte die KI es zu korrigieren';
 
   @override
-  String aiServingsLabel(String count) {
-    return '$count Portionen';
+  String aiServingsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Portionen',
+      one: 'Portion',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -5363,12 +5417,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String deleteRecipesConfirm(int count) {
-    return '$count Rezept(e) löschen?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 löschen?';
   }
 
   @override
   String courseSetForRecipes(int count) {
-    return 'Gang für $count Rezept(e) festgelegt';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return 'Gang für $count $_temp0 festgelegt';
   }
 
   @override
@@ -5418,7 +5484,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recipesFavorited(int count) {
-    return '$count Rezept(e) favorisiert';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 zu den Favoriten hinzugefügt';
   }
 
   @override
@@ -5620,7 +5692,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String starterRecipesAdded(int count) {
-    return '$count Starterrezepte hinzugefügt! 🎉';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Starterrezepte',
+      one: 'Starterrezept',
+    );
+    return '$count $_temp0 hinzugefügt! 🎉';
   }
 
   @override
@@ -5865,7 +5943,13 @@ class AppLocalizationsDe extends AppLocalizations {
       other: 'Rezepte',
       one: 'Rezept',
     );
-    return 'Dieses Kochbuch enthält $count $_temp0. Sie werden in den Papierkorb verschoben.\n\nMöchtest du \"$name\" wirklich löschen?';
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sie werden',
+      one: 'Es wird',
+    );
+    return 'Dieses Kochbuch enthält $count $_temp0. $_temp1 in den Papierkorb verschoben.\n\nMöchtest du \"$name\" wirklich löschen?';
   }
 
   @override
@@ -6543,7 +6627,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tagsApplied(int count) {
-    return '$count Tags angewendet';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tags',
+      one: 'Tag',
+    );
+    return '$count $_temp0 angewendet';
   }
 
   @override
@@ -6556,7 +6646,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tagsRecipeCount(int count) {
-    return '$count Rezepte';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6710,7 +6806,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String communityDownloadSuccess(String title, int count) {
-    return '\"$title\" heruntergeladen, $count Rezepte hinzugefügt!';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '\"$title\" heruntergeladen, $count $_temp0 hinzugefügt!';
   }
 
   @override
@@ -6741,12 +6843,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String communityServingsCount(int count) {
-    return '$count Portionen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Portionen',
+      one: 'Portion',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String communityIngredientCount(int count) {
-    return '$count Zutaten';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zutaten',
+      one: 'Zutat',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6810,7 +6924,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String stepsWillBeRemoved(int count) {
-    return 'Diese $count Schritte werden endgültig entfernt.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diese $count Schritte werden',
+      one: 'Dieser Schritt wird',
+    );
+    return '$_temp0 endgültig entfernt.';
   }
 
   @override
@@ -7066,7 +7186,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String familyMembersCount(int current, int max) {
-    return '$current von $max Mitgliedern';
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'Mitgliedern',
+      one: 'Mitglied',
+    );
+    return '$current von $max $_temp0';
   }
 
   @override
@@ -7331,7 +7457,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String filterApply(int count) {
-    return '$count Ergebnisse anzeigen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ergebnisse',
+      one: 'Ergebnis',
+    );
+    return '$count $_temp0 anzeigen';
   }
 
   @override
@@ -7646,7 +7778,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String shoppingIngredientsAvailable(int count) {
-    return '$count Zutaten verfügbar';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zutaten',
+      one: 'Zutat',
+    );
+    return '$count $_temp0 verfügbar';
   }
 
   @override
@@ -7832,7 +7970,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importGuideStepsCount(int count) {
-    return '$count Schritte';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Schritte',
+      one: 'Schritt',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8266,7 +8410,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String faqStepsCount(int count) {
-    return '$count Schritte';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Schritte',
+      one: 'Schritt',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8504,7 +8654,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String communityDownloadImagesIncluded(int count) {
-    return '$count Fotos enthalten';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 enthalten';
   }
 
   @override
@@ -8628,7 +8784,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String communityPublishRejected(int count) {
-    return '$count Bilder konnten nicht hochgeladen werden';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bilder konnten',
+      one: 'Bild konnte',
+    );
+    return '$count $_temp0 nicht hochgeladen werden';
   }
 
   @override
@@ -9308,7 +9470,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String communityPartialDownloadSuccess(int count, String title) {
-    return '$count Rezepte aus \"$title\" gespeichert';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 aus \"$title\" gespeichert';
   }
 
   @override
@@ -9595,7 +9763,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return 'Von $name, $count Rezepte';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return 'Von $name, $count $_temp0';
   }
 
   @override
@@ -9715,12 +9889,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recipeListCopyingRecipes(int count) {
-    return '$count Rezepte werden kopiert...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte werden',
+      one: 'Rezept wird',
+    );
+    return '$count $_temp0 kopiert...';
   }
 
   @override
   String recipeListMovingRecipes(int count) {
-    return '$count Rezepte werden verschoben...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte werden',
+      one: 'Rezept wird',
+    );
+    return '$count $_temp0 verschoben...';
   }
 
   @override
@@ -9890,7 +10076,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deleteAccountWarning => 'Dies löscht:\n· Alle gespeicherten Rezepte\n· Alle Kochbücher\n· Deine Community-Veröffentlichungen\n· Alle Kontodaten\n\nDies kann nicht rückgängig gemacht werden.';
 
   @override
-  String get typeDeleteToConfirmAccount => 'Gib DELETE ein zur Bestätigung:';
+  String get typeDeleteToConfirmAccount => 'Gib LÖSCHEN ein zur Bestätigung:';
 
   @override
   String get deleteForever => 'Endgültig löschen';
@@ -10095,7 +10281,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String cravingFoundRecipes(int count) {
-    return '$count Rezepte gefunden, die zu deiner Stimmung passen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'die zu deiner Stimmung passen',
+      one: 'das zu deiner Stimmung passt',
+    );
+    return '$count $_temp0 gefunden, $_temp1';
   }
 
   @override
@@ -10145,12 +10343,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String mergeCookbooksMerging(int count) {
-    return '$count Rezepte werden zusammengeführt...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte werden',
+      one: 'Rezept wird',
+    );
+    return '$count $_temp0 zusammengeführt...';
   }
 
   @override
   String mergeCookbooksCreated(String name, int count) {
-    return '\"$name\" mit $count Rezepten erstellt';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepten',
+      one: 'Rezept',
+    );
+    return '\"$name\" mit $count $_temp0 erstellt';
   }
 
   @override
@@ -10160,7 +10370,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String mergeCookbooksButton(int count) {
-    return '$count Kochbücher zusammenführen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kochbücher',
+      one: 'Kochbuch',
+    );
+    return '$count $_temp0 zusammenführen';
   }
 
   @override
@@ -10296,12 +10512,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recipeListRecipesCopied(int count) {
-    return '$count Rezepte kopiert';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 kopiert';
   }
 
   @override
   String recipeListRecipesMoved(int count) {
-    return '$count Rezepte verschoben';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 verschoben';
   }
 
   @override
@@ -10346,22 +10574,46 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String trashBulkRestored(int count) {
-    return '$count Rezepte wiederhergestellt';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 wiederhergestellt';
   }
 
   @override
   String trashBulkDeleteConfirm(int count) {
-    return '$count Rezepte endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
   }
 
   @override
   String trashDeletingCount(int count) {
-    return '$count Rezepte werden gelöscht...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte werden',
+      one: 'Rezept wird',
+    );
+    return '$count $_temp0 gelöscht...';
   }
 
   @override
   String trashBulkDeleted(int count) {
-    return '$count Rezepte gelöscht';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0 gelöscht';
   }
 
   @override
@@ -10388,7 +10640,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String shareViewerRecipeCount(int count) {
-    return '$count Rezepte';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rezepte',
+      one: 'Rezept',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -11054,7 +11312,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importStoppedSomeFailed(int imported, int total, int failed) {
-    return '$imported von $total Rezepten importiert, $failed fehlgeschlagen';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Rezepten',
+      one: 'Rezept',
+    );
+    return '$imported von $total $_temp0 importiert, $failed fehlgeschlagen';
   }
 
   @override
@@ -11604,7 +11868,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String listGenSelectedOf(int selected, int total) {
-    return '$selected/$total Zutaten';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Zutaten',
+      one: 'Zutat',
+    );
+    return '$selected/$total $_temp0';
   }
 
   @override
@@ -15117,5 +15387,206 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Rezept in dieser Datei konnte nicht gelesen werden und fehlt in der Liste.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => 'Entferne den Haken bei allen, die du nicht importieren möchtest.';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return '$count von $total werden importiert.';
+  }
+
+  @override
+  String get aiNothingSelected => 'Nichts ausgewählt';
+
+  @override
+  String get aiHidePrompt => 'Prompt ausblenden';
+
+  @override
+  String get aiViewPrompt => 'Prompt anzeigen';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return '$title importieren';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return '$title auslassen';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return 'Standard: $system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => 'Standard: immer wie im Rezept';
+
+  @override
+  String get unitsChangeDefault => 'Standard in den Einstellungen ändern';
+
+  @override
+  String exampleValue(String example) {
+    return 'z. B. $example';
+  }
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte nach \"$name\" verschoben',
+      one: 'Nach \"$name\" verschoben',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte nach \"$name\" kopiert',
+      one: 'Nach \"$name\" kopiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => 'Priorität';
+
+  @override
+  String get listGenPickAll => 'Wähle für jede Zutat ein Rezept';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return 'Es werden nur die ersten $count Rezepte verwendet. Einige verknüpfte Rezepte können fehlen.';
+  }
+
+  @override
+  String get listGenLinksTooDeep => 'Diese Rezepte sind über viele Ebenen verknüpft. Einige davon können fehlen.';
+
+  @override
+  String get storeListTitle => 'Einkaufsliste aus Recipe Spellbook';
+
+  @override
+  String storeCreatingList(String store) {
+    return 'Liste wird bei $store erstellt...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return 'Ballaststoffe ($grams g) wirken sehr hoch. Die meisten Rezepte haben insgesamt 5 bis 30 g.';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return 'Zucker ($sugar g) ist mehr als alle Kohlenhydrate ($carbs g). Prüfe die Zuordnung der Zutaten.';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return 'Eiweiß ($grams g) ist ungewöhnlich hoch. Prüfe die Zuordnung der Zutaten.';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return 'Die Kalorien passen nicht zu Eiweiß, Kohlenhydraten und Fett. Erwartet: etwa $calories kcal.';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return 'Fett ($grams g) wirkt hoch. Prüfe die Mengen von Butter und Öl.';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return 'Importiert von $source';
+  }
+
+  @override
+  String get importedFromWeb => 'Aus dem Web importiert';
+
+  @override
+  String get platformWeb => 'Web';
+
+  @override
+  String get backupCollecting => 'Daten werden gesammelt...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos werden geladen...',
+      one: '$count Foto wird geladen...',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupWriting => 'Daten werden geschrieben...';
+
+  @override
+  String get backupCompressing => 'Wird komprimiert...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup mit $count Fotos wird geschrieben...',
+      one: 'Backup mit $count Foto wird geschrieben...',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSaveRecipes => 'Rezepte speichern';
+
+  @override
+  String get exportSaveBackup => 'Vollständiges Backup speichern';
+
+  @override
+  String get exportSubject => 'Export aus Recipe Spellbook';
+
+  @override
+  String get backupSubject => 'Vollständiges Backup von Recipe Spellbook';
+
+  @override
+  String get importedCookbookName => 'Importiertes Kochbuch';
+
+  @override
+  String nameImported(String name) {
+    return '$name (importiert)';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
+  String get communityAnonymousChef => 'Anonymer Koch';
+
+  @override
+  String get untitled => 'Ohne Titel';
+
+  @override
+  String recipeRestingNote(String time) {
+    return 'Ruhen oder Kühlen: $time';
+  }
+
+  @override
+  String get shareSomeone => 'Jemand';
+
+  @override
+  String get cookbookMember => 'Mitglied';
+
+  @override
+  String guidePictureLabel(String title) {
+    return 'Screenshot: $title';
   }
 }

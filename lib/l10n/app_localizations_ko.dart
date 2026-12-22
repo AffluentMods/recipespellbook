@@ -5017,7 +5017,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aiTip4 => 'JSON에 오류가 있으면 AI에 수정을 요청하세요';
 
   @override
-  String aiServingsLabel(String count) {
+  String aiServingsLabel(int count) {
     return '$count인분';
   }
 
@@ -9797,7 +9797,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deleteAccountWarning => '다음이 삭제됩니다:\n· 저장된 모든 레시피\n· 모든 요리책\n· 커뮤니티 게시물\n· 모든 계정 데이터\n\n이 작업은 되돌릴 수 없습니다.';
 
   @override
-  String get typeDeleteToConfirmAccount => '확인하려면 DELETE를 입력하세요:';
+  String get typeDeleteToConfirmAccount => '확인하려면 삭제를 입력하세요:';
 
   @override
   String get deleteForever => '영구 삭제';
@@ -14957,5 +14957,192 @@ class AppLocalizationsKo extends AppLocalizations {
       other: '이 파일의 레시피 $count개를 읽을 수 없어 목록에 없습니다.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => '가져오지 않을 항목은 선택을 해제하세요.';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return '$total개 중 $count개를 가져옵니다.';
+  }
+
+  @override
+  String get aiNothingSelected => '선택한 항목 없음';
+
+  @override
+  String get aiHidePrompt => '프롬프트 숨기기';
+
+  @override
+  String get aiViewPrompt => '프롬프트 보기';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return '$title 가져오기';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return '$title 제외';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return '기본값: $system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => '기본값: 항상 원래 표기대로';
+
+  @override
+  String get unitsChangeDefault => '설정에서 기본값 변경';
+
+  @override
+  String exampleValue(String example) {
+    return '예: $example';
+  }
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '레시피 $count개를 \"$name\"(으)로 이동했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '레시피 $count개를 \"$name\"(으)로 복사했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => '우선순위';
+
+  @override
+  String get listGenPickAll => '모든 재료의 레시피를 선택하세요';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return '처음 $count개의 레시피만 사용합니다. 연결된 레시피 일부가 빠질 수 있습니다.';
+  }
+
+  @override
+  String get listGenLinksTooDeep => '레시피가 여러 단계로 연결되어 있습니다. 일부가 빠질 수 있습니다.';
+
+  @override
+  String get storeListTitle => 'Recipe Spellbook 쇼핑 목록';
+
+  @override
+  String storeCreatingList(String store) {
+    return '$store에서 목록을 만드는 중...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return '식이섬유($grams g)가 매우 높아 보입니다. 대부분의 레시피는 총 5~30 g입니다.';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return '당류($sugar g)가 총 탄수화물($carbs g)보다 많습니다. 재료 연결을 확인하세요.';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return '단백질($grams g)이 비정상적으로 높습니다. 재료 연결을 확인하세요.';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return '칼로리가 단백질, 탄수화물, 지방과 맞지 않습니다. 예상 값은 약 $calories kcal입니다.';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return '지방($grams g)이 높아 보입니다. 버터와 기름의 양을 확인하세요.';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return '$source에서 가져옴';
+  }
+
+  @override
+  String get importedFromWeb => '웹에서 가져옴';
+
+  @override
+  String get platformWeb => '웹';
+
+  @override
+  String get backupCollecting => '데이터를 모으는 중...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    return '사진 $count장 다운로드 중...';
+  }
+
+  @override
+  String get backupWriting => '데이터를 쓰는 중...';
+
+  @override
+  String get backupCompressing => '압축하는 중...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    return '사진 $count장이 포함된 백업을 쓰는 중...';
+  }
+
+  @override
+  String get exportSaveRecipes => '레시피 저장';
+
+  @override
+  String get exportSaveBackup => '전체 백업 저장';
+
+  @override
+  String get exportSubject => 'Recipe Spellbook 내보내기';
+
+  @override
+  String get backupSubject => 'Recipe Spellbook 전체 백업';
+
+  @override
+  String get importedCookbookName => '가져온 요리책';
+
+  @override
+  String nameImported(String name) {
+    return '$name (가져옴)';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name (복사본)';
+  }
+
+  @override
+  String get communityAnonymousChef => '익명의 셰프';
+
+  @override
+  String get untitled => '제목 없음';
+
+  @override
+  String recipeRestingNote(String time) {
+    return '휴지 또는 냉장: $time';
+  }
+
+  @override
+  String get shareSomeone => '누군가';
+
+  @override
+  String get cookbookMember => '멤버';
+
+  @override
+  String guidePictureLabel(String title) {
+    return '스크린샷: $title';
   }
 }

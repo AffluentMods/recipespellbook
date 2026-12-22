@@ -212,7 +212,9 @@ class PlatformBadge extends StatelessWidget {
     final theme = Theme.of(context);
     final info = platformInfo(platform);
     final tint = info.gradient.first;
-    final label = labelOverride ?? 'Imported from ${info.name}';
+    final l10n = AppLocalizations.of(context)!;
+    final label = labelOverride ??
+        (platform == RecipePlatform.website ? l10n.importedFromWeb : l10n.importedFromSource(info.name));
     return Semantics(
       label: label,
       child: Container(

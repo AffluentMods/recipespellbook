@@ -9,6 +9,7 @@ import '../tables/recipe_links.dart';
 import '../tables/recipe_tags.dart';
 import '../tables/recipes.dart';
 import '../tables/steps.dart';
+import '../../utils/app_text.dart';
 
 part 'recipe_dao.g.dart';
 
@@ -348,7 +349,7 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     final now = DateTime.now();
     final id = 'cookbook_${now.millisecondsSinceEpoch}';
     await attachedDatabase.into(cookbooks).insert(
-          CookbooksCompanion.insert(id: id, name: 'My Recipes', createdAt: Value(now), updatedAt: Value(now)),
+          CookbooksCompanion.insert(id: id, name: AppText.current.defaultCookbookName, createdAt: Value(now), updatedAt: Value(now)),
         );
     return id;
   }
@@ -512,7 +513,7 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
       await insertRecipe(RecipesCompanion.insert(
         id: id,
         cookbookId: targetCookbookId ?? recipe.cookbookId,
-        title: isCopy ? '${recipe.title} (Copy)' : recipe.title,
+        title: isCopy ? AppText.current.nameCopy(recipe.title) : recipe.title,
         description: Value(recipe.description),
         servings: Value(recipe.servings),
         prepTimeMinutes: Value(recipe.prepTimeMinutes),

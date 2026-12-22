@@ -194,7 +194,7 @@ void main() {
         await use(d);
         final now = await extrasOn(d);
         final next = now.copyWith(
-          videoUrl: video ?? now.videoUrl,
+          videoUrl: () => video ?? now.videoUrl,
           cookLog: [...now.cookLog, CookEntry(id: cookId, at: DateTime(2026, 12, 1), note: cookId)],
         );
         await d.db.recipeDao.updateRecipeFields(

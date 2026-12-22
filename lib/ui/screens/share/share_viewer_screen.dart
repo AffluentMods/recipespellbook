@@ -19,6 +19,8 @@ import '../../../services/family_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/friendly_error.dart';
+import '../../../utils/duration_format.dart';
+import '../../../utils/app_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/macro_ring.dart';
@@ -326,7 +328,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
       );
     }
 
-    final sharedBy = _data?['sharedBy']?['name'] ?? 'Someone';
+    final sharedBy = _data?['sharedBy']?['name'] ?? AppLocalizations.of(context)!.shareSomeone;
     final avatarUrl = _data?['sharedBy']?['avatarUrl'] as String?;
     final expiresAt = _data?['expiresAt'] != null ? DateTime.tryParse(_data!['expiresAt']) : null;
 
@@ -366,7 +368,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
     final sl = (_data?['shoppingList'] as Map?) ?? const {};
     final items = (_data?['items'] as List?) ?? const [];
     final isCollab = _data?['kind'] == 'collab';
-    final name = (sl['name'] as String?) ?? 'Shopping list';
+    final name = shownListName(l10n, '${sl['id'] ?? 'list_default'}', (sl['name'] as String?) ?? 'Shopping List');
 
     return Column(
       children: [
@@ -459,7 +461,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
       final newListId = 'list_shr_$base';
       await db.into(db.shoppingLists).insert(ShoppingListsCompanion.insert(
         id: newListId,
-        name: (sl['name'] as String?) ?? 'Shared list',
+        name: (sl['name'] as String?) ?? AppText.current.defaultShoppingListName,
         color: drift.Value(sl['color'] as String?),
       ));
       var i = 0;
@@ -715,7 +717,7 @@ class _FullRecipeView extends StatelessWidget {
 
         if (((recipe['linkedRecipes'] as List?) ?? const []).isNotEmpty) ...[
           const SizedBox(height: 20),
-          _sectionTitle(context, 'Included recipes'),
+          _sectionTitle(context, AppLocalizations.of(context)!.pdfLinkedRecipes),
           const SizedBox(height: 8),
           ...(recipe['linkedRecipes'] as List).map((sub) => _LinkedRecipeTile(
                 recipe: Map<String, dynamic>.from(sub as Map),
@@ -778,9 +780,9 @@ class _FullRecipeView extends StatelessWidget {
     final rating = (recipe['rating'] as num?)?.toInt();
 
     final chips = <Widget>[
-      if (prep != null && prep > 0) _metaChip(context, Icons.schedule, _fmtTime(prep)),
-      if (cook != null && cook > 0) _metaChip(context, Icons.local_fire_department, _fmtTime(cook)),
-      if (total > 0) _metaChip(context, Icons.timer_outlined, _fmtTime(total)),
+      if (prep != null && prep > 0) _metaChip(context, Icons.schedule, _fmtTime(context, prep)),
+      if (cook != null && cook > 0) _metaChip(context, Icons.local_fire_department, _fmtTime(context, cook)),
+      if (total > 0) _metaChip(context, Icons.timer_outlined, _fmtTime(context, total)),
       if (servings != null && servings.isNotEmpty) _metaChip(context, Icons.people_outline, servings),
       if (rating != null && rating > 0) _metaChip(context, Icons.star_rounded, '$rating'),
     ];
@@ -952,7 +954,7 @@ class _FullRecipeView extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.timer_outlined, size: 14, color: theme.colorScheme.tertiary),
                       const SizedBox(width: 4),
-                      Text(_fmtTime(duration),
+                      Text(_fmtTime(context, duration),
                           style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.tertiary)),
                     ]),
                   ),
@@ -1029,12 +1031,8 @@ NutritionData? _parseNutrition(dynamic raw) {
   return null;
 }
 
-String _fmtTime(int minutes) {
-  if (minutes < 60) return '$minutes min';
-  final h = minutes ~/ 60;
-  final m = minutes % 60;
-  return m == 0 ? '${h}h' : '${h}h ${m}m';
-}
+String _fmtTime(BuildContext context, int minutes) =>
+    formatDurationMinutes(AppLocalizations.of(context)!, minutes) ?? '';
 
 String _fmtNum(double v) {
   if (v >= 100) return v.round().toString();
@@ -1051,7 +1049,7 @@ class _LinkedRecipeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = (recipe['title'] as String?) ?? 'Recipe';
+    final title = (recipe['title'] as String?) ?? AppLocalizations.of(context)!.shareViewerUntitled;
     final course = CourseData.getById((recipe['courseId'] as String?) ?? '');
     return Card(
       margin: const EdgeInsets.only(bottom: 10),

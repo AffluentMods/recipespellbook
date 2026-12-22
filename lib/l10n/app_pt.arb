@@ -4,7 +4,7 @@
   "convertToStep": "Converter em etapa",
   "addSection": "Adicionar seção",
   "sectionLabel": "Seção",
-  "stepsSectionsCount": "{steps, plural, =1{1 etapa} other{{steps} etapas}}, {sections, plural, =1{1 seção} other{{sections} seções}}",
+  "stepsSectionsCount": "{steps, plural, =1{{steps} etapa} other{{steps} etapas}}, {sections, plural, =1{{sections} seção} other{{sections} seções}}",
   "@@locale": "pt",
   "@@last_modified": "2026-01-28",
   "appTitle": "Recipe Spellbook",
@@ -84,7 +84,7 @@
   "cookbookEdit": "Editar livro",
   "cookbookDelete": "Excluir livro",
   "cookbookDeleteConfirm": "Excluir este livro e todas as suas receitas?",
-  "cookbookRecipeCount": "{count, plural, =0{Nenhuma receita} =1{1 receita} other{{count} receitas}}",
+  "cookbookRecipeCount": "{count, plural, =0{Nenhuma receita} =1{{count} receita} other{{count} receitas}}",
   "@cookbookRecipeCount": {
     "placeholders": {
       "count": {
@@ -125,7 +125,7 @@
   "shoppingClearAll": "Remover tudo",
   "shoppingCategories": "Categorias de compras",
   "shoppingUncategorized": "Sem categoria",
-  "shoppingItemCount": "{count, plural, =0{Nenhum item} =1{1 item} other{{count} itens}}",
+  "shoppingItemCount": "{count, plural, =0{Nenhum item} =1{{count} item} other{{count} itens}}",
   "@shoppingItemCount": {
     "placeholders": {
       "count": {
@@ -263,7 +263,7 @@
     }
   },
   "trashExpiresToday": "Expira hoje",
-  "trashDaysLeft": "{days} dias restantes",
+  "trashDaysLeft": "{days} {days, plural, one{dia restante} other{dias restantes}}",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -380,7 +380,7 @@
   "cookbookAddCover": "Adicionar capa",
   "cookbookTapToAdd": "Toque para adicionar imagem de capa",
   "cookbookDeleteTitle": "Excluir livro?",
-  "cookbookDeleteMessage": "Este livro contém {count} receitas. Elas serão movidas para a lixeira.",
+  "cookbookDeleteMessage": "Este livro contém {count} {count, plural, one{receita} other{receitas}}. {count, plural, one{Ela será movida} other{Elas serão movidas}} para a lixeira.",
   "@cookbookDeleteMessage": {
     "placeholders": {
       "count": {
@@ -499,7 +499,7 @@
   "recipeInstructions": "Instruções",
   "dateNextWeek": "Próxima semana",
   "timeJustNow": "Agora mesmo",
-  "timeMinutesAgo": "{count, plural, =1{Há 1 minuto} other{Há {count} minutos}}",
+  "timeMinutesAgo": "{count, plural, =1{Há {count} minuto} other{Há {count} minutos}}",
   "@timeMinutesAgo": {
     "placeholders": {
       "count": {
@@ -507,7 +507,7 @@
       }
     }
   },
-  "timeHoursAgo": "{count, plural, =1{Há 1 hora} other{Há {count} horas}}",
+  "timeHoursAgo": "{count, plural, =1{Há {count} hora} other{Há {count} horas}}",
   "@timeHoursAgo": {
     "placeholders": {
       "count": {
@@ -515,7 +515,7 @@
       }
     }
   },
-  "timeDaysAgo": "{count, plural, =1{Há 1 dia} other{Há {count} dias}}",
+  "timeDaysAgo": "{count, plural, =1{Há {count} dia} other{Há {count} dias}}",
   "@timeDaysAgo": {
     "placeholders": {
       "count": {
@@ -523,7 +523,7 @@
       }
     }
   },
-  "timeWeeksAgo": "{count, plural, =1{Há 1 semana} other{Há {count} semanas}}",
+  "timeWeeksAgo": "{count, plural, =1{Há {count} semana} other{Há {count} semanas}}",
   "@timeWeeksAgo": {
     "placeholders": {
       "count": {
@@ -531,7 +531,7 @@
       }
     }
   },
-  "timeMonthsAgo": "{count, plural, =1{Há 1 mês} other{Há {count} meses}}",
+  "timeMonthsAgo": "{count, plural, =1{Há {count} mês} other{Há {count} meses}}",
   "@timeMonthsAgo": {
     "placeholders": {
       "count": {
@@ -539,7 +539,7 @@
       }
     }
   },
-  "timeYearsAgo": "{count, plural, =1{Há 1 ano} other{Há {count} anos}}",
+  "timeYearsAgo": "{count, plural, =1{Há {count} ano} other{Há {count} anos}}",
   "@timeYearsAgo": {
     "placeholders": {
       "count": {
@@ -547,7 +547,7 @@
       }
     }
   },
-  "timeInMinutes": "em {count, plural, =1{1 minuto} other{{count} minutos}}",
+  "timeInMinutes": "em {count, plural, =1{{count} minuto} other{{count} minutos}}",
   "@timeInMinutes": {
     "placeholders": {
       "count": {
@@ -555,7 +555,7 @@
       }
     }
   },
-  "timeInHours": "em {count, plural, =1{1 hora} other{{count} horas}}",
+  "timeInHours": "em {count, plural, =1{{count} hora} other{{count} horas}}",
   "@timeInHours": {
     "placeholders": {
       "count": {
@@ -571,7 +571,7 @@
       }
     }
   },
-  "durationHours": "{count, plural, =1{1 h} other{{count} h}}",
+  "durationHours": "{count, plural, =1{{count} h} other{{count} h}}",
   "@durationHours": {
     "placeholders": {
       "count": {
@@ -590,7 +590,7 @@
       }
     }
   },
-  "countRecipes": "{count, plural, =0{Nenhuma receita} =1{1 receita} other{{count} receitas}}",
+  "countRecipes": "{count, plural, =0{Nenhuma receita} =1{{count} receita} other{{count} receitas}}",
   "@countRecipes": {
     "placeholders": {
       "count": {
@@ -598,7 +598,7 @@
       }
     }
   },
-  "countIngredients": "{count, plural, =0{Nenhum ingrediente} =1{1 ingrediente} other{{count} ingredientes}}",
+  "countIngredients": "{count, plural, =0{Nenhum ingrediente} =1{{count} ingrediente} other{{count} ingredientes}}",
   "@countIngredients": {
     "placeholders": {
       "count": {
@@ -606,7 +606,7 @@
       }
     }
   },
-  "countSteps": "{count, plural, =0{Nenhum passo} =1{1 passo} other{{count} passos}}",
+  "countSteps": "{count, plural, =0{Nenhum passo} =1{{count} passo} other{{count} passos}}",
   "@countSteps": {
     "placeholders": {
       "count": {
@@ -614,7 +614,7 @@
       }
     }
   },
-  "countItems": "{count, plural, =0{Nenhum item} =1{1 item} other{{count} itens}}",
+  "countItems": "{count, plural, =0{Nenhum item} =1{{count} item} other{{count} itens}}",
   "@countItems": {
     "placeholders": {
       "count": {
@@ -622,7 +622,7 @@
       }
     }
   },
-  "countSelected": "{count} selecionado(s)",
+  "countSelected": "{count} {count, plural, one{selecionado} other{selecionados}}",
   "@countSelected": {
     "placeholders": {
       "count": {
@@ -707,7 +707,7 @@
   "scalingDouble": "Dobro",
   "scalingTriple": "Triplo",
   "scalingCustom": "Personalizado",
-  "scalingServings": "{count, plural, =1{1 porção} other{{count} porções}}",
+  "scalingServings": "{count, plural, =1{{count} porção} other{{count} porções}}",
   "@scalingServings": {
     "placeholders": {
       "count": {
@@ -789,7 +789,7 @@
   },
   "shoppingCategoryName": "Nome",
   "shoppingSearchIngredients": "Pesquisar ingredientes...",
-  "shoppingMappingsInfo": "Toque na categoria para alterar a localização. ({count} mapeamentos)",
+  "shoppingMappingsInfo": "Toque na categoria para alterar a localização. ({count} {count, plural, one{mapeamento} other{mapeamentos}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -854,7 +854,7 @@
   "addPhoto": "Adicionar foto",
   "addPhotoSubtitle": "Toque para selecionar da galeria ou câmera",
   "viewAllRecipes": "Ver todas as receitas",
-  "recipesTotal": "{count} receitas no total",
+  "recipesTotal": "{count} {count, plural, one{receita} other{receitas}} no total",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -995,7 +995,7 @@
   "itemName": "Nome do item",
   "addToShoppingList": "Adicionar à lista de compras",
   "addToList": "Adicionar à lista",
-  "addedItemsToList": "{count} itens adicionados à lista",
+  "addedItemsToList": "{count} {count, plural, one{item adicionado} other{itens adicionados}} à lista",
   "@addedItemsToList": {
     "placeholders": {
       "count": {
@@ -1224,7 +1224,7 @@
   "nutritionCalculationFailed": "Não foi possível calcular nutrição",
   "nutritionDisclaimer": "Os valores nutricionais são estimativas baseadas em dados USDA.",
   "nutritionPerServing": "Por porção",
-  "nutritionServings": "{count} porções",
+  "nutritionServings": "{count} {count, plural, one{porção} other{porções}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -1972,11 +1972,11 @@
   "aiTip2": "Você também pode tirar uma foto de uma receita e colar com o prompt",
   "aiTip3": "A IA converterá receitas manuscritas, impressas ou da web",
   "aiTip4": "Se o JSON tiver erros, peça à IA para corrigi-lo",
-  "aiServingsLabel": "{count} porções",
+  "aiServingsLabel": "{count} {count, plural, one{porção} other{porções}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2113,7 +2113,7 @@
   },
   "shoppingListGeneratorTitle": "Gerador de lista de compras",
   "exitShoppingListGeneratorQuestion": "Sair do gerador?",
-  "reviewAndAddItems": "Revisar e adicionar ({count} itens)",
+  "reviewAndAddItems": "Revisar e adicionar ({count} {count, plural, one{item} other{itens}})",
   "@reviewAndAddItems": {
     "placeholders": {
       "count": {
@@ -2201,7 +2201,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "Excluir {count} receita(s)?",
+  "deleteRecipesConfirm": "Excluir {count} {count, plural, one{receita} other{receitas}}?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2209,7 +2209,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Tipo definido para {count} receita(s)",
+  "courseSetForRecipes": "Tipo definido para {count} {count, plural, one{receita} other{receitas}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2258,7 +2258,7 @@
       }
     }
   },
-  "recipesFavorited": "{count} receita(s) adicionada(s) aos favoritos",
+  "recipesFavorited": "{count} {count, plural, one{receita adicionada} other{receitas adicionadas}} aos favoritos",
   "upgradeRecipeSpellbook": "Atualizar Recipe Spellbook",
   "choosePlanSubtitle": "Escolha o plano certo para sua cozinha",
   "bestValue": "MELHOR VALOR",
@@ -2327,7 +2327,7 @@
       }
     }
   },
-  "starterRecipesAdded": "{count} receitas iniciais adicionadas! 🎉",
+  "starterRecipesAdded": "{count} {count, plural, one{receita inicial adicionada} other{receitas iniciais adicionadas}}! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -2449,7 +2449,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "Este livro contém {count} {count, plural, =1{receita} other{receitas}}. Elas serão movidas para a lixeira.\n\nTem certeza que deseja excluir \"{name}\"?",
+  "cookbookDeleteWithRecipes": "Este livro contém {count} {count, plural, one{receita} other{receitas}}. {count, plural, one{Ela será movida} other{Elas serão movidas}} para a lixeira.\n\nTem certeza que deseja excluir \"{name}\"?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -2639,10 +2639,10 @@
   "settingsShopping": "Compras e Planejamento",
   "settingsManage": "Gerenciar",
   "manageTags": "Gerenciar Tags",
-  "tagsApplied": "{count} tags aplicadas",
+  "tagsApplied": "{count} {count, plural, one{tag aplicada} other{tags aplicadas}}",
   "tagsEditTitle": "Editar \"{name}\"",
   "tagsEditComingSoon": "Edição de tags em breve!",
-  "tagsRecipeCount": "{count} receitas",
+  "tagsRecipeCount": "{count} {count, plural, one{receita} other{receitas}}",
   "communityMyPublications": "Minhas Publicações",
   "communitySearchCookbooks": "Pesquisar livros...",
   "communitySortRecent": "Recentes",
@@ -2686,15 +2686,15 @@
   "communityReportSuccess": "Denúncia enviada. Obrigado!",
   "communitySignInToReport": "Entre para denunciar conteúdo",
   "communityDownloadFailed": "Falha no download",
-  "communityDownloadSuccess": "\"{title}\" baixado, {count} receitas adicionadas!",
+  "communityDownloadSuccess": "\"{title}\" baixado, {count} {count, plural, one{receita adicionada} other{receitas adicionadas}}!",
   "communityDownloadFailedError": "Falha no download: {error}",
   "communityDownloadCount": "{count} downloads",
   "communityDownloading": "Baixando...",
   "communityDownloadToMyCookbooks": "Baixar para Meus Livros",
   "communityPrepTime": "{minutes}min prep",
   "communityCookTime": "{minutes}min cozimento",
-  "communityServingsCount": "{count} porções",
-  "communityIngredientCount": "{count} ingredientes",
+  "communityServingsCount": "{count} {count, plural, one{porção} other{porções}}",
+  "communityIngredientCount": "{count} {count, plural, one{ingrediente} other{ingredientes}}",
   "deleteRecipesTrashMessage": "As receitas serão movidas para a lixeira. Você pode restaurá-las depois.",
   "hintTitleExample": "ex.: Torta de Maçã da Vovó",
   "hintDescription": "Uma breve descrição da receita",
@@ -2714,12 +2714,12 @@
   "scaleAdjustQuantities": "Ajustar quantidades de ingredientes",
   "scaleOriginalLabel": "1x (Original)",
   "stepWillBeRemoved": "Este passo será removido permanentemente.",
-  "stepsWillBeRemoved": "Estes {count} passos serão removidos permanentemente.",
-  "stepCount": "{count, plural, =1{1 passo} other{{count} passos}}",
+  "stepsWillBeRemoved": "{count, plural, one{Este passo será removido} other{Estes {count} passos serão removidos}} permanentemente.",
+  "stepCount": "{count, plural, =1{{count} passo} other{{count} passos}}",
   "instructionsNoSteps": "Nenhuma instrução ainda",
   "instructionsAddStepsGuide": "Adicione passos para guiar a receita",
   "pinchToZoomPreview": "Beliscar para ampliar. É assim que sua foto ficará",
-  "ingredientCount": "{count, plural, =1{1 ingrediente} other{{count} ingredientes}}",
+  "ingredientCount": "{count, plural, =1{{count} ingrediente} other{{count} ingredientes}}",
   "ingredientPerLineHint": "Insira um ingrediente por linha:\n\n2 xícaras de farinha\n1 col. chá de sal\n3 ovos",
   "ingredientTip": "Dica: Insira um ingrediente por linha. Pressione Enter após cada ingrediente.",
   "cookbookEditSubtitle": "Renomear, foto de capa",
@@ -2793,7 +2793,7 @@
   "familyManage": "Gerenciar sua família",
   "familyMemberRemoved": "{displayName} removido",
   "familyMembers": "Membros",
-  "familyMembersCount": "{current} de {max} membros",
+  "familyMembersCount": "{current} de {max} {max, plural, one{membro} other{membros}}",
   "familyNameHint": "Nome da família",
   "familyNewCodeGenerated": "Novo código de convite gerado",
   "familyOwner": "PROPRIETÁRIO",
@@ -2838,7 +2838,7 @@
   "settingsMyPublications": "Minhas Publicações",
   "settingsMyPublicationsSubtitle": "Gerenciar seus livros publicados",
   "settingsShoppingPlanning": "Compras e Planejamento",
-  "shoppingAddCountItems": "Adicionar {count} itens",
+  "shoppingAddCountItems": "Adicionar {count} {count, plural, one{item} other{itens}}",
   "shoppingAddIngredient": "Adicionar Ingrediente",
   "shoppingAddedItemName": "\"{name}\" adicionado",
   "shoppingAddedNotFound": "{added} adicionados, {failed} não encontrados",
@@ -2848,7 +2848,7 @@
   "shoppingCouldNotAccessSource": "Não foi possível acessar {source}",
   "shoppingCountAdded": "{count} adicionados",
   "shoppingCreatingListOn": "Criando lista no {provider}…",
-  "shoppingCurrentOfTotal": "{current} de {total} itens",
+  "shoppingCurrentOfTotal": "{current} de {total} {total, plural, one{item} other{itens}}",
   "shoppingDeleteListConfirm": "Tem certeza que deseja excluir \"{name}\"?",
   "shoppingErrorReadingImage": "Erro ao ler imagem: {error}",
   "shoppingExportFailed": "Falha ao exportar: {error}",
@@ -2864,12 +2864,12 @@
   "shoppingImportedList": "Lista Importada",
   "shoppingIngredientHint": "ex.: peito de frango, azeite de oliva",
   "shoppingIngredientName": "Nome do Ingrediente",
-  "shoppingIngredientsAvailable": "{count} ingredientes disponíveis",
-  "shoppingItemsAddedCount": "{count} itens adicionados",
+  "shoppingIngredientsAvailable": "{count} {count, plural, one{ingrediente disponível} other{ingredientes disponíveis}}",
+  "shoppingItemsAddedCount": "{count} {count, plural, one{item adicionado} other{itens adicionados}}",
   "shoppingItemsAddedSuccess": "Itens adicionados!",
-  "shoppingItemsCopiedToClipboard": "{count} itens copiados para a área de transferência",
-  "shoppingItemsInCart": "{count} itens no seu carrinho {provider}",
-  "shoppingItemsOnInstacartList": "{count} itens na sua lista Instacart",
+  "shoppingItemsCopiedToClipboard": "{count} {count, plural, one{item copiado} other{itens copiados}} para a área de transferência",
+  "shoppingItemsInCart": "{count} {count, plural, one{item} other{itens}} no seu carrinho {provider}",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, one{item} other{itens}} na sua lista Instacart",
   "shoppingJustAdded": "Recém adicionado",
   "shoppingListCopiedOpening": "Lista copiada! Abrindo {name}...",
   "shoppingListReady": "Lista de compras pronta!",
@@ -2894,7 +2894,7 @@
   "transferDeviceMobileApp": "app móvel",
   "transferDeviceThisDevice": "este dispositivo",
   "transferExplanation": "Mova todas as suas receitas, livros e planos de refeições de {currentDevice} para seu {targetDevice}. Esta é uma cópia única, não uma sincronização.",
-  "transferImportedSuccess": "{count} itens importados com sucesso.",
+  "transferImportedSuccess": "{count, plural, =0{Nada novo foi importado.} one{{count} item importado com sucesso.} other{{count} itens importados com sucesso.}}",
   "transferOr": "OU",
   "transferReceiveOn": "Receber em {device}",
   "transferSendFrom": "Enviar de {device}",
@@ -2915,7 +2915,7 @@
   "importGuideTime30Sec": "30 seg",
   "importGuideTime1Min": "1 min",
   "importGuideTime2To5Min": "2-5 min",
-  "importGuideStepsCount": "{count} passos",
+  "importGuideStepsCount": "{count} {count, plural, one{passo} other{passos}}",
   "importGuideCategorySocial": "Redes Sociais",
   "importGuideCategoryWebsites": "Sites",
   "importGuideCategoryPhotos": "Fotos e Arquivos",
@@ -3105,14 +3105,14 @@
   "communitySearchHint": "Buscar receitas e livros",
   "badgeNewThisWeek": "Novo esta semana",
   "bylineByAuthor": "por {author}",
-  "countServings": "{count, plural, one{1 porção} other{{count} porções}}",
-  "countSaves": "{count, plural, one{1 salvamento} other{{count} salvamentos}}",
-  "countPhotos": "{count, plural, one{1 foto} other{{count} fotos}}",
+  "countServings": "{count, plural, one{{count} porção} other{{count} porções}}",
+  "countSaves": "{count, plural, one{{count} salvamento} other{{count} salvamentos}}",
+  "countPhotos": "{count, plural, one{{count} foto} other{{count} fotos}}",
   "durationPrep": "{duration} de preparo",
   "durationCook": "{duration} de cozimento",
   "filterHasPhotosOnly": "Somente com fotos",
   "filterHasPhotosOnlySub": "Ocultar receitas sem imagem",
-  "filterApply": "Mostrar {count} resultados",
+  "filterApply": "Mostrar {count} {count, plural, one{resultado} other{resultados}}",
   "filterNoMatches": "Nenhum resultado",
   "previewSavedRecipe": "Salva",
   "cookbookDownloadAll": "Baixar todas as {count} receitas",
@@ -3124,9 +3124,9 @@
   "publicationUpdatedAgo": "Atualizado {relativeTime}",
   "publicationPushUpdate": "Publicar atualização",
   "publicationChanged": "Alterado",
-  "publicationsChangedCount": "{count, plural, =1{1 livro alterado desde a publicação} other{{count} livros alterados desde a publicação}}",
+  "publicationsChangedCount": "{count, plural, =1{{count} livro alterado desde a publicação} other{{count} livros alterados desde a publicação}}",
   "publicationsUpdateAllChanged": "Atualizar todos os alterados",
-  "publicationsUpdateAllConfirmTitle": "{count, plural, =1{Atualizar 1 livro?} other{Atualizar {count} livros?}}",
+  "publicationsUpdateAllConfirmTitle": "{count, plural, =1{Atualizar {count} livro?} other{Atualizar {count} livros?}}",
   "publicationsUpdateAllTitle": "Atualizando seus livros publicados",
   "publicationsUpdateAllChecking": "Procurando alterações ({current}/{total})",
   "publicationsUpdateAllCurrent": "Livro {current} de {total}",
@@ -3134,11 +3134,11 @@
   "publicationsUpdateAllStopping": "Parando...",
   "publicationsUpdateAllDone": "Atualização concluída",
   "publicationsUpdateAllStopped": "Atualização interrompida",
-  "publicationsUpdateAllUpdated": "{count, plural, =1{1 atualizado} other{{count} atualizados}}",
-  "publicationsUpdateAllUnchanged": "{count, plural, =1{1 já estava em dia} other{{count} já estavam em dia}}",
-  "publicationsUpdateAllNoSource": "{count, plural, =1{1 não está vinculado a um livro neste dispositivo. Atualize-o separadamente com Publicar atualização.} other{{count} não estão vinculados a um livro neste dispositivo. Atualize-os um por um com Publicar atualização.}}",
-  "publicationsUpdateAllFailed": "{count, plural, =1{1 não pôde ser atualizado:} other{{count} não puderam ser atualizados:}}",
-  "publicationsUpdateAllNotRun": "{count, plural, =1{Mais 1 não foi atualizado. Use Atualizar todos os alterados de novo para terminar.} other{Mais {count} não foram atualizados. Use Atualizar todos os alterados de novo para terminar.}}",
+  "publicationsUpdateAllUpdated": "{count, plural, =1{{count} atualizado} other{{count} atualizados}}",
+  "publicationsUpdateAllUnchanged": "{count, plural, =1{{count} já estava em dia} other{{count} já estavam em dia}}",
+  "publicationsUpdateAllNoSource": "{count, plural, =1{{count} não está vinculado a um livro neste dispositivo. Atualize-o separadamente com Publicar atualização.} other{{count} não estão vinculados a um livro neste dispositivo. Atualize-os um por um com Publicar atualização.}}",
+  "publicationsUpdateAllFailed": "{count, plural, =1{{count} não pôde ser atualizado:} other{{count} não puderam ser atualizados:}}",
+  "publicationsUpdateAllNotRun": "{count, plural, =1{Mais {count} não foi atualizado. Use Atualizar todos os alterados de novo para terminar.} other{Mais {count} não foram atualizados. Use Atualizar todos os alterados de novo para terminar.}}",
   "publicationsUpdateAllRateLimited": "A Comunidade está limitando os envios agora. Tente o restante mais tarde.",
   "publicationsUpdateAllNameNotSaved": "As receitas foram atualizadas, mas o novo nome não foi salvo.",
   "publicationsUpdateAllNothing": "Nada precisava ser atualizado.",
@@ -3164,7 +3164,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} imagens incluídas",
+  "communityDownloadImagesIncluded": "{count} {count, plural, one{foto incluída} other{fotos incluídas}}",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -3205,7 +3205,7 @@
       }
     }
   },
-  "communityStepCount": "{count} passos",
+  "communityStepCount": "{count} {count, plural, one{passo} other{passos}}",
   "@communityStepCount": {
     "placeholders": {
       "count": {
@@ -3260,7 +3260,7 @@
       }
     }
   },
-  "communityPublishRejected": "{count} rejeitadas pela moderação",
+  "communityPublishRejected": "Não foi possível enviar {count} {count, plural, one{imagem} other{imagens}}",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -3447,7 +3447,7 @@
   "faqImportFailedSubtitle": "Motivos comuns e soluções",
   "faqImportFailedTitle": "Por que minha importação falhou?",
   "faqSeeHowTo": "Ver guia prático",
-  "faqStepsCount": "{count} passos",
+  "faqStepsCount": "{count} {count, plural, one{passo} other{passos}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -3530,7 +3530,7 @@
   "nutritionTipMatch": "Toque em um ingrediente para alterar a correspondência USDA",
   "nutritionTipSaved": "Suas correções são salvas para receitas futuras",
   "nutritionTipSpecific": "Escolha tipos específicos (ex. \"farinha de trigo\" em vez de apenas \"farinha\")",
-  "scanLittleTextImage": "Muito pouco texto detectado ({count} caracteres). Tente uma foto mais nítida com melhor iluminação, ou use a opção Colar texto.",
+  "scanLittleTextImage": "Muito pouco texto detectado ({count} {count, plural, one{caractere} other{caracteres}}). Tente uma foto mais nítida com melhor iluminação, ou use a opção Colar texto.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -3538,7 +3538,7 @@
       }
     }
   },
-  "scanLittleTextPdf": "Muito pouco texto detectado no PDF ({count} caracteres). A digitalização pode estar borrada. Tente um PDF de melhor qualidade ou use a opção Colar texto.",
+  "scanLittleTextPdf": "Muito pouco texto detectado no PDF ({count} {count, plural, one{caractere} other{caracteres}}). A digitalização pode estar borrada. Tente um PDF de melhor qualidade ou use a opção Colar texto.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -3695,7 +3695,7 @@
   "accountReportsResolved": "Denúncia da conta resolvida",
   "adminAllClear": "Tudo em ordem!",
   "adminApprove": "Aprovar",
-  "adminByPublisher": "Por {name}, {count} receitas",
+  "adminByPublisher": "Por {name}, {count} {count, plural, one{receita} other{receitas}}",
   "adminContentRemovedResolved": "Conteúdo removido e denúncia resolvida",
   "adminDismissFlag": "Descartar sinalização",
   "adminDismissReport": "Descartar denúncia",
@@ -3767,7 +3767,7 @@
   "communityNoRecipesYet": "Nenhuma receita da comunidade ainda",
   "communityNoTagsFound": "Nenhuma tag encontrada para \"{query}\"",
   "communityNotCurrentlyRated": "Ainda sem avaliações",
-  "communityPartialDownloadSuccess": "{count} receitas salvas de \"{title}\"",
+  "communityPartialDownloadSuccess": "{count} {count, plural, one{receita salva} other{receitas salvas}} de \"{title}\"",
   "communityPublishAnotherCookbook": "+ Publicar outro livro de receitas",
   "communityPublishInProgress": "Publicação em andamento. Cancele o envio primeiro.",
   "communityPublishToShare": "Publique um livro de receitas para compartilhar suas receitas com todo mundo!",
@@ -3836,7 +3836,7 @@
   "cravingCookThis": "Preparar esta receita",
   "cravingCountSelected": "{count} selecionadas",
   "cravingFindRecipes": "Buscar receitas",
-  "cravingFoundRecipes": "Encontramos {count} receitas que combinam com sua vibe",
+  "cravingFoundRecipes": "Encontramos {count} {count, plural, one{receita que combina} other{receitas que combinam}} com sua vibe",
   "cravingMoodFilling": "Substancioso",
   "cravingMoodHint": "Vamos encontrar algo que você vai adorar",
   "cravingMoodLight": "Leve",
@@ -3918,13 +3918,13 @@
   "menuDrawerSettingsSubtitle": "Tema, idioma e preferências",
   "menuDrawerTransferSubtitle": "Mova receitas entre dispositivos",
   "menuDrawerYourStuff": "Suas coisas",
-  "mergeCookbooksButton": "Mesclar {count} livros",
+  "mergeCookbooksButton": "Mesclar {count} {count, plural, one{livro} other{livros}}",
   "mergeCookbooksCancel": "Cancelar",
-  "mergeCookbooksCreated": "\"{name}\" criado com {count} receitas",
+  "mergeCookbooksCreated": "\"{name}\" criado com {count} {count, plural, one{receita} other{receitas}}",
   "mergeCookbooksDefaultName": "Livro mesclado",
   "mergeCookbooksFailed": "Falha ao mesclar: {error}",
   "mergeCookbooksMenu": "Mesclar livros de receitas",
-  "mergeCookbooksMerging": "Mesclando {count} receitas...",
+  "mergeCookbooksMerging": "Mesclando {count} {count, plural, one{receita} other{receitas}}...",
   "mergeCookbooksNameLabel": "Nome do novo livro",
   "mergeCookbooksNeedTwo": "Você precisa de pelo menos 2 livros para mesclar",
   "mergeCookbooksNoRecipes": "Nenhuma receita para mesclar",
@@ -3988,15 +3988,15 @@
   "premiumActive": "Premium: ativo",
   "publishCookbookToStart": "Publique um livro de receitas para começar a ver suas estatísticas aqui",
   "recipeListCopyToCookbook": "Copiar para livro",
-  "recipeListCopyingRecipes": "Copiando {count} receitas...",
+  "recipeListCopyingRecipes": "Copiando {count} {count, plural, one{receita} other{receitas}}...",
   "recipeListCreateAnotherFirst": "Crie outro livro primeiro",
   "recipeListCreateCookbookFirst": "Crie outro livro primeiro",
   "recipeListDeselectAll": "Desmarcar tudo",
   "recipeListMoveToCookbook": "Mover para livro",
-  "recipeListMovingRecipes": "Movendo {count} receitas...",
+  "recipeListMovingRecipes": "Movendo {count} {count, plural, one{receita} other{receitas}}...",
   "recipeListPinned": "Fixada",
-  "recipeListRecipesCopied": "{count} receitas copiadas",
-  "recipeListRecipesMoved": "{count} receitas movidas",
+  "recipeListRecipesCopied": "{count} {count, plural, one{receita copiada} other{receitas copiadas}}",
+  "recipeListRecipesMoved": "{count} {count, plural, one{receita movida} other{receitas movidas}}",
   "recipeListSelectAll": "Selecionar tudo",
   "recipeListSizeLarge": "Grande",
   "recipeListSizeMedium": "Médio",
@@ -4024,7 +4024,7 @@
   "shareViewerHoursRemaining": "Restam {hours}h",
   "shareViewerMinutesRemaining": "Restam {minutes} min",
   "shareViewerNoConnection": "Sem conexão com a internet",
-  "shareViewerRecipeCount": "{count} receitas",
+  "shareViewerRecipeCount": "{count} {count, plural, one{receita} other{receitas}}",
   "shareViewerSharedBy": "Compartilhado por {name}",
   "shareViewerSharedRecipe": "Receita compartilhada",
   "shareViewerUntitled": "Receita sem título",
@@ -4038,15 +4038,15 @@
   "sortZToA": "Z a A",
   "submitReport": "Enviar denúncia",
   "subscriptionSection": "Assinatura",
-  "trashBulkDeleteConfirm": "Excluir permanentemente {count} receitas? Isso não pode ser desfeito.",
-  "trashBulkDeleted": "{count} receitas excluídas",
-  "trashBulkRestored": "{count} receitas restauradas",
+  "trashBulkDeleteConfirm": "Excluir permanentemente {count} {count, plural, one{receita} other{receitas}}? Isso não pode ser desfeito.",
+  "trashBulkDeleted": "{count} {count, plural, one{receita excluída} other{receitas excluídas}}",
+  "trashBulkRestored": "{count} {count, plural, one{receita restaurada} other{receitas restauradas}}",
   "trashDeletingAllRecipes": "Excluindo receitas...",
-  "trashDeletingCount": "Excluindo {count} receitas...",
+  "trashDeletingCount": "Excluindo {count} {count, plural, one{receita} other{receitas}}...",
   "trashDeletingRecipes": "Excluindo {count} receitas...",
   "trashPermanentlyDeleteConfirm": "Excluir permanentemente {count} {count, plural, =1{receita} other{receitas}}? Isso não pode ser desfeito.",
   "trashSelectedCount": "{count} selecionadas",
-  "typeDeleteToConfirmAccount": "Digite DELETE para confirmar:",
+  "typeDeleteToConfirmAccount": "Digite EXCLUIR para confirmar:",
   "unfollow": "Deixar de seguir",
   "unlockPremium": "Desbloquear Premium",
   "viewPlansPrice": "Ver planos: $6.99",
@@ -4059,19 +4059,19 @@
   "subRecipeSheetDeleteTitle": "Excluir receita e sub-receitas?",
   "subRecipeSheetPublishTitle": "Publicar com sub-receitas?",
   "subRecipeSheetDownloadTitle": "Baixar com sub-receitas?",
-  "subRecipeSheetSubtitle": "{count, plural, =1{Esta receita vincula 1 sub-receita} other{Esta receita vincula {count} sub-receitas}}. Desmarque as que não quiser incluir.",
-  "subRecipeUsedInOthers": "Usada em {count, plural, =1{1 outra receita} other{{count} outras receitas}}",
+  "subRecipeSheetSubtitle": "{count, plural, =1{Esta receita vincula {count} sub-receita} other{Esta receita vincula {count} sub-receitas}}. Desmarque as que não quiser incluir.",
+  "subRecipeUsedInOthers": "Usada em {count, plural, =1{{count} outra receita} other{{count} outras receitas}}",
   "subRecipeUsedNowhere": "Não usada em nenhuma outra receita",
-  "autoLinkedSubRecipes": "{count, plural, =1{1 sub-receita vinculada automaticamente} other{{count} sub-receitas vinculadas automaticamente}}",
+  "autoLinkedSubRecipes": "{count, plural, =1{{count} sub-receita vinculada automaticamente} other{{count} sub-receitas vinculadas automaticamente}}",
   "importNearDuplicateExisting": "Já existe semelhante",
   "importNearDuplicateInternal": "Semelhante no lote",
   "backupReminderTitle": "A sincronização na nuvem está desativada",
-  "backupReminderDaysAgo": "{count, plural, =1{Último backup há 1 dia} other{Último backup há {count} dias}}",
+  "backupReminderDaysAgo": "{count, plural, =1{Último backup há {count} dia} other{Último backup há {count} dias}}",
   "backupReminderNever": "Entre para manter as receitas sincronizadas, ou faça backup manualmente.",
   "backupReminderAction": "Entrar",
   "backupReminderSnooze": "Lembrar mais tarde",
   "communityDownloadIncludeSubRecipesTitle": "Incluir sub-receitas vinculadas?",
-  "communityDownloadIncludeSubRecipesBody": "{count, plural, =1{As receitas selecionadas referenciam 1 sub-receita. Incluí-la para o vínculo não quebrar?} other{As receitas selecionadas referenciam {count} sub-receitas. Incluí-las para os vínculos não quebrarem?}}",
+  "communityDownloadIncludeSubRecipesBody": "{count, plural, =1{As receitas selecionadas referenciam {count} sub-receita. Incluí-la para o vínculo não quebrar?} other{As receitas selecionadas referenciam {count} sub-receitas. Incluí-las para os vínculos não quebrarem?}}",
   "communityDownloadIncludeSubRecipes": "Incluir sub-receitas",
   "communityDownloadSkipSubRecipes": "Ignorar",
   "actionMove": "Mover",
@@ -4088,7 +4088,7 @@
   "creatorsYouFollow": "Criadores que você segue",
   "noCreatorsYouFollow": "Siga criadores para ver as publicações mais recentes deles aqui.",
   "shoppingAlsoAddToMealPlan": "Adicionar também ao plano de refeições",
-  "shoppingMealPlanAddedCount": "{count, plural, =1{1 receita adicionada ao plano de refeições} other{{count} receitas adicionadas ao plano de refeições}}",
+  "shoppingMealPlanAddedCount": "{count, plural, =1{{count} receita adicionada ao plano de refeições} other{{count} receitas adicionadas ao plano de refeições}}",
   "communityICookedThis": "Eu fiz esta receita",
   "communityICookedThisActive": "Feita",
   "communitySignInToMarkCooked": "Faça login para marcar as receitas que você preparou e somar à contagem.",
@@ -4097,7 +4097,7 @@
   "communityRepublishRecipesAction": "Atualizar",
   "communityRepublishSuccess": "Versão publicada atualizada",
   "shoppingItemRemoved": "Item removido",
-  "shoppingItemsRemoved": "{count, plural, =1{1 item removido} other{{count} itens removidos}}",
+  "shoppingItemsRemoved": "{count, plural, =1{{count} item removido} other{{count} itens removidos}}",
   "publicationUnpublished": "Despublicada",
   "cookModeVoiceTitle": "Controle por voz",
   "cookModeVoiceListening": "Ouvindo… diga \"next\", \"back\", \"pause\" ou \"set timer\"",
@@ -4171,16 +4171,16 @@
   "importDuplicateCheckFailed": "não foi possível verificar duplicadas",
   "scanProductFrom": "Produto escaneado de {brand}",
   "scanProductNoName": "Este produto não tem nome para adicionar à lista de compras.",
-  "communityUsedInRecipes": "{count, plural, =1{Usada em 1 receita} other{Usada em {count} receitas}}",
-  "communityPhotosNotDownloaded": "{count, plural, =1{Não foi possível baixar 1 foto} other{Não foi possível baixar {count} fotos}}",
+  "communityUsedInRecipes": "{count, plural, =1{Usada em {count} receita} other{Usada em {count} receitas}}",
+  "communityPhotosNotDownloaded": "{count, plural, =1{Não foi possível baixar {count} foto} other{Não foi possível baixar {count} fotos}}",
   "communityRecipesSelected": "{selected} de {total} selecionadas",
   "communityPublishUnderReview": "Sua publicação está em análise. Ela ficará visível depois de aprovada.",
   "communityTagsSelected": "{count}/{max} tags selecionadas",
-  "communityPublishPhotosRejected": "{count, plural, =1{1 foto não foi aceita pela moderação e ficou de fora de:} other{{count} fotos não foram aceitas pela moderação e ficaram de fora de:}}",
+  "communityPublishPhotosRejected": "{count, plural, =1{{count} foto não foi aceita pela moderação e ficou de fora de:} other{{count} fotos não foram aceitas pela moderação e ficaram de fora de:}}",
   "communityPublishPhotosFailedTitle": "Algumas fotos não foram enviadas",
   "communityPublishPhotosFailedBody": "Nada foi publicado. Estas receitas têm fotos que não puderam ser enviadas:",
   "communityRetryFailedPhotos": "Tentar de novo as fotos com falha",
-  "communityPublishRateLimitWait": "{seconds, plural, =1{Limite de envio atingido. Continuando em 1 segundo} other{Limite de envio atingido. Continuando em {seconds} segundos}}",
+  "communityPublishRateLimitWait": "{seconds, plural, =1{Limite de envio atingido. Continuando em {seconds} segundo} other{Limite de envio atingido. Continuando em {seconds} segundos}}",
   "communityPublishServerBusy": "Outro envio ainda está sendo processado. Tente de novo em alguns minutos.",
   "communityPublishDailyLimit": "Isso passaria do limite diário de envio de fotos. Tente amanhã ou publique sem fotos.",
   "communityFeedLoadMoreFailed": "Não foi possível carregar mais",
@@ -4192,8 +4192,8 @@
   "signInTransferExpired": "O login vindo do seu outro dispositivo expirou. Entre novamente neste dispositivo.",
   "paywallPurchasePending": "Sua compra está sendo processada. O Premium será liberado assim que a loja confirmar.",
   "syncNotInPlan": "Seu plano não inclui a sincronização na nuvem",
-  "transferRowsLeftOut": "{count, plural, =1{Não foi possível salvar 1 item neste dispositivo.} other{Não foi possível salvar {count} itens neste dispositivo.}} Para tentar de novo, digite o mesmo código outra vez em até um dia.",
-  "backupPhotosLeftOut": "{count, plural, =1{Backup salvo, mas 1 foto ficou de fora.} other{Backup salvo, mas {count} fotos ficaram de fora.}} Fotos que estão só na nuvem precisam de conexão com a internet. Conecte-se e faça o backup de novo para incluí-las.",
+  "transferRowsLeftOut": "{count, plural, =1{Não foi possível salvar {count} item neste dispositivo.} other{Não foi possível salvar {count} itens neste dispositivo.}} Para tentar de novo, digite o mesmo código outra vez em até um dia.",
+  "backupPhotosLeftOut": "{count, plural, =1{Backup salvo, mas {count} foto ficou de fora.} other{Backup salvo, mas {count} fotos ficaram de fora.}} Fotos que estão só na nuvem precisam de conexão com a internet. Conecte-se e faça o backup de novo para incluí-las.",
   "deleteAllDataAccountFailed": "Não foi possível excluir sua conta, então nada foi excluído. Verifique sua conexão com a internet e tente de novo.",
   "isbnScreenTitle": "Adicionar livro de receitas pelo código de barras",
   "isbnAddFromBarcode": "Escanear o código de barras de um livro",
@@ -4217,7 +4217,7 @@
   "isbnAddedTitle": "Adicionado aos seus livros de receitas",
   "isbnAddedBody": "Agora adicione as receitas que você faz com ele.",
   "isbnAddRecipes": "Adicionar receitas deste livro",
-  "isbnPages": "{count} páginas",
+  "isbnPages": "{count} {count, plural, one{página} other{páginas}}",
   "isbnScanBookDetected": "Esse é o código de barras de um livro. Abrindo o scanner de livros de receitas.",
   "isbnCameraUnavailable": "Câmera indisponível. Você ainda pode digitar o ISBN abaixo.",
   "bookScanAction": "Escanear páginas",
@@ -4240,13 +4240,13 @@
   "bookScanCameraDenied": "O acesso à câmera está desativado para o Recipe Spellbook. Ative-o nas Configurações ou escolha fotos que você já tirou.",
   "bookScanScannerFailed": "Não foi possível abrir o scanner. Você ainda pode escolher fotos que já tirou.",
   "bookScanLostPages": "{count, plural, =1{Um escaneamento anterior foi interrompido. A página dele ainda está neste dispositivo.} other{Um escaneamento anterior foi interrompido. As {count} páginas dele ainda estão neste dispositivo.}}",
-  "bookScanReadLostPages": "{count, plural, =1{Ler 1 página} other{Ler {count} páginas}}",
+  "bookScanReadLostPages": "{count, plural, =1{Ler {count} página} other{Ler {count} páginas}}",
   "bookScanReadOnly": "Você só pode visualizar este livro de receitas, então não é possível adicionar receitas a ele.",
   "bookScanReadingTitle": "Lendo suas páginas",
   "bookScanReadingProgress": "Página {current} de {total}",
   "bookScanFindingRecipes": "Encontrando as receitas",
-  "bookScanFound": "{count, plural, =0{Nenhuma receita encontrada} =1{1 receita encontrada} other{{count} receitas encontradas}}",
-  "bookScanPageCount": "{count, plural, =1{1 página} other{{count} páginas}}",
+  "bookScanFound": "{count, plural, =0{Nenhuma receita encontrada} =1{{count} receita encontrada} other{{count} receitas encontradas}}",
+  "bookScanPageCount": "{count, plural, =1{{count} página} other{{count} páginas}}",
   "bookScanPage": "p. {page}",
   "bookScanPages": "p. {pages}",
   "bookScanSource": "{book}, p. {page}",
@@ -4257,8 +4257,8 @@
   "bookScanPageNumbersTitle": "Números das páginas",
   "bookScanFirstPageLabel": "Primeira página",
   "bookScanFirstPageHelp": "O número impresso na primeira página que você escaneou. As outras seguem em ordem.",
-  "bookScanIngredientCount": "{count, plural, =0{Nenhum ingrediente} =1{1 ingrediente} other{{count} ingredientes}}",
-  "bookScanStepCount": "{count, plural, =0{Nenhum passo} =1{1 passo} other{{count} passos}}",
+  "bookScanIngredientCount": "{count, plural, =0{Nenhum ingrediente} =1{{count} ingrediente} other{{count} ingredientes}}",
+  "bookScanStepCount": "{count, plural, =0{Nenhum passo} =1{{count} passo} other{{count} passos}}",
   "bookScanIssueTitle": "Precisa de um título",
   "bookScanIssueIngredients": "Nenhum ingrediente encontrado",
   "bookScanIssueSteps": "Nenhum passo encontrado",
@@ -4271,10 +4271,10 @@
   "bookScanSplitHelp": "Toque na linha onde começa a segunda receita.",
   "bookScanSplitEditedNote": "As duas metades são lidas de novo a partir da página, então suas edições nesta receita serão substituídas.",
   "bookScanSplitFailed": "Essa linha não pode iniciar uma segunda receita.",
-  "bookScanAddAll": "{count, plural, =1{Adicionar 1 receita} other{Adicionar {count} receitas}}",
+  "bookScanAddAll": "{count, plural, =1{Adicionar {count} receita} other{Adicionar {count} receitas}}",
   "bookScanAdding": "Adicionando {current} de {total}",
-  "bookScanAdded": "{count, plural, =1{1 receita adicionada a {book}} other{{count} receitas adicionadas a {book}}}",
-  "bookScanAddFailed": "{count, plural, =1{Não foi possível adicionar 1 receita} other{Não foi possível adicionar {count} receitas}}",
+  "bookScanAdded": "{count, plural, =1{{count} receita adicionada a {book}} other{{count} receitas adicionadas a {book}}}",
+  "bookScanAddFailed": "{count, plural, =1{Não foi possível adicionar {count} receita} other{Não foi possível adicionar {count} receitas}}",
   "bookScanChooseCookbookTitle": "Escolha um livro de receitas",
   "bookScanChooseCookbook": "Escolha o livro de receitas para onde as receitas escaneadas devem ir.",
   "bookScanNoCookbook": "Não há nenhum livro de receitas ao qual seja possível adicionar receitas.",
@@ -4288,7 +4288,7 @@
   "bookScanNothingLeftTitle": "Nada mais para adicionar",
   "bookScanNothingLeftBody": "Todas as receitas encontradas foram adicionadas ou descartadas. Escaneie mais páginas ou volte.",
   "bookScanTryAgain": "Escanear de novo",
-  "bookScanUnreadPages": "{count, plural, =1{Não foi possível ler 1 página. Escaneie-a de novo para adicionar o que falta.} other{Não foi possível ler {count} páginas. Escaneie-as de novo para adicionar o que falta.}}",
+  "bookScanUnreadPages": "{count, plural, =1{Não foi possível ler {count} página. Escaneie-a de novo para adicionar o que falta.} other{Não foi possível ler {count} páginas. Escaneie-as de novo para adicionar o que falta.}}",
   "bookScanUnreadPhotos": "{count, plural, =1{Não foi possível ler a foto {photos}. Escaneie essa página de novo para adicionar o que falta.} other{Não foi possível ler as fotos {photos}. Escaneie essas páginas de novo para adicionar o que falta.}}",
   "bookScanDiscardTitle": "Descartar este escaneamento?",
   "bookScanDiscardBody": "{count, plural, =1{A receita encontrada não será adicionada.} other{As {count} receitas encontradas não serão adicionadas.}}",
@@ -4370,31 +4370,31 @@
   "homeNextSevenDays": "Próximos 7 dias",
   "homeOpenList": "Abrir lista",
   "homeAllCaughtUp": "Tudo em dia",
-  "homeToBuy": "{count, plural, =1{1 item para comprar} other{{count} itens para comprar}}",
+  "homeToBuy": "{count, plural, =1{{count} item para comprar} other{{count} itens para comprar}}",
   "homeAndMore": "+{count} mais",
   "homeNothingPlanned": "Nada planejado",
   "homePlanAMeal": "Planejar uma refeição",
   "homeJumpBackIn": "Continue de onde parou",
   "shoppingAddNamed": "Adicionar “{name}”",
   "shoppingUncheck": "Voltar para a lista",
-  "cookbooksCount": "{count, plural, =1{1 livro de receitas} other{{count} livros de receitas}}",
+  "cookbooksCount": "{count, plural, =1{{count} livro de receitas} other{{count} livros de receitas}}",
   "detailChooseRecipe": "Escolha uma receita",
   "detailChooseRecipeHint": "Escolha uma na lista para lê-la aqui.",
   "productLookupFailed": "Não foi possível consultar o produto",
   "productLookupFailedHint": "O banco de dados de produtos não respondeu. Verifique sua conexão e tente de novo, ou digite você mesmo o nome do produto.",
   "aiImportedInto": "{count, plural, =1{Receita importada para {cookbook}.} other{{count} receitas importadas para {cookbook}.}}",
   "aiNoCookbook": "Não há nenhum livro de receitas para importar. Adicione um livro de receitas primeiro.",
-  "plannerMealsRemoved": "{count, plural, =1{1 refeição removida} other{{count} refeições removidas}}",
+  "plannerMealsRemoved": "{count, plural, =1{{count} refeição removida} other{{count} refeições removidas}}",
   "plannerMealsMoved": "Movido para {date}",
   "plannerChangeMealType": "Alterar tipo de refeição",
   "plannerMoveToDate": "Mover para a data",
   "transferCodeExpiresAt": "Este código expira às {time}",
-  "transferPhotosLeftOut": "{count, plural, =1{1 foto não coube na transferência e fica neste dispositivo.} other{{count} fotos não couberam na transferência e ficam neste dispositivo.}} Para mover tudo com todas as fotos, não use este código. Em vez disso, use Exportar dados nas Configurações deste dispositivo e Importar dados no outro.",
+  "transferPhotosLeftOut": "{count, plural, =1{{count} foto não coube na transferência e fica neste dispositivo.} other{{count} fotos não couberam na transferência e ficam neste dispositivo.}} Para mover tudo com todas as fotos, não use este código. Em vez disso, use Exportar dados nas Configurações deste dispositivo e Importar dados no outro.",
   "transferPhotosLeftOutTitle": "Nem todas as fotos cabem",
-  "transferPhotosLeftOutAsk": "{count, plural, =1{1 foto não cabe em uma transferência e ficaria neste dispositivo.} other{{count} fotos não cabem em uma transferência e ficariam neste dispositivo.}} Um arquivo de backup leva todas as fotos: cancele e use Exportar dados nas Configurações deste dispositivo e Importar dados no outro. Use um ou outro. Um backup importado depois de uma transferência adiciona todas as receitas uma segunda vez.",
+  "transferPhotosLeftOutAsk": "{count, plural, =1{{count} foto não cabe em uma transferência e ficaria neste dispositivo.} other{{count} fotos não cabem em uma transferência e ficariam neste dispositivo.}} Um arquivo de backup leva todas as fotos: cancele e use Exportar dados nas Configurações deste dispositivo e Importar dados no outro. Use um ou outro. Um backup importado depois de uma transferência adiciona todas as receitas uma segunda vez.",
   "transferSendWithoutPhotos": "Enviar sem elas",
   "transferSignInToSend": "Entre para enviar suas receitas para outro dispositivo. O dispositivo que as recebe não precisa de conta.",
-  "transferAlreadyHere": "{count, plural, =1{1 receita já estava neste dispositivo e foi mantida como estava.} other{{count} receitas já estavam neste dispositivo e foram mantidas como estavam.}}",
+  "transferAlreadyHere": "{count, plural, =1{{count} receita já estava neste dispositivo e foi mantida como estava.} other{{count} receitas já estavam neste dispositivo e foram mantidas como estavam.}}",
   "transferErrorTooLarge": "Sua biblioteca é grande demais para enviar em uma só transferência. Use Exportar dados nas Configurações para criar um arquivo de backup e Importar dados no outro dispositivo.",
   "transferErrorOffline": "Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.",
   "transferErrorServer": "O servidor não conseguiu concluir a transferência. Tente de novo em instantes.",
@@ -4413,9 +4413,9 @@
   "importErrorNotABackup": "Este arquivo não é um backup do Recipe Spellbook.",
   "importErrorMissingData": "Este arquivo zip não é um backup do Recipe Spellbook. Ele não contém um data.json.",
   "importErrorRestoreFailed": "Não foi possível restaurar este backup. Nada foi importado.",
-  "shoppingRecipesIngredientsSelected": "{recipeCount, plural, =1{1 receita} other{{recipeCount} receitas}} • {ingredientCount, plural, =1{1 ingrediente selecionado} other{{ingredientCount} ingredientes selecionados}}",
-  "shoppingItemsFromRecipes": "{itemCount, plural, =1{1 item} other{{itemCount} itens}} de {recipeCount, plural, =1{1 receita} other{{recipeCount} receitas}}",
-  "shoppingAddItemsToList": "{count, plural, =1{Adicionar 1 item à lista} other{Adicionar {count} itens à lista}}",
+  "shoppingRecipesIngredientsSelected": "{recipeCount, plural, =1{{recipeCount} receita} other{{recipeCount} receitas}} • {ingredientCount, plural, =1{{ingredientCount} ingrediente selecionado} other{{ingredientCount} ingredientes selecionados}}",
+  "shoppingItemsFromRecipes": "{itemCount, plural, =1{{itemCount} item} other{{itemCount} itens}} de {recipeCount, plural, =1{{recipeCount} receita} other{{recipeCount} receitas}}",
+  "shoppingAddItemsToList": "{count, plural, =1{Adicionar {count} item à lista} other{Adicionar {count} itens à lista}}",
   "shoppingAddingToList": "Adicionando…",
   "shoppingMarkBought": "Marcar como comprado",
   "shoppingDeleteChecked": "Excluir marcados",
@@ -4461,7 +4461,7 @@
   "familyInviteSheetBody": "Peça para a pessoa escanear este código com a câmera do celular, ou envie o link. Ela também pode colar o link ou código em Família → Entrar com código ou link.",
   "familyInviteCode": "Código de convite",
   "familyInviteLink": "Link de convite",
-  "familySeatsLeft": "{count, plural, =1{1 vaga restante} other{{count} vagas restantes}}",
+  "familySeatsLeft": "{count, plural, =1{{count} vaga restante} other{{count} vagas restantes}}",
   "familyFullTitle": "Sua família está cheia",
   "familyFullOwnerBody": "Todas as {max} vagas estão ocupadas. Remova um membro ou atualize seu plano para convidar alguém novo.",
   "familyFullMemberBody": "Todas as {max} vagas estão ocupadas. Peça ao dono da família para abrir espaço.",
@@ -4560,7 +4560,7 @@
   "enhanceStep3Title": "Cole aqui o JSON da IA",
   "enhancePreviewChanges": "Visualizar alterações",
   "enhanceAccept": "Aceitar e atualizar receita",
-  "enhanceSectionsAdded": "{count, plural, =1{+1 seção} other{+{count} seções}}",
+  "enhanceSectionsAdded": "{count, plural, =1{+{count} seção} other{+{count} seções}}",
   "enhanceIngredientCount": "Ingredientes {before} → {after}",
   "enhanceStepCount": "Passos {before} → {after}",
   "enhanceCourseAdded": "Tipo de prato adicionado",
@@ -4572,7 +4572,7 @@
   "enhanceCompare": "Comparar",
   "enhanceAdded": "Adicionado",
   "enhanceRemoved": "Removido",
-  "aiRecipesFound": "{count, plural, =1{1 receita encontrada} other{{count} receitas encontradas}}",
+  "aiRecipesFound": "{count, plural, =1{{count} receita encontrada} other{{count} receitas encontradas}}",
   "aiCopyPromptHelp": "Copie este prompt, cole em qualquer IA (ChatGPT, Claude, Gemini) junto com sua receita e depois cole a resposta abaixo.",
   "aiWeirdFormatTip": "Tem receitas em um formato estranho? Cole em qualquer IA gratuita (ChatGPT, Claude etc.) com este prompt e ela converte para você. Funciona com planilhas, emails, capturas de tela e mais!",
   "aiPasteResponseTitle": "Colar resposta da IA",
@@ -4583,10 +4583,10 @@
   "nutritionCalCount": "{count} cal",
   "nutritionCalUnit": "cal",
   "nutriSheetTapIngredientHint": "Toque em qualquer ingrediente para alterar a correspondência USDA ou inserir a nutrição manualmente.",
-  "nutriSheetResultsFound": "{count, plural, =1{1 resultado encontrado} other{{count} resultados encontrados}}",
+  "nutriSheetResultsFound": "{count, plural, =1{{count} resultado encontrado} other{{count} resultados encontrados}}",
   "nutriSheetCalPerServing": "{count} cal por porção",
   "nutriSheetLinkedRecipe": "Receita vinculada",
-  "nutriSheetRecipesLinked": "{count, plural, =1{1 receita vinculada} other{{count} receitas vinculadas}}",
+  "nutriSheetRecipesLinked": "{count, plural, =1{{count} receita vinculada} other{{count} receitas vinculadas}}",
   "nutriSheetCalTotal": "{count} cal no total",
   "nutriSheetNoData": "Sem dados nutricionais",
   "nutriSheetFromRecipe": "Nutrição de {recipe}",
@@ -4602,8 +4602,8 @@
   "listGenSelectIngredients": "Selecionar ingredientes",
   "listGenReviewAdd": "Revisar e adicionar",
   "listGenInRecipe": "em {recipe}",
-  "listGenLinksTo": "{count, plural, =1{Vinculado a 1 receita. Selecione o que incluir:} other{Vinculado a {count} receitas. Selecione o que incluir:}}",
-  "listGenSelectedOf": "{selected}/{total} ingredientes",
+  "listGenLinksTo": "{count, plural, =1{Vinculado a {count} receita. Selecione o que incluir:} other{Vinculado a {count} receitas. Selecione o que incluir:}}",
+  "listGenSelectedOf": "{selected}/{total} {total, plural, one{ingrediente} other{ingredientes}}",
   "listGenLinkedBadge": "vinculado",
   "listGenPantryBadge": "despensa",
   "listGenSeeBelow": "Veja \"{title}\" abaixo",
@@ -4612,7 +4612,7 @@
   "shoppingShopOnInstacart": "Comprar no Instacart",
   "shoppingNamedItemRemoved": "Removido: {name}",
   "exportLinkedTitle": "Exportar receitas vinculadas?",
-  "exportLinkedBody": "{count, plural, =1{Esta receita tem 1 receita vinculada:} other{Esta receita tem {count} receitas vinculadas:}}",
+  "exportLinkedBody": "{count, plural, =1{Esta receita tem {count} receita vinculada:} other{Esta receita tem {count} receitas vinculadas:}}",
   "exportLinkedQuestion": "Deseja incluí-las na exportação para que os vínculos sejam mantidos na importação?",
   "exportOnlyRecipe": "Só {title}",
   "exportLinkedAll": "Exportar tudo",
@@ -4623,7 +4623,7 @@
   "shareViewerLiveCollab": "colaboração ao vivo",
   "shareViewerAddedToLists": "Adicionada às suas listas",
   "cookbookPeopleTitle": "Pessoas neste livro de receitas",
-  "cravingMoreSteps": "{count, plural, =1{+ 1 passo a mais} other{+ {count} passos a mais}}",
+  "cravingMoreSteps": "{count, plural, =1{+ {count} passo a mais} other{+ {count} passos a mais}}",
   "authSignedInAs": "Conectado como {name}",
   "authSignedOut": "Você saiu da conta",
   "accountStatFollowers": "seguidores",
@@ -4679,7 +4679,7 @@
   "videoImportUnreadable": "Não foi possível ler a página deste vídeo. Tente mais tarde ou copie a descrição e use Colar texto.",
   "aiVideoTextIncluded": "O texto do vídeo é copiado junto com o prompt. Cole os dois no seu chat de IA e depois cole a resposta abaixo.",
   "plannedServingsHeading": "Para quantas pessoas",
-  "plannedServingsPeople": "{count, plural, =1{1 pessoa} other{{count} pessoas}}",
+  "plannedServingsPeople": "{count, plural, =1{{count} pessoa} other{{count} pessoas}}",
   "plannedServingsRecipeDefault": "Porções da receita",
   "plannedServingsAsWritten": "Conforme a receita: {servings}",
   "plannedServingsBadge": "Para {count}",
@@ -4697,9 +4697,9 @@
   "cookbookUpdateChecking": "Verificando o que mudou…",
   "cookbookUpdateLoadFailed": "Não foi possível carregar a atualização. Verifique sua conexão e tente novamente.",
   "cookbookUpdateUpToDate": "Este livro de receitas já está atualizado.",
-  "cookbookUpdateNewRecipes": "{count, plural, =1{1 receita nova} other{{count} receitas novas}}",
-  "cookbookUpdateChangedRecipes": "{count, plural, =1{1 receita alterada} other{{count} receitas alteradas}}",
-  "cookbookUpdateRemovedRecipes": "{count, plural, =1{1 receita removida pelo criador} other{{count} receitas removidas pelo criador}}",
+  "cookbookUpdateNewRecipes": "{count, plural, =1{{count} receita nova} other{{count} receitas novas}}",
+  "cookbookUpdateChangedRecipes": "{count, plural, =1{{count} receita alterada} other{{count} receitas alteradas}}",
+  "cookbookUpdateRemovedRecipes": "{count, plural, =1{{count} receita removida pelo criador} other{{count} receitas removidas pelo criador}}",
   "cookbookUpdateNewDetails": "Novo título ou descrição do criador",
   "cookbookUpdateWillUpdate": "Será atualizada para a nova versão",
   "cookbookUpdateYoursDiffers": "Sua cópia tem alterações próprias",
@@ -4721,10 +4721,10 @@
   "pantryCookHomeEmpty": "Adicione o que você tem na despensa e veja quais receitas pode cozinhar",
   "pantryCookHomeSetUp": "Adicionar itens",
   "pantryCookHomeOpen": "Ver receitas",
-  "pantryCookHomeReady": "{count, plural, =0{Nenhuma pronta ainda} =1{1 pronta agora} other{{count} prontas agora}}",
-  "pantryCookHomeFew": "{count, plural, =1{1 com 1 ou 2 itens faltando} other{{count} com 1 ou 2 itens faltando}}",
-  "pantryCookItemsInPantry": "{count, plural, =0{Sua despensa está vazia} =1{1 item na despensa} other{{count} itens na despensa}}",
-  "pantryCookRecipesUsing": "{count, plural, =0{Nenhuma receita os usa ainda} =1{1 receita os usa} other{{count} receitas os usam}}",
+  "pantryCookHomeReady": "{count, plural, =0{Nenhuma pronta ainda} =1{{count} pronta agora} other{{count} prontas agora}}",
+  "pantryCookHomeFew": "{count, plural, =1{{count} com 1 ou 2 itens faltando} other{{count} com 1 ou 2 itens faltando}}",
+  "pantryCookItemsInPantry": "{count, plural, =0{Sua despensa está vazia} =1{{count} item na despensa} other{{count} itens na despensa}}",
+  "pantryCookRecipesUsing": "{count, plural, =0{Nenhuma receita os usa ainda} =1{{count} receita os usa} other{{count} receitas os usam}}",
   "pantryCookEditPantry": "Editar despensa",
   "pantryCookEmptyTitle": "O que tem na sua despensa?",
   "pantryCookEmptyBody": "Adicione o que você tem em casa e veja quais das suas receitas pode cozinhar agora e o que falta para as outras.",
@@ -4755,24 +4755,24 @@
   "dinnerShowOthers": "Ver outras",
   "dinnerPlannerSuggestions": "Sugestões",
   "dinnerReasonAllInPantry": "Tudo na despensa",
-  "dinnerReasonFavouriteWeeks": "{weeks, plural, =1{Uma favorita que você não faz há 1 semana} other{Uma favorita que você não faz há {weeks} semanas}}",
+  "dinnerReasonFavouriteWeeks": "{weeks, plural, =1{Uma favorita que você não faz há {weeks} semana} other{Uma favorita que você não faz há {weeks} semanas}}",
   "dinnerReasonFavourite": "Uma das suas favoritas",
-  "dinnerReasonMissing": "{count, plural, =1{Só 1 coisa para comprar} other{Só {count} coisas para comprar}}",
+  "dinnerReasonMissing": "{count, plural, =1{Só {count} coisa para comprar} other{Só {count} coisas para comprar}}",
   "dinnerReasonQuick": "Rápida: {minutes} min",
-  "dinnerReasonLastMade": "{weeks, plural, =1{Feita há 1 semana} other{Feita há {weeks} semanas}}",
-  "dinnerReasonNotOpened": "{weeks, plural, =1{Não aberta há 1 semana} other{Não aberta há {weeks} semanas}}",
-  "dinnerReasonRated": "{stars, plural, =1{Nota de 1 estrela} other{Nota de {stars} estrelas}}",
+  "dinnerReasonLastMade": "{weeks, plural, =1{Feita há {weeks} semana} other{Feita há {weeks} semanas}}",
+  "dinnerReasonNotOpened": "{weeks, plural, =1{Não aberta há {weeks} semana} other{Não aberta há {weeks} semanas}}",
+  "dinnerReasonRated": "{stars, plural, =1{Nota de {stars} estrela} other{Nota de {stars} estrelas}}",
   "dinnerReasonNew": "Ainda não experimentada",
   "dinnerReasonFromLibrary": "Dos seus livros de receitas",
   "pantryNowTitle": "Tenho agora",
   "pantryNowHint": "O que você tem agora. Depois das compras, limpe e adicione o que comprou.",
   "pantryClearNow": "Limpar tudo",
   "pantryClearNowTitle": "Limpar tudo o que você tem agora?",
-  "pantryClearNowMessage": "{count, plural, =1{Isso remove 1 item. Sua lista Sempre tenho continua.} other{Isso remove {count} itens. Sua lista Sempre tenho continua.}}",
+  "pantryClearNowMessage": "{count, plural, =1{Isso remove {count} item. Sua lista Sempre tenho continua.} other{Isso remove {count} itens. Sua lista Sempre tenho continua.}}",
   "pantryAddedAgo": "{count, plural, =0{Adicionado hoje} =1{Adicionado ontem} other{Adicionado há {count} dias}}",
-  "pantryAddedWeeksAgo": "{count, plural, =1{Adicionado há 1 semana} other{Adicionado há {count} semanas}}",
+  "pantryAddedWeeksAgo": "{count, plural, =1{Adicionado há {count} semana} other{Adicionado há {count} semanas}}",
   "pantryFrozenAgo": "{count, plural, =0{Congelado hoje} =1{Congelado ontem} other{Congelado há {count} dias}}",
-  "pantryFrozenWeeks": "{count, plural, =1{Congelado há 1 semana} other{Congelado há {count} semanas}}",
+  "pantryFrozenWeeks": "{count, plural, =1{Congelado há {count} semana} other{Congelado há {count} semanas}}",
   "pantryMoveToFreezer": "Pôr no congelador",
   "pantryTakeOutOfFreezer": "Tirar do congelador",
   "pantryMakeAlwaysHave": "Mover para Sempre tenho",
@@ -4782,7 +4782,7 @@
   "pantryStillHaveHint": "Provavelmente já acabaram ou estragaram. Mantenha o que ainda tem.",
   "pantryKeep": "Manter",
   "pantryRemoveThese": "Remover estes",
-  "pantryItemsToCheck": "{count, plural, =1{1 item para conferir} other{{count} itens para conferir}}",
+  "pantryItemsToCheck": "{count, plural, =1{{count} item para conferir} other{{count} itens para conferir}}",
   "pantryCommonButton": "Adicionar ingredientes comuns",
   "pantryCommonTitle": "Ingredientes comuns",
   "pantryCommonHint": "Marque o que você tem na cozinha e adicione tudo de uma vez.",
@@ -4790,8 +4790,8 @@
   "pantryCommonNowHint": "Tenho agora: conta até acabar. Ideal para alimentos frescos.",
   "pantryCommonSelectAll": "Selecionar tudo",
   "pantryCommonSelectNone": "Desmarcar tudo",
-  "pantryCommonAddCount": "{count, plural, =0{Adicionar} =1{Adicionar 1 ingrediente} other{Adicionar {count} ingredientes}}",
-  "pantryCommonAdded": "{count, plural, =1{1 ingrediente adicionado} other{{count} ingredientes adicionados}}",
+  "pantryCommonAddCount": "{count, plural, =0{Adicionar} =1{Adicionar {count} ingrediente} other{Adicionar {count} ingredientes}}",
+  "pantryCommonAdded": "{count, plural, =1{{count} ingrediente adicionado} other{{count} ingredientes adicionados}}",
   "pantryPackBaking": "Farinha e confeitaria",
   "pantryPackSpices": "Especiarias e temperos",
   "pantryPackHerbs": "Ervas secas",
@@ -4826,7 +4826,7 @@
   "faqPantryQAnswer": "Tenho agora é a comida que acaba, como leite, ovos e carne. O app pergunta sobre ela depois de um tempo, e você pode limpar tudo depois das compras. Sempre tenho é para o que raramente acaba, como sal, farinha, temperos e óleo. Nunca conta como faltando e nunca é limpo.",
   "pantryHowItWorks": "Como funciona",
   "shoppingPutAway": "Guardar",
-  "shoppingPutAwayDone": "{count, plural, =1{1 item guardado na despensa} other{{count} itens guardados na despensa}}",
+  "shoppingPutAwayDone": "{count, plural, =1{{count} item guardado na despensa} other{{count} itens guardados na despensa}}",
   "shoppingPutAwayClear": "Tirar da lista",
   "shoppingPutAwayNothing": "Nada marcado vai para a despensa",
   "guidesTipTitle": "É novo por aqui?",
@@ -4867,9 +4867,9 @@
   "bulkNutritionAllCookbooks": "Todos os seus livros de receitas",
   "bulkNutritionLibraryTitle": "Calcular a nutrição de todas as receitas",
   "bulkNutritionLibrarySubtitle": "Preencher a nutrição em todos os seus livros de receitas",
-  "bulkNutritionMissing": "{count, plural, =1{1 receita ainda não tem informação nutricional} other{{count} receitas ainda não têm informação nutricional}}",
-  "bulkNutritionExisting": "{count, plural, =1{1 receita já tem informação nutricional} other{{count} receitas já têm informação nutricional}}",
-  "bulkNutritionEntered": "{count, plural, =1{1 delas foi digitada à mão ou veio com a receita} other{{count} delas foram digitadas à mão ou vieram com a receita}}",
+  "bulkNutritionMissing": "{count, plural, =1{{count} receita ainda não tem informação nutricional} other{{count} receitas ainda não têm informação nutricional}}",
+  "bulkNutritionExisting": "{count, plural, =1{{count} receita já tem informação nutricional} other{{count} receitas já têm informação nutricional}}",
+  "bulkNutritionEntered": "{count, plural, =1{{count} delas foi digitada à mão ou veio com a receita} other{{count} delas foram digitadas à mão ou vieram com a receita}}",
   "bulkNutritionNoRecipes": "Não há receitas para calcular.",
   "bulkNutritionOnlyMissing": "Só receitas sem informação nutricional",
   "bulkNutritionOnlyMissingHint": "A informação que já existe fica como está.",
@@ -4878,11 +4878,11 @@
   "bulkNutritionProgress": "Calculando a receita {current} de {total}",
   "bulkNutritionStop": "Parar",
   "bulkNutritionStopped": "Parado. As receitas calculadas até agora foram salvas.",
-  "bulkNutritionCalculatedCount": "{count, plural, =1{1 receita calculada} other{{count} receitas calculadas}}",
-  "bulkNutritionSkippedCount": "{count, plural, =1{1 receita ignorada} other{{count} receitas ignoradas}}",
-  "bulkNutritionExternalCount": "{count, plural, =1{Inclui 1 sub-receita de outro livro} other{Inclui {count} sub-receitas de outros livros}}",
-  "bulkNutritionLowMatchCount": "{count, plural, =1{Em 1 receita, menos de 70% dos ingredientes foram reconhecidos} other{Em {count} receitas, menos de 70% dos ingredientes foram reconhecidos}}",
-  "bulkNutritionNotCalculatedCount": "{count, plural, =1{Não foi possível calcular 1 receita} other{Não foi possível calcular {count} receitas}}",
+  "bulkNutritionCalculatedCount": "{count, plural, =1{{count} receita calculada} other{{count} receitas calculadas}}",
+  "bulkNutritionSkippedCount": "{count, plural, =1{{count} receita ignorada} other{{count} receitas ignoradas}}",
+  "bulkNutritionExternalCount": "{count, plural, =1{Inclui {count} sub-receita de outro livro} other{Inclui {count} sub-receitas de outros livros}}",
+  "bulkNutritionLowMatchCount": "{count, plural, =1{Em {count} receita, menos de 70% dos ingredientes foram reconhecidos} other{Em {count} receitas, menos de 70% dos ingredientes foram reconhecidos}}",
+  "bulkNutritionNotCalculatedCount": "{count, plural, =1{Não foi possível calcular {count} receita} other{Não foi possível calcular {count} receitas}}",
   "bulkNutritionNoIngredients": "Sem ingredientes",
   "bulkNutritionNoMatch": "Nenhum ingrediente reconhecido",
   "pressBackAgainToExit": "Pressione voltar novamente para sair",
@@ -4891,7 +4891,7 @@
   "communityPreviewViewFullRecipe": "Ver receita completa",
   "plannerDateRange": "{start} a {end}",
   "clearWeekRangeWarning": "Isso removerá todas as refeições planejadas de {start} a {end}. Não é possível desfazer.",
-  "shoppingDeleteSharedListConfirm": "{count, plural, =1{Esta lista está compartilhada com 1 pessoa. Excluí-la interrompe a sincronização para todos.} other{Esta lista está compartilhada com {count} pessoas. Excluí-la interrompe a sincronização para todos.}}",
+  "shoppingDeleteSharedListConfirm": "{count, plural, =1{Esta lista está compartilhada com {count} pessoa. Excluí-la interrompe a sincronização para todos.} other{Esta lista está compartilhada com {count} pessoas. Excluí-la interrompe a sincronização para todos.}}",
   "pantryCookFromPantry": "Da sua despensa: {items}",
   "pantryCookLineFrom": "{ingredient}: {items}",
   "cookingStopTimer": "Parar temporizador",
@@ -4912,7 +4912,7 @@
   "cookbookUpdateSourceGone": "Este livro de receitas não está mais disponível na Comunidade, então não há nada para atualizar. Sua cópia fica como está.",
   "communityDownloadSelectionChanged": "O criador acabou de alterar este livro de receitas. Confira sua seleção e tente novamente.",
   "communityReportFailed": "Não foi possível enviar a denúncia. Verifique sua conexão e tente novamente.",
-  "shareLinkPhotosLeftOut": "{count, plural, one{O link não inclui 1 foto que demorou demais para enviar.} other{O link não inclui {count} fotos que demoraram demais para enviar.}}",
+  "shareLinkPhotosLeftOut": "{count, plural, one{O link não inclui {count} foto que demorou demais para enviar.} other{O link não inclui {count} fotos que demoraram demais para enviar.}}",
   "shareLinkFailedTitle": "Não foi possível criar o link",
   "shareLinkFailedBody": "Verifique sua conexão e tente novamente, ou compartilhe a receita como texto.",
   "shareLinkShareAsText": "Compartilhar como texto",
@@ -5023,18 +5023,18 @@
   "importGuideSamsungFoodStep2Tip": "Se você usava o Whisk antes, o formato é o mesmo.",
   "importGuideSamsungFoodStep4": "Os dados de receitas do Samsung Food são lidos e ficam prontos para importar.",
   "communityPublishDailyLimitReached": "Você atingiu o limite diário de envio de fotos. Tente novamente amanhã.",
-  "communityPublishPhotosDropped": "{count, plural, =1{O servidor não manteve 1 foto, então ela ficou de fora. Ela será enviada de novo na próxima atualização.} other{O servidor não manteve {count} fotos, então elas ficaram de fora. Elas serão enviadas de novo na próxima atualização.}}",
+  "communityPublishPhotosDropped": "{count, plural, =1{O servidor não manteve {count} foto, então ela ficou de fora. Ela será enviada de novo na próxima atualização.} other{O servidor não manteve {count} fotos, então elas ficaram de fora. Elas serão enviadas de novo na próxima atualização.}}",
   "backupRestoreNoFile": "Nenhum arquivo selecionado.",
   "backupRestoreTooLarge": "Este backup, ao ser descompactado, passa do que o app consegue processar, então nada foi importado. Ele pode estar danificado.",
   "backupRestoreNothing": "Nada para importar.",
   "backupRestoreImported": "Importado: {items}",
-  "backupRestoreCookbooks": "{count, plural, =1{1 livro de receitas} other{{count} livros de receitas}}",
-  "backupRestoreRecipes": "{count, plural, =1{1 receita} other{{count} receitas}}",
-  "backupRestoreShoppingLists": "{count, plural, =1{1 lista de compras} other{{count} listas de compras}}",
-  "backupRestoreMealPlans": "{count, plural, =1{1 refeição planejada} other{{count} refeições planejadas}}",
-  "backupRestoreTags": "{count, plural, =1{1 tag} other{{count} tags}}",
-  "backupRestoreSkipped": "{count, plural, =1{(1 duplicata ignorada)} other{({count} duplicatas ignoradas)}}",
-  "importPreviewOwnExport": "{count, plural, =1{Exportação do Recipe Spellbook (1 receita)} other{Exportação do Recipe Spellbook ({count} receitas)}}",
+  "backupRestoreCookbooks": "{count, plural, =1{{count} livro de receitas} other{{count} livros de receitas}}",
+  "backupRestoreRecipes": "{count, plural, =1{{count} receita} other{{count} receitas}}",
+  "backupRestoreShoppingLists": "{count, plural, =1{{count} lista de compras} other{{count} listas de compras}}",
+  "backupRestoreMealPlans": "{count, plural, =1{{count} refeição planejada} other{{count} refeições planejadas}}",
+  "backupRestoreTags": "{count, plural, =1{{count} tag} other{{count} tags}}",
+  "backupRestoreSkipped": "{count, plural, =1{({count} duplicata ignorada)} other{({count} duplicatas ignoradas)}}",
+  "importPreviewOwnExport": "{count, plural, =1{Exportação do Recipe Spellbook ({count} receita)} other{Exportação do Recipe Spellbook ({count} receitas)}}",
   "barcodeNovaUnprocessed": "Não processado",
   "barcodeNovaProcessedIngredients": "Ingredientes processados",
   "barcodeNovaProcessedFood": "Alimento processado",
@@ -5052,7 +5052,7 @@
   "barcodeAdditiveNotInDatabase": "Não está no banco de dados",
   "shoppingSharedCanTick": "Lista compartilhada: você pode marcar itens, mas não adicionar nem remover",
   "shoppingSharedViewOnly": "Lista compartilhada: somente leitura",
-  "shoppingImportedItems": "{count, plural, =1{1 item importado} other{{count} itens importados}}",
+  "shoppingImportedItems": "{count, plural, =1{{count} item importado} other{{count} itens importados}}",
   "shoppingImportWrongFile": "Este arquivo não é uma lista de compras exportada do Recipe Spellbook.",
   "groceryInstacartStores": "Costco, Publix, Safeway, Aldi, Sprouts e mais de 1.500 lojas",
   "groceryKrogerStores": "Kroger, Fred Meyer, Ralphs, Harris Teeter e mais",
@@ -5066,7 +5066,7 @@
   "webImportNoRecipeInVideo": "Nenhuma receita encontrada na descrição desse vídeo.",
   "webImportTimedOut": "O site demorou demais para responder. Tente novamente mais tarde.",
   "pantryCookOptionalMissing": "Opcional: {items}",
-  "pantryCookRecipesInCookbookUsing": "{count, plural, =0{Nenhuma receita de {cookbook} os usa ainda} =1{1 receita de {cookbook} os usa} other{{count} receitas de {cookbook} os usam}}",
+  "pantryCookRecipesInCookbookUsing": "{count, plural, =0{Nenhuma receita de {cookbook} os usa ainda} =1{{count} receita de {cookbook} os usa} other{{count} receitas de {cookbook} os usam}}",
   "settingsHomeScreen": "Tela inicial",
   "settingsHomeScreenSubtitle": "Escolha o que aparece no Início",
   "homeSettingsIntro": "Desative o que você não usa para manter o Início organizado. A saudação, a barra de pesquisa e o botão de adicionar sempre ficam.",
@@ -5109,8 +5109,8 @@
   "cookbookPdfProgress": "Adicionando a receita {current} de {total}",
   "cookbookPdfFinishing": "Montando as páginas",
   "cookbookPdfReady": "Seu PDF está pronto",
-  "cookbookPdfPages": "{count, plural, =1{1 página} other{{count} páginas}}",
-  "cookbookPdfLeftOut": "{count, plural, =1{Não foi possível adicionar 1 receita.} other{Não foi possível adicionar {count} receitas.}}",
+  "cookbookPdfPages": "{count, plural, =1{{count} página} other{{count} páginas}}",
+  "cookbookPdfLeftOut": "{count, plural, =1{Não foi possível adicionar {count} receita.} other{Não foi possível adicionar {count} receitas.}}",
   "cookbookPdfFailed": "Não foi possível criar o PDF. Tente novamente.",
   "cookbookPdfNoRecipes": "Este livro ainda não tem receitas.",
   "cookbookPdfContents": "Sumário",
@@ -5164,10 +5164,10 @@
   "addBarStep": "Passo",
   "stepPhoto": "Foto",
   "editAllAsText": "Editar tudo como texto",
-  "countFollowers": "{count, plural, =1{1 seguidor} other{{count} seguidores}}",
-  "communityRatedBy": "{count, plural, =1{avaliado com {rating} por 1 pessoa} other{avaliado com {rating} por {count} pessoas}}",
+  "countFollowers": "{count, plural, =1{{count} seguidor} other{{count} seguidores}}",
+  "communityRatedBy": "{count, plural, =1{avaliado com {rating} por {count} pessoa} other{avaliado com {rating} por {count} pessoas}}",
   "communityRatedShort": "Avaliação: {rating}",
-  "communityPublishedTotal": "{count, plural, =1{1 publicação, {saves} no total} other{{count} publicações, {saves} no total}}",
+  "communityPublishedTotal": "{count, plural, =1{{count} publicação, {saves} no total} other{{count} publicações, {saves} no total}}",
   "communityPublishLatest": "Publicar suas últimas alterações",
   "communityChooseSome": "Escolher algumas",
   "communitySaveAll": "{count, plural, =1{Salvar esta receita} other{Salvar todas as {count} receitas}}",
@@ -5249,7 +5249,7 @@
   "nutritionShownRow": "Nutrientes mostrados",
   "nutritionFillTitle": "Preencher a nutrição em falta",
   "nutritionFillSub": "Para todas as receitas",
-  "substitutionsMore": "{count, plural, =1{mais 1 opção} other{mais {count} opções}}",
+  "substitutionsMore": "{count, plural, =1{mais {count} opção} other{mais {count} opções}}",
   "pantryCookNeed": "Falta: {items}",
   "pantryCookNeedMore": "{items} e mais {count}",
   "pantryCookHaveThis": "Tenho isto",
@@ -5326,7 +5326,7 @@
   "adminReasonUserReport": "Denunciado por alguém",
   "adminReasonUnscanned": "As fotos não foram verificadas automaticamente. Olhe para elas antes de decidir.",
   "communityUpdateUnderReview": "Salvo. Sua alteração está em análise e aparece quando for aprovada.",
-  "publicationsUpdateAllUnderReview": "{count, plural, =1{1 está em análise: {titles}} other{{count} estão em análise: {titles}}}",
+  "publicationsUpdateAllUnderReview": "{count, plural, =1{{count} está em análise: {titles}} other{{count} estão em análise: {titles}}}",
   "shareLiveExplained": "Quem entra vê suas mudanças na hora. O link funciona até você desativá-lo.",
   "shareCopyExplained": "Uma cópia como está agora. Quem tiver o link pode abrir e salvar por 24 horas. Mudanças posteriores não entram nela.",
   "shareNotesHint": "Desativado: suas notas ficam com você. Sua avaliação nunca é compartilhada.",
@@ -5344,7 +5344,7 @@
   "shareRemoveFailed": "Não foi possível remover a pessoa por completo. Verifique sua conexão e tente de novo.",
   "sharePermissionFailed": "Não foi possível mudar a permissão. Tente de novo.",
   "shareLoadFailed": "Não foi possível carregar quem tem acesso. Verifique sua conexão.",
-  "shareHoursLeft": "{count, plural, =1{Funciona por mais 1 hora} other{Funciona por mais {count} horas}}",
+  "shareHoursLeft": "{count, plural, =1{Funciona por mais {count} hora} other{Funciona por mais {count} horas}}",
   "myShareLinks": "Meus links compartilhados",
   "myShareLinksEmpty": "Nenhum link ativo agora. Os links que você compartilha aparecem aqui para que possa desativá-los.",
   "myShareLinksLive": "Links ao vivo",
@@ -5367,7 +5367,7 @@
   "filterAddIngredient": "Adicionar um ingrediente",
   "filterMaxTime": "Pronto em até",
   "filterMinRating": "Avaliação mínima",
-  "filterStars": "{count, plural, =1{1 estrela ou mais} other{{count} estrelas ou mais}}",
+  "filterStars": "{count, plural, =1{{count} estrela ou mais} other{{count} estrelas ou mais}}",
   "filterFavoritesOnly": "Só favoritos",
   "filterAllergyFree": "Sem as minhas alergias",
   "filterSaved": "Filtros salvos",
@@ -5378,7 +5378,7 @@
   "plannerCopyWeek": "Copiar esta semana",
   "plannerCopyTo": "Copiar para",
   "plannerCopyWeekTo": "Escolha um dia da semana de destino",
-  "plannerMealsAdded": "{count, plural, =1{1 refeição adicionada} other{{count} refeições adicionadas}}",
+  "plannerMealsAdded": "{count, plural, =1{{count} refeição adicionada} other{{count} refeições adicionadas}}",
   "plannerMealsAlreadyThere": "Estas refeições já estão planejadas lá",
   "plannerSaveMenu": "Salvar esta semana como cardápio",
   "plannerMenus": "Meus cardápios",
@@ -5387,13 +5387,13 @@
   "plannerMenuSaved": "\"{name}\" salvo nos seus cardápios",
   "plannerMenuDeleted": "\"{name}\" excluído",
   "plannerMenuStart": "Primeiro dia do cardápio",
-  "plannerMealCount": "{count, plural, =0{Nenhuma refeição} =1{1 refeição} other{{count} refeições}}",
+  "plannerMealCount": "{count, plural, =0{Nenhuma refeição} =1{{count} refeição} other{{count} refeições}}",
   "plannerRepeatWeekly": "Repetir toda semana",
   "plannerRepeatHowLong": "Por mais quantas semanas?",
-  "plannerWeeks": "{count, plural, =1{1 semana} other{{count} semanas}}",
+  "plannerWeeks": "{count, plural, =1{{count} semana} other{{count} semanas}}",
   "plannerNutrition": "Nutrição",
   "plannerNutritionPerPerson": "Para uma pessoa",
-  "plannerNutritionMissing": "{missing, plural, =1{1 de {total} refeições não tem dados nutricionais e não é contada} other{{missing} de {total} refeições não têm dados nutricionais e não são contadas}}",
+  "plannerNutritionMissing": "{missing, plural, =1{{missing} de {total} refeições não tem dados nutricionais e não é contada} other{{missing} de {total} refeições não têm dados nutricionais e não são contadas}}",
   "plannerNutritionNone": "Nenhuma das receitas planejadas tem dados nutricionais ainda. Você pode adicioná-los na página da receita.",
   "plannerNutritionWeekTotal": "Semana inteira",
   "plannerSendToCalendar": "Enviar para o calendário",
@@ -5436,7 +5436,7 @@
   "shoppingRepeat": "Repetir",
   "shoppingRepeatNever": "Nunca",
   "shoppingRepeatEvery": "{count, plural, =1{Todos os dias} other{A cada {count} dias}}",
-  "shoppingRepeatAdded": "{count, plural, =1{1 item recorrente adicionado} other{{count} itens recorrentes adicionados}}",
+  "shoppingRepeatAdded": "{count, plural, =1{{count} item recorrente adicionado} other{{count} itens recorrentes adicionados}}",
   "shoppingItemNote": "Nota",
   "sessionEndedMessage": "Entre novamente para continuar sincronizando.",
   "signOutEverywhere": "Sair de todos os aparelhos",
@@ -5444,7 +5444,7 @@
   "signOutEverywhereDone": "Todos os seus outros aparelhos foram desconectados.",
   "signOutEverywhereFailed": "Não deu certo. Verifique sua conexão e tente de novo.",
   "accountSwitchTitle": "De quem são estas receitas?",
-  "accountSwitchBody": "{count, plural, =1{Há 1 receita de outra conta neste aparelho.} other{Há {count} receitas de outra conta neste aparelho.}}",
+  "accountSwitchBody": "{count, plural, =1{Há {count} receita de outra conta neste aparelho.} other{Há {count} receitas de outra conta neste aparelho.}}",
   "accountSwitchAdd": "Adicionar estas receitas a esta conta",
   "accountSwitchAddDetail": "Elas passam a fazer parte das suas receitas e sincronizam com seus outros aparelhos.",
   "accountSwitchSeparate": "Manter separadas",
@@ -5455,14 +5455,14 @@
   "syncStatusNever": "Ainda não",
   "syncStatusAllGood": "Tudo está salvo na nuvem.",
   "syncStatusOff": "O Cloud Sync está desativado. Suas receitas estão só neste aparelho.",
-  "syncStatusPhotosWaiting": "{count, plural, =1{1 foto ainda não está na nuvem} other{{count} fotos ainda não estão na nuvem}}",
+  "syncStatusPhotosWaiting": "{count, plural, =1{{count} foto ainda não está na nuvem} other{{count} fotos ainda não estão na nuvem}}",
   "syncRefusedTitle": "Não foi possível sincronizar",
   "syncRefusedIntro": "Por enquanto, estão só neste aparelho. O resto continua sincronizando.",
   "syncRefusedTooLong": "Longo demais: {field}. Encurte e a sincronização funcionará.",
   "syncRefusedField": "Algo não está certo aqui: {field}. Confira e salve a receita de novo.",
   "syncRefusedTooLarge": "Esta receita é grande demais para sincronizar. Encurte ou divida em duas.",
   "syncRefusedOther": "O servidor não aceitou esta receita. Abra, confira e salve de novo.",
-  "syncRefusedRows": "{count, plural, =1{1 outro item, como um item de compras ou uma refeição planejada, não foi aceito} other{{count} outros itens, como itens de compras ou refeições planejadas, não foram aceitos}}",
+  "syncRefusedRows": "{count, plural, =1{{count} outro item, como um item de compras ou uma refeição planejada, não foi aceito} other{{count} outros itens, como itens de compras ou refeições planejadas, não foram aceitos}}",
   "autoBackupTitle": "Backups automáticos",
   "autoBackupDetail": "Uma cópia completa das suas receitas e fotos, salva sozinha",
   "autoBackupHowOften": "Com que frequência",
@@ -5500,11 +5500,56 @@
   "trashCookbookDelete": "Excluir para sempre \"{name}\" e todas as receitas dele? Não é possível desfazer.",
   "resetSaving": "Salvando tudo na nuvem primeiro...",
   "resetNotSaved": "Nem tudo pôde ser salvo na nuvem. O que está só neste aparelho seria perdido.",
-  "restorePhotosFailed": "{count, plural, =1{Não foi possível restaurar 1 foto.} other{Não foi possível restaurar {count} fotos.}}",
+  "restorePhotosFailed": "{count, plural, =1{Não foi possível restaurar {count} foto.} other{Não foi possível restaurar {count} fotos.}}",
   "restoreDiskFull": "Não há espaço suficiente neste aparelho, então nada foi importado. Libere espaço e tente de novo.",
   "restoreAlreadyHere": "Tudo o que está neste backup já está aqui.",
   "errorTryAgainHint": "Tente novamente.",
   "errorDeviceFull": "Não há espaço suficiente neste dispositivo. Libere espaço e tente novamente.",
   "communityPublishTooLarge": "Este livro de receitas tem fotos demais para ser publicado. Retire algumas e tente novamente.",
-  "importRecipesUnreadable": "{count, plural, =1{1 receita deste arquivo não pôde ser lida e não está na lista.} other{{count} receitas deste arquivo não puderam ser lidas e não estão na lista.}}"
+  "importRecipesUnreadable": "{count, plural, =1{{count} receita deste arquivo não pôde ser lida e não está na lista.} other{{count} receitas deste arquivo não puderam ser lidas e não estão na lista.}}",
+  "aiUntickHint": "Desmarque as que você não quer importar.",
+  "aiKeepCount": "Serão importadas {count} de {total}.",
+  "aiNothingSelected": "Nada selecionado",
+  "aiHidePrompt": "Ocultar prompt",
+  "aiViewPrompt": "Ver prompt",
+  "aiIncludeRecipe": "Importar {title}",
+  "aiLeaveOutRecipe": "Deixar {title} de fora",
+  "unitsDefaultIs": "Padrão: {system}",
+  "unitsDefaultOriginal": "Padrão: sempre como está escrito",
+  "unitsChangeDefault": "Alterar o padrão nas configurações",
+  "exampleValue": "ex.: {example}",
+  "recipesMovedTo": "{count, plural, one{Receita movida para \"{name}\"} other{{count} receitas movidas para \"{name}\"}}",
+  "recipesCopiedTo": "{count, plural, one{Receita copiada para \"{name}\"} other{{count} receitas copiadas para \"{name}\"}}",
+  "quickAccessSortPriority": "Prioridade",
+  "listGenPickAll": "Escolha uma receita para cada ingrediente",
+  "listGenTooManyRecipes": "Só as primeiras {count} receitas são usadas. Algumas receitas vinculadas podem faltar.",
+  "listGenLinksTooDeep": "Estas receitas estão vinculadas em muitos níveis. Algumas podem faltar.",
+  "storeListTitle": "Lista de compras do Recipe Spellbook",
+  "storeCreatingList": "Criando a lista no {store}...",
+  "nutriWarnFiber": "As fibras ({grams} g) parecem muito altas. A maioria das receitas tem de 5 a 30 g no total.",
+  "nutriWarnSugar": "O açúcar ({sugar} g) passa do total de carboidratos ({carbs} g). Confira os ingredientes associados.",
+  "nutriWarnProtein": "As proteínas ({grams} g) estão altas demais. Confira os ingredientes associados.",
+  "nutriWarnCalories": "As calorias não batem com proteínas, carboidratos e gorduras. Esperado: cerca de {calories} kcal.",
+  "nutriWarnFat": "A gordura ({grams} g) parece alta. Confira as quantidades de manteiga e óleo.",
+  "importedFromSource": "Importado de {source}",
+  "importedFromWeb": "Importado da web",
+  "platformWeb": "web",
+  "backupCollecting": "Reunindo dados...",
+  "backupDownloadingPhotos": "{count, plural, one{Baixando {count} foto...} other{Baixando {count} fotos...}}",
+  "backupWriting": "Gravando dados...",
+  "backupCompressing": "Compactando...",
+  "backupWritingPhotos": "{count, plural, one{Gravando o backup com {count} foto...} other{Gravando o backup com {count} fotos...}}",
+  "exportSaveRecipes": "Salvar receitas",
+  "exportSaveBackup": "Salvar backup completo",
+  "exportSubject": "Exportação do Recipe Spellbook",
+  "backupSubject": "Backup completo do Recipe Spellbook",
+  "importedCookbookName": "Livro importado",
+  "nameImported": "{name} (importado)",
+  "nameCopy": "{name} (cópia)",
+  "communityAnonymousChef": "Chef anônimo",
+  "untitled": "Sem título",
+  "recipeRestingNote": "Descanso ou refrigeração: {time}",
+  "shareSomeone": "Alguém",
+  "cookbookMember": "Membro",
+  "guidePictureLabel": "Captura de tela: {title}"
 }

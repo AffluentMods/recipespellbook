@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../database/database.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/platform_utils.dart';
+import '../utils/app_text.dart';
 import 'home_widget_snapshot.dart';
 
 /// Keeps the home screen widgets (Today's meals, Shopping list) up to date.
@@ -150,13 +151,8 @@ class HomeWidgetService {
 
   /// The supported locale for the app's language setting: the chosen
   /// language, or the phone's when it is 'system', else English.
-  static Locale resolveLocale(String languageCode, Locale platformLocale) {
-    final wanted = languageCode == 'system' ? platformLocale.languageCode : languageCode;
-    for (final l in AppLocalizations.supportedLocales) {
-      if (l.languageCode == wanted) return l;
-    }
-    return const Locale('en');
-  }
+  static Locale resolveLocale(String languageCode, Locale platformLocale) =>
+      AppText.resolveLocale(languageCode, platformLocale);
 
   /// The meal type in the app's words. Custom meal types are the user's own
   /// text and stay as they are. (Same mapping as the planner's.)
