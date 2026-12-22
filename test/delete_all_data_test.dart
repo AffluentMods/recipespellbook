@@ -7,12 +7,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:recipespellbook/database/database.dart';
+import 'package:recipespellbook/database/library_files.dart';
+import 'package:recipespellbook/database/safety_copies.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/ui/screens/settings/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -157,6 +160,28 @@ void main() {
       for (final gone in [pointedAt, cover, step, scan]) {
         expect(gone.existsSync(), isFalse, reason: gone.path);
       }
+    });
+
+    test('photos of the library another account has here stay, and so does the library', () async {
+      SharedPreferences.setMockInitialValues({
+        'library_current': 'library2',
+        'library_owners': '{"user1":"library2","user2":"main"}',
+      });
+      final other = AppDatabase.forTesting(NativeDatabase(File(p.join(phone.docs.path, 'recipespellbook.sqlite'))));
+      final theirs = photo('recipe_theirs_1.jpg');
+      final mine = photo('recipe_mine_1.jpg');
+      await other.into(other.recipes).insert(RecipesCompanion.insert(
+          id: 'x', cookbookId: 'starter', title: 'Theirs', imagePath: Value(theirs.path)));
+      await other.close();
+      await SafetyCopies.make(db, SafetyReason.restore);
+      expect(await SafetyCopies.list(), hasLength(1));
+
+      expect(await http.runWithClient(() => deleteAccountThenData(db), () => server(status: 200)), isTrue);
+
+      expect((theirs.existsSync(), mine.existsSync()), (true, false));
+      expect(File(p.join(phone.docs.path, 'recipespellbook.sqlite')).existsSync(), isTrue);
+      expect(await LibraryFiles.ofUser('user2'), 'main');
+      expect(await SafetyCopies.list(), isEmpty);
     });
 
     test('an account that could not be deleted keeps the photos and settings', () async {

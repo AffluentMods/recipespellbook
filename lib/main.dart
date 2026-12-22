@@ -30,6 +30,7 @@ import 'services/feature_gate.dart';
 import 'services/ingredient_suggestion_service.dart';
 import 'services/notification_service.dart';
 import 'services/ocr_service.dart';
+import 'services/photo_cleanup.dart';
 import 'services/recipe_import_engine.dart';
 import 'services/video_recipe_import.dart';
 import 'services/desktop_window_service.dart';
@@ -360,7 +361,10 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     // 5. Auto-sync on launch if eligible (after subscription is resolved)
     ref.read(syncProvider.notifier).autoSync();
     // A backup that is due waits until the app has settled.
-    _backupTimer = Timer(const Duration(seconds: 20), _backUpIfDue);
+    _backupTimer = Timer(const Duration(seconds: 20), () {
+      _backUpIfDue();
+      if (mounted) PhotoCleanup.run(ref.read(databaseProvider));
+    });
 
     // 6. Auto-cleanup trashed recipes older than 30 days. With Cloud Sync the
     //    sync does it, once it has heard from the other devices.
