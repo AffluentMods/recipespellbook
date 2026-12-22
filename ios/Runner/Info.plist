@@ -90,6 +90,15 @@
 					<string>recipespellbook</string>
 				</array>
 			</dict>
+			<!-- Opened by the share extension -->
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+				</array>
+			</dict>
 		</array>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Recipe Spellbook needs access to your photo library to import recipe images and add photos to your recipes.</string>
