@@ -1,9 +1,18 @@
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 
 /// The most text may grow in all: the device's setting times the app's own.
 const double maxTextScale = 2.0;
+
+/// [height] of a block of text at the design size, grown for the text size in
+/// use (never shrunk), for the places that need a height before layout.
+double scaledHeight(BuildContext context, double height) =>
+    height * textGrowth(context);
+
+/// How much larger than designed text is in [context], at least 1.
+double textGrowth(BuildContext context) =>
+    math.max(1, MediaQuery.textScalerOf(context).scale(12) / 12);
 
 /// The device's text size with the app's own setting on top, never more than
 /// [maxTextScale] times the size a text was designed at.

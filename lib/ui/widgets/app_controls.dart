@@ -1302,12 +1302,14 @@ class TouchFieldButton extends StatelessWidget {
 class Clickable extends StatefulWidget {
   final Widget Function(BuildContext context, bool hovered) builder;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final String? semanticLabel;
 
   const Clickable({
     super.key,
     required this.builder,
     this.onTap,
+    this.onLongPress,
     this.semanticLabel,
   });
 
@@ -1341,6 +1343,7 @@ class _ClickableState extends State<Clickable> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
+          onLongPress: widget.onLongPress,
           child: widget.builder(context, _hovered || _focused),
         ),
       ),

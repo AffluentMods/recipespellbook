@@ -6,7 +6,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
 import '../../utils/duration_format.dart';
 import '../../utils/recipe_title.dart';
+import '../../utils/text_scale.dart';
 import 'app_context_menu.dart';
+import 'app_controls.dart' show Clickable;
 import 'recipe_image.dart';
 
 /// "4 servings" for a bare count or range; "8 slices" keeps its own unit.
@@ -36,7 +38,7 @@ String recipeMetaLine(AppLocalizations l10n, Recipe recipe) {
 /// Hover lifts the card and reveals the favourite toggle; right-click opens
 /// [contextItems]; [selected] (multi-select) and [active] (open in the detail
 /// pane) use the accent ring.
-class RecipeGridCard extends StatefulWidget {
+class RecipeGridCard extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback onTap;
   final VoidCallback? onToggleFavorite;
@@ -68,26 +70,31 @@ class RecipeGridCard extends StatefulWidget {
   });
 
   /// Height of the text block under the image: room for a two-line title and
-  /// the meta line, so every card in a row lines up.
-  static const double textBlockHeight = 82;
+  /// the meta line, so every card in a row lines up. Grows with the text.
+  static double textBlockHeight(BuildContext context) => 18 + scaledHeight(context, 64);
+
+  /// Height of a whole card [width] wide with a 4:3 photo.
+  static double heightFor(BuildContext context, double width) =>
+      width * 3 / 4 + textBlockHeight(context) + 2;
 
   @override
-  State<RecipeGridCard> createState() => _RecipeGridCardState();
-}
+  Widget build(BuildContext context) => ContextMenuRegion(
+        items: contextItems,
+        child: Clickable(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          builder: _card,
+        ),
+      );
 
-class _RecipeGridCardState extends State<RecipeGridCard> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _card(BuildContext context, bool hovered) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    final recipe = widget.recipe;
     final meta = recipeMetaLine(l10n, recipe);
-    final ring = widget.selected || widget.active;
+    final ring = selected || active;
 
     final image = AspectRatio(
-      aspectRatio: widget.imageAspectRatio,
+      aspectRatio: imageAspectRatio,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -102,9 +109,9 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
             ),
           ),
           // Favourite: always visible when set, toggle revealed on hover.
-          if (!widget.selecting &&
-              widget.onToggleFavorite != null &&
-              (recipe.isFavorite || _hovered))
+          if (!selecting &&
+              onToggleFavorite != null &&
+              (recipe.isFavorite || hovered))
             Positioned(
               top: Space.sm,
               right: Space.sm,
@@ -112,17 +119,17 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
                 icon: recipe.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: recipe.isFavorite ? c.favorite : null,
                 tooltip: l10n.bulkFavorite,
-                onTap: widget.onToggleFavorite!,
+                onTap: onToggleFavorite!,
               ),
             ),
-          if (widget.selecting)
+          if (selecting)
             Positioned(
               top: Space.sm,
               left: Space.sm,
-              child: _SelectionDot(selected: widget.selected),
+              child: _SelectionDot(selected: selected),
             )
-          else if (widget.badge != null)
-            Positioned(top: Space.sm, left: Space.sm, child: widget.badge!),
+          else if (badge != null)
+            Positioned(top: Space.sm, left: Space.sm, child: badge!),
         ],
       ),
     );
@@ -130,7 +137,7 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
     final card = AnimatedContainer(
       duration: Motion.fast,
       curve: Motion.standard,
-      transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
+      transform: Matrix4.translationValues(0, hovered ? -2 : 0, 0),
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -140,7 +147,7 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
               decoration: BoxDecoration(
                 borderRadius: Radii.photoAll,
                 boxShadow: [
-                  if (_hovered)
+                  if (hovered)
                     BoxShadow(
                       color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.16),
                       blurRadius: 18,
@@ -157,7 +164,7 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
               child: ClipRRect(borderRadius: Radii.photoAll, child: image),
             ),
             SizedBox(
-              height: RecipeGridCard.textBlockHeight,
+              height: textBlockHeight(context),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(2, Space.sm, 2, 0),
                 child: Column(
@@ -189,20 +196,7 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
         ),
     );
 
-    return ContextMenuRegion(
-      items: widget.contextItems,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          onLongPress: widget.onLongPress,
-          behavior: HitTestBehavior.opaque,
-          child: Semantics(button: true, selected: widget.selected, child: card),
-        ),
-      ),
-    );
+    return Semantics(selected: selected, child: card);
   }
 }
 
@@ -284,7 +278,7 @@ class RecipeCardGrid extends StatelessWidget {
           ? 1
           : ((avail + gap) / (maxTileWidth + gap)).ceil().clamp(2, 12);
       final tileWidth = (avail - gap * (columns - 1)) / columns;
-      final tileHeight = tileWidth * 3 / 4 + RecipeGridCard.textBlockHeight + 2;
+      final tileHeight = RecipeGridCard.heightFor(context, tileWidth);
       return GridView.builder(
         key: storageKey == null ? null : PageStorageKey(storageKey),
         physics: shrinkWrap ? const NeverScrollableScrollPhysics() : physics,
@@ -348,6 +342,11 @@ class RecipeListRow extends StatelessWidget {
   static const double height = 60;
   static const double largeHeight = 80;
 
+  /// Row height for the text size in use.
+  static double heightFor(BuildContext context, {bool large = false}) => large
+      ? largeHeight - 62 + scaledHeight(context, 62)
+      : height - 36 + scaledHeight(context, 36);
+
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
@@ -371,7 +370,7 @@ class RecipeListRow extends StatelessWidget {
             highlightColor: c.pressedFill,
             splashFactory: NoSplash.splashFactory,
             child: SizedBox(
-              height: large ? largeHeight : height,
+              height: heightFor(context, large: large),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                 child: Row(

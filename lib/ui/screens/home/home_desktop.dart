@@ -558,7 +558,7 @@ class _RecipeRowSection extends ConsumerWidget {
     if (recipes.isEmpty) return const SizedBox.shrink();
     final columns = ((width + _gap) / (_maxTile + _gap)).ceil().clamp(2, 10);
     final tileWidth = (width - _gap * (columns - 1)) / columns;
-    final tileHeight = tileWidth * 3 / 4 + RecipeGridCard.textBlockHeight + 2;
+    final tileHeight = RecipeGridCard.heightFor(context, tileWidth);
     final shown = recipes.take(columns).toList();
     final dao = ref.read(recipeDaoProvider);
     return Column(

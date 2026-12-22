@@ -14149,4 +14149,171 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Claro ou escuro';
+
+  @override
+  String get filterWithIngredients => 'Com estes ingredientes';
+
+  @override
+  String get filterWithoutIngredients => 'Sem estes ingredientes';
+
+  @override
+  String get filterAddIngredient => 'Adicionar um ingrediente';
+
+  @override
+  String get filterMaxTime => 'Pronto em até';
+
+  @override
+  String get filterMinRating => 'Avaliação mínima';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas ou mais',
+      one: '1 estrela ou mais',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => 'Só favoritos';
+
+  @override
+  String get filterAllergyFree => 'Sem as minhas alergias';
+
+  @override
+  String get filterSaved => 'Filtros salvos';
+
+  @override
+  String get filterSave => 'Salvar este filtro';
+
+  @override
+  String get filterName => 'Nome do filtro';
+
+  @override
+  String filterDeleted(String name) {
+    return '\"$name\" excluído';
+  }
+
+  @override
+  String get plannerCopyDay => 'Copiar este dia';
+
+  @override
+  String get plannerCopyWeek => 'Copiar esta semana';
+
+  @override
+  String get plannerCopyTo => 'Copiar para';
+
+  @override
+  String get plannerCopyWeekTo => 'Escolha um dia da semana de destino';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count refeições adicionadas',
+      one: '1 refeição adicionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => 'Estas refeições já estão planejadas lá';
+
+  @override
+  String get plannerSaveMenu => 'Salvar esta semana como cardápio';
+
+  @override
+  String get plannerMenus => 'Meus cardápios';
+
+  @override
+  String get plannerMenusEmpty => 'Ainda não há cardápios. Salve uma semana de que você gosta e planeje-a de novo quando quiser.';
+
+  @override
+  String get plannerMenuName => 'Nome do cardápio';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '\"$name\" salvo nos seus cardápios';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '\"$name\" excluído';
+  }
+
+  @override
+  String get plannerMenuStart => 'Primeiro dia do cardápio';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count refeições',
+      one: '1 refeição',
+      zero: 'Nenhuma refeição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => 'Repetir toda semana';
+
+  @override
+  String get plannerRepeatHowLong => 'Por mais quantas semanas?';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas',
+      one: '1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => 'Nutrição';
+
+  @override
+  String get plannerNutritionPerPerson => 'Para uma pessoa';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing de $total refeições não têm dados nutricionais e não são contadas',
+      one: '1 de $total refeições não tem dados nutricionais e não é contada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => 'Nenhuma das receitas planejadas tem dados nutricionais ainda. Você pode adicioná-los na página da receita.';
+
+  @override
+  String get plannerNutritionWeekTotal => 'Semana inteira';
+
+  @override
+  String get plannerSendToCalendar => 'Enviar para o calendário';
+
+  @override
+  String get plannerSendToCalendarHint => 'Cria um arquivo de calendário (.ics) que qualquer app de calendário pode abrir. Enviar de novo atualiza os mesmos eventos.';
+
+  @override
+  String get plannerThisDay => 'Este dia';
+
+  @override
+  String get plannerChooseDates => 'Escolher datas';
+
+  @override
+  String get plannerCalendarSaved => 'Arquivo de calendário salvo';
+
+  @override
+  String get plannerNoMealsInDates => 'Nenhuma refeição planejada nestas datas';
 }

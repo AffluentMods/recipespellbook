@@ -13986,4 +13986,166 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get filterWithIngredients => '含有这些食材';
+
+  @override
+  String get filterWithoutIngredients => '不含这些食材';
+
+  @override
+  String get filterAddIngredient => '添加食材';
+
+  @override
+  String get filterMaxTime => '最长用时';
+
+  @override
+  String get filterMinRating => '最低评分';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 星及以上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => '仅收藏';
+
+  @override
+  String get filterAllergyFree => '不含我的过敏原';
+
+  @override
+  String get filterSaved => '已保存的筛选';
+
+  @override
+  String get filterSave => '保存此筛选';
+
+  @override
+  String get filterName => '筛选名称';
+
+  @override
+  String filterDeleted(String name) {
+    return '已删除“$name”';
+  }
+
+  @override
+  String get plannerCopyDay => '复制这一天';
+
+  @override
+  String get plannerCopyWeek => '复制这一周';
+
+  @override
+  String get plannerCopyTo => '复制到';
+
+  @override
+  String get plannerCopyWeekTo => '选择目标周中的任意一天';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 餐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => '这些餐食在那里已有计划';
+
+  @override
+  String get plannerSaveMenu => '将本周保存为菜单';
+
+  @override
+  String get plannerMenus => '我的菜单';
+
+  @override
+  String get plannerMenusEmpty => '还没有菜单。保存喜欢的一周，随时可以再次使用。';
+
+  @override
+  String get plannerMenuName => '菜单名称';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '已将“$name”保存到菜单';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '已删除“$name”';
+  }
+
+  @override
+  String get plannerMenuStart => '菜单的第一天';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 餐',
+      zero: '没有餐食',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => '每周重复';
+
+  @override
+  String get plannerRepeatHowLong => '再重复几周？';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => '营养';
+
+  @override
+  String get plannerNutritionPerPerson => '每人';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$total 餐中有 $missing 餐没有营养信息，未计入',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => '计划中的食谱都还没有营养信息。可以在食谱页面添加。';
+
+  @override
+  String get plannerNutritionWeekTotal => '整周';
+
+  @override
+  String get plannerSendToCalendar => '发送到日历';
+
+  @override
+  String get plannerSendToCalendarHint => '生成任何日历应用都能打开的日历文件（.ics）。再次发送会更新相同的日程。';
+
+  @override
+  String get plannerThisDay => '这一天';
+
+  @override
+  String get plannerChooseDates => '选择日期';
+
+  @override
+  String get plannerCalendarSaved => '日历文件已保存';
+
+  @override
+  String get plannerNoMealsInDates => '这些日期没有计划餐食';
 }

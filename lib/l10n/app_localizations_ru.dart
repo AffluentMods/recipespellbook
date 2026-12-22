@@ -14407,4 +14407,181 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Светлая или тёмная';
+
+  @override
+  String get filterWithIngredients => 'С этими ингредиентами';
+
+  @override
+  String get filterWithoutIngredients => 'Без этих ингредиентов';
+
+  @override
+  String get filterAddIngredient => 'Добавить ингредиент';
+
+  @override
+  String get filterMaxTime => 'Готово не дольше чем за';
+
+  @override
+  String get filterMinRating => 'Оценка не ниже';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count звезды или больше',
+      many: '$count звёзд или больше',
+      few: '$count звезды или больше',
+      one: '$count звезда или больше',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => 'Только избранное';
+
+  @override
+  String get filterAllergyFree => 'Без моих аллергенов';
+
+  @override
+  String get filterSaved => 'Сохранённые фильтры';
+
+  @override
+  String get filterSave => 'Сохранить этот фильтр';
+
+  @override
+  String get filterName => 'Название фильтра';
+
+  @override
+  String filterDeleted(String name) {
+    return '«$name» удалён';
+  }
+
+  @override
+  String get plannerCopyDay => 'Скопировать этот день';
+
+  @override
+  String get plannerCopyWeek => 'Скопировать эту неделю';
+
+  @override
+  String get plannerCopyTo => 'Скопировать на';
+
+  @override
+  String get plannerCopyWeekTo => 'Выберите любой день нужной недели';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count блюда добавлено',
+      many: '$count блюд добавлено',
+      few: '$count блюда добавлено',
+      one: '$count блюдо добавлено',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => 'Эти блюда там уже запланированы';
+
+  @override
+  String get plannerSaveMenu => 'Сохранить эту неделю как меню';
+
+  @override
+  String get plannerMenus => 'Мои меню';
+
+  @override
+  String get plannerMenusEmpty => 'Меню пока нет. Сохраните удачную неделю и планируйте её снова в любое время.';
+
+  @override
+  String get plannerMenuName => 'Название меню';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '«$name» сохранено в ваших меню';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '«$name» удалено';
+  }
+
+  @override
+  String get plannerMenuStart => 'Первый день меню';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count блюда',
+      many: '$count блюд',
+      few: '$count блюда',
+      one: '$count блюдо',
+      zero: 'Нет блюд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => 'Повторять каждую неделю';
+
+  @override
+  String get plannerRepeatHowLong => 'Ещё сколько недель?';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count недели',
+      many: '$count недель',
+      few: '$count недели',
+      one: '$count неделя',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => 'Пищевая ценность';
+
+  @override
+  String get plannerNutritionPerPerson => 'На одного человека';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing из $total блюд без данных о пищевой ценности и не учтены',
+      many: '$missing из $total блюд без данных о пищевой ценности и не учтены',
+      few: '$missing из $total блюд без данных о пищевой ценности и не учтены',
+      one: '$missing из $total блюд без данных о пищевой ценности и не учтено',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => 'Ни у одного из запланированных рецептов пока нет данных о пищевой ценности. Их можно добавить на странице рецепта.';
+
+  @override
+  String get plannerNutritionWeekTotal => 'Вся неделя';
+
+  @override
+  String get plannerSendToCalendar => 'Отправить в календарь';
+
+  @override
+  String get plannerSendToCalendarHint => 'Создаёт файл календаря (.ics), который открывает любое приложение календаря. Повторная отправка обновляет те же события.';
+
+  @override
+  String get plannerThisDay => 'Этот день';
+
+  @override
+  String get plannerChooseDates => 'Выбрать даты';
+
+  @override
+  String get plannerCalendarSaved => 'Файл календаря сохранён';
+
+  @override
+  String get plannerNoMealsInDates => 'На эти даты ничего не запланировано';
 }

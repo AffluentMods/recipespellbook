@@ -748,7 +748,7 @@ class _RecipeCarousel extends ConsumerWidget {
     final c = context.appColors;
     final dao = ref.read(recipeDaoProvider);
     final tileWidth = wide ? 196.0 : 156.0;
-    final tileHeight = tileWidth * 3 / 4 + RecipeGridCard.textBlockHeight + 2;
+    final tileHeight = RecipeGridCard.heightFor(context, tileWidth);
     final shown = recipes.take(12).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

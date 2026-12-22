@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'utils/share_handler_stub.dart' if (dart.library.io) 'package:share_handler/share_handler.dart';
 import 'l10n/app_localizations.dart';
 import 'utils/invite_link_parser.dart';
 import 'utils/platform_utils.dart';
+import 'utils/text_scale.dart';
 import 'utils/widget_links.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cookbook_provider.dart';
@@ -19,6 +21,7 @@ import 'providers/pantry_cooking_provider.dart' show pantryProvider;
 import 'providers/settings_provider.dart';
 import 'providers/subscription_provider.dart';
 import 'providers/sync_provider.dart';
+import 'providers/today_provider.dart';
 import 'router/link_navigation.dart';
 import 'router/router.dart';
 import 'ui/shell/desktop_title_bar.dart';
@@ -144,11 +147,15 @@ class RecipeSpellbookApp extends ConsumerWidget {
         routerConfig: router,
         // ── Text scale + keyboard shortcuts ──
         builder: (context, child) {
+          // Dates and times written without a locale follow the app language.
+          Intl.defaultLocale = Localizations.localeOf(context).toString();
+
+          // The app's own setting comes on top of the device's text size.
           Widget result = MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
+              textScaler: AppTextScaler(MediaQuery.textScalerOf(context), textScale),
             ),
-            child: AppShortcuts(child: child!),
+            child: TodayKeeper(child: AppShortcuts(child: child!)),
           );
 
           final screenWidth = MediaQuery.of(context).size.width;
