@@ -16,6 +16,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recipespellbook/database/database.dart';
+import 'package:recipespellbook/models/recipe_extras.dart';
+import 'package:recipespellbook/models/user_doc_items.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/collab_service.dart';
 import 'package:recipespellbook/services/sync_service.dart';
@@ -183,6 +185,81 @@ void main() {
       final renamed = await (a2.db.select(a2.db.tags)..where((t) => t.id.equals(tag.id))).getSingle();
       expect(renamed.name, 'Weekend');
       expect(await a2.db.tagsDao.getTagsForRecipe(id('r_pancakes')), isEmpty);
+    });
+
+    test('extras of two devices come together', () async {
+      Future<RecipeExtras> extrasOn(Device d) async => RecipeExtras.parse(
+          (await (d.db.select(d.db.recipes)..where((r) => r.id.equals(id('r_pancakes')))).getSingle()).extrasJson);
+      Future<void> cook(Device d, String cookId, {String? video}) async {
+        await use(d);
+        final now = await extrasOn(d);
+        final next = now.copyWith(
+          videoUrl: video ?? now.videoUrl,
+          cookLog: [...now.cookLog, CookEntry(id: cookId, at: DateTime(2026, 12, 1), note: cookId)],
+        );
+        await d.db.recipeDao.updateRecipeFields(
+            id('r_pancakes'), RecipesCompanion(extrasJson: Value(next.encode()), updatedAt: Value(DateTime.now())));
+      }
+
+      await Future.delayed(const Duration(seconds: 2));
+      await cook(a1, 'first', video: 'https://example.com/pancakes');
+      await syncOn(a1);
+      await syncOn(a2);
+      expect((await extrasOn(a2)).videoUrl, 'https://example.com/pancakes');
+      expect((await extrasOn(a2)).cookLog.map((e) => e.id), ['first']);
+
+      // Both cook before either syncs: neither entry is lost.
+      await Future.delayed(const Duration(seconds: 2));
+      await cook(a1, 'phone');
+      await Future.delayed(const Duration(seconds: 2));
+      await cook(a2, 'laptop');
+      await syncOn(a1);
+      await syncOn(a2);
+      await syncOn(a1);
+      expect((await extrasOn(a2)).cookLog.map((e) => e.id).toSet(), {'first', 'phone', 'laptop'});
+      expect((await extrasOn(a1)).cookLog.map((e) => e.id).toSet(), {'first', 'phone', 'laptop'});
+    });
+
+    test('saved menus of two devices come together', () async {
+      await a1.db.userDocsDao.putItem(UserDocKeys.menus, id('m_phone'), {'name': 'Phone'});
+      await a2.db.userDocsDao.putItem(UserDocKeys.menus, id('m_laptop'), {'name': 'Laptop'});
+      await syncOn(a1);
+      await syncOn(a2);
+      await syncOn(a1);
+      Future<Set<String>> menus(Device d) async =>
+          (await d.db.userDocsDao.getItems(UserDocKeys.menus)).map((i) => i.id).toSet();
+      expect(await menus(a1), {id('m_phone'), id('m_laptop')});
+      expect(await menus(a2), {id('m_phone'), id('m_laptop')});
+      await Future.delayed(const Duration(seconds: 2));
+      await use(a1);
+      await a1.db.userDocsDao.removeItem(UserDocKeys.menus, id('m_laptop'));
+      await syncOn(a1);
+      await syncOn(a2);
+      expect(await menus(a2), {id('m_phone')});
+    });
+
+    test('undoing a deletion that was already sent brings the meal back everywhere', () async {
+      await use(a1);
+      final meal = await (a1.db.select(a1.db.mealPlans)..where((m) => m.id.equals(id('mp_1')))).getSingle();
+      await a1.db.mealPlanDao.deleteMealPlan(meal.id);
+      await syncOn(a1);
+      await syncOn(a2);
+      expect(await (a2.db.select(a2.db.mealPlans)..where((m) => m.id.equals(meal.id))).get(), isEmpty);
+      await use(a1);
+      await a1.db.mealPlanDao.restoreMealPlans([meal]);
+      await syncOn(a1);
+      await syncOn(a2);
+      await syncOn(a1);
+      for (final d in [a1, a2]) {
+        expect(await (d.db.select(d.db.mealPlans)..where((m) => m.id.equals(meal.id))).get(), hasLength(1), reason: d.name);
+      }
+    });
+
+    test('a library that is up to date sends and gets nothing', () async {
+      await syncOn(a1);
+      final again = await syncOn(a1);
+      expect(again.pushedCount, 0);
+      expect(again.pulledCount, 0);
     });
 
     test('permanently deleting a recipe removes it everywhere', () async {
