@@ -6,9 +6,11 @@ import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/cookbook_provider.dart';
+import '../../../providers/recipe_taxonomy_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/default_recipe_images.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_controls.dart';
@@ -35,29 +37,8 @@ class CategoriesBrowseScreen extends ConsumerStatefulWidget {
 }
 
 class _CategoriesBrowseScreenState extends ConsumerState<CategoriesBrowseScreen> {
-  List<CustomCourse> _customCourses = [];
-  List<CustomCategory> _customCategories = [];
   late BrowseMode _mode = widget.mode;
   bool _showEmpty = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCustomTaxonomy();
-  }
-
-  Future<void> _loadCustomTaxonomy() async {
-    final dao = ref.read(customTaxonomyDaoProvider);
-    final cookbookId = ref.read(selectedCookbookIdProvider) ?? 'starter';
-    final courses = await dao.getCustomCourses(cookbookId);
-    final categories = await dao.getCustomCategories(cookbookId);
-    if (mounted) {
-      setState(() {
-        _customCourses = courses;
-        _customCategories = categories;
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +48,9 @@ class _CategoriesBrowseScreenState extends ConsumerState<CategoriesBrowseScreen>
     final cookbookId = ref.watch(selectedCookbookIdProvider) ?? 'starter';
     final recipeDao = ref.watch(recipeDaoProvider);
     final isCourse = _mode == BrowseMode.courses;
+    final customCourses = ref.watch(customCoursesProvider(cookbookId)).valueOrNull ?? const <CustomCourse>[];
+    final customCategories = ref.watch(customCategoriesProvider(cookbookId)).valueOrNull ?? const <CustomCategory>[];
+    final rule = RecipeTaxonomy(courses: customCourses, categories: customCategories);
     final wide = Responsive.useNavRail(context) || Responsive.isDesktopLayout(context);
     final side = wide ? Space.xxl : Space.xl;
 
@@ -88,10 +72,7 @@ class _CategoriesBrowseScreenState extends ConsumerState<CategoriesBrowseScreen>
           final byId = <String, List<Recipe>>{};
           final without = <Recipe>[];
           for (final recipe in recipes) {
-            // categoryId can be comma-separated (multi-select).
-            final ids = ((isCourse ? recipe.courseId : recipe.categoryId) ?? '')
-                .split(',')
-                .where((s) => s.isNotEmpty);
+            final ids = isCourse ? {?rule.courseOf(recipe)} : rule.categoriesOf(recipe);
             if (ids.isEmpty) without.add(recipe);
             for (final id in ids) {
               byId.putIfAbsent(id, () => []).add(recipe);
@@ -102,12 +83,12 @@ class _CategoriesBrowseScreenState extends ConsumerState<CategoriesBrowseScreen>
               ? [
                   for (final e in taxonomy.CourseData.courses)
                     _BrowseEntry(id: e.id, name: translator.translateCourse(e.name), emoji: e.emoji),
-                  for (final e in _customCourses) _BrowseEntry(id: e.id, name: e.name, emoji: e.emoji),
+                  for (final e in customCourses) _BrowseEntry(id: e.id, name: e.name, emoji: e.emoji),
                 ]
               : [
                   for (final e in taxonomy.CategoryData.categories)
                     _BrowseEntry(id: e.id, name: translator.translateCategory(e.name), emoji: e.emoji),
-                  for (final e in _customCategories) _BrowseEntry(id: e.id, name: e.name, emoji: e.emoji),
+                  for (final e in customCategories) _BrowseEntry(id: e.id, name: e.name, emoji: e.emoji),
                 ];
           entries.sort((a, b) {
             final byCount = (byId[b.id]?.length ?? 0).compareTo(byId[a.id]?.length ?? 0);

@@ -25032,6 +25032,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The purchase did not go through. Try again in a moment.'**
   String get purchaseDidNotGoThrough;
+
+  /// Recipe filters: heading over the ingredients a recipe must have.
+  ///
+  /// In en, this message translates to:
+  /// **'Has these ingredients'**
+  String get filterWithIngredients;
+
+  /// Recipe filters: heading over the ingredients a recipe must not have.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not have'**
+  String get filterWithoutIngredients;
+
+  /// Recipe filters: hint in the field that adds an ingredient to the filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an ingredient'**
+  String get filterAddIngredient;
+
+  /// Recipe filters: heading over the longest time a recipe may take.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready within'**
+  String get filterMaxTime;
+
+  /// Recipe filters: heading over the lowest star rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated at least'**
+  String get filterMinRating;
+
+  /// Recipe filters, read aloud for a chip that shows a number of stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star or more} other{{count} stars or more}}'**
+  String filterStars(int count);
+
+  /// Recipe filters: switch that leaves only favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites only'**
+  String get filterFavoritesOnly;
+
+  /// Recipe filters: switch that leaves out recipes with something the user is allergic to.
+  ///
+  /// In en, this message translates to:
+  /// **'Free of my allergies'**
+  String get filterAllergyFree;
+
+  /// Recipe filters: heading over the filters the user kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters'**
+  String get filterSaved;
+
+  /// Recipe filters: button that keeps the filter under a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this filter'**
+  String get filterSave;
+
+  /// Recipe filters: label of the field for the name of a saved filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter name'**
+  String get filterName;
+
+  /// Shown after a saved filter was deleted, with Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted'**
+  String filterDeleted(String name);
+
+  /// Meal planner: action that copies the meals of the shown day to another date.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this day'**
+  String get plannerCopyDay;
+
+  /// Meal planner: action that copies the meals of the shown week to another week.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this week'**
+  String get plannerCopyWeek;
+
+  /// Title of the date picker that asks where to copy the meals to.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to'**
+  String get plannerCopyTo;
+
+  /// Title of the date picker that asks which week to copy the meals to; any day of that week will do.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick any day of the week to copy to'**
+  String get plannerCopyWeekTo;
+
+  /// Meal planner: shown after several meals were planned at once, with Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 meal added} other{{count} meals added}}'**
+  String plannerMealsAdded(int count);
+
+  /// Meal planner: shown when a copy added nothing, because the same meals are on those days already.
+  ///
+  /// In en, this message translates to:
+  /// **'These meals are already planned there'**
+  String get plannerMealsAlreadyThere;
+
+  /// Meal planner: action that keeps the shown week under a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this week as a menu'**
+  String get plannerSaveMenu;
+
+  /// Meal planner: the weeks the user kept under a name.
+  ///
+  /// In en, this message translates to:
+  /// **'My menus'**
+  String get plannerMenus;
+
+  /// Meal planner: shown when there are no saved menus.
+  ///
+  /// In en, this message translates to:
+  /// **'No menus yet. Save a week you like and plan it again any time.'**
+  String get plannerMenusEmpty;
+
+  /// Meal planner: label of the field for the name of a saved menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu name'**
+  String get plannerMenuName;
+
+  /// Meal planner: shown after a week was kept as a menu.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" saved to your menus'**
+  String plannerMenuSaved(String name);
+
+  /// Meal planner: shown after a saved menu was deleted, with Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted'**
+  String plannerMenuDeleted(String name);
+
+  /// Title of the date picker that asks on which date a saved menu starts.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of the menu'**
+  String get plannerMenuStart;
+
+  /// A number of planned meals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No meals} =1{1 meal} other{{count} meals}}'**
+  String plannerMealCount(int count);
+
+  /// Meal planner: action that plans a meal again on the same weekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat every week'**
+  String get plannerRepeatWeekly;
+
+  /// Meal planner: question over the number of weeks to repeat a meal for.
+  ///
+  /// In en, this message translates to:
+  /// **'For how many more weeks?'**
+  String get plannerRepeatHowLong;
+
+  /// A number of weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String plannerWeeks(int count);
+
+  /// Meal planner: page with the nutrition of the planned meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get plannerNutrition;
+
+  /// Meal planner nutrition: says that the numbers are what one person eats.
+  ///
+  /// In en, this message translates to:
+  /// **'For one person'**
+  String get plannerNutritionPerPerson;
+
+  /// Meal planner nutrition: how many planned meals are not in the numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'{missing, plural, =1{1 of {total} meals has no nutrition and is not counted} other{{missing} of {total} meals have no nutrition and are not counted}}'**
+  String plannerNutritionMissing(int missing, int total);
+
+  /// Meal planner nutrition: shown when no planned meal has nutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the planned recipes have nutrition yet. You can add it on a recipe\'s page.'**
+  String get plannerNutritionNone;
+
+  /// Meal planner nutrition: heading over the sum of the shown week.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole week'**
+  String get plannerNutritionWeekTotal;
+
+  /// Meal planner: action that makes a calendar file of the planned meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to calendar'**
+  String get plannerSendToCalendar;
+
+  /// Meal planner: explains the calendar file.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes a calendar file (.ics) that any calendar app can open. Sending it again updates the same events.'**
+  String get plannerSendToCalendarHint;
+
+  /// Meal planner: the shown day, as a range to send.
+  ///
+  /// In en, this message translates to:
+  /// **'This day'**
+  String get plannerThisDay;
+
+  /// Meal planner: opens a date range picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose dates'**
+  String get plannerChooseDates;
+
+  /// Shown after the calendar file was saved on a computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar file saved'**
+  String get plannerCalendarSaved;
+
+  /// Meal planner: shown when the chosen dates have no planned meals.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals planned on these dates'**
+  String get plannerNoMealsInDates;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

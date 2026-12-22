@@ -14395,4 +14395,166 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get purchaseDidNotGoThrough => '購入が完了しませんでした。少し待ってもう一度お試しください。';
+
+  @override
+  String get filterWithIngredients => 'この食材を使う';
+
+  @override
+  String get filterWithoutIngredients => 'この食材を使わない';
+
+  @override
+  String get filterAddIngredient => '食材を追加';
+
+  @override
+  String get filterMaxTime => '調理時間の上限';
+
+  @override
+  String get filterMinRating => '評価の下限';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '星$countつ以上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => 'お気に入りのみ';
+
+  @override
+  String get filterAllergyFree => 'アレルゲンなし';
+
+  @override
+  String get filterSaved => '保存したフィルター';
+
+  @override
+  String get filterSave => 'このフィルターを保存';
+
+  @override
+  String get filterName => 'フィルター名';
+
+  @override
+  String filterDeleted(String name) {
+    return '「$name」を削除しました';
+  }
+
+  @override
+  String get plannerCopyDay => 'この日をコピー';
+
+  @override
+  String get plannerCopyWeek => 'この週をコピー';
+
+  @override
+  String get plannerCopyTo => 'コピー先';
+
+  @override
+  String get plannerCopyWeekTo => 'コピー先の週の日を選択';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の食事を追加しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => '同じ食事がすでに予定されています';
+
+  @override
+  String get plannerSaveMenu => 'この週を献立として保存';
+
+  @override
+  String get plannerMenus => '保存した献立';
+
+  @override
+  String get plannerMenusEmpty => '献立はまだありません。気に入った週を保存すると、いつでもまた使えます。';
+
+  @override
+  String get plannerMenuName => '献立の名前';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '「$name」を献立に保存しました';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '「$name」を削除しました';
+  }
+
+  @override
+  String get plannerMenuStart => '献立の開始日';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の食事',
+      zero: '食事なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => '毎週くり返す';
+
+  @override
+  String get plannerRepeatHowLong => 'あと何週間くり返しますか？';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count週間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => '栄養';
+
+  @override
+  String get plannerNutritionPerPerson => '1人分';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$total件中$missing件は栄養価がないため含まれていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => '予定したレシピにはまだ栄養価がありません。レシピのページで追加できます。';
+
+  @override
+  String get plannerNutritionWeekTotal => '週の合計';
+
+  @override
+  String get plannerSendToCalendar => 'カレンダーに送る';
+
+  @override
+  String get plannerSendToCalendarHint => 'どのカレンダーアプリでも開けるカレンダーファイル（.ics）を作ります。もう一度送ると同じ予定が更新されます。';
+
+  @override
+  String get plannerThisDay => 'この日';
+
+  @override
+  String get plannerChooseDates => '期間を選択';
+
+  @override
+  String get plannerCalendarSaved => 'カレンダーファイルを保存しました';
+
+  @override
+  String get plannerNoMealsInDates => 'この期間に予定した食事はありません';
 }

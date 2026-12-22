@@ -14581,4 +14581,171 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get purchaseDidNotGoThrough => 'De aankoop is niet gelukt. Probeer het zo nog eens.';
+
+  @override
+  String get filterWithIngredients => 'Met deze ingrediënten';
+
+  @override
+  String get filterWithoutIngredients => 'Zonder deze ingrediënten';
+
+  @override
+  String get filterAddIngredient => 'Ingrediënt toevoegen';
+
+  @override
+  String get filterMaxTime => 'Klaar binnen';
+
+  @override
+  String get filterMinRating => 'Minstens beoordeeld met';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sterren of meer',
+      one: '1 ster of meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => 'Alleen favorieten';
+
+  @override
+  String get filterAllergyFree => 'Zonder mijn allergieën';
+
+  @override
+  String get filterSaved => 'Bewaarde filters';
+
+  @override
+  String get filterSave => 'Dit filter bewaren';
+
+  @override
+  String get filterName => 'Naam van het filter';
+
+  @override
+  String filterDeleted(String name) {
+    return '\"$name\" verwijderd';
+  }
+
+  @override
+  String get plannerCopyDay => 'Deze dag kopiëren';
+
+  @override
+  String get plannerCopyWeek => 'Deze week kopiëren';
+
+  @override
+  String get plannerCopyTo => 'Kopiëren naar';
+
+  @override
+  String get plannerCopyWeekTo => 'Kies een dag in de week waarheen je kopieert';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maaltijden toegevoegd',
+      one: '1 maaltijd toegevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => 'Deze maaltijden staan daar al gepland';
+
+  @override
+  String get plannerSaveMenu => 'Deze week als menu bewaren';
+
+  @override
+  String get plannerMenus => 'Mijn menu\'s';
+
+  @override
+  String get plannerMenusEmpty => 'Nog geen menu\'s. Bewaar een week die je bevalt en plan die opnieuw wanneer je wilt.';
+
+  @override
+  String get plannerMenuName => 'Naam van het menu';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '\"$name\" bij je menu\'s bewaard';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '\"$name\" verwijderd';
+  }
+
+  @override
+  String get plannerMenuStart => 'Eerste dag van het menu';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maaltijden',
+      one: '1 maaltijd',
+      zero: 'Geen maaltijden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => 'Elke week herhalen';
+
+  @override
+  String get plannerRepeatHowLong => 'Hoeveel weken nog?';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weken',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => 'Voedingswaarden';
+
+  @override
+  String get plannerNutritionPerPerson => 'Voor één persoon';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing van de $total maaltijden hebben geen voedingswaarden en tellen niet mee',
+      one: '1 van de $total maaltijden heeft geen voedingswaarden en telt niet mee',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => 'Geen van de geplande recepten heeft al voedingswaarden. Je voegt ze toe op de receptpagina.';
+
+  @override
+  String get plannerNutritionWeekTotal => 'Hele week';
+
+  @override
+  String get plannerSendToCalendar => 'Naar agenda sturen';
+
+  @override
+  String get plannerSendToCalendarHint => 'Maakt een agendabestand (.ics) dat elke agenda-app kan openen. Opnieuw sturen werkt dezelfde afspraken bij.';
+
+  @override
+  String get plannerThisDay => 'Deze dag';
+
+  @override
+  String get plannerChooseDates => 'Datums kiezen';
+
+  @override
+  String get plannerCalendarSaved => 'Agendabestand bewaard';
+
+  @override
+  String get plannerNoMealsInDates => 'Geen maaltijden gepland op deze datums';
 }

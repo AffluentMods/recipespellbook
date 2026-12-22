@@ -51,6 +51,7 @@ import '../../widgets/app_context_menu.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/keycap.dart';
 import '../../../theme/tokens.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/recipe_title.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
@@ -1835,7 +1836,10 @@ class _ModernHeader extends StatelessWidget {
                                 fontWeight: FontWeight.w600,
                                 color: c.textPrimary,
                               ),
-                              maxLines: 1,
+                              // Already large: grows only a little, on a second
+                              // line when it has to.
+                              textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                              maxLines: textGrowth(context) > 1.2 ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -1878,10 +1882,14 @@ class _ModernHeader extends StatelessWidget {
           const SizedBox(height: Space.sm),
           Padding(
             padding: const EdgeInsets.only(right: Space.sm),
-            child: Row(
+            // The count goes under the switch when both do not fit in a line.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.sm,
+              runSpacing: Space.xs,
               children: [
                 _TouchGroupModeToggle(mode: groupMode, onChanged: onGroupModeChanged),
-                const Spacer(),
                 Text(
                   l10n.shoppingItemCount(itemCount),
                   style: TextStyle(fontSize: 13.5, color: c.textTertiary),
@@ -1942,8 +1950,8 @@ class _AddItemField extends StatelessWidget {
         child: InkWell(
           borderRadius: Radii.lgAll,
           onTap: onTap,
-          child: SizedBox(
-            height: 46,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
             child: Row(
               children: [
                 const SizedBox(width: Space.md),

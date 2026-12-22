@@ -14588,4 +14588,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseDidNotGoThrough => 'The purchase did not go through. Try again in a moment.';
+
+  @override
+  String get filterWithIngredients => 'Has these ingredients';
+
+  @override
+  String get filterWithoutIngredients => 'Does not have';
+
+  @override
+  String get filterAddIngredient => 'Add an ingredient';
+
+  @override
+  String get filterMaxTime => 'Ready within';
+
+  @override
+  String get filterMinRating => 'Rated at least';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars or more',
+      one: '1 star or more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => 'Favorites only';
+
+  @override
+  String get filterAllergyFree => 'Free of my allergies';
+
+  @override
+  String get filterSaved => 'Saved filters';
+
+  @override
+  String get filterSave => 'Save this filter';
+
+  @override
+  String get filterName => 'Filter name';
+
+  @override
+  String filterDeleted(String name) {
+    return '\"$name\" deleted';
+  }
+
+  @override
+  String get plannerCopyDay => 'Copy this day';
+
+  @override
+  String get plannerCopyWeek => 'Copy this week';
+
+  @override
+  String get plannerCopyTo => 'Copy to';
+
+  @override
+  String get plannerCopyWeekTo => 'Pick any day of the week to copy to';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meals added',
+      one: '1 meal added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => 'These meals are already planned there';
+
+  @override
+  String get plannerSaveMenu => 'Save this week as a menu';
+
+  @override
+  String get plannerMenus => 'My menus';
+
+  @override
+  String get plannerMenusEmpty => 'No menus yet. Save a week you like and plan it again any time.';
+
+  @override
+  String get plannerMenuName => 'Menu name';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '\"$name\" saved to your menus';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '\"$name\" deleted';
+  }
+
+  @override
+  String get plannerMenuStart => 'First day of the menu';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meals',
+      one: '1 meal',
+      zero: 'No meals',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => 'Repeat every week';
+
+  @override
+  String get plannerRepeatHowLong => 'For how many more weeks?';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => 'Nutrition';
+
+  @override
+  String get plannerNutritionPerPerson => 'For one person';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing of $total meals have no nutrition and are not counted',
+      one: '1 of $total meals has no nutrition and is not counted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => 'None of the planned recipes have nutrition yet. You can add it on a recipe\'s page.';
+
+  @override
+  String get plannerNutritionWeekTotal => 'Whole week';
+
+  @override
+  String get plannerSendToCalendar => 'Send to calendar';
+
+  @override
+  String get plannerSendToCalendarHint => 'Makes a calendar file (.ics) that any calendar app can open. Sending it again updates the same events.';
+
+  @override
+  String get plannerThisDay => 'This day';
+
+  @override
+  String get plannerChooseDates => 'Choose dates';
+
+  @override
+  String get plannerCalendarSaved => 'Calendar file saved';
+
+  @override
+  String get plannerNoMealsInDates => 'No meals planned on these dates';
 }

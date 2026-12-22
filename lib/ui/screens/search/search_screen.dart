@@ -1,25 +1,31 @@
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../../database/database.dart';
+import '../../../models/recipe_filter.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart';
+import '../../../providers/recipe_search_provider.dart';
 import '../../../services/pantry_cooking_service.dart' show PantryRecipeMatch;
+import '../../../services/recipe_search.dart';
 import '../../../utils/recipe_similarity.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
-import '../../../utils/text_normalize.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/keycap.dart' show usesCommandKey;
 import '../../widgets/recipe_image.dart';
 import '../../widgets/sub_recipe_selection_sheet.dart';
 import '../../widgets/app_context_menu.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/recipe_cards.dart';
+import '../../widgets/recipe_filter_sheet.dart';
 import '../../layouts/master_detail_layout.dart';
 import '../../../theme/tokens.dart';
 import '../recipe/recipe_screen.dart';
@@ -28,106 +34,46 @@ import '../../widgets/sheet_chrome.dart';
 /// Search query provider
 final searchQueryProvider = StateProvider<String>((ref) => '');
 
-/// Search results provider: every cookbook, relevance-ranked. Searching inside
-/// one cookbook is the field on its recipe list.
+/// What the search is narrowed to, next to the words typed.
+final searchFilterProvider = StateProvider<RecipeFilter>((ref) => RecipeFilter.none);
+
+/// Search results: every cookbook, best match first (see [RecipeQuery]).
+/// Searching inside one cookbook is the field on its recipe list. A filter
+/// alone, with nothing typed, lists everything it leaves.
 ///
-/// Ranking (highest first):
-///   100 — exact title match
-///    80 — title starts with query
-///    60 — title contains query
-///    30 — description contains query
-///    10 — ingredient name contains query
-/// Ties broken by favorite > the open cookbook > recently viewed > title.
+/// Ties are broken by favorite > the open cookbook > recently viewed > title.
 /// The same recipe in several cookbooks shows once, the first copy in that order.
 final searchResultsProvider = FutureProvider<List<Recipe>>((ref) async {
-  final query = ref.watch(searchQueryProvider);
-  if (query.trim().isEmpty) return [];
+  final query = RecipeQuery(ref.watch(searchQueryProvider));
+  final filter = ref.watch(searchFilterProvider);
+  if (query.isEmpty && filter.isEmpty) return [];
 
   final cookbookId = ref.watch(selectedCookbookIdProvider);
-  final db = ref.watch(databaseProvider);
+  // Only a filter on them asks for the user's own courses and categories.
+  final taxonomy = filter.courseIds.isEmpty && filter.categoryIds.isEmpty
+      ? RecipeTaxonomy()
+      : ref.watch(recipeTaxonomyProvider);
+  final allergies = ref.watch(recipeAllergyCheckProvider);
+  final index = ref.watch(recipeSearchIndexProvider.future);
 
-  // A whole library is a lot to read for every letter typed: wait for a pause.
+  // Wait for a pause between letters.
   var replaced = false;
   ref.onDispose(() => replaced = true);
   await Future<void>.delayed(const Duration(milliseconds: 180));
   if (replaced) return [];
 
-  // Accent-folded query so "bearnaise"/"bérnaise" match "Béarnaise".
-  // SQLite LIKE can't fold diacritics, so we fetch the recipes + ingredient
-  // names and match/score in Dart.
-  final q = foldAccents(query.trim());
-
-  final recipeRows = await db.customSelect(
-    'SELECT * FROM recipes WHERE deleted_at IS NULL',
-    readsFrom: {db.recipes},
-  ).get();
-
-  final ingredientRows = await db.customSelect(
-    '''
-    SELECT i.recipe_id AS rid, i.name AS iname FROM ingredients i
-    INNER JOIN recipes r ON r.id = i.recipe_id
-    WHERE r.deleted_at IS NULL
-    ORDER BY i.recipe_id, i.sort_order
-    ''',
-    readsFrom: {db.recipes, db.ingredients},
-  ).get();
-
-  // recipe_id -> true if any ingredient name folded-contains the query.
-  final ingredientMatch = <String>{};
-  final ingredientNames = <String, List<String>>{};
-  for (final row in ingredientRows) {
-    final name = foldAccents(row.data['iname'] as String? ?? '');
-    final rid = row.data['rid'] as String;
-    (ingredientNames[rid] ??= []).add(name);
-    if (name.contains(q)) {
-      ingredientMatch.add(rid);
-    }
-  }
-
-  // Score each match
-  final scored = <String, _ScoredRecipe>{};
-
-  void addOrBumpScore(QueryRow row, int score) {
-    final id = row.data['id'] as String;
-    final existing = scored[id];
-    if (existing == null || score > existing.score) {
-      scored[id] = _ScoredRecipe(recipe: _rowToRecipe(row), score: score);
-    }
-  }
-
-  for (final row in recipeRows) {
-    final id = row.data['id'] as String;
-    final title = foldAccents(row.data['title'] as String? ?? '');
-    final desc = foldAccents(row.data['description'] as String? ?? '');
-
-    int? score;
-    if (title == q) {
-      score = 100;
-    } else if (title.startsWith(q)) {
-      score = 80;
-    } else if (title.contains(q)) {
-      score = 60;
-    } else if (desc.contains(q)) {
-      score = 30;
-    } else if (ingredientMatch.contains(id)) {
-      score = 10;
-    }
-    if (score != null) addOrBumpScore(row, score);
-  }
-
-  // Sort by score desc, then favorite, then last viewed, then title
-  final ranked = scored.values.toList()..sort((a, b) {
-    if (a.score != b.score) return b.score.compareTo(a.score);
-    if (a.recipe.isFavorite != b.recipe.isFavorite) return a.recipe.isFavorite ? -1 : 1;
-    final aHere = a.recipe.cookbookId == cookbookId;
-    if (aHere != (b.recipe.cookbookId == cookbookId)) return aHere ? -1 : 1;
-    final aViewed = a.recipe.lastViewedAt;
-    final bViewed = b.recipe.lastViewedAt;
-    if (aViewed != null && bViewed != null) return bViewed.compareTo(aViewed);
-    if (aViewed != null) return -1;
-    if (bViewed != null) return 1;
-    final byTitle = a.recipe.title.toLowerCase().compareTo(b.recipe.title.toLowerCase());
-    return byTitle != 0 ? byTitle : a.recipe.id.compareTo(b.recipe.id);
+  final docs = (await index).where((d) => filter.matches(d, taxonomy, allergies: allergies));
+  final ranked = query.rank(docs, tieBreak: (x, y) {
+    final a = x.recipe, b = y.recipe;
+    if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
+    final aHere = a.cookbookId == cookbookId;
+    if (aHere != (b.cookbookId == cookbookId)) return aHere ? -1 : 1;
+    final aViewed = a.lastViewedAt;
+    final bViewed = b.lastViewedAt;
+    if (aViewed != null && bViewed != null && aViewed != bViewed) return bViewed.compareTo(aViewed);
+    if ((aViewed == null) != (bViewed == null)) return aViewed != null ? -1 : 1;
+    final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
   });
 
   // The same title with the same ingredients is the same recipe, such as a
@@ -135,50 +81,10 @@ final searchResultsProvider = FutureProvider<List<Recipe>>((ref) async {
   // is a recipe of its own, and stays.
   final seen = <String>{};
   return [
-    for (final s in ranked)
-      if (seen.add(RecipeSimilarity.copyKey(s.recipe.title, ingredientNames[s.recipe.id] ?? const [])))
-        s.recipe,
+    for (final d in ranked)
+      if (seen.add(RecipeSimilarity.copyKey(d.recipe.title, d.ingredients))) d.recipe,
   ];
 });
-
-class _ScoredRecipe {
-  final Recipe recipe;
-  final int score;
-  const _ScoredRecipe({required this.recipe, required this.score});
-}
-
-Recipe _rowToRecipe(QueryRow row) {
-  final data = row.data;
-  return Recipe(
-    id: data['id'] as String? ?? '',
-    cookbookId: data['cookbook_id'] as String? ?? '',
-    title: data['title'] as String? ?? '',
-    description: data['description'] as String?,
-    servings: data['servings'] as String?,
-    prepTimeMinutes: data['prep_time_minutes'] as int?,
-    cookTimeMinutes: data['cook_time_minutes'] as int?,
-    imagePath: data['image_path'] as String?,
-    sourceUrl: data['source_url'] as String?,
-    courseId: data['course_id'] as String?,
-    categoryId: data['category_id'] as String?,
-    rating: data['rating'] as int?,
-    notes: data['notes'] as String?,
-    isFavorite: (data['is_favorite'] as int?) == 1,
-    isPinned: (data['is_pinned'] as int?) == 1,
-    lastViewedAt: data['last_viewed_at'] != null
-        ? DateTime.fromMillisecondsSinceEpoch(data['last_viewed_at'] as int)
-        : null,
-    createdAt: data['created_at'] != null
-        ? DateTime.fromMillisecondsSinceEpoch(data['created_at'] as int)
-        : DateTime.now(),
-    updatedAt: data['updated_at'] != null
-        ? DateTime.fromMillisecondsSinceEpoch(data['updated_at'] as int)
-        : DateTime.now(),
-    deletedAt: data['deleted_at'] != null
-        ? DateTime.fromMillisecondsSinceEpoch(data['deleted_at'] as int)
-        : null,
-  );
-}
 
 class SearchScreen extends ConsumerStatefulWidget {
   /// Pre-fills the query (e.g. from the command palette's "Search all").
@@ -202,6 +108,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// box.
   bool _querySynced = false;
 
+  /// The question the results on screen answer, and the results.
+  ((String, RecipeFilter), List<Recipe>)? _shown;
+
   @override
   void initState() {
     super.initState();
@@ -213,6 +122,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(searchQueryProvider.notifier).state = _controller.text;
+      ref.read(searchFilterProvider.notifier).state = RecipeFilter.none;
       setState(() => _querySynced = true);
       _focusNode.requestFocus();
     });
@@ -228,13 +138,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final resultsAsync = _querySynced
+    final query = _querySynced ? ref.watch(searchQueryProvider) : _controller.text;
+    final filter = _querySynced ? ref.watch(searchFilterProvider) : RecipeFilter.none;
+    final asked = (query, filter);
+    var resultsAsync = _querySynced
         ? ref.watch(searchResultsProvider)
         : const AsyncValue<List<Recipe>>.data([]);
-    final query = _querySynced ? ref.watch(searchQueryProvider) : _controller.text;
+    // Read again because a recipe changed: the list on screen stays until the
+    // new one is there. Another question never shows the last one's answers.
+    if (resultsAsync.isLoading) {
+      if (_shown case (final question, final results) when question == asked) {
+        resultsAsync = AsyncValue.data(results);
+      }
+    } else if (resultsAsync case AsyncData(:final value)) {
+      _shown = (asked, value);
+    }
+    final nothingAsked = query.trim().isEmpty && filter.isEmpty;
 
     if (Responsive.isDesktopLayout(context)) {
-      return _buildDesktop(context, query, resultsAsync);
+      return _buildDesktop(context, nothingAsked, filter, resultsAsync);
     }
 
     return Scaffold(
@@ -251,22 +173,64 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ref.read(searchQueryProvider.notifier).state = value;
           },
         ),
-        actions: const [SizedBox(width: Space.xl)],
+        actions: [
+          const SizedBox(width: Space.sm),
+          TouchFieldButton(
+            icon: Icons.tune_rounded,
+            tooltip: l10n.searchFilters,
+            active: !filter.isEmpty,
+            badge: filter.count,
+            onPressed: _showFilters,
+          ),
+          const SizedBox(width: Space.xl),
+        ],
       ),
-      body: query.isEmpty
+      body: nothingAsked
           ? const _RecentlyViewed()
           : resultsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('${l10n.errorGeneric}: $e')),
         data: (results) => results.isEmpty
-            ? const _NoResultsState()
+            ? _NoResultsState(onClearFilters: filter.isEmpty ? null : _clearFilters)
             : _SearchResults(results: results),
       ),
     );
   }
 
+  void _clearFilters() => ref.read(searchFilterProvider.notifier).state = RecipeFilter.none;
+
+  Future<void> _showFilters() async {
+    // The counts in the sheet need the whole index.
+    final docs = await ref.read(recipeSearchIndexProvider.future);
+    if (!mounted) return;
+    final query = RecipeQuery(_controller.text);
+    final found = query.rank(docs);
+    await showRecipeFilterSheet(
+      context,
+      filter: ref.read(searchFilterProvider),
+      onChanged: (filter) {
+        if (mounted) ref.read(searchFilterProvider.notifier).state = filter;
+      },
+      countFor: (filter) {
+        final taxonomy = ref.read(recipeTaxonomyProvider);
+        final allergies = ref.read(recipeAllergyCheckProvider);
+        final seen = <String>{};
+        return found
+            .where((d) =>
+                filter.matches(d, taxonomy, allergies: allergies) &&
+                seen.add(RecipeSimilarity.copyKey(d.recipe.title, d.ingredients)))
+            .length;
+      },
+    );
+  }
+
   /// Desktop: results list beside a live recipe preview (resizable split).
-  Widget _buildDesktop(BuildContext context, String query, AsyncValue<List<Recipe>> resultsAsync) {
+  Widget _buildDesktop(
+    BuildContext context,
+    bool nothingAsked,
+    RecipeFilter filter,
+    AsyncValue<List<Recipe>> resultsAsync,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final dao = ref.read(recipeDaoProvider);
@@ -285,34 +249,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ContextMenuItem(
             icon: r.isFavorite ? Icons.favorite : Icons.favorite_border,
             label: l10n.bulkFavorite,
-            onTap: () {
-              dao.toggleFavorite(r.id, !r.isFavorite);
-              ref.invalidate(searchResultsProvider);
-            },
+            onTap: () => dao.toggleFavorite(r.id, !r.isFavorite),
           ),
         ];
 
-    final Widget results = query.isEmpty
+    final Widget results = nothingAsked
         ? _EmptySearchState()
         : resultsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('${l10n.errorGeneric}: $e')),
             data: (list) => list.isEmpty
-                ? const _NoResultsState()
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: Space.huge),
-                    itemCount: list.length,
-                    itemBuilder: (context, i) => RecipeListRow(
-                      key: ValueKey(list[i].id),
-                      recipe: list[i],
-                      active: list[i].id == _previewId,
-                      contextItems: menu(list[i]),
-                      onTap: () => open(list[i]),
-                    ),
+                ? _NoResultsState(onClearFilters: filter.isEmpty ? null : _clearFilters)
+                : _SearchResults(
+                    results: list,
+                    desktop: true,
+                    activeId: _previewId,
+                    onOpen: open,
+                    contextItems: menu,
                   ),
           );
 
-    final count = resultsAsync.valueOrNull?.length;
     final master = Material(
       color: c.surface,
       child: Column(
@@ -332,8 +288,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                   ),
                 ),
-                if (query.isNotEmpty && count != null)
-                  Text(l10n.countRecipes(count), style: TextStyle(fontSize: 12.5, color: c.textTertiary)),
+                Badge(
+                  isLabelVisible: !filter.isEmpty,
+                  label: Text('${filter.count}'),
+                  offset: const Offset(-2, 2),
+                  child: ToolbarIconButton(
+                    icon: Icons.tune_rounded,
+                    tooltip: l10n.searchFilters,
+                    selected: !filter.isEmpty,
+                    onPressed: _showFilters,
+                  ),
+                ),
               ],
             ),
           ),
@@ -443,7 +408,9 @@ class _EmptySearchState extends StatelessWidget {
 }
 
 class _NoResultsState extends StatelessWidget {
-  const _NoResultsState();
+  /// Set while filters are on: they may be why nothing was found.
+  final VoidCallback? onClearFilters;
+  const _NoResultsState({this.onClearFilters});
 
   @override
   Widget build(BuildContext context) {
@@ -451,14 +418,31 @@ class _NoResultsState extends StatelessWidget {
     return EmptyState(
       icon: Icons.search_off,
       title: l10n.searchNoResults,
-      message: l10n.searchHint,
+      message: onClearFilters == null ? l10n.searchHint : null,
+      actionLabel: onClearFilters == null ? null : l10n.clearFilters,
+      onAction: onClearFilters,
     );
   }
 }
 
 class _SearchResults extends ConsumerStatefulWidget {
   final List<Recipe> results;
-  const _SearchResults({required this.results});
+
+  /// Compact rows with hover, right-click and Ctrl or Shift to select.
+  final bool desktop;
+
+  /// The one open beside the list.
+  final String? activeId;
+  final void Function(Recipe recipe)? onOpen;
+  final List<ContextMenuItem> Function(Recipe recipe)? contextItems;
+
+  const _SearchResults({
+    required this.results,
+    this.desktop = false,
+    this.activeId,
+    this.onOpen,
+    this.contextItems,
+  });
 
   @override
   ConsumerState<_SearchResults> createState() => _SearchResultsState();
@@ -481,6 +465,54 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         _selectedIds.add(id);
       }
     });
+  }
+
+  /// Where a Shift-click range starts.
+  String? _anchorId;
+
+  void _open(Recipe r) {
+    if (widget.onOpen case final open?) {
+      open(r);
+    } else {
+      context.pushNamed('recipe', pathParameters: {'id': r.id});
+    }
+  }
+
+  /// A click selects while selecting or with Ctrl (Command on a Mac) held,
+  /// Shift takes the range from the last one clicked; else it opens.
+  void _tap(Recipe r, List<Recipe> shown) {
+    final keys = HardwareKeyboard.instance;
+    if (widget.desktop && keys.isShiftPressed && _anchorId != null) {
+      final from = shown.indexWhere((s) => s.id == _anchorId);
+      final to = shown.indexOf(r);
+      if (from >= 0 && to >= 0) {
+        setState(() {
+          _isSelecting = true;
+          _selectedIds.addAll([
+            for (var i = from < to ? from : to; i <= (from < to ? to : from); i++) shown[i].id,
+          ]);
+        });
+        return;
+      }
+    }
+    _anchorId = r.id;
+    if (_isSelecting) {
+      _toggleSelection(r.id);
+    } else if (widget.desktop && (usesCommandKey ? keys.isMetaPressed : keys.isControlPressed)) {
+      _enterSelection(r.id);
+    } else {
+      _open(r);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _SearchResults old) {
+    super.didUpdateWidget(old);
+    // What is no longer found is no longer selected either.
+    if (_selectedIds.isEmpty || identical(old.results, widget.results)) return;
+    final here = {for (final r in widget.results) r.id};
+    _selectedIds.removeWhere((id) => !here.contains(id));
+    if (_selectedIds.isEmpty) _isSelecting = false;
   }
 
   void _enterSelection(String id) {
@@ -512,7 +544,6 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         await dao.updateRecipeFields(r.id, RecipesCompanion(isFavorite: Value(newValue)));
       }
     }
-    ref.invalidate(searchResultsProvider);
     if (mounted) {
       AppSnackbar.success(context, newValue
           ? AppLocalizations.of(context)!.recipeFavorite
@@ -594,7 +625,6 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         await dao.duplicateRecipe(id, targetCookbookId: targetId);
       }
     }
-    ref.invalidate(searchResultsProvider);
     if (mounted) {
       AppSnackbar.success(context, move
           ? l10n.recipeListRecipesMoved(count)
@@ -616,6 +646,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final dao = ref.read(recipeDaoProvider);
 
     final hasLinks = await _hasAnyLinks(dao, _selectedIds);
+    if (!mounted) return;
     Set<String> idsToDelete;
 
     if (hasLinks) {
@@ -634,7 +665,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         builder: (ctx) => AlertDialog(
           icon: Icon(Icons.delete_outline, size: 32, color: ctx.appColors.destructive),
           title: Text(l10n.deleteCountRecipes(count)),
-          content: Text(l10n.confirmDeleteMessage),
+          content: Text(l10n.deleteRecipesTrashMessage),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
             FilledButton(
@@ -652,9 +683,18 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     for (final id in idsToDelete) {
       await dao.moveToTrash(id);
     }
-    ref.invalidate(searchResultsProvider);
     if (mounted) {
-      AppSnackbar.info(context, l10n.countRecipesMovedToTrash(idsToDelete.length));
+      AppSnackbar.successWithAction(
+        context,
+        l10n.countRecipesMovedToTrash(idsToDelete.length),
+        actionLabel: l10n.actionUndo,
+        duration: const Duration(seconds: 6),
+        onAction: () async {
+          for (final id in idsToDelete) {
+            await dao.restoreRecipe(id);
+          }
+        },
+      );
       _exitSelection();
     }
   }
@@ -664,7 +704,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         _Filter.all => widget.results,
         _Filter.quick => [
             for (final r in widget.results)
-              if (_minutes(r) case final m when m > 0 && m <= 30) r,
+              if ((recipeMinutes(r) ?? 31) <= 30) r,
           ],
         _Filter.favorites => [
             for (final r in widget.results)
@@ -672,8 +712,6 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
           ],
         _Filter.pantry => _inPantry(ref.read(pantryMatchesProvider).valueOrNull),
       };
-
-  static int _minutes(Recipe r) => (r.prepTimeMinutes ?? 0) + (r.cookTimeMinutes ?? 0);
 
   /// The results the pantry covers completely.
   List<Recipe> _inPantry(List<PantryRecipeMatch>? matches) {
@@ -695,10 +733,35 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     // The match is worked out only once its chip is chosen.
     if (_filter == _Filter.pantry) ref.watch(pantryMatchesProvider);
     final results = _visible;
+    final side = widget.desktop ? Space.lg : Space.xl;
     void choose(_Filter f) {
       _exitSelection();
       setState(() => _filter = f);
     }
+
+    final chips = [
+      TouchChip(
+        label: l10n.pantryCookFilterAll,
+        selected: _filter == _Filter.all,
+        onTap: () => choose(_Filter.all),
+      ),
+      TouchChip(
+        label: l10n.cravingCatUnder30,
+        selected: _filter == _Filter.quick,
+        onTap: () => choose(_Filter.quick),
+      ),
+      TouchChip(
+        label: l10n.favoritesTitle,
+        selected: _filter == _Filter.favorites,
+        onTap: () => choose(_Filter.favorites),
+      ),
+      if (pantry != null && !pantry.isEmpty)
+        TouchChip(
+          label: l10n.searchInPantry,
+          selected: _filter == _Filter.pantry,
+          onTap: () => choose(_Filter.pantry),
+        ),
+    ];
 
     return Stack(
       children: [
@@ -742,36 +805,17 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   heightFactor: 1,
-                  child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xs),
-                  child: Row(
-                    spacing: Space.sm,
-                    children: [
-                      TouchChip(
-                        label: l10n.pantryCookFilterAll,
-                        selected: _filter == _Filter.all,
-                        onTap: () => choose(_Filter.all),
-                      ),
-                      TouchChip(
-                        label: l10n.cravingCatUnder30,
-                        selected: _filter == _Filter.quick,
-                        onTap: () => choose(_Filter.quick),
-                      ),
-                      TouchChip(
-                        label: l10n.favoritesTitle,
-                        selected: _filter == _Filter.favorites,
-                        onTap: () => choose(_Filter.favorites),
-                      ),
-                      if (pantry != null && !pantry.isEmpty)
-                        TouchChip(
-                          label: l10n.searchInPantry,
-                          selected: _filter == _Filter.pantry,
-                          onTap: () => choose(_Filter.pantry),
+                  // A mouse has no way to drag a row: there the chips wrap.
+                  child: widget.desktop
+                      ? Padding(
+                          padding: EdgeInsets.fromLTRB(side, Space.xs, side, Space.xs),
+                          child: Wrap(spacing: Space.sm, runSpacing: Space.sm, children: chips),
+                        )
+                      : SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.fromLTRB(side, Space.xs, side, Space.xs),
+                          child: Row(spacing: Space.sm, children: chips),
                         ),
-                    ],
-                  ),
-                ),
                 ),
               ),
             Expanded(
@@ -785,7 +829,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return Padding(
-                        padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xs),
+                        padding: EdgeInsets.fromLTRB(side, Space.sm, side, Space.xs),
                         child: Text(
                           l10n.countRecipes(results.length),
                           style: TextStyle(fontSize: 14, color: context.appColors.textTertiary),
@@ -794,17 +838,34 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                     }
                     final recipe = results[index - 1];
                     final selected = _selectedIds.contains(recipe.id);
+                    if (widget.desktop) {
+                      return RecipeListRow(
+                        key: ValueKey(recipe.id),
+                        recipe: recipe,
+                        active: recipe.id == widget.activeId && !_isSelecting,
+                        selecting: _isSelecting,
+                        selected: selected,
+                        contextItems: [
+                          ...?widget.contextItems?.call(recipe),
+                          ContextMenuItem(
+                            icon: Icons.check_circle_outline,
+                            label: selected ? l10n.selectionClear : l10n.selectAction,
+                            onTap: () {
+                              _anchorId = recipe.id;
+                              selected ? _toggleSelection(recipe.id) : _enterSelection(recipe.id);
+                            },
+                          ),
+                        ],
+                        onTap: () => _tap(recipe, results),
+                        onLongPress: () => _enterSelection(recipe.id),
+                      );
+                    }
                     return _SearchResultCard(
+                      key: ValueKey(recipe.id),
                       recipe: recipe,
                       isSelecting: _isSelecting,
                       isSelected: selected,
-                      onTap: () {
-                        if (_isSelecting) {
-                          _toggleSelection(recipe.id);
-                        } else {
-                          context.pushNamed('recipe', pathParameters: {'id': recipe.id});
-                        }
-                      },
+                      onTap: () => _tap(recipe, results),
                       onLongPress: () => _enterSelection(recipe.id),
                     );
                   },
@@ -880,6 +941,7 @@ class _SearchResultCard extends ConsumerWidget {
   final VoidCallback? onLongPress;
 
   const _SearchResultCard({
+    super.key,
     required this.recipe,
     this.isSelecting = false,
     this.isSelected = false,
@@ -999,8 +1061,7 @@ class _SearchResultCard extends ConsumerWidget {
                   recipe.id,
                   RecipesCompanion(isFavorite: Value(!recipe.isFavorite)),
                 );
-                ref.invalidate(searchResultsProvider);
-                if (context.mounted) {
+                            if (context.mounted) {
                   AppSnackbar.success(context, recipe.isFavorite ? l10n.favoritesRemoved : l10n.recipeFavorite);
                 }
               },
@@ -1027,8 +1088,7 @@ class _SearchResultCard extends ConsumerWidget {
               onTap: () async {
                 Navigator.pop(ctx);
                 await ref.read(recipeDaoProvider).softDeleteRecipe(recipe.id);
-                ref.invalidate(searchResultsProvider);
-                if (context.mounted) {
+                            if (context.mounted) {
                   AppSnackbar.info(context, l10n.recipeDeleted);
                 }
               },
@@ -1131,8 +1191,7 @@ class _SearchResultCard extends ConsumerWidget {
     try {
       if (move) {
         await recipeDao.updateRecipeFields(recipe.id, RecipesCompanion(cookbookId: Value(target.id)));
-        ref.invalidate(searchResultsProvider);
-        if (context.mounted) AppSnackbar.success(context, '${l10n.moveToCookbook}: "${target.name}"');
+            if (context.mounted) AppSnackbar.success(context, '${l10n.moveToCookbook}: "${target.name}"');
       } else {
         await recipeDao.duplicateRecipe(recipe.id, targetCookbookId: target.id);
         if (context.mounted) AppSnackbar.success(context, '${l10n.copyToCookbook}: "${target.name}"');

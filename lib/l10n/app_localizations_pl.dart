@@ -14826,4 +14826,181 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get purchaseDidNotGoThrough => 'Zakup nie doszedł do skutku. Spróbuj ponownie za chwilę.';
+
+  @override
+  String get filterWithIngredients => 'Z tymi składnikami';
+
+  @override
+  String get filterWithoutIngredients => 'Bez tych składników';
+
+  @override
+  String get filterAddIngredient => 'Dodaj składnik';
+
+  @override
+  String get filterMaxTime => 'Gotowe w ciągu';
+
+  @override
+  String get filterMinRating => 'Ocena co najmniej';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gwiazdki lub więcej',
+      many: '$count gwiazdek lub więcej',
+      few: '$count gwiazdki lub więcej',
+      one: '1 gwiazdka lub więcej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => 'Tylko ulubione';
+
+  @override
+  String get filterAllergyFree => 'Bez moich alergenów';
+
+  @override
+  String get filterSaved => 'Zapisane filtry';
+
+  @override
+  String get filterSave => 'Zapisz ten filtr';
+
+  @override
+  String get filterName => 'Nazwa filtra';
+
+  @override
+  String filterDeleted(String name) {
+    return 'Usunięto „$name”';
+  }
+
+  @override
+  String get plannerCopyDay => 'Kopiuj ten dzień';
+
+  @override
+  String get plannerCopyWeek => 'Kopiuj ten tydzień';
+
+  @override
+  String get plannerCopyTo => 'Kopiuj do';
+
+  @override
+  String get plannerCopyWeekTo => 'Wybierz dowolny dzień docelowego tygodnia';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $count posiłku',
+      many: 'Dodano $count posiłków',
+      few: 'Dodano $count posiłki',
+      one: 'Dodano 1 posiłek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => 'Te posiłki są już tam zaplanowane';
+
+  @override
+  String get plannerSaveMenu => 'Zapisz ten tydzień jako menu';
+
+  @override
+  String get plannerMenus => 'Moje menu';
+
+  @override
+  String get plannerMenusEmpty => 'Nie ma jeszcze menu. Zapisz tydzień, który lubisz, i zaplanuj go ponownie, kiedy chcesz.';
+
+  @override
+  String get plannerMenuName => 'Nazwa menu';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return 'Zapisano „$name” w Twoich menu';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return 'Usunięto „$name”';
+  }
+
+  @override
+  String get plannerMenuStart => 'Pierwszy dzień menu';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posiłku',
+      many: '$count posiłków',
+      few: '$count posiłki',
+      one: '1 posiłek',
+      zero: 'Brak posiłków',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => 'Powtarzaj co tydzień';
+
+  @override
+  String get plannerRepeatHowLong => 'Przez ile kolejnych tygodni?';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tygodnia',
+      many: '$count tygodni',
+      few: '$count tygodnie',
+      one: '1 tydzień',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => 'Wartości odżywcze';
+
+  @override
+  String get plannerNutritionPerPerson => 'Dla jednej osoby';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing z $total posiłków nie ma wartości odżywczych i nie jest liczone',
+      many: '$missing z $total posiłków nie ma wartości odżywczych i nie jest liczonych',
+      few: '$missing z $total posiłków nie mają wartości odżywczych i nie są liczone',
+      one: '1 z $total posiłków nie ma wartości odżywczych i nie jest liczony',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => 'Żaden z zaplanowanych przepisów nie ma jeszcze wartości odżywczych. Możesz je dodać na stronie przepisu.';
+
+  @override
+  String get plannerNutritionWeekTotal => 'Cały tydzień';
+
+  @override
+  String get plannerSendToCalendar => 'Wyślij do kalendarza';
+
+  @override
+  String get plannerSendToCalendarHint => 'Tworzy plik kalendarza (.ics), który otworzy każda aplikacja kalendarza. Ponowne wysłanie aktualizuje te same wydarzenia.';
+
+  @override
+  String get plannerThisDay => 'Ten dzień';
+
+  @override
+  String get plannerChooseDates => 'Wybierz daty';
+
+  @override
+  String get plannerCalendarSaved => 'Zapisano plik kalendarza';
+
+  @override
+  String get plannerNoMealsInDates => 'Brak zaplanowanych posiłków w tych dniach';
 }

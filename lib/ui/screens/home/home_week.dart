@@ -7,9 +7,11 @@ import '../../../database/daos/meal_plan_dao.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/today_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
+import '../../../utils/meal_times.dart';
 import '../../../utils/planned_servings.dart' show plannedRecipeLocation;
 import '../../../utils/recipe_title.dart';
 import '../../../utils/week_start.dart';
@@ -22,14 +24,7 @@ import '../planner/planner_screen.dart' show selectedPlannerDateProvider, mealTy
 int _mealMinutes(MealPlan plan) {
   final time = plan.time;
   if (time != null) return time.hour * 60 + time.minute;
-  return switch (plan.mealType.toLowerCase()) {
-    'breakfast' => 8 * 60,
-    'snack' => 15 * 60,
-    'appetizer' => 17 * 60,
-    'dinner' => 18 * 60,
-    'dessert' => 19 * 60 + 30,
-    _ => 12 * 60,
-  };
+  return usualMealMinutes(plan.mealType);
 }
 
 /// What Home knows about the seven days ahead.
@@ -72,20 +67,11 @@ class _HomeWeekState extends ConsumerState<HomeWeek> {
   @override
   void initState() {
     super.initState();
-    _watchWeek();
+    _watchWeek(ref.read(todayProvider));
   }
 
-  @override
-  void didUpdateWidget(covariant HomeWeek oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Left open past midnight: follow the new day.
-    final now = DateTime.now();
-    if (DateTime(now.year, now.month, now.day) != _today) _watchWeek();
-  }
-
-  void _watchWeek() {
-    final now = DateTime.now();
-    _today = DateTime(now.year, now.month, now.day);
+  void _watchWeek(DateTime today) {
+    _today = today;
     _week = ref
         .read(mealPlanDaoProvider)
         .watchMealPlansWithRecipesForRange(_today, addDays(_today, 7));
@@ -98,6 +84,9 @@ class _HomeWeekState extends ConsumerState<HomeWeek> {
 
   @override
   Widget build(BuildContext context) {
+    // Left open past midnight: follow the new day.
+    final today = ref.watch(todayProvider);
+    if (today != _today) _watchWeek(today);
     return StreamBuilder<List<MealPlanWithRecipe>>(
       stream: _week,
       builder: (context, snapshot) {
@@ -116,7 +105,7 @@ class _HomeWeekState extends ConsumerState<HomeWeek> {
 
         // A meal leads until an hour and a half after its time: late enough
         // to still be cooking it.
-        final now = DateTime.now();
+        final now = ref.read(clockProvider)();
         final soon = now.hour * 60 + now.minute - 90;
         final next =
             (byDay[0] ?? const [])

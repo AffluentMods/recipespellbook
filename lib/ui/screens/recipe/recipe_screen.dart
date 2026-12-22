@@ -885,8 +885,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                 indicatorWeight: 3,
                 dividerColor: Colors.transparent,
                 tabs: [
-                  Tab(text: l10n.ingredientsTitle),
-                  Tab(text: l10n.instructionsTitle),
+                  // Large text shrinks to the tab instead of fading out.
+                  for (final title in [l10n.ingredientsTitle, l10n.instructionsTitle])
+                    Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(title, softWrap: false))),
                 ],
               ),
               c.surface,
@@ -1469,15 +1470,17 @@ class _LargeAddToShoppingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return FilledButton.icon(
-      onPressed: onTap,
-      icon: const Icon(Icons.shopping_basket_outlined, size: 20),
-      label: Text(AppLocalizations.of(context)!.recipeAddToShoppingList),
-      style: FilledButton.styleFrom(
-        backgroundColor: c.fill,
-        foregroundColor: c.textPrimary,
-        minimumSize: const Size(double.infinity, 50),
-        maximumSize: const Size(double.infinity, 50),
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: onTap,
+        icon: const Icon(Icons.shopping_basket_outlined, size: 20),
+        label: Text(AppLocalizations.of(context)!.recipeAddToShoppingList),
+        style: FilledButton.styleFrom(
+          backgroundColor: c.fill,
+          foregroundColor: c.textPrimary,
+          minimumSize: const Size(0, 50),
+        ),
       ),
     );
   }

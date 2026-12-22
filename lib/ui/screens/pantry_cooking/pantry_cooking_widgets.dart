@@ -10,6 +10,7 @@ import '../../../services/recipe_suggestion_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/text_scale.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
@@ -142,9 +143,10 @@ class DinnerSuggestionCard extends StatelessWidget {
   const DinnerSuggestionCard({super.key, required this.suggestion, this.onTap});
 
   /// Height of the block under the photo: two title lines and the reason.
-  static const double textBlockHeight = 78;
+  static double textBlockHeight(BuildContext context) => 16 + scaledHeight(context, 62);
 
-  static double heightFor(double width) => width * 3 / 4 + textBlockHeight + 2;
+  static double heightFor(BuildContext context, double width) =>
+      width * 3 / 4 + textBlockHeight(context) + 2;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +180,7 @@ class DinnerSuggestionCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                height: textBlockHeight,
+                height: textBlockHeight(context),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(2, Space.sm, 2, Space.xs),
                   child: Column(
@@ -253,20 +255,20 @@ class DinnerSuggestionsSection extends ConsumerWidget {
       final width = (fit - gap * (columns - 1)) / columns;
       final shown = suggestions.take(columns).toList();
       cards = SizedBox(
-        height: DinnerSuggestionCard.heightFor(width) + 4,
+        height: DinnerSuggestionCard.heightFor(context, width) + 4,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             for (var i = 0; i < shown.length; i++) ...[
               if (i > 0) const SizedBox(width: gap),
-              SizedBox(width: width, height: DinnerSuggestionCard.heightFor(width), child: card(shown[i])),
+              SizedBox(width: width, height: DinnerSuggestionCard.heightFor(context, width), child: card(shown[i])),
             ],
           ],
         ),
       );
     } else {
       cards = SizedBox(
-        height: DinnerSuggestionCard.heightFor(tileWidth),
+        height: DinnerSuggestionCard.heightFor(context, tileWidth),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.only(left: padding.left, right: padding.right),

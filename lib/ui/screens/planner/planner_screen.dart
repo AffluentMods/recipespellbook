@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
@@ -10,15 +12,21 @@ import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/prep_reminder_provider.dart';
+import '../../../providers/recipe_search_provider.dart';
 import '../../../providers/settings_provider.dart';
+import '../../../providers/today_provider.dart';
+import '../../../utils/meal_times.dart';
 import '../../../utils/planned_servings.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/week_start.dart';
+import '../../../services/recipe_search.dart';
 import '../../../services/shopping_list_generator.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
+import '../../widgets/app_context_menu.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/color_picker_dialog.dart';
@@ -28,12 +36,18 @@ import '../../widgets/recipe_image.dart';
 import '../../widgets/selection_action_bar.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../pantry_cooking/pantry_cooking_widgets.dart' show DinnerSuggestionsSection;
+import 'planner_calendar_sheet.dart';
+import 'planner_nutrition_sheet.dart';
+import 'planner_tools.dart';
 
 // ============ PROVIDERS ============
 
 final selectedPlannerDateProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
+  // Today stays today when the day changes; a day the user chose stays put.
+  ref.listen(todayProvider, (before, now) {
+    if (ref.controller.state == before) ref.controller.state = now;
+  });
+  return ref.read(todayProvider);
 });
 
 /// Meals (recipe-joined) for a [start, end) range — powers the Month grid in one
@@ -84,13 +98,13 @@ const _plannerMealTypes = <(String, String)>[
 ];
 
 String mealTypeLabel(AppLocalizations l10n, String type) {
-  switch (type) {
-    case 'Breakfast': return l10n.mealTypeBreakfast;
-    case 'Lunch': return l10n.mealTypeLunch;
-    case 'Dinner': return l10n.mealTypeDinner;
-    case 'Appetizer': return l10n.mealTypeAppetizer;
-    case 'Dessert': return l10n.mealTypeDessert;
-    case 'Snack': return l10n.mealTypeSnack;
+  switch (type.toLowerCase()) {
+    case 'breakfast': return l10n.mealTypeBreakfast;
+    case 'lunch': return l10n.mealTypeLunch;
+    case 'dinner': return l10n.mealTypeDinner;
+    case 'appetizer': return l10n.mealTypeAppetizer;
+    case 'dessert': return l10n.mealTypeDessert;
+    case 'snack': return l10n.mealTypeSnack;
     default: return type;
   }
 }
@@ -257,8 +271,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   void _goToNextWeek() => _select(addDays(_selectedDay, 7));
 
   void _goToToday() {
-    final today = DateTime.now();
-    _select(DateTime(today.year, today.month, today.day));
+    ref.read(todayProvider.notifier).refresh();
+    _select(ref.read(todayProvider));
   }
 
   @override
@@ -458,17 +472,21 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   },
                   child: _PlannerCard(
                     padding: const EdgeInsets.all(Space.xs),
-                    child: _WeekStrip(
-                      weekStart: _weekStart,
-                      selectedDate: selectedDate,
-                      mealCounts: mealCountsAsync.when(
-                        data: (counts) => counts,
-                        loading: () => {},
-                        error: (_, __) => {},
+                    // Seven days share the width: the numbers grow only so far.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: _WeekStrip(
+                        weekStart: _weekStart,
+                        selectedDate: selectedDate,
+                        mealCounts: mealCountsAsync.when(
+                          data: (counts) => counts,
+                          loading: () => {},
+                          error: (_, __) => {},
+                        ),
+                        onDateSelected: (date) {
+                          ref.read(selectedPlannerDateProvider.notifier).state = date;
+                        },
                       ),
-                      onDateSelected: (date) {
-                        ref.read(selectedPlannerDateProvider.notifier).state = date;
-                      },
                     ),
                   ),
                 ),
@@ -516,6 +534,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                           weekDates: weekDates,
                           onAddMeal: (date) => _showAddMealSheet(context, date),
                           onOpenDay: _openDay,
+                          onEditMeal: (p) => _showEditMealSheet(context, p, p.mealPlan.date),
                         ),
                       ),
                     ),
@@ -610,33 +629,22 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       context,
       l10n.plannerMealsRemoved(snapshot.length),
       actionLabel: l10n.actionUndo,
-      onAction: () {
-        for (final m in snapshot) {
-          dao.insertMealPlan(m.toCompanion(false));
-        }
-      },
+      onAction: () => dao.restoreMealPlans(snapshot),
     );
   }
 
   Future<void> _bulkMoveMealsToDate(Set<String> ids) async {
     final dao = ref.read(mealPlanDaoProvider);
     final l10n = AppLocalizations.of(context)!;
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: ref.read(selectedPlannerDateProvider),
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 3),
-    );
-    if (picked == null) return;
-    final target = DateTime(picked.year, picked.month, picked.day);
+    final target = await pickPlannerDay(context, ref.read(selectedPlannerDateProvider));
+    if (target == null) return;
     for (final id in ids) {
       await dao.updateMealPlanDate(id, target);
     }
     _clearPlannerSelection();
     if (mounted) {
       AppSnackbar.success(
-          context, l10n.plannerMealsMoved(DateFormat.MMMd().format(target)));
+          context, l10n.plannerMealsMoved(DateFormat.MMMd(Localizations.localeOf(context).toString()).format(target)));
     }
   }
 
@@ -718,8 +726,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             Expanded(
               child: CalendarDatePicker(
                 initialDate: selectedDate,
-                firstDate: DateTime(2020),
-                lastDate: DateTime(2030),
+                firstDate: DateTime(selectedDate.year < 2020 ? selectedDate.year : 2020),
+                lastDate: DateTime((selectedDate.year > DateTime.now().year ? selectedDate.year : DateTime.now().year) + 4),
                 onDateChanged: (date) {
                   // The week and the month (Month view) follow the day.
                   _select(DateTime(date.year, date.month, date.day));
@@ -736,15 +744,17 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   void _showMoreOptions(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final mealPlanDao = ref.read(mealPlanDaoProvider);
-    // Both act on the week the selected day is in: say which.
+    // These act on the selected day or the week it is in: the two that need
+    // care say which.
+    final day = _selectedDay;
     final weekStart = _weekStart;
+    final tools = PlannerTools(context, ref, show: _select);
     final range = plannerWeekRange(
         l10n, Localizations.localeOf(context).toString(), weekStart);
 
     Responsive.showAdaptiveSheet(
       context,
       desktopMaxWidth: 360,
-      desktopMaxHeight: 300,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -754,7 +764,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         ),
         // The list tiles draw on a Material, not on the decorated box.
         child: Material(type: MaterialType.transparency, child: SafeArea(
-          child: Column(
+          child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (!Responsive.isDesktopLayout(context)) ...[
@@ -791,6 +801,31 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   }
                 },
               ),
+              for (final (icon, label, run) in <(IconData, String, VoidCallback)>[
+                (
+                  Icons.monitor_heart_outlined,
+                  l10n.plannerNutrition,
+                  () => showPlannerNutrition(context,
+                      day: day, weekStart: weekStart, startWithWeek: _effectiveMode != PlannerViewMode.day),
+                ),
+                (Icons.content_copy_rounded, l10n.plannerCopyDay, () => tools.copyDay(day)),
+                (Icons.copy_all_rounded, l10n.plannerCopyWeek, () => tools.copyWeek(weekStart)),
+                (Icons.bookmark_add_outlined, l10n.plannerSaveMenu, () => tools.saveMenu(weekStart)),
+                (Icons.menu_book_rounded, l10n.plannerMenus, () => tools.openMenus(weekStart)),
+                (
+                  Icons.event_available_rounded,
+                  l10n.plannerSendToCalendar,
+                  () => sendPlanToCalendar(context, ref, day: day, weekStart: weekStart),
+                ),
+              ])
+                ListTile(
+                  leading: Icon(icon),
+                  title: Text(label),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    run();
+                  },
+                ),
               ListTile(
                 leading: Icon(Icons.delete_sweep, color: context.appColors.destructive),
                 title: Text(l10n.clearThisWeek, style: TextStyle(color: context.appColors.destructive)),
@@ -802,7 +837,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               ),
               const SizedBox(height: 16),
             ],
-          ),
+          )),
         )),
       ),
     );
@@ -859,23 +894,24 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
 // ============ WEEK GRID VIEW (DESKTOP) ============
 
-class _WeekGridView extends StatelessWidget {
+class _WeekGridView extends ConsumerWidget {
   final List<DateTime> weekDates;
   final ValueChanged<DateTime> onAddMeal;
   final ValueChanged<DateTime> onOpenDay;
+  final void Function(MealPlanWithRecipe plan) onEditMeal;
 
   const _WeekGridView({
     required this.weekDates,
     required this.onAddMeal,
     required this.onOpenDay,
+    required this.onEditMeal,
   });
 
   static const double _minColumnWidth = 120.0;
 
   @override
-  Widget build(BuildContext context) {
-    final today = DateTime.now();
-    final todayNormalized = DateTime(today.year, today.month, today.day);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final todayNormalized = ref.watch(todayProvider);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -897,6 +933,7 @@ class _WeekGridView extends StatelessWidget {
                       isToday: DateTime(weekDates[i].year, weekDates[i].month, weekDates[i].day) == todayNormalized,
                       onAddMeal: () => onAddMeal(weekDates[i]),
                       onOpenDay: () => onOpenDay(weekDates[i]),
+                      onEditMeal: onEditMeal,
                     ),
                   )
                 else
@@ -906,6 +943,7 @@ class _WeekGridView extends StatelessWidget {
                       isToday: DateTime(weekDates[i].year, weekDates[i].month, weekDates[i].day) == todayNormalized,
                       onAddMeal: () => onAddMeal(weekDates[i]),
                       onOpenDay: () => onOpenDay(weekDates[i]),
+                      onEditMeal: onEditMeal,
                     ),
                   ),
               ],
@@ -937,12 +975,14 @@ class _DayColumn extends ConsumerWidget {
   final bool isToday;
   final VoidCallback onAddMeal;
   final VoidCallback onOpenDay;
+  final void Function(MealPlanWithRecipe plan) onEditMeal;
 
   const _DayColumn({
     required this.date,
     required this.isToday,
     required this.onAddMeal,
     required this.onOpenDay,
+    required this.onEditMeal,
   });
 
   @override
@@ -1059,7 +1099,7 @@ class _DayColumn extends ConsumerWidget {
                   children: [
                     for (final mealType in sortedKeys)
                       for (final plan in grouped[mealType]!)
-                        _CompactMealCard(plan: plan),
+                        _CompactMealCard(plan: plan, onEdit: () => onEditMeal(plan)),
                     addButton,
                   ],
                 );
@@ -1127,7 +1167,9 @@ class _AddMealRowState extends State<_AddMealRow> {
 class _CompactMealCard extends ConsumerWidget {
   final MealPlanWithRecipe plan;
 
-  const _CompactMealCard({required this.plan});
+  final VoidCallback onEdit;
+
+  const _CompactMealCard({required this.plan, required this.onEdit});
 
   String _mealTypeEmoji(String mealType) {
     switch (mealType.toLowerCase()) {
@@ -1145,111 +1187,142 @@ class _CompactMealCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
     final recipe = plan.recipe;
     final mealPlanDao = ref.read(mealPlanDaoProvider);
-    final title = recipe?.title ?? plan.mealPlan.name ?? l10n.meal;
-    final barColor = resolveMealCardColor(
-      plan.mealPlan.cardColor,
-      context.appColors,
-      _mealBlockColor(plan.mealPlan.mealType),
-    );
+    final title = recipe?.title ?? plan.mealPlan.name ?? plan.mealPlan.customMeal ?? l10n.meal;
+    final barColor = resolveMealCardColor(plan.mealPlan.cardColor, c, _mealBlockColor(plan.mealPlan.mealType));
     final people = plannedServingsToShow(plan.mealPlan, recipe);
     final mealDay = plan.mealPlan.date;
     final prep = _needsPrep(ref, recipe, DateTime(mealDay.year, mealDay.month, mealDay.day));
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Material(
-        color: context.appColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(8),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            if (recipe != null) {
-              context.push(plannedRecipeLocation(recipe.id, plan.mealPlan));
-            }
-          },
-          onLongPress: () {
-            showDialog(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: Text(l10n.removeMeal),
-                content: Text(l10n.removeMealConfirm(title)),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
-                  FilledButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      mealPlanDao.deleteMealPlan(plan.mealPlan.id);
-                      AppSnackbar.info(context, l10n.plannerMealRemoved);
-                    },
-                    style: FilledButton.styleFrom(backgroundColor: context.appColors.destructive),
-                    child: Text(l10n.actionRemove),
-                  ),
-                ],
-              ),
-            );
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: barColor, width: 3)),
-            ),
-            child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: Row(
-              children: [
-                if (recipe?.imagePath != null && recipe!.imagePath!.isNotEmpty) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: RecipeImage.thumbnail(
-                        imagePath: recipe.imagePath,
-                        recipeId: recipe.id,
-                        recipeName: recipe.title,
-                        course: recipe.courseId,
-                        category: recipe.categoryId,
-                        width: 24,
-                        height: 24,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  _mealTypeEmoji(plan.mealPlan.mealType),
-                  style: const TextStyle(fontSize: 12),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  // No Tooltip: its long-press recognizer competes with the
-                  // card's selection long-press. Title stays ellipsized.
-                  child: Text(
-                    normalizeTitle(title).title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (people != null) ...[
-                  const SizedBox(width: 4),
-                  PlannedServingsBadge(people: people, color: context.appColors.accent),
-                ],
-                if (prep) ...[
-                  const SizedBox(width: 4),
-                  // No Tooltip (it would take the long-press); the label is
-                  // for screen readers.
-                  Semantics(
-                    label: l10n.plannerPrepAhead,
-                    child: Icon(Icons.schedule, size: 14, color: context.appColors.accentText),
-                  ),
-                ],
-              ],
+    void open() => context.push(plannedRecipeLocation(recipe!.id, plan.mealPlan));
+    void remove() {
+      final removed = plan.mealPlan;
+      mealPlanDao.deleteMealPlan(removed.id);
+      AppSnackbar.successWithAction(
+        context,
+        l10n.plannerMealRemoved,
+        actionLabel: l10n.actionUndo,
+        onAction: () => mealPlanDao.restoreMealPlans([removed]),
+      );
+    }
+
+    final photo = recipe?.imagePath?.isNotEmpty ?? false;
+    final name = Expanded(
+      // No Tooltip: its long-press recognizer competes with the
+      // card's selection long-press. Title stays ellipsized.
+      child: Text(
+        normalizeTitle(title).title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+      ),
+    );
+    final lead = [
+      if (photo) ...[
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: RecipeImage.thumbnail(
+              imagePath: recipe!.imagePath,
+              recipeId: recipe.id,
+              recipeName: recipe.title,
+              course: recipe.courseId,
+              category: recipe.categoryId,
+              width: 24,
+              height: 24,
             ),
           ),
+        ),
+        const SizedBox(width: 4),
+      ],
+      Text(_mealTypeEmoji(plan.mealPlan.mealType), style: const TextStyle(fontSize: 12)),
+      const SizedBox(width: 4),
+      name,
+    ];
+    final marks = [
+      if (people != null) ...[
+        const SizedBox(width: 4),
+        PlannedServingsBadge(people: people, color: c.accent),
+      ],
+      if (prep) ...[
+        const SizedBox(width: 4),
+        // No Tooltip (it would take the long-press); the label is
+        // for screen readers.
+        Semantics(
+          label: l10n.plannerPrepAhead,
+          child: Icon(Icons.schedule, size: 14, color: c.accentText),
+        ),
+      ],
+    ];
+    final edit = Semantics(
+      label: l10n.actionEdit,
+      button: true,
+      child: InkWell(
+        onTap: onEdit,
+        borderRadius: BorderRadius.circular(6),
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Icon(Icons.edit_outlined, size: 14, color: c.textTertiary),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: ContextMenuRegion(
+        items: [
+          if (recipe != null) ContextMenuItem(icon: Icons.open_in_new, label: l10n.actionView, onTap: open),
+          ContextMenuItem(icon: Icons.edit_outlined, label: l10n.actionEdit, onTap: onEdit),
+          ContextMenuItem(icon: Icons.delete_outline, label: l10n.removeMeal, isDestructive: true, onTap: remove),
+        ],
+        child: Material(
+          color: c.surfaceHigh,
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: recipe == null ? onEdit : open,
+            onLongPress: () {
+              showDialog(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(l10n.removeMeal),
+                  content: Text(l10n.removeMealConfirm(title)),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
+                    FilledButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        remove();
+                      },
+                      style: FilledButton.styleFrom(backgroundColor: c.destructive),
+                      child: Text(l10n.actionRemove),
+                    ),
+                  ],
+                ),
+              );
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: barColor, width: 3)),
+              ),
+              padding: const EdgeInsets.fromLTRB(6, 4, 2, 4),
+              // The marks go under the name where a column is narrow.
+              child: LayoutBuilder(
+                builder: (context, box) => box.maxWidth < 150
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(children: [...lead, if (marks.isEmpty) edit]),
+                          if (marks.isNotEmpty) Row(children: [...marks, const Spacer(), edit]),
+                        ],
+                      )
+                    : Row(children: [...lead, ...marks, edit]),
+              ),
+            ),
           ),
         ),
       ),
@@ -1259,7 +1332,7 @@ class _CompactMealCard extends ConsumerWidget {
 
 // ============ HEADER ============
 
-class _PlannerHeader extends StatelessWidget {
+class _PlannerHeader extends ConsumerWidget {
   final DateTime date;
   final DateTime weekStart;
   final DateTime monthAnchor;
@@ -1291,7 +1364,7 @@ class _PlannerHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
@@ -1418,9 +1491,8 @@ class _PlannerHeader extends StatelessWidget {
     // Compact header: the month in Fraunces (tap for the calendar), week
     // arrows, and Today when the week on screen isn't this one.
     final compactLabel = DateFormat.MMMM(locale).format(date);
-    final now = DateTime.now();
-    final thisWeek = !DateTime(now.year, now.month, now.day).isBefore(weekStart) &&
-        DateTime(now.year, now.month, now.day).isBefore(addDays(weekStart, 7));
+    final today = ref.watch(todayProvider);
+    final thisWeek = !today.isBefore(weekStart) && today.isBefore(addDays(weekStart, 7));
     return Padding(
       padding: EdgeInsets.fromLTRB(showBack ? Space.xs : Space.md, Space.md, Space.xs, Space.sm),
       child: Row(
@@ -1439,16 +1511,18 @@ class _PlannerHeader extends StatelessWidget {
                 borderRadius: Radii.mdAll,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Flexible(
-                        child: Text(
+                  // Shrinks on a narrow phone: the month is never cut off.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
                           compactLabel,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontSize: 28,
                             height: 1.15,
@@ -1457,14 +1531,14 @@ class _PlannerHeader extends StatelessWidget {
                             color: colors.textPrimary,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Text(
-                        '${date.year}',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
-                      ),
-                      Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
-                    ],
+                        const SizedBox(width: Space.sm),
+                        Text(
+                          '${date.year}',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
+                        ),
+                        Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1564,8 +1638,7 @@ class _MonthView extends ConsumerWidget {
         first, ref.watch(settingsProvider.select((s) => s.weekStartDay)));
     final gridEnd =
         DateTime(gridStart.year, gridStart.month, gridStart.day + 42);
-    final now = DateTime.now();
-    final todayKey = DateTime(now.year, now.month, now.day);
+    final todayKey = ref.watch(todayProvider);
     final selectedKey =
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
 
@@ -1814,7 +1887,7 @@ class _MonthChip extends StatelessWidget {
 
 // ============ WEEK STRIP ============
 
-class _WeekStrip extends StatelessWidget {
+class _WeekStrip extends ConsumerWidget {
   final DateTime weekStart;
   final DateTime selectedDate;
   final Map<DateTime, int> mealCounts;
@@ -1828,10 +1901,9 @@ class _WeekStrip extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.appColors;
-    final today = DateTime.now();
-    final todayNormalized = DateTime(today.year, today.month, today.day);
+    final todayNormalized = ref.watch(todayProvider);
     final selectedNormalized = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
     final locale = Localizations.localeOf(context).toString();
 
@@ -1930,14 +2002,19 @@ class _DayHeading extends ConsumerWidget {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
-    final now = DateTime.now();
-    final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+    final isToday = calendarDaysBetween(ref.watch(todayProvider), date) == 0;
     final hasRecipes = plans.any((p) => p.recipe != null);
+    // Large text: the shopping list button goes under the day, not beside it.
+    final large = textGrowth(context) > 1.2;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.sm, Space.xs),
-      child: Row(
+      child: Flex(
+        direction: large ? Axis.vertical : Axis.horizontal,
+        mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
+        crossAxisAlignment: large ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [
-          Expanded(
+          Flexible(
+            fit: large ? FlexFit.loose : FlexFit.tight,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1948,7 +2025,7 @@ class _DayHeading extends ConsumerWidget {
                   ),
                 Text(
                   DateFormat.MMMMEEEEd(locale).format(date),
-                  maxLines: 1,
+                  maxLines: large ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontSize: 19,
@@ -1980,7 +2057,7 @@ class _DayHeading extends ConsumerWidget {
 /// A vertical seven-day rail for the tablet two-pane layout. Each row shows the
 /// weekday, the day number, and up to three meal-count dots. The selected day
 /// fills with the accent; today gets a soft accent tint.
-class _WeekRail extends StatelessWidget {
+class _WeekRail extends ConsumerWidget {
   final DateTime weekStart;
   final DateTime selectedDate;
   final Map<DateTime, int> mealCounts;
@@ -1994,12 +2071,11 @@ class _WeekRail extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final locale = Localizations.localeOf(context).toString();
-    final today = DateTime.now();
-    final todayNormalized = DateTime(today.year, today.month, today.day);
+    final todayNormalized = ref.watch(todayProvider);
     final selectedNormalized =
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
 
@@ -2523,8 +2599,7 @@ String _clock(DateTime base, int minutes) =>
 /// nothing.
 bool _needsPrep(WidgetRef ref, Recipe? recipe, DateTime day) {
   if (recipe == null) return false;
-  final now = DateTime.now();
-  if (day.isBefore(DateTime(now.year, now.month, now.day))) return false;
+  if (day.isBefore(ref.watch(todayProvider))) return false;
   return ref.watch(recipePrepProvider(recipe.id)).valueOrNull?.isNotEmpty ?? false;
 }
 
@@ -2585,7 +2660,7 @@ class _MealBlock extends ConsumerWidget {
             context,
             l10n.plannerMealRemoved,
             actionLabel: l10n.actionUndo,
-            onAction: () => dao.insertMealPlan(removed.toCompanion(false)),
+            onAction: () => dao.restoreMealPlans([removed]),
           );
           dao.deleteMealPlan(removed.id);
         },
@@ -2787,22 +2862,8 @@ class _MealBlock extends ConsumerWidget {
 
 /// Default clock time for a meal type (used when a meal has no explicit time).
 TimeOfDay _defaultMealTime(String type) {
-  switch (type.toLowerCase()) {
-    case 'breakfast':
-      return const TimeOfDay(hour: 8, minute: 0);
-    case 'lunch':
-      return const TimeOfDay(hour: 12, minute: 0);
-    case 'dinner':
-      return const TimeOfDay(hour: 18, minute: 0);
-    case 'snack':
-      return const TimeOfDay(hour: 15, minute: 0);
-    case 'appetizer':
-      return const TimeOfDay(hour: 17, minute: 0);
-    case 'dessert':
-      return const TimeOfDay(hour: 19, minute: 30);
-    default:
-      return const TimeOfDay(hour: 12, minute: 0);
-  }
+  final minutes = usualMealMinutes(type);
+  return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
 }
 
 /// Tapping a planned meal opens this. Leads with the recipe (tap the header to
@@ -2852,10 +2913,8 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
     final autoColor = _mealBlockColor(mp.mealType);
     final resolvedColor = resolveMealCardColor(_cardColorKey, colors, autoColor);
 
-    final now = DateTime.now();
-    final isToday =
-        base.year == now.year && base.month == now.month && base.day == now.day;
-    final dateLabel = isToday ? l10n.today : DateFormat.MMMd().format(base);
+    final isToday = calendarDaysBetween(ref.watch(todayProvider), base) == 0;
+    final dateLabel = isToday ? l10n.today : DateFormat.MMMd(Localizations.localeOf(context).toString()).format(base);
 
     final people = normalizePlannedServings(_servings, r?.servings);
     final subtitle = <String>[
@@ -2981,13 +3040,8 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
                 label: l10n.plannerMoveToDate,
                 trailing: dateLabel,
                 onTap: () async {
-                  final picked = await showDatePicker(
-                      context: context,
-                      initialDate: date,
-                      firstDate: DateTime(now.year - 1),
-                      lastDate: DateTime(now.year + 3));
-                  if (picked == null || !context.mounted) return;
-                  final target = DateTime(picked.year, picked.month, picked.day);
+                  final target = await pickPlannerDay(context, base);
+                  if (target == null || !context.mounted) return;
                   final newTime = mp.time != null
                       ? DateTime(target.year, target.month, target.day,
                           mp.time!.hour, mp.time!.minute)
@@ -2995,7 +3049,19 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
                   await dao.updateMealPlanSchedule(mp.id, target, newTime);
                   if (!context.mounted) return;
                   AppSnackbar.success(context,
-                      l10n.plannerMealsMoved(DateFormat.MMMd().format(target)));
+                      l10n.plannerMealsMoved(DateFormat.MMMd(Localizations.localeOf(context).toString()).format(target)));
+                  Navigator.pop(context);
+                },
+              ),
+
+              _row(
+                colors,
+                icon: Icons.repeat_rounded,
+                label: l10n.plannerRepeatWeekly,
+                onTap: () async {
+                  final batch = await repeatMealWeekly(context, ref, mp.copyWith(servings: drift.Value(_servings)));
+                  if (batch == null || !context.mounted) return;
+                  showPlannedBatch(context, batch);
                   Navigator.pop(context);
                 },
               ),
@@ -3040,7 +3106,12 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
                 onTap: () async {
                   await dao.deleteMealPlan(mp.id);
                   if (!context.mounted) return;
-                  AppSnackbar.info(context, l10n.plannerMealRemoved);
+                  AppSnackbar.successWithAction(
+                    context,
+                    l10n.plannerMealRemoved,
+                    actionLabel: l10n.actionUndo,
+                    onAction: () => dao.restoreMealPlans([mp]),
+                  );
                   Navigator.pop(context);
                 },
               ),
@@ -3088,8 +3159,14 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
       title: Text(label, style: TextStyle(color: fg, fontWeight: FontWeight.w500)),
       trailing: trailing == null
           ? null
-          : Text(trailing,
-              style: TextStyle(color: colors.textTertiary, fontSize: 14)),
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Text(trailing,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(color: colors.textTertiary, fontSize: 14)),
+            ),
       onTap: onTap,
     );
   }
@@ -3100,6 +3177,17 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
   Widget _servingsRow(ThemeData theme, AppColors colors, AppLocalizations l10n,
       String mealId, String? recipeServings) {
     final asWritten = servingsLabel(l10n, recipeServings);
+    // Large text: the stepper goes under its label.
+    final large = textGrowth(context) > 1.2;
+    final stepper = PlannedServingsStepper(
+      value: _servings,
+      recipeServings: recipeServings,
+      onChanged: (v) {
+        setState(() => _servings = v);
+        ref.read(mealPlanDaoProvider).updateMealPlanServings(
+            mealId, normalizePlannedServings(v, recipeServings));
+      },
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
       child: Row(
@@ -3123,19 +3211,11 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: colors.textTertiary, fontSize: 12.5),
                   ),
+                if (large) FittedBox(fit: BoxFit.scaleDown, child: stepper),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          PlannedServingsStepper(
-            value: _servings,
-            recipeServings: recipeServings,
-            onChanged: (v) {
-              setState(() => _servings = v);
-              ref.read(mealPlanDaoProvider).updateMealPlanServings(
-                  mealId, normalizePlannedServings(v, recipeServings));
-            },
-          ),
+          if (!large) ...[const SizedBox(width: 8), stepper],
         ],
       ),
     );
@@ -3270,31 +3350,41 @@ Future<String?> _pickMealTypeSheet(BuildContext context) {
   );
 }
 
+/// Every recipe that matches [query], best first; all of them A to Z while
+/// nothing is typed. Null until they are read.
+List<Recipe>? _recipesToPlan(WidgetRef ref, String query) {
+  final docs = ref.watch(recipeSearchIndexProvider).valueOrNull;
+  if (docs == null) return null;
+  final ranked = RecipeQuery(query).rank(
+    docs,
+    tieBreak: (a, b) => a.recipe.title.toLowerCase().compareTo(b.recipe.title.toLowerCase()),
+  );
+  return [for (final d in ranked) d.recipe];
+}
+
 /// Bottom-sheet recipe picker used by "Replace meal"; returns the chosen id.
 Future<String?> _pickRecipeSheet(BuildContext context, WidgetRef ref) {
   return Responsive.showAdaptiveSheet<String>(
     context,
     isScrollControlled: true,
-    builder: (ctx) => _RecipePickerSheet(ref: ref),
+    builder: (ctx) => const _RecipePickerSheet(),
   );
 }
 
-class _RecipePickerSheet extends StatefulWidget {
-  final WidgetRef ref;
-  const _RecipePickerSheet({required this.ref});
+class _RecipePickerSheet extends ConsumerStatefulWidget {
+  const _RecipePickerSheet();
 
   @override
-  State<_RecipePickerSheet> createState() => _RecipePickerSheetState();
+  ConsumerState<_RecipePickerSheet> createState() => _RecipePickerSheetState();
 }
 
-class _RecipePickerSheetState extends State<_RecipePickerSheet> {
+class _RecipePickerSheetState extends ConsumerState<_RecipePickerSheet> {
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final recipeDao = widget.ref.read(recipeDaoProvider);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
@@ -3320,13 +3410,10 @@ class _RecipePickerSheetState extends State<_RecipePickerSheet> {
           ),
           const Divider(height: 1),
           Expanded(
-            child: StreamBuilder<List<Recipe>>(
-              stream: recipeDao.watchAllRecipesGlobal(),
-              builder: (context, snapshot) {
-                var recipes = snapshot.data ?? [];
-                if (_query.isNotEmpty) {
-                  recipes = recipes.where((r) => r.title.toLowerCase().contains(_query.toLowerCase())).toList();
-                }
+            child: Consumer(
+              builder: (context, ref, _) {
+                final recipes = _recipesToPlan(ref, _query);
+                if (recipes == null) return const Center(child: CircularProgressIndicator());
                 if (recipes.isEmpty) {
                   return Center(
                     child: Text(
@@ -3387,29 +3474,9 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
     if (household > 0) _servings = household;
   }
 
-  TimeOfDay _defaultTimeForMeal(String type) {
-    switch (type.toLowerCase()) {
-      case 'breakfast':
-        return const TimeOfDay(hour: 8, minute: 0);
-      case 'lunch':
-        return const TimeOfDay(hour: 12, minute: 0);
-      case 'dinner':
-        return const TimeOfDay(hour: 18, minute: 0);
-      case 'snack':
-        return const TimeOfDay(hour: 15, minute: 0);
-      case 'appetizer':
-        return const TimeOfDay(hour: 17, minute: 0);
-      case 'dessert':
-        return const TimeOfDay(hour: 19, minute: 30);
-      default:
-        return const TimeOfDay(hour: 12, minute: 0);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final recipeDao = ref.watch(recipeDaoProvider);
 
     final locale = Localizations.localeOf(context).toString();
     final l10n = AppLocalizations.of(context)!;
@@ -3421,13 +3488,15 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
         color: theme.colorScheme.surface,
         borderRadius: SheetPresentation.surfaceRadius(context),
       ),
-      child: Material(type: MaterialType.transparency, child: Column(
+      child: Material(type: MaterialType.transparency, child: LayoutBuilder(builder: (context, box) => Column(
         children: [
           const SizedBox(height: 12),
           const SheetHandle(top: 0),
 
-          // Header
-          Padding(
+          // Header. With large text it scrolls, so the recipes keep their room.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: math.max(120, box.maxHeight - 160)),
+            child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3462,7 +3531,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                     onTap: () async {
                       final picked = await showTimePicker(
                         context: context,
-                        initialTime: _selectedTime ?? _defaultTimeForMeal(_selectedMealType),
+                        initialTime: _selectedTime ?? _defaultMealTime(_selectedMealType),
                       );
                       if (picked != null && mounted) setState(() => _selectedTime = picked);
                     },
@@ -3534,23 +3603,16 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                 ),
               ],
             ),
-          ),
+          )),
 
           const Divider(height: 1),
 
           // Recipe list
           Expanded(
-            child: StreamBuilder<List<Recipe>>(
-              stream: recipeDao.watchAllRecipesGlobal(),
-              builder: (context, snapshot) {
-                var recipes = snapshot.data ?? [];
-
-                // Filter by search
-                if (_searchQuery.isNotEmpty) {
-                  recipes = recipes.where((r) =>
-                      r.title.toLowerCase().contains(_searchQuery.toLowerCase())
-                  ).toList();
-                }
+            child: Consumer(
+              builder: (context, ref, _) {
+                final recipes = _recipesToPlan(ref, _searchQuery);
+                if (recipes == null) return const Center(child: CircularProgressIndicator());
 
                 if (recipes.isEmpty) {
                   return Center(
@@ -3608,7 +3670,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
             ),
           ),
         ],
-      )),
+      ))),
     );
   }
 
@@ -3631,7 +3693,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
 
     if (mounted) {
       Navigator.pop(context);
-      AppSnackbar.success(context, AppLocalizations.of(context)!.plannerMealAdded(recipe.title, _selectedMealType));
+      AppSnackbar.success(context, AppLocalizations.of(context)!.plannerMealAdded(recipe.title, mealTypeLabel(AppLocalizations.of(context)!, _selectedMealType)));
     }
   }
 }
