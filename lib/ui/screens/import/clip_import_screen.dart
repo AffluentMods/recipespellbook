@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/imported_recipe.dart';
-import '../../../providers/cookbook_provider.dart';
-import '../../../providers/database_provider.dart';
 import '../../../services/clip_importer.dart';
 import '../../../utils/clip_request.dart';
 import '../../widgets/new_recipe_dialog.dart' show friendlyImportError;
-import '../book_scan/book_scan_entry.dart' show canAddRecipesTo;
-import '../book_scan/book_scan_widgets.dart' show showScanCookbookPicker;
+import 'choose_import_cookbook.dart';
 import 'import_preview_screen.dart';
 
 /// The route the browser extension's clip links open (see [ClipRequest]),
@@ -75,12 +71,17 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
 
     final String? cookbookId;
     try {
-      cookbookId = await _chooseCookbook(l10n);
+      final choice = await chooseImportCookbook(context, ref.read);
+      if (!mounted) return;
+      if (choice.none) {
+        setState(() => _error = l10n.clipNoCookbook);
+        return;
+      }
+      cookbookId = choice.id;
     } catch (e) {
       if (mounted) setState(() => _error = l10n.addRecipeLinkUnreadable);
       return;
     }
-    if (!mounted || _error != null) return;
     if (cookbookId == null) {
       // Backed out of the choice.
       _close();
@@ -90,38 +91,6 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
       _recipe = recipe;
       _cookbookId = cookbookId;
     });
-  }
-
-  /// The cookbook the recipe goes to: the only one recipes can be added to,
-  /// or the one the user picks. Null when the user backs out.
-  Future<String?> _chooseCookbook(AppLocalizations l10n) async {
-    final cookbooks = [
-      for (final cookbook in await ref.read(cookbookDaoProvider).getAllCookbooks())
-        if (canAddRecipesTo(cookbook.id)) cookbook,
-    ];
-    if (!mounted) return null;
-    if (cookbooks.isEmpty) {
-      setState(() => _error = l10n.clipNoCookbook);
-      return null;
-    }
-    if (cookbooks.length == 1) return cookbooks.single.id;
-
-    // The cookbook open in the app comes first.
-    String? current;
-    try {
-      current = ref.read(selectedCookbookIdProvider);
-    } catch (_) {}
-    final ordered = <Cookbook>[
-      ...cookbooks.where((c) => c.id == current),
-      ...cookbooks.where((c) => c.id != current),
-    ];
-    final chosen = await showScanCookbookPicker(
-      context,
-      cookbooks: ordered,
-      title: l10n.clipChooseCookbookTitle,
-      message: l10n.clipChooseCookbookMessage,
-    );
-    return chosen?.id;
   }
 
   void _close() {

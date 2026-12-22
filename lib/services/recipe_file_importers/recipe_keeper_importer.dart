@@ -4,7 +4,9 @@ import 'package:archive/archive.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 import '../../models/imported_recipe.dart';
+import '../imported_nutrition.dart';
 import 'import_fields.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
 
 /// Imports recipes from Recipe Keeper export files.
@@ -113,7 +115,10 @@ class RecipeKeeperImporter {
     for (final block in blocks) {
       try {
         final recipe = _parseBlock(block, filename, photo);
-        if (recipe != null) recipes.add(recipe);
+        if (recipe != null) {
+          ImportPhotos.release(recipe);
+          recipes.add(recipe);
+        }
       } catch (_) {
         // Skip malformed recipe entries
       }
@@ -198,11 +203,24 @@ class RecipeKeeperImporter {
 
     final notes = _lines(parts.element('recipeNotes', '.recipe-notes')).join('\n');
 
+    final nutrition = ImportedNutrition.fromValues({
+      'calories': parts.value('recipeNutCalories'),
+      'fat': parts.value('recipeNutTotalFat'),
+      'saturatedFat': parts.value('recipeNutSaturatedFat'),
+      'cholesterol': parts.value('recipeNutCholesterol'),
+      'sodium': parts.value('recipeNutSodium'),
+      'carbohydrates': parts.value('recipeNutTotalCarbohydrate'),
+      'fiber': parts.value('recipeNutDietaryFiber'),
+      'sugar': parts.value('recipeNutSugars'),
+      'protein': parts.value('recipeNutProtein'),
+    }, servingSize: parts.value('recipeNutServingSize'));
+
     return ImportedRecipe(
       title: title,
       ingredients: _lines(ingredientBox),
       instructions: instructions,
       notes: notes.isEmpty ? null : notes,
+      nutritionJson: nutrition,
       imageData: imageData,
       servings: parts.value('recipeYield', '.recipe-quantity'),
       prepTimeMinutes: prepTime,

@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart' show ZLibDecoder;
+import 'pdf_recipe_text.dart' show joinPdfPages;
+import 'recipe_file_importers/import_support.dart' show BoundedUnzip;
 
 /// The text a PDF carries itself, read straight from the file: what a
 /// browser's "Save as PDF", a word processor or a recipe site's print page
@@ -16,25 +17,20 @@ import 'package:archive/archive.dart' show ZLibDecoder;
 /// Type0/TrueType/Type1/Type3 fonts with ToUnicode maps or a standard
 /// encoding, form XObjects) and leaves out what it does not understand
 /// rather than guessing.
+typedef PdfTextBox = (double left, double top, double right, double bottom);
+
 class PdfTextLayer {
   /// Each page's text, lines joined with '\n'.
   final List<String> pages;
 
-  const PdfTextLayer(this.pages);
+  /// Where the text stands on each page: left, top, right and bottom of its
+  /// pieces, as parts of the page's width and height, from the top left.
+  final List<List<PdfTextBox>> boxes;
 
-  /// All pages, a blank line between pages.
-  String get text => pages.join('\n\n');
+  const PdfTextLayer(this.pages, [this.boxes = const []]);
 
-  /// The line of [text] each page starts at.
-  List<int> get pageStartLines {
-    final starts = <int>[];
-    var line = 0;
-    for (final page in pages) {
-      starts.add(line);
-      line += '\n'.allMatches(page).length + 2;
-    }
-    return starts;
-  }
+  /// All pages, a page break between them (see [joinPdfPages]).
+  String get text => joinPdfPages(pages);
 
   /// Whether there is enough real text to read instead of page pictures:
   /// some words, mostly letters, little that could not be decoded.
@@ -378,6 +374,16 @@ class _Reader {
 
   _Reader(this.bytes);
 
+  /// The most one stream may unpack to, and all of them together. The text
+  /// of a cookbook of a thousand pages stays far below; a small file made
+  /// to unpack to gigabytes does not.
+  static const _maxStreamBytes = 32 * 1024 * 1024;
+  int _roomLeft = 160 * 1024 * 1024;
+
+  /// How many characters the tables of all fonts together may name. A range
+  /// takes a few bytes to write and can name 65,536.
+  int _codesLeft = 4 * 1024 * 1024;
+
   PdfTextLayer read() {
     _scanObjects();
     final catalog = objects.values.map((o) => o.value).whereType<Map<String, Object?>>().where((d) => d['Type'] == const _Name('Catalog')).lastOrNull;
@@ -389,7 +395,14 @@ class _Reader {
         if (d is Map<String, Object?> && d['Type'] == const _Name('Page')) pages.add(d);
       }
     }
-    return PdfTextLayer([for (final page in pages) _pageText(page)]);
+    final texts = <String>[];
+    final boxes = <List<PdfTextBox>>[];
+    for (final page in pages) {
+      final runs = _pageRuns(page);
+      texts.add(_lines(runs));
+      boxes.add(_boxes(runs, page));
+    }
+    return PdfTextLayer(texts, boxes);
   }
 
   // Objects: every "n g obj" in the file (later ones win, as incremental
@@ -478,10 +491,14 @@ class _Reader {
     for (final f in filters) {
       if (f == const _Name('FlateDecode') || f == const _Name('Fl')) {
         try {
-          data = Uint8List.fromList(const ZLibDecoder().decodeBytes(data));
+          // Behind the two bytes a zlib stream opens with.
+          final room = math.min(_maxStreamBytes, _roomLeft);
+          data = BoundedUnzip.inflate(Uint8List.sublistView(data, math.min(2, data.length)), room);
         } catch (_) {
           return null;
         }
+        // A form is unpacked again wherever it is used, and counts each time.
+        _roomLeft -= data.length;
       } else if (f == const _Name('ASCIIHexDecode') || f == const _Name('AHx')) {
         data = Uint8List.fromList(_Lexer(Uint8List.fromList([60, ...data, 62]))._hex());
       } else {
@@ -491,20 +508,23 @@ class _Reader {
     return data;
   }
 
-  void _collectPages(Object? node, Object? inheritedResources, List<Map<String, Object?>> out, int depth) {
+  /// What a page takes from the nodes above it.
+  static const _inherited = ['Resources', 'MediaBox', 'CropBox', 'Rotate'];
+
+  void _collectPages(Object? node, Map<String, Object?>? above, List<Map<String, Object?>> out, int depth) {
     if (node is! Map<String, Object?> || depth > 64) return;
-    final resources = node['Resources'] ?? inheritedResources;
+    final passedOn = {for (final key in _inherited) key: node[key] ?? above?[key]};
     final kids = _resolve(node['Kids']);
     if (kids is List) {
       for (final kid in kids) {
-        _collectPages(_resolve(kid), resources, out, depth + 1);
+        _collectPages(_resolve(kid), passedOn, out, depth + 1);
       }
     } else {
-      out.add({...node, 'Resources': resources});
+      out.add({...node, ...passedOn});
     }
   }
 
-  String _pageText(Map<String, Object?> page) {
+  List<_Run> _pageRuns(Map<String, Object?> page) {
     final contents = _resolve(page['Contents']);
     final parts = contents is List ? contents : [page['Contents']];
     final data = BytesBuilder(copy: false);
@@ -517,7 +537,43 @@ class _Reader {
     }
     final runs = <_Run>[];
     _run(data.takeBytes(), _resolve(page['Resources']), _identity, runs, 0);
-    return _lines(runs);
+    return runs;
+  }
+
+  /// Where [runs] stand on [page], the way the page is shown.
+  List<PdfTextBox> _boxes(List<_Run> runs, Map<String, Object?> page) {
+    List<double>? box(String key) {
+      final list = _resolve(page[key]);
+      if (list is! List || list.length != 4) return null;
+      final values = [for (final v in list.map(_resolve)) if (v is num) v.toDouble()];
+      if (values.length != 4) return null;
+      final [a, b, c, d] = values;
+      if (a == c || b == d) return null;
+      return [math.min(a, c), math.min(b, d), math.max(a, c), math.max(b, d)];
+    }
+
+    final [x0, y0, x1, y1] = box('CropBox') ?? box('MediaBox') ?? const [0.0, 0.0, 612.0, 792.0];
+    final rotate = _resolve(page['Rotate']);
+    final quarters = rotate is num ? (rotate ~/ 90) % 4 : 0;
+    // A quarter turn clockwise puts the left edge at the top.
+    PdfTextBox turned(PdfTextBox box) => (1 - box.$4, box.$1, 1 - box.$2, box.$3);
+
+    return [
+      for (final run in runs)
+        if (run.text.trim().isNotEmpty)
+          () {
+            PdfTextBox box = (
+              (math.min(run.x, run.endX) - x0) / (x1 - x0),
+              1 - (run.y + run.size * 0.85 - y0) / (y1 - y0),
+              (math.max(run.x, run.endX) - x0) / (x1 - x0),
+              1 - (run.y - run.size * 0.25 - y0) / (y1 - y0),
+            );
+            for (var k = 0; k < quarters; k++) {
+              box = turned(box);
+            }
+            return box;
+          }(),
+    ];
   }
 
   Map<String, Object?> _dictIn(Object? resources, String key) {
@@ -722,7 +778,7 @@ class _Reader {
             } else if (first is int && second is int && k + 2 < w.length) {
               final v = _resolve(w[k + 2]);
               if (v is num) {
-                for (var c = first; c <= second && c - first < 65536; c++) {
+                for (var c = first; c <= second && c - first < 65536 && _codesLeft-- > 0; c++) {
                   widths[c] = v / 1000;
                 }
               }
@@ -797,7 +853,7 @@ class _Reader {
                 if (base.isEmpty) continue;
                 final head = base.substring(0, base.length - 1);
                 final last = base.codeUnitAt(base.length - 1);
-                for (var c = start; c <= end; c++) {
+                for (var c = start; c <= end && _codesLeft-- > 0; c++) {
                   map[c] = head + String.fromCharCode(last + c - start);
                 }
               } else if (dst is List) {

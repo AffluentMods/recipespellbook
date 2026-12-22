@@ -1,6 +1,8 @@
 // Importing recipe JSON that follows no app's format: schema.org recipes,
 // the plain objects other tools and people write, and files that hold
 // several recipes or none.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recipespellbook/services/recipe_import_engine.dart';
 
@@ -167,7 +169,7 @@ void main() {
       expect(recipe.rating, isNull);
     });
 
-    test('a web page that marks its groups with a name alone does not get the names as steps', () {
+    test('a web page that marks its groups with a name alone gets the names as headings', () {
       final recipe = RecipeImportEngine.parseFromHtml(jsonLdPage(siteRecipe({
         'recipeInstructions': [
           {'@type': 'HowToSection', 'name': 'Cake'},
@@ -177,7 +179,7 @@ void main() {
         ],
       }))).single;
 
-      expect(recipe.instructions, ['Cream butter and sugar.', 'Beat the cream cheese.']);
+      expect(recipe.instructions, ['Cake:', 'Cream butter and sugar.', 'Frosting:', 'Beat the cream cheese.']);
     });
 
     test('category, keywords, cuisine and nutrition are read', () {
@@ -192,7 +194,8 @@ void main() {
       expect(recipe.suggestedCourse, 'main');
       expect(recipe.cuisine, 'Italian');
       expect(recipe.tags, ['pasta', 'quick', 'italian', 'Main Course']);
-      expect(recipe.notes, 'Nutrition: Calories: 520 kcal | Protein: 21 g');
+      expect(recipe.notes, isNull);
+      expect(jsonDecode(recipe.nutritionJson!), allOf(containsPair('calories', 520), containsPair('protein', 21)));
       expect(recipe.sourceUrl, 'https://example.com/carbonara');
     });
 
@@ -478,15 +481,15 @@ void main() {
       expect(recipe.tags, ['baking', 'snack']);
     });
 
-    test('nutrition has no field of its own and is kept in the notes', () {
-      expect(
-        recipeIn(plainRecipe({'notes': 'Freezes well.', 'nutrition': 'Calories: 320\nFat: 9g'})).notes,
-        'Freezes well.\n\nNutrition:\nCalories: 320\nFat: 9g',
-      );
-      expect(
-        recipeIn(plainRecipe({'nutrition': {'calories': '320 kcal', 'fatContent': '9 g', 'sugarContent': null}})).notes,
-        'Nutrition: Calories: 320 kcal | Fat: 9 g',
-      );
+    test('nutrition goes to the nutrition fields, not the notes', () {
+      final values = allOf(containsPair('calories', 320), containsPair('fat', 9));
+      final typed = recipeIn(plainRecipe({'notes': 'Freezes well.', 'nutrition': 'Calories: 320\nFat: 9g'}));
+      expect(typed.notes, 'Freezes well.');
+      expect(jsonDecode(typed.nutritionJson!), values);
+      final listed =
+          recipeIn(plainRecipe({'nutrition': {'calories': '320 kcal', 'fatContent': '9 g', 'sugarContent': null}}));
+      expect(listed.notes, isNull);
+      expect(jsonDecode(listed.nutritionJson!), values);
     });
 
     test('tags written as one text are split at the commas', () {

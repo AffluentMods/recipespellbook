@@ -20,12 +20,14 @@ import '../../services/backup_zip.dart';
 import '../../services/export_import_service.dart';
 import '../../services/imported_recipe_saver.dart';
 import '../../services/recipe_file_importers/file_import_dispatcher.dart';
+import '../../services/recipe_file_importers/import_photos.dart';
 import '../../services/recipe_file_importers/import_support.dart';
 import '../../providers/database_provider.dart';
 import '../../services/ocr_service.dart';
 import '../../services/pdf_recipe_text.dart';
 import '../../services/pdf_text_layer.dart';
 import '../../services/recipe_import_engine.dart';
+import '../../services/shared_import.dart';
 import '../../services/video_recipe_import.dart';
 import '../screens/book_scan/book_scan_entry.dart';
 import '../screens/import/ai_import_screen.dart';
@@ -52,10 +54,24 @@ Future<void> showNewRecipeDialog(BuildContext context, String cookbookId) =>
 /// The add sheet itself.
 /// [autoScanBarcode] jumps straight into the barcode scanner on open — used by
 /// the menu/drawer "Scan barcode" entry so it reuses the full import handling.
-Future<void> showImportDialog(BuildContext context, String cookbookId, {bool autoScanBarcode = false}) {
+/// [shared] is what another app shared to this one: it is imported straight
+/// away, the way it would be if it were pasted or picked here.
+/// [pickFile] opens the file picker straight away.
+Future<void> showImportDialog(
+  BuildContext context,
+  String cookbookId, {
+  bool autoScanBarcode = false,
+  bool pickFile = false,
+  SharedImport? shared,
+}) {
   return Responsive.showAdaptiveSheet(
     context,
-    builder: (context) => _ImportRecipeSheet(cookbookId: cookbookId, autoScanBarcode: autoScanBarcode),
+    builder: (context) => _ImportRecipeSheet(
+      cookbookId: cookbookId,
+      autoScanBarcode: autoScanBarcode,
+      pickFile: pickFile,
+      shared: shared,
+    ),
   );
 }
 
@@ -105,9 +121,13 @@ String fileImportMessage(FileImportException e, AppLocalizations l10n) => switch
 /// there is no path. Read in the background, so the file is not copied
 /// over from the screen. Null also when the file cannot be read: the
 /// importer then says so.
-Future<List<ImportedRecipe>?> _ownExportOf(({String? path, Uint8List? bytes}) file) async {
+///
+/// The photos it carries are written to `photoFolder`, when there is one.
+Future<List<ImportedRecipe>?> _ownExportOf(({String? path, Uint8List? bytes, String? photoFolder}) file) async {
   try {
-    return _ownExportIn(file.bytes ?? await File(file.path!).readAsBytes());
+    final recipes = _ownExportIn(file.bytes ?? await File(file.path!).readAsBytes());
+    ImportPhotos.inFolder(file.photoFolder, () => recipes?.forEach(ImportPhotos.release));
+    return recipes;
   } catch (_) {
     return null;
   }
@@ -136,7 +156,14 @@ enum _FileKind { pdf, photo }
 class _ImportRecipeSheet extends ConsumerStatefulWidget {
   final String cookbookId;
   final bool autoScanBarcode;
-  const _ImportRecipeSheet({required this.cookbookId, this.autoScanBarcode = false});
+  final bool pickFile;
+  final SharedImport? shared;
+  const _ImportRecipeSheet({
+    required this.cookbookId,
+    this.autoScanBarcode = false,
+    this.pickFile = false,
+    this.shared,
+  });
 
   @override
   ConsumerState<_ImportRecipeSheet> createState() => _ImportRecipeSheetState();
@@ -149,9 +176,9 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   bool _hasLink = false;
   RecipePlatform? _detected; // live platform detected from the pasted link
 
-  /// Stops the video import that is running, from the Cancel button or when
-  /// the sheet goes away.
-  ImportCancellation? _videoImport;
+  /// Stops the import that is running, from the Cancel button or when the
+  /// sheet goes away.
+  ImportCancellation? _running;
 
   @override
   void initState() {
@@ -161,6 +188,13 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     if (widget.autoScanBarcode) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importFromBarcode();
+      });
+    }
+    if (widget.pickFile || widget.shared != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final shared = widget.shared;
+        shared != null ? _importShared(shared) : _importFromFile();
       });
     }
   }
@@ -191,7 +225,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
 
   @override
   void dispose() {
-    _videoImport?.cancel();
+    _running?.cancel();
     _urlController.removeListener(_onUrlChanged);
     _urlController.dispose();
     super.dispose();
@@ -206,7 +240,24 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
 
   void _hideLoading() {
     if (!mounted) return;
-    setState(() { _isLoading = false; _loadingMessage = null; });
+    setState(() { _isLoading = false; _loadingMessage = null; _running = null; });
+  }
+
+  /// Starts an import that Cancel can stop. What it does after a wait it
+  /// does only while [_stopped] says no.
+  ImportCancellation _begin(String message) {
+    _running?.cancel();
+    final cancellation = _running = ImportCancellation();
+    _showLoading(message);
+    return cancellation;
+  }
+
+  bool _stopped(ImportCancellation cancellation) => cancellation.isCancelled || !mounted;
+
+  void _cancelImport() {
+    _running?.cancel();
+    _running = null;
+    _hideLoading();
   }
 
   void _showError(String message) {
@@ -219,15 +270,61 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     AppSnackbar.success(context, message);
   }
 
+  // ========== SHARED FROM ANOTHER APP ==========
+  /// Imports what another app shared, with the same code as when it is
+  /// pasted or picked here.
+  Future<void> _importShared(SharedImport shared) async {
+    final text = shared.text?.trim() ?? '';
+    final photos = [
+      for (final path in shared.paths)
+        if (_photoExtensions.contains(_extensionOf(path))) path,
+    ];
+    if (shared.paths.isNotEmpty && photos.isEmpty) {
+      final path = shared.paths.first;
+      return _importPickedFile(p.basename(path), path: path);
+    }
+    if (photos.isNotEmpty) {
+      // A photo often comes with a caption or a link. A link or a whole
+      // recipe says more than the picture of the dish does.
+      final link = _linkIn(text);
+      if (link != null) return _importShared(SharedImport(text: text));
+      final written = text.isEmpty ? const <ImportedRecipe>[] : RecipeImportEngine.parseTextMulti(text);
+      if (written.any((r) => r.ingredients.isNotEmpty && r.instructions.isNotEmpty)) {
+        if (written.length == 1) written.single.imagePath = photos.first;
+        _showImportPreview(written, sourceText: text);
+        return;
+      }
+      if (!supportsOcr) return _showError(AppLocalizations.of(context)!.importPhotoMobileOnly);
+      return _processMultipleImages(photos);
+    }
+
+    if (_linkIn(text) case final link?) {
+      // Stays in the box, to try again when the page does not answer.
+      _urlController.text = link;
+    }
+    if (_looksLikeJson(text) || _linkIn(text) != null) return _importInput(text);
+    return _importPastedText(text);
+  }
+
+  static String _extensionOf(String path) => p.extension(path).replaceFirst('.', '').toLowerCase();
+
+  static bool _looksLikeJson(String text) => text.startsWith('{') || text.startsWith('[') || text.startsWith('```');
+
   // ========== URL IMPORT ==========
   Future<void> _importFromUrl() async {
     final raw = _urlController.text.trim();
     if (raw.isEmpty) { _showError(AppLocalizations.of(context)!.addRecipePasteLinkFirst); return; }
 
+    return _importInput(raw);
+  }
+
+  /// Imports what was put in the link box, or shared: a link, a message with
+  /// a link in it, recipe JSON or the text of a recipe.
+  Future<void> _importInput(String raw) async {
     // This box is for links, but people paste recipe JSON or plain text into it.
     // Detect that and route it to the right parser instead of trying to fetch it
     // as a URL (which used to crash with "Invalid port").
-    if (raw.startsWith('{') || raw.startsWith('[') || raw.startsWith('```')) {
+    if (_looksLikeJson(raw)) {
       return _importPastedJson(raw);
     }
 
@@ -278,19 +375,20 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     if (!mounted) return dropFolder();
     final l10n = AppLocalizations.of(context)!;
     var failure = l10n.importNoRecipeAtLink;
-    _showLoading(l10n.importProgress);
+    final cancellation = _begin(l10n.importProgress);
+    var recipes = const <ImportedRecipe>[];
     try {
-      final recipe = await RecipeImportEngine.parseFromUrl(url);
-      if (hasRecipeContent(recipe)) {
-        _hideLoading();
-        dropFolder();
-        _showImportPreview([recipe], sourceUrl: url);
-        return;
-      }
+      recipes = await RecipeImportEngine.parseAllFromUrl(url);
     } catch (e) {
       failure = friendlyImportError(e, l10n);
     }
+    if (_stopped(cancellation)) return dropFolder();
     _hideLoading();
+    if (recipes.any(hasRecipeContent)) {
+      dropFolder();
+      _showImportPreview(recipes, sourceUrl: url);
+      return;
+    }
     if (otherwise.any(hasRecipeContent)) {
       if (!_showImportPreview(otherwise, sourceText: sourceText, temporaryFolder: temporaryFolder)) dropFolder();
     } else {
@@ -305,10 +403,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   /// what the text pasted around the link was read as, offered first.
   Future<void> _importFromVideo(VideoLink video, {List<ImportedRecipe> otherwise = const [], String? sourceText}) async {
     final l10n = AppLocalizations.of(context)!;
-    final cancellation = ImportCancellation();
-    _videoImport?.cancel();
-    _videoImport = cancellation;
-    _showLoading(l10n.importProgress);
+    final cancellation = _begin(l10n.importProgress);
     VideoImportResult? result;
     String? failure;
     var notAVideo = false;
@@ -322,10 +417,8 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     } catch (e) {
       debugPrint('[Import] Video import failed: $e');
       failure = l10n.videoImportUnreadable;
-    } finally {
-      if (identical(_videoImport, cancellation)) _videoImport = null;
     }
-    if (cancellation.isCancelled || !mounted) return;
+    if (_stopped(cancellation)) return;
     _hideLoading();
     // A short link to something else than a video: read as any page.
     if (notAVideo) return _importFromWebPage(video.url, otherwise: otherwise, sourceText: sourceText);
@@ -349,14 +442,6 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     final navigator = Navigator.of(context);
     navigator.pop();
     navigator.push(videoAiImportRoute(result, widget.cookbookId));
-  }
-
-  void _cancelVideoImport() {
-    final running = _videoImport;
-    if (running == null) return;
-    running.cancel();
-    _videoImport = null;
-    _hideLoading();
   }
 
   // A link ends where something comes that no address holds: a space, a
@@ -723,7 +808,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   Future<void> _processPdfFile(String? path, {Uint8List? bytes, String? name}) async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    _showLoading(l10n.readingImage);
+    final cancellation = _begin(l10n.readingImage);
     // The photos cut out of the pages wait in a temporary folder. The
     // preview deletes it once the recipes are saved; until it is shown,
     // giving up here deletes it.
@@ -733,15 +818,22 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       // The text the PDF carries itself (a saved web page, a document): exact,
       // in reading order, and read on every platform. A scan has none.
       final layer = await compute(PdfTextLayer.read, bytes ?? await File(path!).readAsBytes());
+      if (_stopped(cancellation)) return;
       final ownText = layer.usable ? tidyPdfRecipeText(layer.text) : null;
 
       // The page pictures: the photos, and the text of a scan.
       OcrResult? scan;
       if (supportsOcr && path != null) {
-        scan = await OcrService.instance.processPdf(path, onProgress: (current, total) {
-          if (mounted) _showLoading(l10n.scanProgress(current, total));
-        });
+        scan = await OcrService.instance.processPdf(
+          path,
+          onProgress: (current, total) {
+            if (!_stopped(cancellation)) _showLoading(l10n.scanProgress(current, total));
+          },
+          isCancelled: () => _stopped(cancellation),
+          ownText: ownText == null ? null : layer.boxes,
+        );
         workFolder = scan.workFolder;
+        if (_stopped(cancellation)) return;
       } else if (ownText == null) {
         _hideLoading();
         _showError(l10n.importPdfScanMobileOnly);
@@ -768,12 +860,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       // Pass per-page metadata so each recipe gets a cover image extracted from
       // the PDF page where it starts. Falls back to single-recipe parse if only
       // one recipe is detected.
-      final recipes = RecipeImportEngine.parseOcrTextMulti(
-        text,
-        pageImagePaths: result?.pageImagePaths,
-        pageStartLines: ownText != null ? layer.pageStartLines : result!.pageStartLines,
-        pageImageScores: result?.pageImageScores,
-      );
+      final recipes = RecipeImportEngine.parseOcrTextMulti(text, pagePhotos: result?.pagePhotos);
 
       // A scan nothing could be made of: no ingredient and no step in any of
       // the recipes.
@@ -789,25 +876,14 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         final r = recipes.first;
         // Text read from the file itself has no reading confidence to lower it.
         if (ownText == null) r.parseConfidence = _lowerConfidence(r.parseConfidence, result!.confidence);
-        r.rawOcrText = text;
+        r.rawOcrText = withoutPageBreaks(text);
         if (RecipeImportEngine.isTitleSuspicious(r.title)) {
           r.title = p.basenameWithoutExtension(name ?? path ?? 'PDF').replaceAll(RegExp(r'[-_]'), ' ');
         }
         // For single-recipe PDFs, use the highest-scoring page image as cover.
-        // Skip null entries (pages with no extractable photo).
         if ((r.imagePath == null || r.imagePath!.isEmpty) && result != null) {
-          String? best;
-          double bestScore = -1;
-          for (var p = 0; p < result.pageImagePaths.length; p++) {
-            final path = result.pageImagePaths[p];
-            if (path == null) continue;
-            final score = p < result.pageImageScores.length ? result.pageImageScores[p] : 0.0;
-            if (score > bestScore) {
-              bestScore = score;
-              best = path;
-            }
-          }
-          if (best != null) r.imagePath = best;
+          final photos = [for (final page in result.pagePhotos) ...page];
+          if (photos.isNotEmpty) r.imagePath = photos.reduce((a, b) => b.score > a.score ? b : a).path;
         }
       } else {
         // Number recipes that survived with bad titles — better than showing
@@ -836,13 +912,14 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         if (r.notes?.isEmpty ?? false) r.notes = null;
         _hideLoading();
         handedOver = true;
-        await _importFromWebPage(link, otherwise: recipes, sourceText: text, temporaryFolder: workFolder);
+        await _importFromWebPage(link, otherwise: recipes, sourceText: withoutPageBreaks(text), temporaryFolder: workFolder);
         return;
       }
 
       _hideLoading();
-      handedOver = _showImportPreview(recipes, sourceText: text, temporaryFolder: workFolder);
+      handedOver = _showImportPreview(recipes, sourceText: withoutPageBreaks(text), temporaryFolder: workFolder);
     } catch (e) {
+      if (_stopped(cancellation)) return;
       _hideLoading();
       _showError(l10n.failedToImport(e.toString()));
     } finally {
@@ -892,16 +969,18 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   Future<void> _processMultipleImages(List<String> imagePaths) async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    _showLoading(imagePaths.length > 1
+    final cancellation = _begin(imagePaths.length > 1
         ? l10n.scanProgress(1, imagePaths.length)
         : l10n.readingImage);
     try {
       final result = await OcrService.instance.processMultipleImages(
         imagePaths,
         onProgress: (current, total) {
-          if (mounted) _showLoading(l10n.scanProgress(current, total));
+          if (!_stopped(cancellation)) _showLoading(l10n.scanProgress(current, total));
         },
+        isCancelled: () => _stopped(cancellation),
       );
+      if (_stopped(cancellation)) return;
 
       if (result.isEmpty) {
         _hideLoading();
@@ -948,6 +1027,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       _hideLoading();
       _showImportPreview(recipes, sourceText: result.text);
     } catch (e) {
+      if (_stopped(cancellation)) return;
       _hideLoading();
       _showError(l10n.failedProcessImage(e.toString()));
     }
@@ -1006,7 +1086,15 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     // in the browser even asking for the path throws.
     final picked = file.bytes;
     final path = picked == null && !isWeb ? file.path : null;
-    final ext = p.extension(file.name).replaceFirst('.', '').toLowerCase();
+    return _importPickedFile(file.name, path: path, picked: picked);
+  }
+
+  /// Imports a file, picked here or shared from another app: a PDF, a photo,
+  /// a backup of this app or a recipe file. [path] is where it is, [picked]
+  /// what is in it when it has no path.
+  Future<void> _importPickedFile(String name, {String? path, Uint8List? picked}) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ext = _extensionOf(name);
 
     // PDF is handled separately, and so is a photo. A photo needs the text
     // recognition of a phone and a file on the device to point it at; a PDF
@@ -1021,7 +1109,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       if (!supportsOcr && kind != _FileKind.pdf) {
         _showError(l10n.importPhotoMobileOnly);
       } else if (kind == _FileKind.pdf && (path != null || picked != null)) {
-        _processPdfFile(path, bytes: picked, name: file.name);
+        _processPdfFile(path, bytes: picked, name: name);
       } else if (path == null) {
         // The mobile app reads them, but the picker gave no file to read.
         _showError(l10n.importFileUnreadable);
@@ -1044,7 +1132,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       }
     }
 
-    _processFileWithDispatcher(file.name, bytes: picked, path: path);
+    _processFileWithDispatcher(name, bytes: picked, path: path);
   }
 
   // What [BackupZip] says of a picked zip, in the background: a backup is
@@ -1123,7 +1211,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   /// read them from.
   Future<void> _processFileWithDispatcher(String filename, {Uint8List? bytes, String? path}) async {
     final l10n = AppLocalizations.of(context)!;
-    _showLoading(l10n.importProcessing);
+    final cancellation = _begin(l10n.importProcessing);
     if (bytes == null && path == null) {
       _hideLoading();
       _showError(l10n.importFileUnreadable);
@@ -1138,15 +1226,21 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     try {
       // JSON might be our own export format: check first
       if (p.extension(filename).toLowerCase() == '.json') {
-        final exported = await compute(_ownExportOf, (path: path, bytes: bytes));
+        final exported = await compute(_ownExportOf, (path: path, bytes: bytes, photoFolder: photoFolder));
+        if (_stopped(cancellation)) return;
         if (exported != null) {
           _hideLoading();
-          _processOwnExportFormat(exported, nothingFound: l10n.importNoRecipeInFile);
+          handedOver = _processOwnExportFormat(
+            exported,
+            nothingFound: l10n.importNoRecipeInFile,
+            temporaryFolder: photoFolder,
+          );
           return;
         }
       }
 
       final recipes = await FileImportDispatcher.importFile(filename, path: path, bytes: bytes, photoFolder: photoFolder);
+      if (_stopped(cancellation)) return;
 
       _hideLoading();
       if (!recipes.any(hasRecipeContent)) {
@@ -1155,9 +1249,11 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       }
       handedOver = _showImportPreview(recipes, temporaryFolder: photoFolder);
     } on FileImportException catch (e) {
+      if (_stopped(cancellation)) return;
       _hideLoading();
       _showError(fileImportMessage(e, l10n));
     } catch (e) {
+      if (_stopped(cancellation)) return;
       _hideLoading();
       _showError(l10n.failedToImport(e.toString()));
     } finally {
@@ -1180,13 +1276,22 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   /// Handle Recipe Spellbook's own JSON export format: a cookbook export or
   /// a backup. Its [recipes] go through the preview like any others, into the
   /// cookbook that is open, and keep everything the file says about them.
-  void _processOwnExportFormat(List<ImportedRecipe> recipes, {required String nothingFound}) {
-    if (!mounted) return;
+  /// Returns whether the preview took [temporaryFolder] over.
+  bool _processOwnExportFormat(
+    List<ImportedRecipe> recipes, {
+    required String nothingFound,
+    String? temporaryFolder,
+  }) {
+    if (!mounted) return false;
     if (!recipes.any(hasRecipeContent)) {
       _showError(nothingFound);
-      return;
+      return false;
     }
-    _showImportPreview(recipes, sourceText: AppLocalizations.of(context)!.importPreviewOwnExport(recipes.length));
+    return _showImportPreview(
+      recipes,
+      sourceText: AppLocalizations.of(context)!.importPreviewOwnExport(recipes.length),
+      temporaryFolder: temporaryFolder,
+    );
   }
 
   /// Opens the preview of [recipes]. False when it could not be shown, and
@@ -1430,11 +1535,11 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    // A video site can be slow to answer. Its import can be
-                    // stopped rather than waited out.
-                    if (_videoImport != null) ...[
+                    // A slow site or a long PDF can be stopped rather than
+                    // waited out. A backup being restored cannot.
+                    if (_running != null) ...[
                       const SizedBox(height: 16),
-                      TextButton(onPressed: _cancelVideoImport, child: Text(l10n.cancel)),
+                      TextButton(onPressed: _cancelImport, child: Text(l10n.cancel)),
                     ],
                   ],
                 )),

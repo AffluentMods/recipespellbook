@@ -151,6 +151,8 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     splashActive = false;
+    // The page after the splash is up. A sheet opened over it needs a frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => runAfterSplash());
     _fadeController.dispose();
     _glowController.dispose();
     _shimmerController.dispose();

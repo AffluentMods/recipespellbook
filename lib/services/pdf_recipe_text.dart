@@ -10,6 +10,30 @@
 ///   notes heading and only while they count up from 1.
 library;
 
+/// Stands on a line of its own where one page of a PDF ends and the next
+/// begins. It travels in the text, so whatever is tidied away or added on
+/// the way to the import engine, a line is still known by its page.
+const pdfPageBreak = '\f';
+
+/// The text of the [pages] of a PDF as one, with a [pdfPageBreak] between.
+String joinPdfPages(Iterable<String> pages) => pages.join('\n$pdfPageBreak\n');
+
+/// [text] without its page breaks, to show or to keep.
+String withoutPageBreaks(String text) => text.replaceAll(pdfPageBreak, '');
+
+/// A photo cut out of a page of a PDF.
+class PdfPagePhoto {
+  final String path;
+
+  /// How much it looks like a photo. Higher is better.
+  final double score;
+
+  /// Where its middle is on the page: 0 at the top, 1 at the bottom.
+  final double middle;
+
+  const PdfPagePhoto({required this.path, required this.score, required this.middle});
+}
+
 final _labels = RegExp(
   r'\s+(?=(?:Prep(?:aration)? Time|Cook(?:ing)? Time|Total Time|Additional Time|Rest(?:ing)? Time|'
   r'Chill(?:ing)? Time|Yield|Servings|Serves|Category|Method|Cuisine|Diet|Course|Keyword|Author)\s*:)',
@@ -42,6 +66,10 @@ String tidyPdfRecipeText(String text) {
   var inMethod = false;
   var expected = 1;
   for (final raw in text.split('\n')) {
+    if (raw == pdfPageBreak) {
+      out.add(raw);
+      continue;
+    }
     for (final part in raw.split(_labels)) {
       final line = part.trim();
       if (line.isEmpty) {

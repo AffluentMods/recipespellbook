@@ -61,8 +61,12 @@
    * Opens the clip link for [page] (from readTab) from [tab]. The browser asks
    * whether to open Recipe Spellbook; the page itself stays where it is.
    * False when the page is no web page.
+   *
+   * A recipe too long for a link is given to [copy], which puts a text on the
+   * clipboard. The app then asks the user to paste it, and this gives
+   * 'copied', for the popup to say so.
    */
-  async function sendToApp(tab, page) {
+  async function sendToApp(tab, page, copy) {
     const link = await clipper.buildClipLink({
       url: page.url,
       title: page.title,
@@ -70,14 +74,40 @@
       maxLength: await maxLinkLength(),
     });
     if (!link) return false;
-    await ext.tabs.update(tab.id, { url: link });
-    return true;
+    let copied = false;
+    if (page.recipe && copy && !clipper.carriesData(link)) {
+      try {
+        await copy(clipper.clipboardText(page.recipe, page.url));
+        copied = true;
+      } catch (_) {
+        // The clipboard is closed to it: the app reads the page itself.
+      }
+    }
+    await ext.tabs.update(tab.id, { url: copied ? link + '&cb=1' : link });
+    return copied ? 'copied' : true;
+  }
+
+  /** Copies [text] from inside the page: the background script has no clipboard. */
+  async function copyInPage(tab, text) {
+    const results = await ext.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: async (value) => {
+        try {
+          await navigator.clipboard.writeText(value);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+      args: [text],
+    });
+    if (!results || !results[0] || results[0].result !== true) throw new Error('not copied');
   }
 
   /** Reads [tab] and sends it to the app in one go (the context menu). */
   async function clipTab(tab) {
     if (!tab || !clipper.isWebUrl(tab.url)) return false;
-    return sendToApp(tab, await readTab(tab));
+    return sendToApp(tab, await readTab(tab), (text) => copyInPage(tab, text));
   }
 
   root.ClipperTab = { readTab, sendToApp, clipTab };

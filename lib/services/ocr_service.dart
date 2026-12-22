@@ -6,6 +6,8 @@ import '../utils/platform_utils.dart';
 import 'ocr_stub.dart' if (dart.library.io) 'ocr_native.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'pdf_recipe_text.dart' show PdfPagePhoto, joinPdfPages;
+import 'pdf_text_layer.dart' show PdfTextBox;
 import 'pdfx_stub.dart' if (dart.library.io) 'pdfx_native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -17,22 +19,11 @@ class OcrResult {
   final int pageCount;
   final List<String> imagePaths; // original image paths
 
-  /// For PDFs: extracted food photo path for each page, in page order.
-  /// `null` entries mean no photo could be extracted from that page.
-  /// Empty list for non-PDF sources.
-  final List<String?> pageImagePaths;
+  /// For PDFs: the photos found on each page. The pages are divided in
+  /// [text] by a [pdfPageBreak]. Empty for other sources.
+  final List<List<PdfPagePhoto>> pagePhotos;
 
-  /// For PDFs: line offset in [text] where each page starts.
-  /// pageStartLines[i] is the 0-based line index where page i begins.
-  /// Used to map a recipe's start line back to its source page → cover image.
-  final List<int> pageStartLines;
-
-  /// Per-page extraction confidence score for the food photo. Higher = better.
-  /// Callers can use this to pick the best photo across neighboring pages
-  /// when a recipe spans more than one page.
-  final List<double> pageImageScores;
-
-  /// For PDFs: the temporary folder that holds [pageImagePaths]. Saving a
+  /// For PDFs: the temporary folder that holds [pagePhotos]. Saving a
   /// recipe copies the photo it keeps; the folder is the caller's to delete
   /// once the recipes are saved or the import is given up.
   final String? workFolder;
@@ -42,9 +33,7 @@ class OcrResult {
     required this.confidence,
     this.pageCount = 1,
     this.imagePaths = const [],
-    this.pageImagePaths = const [],
-    this.pageStartLines = const [],
-    this.pageImageScores = const [],
+    this.pagePhotos = const [],
     this.workFolder,
   });
 
@@ -90,6 +79,7 @@ class OcrService {
   /// Process multiple images (pages) and return combined OCR result.
   Future<OcrResult> processMultipleImages(List<String> imagePaths, {
     void Function(int current, int total)? onProgress,
+    bool Function()? isCancelled,
   }) async {
     if (!supportsOcr) {
       return const OcrResult(text: '', confidence: 0);
@@ -101,6 +91,7 @@ class OcrService {
       int confidentBlocks = 0;
 
       for (var i = 0; i < imagePaths.length; i++) {
+        if (isCancelled?.call() ?? false) break;
         onProgress?.call(i + 1, imagePaths.length);
 
         final inputImage = InputImage.fromFilePath(imagePaths[i]);
@@ -142,9 +133,19 @@ class OcrService {
     }
   }
 
-  /// Process a PDF file by rendering pages and running OCR.
+  /// Renders the pages of a PDF, reads them with the text recognition and
+  /// cuts out their photos.
+  ///
+  /// [ownText] says where the text the PDF carries itself stands on each
+  /// page. That text needs no recognition, so then only the photos are
+  /// looked for and the result holds no text.
+  ///
+  /// Stops between two pages once [isCancelled] says so. The result is then
+  /// of no use but for its [OcrResult.workFolder].
   Future<OcrResult> processPdf(String pdfPath, {
     void Function(int current, int total)? onProgress,
+    bool Function()? isCancelled,
+    List<List<PdfTextBox>>? ownText,
   }) async {
     if (!supportsOcr) {
       return const OcrResult(text: '', confidence: 0);
@@ -160,20 +161,16 @@ class OcrService {
     final outputDir = Directory(p.join(tempDir.path, 'imported_pdf', '${baseName}_$stamp'));
     await outputDir.create(recursive: true);
 
-    final textRecognizer = TextRecognizer();
+    final textRecognizer = ownText == null ? TextRecognizer() : null;
 
     try {
-      final allLines = <String>[];
-      // pageImagePaths[i] is null if no photo was extractable from page i
-      final pageImagePaths = <String?>[];
-      // pageImageScores[i] reflects extraction confidence; used by callers to
-      // pick the best photo across multiple candidate pages
-      final pageImageScores = <double>[];
-      final pageStartLines = <int>[];
+      final pages = <String>[];
+      final pagePhotos = <List<PdfPagePhoto>>[];
       int totalBlocks = 0;
       int confidentBlocks = 0;
 
       for (int pageNum = 1; pageNum <= document.pagesCount; pageNum++) {
+        if (isCancelled?.call() ?? false) break;
         onProgress?.call(pageNum, document.pagesCount);
 
         final page = await document.getPage(pageNum);
@@ -191,71 +188,63 @@ class OcrService {
           final fullPagePath = p.join(outputDir.path, '_full_${pageNum.toString().padLeft(4, '0')}.png');
           final fullFile = File(fullPagePath);
           await fullFile.writeAsBytes(pageImage.bytes);
-          pageStartLines.add(allLines.length); // line offset where this page starts
-
-          final inputImage = InputImage.fromFilePath(fullPagePath);
-          final recognized = await textRecognizer.processImage(inputImage);
 
           // Collect text bounding boxes for photo region detection
-          final textBoxes = <Rect>[];
-          for (final block in recognized.blocks) {
-            totalBlocks++;
-            if (block.lines.isNotEmpty && block.text.length > 5) {
-              confidentBlocks++;
+          final textBoxes = <PdfTextBox>[];
+          final lines = <String>[];
+          if (textRecognizer != null) {
+            final recognized = await textRecognizer.processImage(InputImage.fromFilePath(fullPagePath));
+            for (final block in recognized.blocks) {
+              totalBlocks++;
+              if (block.lines.isNotEmpty && block.text.length > 5) {
+                confidentBlocks++;
+              }
+              for (final line in block.lines) {
+                lines.add(line.text);
+              }
+              lines.add('');
+              final r = block.boundingBox;
+              textBoxes.add((r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble()));
             }
-            for (final line in block.lines) {
-              allLines.add(line.text);
+          } else if (pageNum <= ownText!.length) {
+            final width = pageImage.width ?? page.width * scale;
+            final height = pageImage.height ?? page.height * scale;
+            for (final (left, top, right, bottom) in ownText[pageNum - 1]) {
+              textBoxes.add((left * width, top * height, right * width, bottom * height));
             }
-            allLines.add('');
-            final r = block.boundingBox;
-            textBoxes.add(Rect.fromLTRB(
-              r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble(),
-            ));
           }
+          pages.add(lines.join('\n'));
 
-          // Try to extract the food photo. We DON'T fall back to the full
+          // Try to extract the food photos. We DON'T fall back to the full
           // page render: better to have no cover than show a wall of text.
           // The recipe assignment can look at neighboring pages if this one
           // has no photo. Decoding, cropping and encoding take long on a
           // large page, so they run in the background.
-          final extracted = await compute(
-            extractPdfPagePhoto,
+          pagePhotos.add(await compute(
+            extractPdfPagePhotos,
             PdfPhotoJob(
               sourcePath: fullPagePath,
               outPath: p.join(outputDir.path, 'page_${pageNum.toString().padLeft(4, '0')}_photo.jpg'),
-              textBoxes: [for (final r in textBoxes) (r.left, r.top, r.right, r.bottom)],
+              textBoxes: textBoxes,
             ),
-          );
-
-          pageImagePaths.add(extracted?.path);
-          pageImageScores.add(extracted?.score ?? 0);
+          ));
 
           // Clean up the full-page render — we don't keep it as a fallback
           try { await fullFile.delete(); } catch (_) {}
         } else {
-          // Render failed — still record line offset so indices align
-          pageStartLines.add(allLines.length);
-          pageImagePaths.add(null);
-          pageImageScores.add(0);
-        }
-
-        // Page break
-        if (pageNum < document.pagesCount) {
-          allLines.add('---');
-          allLines.add('');
+          // Render failed: an empty page, so the ones after it keep their number
+          pages.add('');
+          pagePhotos.add(const []);
         }
       }
 
-      final text = allLines.join('\n').trim();
       final confidence = totalBlocks > 0 ? (confidentBlocks / totalBlocks).clamp(0.0, 1.0) : 0.0;
 
       return OcrResult(
-        text: text,
+        text: joinPdfPages(pages),
         confidence: confidence,
         pageCount: document.pagesCount,
-        pageImagePaths: pageImagePaths,
-        pageStartLines: pageStartLines,
-        pageImageScores: pageImageScores,
+        pagePhotos: pagePhotos,
         workFolder: outputDir.path,
       );
     } catch (_) {
@@ -265,7 +254,7 @@ class OcrService {
       } catch (_) {}
       rethrow;
     } finally {
-      await textRecognizer.close();
+      await textRecognizer?.close();
       await document.close();
     }
   }
@@ -293,19 +282,26 @@ class PdfPhotoJob {
   const PdfPhotoJob({required this.sourcePath, required this.outPath, required this.textBoxes});
 }
 
-/// Cuts the food photo out of a rendered PDF page and writes it to
-/// [PdfPhotoJob.outPath]. Top level, so it can run in a background isolate.
+/// How many photos are looked for on one page: a page holds no more recipes
+/// than that.
+const _maxPagePhotos = 4;
+
+/// Cuts the food photos out of a rendered PDF page. The largest is written to
+/// [PdfPhotoJob.outPath], further ones beside it. Top level, so it can run in
+/// a background isolate.
 ///
 /// Strategy: find the largest rectangular region NOT covered by any text
 /// bounding box. If that region has photographic characteristics (high
-/// color variance, not mostly white), crop it. Returns null if no good
-/// photo region exists: the caller can look at neighboring pages.
-Future<({String path, double score})?> extractPdfPagePhoto(PdfPhotoJob job) async {
+/// color variance, not mostly white), crop it. Then the same again for what
+/// is left of the page. Empty when no good photo region exists: the caller
+/// can look at neighboring pages.
+Future<List<PdfPagePhoto>> extractPdfPagePhotos(PdfPhotoJob job) async {
+  final found = <PdfPagePhoto>[];
   final textBoxes = [for (final (l, t, r, b) in job.textBoxes) Rect.fromLTRB(l, t, r, b)];
   try {
     final bytes = await File(job.sourcePath).readAsBytes();
     final decoded = img.decodeImage(bytes);
-    if (decoded == null) return null;
+    if (decoded == null) return found;
 
     final width = decoded.width;
     final height = decoded.height;
@@ -340,68 +336,92 @@ Future<({String path, double score})?> extractPdfPagePhoto(PdfPhotoJob job) asyn
       }
     }
 
-    // Find the largest empty rectangle in the grid using a maximal-rectangle
-    // histogram approach. heights[x] = consecutive empty cells from this row up.
-    final heights = List<int>.filled(gridW, 0);
-    int bestArea = 0;
-    int bestX0 = 0, bestY0 = 0, bestX1 = 0, bestY1 = 0;
-
-    for (var y = 0; y < gridH; y++) {
-      // Update histogram
-      for (var x = 0; x < gridW; x++) {
-        heights[x] = isTextCell[y][x] ? 0 : heights[x] + 1;
-      }
-      // For this histogram row, find the largest rectangle (Bar-histogram method)
-      final stack = <int>[]; // indices
-      for (var x = 0; x <= gridW; x++) {
-        final h = (x == gridW) ? 0 : heights[x];
-        while (stack.isNotEmpty && heights[stack.last] > h) {
-          final top = stack.removeLast();
-          final w = stack.isEmpty ? x : x - stack.last - 1;
-          final area = heights[top] * w;
-          if (area > bestArea) {
-            bestArea = area;
-            bestX0 = stack.isEmpty ? 0 : stack.last + 1;
-            bestY0 = y - heights[top] + 1;
-            bestX1 = x; // exclusive
-            bestY1 = y + 1; // exclusive
-          }
+    // What was looked at already: a region beside it is the rest of the same
+    // photo, or of the same white space.
+    final seen = <(int, int, int, int)>[];
+    while (found.length < _maxPagePhotos) {
+      final (x0, y0, x1, y1) = _largestGap(isTextCell);
+      if ((x1 - x0) * (y1 - y0) < minPhotoArea * gridW * gridH) break; // nothing left of a photo's size
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          isTextCell[y][x] = true;
         }
-        stack.add(x);
       }
+      final beside = seen.any((r) => x0 <= r.$3 && r.$1 <= x1 && y0 <= r.$4 && r.$2 <= y1);
+
+      // Convert grid coords to pixel coords
+      final px0 = (x0 * cellW).round();
+      final py0 = (y0 * cellH).round();
+      final px1 = (x1 * cellW).round().clamp(0, width);
+      final py1 = (y1 * cellH).round().clamp(0, height);
+      final cropW = px1 - px0;
+      final cropH = py1 - py0;
+
+      if (cropW < 100 || cropH < 100) continue;
+      final areaRatio = (cropW * cropH) / pageArea;
+      // Tighter aspect ratio: food photos are 0.5 to 2.5, not super wide/tall
+      final aspect = cropW / cropH;
+      if (aspect < 0.5 || aspect > 2.5) continue;
+
+      // Verify the region is photographic (not blank white or solid color)
+      final cropped = img.copyCrop(decoded, x: px0, y: py0, width: cropW, height: cropH);
+      final variance = _photoVariance(cropped);
+      if (variance < 0) continue; // hard reject (mostly white)
+      seen.add((x0, y0, x1, y1));
+      // A flat patch is a poor find, and no second one.
+      if (beside || (found.isNotEmpty && variance < 120)) continue;
+
+      // Score: combine area ratio (0-1) with normalized variance (0-1),
+      // bigger + more colorful = better photo confidence
+      final score = areaRatio + (variance / 765.0); // 765 = max possible RGB range sum
+
+      // Encode and save
+      final path = found.isEmpty ? job.outPath : '${p.withoutExtension(job.outPath)}_${found.length + 1}.jpg';
+      await File(path).writeAsBytes(img.encodeJpg(cropped, quality: 88));
+      found.add(PdfPagePhoto(path: path, score: score, middle: (py0 + py1) / 2 / height));
     }
-
-    // Convert grid coords to pixel coords
-    final px0 = (bestX0 * cellW).round();
-    final py0 = (bestY0 * cellH).round();
-    final px1 = (bestX1 * cellW).round().clamp(0, width);
-    final py1 = (bestY1 * cellH).round().clamp(0, height);
-    final cropW = px1 - px0;
-    final cropH = py1 - py0;
-
-    if (cropW < 100 || cropH < 100) return null;
-    final areaRatio = (cropW * cropH) / pageArea;
-    if (areaRatio < minPhotoArea) return null;
-    // Tighter aspect ratio — food photos are 0.5–2.0, not super wide/tall
-    final aspect = cropW / cropH;
-    if (aspect < 0.5 || aspect > 2.5) return null;
-
-    // Verify the region is photographic (not blank white or solid color)
-    final cropped = img.copyCrop(decoded, x: px0, y: py0, width: cropW, height: cropH);
-    final variance = _photoVariance(cropped);
-    if (variance < 0) return null; // hard reject (mostly white)
-
-    // Score: combine area ratio (0-1) with normalized variance (0-1)
-    // — bigger + more colorful = better photo confidence
-    final score = areaRatio + (variance / 765.0); // 765 = max possible RGB range sum
-
-    // Encode and save
-    final jpegBytes = img.encodeJpg(cropped, quality: 88);
-    await File(job.outPath).writeAsBytes(jpegBytes);
-    return (path: job.outPath, score: score);
   } catch (_) {
-    return null;
+    // What was found until then is kept.
   }
+  return found;
+}
+
+/// The largest rectangle of cells of [taken] that are all false, as left,
+/// top, right and bottom (the last two just past it), found with the
+/// maximal-rectangle histogram approach.
+(int, int, int, int) _largestGap(List<List<bool>> taken) {
+  final gridH = taken.length;
+  final gridW = taken.first.length;
+  // heights[x] = consecutive empty cells from this row up.
+  final heights = List<int>.filled(gridW, 0);
+  int bestArea = 0;
+  int bestX0 = 0, bestY0 = 0, bestX1 = 0, bestY1 = 0;
+
+  for (var y = 0; y < gridH; y++) {
+    // Update histogram
+    for (var x = 0; x < gridW; x++) {
+      heights[x] = taken[y][x] ? 0 : heights[x] + 1;
+    }
+    // For this histogram row, find the largest rectangle (Bar-histogram method)
+    final stack = <int>[]; // indices
+    for (var x = 0; x <= gridW; x++) {
+      final h = (x == gridW) ? 0 : heights[x];
+      while (stack.isNotEmpty && heights[stack.last] > h) {
+        final top = stack.removeLast();
+        final w = stack.isEmpty ? x : x - stack.last - 1;
+        final area = heights[top] * w;
+        if (area > bestArea) {
+          bestArea = area;
+          bestX0 = stack.isEmpty ? 0 : stack.last + 1;
+          bestY0 = y - heights[top] + 1;
+          bestX1 = x; // exclusive
+          bestY1 = y + 1; // exclusive
+        }
+      }
+      stack.add(x);
+    }
+  }
+  return (bestX0, bestY0, bestX1, bestY1);
 }
 
 /// Returns the total RGB channel range of an image as a "photographic-ness"

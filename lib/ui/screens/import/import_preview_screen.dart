@@ -328,7 +328,12 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
           var stepImages = const <String?>[];
           try {
             if (documentsDir != null) {
-              stepImages = await ImportedRecipeSaver.storeStepImages(recipe, documentsDir: documentsDir);
+              stepImages = await ImportedRecipeSaver.storeStepImages(
+                recipe,
+                documentsDir: documentsDir,
+                client: client,
+                temporaryFolder: widget.temporaryFolder,
+              );
             }
             result.lastId = await ImportedRecipeSaver.save(
               db,
@@ -455,7 +460,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
 
   /// How many steps of [r] come with a photo.
   static int _stepPhotoCount(ImportedRecipe r) =>
-      r.stepRows?.where((step) => (step.imageData ?? '').trim().isNotEmpty).length ?? 0;
+      r.stepRows?.where((step) => step.hasPhoto).length ?? 0;
 
   /// Where imported pictures are kept, or null where the app has no folder
   /// of its own (the web build). Recipes are then saved without one.

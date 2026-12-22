@@ -48,7 +48,7 @@ class ImportSupport {
           good++;
         }
       }
-      return good > bad ? _decodeUtf8WithStrays(bytes, 0) : _decodeWindows1252(bytes);
+      return good > bad ? _decodeUtf8WithStrays(bytes, 0) : decodeWindows1252(bytes);
     }
   }
 
@@ -126,7 +126,8 @@ class ImportSupport {
     0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178,
   ];
 
-  static String _decodeWindows1252(List<int> bytes) {
+  /// Reads [bytes] as Windows-1252, where every byte is a character.
+  static String decodeWindows1252(List<int> bytes) {
     final units = Uint16List(bytes.length);
     for (var i = 0; i < bytes.length; i++) {
       units[i] = _windows1252Unit(bytes[i]);
@@ -328,6 +329,16 @@ class BoundedUnzip {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Unpacks raw DEFLATE data to no more than [maxBytes]. Throws
+  /// [ZipTooLargeException] when it is more, and another exception when it
+  /// does not unpack.
+  static Uint8List inflate(List<int> bytes, int maxBytes) {
+    if (maxBytes <= 0) throw const ZipTooLargeException();
+    final output = _LimitedOutput(maxBytes, () => const ZipTooLargeException());
+    Inflate.stream(InputStream(bytes), output);
+    return output.getBytes() as Uint8List;
   }
 
   /// The first [count] bytes of [file], unpacking no more of it than that.

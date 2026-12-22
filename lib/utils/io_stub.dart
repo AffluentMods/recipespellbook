@@ -18,6 +18,7 @@ class File {
   Future<String> readAsString() async => '';
   Stream<List<int>> openRead([int? start, int? end]) => const Stream.empty();
   Future<File> writeAsBytes(List<int> bytes, {bool flush = false}) async => this;
+  void writeAsBytesSync(List<int> bytes, {bool flush = false}) {}
   Future<File> writeAsString(String content, {bool flush = false}) async => this;
   Future<File> copy(String newPath) async => File(newPath);
   Future<void> delete({bool recursive = false}) async {}
@@ -36,6 +37,7 @@ class Directory {
 
   Future<bool> exists() async => false;
   bool existsSync() => false;
+  void createSync({bool recursive = false}) {}
   Future<Directory> create({bool recursive = false}) async => this;
   Future<void> delete({bool recursive = false}) async {}
   List<Object> listSync() => const [];

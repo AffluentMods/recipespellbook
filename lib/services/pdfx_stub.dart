@@ -7,7 +7,9 @@ enum PdfPageImageFormat { png, jpeg, webp }
 
 class PdfPageImage {
   final Uint8List bytes;
-  PdfPageImage({required this.bytes});
+  final int? width;
+  final int? height;
+  PdfPageImage({required this.bytes, this.width, this.height});
 }
 
 class PdfPage {

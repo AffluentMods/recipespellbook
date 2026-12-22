@@ -283,10 +283,11 @@ void main() {
       ]);
     });
 
-    test('the name of the source and the nutrition text go into the notes', () {
+    test('the name of the source goes into the notes, nutrition into its fields', () {
       final named = recipeIn(crumb({'sourceName': 'Bee Yinn Low', 'neutritionalInfo': '120 kcal per serving'}));
       expect(named.sourceUrl, 'https://rasamalaysia.com/asian-cucumber-salad/');
-      expect(named.notes, 'Chill before serving.\n\nSource: Bee Yinn Low\n\nNutrition: 120 kcal per serving');
+      expect(named.notes, 'Chill before serving.\n\nSource: Bee Yinn Low');
+      expect(named.nutritionJson, '{"calories":120.0}');
 
       // The link already names the site.
       expect(recipeIn(crumb({'sourceName': 'Rasa Malaysia'})).notes, 'Chill before serving.');
