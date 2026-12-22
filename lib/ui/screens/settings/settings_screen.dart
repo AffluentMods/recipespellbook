@@ -31,11 +31,13 @@ import '../../../services/share_file.dart';
 import '../../../services/family_service.dart';
 import '../../../services/onboarding_service.dart';
 import '../../../services/sync_service.dart';
-import '../../../services/revenuecat_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/backup_restore.dart';
+import '../../../services/feature_gate.dart' show SubscriptionTierL10n;
+import '../more/more_screen.dart' show showSubscriptionSheet;
+import 'about_screen.dart';
 import 'allergy_settings_screen.dart';
-import 'custom_theme_screen.dart';
+import 'appearance_screen.dart';
 import 'ingredient_layout_settings_screen.dart';
 import 'manage_categories_screen.dart';
 import 'manage_courses_screen.dart';
@@ -53,8 +55,14 @@ import '../../widgets/sheet_chrome.dart';
 //  SETTINGS SCREEN
 // ════════════════════════════════════════════════════════════
 
+/// The groups of the Settings page. On phones each opens its own short
+/// page; on desktop they are the list on the left.
+enum SettingsGroup { look, recipes, planning, allergies, labels, data, family, about }
+
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key});
+  /// Show only this group, as its own page (phones and tablets).
+  final SettingsGroup? group;
+  const SettingsScreen({super.key, this.group});
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -64,10 +72,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _searchFocusNode = FocusNode();
   String _query = '';
 
-  /// Desktop two-pane: the section shown on the right (by title), or
-  /// [_accountKey] for the account page. Null = first section.
-  String? _desktopSection;
-  static const _accountKey = '__account';
+  /// Desktop two-pane: the group shown on the right, unless [_showAccount]
+  /// puts the account page there. Null = the first group.
+  SettingsGroup? _desktopGroup;
+  bool _showAccount = false;
 
   /// Desktop: sub-pages (allergies, tags, trash…) open inside the right pane.
   final GlobalKey<NavigatorState> _paneNavKey = GlobalKey<NavigatorState>();
@@ -114,281 +122,305 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Widget? _section({required String title, required IconData icon, required List<Widget?> children}) {
-    final visible = children.whereType<Widget>().toList();
-    if (visible.isEmpty) return null;
-    return _Section(title: title, icon: icon, children: visible);
+  /// Opens a settings page: in the right pane on desktop, else by its
+  /// [route], or pushed when it has none.
+  void _open(Widget screen, {String? route}) {
+    if (route != null && !Responsive.isDesktopLayout(context)) {
+      context.push(route);
+    } else {
+      _openSettingsPanel(screen, maxWidth: 800, maxHeight: 640);
+    }
+  }
+
+  /// Every group with the rows that match the search. Groups without a
+  /// match are left out.
+  List<_Group> _groups(AppLocalizations l10n) {
+    final s = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+
+    final groups = [
+      _Group(
+        id: SettingsGroup.look,
+        title: l10n.settingsGroupLook,
+        summary: l10n.settingsGroupLookSub,
+        icon: Icons.palette_outlined,
+        rows: [
+          if (_m(l10n.settingsAppearance, '${l10n.settingsTheme} ${l10n.settingsThemeMode} ${l10n.settingsThemeModeDark} ${l10n.settingsThemeModeLight} theme color dark light'))
+            TouchRow(
+              icon: Icons.palette_outlined,
+              title: l10n.settingsAppearance,
+              value: appThemeName(l10n, s.appTheme),
+              onTap: () => _open(const AppearanceScreen(), route: '/settings/appearance'),
+            ),
+          if (_m(l10n.textSize, 'accessibility font'))
+            _TextScaleTile(currentScale: s.textScaleFactor, onScaleChanged: notifier.setTextScaleFactor),
+          // Every section of Home, the "What are you craving?" button and what
+          // goes into "Jump back in" (once Settings > Quick Access).
+          if (_m(l10n.settingsHomeScreen,
+              '${l10n.settingsHomeScreenSubtitle} ${l10n.settingsQuickAccess} ${l10n.settingsSurpriseMe} '
+              '${l10n.cravingCardTitle} ${l10n.homeJumpBackIn} quick access surprise dashboard'))
+            TouchRow(
+              icon: Icons.dashboard_customize_outlined,
+              title: l10n.settingsHomeScreen,
+              subtitle: l10n.settingsHomeScreenSubtitle,
+              onTap: () => _open(const HomeScreenSettingsScreen(), route: homeScreenSettingsPath),
+            ),
+          if (_m(l10n.settingsLanguage, 'language'))
+            _LanguageTile(currentLanguage: s.languageCode, onLanguageSelected: notifier.setLanguage),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.recipes,
+        title: l10n.settingsRecipes,
+        summary: l10n.settingsGroupRecipesSub,
+        icon: Icons.restaurant_rounded,
+        rows: [
+          if (_m(l10n.settingsMeasurements, 'units metric imperial'))
+            _MeasurementSystemTile(
+              currentSystem: s.measurementSystem,
+              onSystemSelected: notifier.setMeasurementSystem,
+            ),
+          if (_m(l10n.autoConvertTitle, 'auto convert units original metric imperial default'))
+            TouchSwitchRow(
+              icon: Icons.swap_horiz_rounded,
+              label: l10n.autoConvertTitle,
+              detail: l10n.convertUnitsSub,
+              value: s.autoConvertUnits,
+              onChanged: notifier.setAutoConvertUnits,
+            ),
+          if (_m(l10n.settingsIngredientLayout))
+            TouchRow(
+              icon: Icons.format_align_left_rounded,
+              title: l10n.settingsIngredientLayout,
+              subtitle: s.ingredientLayout == IngredientLayout.columnar
+                  ? l10n.ingredientLayoutColumnar
+                  : l10n.ingredientLayoutInline,
+              onTap: () => _open(const IngredientLayoutSettingsScreen(), route: '/settings/ingredient-layout'),
+            ),
+          if (_m(l10n.nutritionDisplay, 'nutrition calories chart'))
+            TouchRow(
+              icon: Icons.pie_chart_outline_rounded,
+              title: l10n.nutritionDisplay,
+              subtitle: l10n.nutritionDisplaySubtitle,
+              onTap: () => _open(const NutritionSettingsScreen()),
+            ),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.planning,
+        title: l10n.settingsShoppingPlanning,
+        summary: l10n.settingsGroupPlanningSub,
+        icon: Icons.shopping_basket_outlined,
+        rows: [
+          if (_m(l10n.settingsHouseholdServings, 'people servings family meal plan'))
+            _HouseholdServingsTile(people: s.householdServings, onChanged: notifier.setHouseholdServings),
+          if (_m(l10n.settingsWeekStartDay, 'week calendar'))
+            _WeekStartDayTile(currentDay: s.weekStartDay, onDaySelected: notifier.setWeekStartDay),
+          // Push exists on Android and iOS only.
+          if (supportsFirebaseMessaging &&
+              _m(l10n.settingsNotifications, '${l10n.prepRemindersName} reminder notification'))
+            TouchRow(
+              icon: Icons.notifications_outlined,
+              title: l10n.settingsNotifications,
+              onTap: () => _open(const NotificationSettingsScreen(), route: '/settings/notifications'),
+            ),
+          if (_m(l10n.myPantry, 'always on hand'))
+            TouchRow(
+              icon: Icons.kitchen_outlined,
+              title: l10n.myPantry,
+              onTap: () => _open(const PantryScreen()),
+            ),
+          if (_m(l10n.settingsShoppingCategories, 'aisle'))
+            TouchRow(
+              icon: Icons.view_list_rounded,
+              title: l10n.settingsShoppingCategories,
+              subtitle: l10n.settingsShoppingCategoriesSubtitle,
+              onTap: () => _open(const ManageShoppingCategoriesScreen(), route: '/settings/shopping-categories'),
+            ),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.allergies,
+        title: l10n.settingsAllergies,
+        summary: s.allergens.isEmpty
+            ? l10n.settingsAllergiesNone
+            : s.allergens.map((a) => a.getLocalizedName(l10n)).join(', '),
+        icon: Icons.warning_amber_rounded,
+        page: const AllergySettingsScreen(),
+        rows: [
+          if (_m(l10n.settingsAllergies, 'allergy allergen'))
+            TouchRow(
+              icon: Icons.warning_amber_rounded,
+              title: l10n.settingsAllergies,
+              subtitle: l10n.settingsAllergiesSubtitle,
+              onTap: () => _open(const AllergySettingsScreen(), route: '/settings/allergies'),
+            ),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.labels,
+        title: l10n.settingsGroupLabels,
+        summary: l10n.settingsGroupLabelsSub,
+        icon: Icons.label_outline_rounded,
+        rows: [
+          if (_m(l10n.settingsManageTags, 'tag label'))
+            TouchRow(
+              icon: Icons.label_outline_rounded,
+              title: l10n.settingsManageTags,
+              onTap: () => _open(const ManageTagsScreen(), route: '/settings/tags'),
+            ),
+          if (_m(l10n.settingsManageCourses, 'course meal'))
+            TouchRow(
+              icon: Icons.restaurant_menu_rounded,
+              title: l10n.settingsManageCourses,
+              onTap: () => _open(const ManageCoursesScreen(), route: '/settings/courses'),
+            ),
+          if (_m(l10n.settingsManageCategories, 'category'))
+            TouchRow(
+              icon: Icons.category_outlined,
+              title: l10n.settingsManageCategories,
+              onTap: () => _open(const ManageCategoriesScreen(), route: '/settings/categories'),
+            ),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.data,
+        title: l10n.settingsGroupData,
+        summary: l10n.settingsGroupDataSub,
+        icon: Icons.cloud_queue_rounded,
+        rows: [
+          if (_m(l10n.settingsExport, 'backup'))
+            TouchRow(
+              icon: Icons.file_upload_outlined,
+              title: l10n.settingsExport,
+              subtitle: l10n.settingsExportSubtitle,
+              chevron: false,
+              onTap: () => _showExportOptions(context, ref),
+            ),
+          if (_m(l10n.settingsImport, 'restore'))
+            TouchRow(
+              icon: Icons.file_download_outlined,
+              title: l10n.settingsImport,
+              subtitle: l10n.settingsImportSubtitle,
+              chevron: false,
+              onTap: () => _showImportOptions(context, ref),
+            ),
+          if (_m(l10n.transferTitle, 'transfer move new device phone'))
+            TouchRow(
+              icon: Icons.swap_horiz_rounded,
+              title: l10n.transferTitle,
+              onTap: () => context.push('/transfer'),
+            ),
+          if (_m(l10n.trashTitle, 'deleted'))
+            TouchRow(
+              icon: Icons.delete_outline_rounded,
+              title: l10n.trashTitle,
+              subtitle: l10n.trashSubtitle,
+              onTap: () => _open(const TrashScreen(), route: '/settings/trash'),
+            ),
+          if (_m(l10n.settingsRestoreDefaults, 'starter recipes default'))
+            TouchRow(
+              icon: Icons.auto_fix_high_rounded,
+              title: l10n.settingsRestoreDefaults,
+              subtitle: l10n.settingsRestoreDefaultsSubtitle,
+              chevron: false,
+              onTap: () => _restoreDefaultRecipes(context, ref),
+            ),
+        ],
+        danger: [
+          if (_m(l10n.settingsDeleteData, 'erase reset'))
+            TouchRow(
+              icon: Icons.delete_forever_outlined,
+              title: l10n.settingsDeleteData,
+              subtitle: l10n.settingsDeleteDataSubtitle,
+              destructive: true,
+              chevron: false,
+              onTap: () => _showResetConfirmation(context, ref),
+            ),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.family,
+        title: l10n.settingsFamily,
+        icon: Icons.people_outline_rounded,
+        page: const FamilyScreen(),
+        rows: [
+          if (_m(l10n.familySharing, '${l10n.settingsFamily} sharing invite members household cookbook list'))
+            TouchRow(
+              icon: Icons.people_outline_rounded,
+              title: l10n.settingsFamily,
+              subtitle: FamilyService.instance.isInFamily ? l10n.familyManage : l10n.familySharingSubtitle,
+              onTap: () => _open(const FamilyScreen(), route: '/settings/family'),
+            ),
+        ],
+      ),
+      _Group(
+        id: SettingsGroup.about,
+        title: l10n.settingsAbout,
+        icon: Icons.info_outline_rounded,
+        page: const AboutScreen(),
+        rows: [
+          if (_m(l10n.settingsAbout, '${l10n.appTitle} version about privacy terms'))
+            TouchRow(
+              icon: Icons.info_outline_rounded,
+              title: l10n.settingsAbout,
+              subtitle: l10n.settingsVersion(ref.watch(appVersionProvider).valueOrNull ?? '...'),
+              onTap: () => _open(const AboutScreen(), route: '/about'),
+            ),
+        ],
+      ),
+    ];
+    return [
+      for (final g in groups)
+        if (g.rows.isNotEmpty || g.danger.isNotEmpty) g,
+    ];
+  }
+
+  List<_Group> _allGroups(AppLocalizations l10n) {
+    final query = _query;
+    _query = '';
+    final all = _groups(l10n);
+    _query = query;
+    return all;
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(settingsProvider);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final auth = ref.watch(authProvider);
-    final isFree = ref.watch(subscriptionProvider).tier == SubscriptionTier.free;
+    final c = context.appColors;
+    final groups = _groups(l10n);
 
-    // FIX: Use untyped list literal so Widget? returns from _section() are accepted.
-    // .whereType<Widget>() at the end filters out nulls.
-    final sections = [
-      // ─── ACCOUNT ───
-      if (_query.isEmpty) _AccountCard(authState: auth, isFree: isFree),
-
-      // ─── APPEARANCE ───
-      _section(title: l10n.settingsAppearance, icon: Icons.palette_outlined, children: [
-        _m(l10n.settingsTheme) ? _ThemeSelectionTile(
-          currentTheme: s.appTheme,
-          onThemeSelected: (t) => ref.read(settingsProvider.notifier).setAppTheme(t),
-        ) : null,
-        _m(l10n.settingsThemeMode) ? _ThemeModeTile(
-          currentMode: s.themeMode,
-          onModeSelected: (m) => ref.read(settingsProvider.notifier).setThemeMode(m),
-        ) : null,
-        _m(l10n.settingsLanguage) ? _LanguageTile(
-          currentLanguage: s.languageCode,
-          onLanguageSelected: (c) => ref.read(settingsProvider.notifier).setLanguage(c),
-        ) : null,
-        _m(l10n.textSize, 'accessibility font') ? _TextScaleTile(
-          currentScale: s.textScaleFactor,
-          onScaleChanged: (v) => ref.read(settingsProvider.notifier).setTextScaleFactor(v),
-        ) : null,
-        _m(l10n.nutritionDisplay) ? _Tile(
-          icon: Icons.tune, title: l10n.nutritionDisplay, subtitle: l10n.nutritionDisplaySubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const NutritionSettingsScreen(), maxWidth: 600, maxHeight: 500);
-            } else {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NutritionSettingsScreen()));
-            }
-          },
-        ) : null,
-        _m(l10n.settingsWeekStartDay) ? _WeekStartDayTile(
-          currentDay: s.weekStartDay,
-          onDaySelected: (d) => ref.read(settingsProvider.notifier).setWeekStartDay(d),
-        ) : null,
-        // Every section of Home, the "What are you craving?" button and what
-        // goes into "Jump back in" (once Settings > Quick Access).
-        _m(l10n.settingsHomeScreen,
-            '${l10n.settingsHomeScreenSubtitle} ${l10n.settingsQuickAccess} ${l10n.settingsSurpriseMe} '
-            '${l10n.cravingCardTitle} ${l10n.homeJumpBackIn} quick access surprise dashboard') ? _Tile(
-          icon: Icons.dashboard_customize_outlined, title: l10n.settingsHomeScreen,
-          subtitle: l10n.settingsHomeScreenSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const HomeScreenSettingsScreen(), maxWidth: 700, maxHeight: 640);
-            } else {
-              context.push(homeScreenSettingsPath);
-            }
-          },
-        ) : null,
-      ]),
-
-      // ─── RECIPES ───
-      _section(title: l10n.settingsRecipes, icon: Icons.menu_book_outlined, children: [
-        _m(l10n.settingsIngredientLayout) ? _Tile(
-          icon: Icons.format_align_left, title: l10n.settingsIngredientLayout,
-          subtitle: s.ingredientLayout == IngredientLayout.columnar ? l10n.ingredientLayoutColumnar : l10n.ingredientLayoutInline,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const IngredientLayoutSettingsScreen(), maxWidth: 700, maxHeight: 500);
-            } else {
-              context.push('/settings/ingredient-layout');
-            }
-          },
-        ) : null,
-        _m(l10n.settingsMeasurements, 'metric imperial') ? _MeasurementSystemTile(
-          currentSystem: s.measurementSystem,
-          onSystemSelected: (v) => ref.read(settingsProvider.notifier).setMeasurementSystem(v),
-        ) : null,
-        _m('Auto-convert recipe units', 'convert units original metric imperial default') ? SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          secondary: _SettingIcon(Icons.swap_horiz, color: Theme.of(context).accentText),
-          title: const Text('Auto-convert recipe units', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-          subtitle: Text(
-            s.autoConvertUnits
-                ? 'Automatically convert ingredients to ${s.measurementSystem.displayName}'
-                : 'Off: always keep each recipe in its original units',
-            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+    // One group as its own page.
+    if (widget.group != null) {
+      final g = groups.firstWhere((g) => g.id == widget.group);
+      return Scaffold(
+        backgroundColor: c.surface,
+        appBar: touchAppBar(context, g.title),
+        body: Responsive.constrainWidth(
+          context,
+          maxWidth: Responsive.settingsListMaxWidth,
+          child: ListView(
+            padding: const EdgeInsets.only(top: Space.sm, bottom: Space.huge),
+            children: [_GroupRows(g)],
           ),
-          value: s.autoConvertUnits,
-          onChanged: (v) => ref.read(settingsProvider.notifier).setAutoConvertUnits(v),
-        ) : null,
-        _m(l10n.settingsAllergies, 'allergy') ? _Tile(
-          icon: Icons.warning_amber,
-          title: l10n.settingsAllergies,
-          subtitle: l10n.settingsAllergiesSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const AllergySettingsScreen(), maxWidth: 800, maxHeight: 600);
-            } else {
-              context.push('/settings/allergies');
-            }
-          },
-        ) : null,
-      ]),
-
-      // ─── SHOPPING & PLANNING ───
-      _section(title: l10n.settingsShoppingPlanning, icon: Icons.shopping_cart_outlined, children: [
-        _m(l10n.settingsHouseholdServings, 'people servings family meal plan') ? _HouseholdServingsTile(
-          people: s.householdServings,
-          onChanged: (n) => ref.read(settingsProvider.notifier).setHouseholdServings(n),
-        ) : null,
-        _m(l10n.myPantry, 'always on hand') ? _Tile(
-          icon: Icons.kitchen, title: l10n.myPantry, subtitle: l10n.itemsAlwaysOnHand,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const PantryScreen(), maxWidth: 800, maxHeight: 600);
-            } else {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const PantryScreen()));
-            }
-          },
-        ) : null,
-        _m(l10n.settingsShoppingCategories) ? _Tile(
-          icon: Icons.view_list, title: l10n.settingsShoppingCategories, subtitle: l10n.settingsShoppingCategoriesSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const ManageShoppingCategoriesScreen(), maxWidth: 700, maxHeight: 550);
-            } else {
-              context.push('/settings/shopping-categories');
-            }
-          },
-        ) : null,
-        _m(l10n.trashTitle, 'deleted') ? _Tile(
-          icon: Icons.delete_outline, title: l10n.trashTitle, subtitle: l10n.trashSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const TrashScreen(), maxWidth: 800, maxHeight: 600);
-            } else {
-              context.push('/settings/trash');
-            }
-          },
-        ) : null,
-      ]),
-
-      // ─── NOTIFICATIONS ─── (push exists on Android and iOS only)
-      if (supportsFirebaseMessaging)
-        _section(title: l10n.settingsNotifications, icon: Icons.notifications_outlined, children: [
-          _Tile(
-            icon: Icons.notifications_outlined,
-            title: l10n.settingsNotifications,
-            subtitle: l10n.settingsNotifManagePreferences,
-            onTap: () {
-              if (Responsive.isDesktopLayout(context)) {
-                _openSettingsPanel(const NotificationSettingsScreen(), maxWidth: 600, maxHeight: 640);
-              } else {
-                context.push('/settings/notifications');
-              }
-            },
-          ),
-        ]),
-
-      // ─── MANAGE ───
-      _section(title: l10n.settingsManage, icon: Icons.tune, children: [
-        _m(l10n.settingsManageTags, 'tag label') ? _Tile(
-          icon: Icons.local_offer_outlined, title: l10n.settingsManageTags, subtitle: l10n.settingsManageTagsSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const ManageTagsScreen(), maxWidth: 800, maxHeight: 600);
-            } else {
-              context.push('/settings/tags');
-            }
-          },
-        ) : null,
-        _m(l10n.settingsManageCourses, 'course meal') ? _Tile(
-          icon: Icons.restaurant_menu, title: l10n.settingsManageCourses, subtitle: l10n.settingsManageCoursesSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const ManageCoursesScreen(), maxWidth: 700, maxHeight: 550);
-            } else {
-              context.push('/settings/courses');
-            }
-          },
-        ) : null,
-        _m(l10n.settingsManageCategories, 'category') ? _Tile(
-          icon: Icons.category_outlined, title: l10n.settingsManageCategories, subtitle: l10n.settingsManageCategoriesSubtitle,
-          onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _openSettingsPanel(const ManageCategoriesScreen(), maxWidth: 700, maxHeight: 550);
-            } else {
-              context.push('/settings/categories');
-            }
-          },
-        ) : null,
-      ]),
-
-      // ─── FAMILY ───
-      if (_query.isEmpty || _m(l10n.settingsFamily, 'sharing invite members household'))
-        _section(title: l10n.settingsFamily, icon: Icons.family_restroom, children: [
-          _m(l10n.familySharing, 'invite share cookbook list') ? _Tile(
-            icon: Icons.family_restroom, title: l10n.familySharing,
-            subtitle: FamilyService.instance.isInFamily
-                ? l10n.familyManage
-                : l10n.familySharingSubtitle,
-            onTap: () {
-              if (Responsive.isDesktopLayout(context)) {
-                _openSettingsPanel(const FamilyScreen(), maxWidth: 700, maxHeight: 550);
-              } else {
-                context.push('/settings/family');
-              }
-            },
-          ) : null,
-        ]),
-
-      // ─── DATA ───
-      _section(title: l10n.settingsData, icon: Icons.storage_outlined, children: [
-        _m(l10n.settingsExport, 'backup') ? _Tile(
-          icon: Icons.file_upload_outlined, title: l10n.settingsExport, subtitle: l10n.settingsExportSubtitle,
-          onTap: () => _showExportOptions(context, ref),
-        ) : null,
-        _m(l10n.settingsImport, 'restore') ? _Tile(
-          icon: Icons.file_download_outlined, title: l10n.settingsImport, subtitle: l10n.settingsImportSubtitle,
-          onTap: () => _showImportOptions(context, ref),
-        ) : null,
-        _m(l10n.settingsRestoreDefaults, 'starter recipes default') ? _Tile(
-          icon: Icons.auto_fix_high_rounded, title: l10n.settingsRestoreDefaults, subtitle: l10n.settingsRestoreDefaultsSubtitle,
-          onTap: () => _restoreDefaultRecipes(context, ref),
-        ) : null,
-        _m(l10n.settingsDeleteData, 'erase reset') ? _Tile(
-          icon: Icons.delete_forever_outlined, title: l10n.settingsDeleteData, subtitle: l10n.settingsDeleteDataSubtitle,
-          titleColor: theme.colorScheme.error,
-          onTap: () => _showResetConfirmation(context, ref),
-        ) : null,
-      ]),
-
-      // TODO: Kitchen Buddy — hidden for now. Finish if app grows and community wants it.
-      // See lib/ui/screens/kitchen_buddy/, lib/ui/widgets/kitchen_buddy/
-
-      // ─── ABOUT ───
-      if (_query.isEmpty || _m(l10n.appTitle, 'version about'))
-        _Section(title: l10n.settingsAbout, icon: Icons.info_outline, children: [
-          _Tile(
-            icon: Icons.info_outline, title: l10n.appTitle,
-            subtitle: l10n.settingsVersion(ref.watch(appVersionProvider).valueOrNull ?? '...'),
-            onTap: () => context.push('/about'),
-          ),
-        ]),
-    ].whereType<Widget>().toList();
+        ),
+      );
+    }
 
     if (Responsive.isDesktopLayout(context)) {
-      return _buildDesktop(context, sections, auth);
+      return _buildDesktop(context, groups, ref.watch(authProvider));
     }
 
     return Scaffold(
+      backgroundColor: c.surface,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             floating: true, snap: true,
             centerTitle: false,
-            backgroundColor: context.appColors.surface,
-            title: Text(
-              l10n.settingsTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.3,
-                color: context.appColors.textPrimary,
-              ),
-            ),
+            backgroundColor: c.surface,
+            titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+            title: TouchPageTitle(l10n.settingsTitle),
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(60),
               child: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: Padding(
@@ -402,25 +434,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               )),
             ),
           ),
-          if (sections.isEmpty)
+          if (groups.isEmpty)
             SliverFillRemaining(
+              hasScrollBody: false,
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.search_off, size: 48, color: theme.colorScheme.outline),
-                    const SizedBox(height: 12),
-                    Text(l10n.settingsNoMatchingSettings,
-                        style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline)),
-                  ],
-                ),
+                child: Text(l10n.settingsNoMatchingSettings, style: TextStyle(fontSize: 16, color: c.textSecondary)),
               ),
             )
           else
             SliverToBoxAdapter(
               child: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: Padding(
                 padding: const EdgeInsets.only(bottom: 40),
-                child: Column(children: sections),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _query.isNotEmpty
+                      ? [
+                          for (final g in groups) ...[TouchGroupLabel(g.title), _GroupRows(g)],
+                        ]
+                      : _overview(l10n, groups),
+                ),
               )),
             ),
         ],
@@ -428,23 +460,79 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  // ─── DESKTOP: section list + page (like System Settings) ───
-
-  void _selectDesktopSection(String key) {
-    _paneNavKey.currentState?.popUntil((r) => r.isFirst);
-    setState(() => _desktopSection = key);
+  /// The first page on phones: who you are, then one row per group.
+  List<Widget> _overview(AppLocalizations l10n, List<_Group> groups) {
+    final auth = ref.watch(authProvider);
+    final plan = ref.watch(subscriptionProvider);
+    Widget row(_Group g) => TouchRow(
+          icon: g.icon,
+          title: g.title,
+          subtitle: g.summary,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => SettingsScreen(group: g.id)),
+          ),
+        );
+    const own = {SettingsGroup.family, SettingsGroup.about};
+    return [
+      const SizedBox(height: Space.sm),
+      TouchGroup(children: [
+        TouchRow(
+          icon: Icons.person_outline_rounded,
+          title: auth.isSignedIn ? l10n.accountTitle : l10n.signIn,
+          subtitle: auth.isSignedIn ? auth.user?.email : l10n.menuSignInSync,
+          onTap: () => context.push('/settings/account'),
+        ),
+        TouchRow(
+          icon: Icons.workspace_premium_outlined,
+          title: plan.isPro ? plan.tier.localizedName(l10n) : l10n.tierPremiumName,
+          subtitle: plan.isPro ? l10n.manageSubscription : l10n.premiumOnceNote,
+          onTap: () => plan.isPro ? showSubscriptionSheet(context, ref, plan) : context.push('/upgrade'),
+        ),
+      ]),
+      const SizedBox(height: Space.lg),
+      TouchGroup(children: [
+        for (final g in groups)
+          if (!own.contains(g.id))
+            // A group that is one page opens that page.
+            g.page == null
+                ? row(g)
+                : TouchRow(
+                    icon: g.icon,
+                    title: g.title,
+                    subtitle: g.summary,
+                    onTap: (g.rows.first as TouchRow).onTap,
+                  ),
+      ]),
+      const SizedBox(height: Space.lg),
+      TouchGroup(children: [
+        for (final g in groups)
+          if (own.contains(g.id)) ...g.rows,
+      ]),
+    ];
   }
 
-  Widget _buildDesktop(BuildContext context, List<Widget> sections, AuthState auth) {
+  // ─── DESKTOP: group list + page (like System Settings) ───
+
+  void _selectDesktop({SettingsGroup? group}) {
+    _paneNavKey.currentState?.popUntil((r) => r.isFirst);
+    if (_query.isNotEmpty) _searchController.clear();
+    setState(() {
+      _query = '';
+      _showAccount = group == null;
+      _desktopGroup = group;
+    });
+  }
+
+  Widget _buildDesktop(BuildContext context, List<_Group> groups, AuthState auth) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
-    final named = sections.whereType<_Section>().toList();
-    final selectedKey = _desktopSection ?? (named.isNotEmpty ? named.first.title : _accountKey);
-    final selected = named.where((s) => s.title == selectedKey).firstOrNull;
+    final selected = _showAccount
+        ? null
+        : groups.where((g) => g.id == _desktopGroup).firstOrNull ?? groups.firstOrNull;
 
     Widget page;
     if (_query.isNotEmpty) {
-      page = named.isEmpty
+      page = groups.isEmpty
           ? Center(
               child: Text(l10n.settingsNoMatchingSettings,
                   style: TextStyle(color: c.textTertiary)),
@@ -455,11 +543,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               bottom: Space.huge,
               builder: (context, pad) => ListView(
                 padding: pad,
-                children: [for (final s in named) s],
+                children: [
+                  for (final g in groups) ...[TouchGroupLabel(g.title), _GroupRows(g)],
+                ],
               ),
             );
-    } else if (selectedKey == _accountKey || selected == null) {
+    } else if (selected == null) {
       page = const AccountScreen();
+    } else if (selected.page != null) {
+      page = selected.page!;
     } else {
       page = Responsive.constrainScrollable(
         maxWidth: 720,
@@ -470,22 +562,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: pad,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.sm),
-              child: Text(
-                selected.title,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: c.textPrimary,
-                    ),
-              ),
+              padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
+              child: TouchPageTitle(selected.title),
             ),
-            _Section(
-              title: selected.title,
-              icon: selected.icon,
-              showTitle: false,
-              children: selected.children,
-            ),
+            _GroupRows(selected),
           ],
         ),
       );
@@ -528,10 +608,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: Space.md),
                   // Account
                   Material(
-                    color: selectedKey == _accountKey && _query.isEmpty ? c.selectedFill : Colors.transparent,
+                    color: _showAccount && _query.isEmpty ? c.selectedFill : Colors.transparent,
                     borderRadius: Radii.mdAll,
                     child: InkWell(
-                      onTap: () => _selectDesktopSection(_accountKey),
+                      onTap: () => _selectDesktop(),
                       borderRadius: Radii.mdAll,
                       hoverColor: c.hoverFill,
                       splashFactory: NoSplash.splashFactory,
@@ -575,20 +655,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: Space.sm),
-                  for (final section in named)
+                  // While searching, every group stays in the list.
+                  for (final g in _query.isEmpty ? groups : _allGroups(l10n))
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 1),
                       child: NavRow(
-                        icon: section.icon,
-                        label: section.title,
-                        selected: _query.isEmpty && section.title == selectedKey,
-                        onTap: () {
-                          if (_query.isNotEmpty) {
-                            _searchController.clear();
-                            _query = '';
-                          }
-                          _selectDesktopSection(section.title);
-                        },
+                        icon: g.icon,
+                        label: g.title,
+                        selected: _query.isEmpty && g.id == selected?.id,
+                        onTap: () => _selectDesktop(group: g.id),
                       ),
                     ),
                 ],
@@ -728,7 +803,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       borderRadius: SheetPresentation.surfaceRadius(sheetCtx),
       child: SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsImport, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+          _SheetTitle(l10n.settingsImport),
           ListTile(
             leading: const Icon(Icons.file_open), title: Text(l10n.importFromFile), subtitle: Text(l10n.importFromFileSubtitle),
             onTap: () async {
@@ -744,8 +819,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.sync_rounded),
-            title: const Text('Import & update existing'),
-            subtitle: const Text('Updates matching cookbooks and recipes in place, adds new ones'),
+            title: Text(l10n.importUpdateTitle),
+            subtitle: Text(l10n.importUpdateSub),
             onTap: () async {
               Navigator.pop(sheetCtx);
               final result = await restoreBackupWithProgress(
@@ -997,8 +1072,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         if (!await deleteAccountThenData(db)) {
           // Offline or a server error: the account is still there, so
           // nothing here was deleted either. Say so and let them retry.
+          if (progress != null && progress.isActive) progress.navigator?.removeRoute(progress);
           if (context.mounted) {
-            Navigator.of(context, rootNavigator: true).maybePop(); // drop progress dialog
             AppSnackbar.error(context, l10n.deleteAllDataAccountFailed);
           }
           return;
@@ -1038,86 +1113,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-}
-
-// ════════════════════════════════════════════
-//  ACCOUNT CARD
-// ════════════════════════════════════════════
-
-class _AccountCard extends ConsumerWidget {
-  final AuthState authState;
-  final bool isFree;
-  const _AccountCard({required this.authState, required this.isFree});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final isIn = authState.isSignedIn;
-    final user = authState.user;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      child: Material(
-        color: context.appColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: Radii.lgAll,
-          side: BorderSide(color: context.appColors.hairline),
-        ),
-        child: InkWell(
-          onTap: () => context.push('/settings/account'),
-          borderRadius: Radii.lgAll,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-            child: Row(children: [
-              Container(
-                width: 48, height: 48,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.primary.withValues(alpha: 0.15)),
-                child: isIn && user?.avatarUrl != null && user!.avatarUrl!.isNotEmpty
-                    ? ClipOval(child: Image.network(user.avatarUrl!, width: 48, height: 48, fit: BoxFit.cover, cacheWidth: 96, cacheHeight: 96, errorBuilder: (_, __, ___) => _avatar(theme, user.displayName)))
-                    : _avatar(theme, user?.displayName),
-              ),
-              const SizedBox(width: 14),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(child: Text(isIn ? (user?.displayName ?? l10n.settingsUserFallback) : l10n.signIn, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  const SizedBox(width: 8),
-                  const _TierBadge(),
-                ]),
-                const SizedBox(height: 2),
-                Text(isIn ? (user?.email ?? '') : l10n.signInDescription, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ])),
-              Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _avatar(ThemeData theme, String? name) {
-    return Center(child: Text((name != null && name.isNotEmpty) ? name[0].toUpperCase() : '?',
-        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.accentText)));
-  }
-}
-
-class _TierBadge extends ConsumerWidget {
-  const _TierBadge();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final tier = ref.watch(subscriptionProvider).tier;
-    final (label, color) = switch (tier) {
-      SubscriptionTier.free => (l10n.tierFree, Theme.of(context).colorScheme.outline),
-      SubscriptionTier.premium => (l10n.tierPremium, Theme.of(context).accentText),
-      SubscriptionTier.family => (l10n.tierFamily, Colors.deepPurple),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-      child: Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: color)),
-    );
-  }
 }
 
 // ════════════════════════════════════════════
@@ -1165,106 +1160,59 @@ class _SettingsPaneRoot extends StatelessWidget {
   }
 }
 
-class _Section extends StatelessWidget {
+/// A group of settings: its rows, and [danger] rows in a card of their own.
+class _Group {
+  final SettingsGroup id;
   final String title;
+  final String? summary;
   final IconData icon;
-  final List<Widget> children;
+  final List<Widget> rows;
+  final List<Widget> danger;
 
-  /// False when the page already titles the section (desktop pane).
-  final bool showTitle;
-  const _Section({required this.title, required this.icon, required this.children, this.showTitle = true});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (!Responsive.isDesktopLayout(context)) {
-      // Phone / tablet: the design language's grouped list — a quiet label
-      // and a hairline card with inset hairlines between rows.
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (showTitle) TouchGroupLabel(title),
-        TouchGroup(children: children),
-      ]);
-    }
-    final isDark = theme.brightness == Brightness.dark;
-    final bg = isDark ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.surfaceContainerLowest;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (showTitle) Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-        child: Row(children: [
-          Icon(icon, size: 14, color: theme.colorScheme.outline),
-          const SizedBox(width: 6),
-          Text(title.toUpperCase(), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
-        ]),
-      ),
-      Container(
-        margin: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.3 : 0.5), width: 0.5)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: [
-          for (int i = 0; i < children.length; i++) ...[
-            children[i],
-            if (i < children.length - 1) Divider(height: 0.5, thickness: 0.5, indent: 56, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-          ],
-        ]),
-      ),
-    ]);
-  }
+  /// The whole group is this one page.
+  final Widget? page;
+  const _Group({
+    required this.id,
+    required this.title,
+    required this.icon,
+    required this.rows,
+    this.summary,
+    this.danger = const [],
+    this.page,
+  });
 }
 
-class _Tile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color? titleColor;
-  const _Tile({required this.icon, required this.title, required this.subtitle, required this.onTap, this.titleColor});
+class _GroupRows extends StatelessWidget {
+  final _Group group;
+  const _GroupRows(this.group);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (!Responsive.isDesktopLayout(context)) {
-      return TouchRow(
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        destructive: titleColor != null,
-        onTap: onTap,
-      );
-    }
-    final c = titleColor ?? theme.colorScheme.primary;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(icon, color: c),
-      title: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: titleColor)),
-      subtitle: Text(subtitle, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
-      onTap: onTap,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TouchGroup(children: group.rows),
+        if (group.rows.isNotEmpty && group.danger.isNotEmpty) const SizedBox(height: Space.lg),
+        TouchGroup(children: group.danger),
+      ],
     );
   }
 }
 
-/// Leading icon of a settings row: a tinted square on desktop, the plain
-/// quiet icon of the touch list on phones and tablets.
-class _SettingIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  const _SettingIcon(this.icon, {required this.color});
+/// The title of a picker sheet.
+class _SheetTitle extends StatelessWidget {
+  final String text;
+  const _SheetTitle(this.text);
 
   @override
-  Widget build(BuildContext context) {
-    if (!Responsive.isDesktopLayout(context)) {
-      return SizedBox(
-        width: 24,
-        child: Icon(icon, size: 21, color: context.appColors.textSecondary),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 21, fontWeight: FontWeight.w600),
+        ),
       );
-    }
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-      child: Icon(icon, size: 20, color: color),
-    );
-  }
 }
 
 class _ResetOptionTile extends StatelessWidget {
@@ -1324,14 +1272,12 @@ class _TextScaleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.text_fields_rounded, color: theme.accentText),
-      title: Text(l10n.textSize, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(_label(l10n), style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
+    return TouchRow(
+      icon: Icons.text_fields_rounded,
+      title: l10n.textSize,
+      value: _label(l10n),
+      chevron: false,
       onTap: () => _showPicker(context),
     );
   }
@@ -1346,7 +1292,7 @@ class _TextScaleTile extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SheetHandle(top: 0),
           const SizedBox(height: 20),
-          Text(l10n.textSize, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          _SheetTitle(l10n.textSize),
           const SizedBox(height: 8),
           Text(l10n.settingsTextSizeSubtitle, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 24),
@@ -1377,173 +1323,6 @@ class _TextScaleTile extends StatelessWidget {
 }
 
 // ════════════════════════════════════════════
-//  THEME SELECTION TILE + CARD
-// ════════════════════════════════════════════
-
-class _ThemeSelectionTile extends ConsumerWidget {
-  final AppColorTheme currentTheme;
-  final ValueChanged<AppColorTheme> onThemeSelected;
-  const _ThemeSelectionTile({required this.currentTheme, required this.onThemeSelected});
-
-  String _name(BuildContext context, AppColorTheme t) {
-    final l = AppLocalizations.of(context)!;
-    return switch (t) {
-      AppColorTheme.spellbook => l.themeSpellbook,
-      AppColorTheme.custom => l.themeCustom,
-      AppColorTheme.forest => l.themeForest,
-      AppColorTheme.ocean => l.themeOcean,
-      AppColorTheme.sunset => l.themeSunset,
-      AppColorTheme.midnight => l.themeMidnight,
-      AppColorTheme.rose => l.themeRose,
-      AppColorTheme.frost => l.themeFrost,
-      AppColorTheme.ember => l.themeEmber,
-      AppColorTheme.spring => l.themeSpring,
-      AppColorTheme.alchemist => l.themeAlchemist,
-      AppColorTheme.matcha => l.themeMatcha,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.palette_outlined, color: theme.accentText),
-      title: Text(l10n.settingsTheme, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text('${currentTheme.emoji} ${_name(context, currentTheme)}', style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
-      onTap: () => _showPicker(context, ref),
-    );
-  }
-
-  void _showPicker(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final tier = ref.read(subscriptionProvider).tier;
-    final isPremium = tier.index >= SubscriptionTier.premium.index;
-    Responsive.showAdaptiveSheet(context, builder: (context) => DraggableScrollableSheet(
-      expand: false, initialChildSize: 0.7, maxChildSize: 0.9, minChildSize: 0.4,
-      builder: (context, sc) => SafeArea(child: Column(children: [
-        const SizedBox(height: 8),
-        const SheetHandle(top: 0),
-        Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsTheme, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-        Expanded(child: GridView.builder(
-          controller: sc, padding: const EdgeInsets.symmetric(horizontal: 16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.5, crossAxisSpacing: 12, mainAxisSpacing: 12),
-          itemCount: AppColorTheme.values.length,
-          itemBuilder: (context, i) {
-            final t = AppColorTheme.values[i];
-            return _ThemeCard(
-              theme: t,
-              label: _name(context, t),
-              isSelected: currentTheme == t,
-              isPremiumLocked: t.isCustom && !isPremium,
-              onTap: () {
-                if (t.isCustom && !isPremium) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context)!.appearanceCustomThemeRequiresPremium)),
-                  );
-                } else if (t.isCustom) {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomThemeScreen()));
-                } else {
-                  onThemeSelected(t);
-                  Navigator.pop(context);
-                }
-              },
-            );
-          },
-        )),
-        const SizedBox(height: 16),
-      ])),
-    ));
-  }
-}
-
-
-class _ThemeCard extends StatelessWidget {
-  final AppColorTheme theme; final String label; final bool isSelected; final bool isPremiumLocked; final VoidCallback onTap;
-  const _ThemeCard({required this.theme, required this.label, required this.isSelected, required this.onTap, this.isPremiumLocked = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = Theme.of(context);
-    return GestureDetector(onTap: onTap, child: AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isSelected ? ui.colorScheme.primary : Colors.transparent, width: isSelected ? 3 : 0),
-        boxShadow: isSelected ? [BoxShadow(color: ui.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8)] : [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 4)],
-      ),
-      child: ClipRRect(borderRadius: BorderRadius.circular(isSelected ? 11 : 14), child: Stack(fit: StackFit.expand, children: [
-        Image.asset(theme.bannerAsset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: theme.seedColor.withValues(alpha: 0.3))),
-        // Premium lock badge
-        if (isPremiumLocked)
-          Positioned(top: 8, left: 8, child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(8)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.lock_rounded, color: Colors.amber, size: 12),
-              const SizedBox(width: 2),
-              Text(AppLocalizations.of(context)!.appearancePremiumBadge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
-            ]),
-          )),
-        Positioned(left: 0, right: 0, bottom: 0, child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: 0.0), Colors.black.withValues(alpha: 0.65)])),
-          child: Row(children: [
-            Text(theme.emoji, style: const TextStyle(fontSize: 14)), const SizedBox(width: 4),
-            Expanded(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 4, color: Colors.black)]), overflow: TextOverflow.ellipsis)),
-            if (isSelected) const Icon(Icons.check_circle, color: Colors.white, size: 18),
-          ]),
-        )),
-      ])),
-    ));
-  }
-}
-
-// ════════════════════════════════════════════
-//  THEME MODE TILE
-// ════════════════════════════════════════════
-
-class _ThemeModeTile extends StatelessWidget {
-  final ThemeMode currentMode;
-  final ValueChanged<ThemeMode> onModeSelected;
-  const _ThemeModeTile({required this.currentMode, required this.onModeSelected});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final (subtitle, icon) = switch (currentMode) {
-      ThemeMode.system => (l10n.settingsThemeModeSystem, Icons.brightness_auto),
-      ThemeMode.light => (l10n.settingsThemeModeLight, Icons.light_mode),
-      ThemeMode.dark => (l10n.settingsThemeModeDark, Icons.dark_mode),
-    };
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(icon, color: theme.accentText),
-      title: Text(l10n.settingsThemeMode, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(subtitle, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
-      onTap: () {
-        Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsThemeMode, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-          for (final m in ThemeMode.values)
-            ListTile(
-              leading: Icon(switch (m) { ThemeMode.system => Icons.brightness_auto, ThemeMode.light => Icons.light_mode, ThemeMode.dark => Icons.dark_mode }),
-              title: Text(switch (m) { ThemeMode.system => l10n.settingsThemeModeSystem, ThemeMode.light => l10n.settingsThemeModeLight, ThemeMode.dark => l10n.settingsThemeModeDark }),
-              trailing: currentMode == m ? Icon(Icons.check, color: theme.accentText) : null,
-              onTap: () { onModeSelected(m); Navigator.pop(context); },
-            ),
-          const SizedBox(height: 16),
-        ])));
-      },
-    );
-  }
-}
-
-// ════════════════════════════════════════════
 //  MEASUREMENT SYSTEM TILE
 // ════════════════════════════════════════════
 
@@ -1556,15 +1335,14 @@ class _MeasurementSystemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.straighten, color: theme.accentText),
-      title: Text(l10n.settingsMeasurements, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(currentSystem.displayName, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
+    return TouchRow(
+      icon: Icons.straighten,
+      title: l10n.settingsMeasurements,
+      value: currentSystem == MeasurementSystem.us ? l10n.settingsMeasurementsUS : l10n.settingsMeasurementsMetric,
+      chevron: false,
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsMeasurements, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+          _SheetTitle(l10n.settingsMeasurements),
           ListTile(leading: const Text('\u{1F1FA}\u{1F1F8}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsUS), subtitle: Text(l10n.usUnits), trailing: currentSystem == MeasurementSystem.us ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.us); Navigator.pop(context); }),
           ListTile(leading: const Text('\u{1F30D}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsMetric), subtitle: Text(l10n.metricUnits), trailing: currentSystem == MeasurementSystem.metric ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.metric); Navigator.pop(context); }),
           const SizedBox(height: 16),
@@ -1592,15 +1370,14 @@ class _WeekStartDayTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.calendar_today, color: theme.accentText),
-      title: Text(l10n.settingsWeekStartDay, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(_name(context, currentDay), style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
+    return TouchRow(
+      icon: Icons.calendar_today,
+      title: l10n.settingsWeekStartDay,
+      value: _name(context, currentDay),
+      chevron: false,
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsWeekStartDay, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+          _SheetTitle(l10n.settingsWeekStartDay),
           for (final d in [1,2,3,4,5,6,7])
             ListTile(title: Text(_name(context, d)), trailing: currentDay == d ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onDaySelected(d); Navigator.pop(context); }),
           const SizedBox(height: 16),
@@ -1623,17 +1400,12 @@ class _HouseholdServingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.people_alt_outlined, color: theme.accentText),
-      title: Text(l10n.settingsHouseholdServings, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(
-        people > 0 ? l10n.plannedServingsPeople(people) : l10n.settingsHouseholdServingsUnset,
-        style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
-      ),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
+    return TouchRow(
+      icon: Icons.people_alt_outlined,
+      title: l10n.settingsHouseholdServings,
+      value: people > 0 ? l10n.plannedServingsPeople(people) : l10n.settingsHouseholdServingsUnset,
+      chevron: false,
       onTap: () => _showPicker(context),
     );
   }
@@ -1648,7 +1420,7 @@ class _HouseholdServingsTile extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SheetHandle(top: 0),
           const SizedBox(height: 20),
-          Text(l10n.settingsHouseholdServings, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          _SheetTitle(l10n.settingsHouseholdServings),
           const SizedBox(height: 8),
           Text(
             l10n.settingsHouseholdServingsHint,
@@ -1699,20 +1471,18 @@ class _LanguageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.language, color: theme.accentText),
-      title: Text(l10n.settingsLanguage, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(_currentName ?? '\u{1F310} ${l10n.settingsSystemLanguage}', style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-      trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
+    return TouchRow(
+      icon: Icons.language,
+      title: l10n.settingsLanguage,
+      value: _currentName ?? '\u{1F310} ${l10n.settingsSystemLanguage}',
+      chevron: false,
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => DraggableScrollableSheet(
           expand: false, initialChildSize: 0.6, maxChildSize: 0.85, minChildSize: 0.3,
           builder: (context, sc) => SafeArea(child: Column(children: [
             const SizedBox(height: 8),
             const SheetHandle(top: 0),
-            Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsLanguage, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+            _SheetTitle(l10n.settingsLanguage),
             Expanded(child: ListView(controller: sc, children: [
               ...supportedLanguages.map((lang) => ListTile(
                 leading: Text(lang.flag, style: const TextStyle(fontSize: 24)),
@@ -1729,73 +1499,6 @@ class _LanguageTile extends StatelessWidget {
   }
 }
 
-
-// ════════════════════════════════════════════
-//  ADVANCED SETTINGS SCREEN (route target)
-// ════════════════════════════════════════════
-
-void _showSettingsPanel(BuildContext context, Widget screen, {double maxWidth = 800, double maxHeight = 600}) {
-  showDialog(
-    context: context,
-    barrierColor: Colors.black54,
-    builder: (_) => Center(
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        elevation: 8,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
-          child: screen,
-        ),
-      ),
-    ),
-  );
-}
-
-class AdvancedSettingsScreen extends StatelessWidget {
-  const AdvancedSettingsScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsAdvanced)),
-      body: ListView(children: [
-        _Section(title: l10n.settingsManageSection, icon: Icons.tune, children: [
-          _Tile(icon: Icons.local_offer_outlined, title: l10n.settingsManageTags, subtitle: l10n.settingsManageTagsSubtitle, onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _showSettingsPanel(context, const ManageTagsScreen(), maxWidth: 800, maxHeight: 600);
-            } else {
-              context.push('/settings/tags');
-            }
-          }),
-          _Tile(icon: Icons.restaurant_menu, title: l10n.settingsManageCourses, subtitle: l10n.settingsManageCoursesSubtitle, onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _showSettingsPanel(context, const ManageCoursesScreen(), maxWidth: 700, maxHeight: 550);
-            } else {
-              context.push('/settings/courses');
-            }
-          }),
-          _Tile(icon: Icons.category_outlined, title: l10n.settingsManageCategories, subtitle: l10n.settingsManageCategoriesSubtitle, onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _showSettingsPanel(context, const ManageCategoriesScreen(), maxWidth: 700, maxHeight: 550);
-            } else {
-              context.push('/settings/categories');
-            }
-          }),
-          _Tile(icon: Icons.view_list, title: l10n.settingsShoppingCategories, subtitle: l10n.settingsShoppingCategoriesSubtitle, onTap: () {
-            if (Responsive.isDesktopLayout(context)) {
-              _showSettingsPanel(context, const ManageShoppingCategoriesScreen(), maxWidth: 700, maxHeight: 550);
-            } else {
-              context.push('/settings/shopping-categories');
-            }
-          }),
-        ]),
-        const SizedBox(height: 32),
-      ]),
-    );
-  }
-}
 
 // ════════════════════════════════════════════
 //  EXPORT OPTIONS SHEET
@@ -1844,7 +1547,7 @@ class _ExportOptionsSheetState extends State<_ExportOptionsSheet> {
       child: SafeArea(child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(l.settingsExport, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          _SheetTitle(l.settingsExport),
           const SizedBox(height: 12),
 
           // ── Primary: save backup to device (normal "Save as…") ──

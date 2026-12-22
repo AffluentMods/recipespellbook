@@ -14173,4 +14173,82 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => 'Inni dostaną kopię w dzisiejszej postaci. Zmiany możesz opublikować później.';
+
+  @override
+  String get settingsGroupLook => 'Wygląd i tekst';
+
+  @override
+  String get settingsGroupLookSub => 'Motyw, rozmiar tekstu, język';
+
+  @override
+  String get settingsGroupRecipesSub => 'Jednostki, składniki, wartości odżywcze';
+
+  @override
+  String get settingsGroupPlanningSub => 'Działy, spiżarnia, przypomnienia';
+
+  @override
+  String get settingsGroupLabels => 'Tagi i kategorie';
+
+  @override
+  String get settingsGroupLabelsSub => 'Jak porządkowane są przepisy';
+
+  @override
+  String get settingsGroupData => 'Kopia zapasowa i dane';
+
+  @override
+  String get settingsGroupDataSub => 'Eksport, przenoszenie, kosz';
+
+  @override
+  String get settingsAllergiesNone => 'Nie ustawiono';
+
+  @override
+  String get convertUnitsSub => 'Gdy przepis używa innego systemu';
+
+  @override
+  String get importUpdateTitle => 'Importuj i zaktualizuj istniejące';
+
+  @override
+  String get importUpdateSub => 'Aktualizuje pasujące książki i przepisy oraz dodaje nowe';
+
+  @override
+  String get getPremium => 'Kup Premium';
+
+  @override
+  String get premiumOnceNote => 'Jedna płatność, bez subskrypcji';
+
+  @override
+  String get premiumPitch => 'Premium synchronizuje przepisy na wszystkich urządzeniach i udostępnia je rodzinie.';
+
+  @override
+  String get trashIntro => 'Po upływie czasu przepisy są usuwane na zawsze.';
+
+  @override
+  String get allergyIntro => 'Wybierz, czego unikasz. Przepisy, które to zawierają, pokażą ostrzeżenie.';
+
+  @override
+  String get allergyCheckLabel => 'Ostrzeżenia czytają nazwy składników i mogą coś pominąć. Zawsze sprawdzaj etykietę.';
+
+  @override
+  String get themeOthers => 'Inne motywy';
+
+  @override
+  String get themeMakeOwn => 'Stwórz własny motyw';
+
+  @override
+  String get themeMatchDevice => 'Jak w urządzeniu';
+
+  @override
+  String get moreBringIn => 'Dodaj przepisy';
+
+  @override
+  String get moreSharingHelp => 'Udostępnianie i pomoc';
+
+  @override
+  String get substitutionsShort => 'Zamienniki';
+
+  @override
+  String get aboutWhatsNew => 'Co nowego';
+
+  @override
+  String get autoConvertTitle => 'Przeliczaj jednostki za mnie';
 }

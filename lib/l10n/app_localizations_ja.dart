@@ -13749,4 +13749,82 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => '今の内容のコピーが共有されます。変更は後から公開できます。';
+
+  @override
+  String get settingsGroupLook => '外観と文字';
+
+  @override
+  String get settingsGroupLookSub => 'テーマ、文字サイズ、言語';
+
+  @override
+  String get settingsGroupRecipesSub => '単位、材料、栄養';
+
+  @override
+  String get settingsGroupPlanningSub => '売り場、パントリー、リマインダー';
+
+  @override
+  String get settingsGroupLabels => 'タグとカテゴリ';
+
+  @override
+  String get settingsGroupLabelsSub => 'レシピの分類方法';
+
+  @override
+  String get settingsGroupData => 'バックアップとデータ';
+
+  @override
+  String get settingsGroupDataSub => '書き出し、移行、ゴミ箱';
+
+  @override
+  String get settingsAllergiesNone => '未設定';
+
+  @override
+  String get convertUnitsSub => 'レシピが別の単位系を使っているとき';
+
+  @override
+  String get importUpdateTitle => '読み込んで既存のものを更新';
+
+  @override
+  String get importUpdateSub => '一致する料理本とレシピを更新し、新しいものを追加します';
+
+  @override
+  String get getPremium => 'プレミアムを入手';
+
+  @override
+  String get premiumOnceNote => '一度だけのお支払い、サブスクなし';
+
+  @override
+  String get premiumPitch => 'プレミアムなら、レシピをすべての端末で同期し、家族と共有できます。';
+
+  @override
+  String get trashIntro => '期限が過ぎると、レシピは完全に削除されます。';
+
+  @override
+  String get allergyIntro => '避けたいものを選んでください。含まれるレシピに警告が表示されます。';
+
+  @override
+  String get allergyCheckLabel => '警告は材料名から判断するため、見落とすことがあります。必ず表示ラベルを確認してください。';
+
+  @override
+  String get themeOthers => 'ほかのテーマ';
+
+  @override
+  String get themeMakeOwn => '自分のテーマを作る';
+
+  @override
+  String get themeMatchDevice => '端末に合わせる';
+
+  @override
+  String get moreBringIn => 'レシピを取り込む';
+
+  @override
+  String get moreSharingHelp => '共有とヘルプ';
+
+  @override
+  String get substitutionsShort => '代用食材';
+
+  @override
+  String get aboutWhatsNew => '新機能';
+
+  @override
+  String get autoConvertTitle => '単位を自動で変換';
 }

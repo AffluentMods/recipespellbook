@@ -14166,4 +14166,82 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => 'Люди получат копию в нынешнем виде. Изменения можно опубликовать позже.';
+
+  @override
+  String get settingsGroupLook => 'Оформление и текст';
+
+  @override
+  String get settingsGroupLookSub => 'Тема, размер текста, язык';
+
+  @override
+  String get settingsGroupRecipesSub => 'Единицы, ингредиенты, питательность';
+
+  @override
+  String get settingsGroupPlanningSub => 'Отделы, кладовая, напоминания';
+
+  @override
+  String get settingsGroupLabels => 'Теги и категории';
+
+  @override
+  String get settingsGroupLabelsSub => 'Как упорядочены рецепты';
+
+  @override
+  String get settingsGroupData => 'Резервная копия и данные';
+
+  @override
+  String get settingsGroupDataSub => 'Экспорт, перенос, корзина';
+
+  @override
+  String get settingsAllergiesNone => 'Не выбрано';
+
+  @override
+  String get convertUnitsSub => 'Когда в рецепте другая система мер';
+
+  @override
+  String get importUpdateTitle => 'Импортировать и обновить имеющееся';
+
+  @override
+  String get importUpdateSub => 'Обновляет совпадающие книги и рецепты и добавляет новые';
+
+  @override
+  String get getPremium => 'Получить Premium';
+
+  @override
+  String get premiumOnceNote => 'Один платёж, без подписки';
+
+  @override
+  String get premiumPitch => 'Premium синхронизирует рецепты на всех устройствах и делится ими с семьёй.';
+
+  @override
+  String get trashIntro => 'Когда срок истечёт, рецепты удалятся навсегда.';
+
+  @override
+  String get allergyIntro => 'Выберите, чего избегать. Рецепты с этим покажут предупреждение.';
+
+  @override
+  String get allergyCheckLabel => 'Предупреждения читают названия ингредиентов и могут что-то упустить. Всегда проверяйте этикетку.';
+
+  @override
+  String get themeOthers => 'Другие темы';
+
+  @override
+  String get themeMakeOwn => 'Создать свою тему';
+
+  @override
+  String get themeMatchDevice => 'Как на устройстве';
+
+  @override
+  String get moreBringIn => 'Добавить рецепты';
+
+  @override
+  String get moreSharingHelp => 'Общий доступ и помощь';
+
+  @override
+  String get substitutionsShort => 'Замены';
+
+  @override
+  String get aboutWhatsNew => 'Что нового';
+
+  @override
+  String get autoConvertTitle => 'Переводить единицы за меня';
 }

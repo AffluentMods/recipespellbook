@@ -575,10 +575,13 @@ class TouchGroup extends StatelessWidget {
 /// trailing widget (count, switch, value) followed by a chevron when it
 /// navigates. At least 52 px tall.
 class TouchRow extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
+
+  /// The current choice, in words, at the end of the row.
+  final String? value;
   final VoidCallback? onTap;
 
   /// Show a disclosure chevron (navigates somewhere). Off for actions that
@@ -589,10 +592,11 @@ class TouchRow extends StatelessWidget {
 
   const TouchRow({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     this.subtitle,
     this.trailing,
+    this.value,
     this.onTap,
     this.chevron = true,
     this.destructive = false,
@@ -614,12 +618,14 @@ class TouchRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm + 2, Space.md, Space.sm + 2),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 22,
-                color: destructive ? c.destructive : (iconColor ?? c.textSecondary),
-              ),
-              const SizedBox(width: Space.lg - 1),
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 22,
+                  color: destructive ? c.destructive : (iconColor ?? c.textSecondary),
+                ),
+                const SizedBox(width: Space.lg - 1),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,6 +656,19 @@ class TouchRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (value != null) ...[
+                const SizedBox(width: Space.md),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    value!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(fontSize: 15, height: 1.25, color: c.textSecondary),
+                  ),
+                ),
+              ],
               if (trailing != null) ...[
                 const SizedBox(width: Space.sm),
                 trailing!,
@@ -670,6 +689,79 @@ class TouchRow extends StatelessWidget {
     );
   }
 }
+
+/// A switch inside a [TouchGroup]. A plain [SwitchListTile] underneath, so
+/// the whole row toggles and screen readers hear a switch.
+class TouchSwitchRow extends SwitchListTile {
+  TouchSwitchRow({
+    super.key,
+    IconData? icon,
+    required String label,
+    String? detail,
+    double indent = 0,
+    required super.value,
+    required super.onChanged,
+  }) : super(
+          secondary: icon == null ? null : Icon(icon, size: 22),
+          contentPadding: EdgeInsetsDirectional.fromSTEB(Space.lg + indent, 2, Space.md, 2),
+          title: Text(label, style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w500)),
+          subtitle: detail == null ? null : Text(detail, style: const TextStyle(fontSize: 14, height: 1.3)),
+        );
+}
+
+/// One row of a long list drawn as a single [TouchGroup] card, for lists
+/// that build their rows lazily: the first and last rows carry the corners.
+class TouchGroupItem extends StatelessWidget {
+  final int index;
+  final int count;
+  final Widget child;
+  const TouchGroupItem({super.key, required this.index, required this.count, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    const r = Radius.circular(18);
+    return Material(
+      color: c.card,
+      borderRadius: BorderRadius.vertical(
+        top: index == 0 ? r : Radius.zero,
+        bottom: index == count - 1 ? r : Radius.zero,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (index > 0)
+            Divider(height: 1, thickness: 1, indent: Space.lg, endIndent: Space.lg, color: c.hairline),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// The app bar of a page with a plain title. Works as a pushed page and as
+/// the first page of a pane, where there is no back button.
+AppBar touchAppBar(
+  BuildContext context,
+  String title, {
+  List<Widget> actions = const [],
+  Widget? leading,
+  PreferredSizeWidget? bottom,
+}) {
+  final hasLeading = leading != null || Navigator.of(context).canPop();
+  return AppBar(
+    backgroundColor: context.appColors.surface,
+    centerTitle: false,
+    titleSpacing: hasLeading ? 0 : Space.xl,
+    leading: leading,
+    title: TouchPageTitle(title),
+    actions: [...actions, if (actions.isNotEmpty) const SizedBox(width: Space.md)],
+    bottom: bottom,
+  );
+}
+
 
 /// Title for touch app bars: the Fraunces page title at 26 px, one line.
 /// Pair with `centerTitle: false` and the page tone as the bar colour.

@@ -13777,4 +13777,82 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => '오늘 상태 그대로의 사본이 공유돼요. 변경 사항은 나중에 게시할 수 있어요.';
+
+  @override
+  String get settingsGroupLook => '모양 및 글자';
+
+  @override
+  String get settingsGroupLookSub => '테마, 글자 크기, 언어';
+
+  @override
+  String get settingsGroupRecipesSub => '단위, 재료, 영양';
+
+  @override
+  String get settingsGroupPlanningSub => '매장 코너, 식료품 저장실, 알림';
+
+  @override
+  String get settingsGroupLabels => '태그 및 카테고리';
+
+  @override
+  String get settingsGroupLabelsSub => '레시피 분류 방법';
+
+  @override
+  String get settingsGroupData => '백업 및 데이터';
+
+  @override
+  String get settingsGroupDataSub => '내보내기, 옮기기, 휴지통';
+
+  @override
+  String get settingsAllergiesNone => '설정 안 함';
+
+  @override
+  String get convertUnitsSub => '레시피가 다른 단위계를 쓸 때';
+
+  @override
+  String get importUpdateTitle => '가져와서 기존 항목 업데이트';
+
+  @override
+  String get importUpdateSub => '일치하는 요리책과 레시피를 업데이트하고 새 항목을 추가합니다';
+
+  @override
+  String get getPremium => '프리미엄 받기';
+
+  @override
+  String get premiumOnceNote => '한 번 결제, 구독 없음';
+
+  @override
+  String get premiumPitch => '프리미엄은 모든 기기에서 레시피를 동기화하고 가족과 공유합니다.';
+
+  @override
+  String get trashIntro => '기간이 지나면 레시피가 완전히 삭제됩니다.';
+
+  @override
+  String get allergyIntro => '피할 항목을 고르세요. 포함된 레시피에 경고가 표시됩니다.';
+
+  @override
+  String get allergyCheckLabel => '경고는 재료 이름만 읽으므로 놓칠 수 있습니다. 항상 라벨을 확인하세요.';
+
+  @override
+  String get themeOthers => '다른 테마';
+
+  @override
+  String get themeMakeOwn => '나만의 테마 만들기';
+
+  @override
+  String get themeMatchDevice => '기기 설정 따르기';
+
+  @override
+  String get moreBringIn => '레시피 가져오기';
+
+  @override
+  String get moreSharingHelp => '공유 및 도움말';
+
+  @override
+  String get substitutionsShort => '대체 재료';
+
+  @override
+  String get aboutWhatsNew => '새로운 기능';
+
+  @override
+  String get autoConvertTitle => '단위 자동 변환';
 }

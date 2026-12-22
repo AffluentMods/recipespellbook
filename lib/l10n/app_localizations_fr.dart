@@ -13920,4 +13920,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => 'Les autres reçoivent une copie telle qu’elle est aujourd’hui. Vous pourrez publier des modifications plus tard.';
+
+  @override
+  String get settingsGroupLook => 'Apparence et texte';
+
+  @override
+  String get settingsGroupLookSub => 'Thème, taille du texte, langue';
+
+  @override
+  String get settingsGroupRecipesSub => 'Unités, ingrédients, nutrition';
+
+  @override
+  String get settingsGroupPlanningSub => 'Rayons, garde-manger, rappels';
+
+  @override
+  String get settingsGroupLabels => 'Étiquettes et catégories';
+
+  @override
+  String get settingsGroupLabelsSub => 'Comment les recettes sont classées';
+
+  @override
+  String get settingsGroupData => 'Sauvegarde et données';
+
+  @override
+  String get settingsGroupDataSub => 'Exporter, transférer, corbeille';
+
+  @override
+  String get settingsAllergiesNone => 'Aucune';
+
+  @override
+  String get convertUnitsSub => 'Quand une recette utilise l’autre système';
+
+  @override
+  String get importUpdateTitle => 'Importer et mettre à jour l’existant';
+
+  @override
+  String get importUpdateSub => 'Met à jour les livres et recettes correspondants et ajoute les nouveaux';
+
+  @override
+  String get getPremium => 'Obtenir Premium';
+
+  @override
+  String get premiumOnceNote => 'Un seul paiement, sans abonnement';
+
+  @override
+  String get premiumPitch => 'Premium synchronise vos recettes sur tous vos appareils et les partage avec votre famille.';
+
+  @override
+  String get trashIntro => 'Les recettes sont supprimées définitivement une fois leur délai écoulé.';
+
+  @override
+  String get allergyIntro => 'Choisissez ce que vous évitez. Les recettes qui en contiennent affichent un avertissement.';
+
+  @override
+  String get allergyCheckLabel => 'Les avertissements lisent les noms des ingrédients et peuvent en manquer. Vérifiez toujours l’étiquette.';
+
+  @override
+  String get themeOthers => 'Autres thèmes';
+
+  @override
+  String get themeMakeOwn => 'Créer votre thème';
+
+  @override
+  String get themeMatchDevice => 'Comme l’appareil';
+
+  @override
+  String get moreBringIn => 'Ajouter des recettes';
+
+  @override
+  String get moreSharingHelp => 'Partage et aide';
+
+  @override
+  String get substitutionsShort => 'Substitutions';
+
+  @override
+  String get aboutWhatsNew => 'Nouveautés';
+
+  @override
+  String get autoConvertTitle => 'Convertir les unités pour moi';
 }

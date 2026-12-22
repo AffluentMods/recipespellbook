@@ -13931,4 +13931,82 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => 'Mensen krijgen een kopie zoals het nu is. Wijzigingen kun je later publiceren.';
+
+  @override
+  String get settingsGroupLook => 'Uiterlijk en tekst';
+
+  @override
+  String get settingsGroupLookSub => 'Thema, tekstgrootte, taal';
+
+  @override
+  String get settingsGroupRecipesSub => 'Eenheden, ingrediënten, voeding';
+
+  @override
+  String get settingsGroupPlanningSub => 'Schappen, voorraadkast, herinneringen';
+
+  @override
+  String get settingsGroupLabels => 'Tags en categorieën';
+
+  @override
+  String get settingsGroupLabelsSub => 'Hoe recepten zijn ingedeeld';
+
+  @override
+  String get settingsGroupData => 'Back-up en gegevens';
+
+  @override
+  String get settingsGroupDataSub => 'Exporteren, overzetten, prullenbak';
+
+  @override
+  String get settingsAllergiesNone => 'Geen ingesteld';
+
+  @override
+  String get convertUnitsSub => 'Als een recept het andere stelsel gebruikt';
+
+  @override
+  String get importUpdateTitle => 'Importeren en bestaande bijwerken';
+
+  @override
+  String get importUpdateSub => 'Werkt overeenkomende kookboeken en recepten bij en voegt nieuwe toe';
+
+  @override
+  String get getPremium => 'Premium nemen';
+
+  @override
+  String get premiumOnceNote => 'Eén betaling, geen abonnement';
+
+  @override
+  String get premiumPitch => 'Premium synchroniseert je recepten op elk apparaat en deelt ze met je gezin.';
+
+  @override
+  String get trashIntro => 'Recepten worden voorgoed verwijderd als hun tijd om is.';
+
+  @override
+  String get allergyIntro => 'Kies wat je vermijdt. Recepten die het bevatten tonen een waarschuwing.';
+
+  @override
+  String get allergyCheckLabel => 'Waarschuwingen lezen ingrediëntnamen en kunnen iets missen. Controleer altijd het etiket.';
+
+  @override
+  String get themeOthers => 'Andere thema’s';
+
+  @override
+  String get themeMakeOwn => 'Maak je eigen thema';
+
+  @override
+  String get themeMatchDevice => 'Volg apparaat';
+
+  @override
+  String get moreBringIn => 'Recepten binnenhalen';
+
+  @override
+  String get moreSharingHelp => 'Delen en hulp';
+
+  @override
+  String get substitutionsShort => 'Vervangingen';
+
+  @override
+  String get aboutWhatsNew => 'Wat is er nieuw';
+
+  @override
+  String get autoConvertTitle => 'Eenheden voor mij omrekenen';
 }

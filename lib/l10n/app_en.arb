@@ -92,7 +92,7 @@
   "cookbooksEmpty": "No cookbooks yet",
   "cookbookAdd": "New Cookbook",
   "isbnScreenTitle": "Add a cookbook by barcode",
-  "isbnAddFromBarcode": "Scan a cookbook barcode",
+  "isbnAddFromBarcode": "Add a printed cookbook",
   "isbnAddFromBarcodeSubtitle": "Add a printed cookbook from its ISBN",
   "isbnCreateBlank": "Create a new cookbook",
   "isbnCreateBlankSubtitle": "Start an empty collection",
@@ -450,19 +450,19 @@
   "settingsThemeModeLight": "Light",
   "settingsThemeModeDark": "Dark",
   "settingsLanguage": "Language",
-  "settingsMeasurements": "Measurements",
+  "settingsMeasurements": "Units",
   "settingsMeasurementsUS": "US (cups, oz)",
   "settingsMeasurementsMetric": "Metric (ml, g)",
   "settingsKitchenBuddy": "Kitchen Buddy",
   "settingsKitchenBuddySubtitle": "A cute chef companion you dress up with coins",
   "settingsRecipes": "Recipes",
-  "settingsManageCourses": "Manage Courses",
-  "settingsManageCategories": "Manage Categories",
-  "settingsManageTags": "Manage Tags",
+  "settingsManageCourses": "Manage courses",
+  "settingsManageCategories": "Manage categories",
+  "settingsManageTags": "Manage tags",
   "settingsData": "Data",
-  "settingsExport": "Export Data",
+  "settingsExport": "Export data",
   "settingsExportSubtitle": "Backup your recipes",
-  "settingsImport": "Import Data",
+  "settingsImport": "Import data",
   "settingsImportSubtitle": "Restore from backup",
   "settingsImportFromApps": "Import from Other Apps",
   "settingsImportFromAppsSubtitle": "Paprika, Crouton, Mela & more",
@@ -1024,7 +1024,7 @@
       }
     }
   },
-  "importRecipe": "Import Recipe",
+  "importRecipe": "Import a recipe",
   "importFile": "File",
   "importImage": "Image",
   "importPaste": "Paste",
@@ -1081,7 +1081,7 @@
   "settingsQuickAccessSubtitle": "Configure what appears in Quick Access",
   "settingsManageCoursesSubtitle": "Add, edit, or remove courses",
   "settingsManageCategoriesSubtitle": "Add, edit, or remove categories",
-  "settingsShoppingCategories": "Shopping Categories",
+  "settingsShoppingCategories": "Shopping categories",
   "settingsShoppingCategoriesSubtitle": "Organize items by aisle",
   "shoppingIngredientMappings": "Ingredient Mappings",
   "shoppingPriority": "Priority: {priority}",
@@ -1618,10 +1618,10 @@
     }
   },
   "allergySelectAll": "Select All",
-  "allergyClearAll": "Clear All",
+  "allergyClearAll": "Clear all",
   "allergyMajorTitle": "Major Allergens",
   "allergyMajorSubtitle": "FDA-recognized major food allergens",
-  "allergyAdditionalTitle": "Additional Allergens",
+  "allergyAdditionalTitle": "Other allergens",
   "allergyAdditionalSubtitle": "Other common food sensitivities",
   "allergyWillWarn": "You'll be warned about this allergen",
   "allergyWarningTitle": "⚠️ Allergy Warning",
@@ -2249,7 +2249,7 @@
   "createNewList": "Create new list",
   "listName": "List name",
   "manage": "Manage",
-  "myPantry": "My Pantry",
+  "myPantry": "My pantry",
   "itemsAlwaysOnHand": "Items you always have on hand",
   "whatToDelete": "What would you like to delete?",
   "localData": "Local Data",
@@ -2283,7 +2283,7 @@
     }
   },
   "yesAddThem": "Yes, add them",
-  "nutritionDisplay": "Nutrition Display",
+  "nutritionDisplay": "Nutrition display",
   "nutritionDisplaySubtitle": "Chart style, visible nutrients",
   "storeIntegrations": "Store Integrations",
   "instacart": "Instacart",
@@ -2324,7 +2324,7 @@
   "menuBossBattles": "Boss Battles",
   "menuBossBattlesSubtitle": "Epic cooking challenges",
   "menuImportRecipes": "Import Recipes",
-  "menuHelpSupport": "Help & Support",
+  "menuHelpSupport": "Help",
   "menuAppVersion": "Recipe Spellbook v{version}",
   "@menuAppVersion": {
     "placeholders": {
@@ -2402,7 +2402,7 @@
       }
     }
   },
-  "manageSubscription": "Manage Subscription",
+  "manageSubscription": "Manage subscription",
   "tierPremium": "PREMIUM",
   "tierStandard": "Standard",
   "tierBasic": "Basic",
@@ -2799,7 +2799,7 @@
   "signOutConfirmMessage": "Your recipes stay on this device. You can sign back in anytime to re-enable sync.",
   "deleteAccountConfirmTitle": "Delete account?",
   "deleteAccountConfirmMessage": "This permanently deletes your account and all synced data from our servers.\n\nRecipes stored locally on this device will NOT be deleted.",
-  "planLabel": "{label} Plan",
+  "planLabel": "{label} plan",
   "@planLabel": {
     "placeholders": {
       "label": {
@@ -2876,7 +2876,7 @@
   "printLabelOf": "of",
   "smallerText": "Smaller text",
   "largerText": "Larger text",
-  "textSize": "Text Size",
+  "textSize": "Text size",
   "ingredientPreview": "Ingredient Preview",
   "resetToDefault": "Reset to Default",
   "learnMore": "Learn more",
@@ -2974,8 +2974,8 @@
   "settingsNotifBuddy": "Buddy Reminders",
   "settingsNotifBuddySubtitle": "Kitchen Buddy login streaks and coin bonuses",
   "settingsNotifManagePreferences": "Manage notification preferences",
-  "settingsNotifNewDownloads": "New downloads",
-  "settingsNotifNewDownloadsSubtitle": "When someone downloads your published recipe",
+  "settingsNotifNewDownloads": "Someone saves my recipe",
+  "settingsNotifNewDownloadsSubtitle": "From what you published in Community",
   "settingsNotifRatingUpdates": "Rating updates",
   "settingsNotifRatingUpdatesSubtitle": "When your published recipe gets a new rating",
   "settingsNotifComments": "Comments",
@@ -3091,7 +3091,7 @@
   "joinDiscordSubtitle": "Get help, chat, and share recipes",
   "mealTypeAppetizer": "Appetizer",
   "allergenContains": "Contains",
-  "settingsIngredientLayout": "Ingredient Layout",
+  "settingsIngredientLayout": "Ingredient layout",
   "ingredientLayoutInline": "Inline: 1 tsp butter",
   "ingredientLayoutColumnar": "Columnar: amounts aligned",
   "settingsIngredientLayoutDescription": "Choose how ingredient amounts and names are displayed in recipes, shopping lists, and print.",
@@ -3100,17 +3100,17 @@
   "ingredientLayoutInfoText": "This setting applies to recipe view, shopping list generator, and printed recipes.",
   "searchCookbooks": "Search cookbooks...",
   "aboutWebsite": "Website",
-  "aboutPrivacyPolicy": "Privacy Policy",
+  "aboutPrivacyPolicy": "Privacy policy",
   "aboutPrivacyPolicySub": "How we handle your data",
-  "aboutTermsOfService": "Terms of Service",
+  "aboutTermsOfService": "Terms of service",
   "aboutTermsOfServiceSub": "Usage terms and conditions",
   "aboutCommunity": "Community",
-  "aboutCommunitySub": "Join our Discord server",
-  "aboutReportBug": "Report a Bug",
+  "aboutCommunitySub": "Join our Discord",
+  "aboutReportBug": "Report a problem",
   "aboutReportBugSub": "Help us improve the app",
-  "aboutRateApp": "Rate the App",
+  "aboutRateApp": "Rate the app",
   "aboutRateAppSub": "Leave a review on the store",
-  "aboutLicenses": "Open Source Licenses",
+  "aboutLicenses": "Open source licenses",
   "aboutLicensesSub": "Third-party software used",
   "sortOrder": "Sort Order",
   "ingredientAddHeader": "Add Header",
@@ -3204,10 +3204,10 @@
   "settingsRecipesShopping": "Recipes & Shopping",
   "settingsAdvanced": "Advanced Settings",
   "settingsAdvancedSubtitle": "Tags, courses, categories & more",
-  "settingsRestoreDefaults": "Restore Default Recipes",
+  "settingsRestoreDefaults": "Restore default recipes",
   "settingsRestoreDefaultsSubtitle": "Re-add the 10 starter recipes",
   "settingsRestoreDefaultsConfirm": "Add 10 starter recipes to your cookbook? Existing recipes won't be affected.",
-  "settingsDeleteData": "Delete Data",
+  "settingsDeleteData": "Delete data",
   "settingsDeleteDataSubtitle": "Erase app or cloud data",
   "settingsUpgradeSubtitle": "Cloud sync, photos & more",
   "settingsTextSizeSubtitle": "Adjust text size across the entire app",
@@ -3332,7 +3332,7 @@
   "kitchenBuddyNameHint": "Enter a name...",
   "kitchenBuddyCreate": "Create Buddy",
   "settingsNoMatchingSettings": "No matching settings",
-  "settingsSearchHint": "Search settings...",
+  "settingsSearchHint": "Search settings",
   "textSizeSmall": "Small",
   "textSizeDefault": "Default",
   "textSizeMedium": "Medium",
@@ -4089,7 +4089,7 @@
   "settingsIntegrations": "Integrations",
   "settingsMyPublications": "My Publications",
   "settingsMyPublicationsSubtitle": "Manage your published cookbooks",
-  "settingsShoppingPlanning": "Shopping & Planning",
+  "settingsShoppingPlanning": "Shopping and planning",
   "shoppingAddCountItems": "Add {count} items",
   "@shoppingAddCountItems": {
     "placeholders": {
@@ -4763,9 +4763,9 @@
   "hintRecipeNotes": "Add personal notes to any recipe - tips, modifications, or memories.",
   "hintCookbookOrganization": "Create multiple cookbooks to organize your recipes by theme or occasion.",
   "hintTagSystem": "Tag recipes for easy filtering - create custom tags like 'Quick', 'Favorite', etc.",
-  "allergyMyAllergies": "My Allergies",
-  "allergyDisabledTab": "Disabled",
-  "allergyNoDisabledTitle": "No Disabled Warnings",
+  "allergyMyAllergies": "My allergies",
+  "allergyDisabledTab": "Turned off",
+  "allergyNoDisabledTitle": "No warnings turned off",
   "allergyNoDisabledSubtitle": "When you dismiss allergy warnings on recipes, they will appear here so you can restore them later.",
   "allergyDisabledInfo": "These recipes have had their allergy warnings disabled. Tap to restore warnings.",
   "trashRestoredMessage": "\"{title}\" restored",
@@ -8636,5 +8636,109 @@
   "communityPublishSnapshot": "People get a copy as it is today. You can publish changes later.",
   "@communityPublishSnapshot": {
     "description": "What publishing does, under the cookbook list"
+  },
+  "settingsGroupLook": "Look and text",
+  "@settingsGroupLook": {
+    "description": "Settings group: theme, text size, language, Home"
+  },
+  "settingsGroupLookSub": "Theme, text size, language",
+  "@settingsGroupLookSub": {
+    "description": "What the Look and text settings group holds"
+  },
+  "settingsGroupRecipesSub": "Units, ingredients, nutrition",
+  "@settingsGroupRecipesSub": {
+    "description": "What the Recipes settings group holds"
+  },
+  "settingsGroupPlanningSub": "Aisles, pantry, reminders",
+  "@settingsGroupPlanningSub": {
+    "description": "What the Shopping and planning settings group holds"
+  },
+  "settingsGroupLabels": "Tags and categories",
+  "@settingsGroupLabels": {
+    "description": "Settings group: tags, courses, categories"
+  },
+  "settingsGroupLabelsSub": "How recipes are sorted",
+  "@settingsGroupLabelsSub": {
+    "description": "What the Tags and categories settings group holds"
+  },
+  "settingsGroupData": "Backup and data",
+  "@settingsGroupData": {
+    "description": "Settings group: export, import, transfer, trash, delete"
+  },
+  "settingsGroupDataSub": "Export, transfer, trash",
+  "@settingsGroupDataSub": {
+    "description": "What the Backup and data settings group holds"
+  },
+  "settingsAllergiesNone": "None set",
+  "@settingsAllergiesNone": {
+    "description": "Shown when no allergy is picked"
+  },
+  "convertUnitsSub": "When a recipe uses the other system",
+  "@convertUnitsSub": {
+    "description": "Explains the convert units switch"
+  },
+  "importUpdateTitle": "Import and update existing",
+  "@importUpdateTitle": {
+    "description": "Import a backup and update what is already there"
+  },
+  "importUpdateSub": "Updates matching cookbooks and recipes, and adds new ones",
+  "@importUpdateSub": {
+    "description": "Explains import and update"
+  },
+  "getPremium": "Get Premium",
+  "@getPremium": {
+    "description": "Button to the Premium page"
+  },
+  "premiumOnceNote": "One payment, no subscription",
+  "@premiumOnceNote": {
+    "description": "Premium is a one-time purchase"
+  },
+  "premiumPitch": "Premium syncs your recipes to every device and shares them with your family.",
+  "@premiumPitch": {
+    "description": "One sentence on what Premium does"
+  },
+  "trashIntro": "Recipes are deleted for good when their time runs out.",
+  "@trashIntro": {
+    "description": "Line above the trash list"
+  },
+  "allergyIntro": "Pick what to avoid. Recipes that contain it show a warning.",
+  "@allergyIntro": {
+    "description": "Line at the top of the allergies page"
+  },
+  "allergyCheckLabel": "Warnings read ingredient names and can miss things. Always check the label.",
+  "@allergyCheckLabel": {
+    "description": "Safety note on the allergies page"
+  },
+  "themeOthers": "Other themes",
+  "@themeOthers": {
+    "description": "Heading above the other themes"
+  },
+  "themeMakeOwn": "Make your own theme",
+  "@themeMakeOwn": {
+    "description": "Row that opens the custom theme editor"
+  },
+  "themeMatchDevice": "Match device",
+  "@themeMatchDevice": {
+    "description": "Follow the light or dark setting of the device"
+  },
+  "moreBringIn": "Bring recipes in",
+  "@moreBringIn": {
+    "description": "Heading on the More tab: ways to add recipes"
+  },
+  "moreSharingHelp": "Sharing and help",
+  "@moreSharingHelp": {
+    "description": "Heading on the More tab"
+  },
+  "substitutionsShort": "Substitutions",
+  "@substitutionsShort": {
+    "description": "Short title of the ingredient substitutions page"
+  },
+  "aboutWhatsNew": "What’s new",
+  "@aboutWhatsNew": {
+    "description": "Row that opens the changelog on the website"
+  },
+  "autoConvertTitle": "Convert units for me",
+  "@autoConvertTitle": {
+    "description": "Switch: convert ingredient units automatically"
   }
 }

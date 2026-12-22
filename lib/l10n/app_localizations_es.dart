@@ -13913,4 +13913,82 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => 'Los demás reciben una copia tal como está hoy. Puedes publicar cambios más adelante.';
+
+  @override
+  String get settingsGroupLook => 'Aspecto y texto';
+
+  @override
+  String get settingsGroupLookSub => 'Tema, tamaño del texto, idioma';
+
+  @override
+  String get settingsGroupRecipesSub => 'Unidades, ingredientes, nutrición';
+
+  @override
+  String get settingsGroupPlanningSub => 'Pasillos, despensa, recordatorios';
+
+  @override
+  String get settingsGroupLabels => 'Etiquetas y categorías';
+
+  @override
+  String get settingsGroupLabelsSub => 'Cómo se ordenan las recetas';
+
+  @override
+  String get settingsGroupData => 'Copia de seguridad y datos';
+
+  @override
+  String get settingsGroupDataSub => 'Exportar, transferir, papelera';
+
+  @override
+  String get settingsAllergiesNone => 'Ninguna';
+
+  @override
+  String get convertUnitsSub => 'Cuando una receta usa el otro sistema';
+
+  @override
+  String get importUpdateTitle => 'Importar y actualizar lo existente';
+
+  @override
+  String get importUpdateSub => 'Actualiza los recetarios y recetas que coinciden y añade los nuevos';
+
+  @override
+  String get getPremium => 'Obtener Premium';
+
+  @override
+  String get premiumOnceNote => 'Un solo pago, sin suscripción';
+
+  @override
+  String get premiumPitch => 'Premium sincroniza tus recetas en todos tus dispositivos y las comparte con tu familia.';
+
+  @override
+  String get trashIntro => 'Las recetas se eliminan para siempre cuando se acaba su plazo.';
+
+  @override
+  String get allergyIntro => 'Elige lo que evitas. Las recetas que lo contienen muestran un aviso.';
+
+  @override
+  String get allergyCheckLabel => 'Los avisos leen los nombres de los ingredientes y pueden pasar algo por alto. Revisa siempre la etiqueta.';
+
+  @override
+  String get themeOthers => 'Otros temas';
+
+  @override
+  String get themeMakeOwn => 'Crea tu propio tema';
+
+  @override
+  String get themeMatchDevice => 'Como el dispositivo';
+
+  @override
+  String get moreBringIn => 'Traer recetas';
+
+  @override
+  String get moreSharingHelp => 'Compartir y ayuda';
+
+  @override
+  String get substitutionsShort => 'Sustituciones';
+
+  @override
+  String get aboutWhatsNew => 'Novedades';
+
+  @override
+  String get autoConvertTitle => 'Convertir unidades por mí';
 }

@@ -562,7 +562,7 @@ abstract class AppLocalizations {
   /// No description provided for @isbnAddFromBarcode.
   ///
   /// In en, this message translates to:
-  /// **'Scan a cookbook barcode'**
+  /// **'Add a printed cookbook'**
   String get isbnAddFromBarcode;
 
   /// No description provided for @isbnAddFromBarcodeSubtitle.
@@ -1480,7 +1480,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMeasurements.
   ///
   /// In en, this message translates to:
-  /// **'Measurements'**
+  /// **'Units'**
   String get settingsMeasurements;
 
   /// No description provided for @settingsMeasurementsUS.
@@ -1516,19 +1516,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsManageCourses.
   ///
   /// In en, this message translates to:
-  /// **'Manage Courses'**
+  /// **'Manage courses'**
   String get settingsManageCourses;
 
   /// No description provided for @settingsManageCategories.
   ///
   /// In en, this message translates to:
-  /// **'Manage Categories'**
+  /// **'Manage categories'**
   String get settingsManageCategories;
 
   /// No description provided for @settingsManageTags.
   ///
   /// In en, this message translates to:
-  /// **'Manage Tags'**
+  /// **'Manage tags'**
   String get settingsManageTags;
 
   /// No description provided for @settingsData.
@@ -1540,7 +1540,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExport.
   ///
   /// In en, this message translates to:
-  /// **'Export Data'**
+  /// **'Export data'**
   String get settingsExport;
 
   /// No description provided for @settingsExportSubtitle.
@@ -1552,7 +1552,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsImport.
   ///
   /// In en, this message translates to:
-  /// **'Import Data'**
+  /// **'Import data'**
   String get settingsImport;
 
   /// No description provided for @settingsImportSubtitle.
@@ -3478,7 +3478,7 @@ abstract class AppLocalizations {
   /// No description provided for @importRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Import Recipe'**
+  /// **'Import a recipe'**
   String get importRecipe;
 
   /// No description provided for @importFile.
@@ -3820,7 +3820,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShoppingCategories.
   ///
   /// In en, this message translates to:
-  /// **'Shopping Categories'**
+  /// **'Shopping categories'**
   String get settingsShoppingCategories;
 
   /// No description provided for @settingsShoppingCategoriesSubtitle.
@@ -5776,7 +5776,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergyClearAll.
   ///
   /// In en, this message translates to:
-  /// **'Clear All'**
+  /// **'Clear all'**
   String get allergyClearAll;
 
   /// No description provided for @allergyMajorTitle.
@@ -5794,7 +5794,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergyAdditionalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Additional Allergens'**
+  /// **'Other allergens'**
   String get allergyAdditionalTitle;
 
   /// No description provided for @allergyAdditionalSubtitle.
@@ -8050,7 +8050,7 @@ abstract class AppLocalizations {
   /// No description provided for @myPantry.
   ///
   /// In en, this message translates to:
-  /// **'My Pantry'**
+  /// **'My pantry'**
   String get myPantry;
 
   /// No description provided for @itemsAlwaysOnHand.
@@ -8170,7 +8170,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionDisplay.
   ///
   /// In en, this message translates to:
-  /// **'Nutrition Display'**
+  /// **'Nutrition display'**
   String get nutritionDisplay;
 
   /// No description provided for @nutritionDisplaySubtitle.
@@ -8374,7 +8374,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuHelpSupport.
   ///
   /// In en, this message translates to:
-  /// **'Help & Support'**
+  /// **'Help'**
   String get menuHelpSupport;
 
   /// No description provided for @menuAppVersion.
@@ -8716,7 +8716,7 @@ abstract class AppLocalizations {
   /// No description provided for @manageSubscription.
   ///
   /// In en, this message translates to:
-  /// **'Manage Subscription'**
+  /// **'Manage subscription'**
   String get manageSubscription;
 
   /// No description provided for @tierPremium.
@@ -9652,7 +9652,7 @@ abstract class AppLocalizations {
   /// No description provided for @planLabel.
   ///
   /// In en, this message translates to:
-  /// **'{label} Plan'**
+  /// **'{label} plan'**
   String planLabel(String label);
 
   /// No description provided for @permanentlyDeleteWarning.
@@ -9988,7 +9988,7 @@ abstract class AppLocalizations {
   /// No description provided for @textSize.
   ///
   /// In en, this message translates to:
-  /// **'Text Size'**
+  /// **'Text size'**
   String get textSize;
 
   /// No description provided for @ingredientPreview.
@@ -10306,13 +10306,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotifNewDownloads.
   ///
   /// In en, this message translates to:
-  /// **'New downloads'**
+  /// **'Someone saves my recipe'**
   String get settingsNotifNewDownloads;
 
   /// No description provided for @settingsNotifNewDownloadsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'When someone downloads your published recipe'**
+  /// **'From what you published in Community'**
   String get settingsNotifNewDownloadsSubtitle;
 
   /// No description provided for @settingsNotifRatingUpdates.
@@ -10540,7 +10540,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsIngredientLayout.
   ///
   /// In en, this message translates to:
-  /// **'Ingredient Layout'**
+  /// **'Ingredient layout'**
   String get settingsIngredientLayout;
 
   /// No description provided for @ingredientLayoutInline.
@@ -10594,7 +10594,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutPrivacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
+  /// **'Privacy policy'**
   String get aboutPrivacyPolicy;
 
   /// No description provided for @aboutPrivacyPolicySub.
@@ -10606,7 +10606,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTermsOfService.
   ///
   /// In en, this message translates to:
-  /// **'Terms of Service'**
+  /// **'Terms of service'**
   String get aboutTermsOfService;
 
   /// No description provided for @aboutTermsOfServiceSub.
@@ -10624,13 +10624,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutCommunitySub.
   ///
   /// In en, this message translates to:
-  /// **'Join our Discord server'**
+  /// **'Join our Discord'**
   String get aboutCommunitySub;
 
   /// No description provided for @aboutReportBug.
   ///
   /// In en, this message translates to:
-  /// **'Report a Bug'**
+  /// **'Report a problem'**
   String get aboutReportBug;
 
   /// No description provided for @aboutReportBugSub.
@@ -10642,7 +10642,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutRateApp.
   ///
   /// In en, this message translates to:
-  /// **'Rate the App'**
+  /// **'Rate the app'**
   String get aboutRateApp;
 
   /// No description provided for @aboutRateAppSub.
@@ -10654,7 +10654,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLicenses.
   ///
   /// In en, this message translates to:
-  /// **'Open Source Licenses'**
+  /// **'Open source licenses'**
   String get aboutLicenses;
 
   /// No description provided for @aboutLicensesSub.
@@ -11050,7 +11050,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRestoreDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Restore Default Recipes'**
+  /// **'Restore default recipes'**
   String get settingsRestoreDefaults;
 
   /// No description provided for @settingsRestoreDefaultsSubtitle.
@@ -11068,7 +11068,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteData.
   ///
   /// In en, this message translates to:
-  /// **'Delete Data'**
+  /// **'Delete data'**
   String get settingsDeleteData;
 
   /// No description provided for @settingsDeleteDataSubtitle.
@@ -11608,7 +11608,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search settings...'**
+  /// **'Search settings'**
   String get settingsSearchHint;
 
   /// No description provided for @textSizeSmall.
@@ -13306,7 +13306,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShoppingPlanning.
   ///
   /// In en, this message translates to:
-  /// **'Shopping & Planning'**
+  /// **'Shopping and planning'**
   String get settingsShoppingPlanning;
 
   /// No description provided for @shoppingAddCountItems.
@@ -15472,19 +15472,19 @@ abstract class AppLocalizations {
   /// No description provided for @allergyMyAllergies.
   ///
   /// In en, this message translates to:
-  /// **'My Allergies'**
+  /// **'My allergies'**
   String get allergyMyAllergies;
 
   /// No description provided for @allergyDisabledTab.
   ///
   /// In en, this message translates to:
-  /// **'Disabled'**
+  /// **'Turned off'**
   String get allergyDisabledTab;
 
   /// No description provided for @allergyNoDisabledTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Disabled Warnings'**
+  /// **'No warnings turned off'**
   String get allergyNoDisabledTitle;
 
   /// No description provided for @allergyNoDisabledSubtitle.
@@ -23940,6 +23940,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People get a copy as it is today. You can publish changes later.'**
   String get communityPublishSnapshot;
+
+  /// Settings group: theme, text size, language, Home
+  ///
+  /// In en, this message translates to:
+  /// **'Look and text'**
+  String get settingsGroupLook;
+
+  /// What the Look and text settings group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, text size, language'**
+  String get settingsGroupLookSub;
+
+  /// What the Recipes settings group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Units, ingredients, nutrition'**
+  String get settingsGroupRecipesSub;
+
+  /// What the Shopping and planning settings group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Aisles, pantry, reminders'**
+  String get settingsGroupPlanningSub;
+
+  /// Settings group: tags, courses, categories
+  ///
+  /// In en, this message translates to:
+  /// **'Tags and categories'**
+  String get settingsGroupLabels;
+
+  /// What the Tags and categories settings group holds
+  ///
+  /// In en, this message translates to:
+  /// **'How recipes are sorted'**
+  String get settingsGroupLabelsSub;
+
+  /// Settings group: export, import, transfer, trash, delete
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and data'**
+  String get settingsGroupData;
+
+  /// What the Backup and data settings group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Export, transfer, trash'**
+  String get settingsGroupDataSub;
+
+  /// Shown when no allergy is picked
+  ///
+  /// In en, this message translates to:
+  /// **'None set'**
+  String get settingsAllergiesNone;
+
+  /// Explains the convert units switch
+  ///
+  /// In en, this message translates to:
+  /// **'When a recipe uses the other system'**
+  String get convertUnitsSub;
+
+  /// Import a backup and update what is already there
+  ///
+  /// In en, this message translates to:
+  /// **'Import and update existing'**
+  String get importUpdateTitle;
+
+  /// Explains import and update
+  ///
+  /// In en, this message translates to:
+  /// **'Updates matching cookbooks and recipes, and adds new ones'**
+  String get importUpdateSub;
+
+  /// Button to the Premium page
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get getPremium;
+
+  /// Premium is a one-time purchase
+  ///
+  /// In en, this message translates to:
+  /// **'One payment, no subscription'**
+  String get premiumOnceNote;
+
+  /// One sentence on what Premium does
+  ///
+  /// In en, this message translates to:
+  /// **'Premium syncs your recipes to every device and shares them with your family.'**
+  String get premiumPitch;
+
+  /// Line above the trash list
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes are deleted for good when their time runs out.'**
+  String get trashIntro;
+
+  /// Line at the top of the allergies page
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what to avoid. Recipes that contain it show a warning.'**
+  String get allergyIntro;
+
+  /// Safety note on the allergies page
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings read ingredient names and can miss things. Always check the label.'**
+  String get allergyCheckLabel;
+
+  /// Heading above the other themes
+  ///
+  /// In en, this message translates to:
+  /// **'Other themes'**
+  String get themeOthers;
+
+  /// Row that opens the custom theme editor
+  ///
+  /// In en, this message translates to:
+  /// **'Make your own theme'**
+  String get themeMakeOwn;
+
+  /// Follow the light or dark setting of the device
+  ///
+  /// In en, this message translates to:
+  /// **'Match device'**
+  String get themeMatchDevice;
+
+  /// Heading on the More tab: ways to add recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Bring recipes in'**
+  String get moreBringIn;
+
+  /// Heading on the More tab
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing and help'**
+  String get moreSharingHelp;
+
+  /// Short title of the ingredient substitutions page
+  ///
+  /// In en, this message translates to:
+  /// **'Substitutions'**
+  String get substitutionsShort;
+
+  /// Row that opens the changelog on the website
+  ///
+  /// In en, this message translates to:
+  /// **'What’s new'**
+  String get aboutWhatsNew;
+
+  /// Switch: convert ingredient units automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Convert units for me'**
+  String get autoConvertTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -13745,4 +13745,82 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get communityPublishSnapshot => '大家会得到一份当前内容的副本。之后可以再发布更改。';
+
+  @override
+  String get settingsGroupLook => '外观与文字';
+
+  @override
+  String get settingsGroupLookSub => '主题、文字大小、语言';
+
+  @override
+  String get settingsGroupRecipesSub => '单位、食材、营养';
+
+  @override
+  String get settingsGroupPlanningSub => '货架、食品柜、提醒';
+
+  @override
+  String get settingsGroupLabels => '标签与分类';
+
+  @override
+  String get settingsGroupLabelsSub => '食谱的整理方式';
+
+  @override
+  String get settingsGroupData => '备份与数据';
+
+  @override
+  String get settingsGroupDataSub => '导出、转移、回收站';
+
+  @override
+  String get settingsAllergiesNone => '未设置';
+
+  @override
+  String get convertUnitsSub => '当食谱使用另一种单位制时';
+
+  @override
+  String get importUpdateTitle => '导入并更新已有内容';
+
+  @override
+  String get importUpdateSub => '更新匹配的食谱书和食谱，并添加新的';
+
+  @override
+  String get getPremium => '获取高级版';
+
+  @override
+  String get premiumOnceNote => '一次付费，无需订阅';
+
+  @override
+  String get premiumPitch => '高级版可在所有设备间同步食谱，并与家人共享。';
+
+  @override
+  String get trashIntro => '到期后，食谱将被永久删除。';
+
+  @override
+  String get allergyIntro => '选择要避开的食材。含有它的食谱会显示警告。';
+
+  @override
+  String get allergyCheckLabel => '警告根据食材名称判断，可能有遗漏。请务必查看标签。';
+
+  @override
+  String get themeOthers => '其他主题';
+
+  @override
+  String get themeMakeOwn => '制作自己的主题';
+
+  @override
+  String get themeMatchDevice => '跟随设备';
+
+  @override
+  String get moreBringIn => '导入食谱';
+
+  @override
+  String get moreSharingHelp => '分享与帮助';
+
+  @override
+  String get substitutionsShort => '食材替代';
+
+  @override
+  String get aboutWhatsNew => '新功能';
+
+  @override
+  String get autoConvertTitle => '自动换算单位';
 }

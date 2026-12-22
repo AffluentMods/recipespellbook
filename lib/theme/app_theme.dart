@@ -104,6 +104,14 @@ class AppTheme {
         .labelLarge!
         .copyWith(fontSize: 15, fontWeight: FontWeight.w700);
 
+    final pageTitle = buttonText.copyWith(
+      fontFamily: 'Fraunces',
+      fontSize: 24,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.3,
+      color: palette.onBackground,
+    );
+
     final colorScheme = ColorScheme(
       brightness: effectiveBrightness,
       primary: palette.primary,
@@ -206,6 +214,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0.5,
         leadingWidth: 56,
+        // Pages that pass a plain Text title match TouchPageTitle.
+        titleTextStyle: pageTitle,
       ),
 
       // ── Cards — elevated warm color for clear separation from dark bg ──

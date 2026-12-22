@@ -7,8 +7,6 @@ import '../../../utils/share_origin.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/cookbook_provider.dart';
-import '../../../providers/database_provider.dart';
-import '../../../providers/settings_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../router/router.dart';
 import '../../../services/auth_service.dart';
@@ -18,21 +16,16 @@ import '../../../services/revenuecat_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/avatar_url.dart';
-import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/new_recipe_dialog.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../book_scan/book_scan_entry.dart';
-import '../import/import_guides_screen.dart';
-import '../pantry_cooking/pantry_cooking_widgets.dart' show pantryCookingPath;
 import '../settings/pantry_screen.dart';
 
-/// The phone / tablet "More" tab: who you are (account, plan, community
-/// stats) and every place that isn't a tab — the library, the ways to get
-/// recipes in, sharing and family, settings and help. Replaces the old
-/// end drawer so these entries are one tap away and easy to find.
+/// The phone / tablet "More" tab: who you are, four shortcuts, the ways to
+/// get recipes in, sharing and help. Settings is the gear beside the name.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
@@ -41,19 +34,6 @@ class MoreScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final sub = ref.watch(subscriptionProvider);
-    final version = ref.watch(appVersionProvider).valueOrNull ?? '…';
-    final recipeCount = ref
-        .watch(recipesInSelectedCookbookProvider)
-        .valueOrNull
-        ?.length;
-    final favoriteCount = ref
-        .watch(favoriteRecipesProvider)
-        .valueOrNull
-        ?.length;
-    final cookbookCount = ref.watch(cookbooksProvider).valueOrNull?.length;
-
-    Widget count(int? n) =>
-        (n == null || n == 0) ? const SizedBox.shrink() : RowCount(n);
 
     return Scaffold(
       backgroundColor: c.surface,
@@ -67,127 +47,79 @@ class MoreScreen extends ConsumerWidget {
           ),
           children: [
             const _ProfileHeader(),
-            if (!sub.isPro) const _UpgradeRow() else _PlanRow(status: sub),
-
-            TouchGroupLabel(l10n.sidebarLibrary),
-            TouchGroup(
-              children: [
-                TouchRow(
-                  icon: Icons.restaurant_menu_rounded,
-                  title: l10n.sidebarAllRecipes,
-                  trailing: count(recipeCount),
-                  onTap: () => context.push('/recipes'),
-                ),
-                TouchRow(
-                  icon: Icons.favorite_border_rounded,
-                  title: l10n.favoritesTitle,
-                  trailing: count(favoriteCount),
-                  onTap: () => context.push('/recipes/favorites'),
-                ),
-                TouchRow(
-                  icon: Icons.menu_book_outlined,
-                  title: l10n.navCookbooks,
-                  trailing: count(cookbookCount),
-                  onTap: () => context.push('/cookbooks'),
-                ),
-              ],
-            ),
-
-            TouchGroupLabel(l10n.moreKitchen),
-            TouchGroup(
-              children: [
-                TouchRow(
-                  icon: Icons.restaurant_menu_rounded,
-                  title: l10n.pantryCookTitle,
-                  subtitle: l10n.pantryCookPaletteSubtitle,
-                  onTap: () => context.push(pantryCookingPath),
-                ),
-                TouchRow(
-                  icon: Icons.kitchen_rounded,
-                  title: l10n.myPantry,
-                  subtitle: l10n.moreMyPantrySubtitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const PantryScreen()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+              child: Column(
+                children: [
+                  _ShortcutPair(
+                    _Shortcut(
+                      icon: Icons.menu_book_outlined,
+                      label: l10n.navCookbooks,
+                      onTap: () => context.push('/cookbooks'),
+                    ),
+                    _Shortcut(
+                      icon: Icons.favorite_border_rounded,
+                      label: l10n.favoritesTitle,
+                      onTap: () => context.push('/recipes/favorites'),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  _ShortcutPair(
+                    _Shortcut(
+                      icon: Icons.kitchen_outlined,
+                      label: l10n.myPantry,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const PantryScreen()),
+                      ),
+                    ),
+                    _Shortcut(
+                      icon: Icons.swap_horiz_rounded,
+                      label: l10n.substitutionsShort,
+                      onTap: () => context.push('/substitutions'),
+                    ),
+                  ),
+                ],
+              ),
             ),
 
-            TouchGroupLabel(l10n.moreAddRecipes),
+            TouchGroupLabel(l10n.moreBringIn),
             TouchGroup(
               children: [
                 TouchRow(
                   icon: Icons.download_rounded,
                   title: l10n.importRecipe,
-                  subtitle: l10n.menuImportSubtitle,
-                  chevron: false,
                   onTap: () => showImportDialog(context, _cookbookId(ref)),
                 ),
                 if (supportsBookScan)
                   TouchRow(
                     icon: Icons.document_scanner_outlined,
                     title: l10n.bookScanAction,
-                    subtitle: l10n.bookScanMoreSubtitle,
                     onTap: () => startBookScan(context, cookbookId: _cookbookId(ref)),
                   ),
                 TouchRow(
                   icon: Icons.qr_code_scanner_rounded,
                   title: l10n.isbnAddFromBarcode,
-                  subtitle: l10n.isbnAddFromBarcodeSubtitle,
                   onTap: () => context.push('/cookbooks/add-book'),
-                ),
-                if (supportsBarcodeScanner)
-                  TouchRow(
-                    icon: Icons.barcode_reader,
-                    title: l10n.moreScanProduct,
-                    subtitle: l10n.moreScanProductSubtitle,
-                    chevron: false,
-                    onTap: () => showImportDialog(
-                      context,
-                      _cookbookId(ref),
-                      autoScanBarcode: true,
-                    ),
-                  ),
-                TouchRow(
-                  icon: Icons.lightbulb_outline_rounded,
-                  title: l10n.importGuides,
-                  subtitle: l10n.menuDrawerImportSubtitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const ImportGuidesScreen(),
-                    ),
-                  ),
-                ),
-                TouchRow(
-                  icon: Icons.swap_horiz_rounded,
-                  title: l10n.transferTitle,
-                  subtitle: l10n.menuDrawerTransferSubtitle,
-                  onTap: () =>
-                      rootNavigatorKey.currentContext?.push('/transfer'),
                 ),
               ],
             ),
 
-            TouchGroupLabel(l10n.moreSharing),
+            TouchGroupLabel(l10n.moreSharingHelp),
             TouchGroup(
               children: [
                 TouchRow(
-                  icon: Icons.group_add_outlined,
-                  title: l10n.joinLinkMenuLabel,
-                  subtitle: l10n.joinLinkMenuSubtitle,
-                  chevron: false,
-                  onTap: () => showJoinWithLinkDialog(context),
+                  icon: Icons.people_outline_rounded,
+                  title: l10n.settingsFamily,
+                  onTap: () => context.push('/settings/family'),
                 ),
                 TouchRow(
-                  icon: Icons.family_restroom_rounded,
-                  title: l10n.familySharing,
-                  subtitle: l10n.familyManage,
-                  onTap: () => context.push('/settings/family'),
+                  icon: Icons.group_add_outlined,
+                  title: l10n.joinLinkMenuLabel,
+                  onTap: () => showJoinWithLinkDialog(context),
                 ),
                 TouchRow(
                   icon: Icons.ios_share_rounded,
                   title: l10n.inviteFriends,
-                  chevron: false,
                   onTap: () => SharePlus.instance.share(
                     ShareParams(
                       text: l10n.menuShareMessage,
@@ -195,18 +127,6 @@ class MoreScreen extends ConsumerWidget {
                       sharePositionOrigin: shareOrigin(context),
                     ),
                   ),
-                ),
-              ],
-            ),
-
-            TouchGroupLabel(l10n.menuDrawerApp),
-            TouchGroup(
-              children: [
-                TouchRow(
-                  icon: Icons.settings_outlined,
-                  title: l10n.settingsTitle,
-                  subtitle: l10n.menuDrawerSettingsSubtitle,
-                  onTap: () => context.push('/settings'),
                 ),
                 TouchRow(
                   icon: Icons.help_outline_rounded,
@@ -216,14 +136,26 @@ class MoreScreen extends ConsumerWidget {
               ],
             ),
 
-            Padding(
-              padding: const EdgeInsets.only(top: Space.xxl),
-              child: Text(
-                l10n.menuAppVersion(version),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: c.textTertiary),
+            const SizedBox(height: Space.lg),
+            if (sub.isPro)
+              _PlanRow(status: sub)
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: FilledButton(
+                  onPressed: () => rootNavigatorKey.currentContext?.push('/upgrade'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    maximumSize: Size.infinite,
+                    shape: const StadiumBorder(),
+                    elevation: 0,
+                    backgroundColor: c.fill,
+                    foregroundColor: c.textPrimary,
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  child: Text(l10n.getPremium),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -232,6 +164,64 @@ class MoreScreen extends ConsumerWidget {
 
   static String _cookbookId(WidgetRef ref) =>
       ref.read(selectedCookbookProvider).valueOrNull?.id ?? 'starter';
+}
+
+/// Two shortcuts side by side, as tall as the taller one.
+class _ShortcutPair extends StatelessWidget {
+  final Widget first;
+  final Widget second;
+  const _ShortcutPair(this.first, this.second);
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 10),
+            Expanded(child: second),
+          ],
+        ),
+      );
+}
+
+class _Shortcut extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _Shortcut({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: c.card,
+        borderRadius: Radii.cardAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 24, color: c.accentText),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c.textPrimary),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 // ── Profile ──
@@ -250,7 +240,7 @@ class _ProfileHeader extends ConsumerWidget {
     final signedIn = auth.isSignedIn && user != null;
 
     final nameStyle = t.textTheme.headlineSmall?.copyWith(
-      fontSize: 24,
+      fontSize: 22,
       fontWeight: FontWeight.w600,
       letterSpacing: -0.3,
       height: 1.15,
@@ -260,7 +250,7 @@ class _ProfileHeader extends ConsumerWidget {
     final avatarUrl = user?.avatarUrl;
     final hasAvatar = signedIn && avatarUrl != null && avatarUrl.isNotEmpty;
     final avatar = CircleAvatar(
-      radius: 28,
+      radius: 24,
       backgroundColor: c.selectedFill,
       backgroundImage: hasAvatar
           ? NetworkImage(resolveAvatarUrl(avatarUrl))
@@ -300,7 +290,10 @@ class _ProfileHeader extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Material(
+          Row(
+            children: [
+              Expanded(
+                child: Material(
             color: Colors.transparent,
             borderRadius: Radii.lgAll,
             child: InkWell(
@@ -334,29 +327,32 @@ class _ProfileHeader extends ConsumerWidget {
                           const SizedBox(height: 3),
                           Text(
                             signedIn
-                                ? [
-                                    if (user.email.isNotEmpty) user.email,
-                                    tierLabel,
-                                  ].join('  ·  ')
+                                ? l10n.planLabel(tierLabel)
                                 : l10n.menuSignInSync,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
-                              color: c.textTertiary,
+                              fontSize: 14,
+                              color: c.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: c.textTertiary.withValues(alpha: 0.7),
-                    ),
                   ],
                 ),
               ),
             ),
+          ),
+              ),
+              IconButton(
+                onPressed: () => context.push('/settings'),
+                icon: const Icon(Icons.settings_outlined),
+                iconSize: 26,
+                color: c.textPrimary,
+                tooltip: l10n.settingsTitle,
+              ),
+            ],
           ),
           if (!signedIn && !auth.isLoading) ...[
             const SizedBox(height: Space.md),
@@ -490,13 +486,10 @@ class _CommunityStatsState extends State<_CommunityStats> {
     return Padding(
       padding: const EdgeInsets.only(top: Space.md),
       child: Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: Radii.lgAll,
-          side: BorderSide(color: c.hairline),
-        ),
+        color: c.card,
+        borderRadius: Radii.cardAll,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: Radii.lgAll,
           onTap: () => context.go('/community'),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.md),
@@ -515,66 +508,6 @@ class _CommunityStatsState extends State<_CommunityStats> {
 }
 
 // ── Plan ──
-
-class _UpgradeRow extends StatelessWidget {
-  const _UpgradeRow();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-      child: Material(
-        color: c.selectedFill,
-        borderRadius: Radii.lgAll,
-        child: InkWell(
-          borderRadius: Radii.lgAll,
-          onTap: () => rootNavigatorKey.currentContext?.push('/upgrade'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.lg,
-              Space.md,
-              Space.md,
-              Space.md,
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.auto_awesome_rounded, color: c.accentText, size: 22),
-                const SizedBox(width: Space.lg - 1),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.upgradeToPremium,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.upgradeDescription,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          height: 1.3,
-                          color: c.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: c.accentText),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _PlanRow extends ConsumerWidget {
   final SubscriptionStatus status;
@@ -608,7 +541,7 @@ void showSubscriptionSheet(
 ) {
   final l10n = AppLocalizations.of(context)!;
   final sub = ref.read(subscriptionProvider.notifier);
-  String fmt(DateTime? d) => d == null ? '—' : '${d.month}/${d.day}/${d.year}';
+  String fmt(DateTime? d) => d == null ? '' : MaterialLocalizations.of(context).formatMediumDate(d);
   Responsive.showAdaptiveSheet(
     context,
     builder: (ctx) {
