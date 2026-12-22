@@ -9047,5 +9047,9 @@
   "guidesFastestBodyDesktop": "Copy the address of the recipe page, click +, then Paste.",
   "@guidesFastestBodyDesktop": {
     "description": "Top of the import guides on a computer"
+  },
+  "sharedOnlyFirstFile": "Only the first file is imported. Share the others one at a time.",
+  "@sharedOnlyFirstFile": {
+    "description": "Shown when several files (not photos) are shared to the app at once; only the first is imported"
   }
 }

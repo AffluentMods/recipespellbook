@@ -14236,4 +14236,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Kopieer het adres van de receptpagina, klik op + en dan op Plakken.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Alleen het eerste bestand wordt geïmporteerd. Deel de andere een voor een.';
 }

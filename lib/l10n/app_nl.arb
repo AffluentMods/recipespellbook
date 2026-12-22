@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "Open het recept in je browser en kopieer het adres van de pagina.",
   "guidePasteLinkTitle": "Plak hem hier",
   "guidePasteLinkDesc": "Klik in Recipe Spellbook op + en dan op Plakken.",
-  "guidesFastestBodyDesktop": "Kopieer het adres van de receptpagina, klik op + en dan op Plakken."
+  "guidesFastestBodyDesktop": "Kopieer het adres van de receptpagina, klik op + en dan op Plakken.",
+  "sharedOnlyFirstFile": "Alleen het eerste bestand wordt geïmporteerd. Deel de andere een voor een."
 }

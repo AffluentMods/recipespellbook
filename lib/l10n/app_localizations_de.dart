@@ -14224,4 +14224,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Kopiere die Adresse der Rezeptseite, klicke auf + und dann auf Einfügen.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Nur die erste Datei wird importiert. Teile die anderen einzeln.';
 }

@@ -23,8 +23,8 @@ class SharedImport {
   /// The same with files that can be read, at the paths they really have.
   ///
   /// On iOS the files are written by the share extension into the folder it
-  /// has in common with the app. Nothing ever empties that folder, so they
-  /// are moved to the temporary one. Their paths arrive the way a link is
+  /// has in common with the app. They are moved to the temporary one, so
+  /// that folder does not grow. Their paths arrive the way a link is
   /// written, with "%20" for a space.
   Future<SharedImport> withReadableFiles() async {
     if (paths.isEmpty) return this;
@@ -59,9 +59,21 @@ class SharedImport {
       final target = p.join(folder.path, p.basename(path));
       await File(path).copy(target);
       await File(path).delete();
+      await _removeIfEmpty(File(path).parent);
       return target;
     } catch (_) {
       return path;
+    }
+  }
+
+  /// The extension gives every share a folder of its own (SharedItemReader).
+  static Future<void> _removeIfEmpty(Directory folder) async {
+    if (p.basename(p.dirname(folder.path)) != 'SharedRecipes') return;
+    try {
+      // Refused while another file is in it.
+      await folder.delete();
+    } catch (_) {
+      // Otherwise a later share removes it.
     }
   }
 }

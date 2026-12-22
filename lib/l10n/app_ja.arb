@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "ブラウザでレシピを開き、ページのアドレスをコピーします。",
   "guidePasteLinkTitle": "ここに貼り付け",
   "guidePasteLinkDesc": "Recipe Spellbook で + をクリックし、貼り付けをクリックします。",
-  "guidesFastestBodyDesktop": "レシピのページのアドレスをコピーし、+ をクリックして貼り付けをクリックします。"
+  "guidesFastestBodyDesktop": "レシピのページのアドレスをコピーし、+ をクリックして貼り付けをクリックします。",
+  "sharedOnlyFirstFile": "最初のファイルのみインポートします。残りは1つずつ共有してください。"
 }

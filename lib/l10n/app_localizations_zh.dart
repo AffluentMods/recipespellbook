@@ -14049,4 +14049,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => '复制食谱网页的地址，点击 +，然后点击粘贴。';
+
+  @override
+  String get sharedOnlyFirstFile => '仅导入第一个文件。请逐个分享其余文件。';
 }

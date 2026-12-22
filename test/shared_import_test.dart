@@ -1,6 +1,7 @@
 // What another app shares to this one: it goes through the Add a recipe
 // sheet, into the cookbook the person chooses, and never into nothing.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
@@ -126,6 +127,23 @@ void main() {
     await clearSnackbar(tester);
   });
 
+  testWidgets('of several recipe files the first is imported, and that is said', (tester) async {
+    final db = await library(tester);
+    final files = [
+      for (final name in ['One', 'Two'])
+        File(p.join(elsewhere.path, '$name.json'))
+          ..writeAsStringSync(jsonEncode([
+            {'name': name, 'ingredients': '1 cup flour', 'directions': 'Bake.'},
+          ])),
+    ];
+    await share(tester, db, SharedImport(paths: [for (final file in files) file.path]));
+    await answered(tester);
+    expect(find.text('Only the first file is imported. Share the others one at a time.'), findsOneWidget);
+    expect(find.text('One'), findsWidgets);
+    expect(find.text('Two'), findsNothing);
+    await clearSnackbar(tester);
+  });
+
   testWidgets('a file that is gone is said', (tester) async {
     final db = await library(tester);
     await share(tester, db, SharedImport(paths: [p.join(elsewhere.path, 'gone.pdf')]));
@@ -169,5 +187,20 @@ void main() {
     expect(const SharedImport(text: 'a', paths: ['x']), isNot(const SharedImport(text: 'a', paths: ['y'])));
     expect(SharedImport.isExtensionFile('/private/var/mobile/Containers/Shared/AppGroup/ABC/cake.jpg'), isTrue);
     expect(SharedImport.isExtensionFile('/storage/emulated/0/DCIM/cake.jpg'), isFalse);
+  });
+
+  test('files of the iOS extension are taken out of its folder, which goes with the last one', () async {
+    final folder = Directory(p.join(elsewhere.path, 'Containers/Shared/AppGroup/ABC/SharedRecipes/1'))
+      ..createSync(recursive: true);
+    final group = folder.parent.path.replaceAll('\\', '/');
+    final names = ['cake 100% rye.jpg', 'soup.pdf'];
+    for (final name in names) {
+      File('$group/1/$name').writeAsStringSync(name);
+    }
+    final readable = await SharedImport(paths: [for (final name in names) '$group/1/$name']).withReadableFiles();
+    expect(readable.paths.map(p.basename), names);
+    expect(readable.paths.map((path) => File(path).readAsStringSync()), names);
+    expect(folder.existsSync(), isFalse);
+    expect(folder.parent.existsSync(), isTrue);
   });
 }

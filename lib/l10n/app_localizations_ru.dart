@@ -14470,4 +14470,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Скопируйте адрес страницы с рецептом, нажмите +, затем Вставить.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Импортируется только первый файл. Остальными поделитесь по одному.';
 }

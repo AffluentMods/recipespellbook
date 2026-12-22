@@ -14218,4 +14218,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Copia la dirección de la página de la receta, haz clic en + y luego en Pegar.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Solo se importa el primer archivo. Comparte los demás de uno en uno.';
 }

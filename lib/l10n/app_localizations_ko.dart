@@ -14081,4 +14081,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => '레시피 페이지 주소를 복사하고 +를 클릭한 다음 붙여넣기를 클릭하세요.';
+
+  @override
+  String get sharedOnlyFirstFile => '첫 번째 파일만 가져옵니다. 나머지는 하나씩 공유하세요.';
 }

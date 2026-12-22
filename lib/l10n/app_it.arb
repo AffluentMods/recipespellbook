@@ -4304,5 +4304,6 @@
   "guideCopyLinkDesc": "Apri la ricetta nel browser e copia l’indirizzo della pagina.",
   "guidePasteLinkTitle": "Incollalo qui",
   "guidePasteLinkDesc": "In Recipe Spellbook, fai clic su + e poi su Incolla.",
-  "guidesFastestBodyDesktop": "Copia l’indirizzo della pagina della ricetta, fai clic su + e poi su Incolla."
+  "guidesFastestBodyDesktop": "Copia l’indirizzo della pagina della ricetta, fai clic su + e poi su Incolla.",
+  "sharedOnlyFirstFile": "Viene importato solo il primo file. Condividi gli altri uno alla volta."
 }

@@ -14212,4 +14212,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Copie o endereço da página da receita, clique em + e depois em Colar.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Apenas o primeiro arquivo é importado. Compartilhe os outros um de cada vez.';
 }

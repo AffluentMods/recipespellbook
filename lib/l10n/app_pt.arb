@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "Abra a receita no navegador e copie o endereço da página.",
   "guidePasteLinkTitle": "Cole aqui",
   "guidePasteLinkDesc": "No Recipe Spellbook, clique em + e depois em Colar.",
-  "guidesFastestBodyDesktop": "Copie o endereço da página da receita, clique em + e depois em Colar."
+  "guidesFastestBodyDesktop": "Copie o endereço da página da receita, clique em + e depois em Colar.",
+  "sharedOnlyFirstFile": "Apenas o primeiro arquivo é importado. Compartilhe os outros um de cada vez."
 }

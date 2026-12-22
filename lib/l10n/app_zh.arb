@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "在浏览器中打开食谱，复制网页地址。",
   "guidePasteLinkTitle": "粘贴到这里",
   "guidePasteLinkDesc": "在 Recipe Spellbook 中点击 +，然后点击粘贴。",
-  "guidesFastestBodyDesktop": "复制食谱网页的地址，点击 +，然后点击粘贴。"
+  "guidesFastestBodyDesktop": "复制食谱网页的地址，点击 +，然后点击粘贴。",
+  "sharedOnlyFirstFile": "仅导入第一个文件。请逐个分享其余文件。"
 }

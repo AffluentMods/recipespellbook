@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "브라우저에서 레시피를 열고 페이지 주소를 복사하세요.",
   "guidePasteLinkTitle": "여기에 붙여넣기",
   "guidePasteLinkDesc": "Recipe Spellbook에서 +를 클릭한 다음 붙여넣기를 클릭하세요.",
-  "guidesFastestBodyDesktop": "레시피 페이지 주소를 복사하고 +를 클릭한 다음 붙여넣기를 클릭하세요."
+  "guidesFastestBodyDesktop": "레시피 페이지 주소를 복사하고 +를 클릭한 다음 붙여넣기를 클릭하세요.",
+  "sharedOnlyFirstFile": "첫 번째 파일만 가져옵니다. 나머지는 하나씩 공유하세요."
 }

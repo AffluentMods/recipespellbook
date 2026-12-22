@@ -24522,6 +24522,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy the address of the recipe page, click +, then Paste.'**
   String get guidesFastestBodyDesktop;
+
+  /// Shown when several files (not photos) are shared to the app at once; only the first is imported
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first file is imported. Share the others one at a time.'**
+  String get sharedOnlyFirstFile;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "Откройте рецепт в браузере и скопируйте адрес страницы.",
   "guidePasteLinkTitle": "Вставьте её здесь",
   "guidePasteLinkDesc": "В Recipe Spellbook нажмите +, затем Вставить.",
-  "guidesFastestBodyDesktop": "Скопируйте адрес страницы с рецептом, нажмите +, затем Вставить."
+  "guidesFastestBodyDesktop": "Скопируйте адрес страницы с рецептом, нажмите +, затем Вставить.",
+  "sharedOnlyFirstFile": "Импортируется только первый файл. Остальными поделитесь по одному."
 }

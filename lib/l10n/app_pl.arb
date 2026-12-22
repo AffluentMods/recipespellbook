@@ -5280,5 +5280,6 @@
   "guideCopyLinkDesc": "Otwórz przepis w przeglądarce i skopiuj adres strony.",
   "guidePasteLinkTitle": "Wklej go tutaj",
   "guidePasteLinkDesc": "W Recipe Spellbook kliknij +, a potem Wklej.",
-  "guidesFastestBodyDesktop": "Skopiuj adres strony z przepisem, kliknij +, a potem Wklej."
+  "guidesFastestBodyDesktop": "Skopiuj adres strony z przepisem, kliknij +, a potem Wklej.",
+  "sharedOnlyFirstFile": "Importowany jest tylko pierwszy plik. Udostępnij pozostałe pojedynczo."
 }

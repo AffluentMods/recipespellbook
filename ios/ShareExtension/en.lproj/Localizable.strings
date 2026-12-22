@@ -1,0 +1,9 @@
+/* Recipe Spellbook share extension. */
+"share.reading" = "Getting your recipe ready…";
+"share.opening" = "Opening Recipe Spellbook…";
+"share.nothing" = "Nothing here could be read. Try sharing a link, text, photos, a PDF or a recipe file.";
+"share.some" = "Some of the items could not be read. You can continue with the rest.";
+"share.notOpened" = "Recipe Spellbook could not be opened. Open the app and add the recipe there.";
+"share.cancel" = "Cancel";
+"share.close" = "Close";
+"share.continue" = "Continue";
