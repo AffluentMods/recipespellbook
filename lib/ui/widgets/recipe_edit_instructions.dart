@@ -595,10 +595,14 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
         ),
-        const Spacer(),
-        Text(
-          counterText,
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+        Expanded(
+          child: Text(
+            counterText,
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+          ),
         ),
       ],
     );
@@ -761,23 +765,33 @@ class _StepCardState extends State<_StepCard> {
 
     final Widget row;
     if (widget.grouped) {
-      row = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      // The list gives rows no height limit, so the rail takes its height from
+      // the content beside it. A stretched Row would ask for infinite height
+      // and break the layout of the whole tab.
+      row = Stack(
         children: [
+          // Steps sit further under the rail than their header.
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: step.isHeader ? 11 : 21),
+            child: content,
+          ),
           // Left accent rail spanning the whole section (rounded at its ends).
-          Container(
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
             width: 3,
-            decoration: BoxDecoration(
-              color: c.accent,
-              borderRadius: BorderRadius.vertical(
-                top: widget.sectionFirst ? const Radius.circular(3) : Radius.zero,
-                bottom: widget.sectionLast ? const Radius.circular(3) : Radius.zero,
+            child: DecoratedBox(
+              key: const Key('sectionRail'),
+              decoration: BoxDecoration(
+                color: c.accent,
+                borderRadius: BorderRadius.vertical(
+                  top: widget.sectionFirst ? const Radius.circular(3) : Radius.zero,
+                  bottom: widget.sectionLast ? const Radius.circular(3) : Radius.zero,
+                ),
               ),
             ),
           ),
-          // Steps sit further under the rail than their header.
-          SizedBox(width: step.isHeader ? 8 : 18),
-          Expanded(child: content),
         ],
       );
     } else {
