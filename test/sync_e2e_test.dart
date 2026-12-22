@@ -218,6 +218,11 @@ void main() {
       await syncOn(a1); // puts the two logs together
       await syncOn(a1); // and sends the result
       await syncOn(a2);
+      // An edit made in the second a sync starts is kept as it is; the next
+      // sync brings the other device's version.
+      await Future.delayed(const Duration(seconds: 2));
+      await syncOn(a2);
+      await syncOn(a1);
       expect((await extrasOn(a2)).cookLog.map((e) => e.id).toSet(), {'first', 'phone', 'laptop'});
       expect((await extrasOn(a1)).cookLog.map((e) => e.id).toSet(), {'first', 'phone', 'laptop'});
     });
