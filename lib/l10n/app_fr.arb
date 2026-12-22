@@ -4451,5 +4451,20 @@
   "guideCopyLinkDesc": "Ouvrez la recette dans votre navigateur et copiez l’adresse de la page.",
   "guidePasteLinkTitle": "Collez-le ici",
   "guidePasteLinkDesc": "Dans Recipe Spellbook, cliquez sur +, puis sur Coller.",
-  "guidesFastestBodyDesktop": "Copiez l’adresse de la page de la recette, cliquez sur +, puis sur Coller."
+  "guidesFastestBodyDesktop": "Copiez l’adresse de la page de la recette, cliquez sur +, puis sur Coller.",
+  "allergyNothingFound": "Aucun de vos allergènes trouvé. Vérifiez toujours les étiquettes.",
+  "allergyNotChecked": "Les allergies n'ont pas pu être vérifiées pour cette recette. Lisez vous-même les ingrédients et les étiquettes.",
+  "allergyPartlyChecked": "Certains ingrédients n'ont pas pu être vérifiés.",
+  "barcodeAllergyContains": "Contient {allergens}",
+  "barcodeAllergyTraces": "Peut contenir des traces de : {allergens}",
+  "barcodeAllergyNone": "Aucun de vos allergènes n'est indiqué. Vérifiez l'étiquette pour être sûr.",
+  "barcodeAllergyUnknown": "Aucune information sur les allergènes de ce produit. Vérifiez l'étiquette.",
+  "shoppingFavoriteAdd": "Ajouter aux favoris",
+  "shoppingFavoriteRemove": "Retirer des favoris",
+  "shoppingFavoritesEmpty": "Marquez un article de votre liste avec une étoile : il sera ici, à ajouter en un geste.",
+  "shoppingRepeat": "Répéter",
+  "shoppingRepeatNever": "Jamais",
+  "shoppingRepeatEvery": "{count, plural, =1{Chaque jour} other{Tous les {count} jours}}",
+  "shoppingRepeatAdded": "{count, plural, =1{1 article récurrent ajouté} other{{count} articles récurrents ajoutés}}",
+  "shoppingItemNote": "Note"
 }

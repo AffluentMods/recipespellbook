@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 
-import '../../../data/allergen_data.dart';
 import '../../../data/app_enums.dart';
 import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
@@ -31,6 +30,7 @@ import '../../../services/image_service.dart';
 import '../../../services/recipe_print_service.dart';
 import '../../../services/recipe_translation_service.dart';
 import '../../../services/shopping_list_generator.dart';
+import '../../../services/allergen_detector.dart';
 import '../../../services/collab_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../providers/collab_provider.dart';
@@ -42,6 +42,7 @@ import '../../../utils/recipe_title.dart';
 import '../../../utils/recipe_view_timer.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/add_to_meal_plan_dialogue.dart';
+import '../../widgets/allergy_banner.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/cooking_log.dart';
@@ -54,18 +55,12 @@ import '../../widgets/recipe_source_line.dart';
 import '../../widgets/recipe_tags_display.dart';
 import '../../widgets/sub_recipe_selection_sheet.dart';
 import '../../widgets/translate_widgets.dart';
-// ============ DISMISSED ALLERGY WARNINGS ============
-// Canonical provider is in allergy_settings_screen.dart — imported via:
-import '../settings/allergy_settings_screen.dart' show dismissedAllergyWarningsProvider;
 import '../settings/ingredient_substitutions_screen.dart' show showIngredientSubsSheet;
 import '../settings/nutrition_settings_screen.dart';
 import '../community/community_publish_screen.dart';
 import 'recipe_enhance_screen.dart';
 import '../../widgets/sheet_chrome.dart';
 
-// ============ SESSION DISMISSED WARNINGS (temporary) ============
-
-final sessionDismissedWarningsProvider = StateProvider<Set<String>>((ref) => {});
 
 // ============ MAIN SCREEN ============
 
@@ -709,9 +704,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         ],
         SavedTranslationBar(recipe: _recipe!, canEdit: !readOnlyShared, onRestored: _loadRecipe),
         const SizedBox(height: 12),
-        _ImprovedAllergyWarning(
+        AllergyBanner(
+          key: ValueKey('allergy-${widget.recipeId}'),
           recipeId: widget.recipeId,
-          ingredientTexts: _ingredients.map((i) => i.name).toList(),
+          lines: [for (final i in _ingredients) (name: i.name, notes: i.notes)],
         ),
       ],
     );
@@ -1491,191 +1487,6 @@ class _LargeAddToShoppingButton extends StatelessWidget {
           backgroundColor: c.fill,
           foregroundColor: c.textPrimary,
           minimumSize: const Size(0, 50),
-        ),
-      ),
-    );
-  }
-}
-
-// ============ IMPROVED ALLERGY WARNING ============
-
-class _ImprovedAllergyWarning extends ConsumerStatefulWidget {
-  final String recipeId;
-  final List<String> ingredientTexts;
-
-  const _ImprovedAllergyWarning({
-    required this.recipeId,
-    required this.ingredientTexts,
-  });
-
-  @override
-  ConsumerState<_ImprovedAllergyWarning> createState() => _ImprovedAllergyWarningState();
-}
-
-class _ImprovedAllergyWarningState extends ConsumerState<_ImprovedAllergyWarning> {
-  bool _showDisablePrompt = false;
-  bool _sessionDismissed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final settings = ref.watch(settingsProvider);
-    final dismissedWarnings = ref.watch(dismissedAllergyWarningsProvider);
-
-    // Check if user has any allergies set
-    final userAllergies = settings.allergens;
-    if (userAllergies.isEmpty) return const SizedBox.shrink();
-
-    // Check if permanently dismissed
-    if (dismissedWarnings.containsKey(widget.recipeId)) return const SizedBox.shrink();
-
-    // Check if session dismissed
-    if (_sessionDismissed) {
-      if (_showDisablePrompt) {
-        return _buildDisablePrompt(theme, l10n);
-      }
-      return const SizedBox.shrink();
-    }
-
-    // Check ingredients for allergens
-    // AllergenData.detectAllergens() returns String keys; userAllergies is List<Allergen>
-    final userAllergyKeys = userAllergies.map((a) => a.key).toSet();
-    final detectedAllergens = <String>[];
-    for (final ingredientText in widget.ingredientTexts) {
-      final allergens = AllergenData.detectAllergens(ingredientText);
-      for (final allergen in allergens) {
-        if (userAllergyKeys.contains(allergen) && !detectedAllergens.contains(allergen)) {
-          detectedAllergens.add(allergen);
-        }
-      }
-    }
-
-    if (detectedAllergens.isEmpty) return const SizedBox.shrink();
-
-    // Get localized allergen names
-    final allergenNames = detectedAllergens.map((a) => AllergenData.getLocalizedName(a, l10n)).toList();
-
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      child: Container(
-        key: const ValueKey('warning'),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.colorScheme.error),
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              child: Row(
-                children: [
-                  Icon(Icons.warning_amber_rounded, color: theme.colorScheme.onErrorContainer, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.allergyWarningTitle,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${l10n.allergyWarningContains} ${allergenNames.join(", ")}',
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // X button on RIGHT
-                  IconButton(
-                    icon: Icon(Icons.close, color: theme.colorScheme.onErrorContainer, size: 20),
-                    tooltip: l10n.allergyDismissTooltip,
-                    onPressed: () {
-                      setState(() {
-                        _sessionDismissed = true;
-                        _showDisablePrompt = true;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-            // Manage allergies link
-            InkWell(
-              onTap: () => context.push('/settings/allergies'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.error.withValues(alpha: 0.15),
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(11)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.settings, size: 16, color: theme.colorScheme.error),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.allergyManageSettings,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDisablePrompt(ThemeData theme, AppLocalizations l10n) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      child: Container(
-        key: const ValueKey('prompt'),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.2)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.notifications_off_outlined, color: theme.colorScheme.outline),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                l10n.allergyDisablePrompt,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ),
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: () {
-                setState(() => _showDisablePrompt = false);
-              },
-              child: Text(l10n.no),
-            ),
-            FilledButton(
-              onPressed: () {
-                // Dismiss all of user's configured allergens for this recipe
-                final currentAllergens = ref.read(settingsProvider).allergens.toSet();
-                ref.read(dismissedAllergyWarningsProvider.notifier).dismissForRecipe(widget.recipeId, currentAllergens);
-                setState(() => _showDisablePrompt = false);
-                AppSnackbar.info(context, l10n.allergyDisabledForRecipe);
-              },
-              child: Text(l10n.yes),
-            ),
-          ],
         ),
       ),
     );
@@ -2989,10 +2800,12 @@ class _CheckableIngredientRow extends ConsumerWidget {
     );
     final note = ingredientNote(ingredient);
 
-    final detectedAllergens = AllergenData.detectAllergens(ingredient.name);
-    final userAllergyKeys = userAllergies.map((a) => a.key).toSet();
-    final matchingAllergens =
-        detectedAllergens.where((a) => userAllergyKeys.contains(a)).toList();
+    final matchingAllergens = AllergenDetector.allergensIn(
+      ingredient.name,
+      notes: ingredient.notes,
+      among: userAllergies,
+      language: Localizations.localeOf(context).languageCode,
+    );
 
     final touch = !Responsive.isDesktopLayout(context);
     final c = context.appColors;
@@ -3081,7 +2894,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
             if (matchingAllergens.isNotEmpty)
               Tooltip(
                 message:
-                    '${l10n.allergenContains}: ${matchingAllergens.join(", ")}',
+                    '${l10n.allergenContains}: ${matchingAllergens.map((a) => a.getLocalizedName(l10n)).join(', ')}',
                 child: Icon(Icons.warning_amber_rounded,
                     size: 18, color: theme.colorScheme.error),
               ),

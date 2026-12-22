@@ -14818,4 +14818,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Copy the address of the recipe page, click +, then Paste.';
+
+  @override
+  String get allergyNothingFound => 'None of your allergens found. Always check the labels.';
+
+  @override
+  String get allergyNotChecked => 'Allergies could not be checked for this recipe. Read the ingredients and labels yourself.';
+
+  @override
+  String get allergyPartlyChecked => 'Some ingredients could not be checked.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Contains $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'May contain traces of $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'None of your allergens are listed. Check the label to be sure.';
+
+  @override
+  String get barcodeAllergyUnknown => 'No allergen information for this product. Check the label.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get shoppingFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Star an item on your list, and it will be here to add in one tap.';
+
+  @override
+  String get shoppingRepeat => 'Repeat';
+
+  @override
+  String get shoppingRepeatNever => 'Never';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repeating items added',
+      one: '1 repeating item added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Note';
 }

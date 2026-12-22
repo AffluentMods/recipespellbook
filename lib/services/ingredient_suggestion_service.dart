@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:isolate';
 import 'package:flutter/services.dart' show rootBundle;
+import '../utils/shopping_amounts.dart';
 import '../utils/text_normalize.dart';
 import '../data/food_synonyms.dart';
 
@@ -154,7 +155,7 @@ class IngredientSuggestionService {
 
     // Accent-folded so "bernaise" matches "Béarnaise" etc.
     final q = foldAccents(query.trim());
-    final stripped = _stripQuantityAndUnit(q);
+    final stripped = foodInTyped(q);
     final searchTerm = stripped.isNotEmpty ? stripped : q;
 
     // Expand the term through food synonyms so e.g. "scallion" also surfaces
@@ -1670,17 +1671,6 @@ class IngredientSuggestionService {
       if (!text.contains(word)) return false;
     }
     return true;
-  }
-
-  String _stripQuantityAndUnit(String input) {
-    final pattern = RegExp(
-      r'^(?:[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s*[½¼¾⅓⅔⅛⅜⅝⅞]?|\d+\s+\d+/\d+|\d+\.\d+|\d+/\d+|\d+)'
-      r'\s*'
-      r'(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kg|g|grams?|ml|liters?|l|quarts?|qt|pints?|pt|gallons?|gal|pinch(?:es)?|bunch(?:es)?|cloves?|cans?|sticks?|slices?|pieces?|heads?|stalks?|sprigs?|handfuls?|dashes?|drops?|packages?|pkgs?|bags?|boxes?|bottles?|jars?|containers?)?'
-      r'\s*(?:of\s+)?',
-      caseSensitive: false,
-    );
-    return input.replaceFirst(pattern, '').trim();
   }
 
   // ═══════════════════════════════════════════════════════════

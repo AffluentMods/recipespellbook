@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/allergen_data.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../providers/allergy_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
@@ -11,78 +11,6 @@ import '../../widgets/recipe_image.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../widgets/app_controls.dart';
-
-/// Provider for dismissed allergy warnings
-/// Stores recipe IDs where user has permanently dismissed warnings
-final dismissedAllergyWarningsProvider = StateNotifierProvider<DismissedAllergyWarningsNotifier, Map<String, Set<Allergen>>>((ref) {
-  return DismissedAllergyWarningsNotifier();
-});
-
-class DismissedAllergyWarningsNotifier extends StateNotifier<Map<String, Set<Allergen>>> {
-  static const _storageKey = 'dismissed_allergy_warnings';
-
-  DismissedAllergyWarningsNotifier() : super({}) {
-    _loadFromStorage();
-  }
-
-  Future<void> _loadFromStorage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getStringList(_storageKey) ?? [];
-
-    final Map<String, Set<Allergen>> loaded = {};
-    for (final entry in stored) {
-      final parts = entry.split('|');
-      if (parts.length == 2) {
-        final recipeId = parts[0];
-        final allergenNames = parts[1].split(',');
-        loaded[recipeId] = allergenNames
-            .map((name) => Allergen.values.firstWhere(
-              (a) => a.name == name,
-          orElse: () => Allergen.milk,
-        ))
-            .toSet();
-      }
-    }
-    state = loaded;
-  }
-
-  Future<void> _saveToStorage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final entries = state.entries.map((e) {
-      final allergenNames = e.value.map((a) => a.name).join(',');
-      return '${e.key}|$allergenNames';
-    }).toList();
-    await prefs.setStringList(_storageKey, entries);
-  }
-
-  void dismissForRecipe(String recipeId, Set<Allergen> allergens) {
-    state = {
-      ...state,
-      recipeId: {...(state[recipeId] ?? {}), ...allergens},
-    };
-    _saveToStorage();
-  }
-
-  void restoreForRecipe(String recipeId) {
-    final newState = Map<String, Set<Allergen>>.from(state);
-    newState.remove(recipeId);
-    state = newState;
-    _saveToStorage();
-  }
-
-  void restoreAll() {
-    state = {};
-    _saveToStorage();
-  }
-
-  bool isDismissed(String recipeId, Allergen allergen) {
-    return state[recipeId]?.contains(allergen) ?? false;
-  }
-
-  Set<Allergen> getDismissedForRecipe(String recipeId) {
-    return state[recipeId] ?? {};
-  }
-}
 
 /// Screen for managing user's allergen/allergy settings with tabs
 class AllergySettingsScreen extends ConsumerStatefulWidget {

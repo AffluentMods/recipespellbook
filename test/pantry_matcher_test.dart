@@ -296,4 +296,51 @@ void main() {
       expect(PantryMatcher(pantry: const []).missingFoodsFor(ingredientKeyFor('to taste')), isEmpty);
     });
   });
+
+  group('gluten free, dairy free and vegan are foods of their own', () {
+    const freeFlour = [
+      'gluten-free flour', 'gluten free flour', 'glutenfreies Mehl', 'harina sin gluten', 'farinha sem glúten',
+      'farine sans gluten', 'farina senza glutine', 'glutenvrije bloem', 'mąka bezglutenowa', 'мука без глютена',
+      'безглютеновая мука', 'グルテンフリー小麦粉', '글루텐프리 밀가루', '无麸质面粉',
+    ];
+    const plainFlour = [
+      'flour', 'flour', 'Mehl', 'harina', 'farinha', 'farine', 'farina', 'bloem', 'mąka', 'мука', 'мука',
+      '小麦粉', '밀가루', '面粉',
+    ];
+    for (var i = 0; i < freeFlour.length; i++) {
+      test(freeFlour[i], () {
+        expect(has(freeFlour[i], [freeFlour[i]]), isTrue);
+        expect(has(freeFlour[i], [plainFlour[i]]), isFalse, reason: 'plain flour is not gluten free');
+        expect(has(plainFlour[i], [freeFlour[i]]), isFalse);
+      });
+    }
+
+    test('said in brackets, after the comma or in the notes', () {
+      expect(has('flour (gluten free)', ['flour']), isFalse);
+      expect(has('2 cups flour, certified gluten-free', ['gluten free flour']), isTrue);
+      expect(cover('flour', ['flour'], notes: 'gluten free'), IngredientCover.missing);
+      // Only a suggestion.
+      expect(has('flour (or gluten free flour)', ['flour']), isTrue);
+    });
+
+    test('dairy free, lactose free and vegan', () {
+      expect(has('vegan butter', ['butter']), isFalse);
+      expect(has('butter', ['vegan butter']), isFalse);
+      expect(has('dairy-free butter', ['vegan butter']), isTrue);
+      expect(has('vegan butter', ['dairy free butter']), isFalse);
+      expect(has('lactose free milk', ['milk']), isFalse);
+      expect(has('gluten and dairy free flour', ['gluten free flour']), isFalse);
+      expect(has('gluten and dairy free flour', ['dairy-free gluten-free flour']), isTrue);
+    });
+
+    test('fat free and plain vegetable oil stay what they were', () {
+      expect(has('fat free milk', ['milk']), isTrue);
+      expect(has('sugar free ketchup', ['ketchup']), isTrue);
+      expect(ingredientKeyFor('aceite vegetal').alternatives.single.single.diet, isEmpty);
+    });
+
+    test('the label keeps the words', () {
+      expect(ingredientKeyFor('2 cups gluten-free flour').label, 'gluten-free flour');
+    });
+  });
 }

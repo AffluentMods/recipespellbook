@@ -15066,4 +15066,71 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Skopiuj adres strony z przepisem, kliknij +, a potem Wklej.';
+
+  @override
+  String get allergyNothingFound => 'Nie znaleziono żadnego z twoich alergenów. Zawsze sprawdzaj etykiety.';
+
+  @override
+  String get allergyNotChecked => 'Nie udało się sprawdzić alergenów w tym przepisie. Przeczytaj składniki i etykiety samodzielnie.';
+
+  @override
+  String get allergyPartlyChecked => 'Niektórych składników nie udało się sprawdzić.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Zawiera: $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'Może zawierać śladowe ilości: $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'Nie podano żadnego z twoich alergenów. Dla pewności sprawdź etykietę.';
+
+  @override
+  String get barcodeAllergyUnknown => 'Brak informacji o alergenach tego produktu. Sprawdź etykietę.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Dodaj do ulubionych';
+
+  @override
+  String get shoppingFavoriteRemove => 'Usuń z ulubionych';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Oznacz produkt na liście gwiazdką, a dodasz go stąd jednym dotknięciem.';
+
+  @override
+  String get shoppingRepeat => 'Powtarzaj';
+
+  @override
+  String get shoppingRepeatNever => 'Nigdy';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Co $count dni',
+      one: 'Codziennie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $count powtarzanego produktu',
+      many: 'Dodano $count powtarzanych produktów',
+      few: 'Dodano $count powtarzane produkty',
+      one: 'Dodano 1 powtarzany produkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Notatka';
 }

@@ -5426,5 +5426,20 @@
   "guideCopyLinkDesc": "Open het recept in je browser en kopieer het adres van de pagina.",
   "guidePasteLinkTitle": "Plak hem hier",
   "guidePasteLinkDesc": "Klik in Recipe Spellbook op + en dan op Plakken.",
-  "guidesFastestBodyDesktop": "Kopieer het adres van de receptpagina, klik op + en dan op Plakken."
+  "guidesFastestBodyDesktop": "Kopieer het adres van de receptpagina, klik op + en dan op Plakken.",
+  "allergyNothingFound": "Geen van je allergenen gevonden. Controleer altijd de etiketten.",
+  "allergyNotChecked": "Dit recept kon niet op allergenen worden gecontroleerd. Lees zelf de ingrediënten en etiketten.",
+  "allergyPartlyChecked": "Sommige ingrediënten konden niet worden gecontroleerd.",
+  "barcodeAllergyContains": "Bevat {allergens}",
+  "barcodeAllergyTraces": "Kan sporen bevatten van {allergens}",
+  "barcodeAllergyNone": "Geen van je allergenen staat vermeld. Controleer voor de zekerheid het etiket.",
+  "barcodeAllergyUnknown": "Geen allergeneninformatie voor dit product. Controleer het etiket.",
+  "shoppingFavoriteAdd": "Toevoegen aan favorieten",
+  "shoppingFavoriteRemove": "Verwijderen uit favorieten",
+  "shoppingFavoritesEmpty": "Geef een artikel op je lijst een ster, dan voeg je het hier met één tik toe.",
+  "shoppingRepeat": "Herhalen",
+  "shoppingRepeatNever": "Nooit",
+  "shoppingRepeatEvery": "{count, plural, =1{Elke dag} other{Elke {count} dagen}}",
+  "shoppingRepeatAdded": "{count, plural, =1{1 terugkerend artikel toegevoegd} other{{count} terugkerende artikelen toegevoegd}}",
+  "shoppingItemNote": "Notitie"
 }

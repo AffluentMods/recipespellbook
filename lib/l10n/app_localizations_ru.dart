@@ -15057,4 +15057,73 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Скопируйте адрес страницы с рецептом, нажмите +, затем Вставить.';
+
+  @override
+  String get allergyNothingFound => 'Ваши аллергены не найдены. Всегда проверяйте этикетки.';
+
+  @override
+  String get allergyNotChecked => 'Не удалось проверить этот рецепт на аллергены. Прочитайте состав и этикетки сами.';
+
+  @override
+  String get allergyPartlyChecked => 'Некоторые ингредиенты не удалось проверить.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Содержит: $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'Может содержать следы: $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'Ваши аллергены не указаны. На всякий случай проверьте этикетку.';
+
+  @override
+  String get barcodeAllergyUnknown => 'Нет данных об аллергенах этого продукта. Проверьте этикетку.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Добавить в избранное';
+
+  @override
+  String get shoppingFavoriteRemove => 'Удалить из избранного';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Отметьте товар в списке звёздочкой, и его можно будет добавить отсюда одним касанием.';
+
+  @override
+  String get shoppingRepeat => 'Повторять';
+
+  @override
+  String get shoppingRepeatNever => 'Никогда';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Каждые $count дня',
+      many: 'Каждые $count дней',
+      few: 'Каждые $count дня',
+      one: 'Каждый $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $count повторяющегося товара',
+      many: 'Добавлено $count повторяющихся товаров',
+      few: 'Добавлено $count повторяющихся товара',
+      one: 'Добавлен $count повторяющийся товар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Заметка';
 }

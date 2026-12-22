@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import '../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
-import 'package:drift/drift.dart' as drift;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
@@ -650,13 +649,10 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         } else {
           try {
             final shoppingDao = ref.read(shoppingDaoProvider);
-            final itemId = 'item_${DateTime.now().millisecondsSinceEpoch}';
-            await shoppingDao.insertItem(ShoppingListItemsCompanion.insert(
-              id: itemId,
+            await shoppingDao.addLines(
               listId: await shoppingDao.defaultListId(),
-              name: itemName,
-              sortOrder: const drift.Value(0),
-            ));
+              lines: [ShoppingLine.typed(itemName)],
+            );
             if (mounted) {
               _showSuccess(AppLocalizations.of(context)!.addRecipeAddedToShopping(itemName));
             }

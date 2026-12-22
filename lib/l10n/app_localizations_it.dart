@@ -14812,4 +14812,69 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Copia l’indirizzo della pagina della ricetta, fai clic su + e poi su Incolla.';
+
+  @override
+  String get allergyNothingFound => 'Nessuno dei tuoi allergeni trovato. Controlla sempre le etichette.';
+
+  @override
+  String get allergyNotChecked => 'Non è stato possibile controllare le allergie per questa ricetta. Leggi tu gli ingredienti e le etichette.';
+
+  @override
+  String get allergyPartlyChecked => 'Alcuni ingredienti non sono stati controllati.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Contiene $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'Può contenere tracce di $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'Nessuno dei tuoi allergeni è indicato. Controlla l\'etichetta per sicurezza.';
+
+  @override
+  String get barcodeAllergyUnknown => 'Nessuna informazione sugli allergeni di questo prodotto. Controlla l\'etichetta.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Aggiungi ai preferiti';
+
+  @override
+  String get shoppingFavoriteRemove => 'Rimuovi dai preferiti';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Segna un articolo della lista con una stella: lo troverai qui, da aggiungere con un tocco.';
+
+  @override
+  String get shoppingRepeat => 'Ripeti';
+
+  @override
+  String get shoppingRepeatNever => 'Mai';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ogni $count giorni',
+      one: 'Ogni giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articoli ricorrenti aggiunti',
+      one: '1 articolo ricorrente aggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Nota';
 }

@@ -85,6 +85,31 @@ List<(MapEntry<String, String>, List<String>)> _sortedTable(String languageCode)
       return [for (final e in entries) (e, _wordsOf(e.key))];
     });
 
+/// Where to look in a sorted table for a word of an ingredient, so a line is
+/// not held against every name in it.
+class _TableIndex {
+  _TableIndex(List<(MapEntry<String, String>, List<String>)> table) {
+    for (var i = 0; i < table.length; i++) {
+      final words = table[i].$2;
+      if (words.isEmpty) continue;
+      (byFirstWord[words.first] ??= []).add(i);
+      if (words.length == 1) singles.putIfAbsent(words.single, () => i);
+    }
+  }
+
+  final byFirstWord = <String, List<int>>{};
+  final singles = <String, int>{};
+}
+
+final _tableIndexes = <String, _TableIndex>{};
+
+/// [word], and what it may be without the ending of a plural.
+List<String> _withoutEndings(String word) => [
+      word,
+      for (final e in _wordEndings)
+        if (word.length - e.length >= 3 && word.endsWith(e)) word.substring(0, word.length - e.length),
+    ];
+
 /// The entry of [languageCode]'s table that names [ingredient], or null.
 MapEntry<String, String>? _translationIn(String ingredient, String languageCode) {
   final table = _sortedTable(languageCode);
@@ -98,41 +123,37 @@ MapEntry<String, String>? _translationIn(String ingredient, String languageCode)
   }
   final words = _wordsOf(lower);
   if (words.isEmpty) return null;
-  final compounds = _compounding.contains(languageCode);
-  for (final (entry, keyWords) in table) {
-    if (keyWords.isEmpty) continue;
-    if (_containsWords(words, keyWords)) return entry;
-    if (compounds && keyWords.length == 1) {
-      final key = keyWords.single;
-      if (words.any((w) => w.length > key.length && _endsWithWord(w, key))) return entry;
+  final index = _tableIndexes[languageCode] ??= _TableIndex(table);
+  // The first entry of the table that fits, which is the longest name.
+  var best = table.length;
+  for (var i = 0; i < words.length; i++) {
+    for (final start in _withoutEndings(words[i])) {
+      for (final at in index.byFirstWord[start] ?? const <int>[]) {
+        if (at < best && _hasWordsAt(words, i, table[at].$2)) best = at;
+      }
+      if (!_compounding.contains(languageCode)) continue;
+      final whole = start.length == words[i].length;
+      for (var from = whole ? 1 : 0; from < start.length; from++) {
+        if (!whole && start.length - from < 3) break;
+        final at = index.singles[start.substring(from)];
+        if (at != null && at < best) best = at;
+      }
     }
   }
-  return null;
+  return best < table.length ? table[best].$1 : null;
 }
 
 /// Whether [key] is a word of its own, or with a plural ending.
 bool _sameWord(String word, String key) =>
     word == key || (key.length >= 3 && _wordEndings.any((e) => word == key + e));
 
-/// Whether the compound [word] ends in [key] ("Rapsöl", "Rührei"), or in
-/// [key] with a plural ending. Not a name of two letters with an ending:
-/// "Wein" does not end in the "ei" of an egg.
-bool _endsWithWord(String word, String key) =>
-    word.endsWith(key) || (key.length >= 3 && _wordEndings.any((e) => word.endsWith(key + e)));
-
-/// Whether [words] hold [keyWords] one after the other.
-bool _containsWords(List<String> words, List<String> keyWords) {
-  for (var i = 0; i + keyWords.length <= words.length; i++) {
-    var all = true;
-    for (var j = 0; j < keyWords.length; j++) {
-      if (!_sameWord(words[i + j], keyWords[j])) {
-        all = false;
-        break;
-      }
-    }
-    if (all) return true;
+/// Whether [words] hold [keyWords] one after the other from [start] on.
+bool _hasWordsAt(List<String> words, int start, List<String> keyWords) {
+  if (start + keyWords.length > words.length) return false;
+  for (var i = 0; i < keyWords.length; i++) {
+    if (!_sameWord(words[start + i], keyWords[i])) return false;
   }
-  return false;
+  return true;
 }
 
 Map<String, String> _tableFor(String languageCode) => switch (languageCode) {

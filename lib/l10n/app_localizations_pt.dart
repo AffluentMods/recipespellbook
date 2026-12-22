@@ -14787,4 +14787,69 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Copie o endereço da página da receita, clique em + e depois em Colar.';
+
+  @override
+  String get allergyNothingFound => 'Nenhum dos seus alérgenos foi encontrado. Verifique sempre os rótulos.';
+
+  @override
+  String get allergyNotChecked => 'Não foi possível verificar as alergias nesta receita. Leia você mesmo os ingredientes e os rótulos.';
+
+  @override
+  String get allergyPartlyChecked => 'Alguns ingredientes não puderam ser verificados.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Contém $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'Pode conter traços de $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'Nenhum dos seus alérgenos está listado. Verifique o rótulo para ter certeza.';
+
+  @override
+  String get barcodeAllergyUnknown => 'Sem informações sobre alérgenos deste produto. Verifique o rótulo.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Adicionar aos favoritos';
+
+  @override
+  String get shoppingFavoriteRemove => 'Remover dos favoritos';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Marque um item da lista com uma estrela e ele ficará aqui para adicionar com um toque.';
+
+  @override
+  String get shoppingRepeat => 'Repetir';
+
+  @override
+  String get shoppingRepeatNever => 'Nunca';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A cada $count dias',
+      one: 'Todos os dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens recorrentes adicionados',
+      one: '1 item recorrente adicionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Nota';
 }

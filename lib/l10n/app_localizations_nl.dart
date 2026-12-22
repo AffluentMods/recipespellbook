@@ -14811,4 +14811,69 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => 'Kopieer het adres van de receptpagina, klik op + en dan op Plakken.';
+
+  @override
+  String get allergyNothingFound => 'Geen van je allergenen gevonden. Controleer altijd de etiketten.';
+
+  @override
+  String get allergyNotChecked => 'Dit recept kon niet op allergenen worden gecontroleerd. Lees zelf de ingrediënten en etiketten.';
+
+  @override
+  String get allergyPartlyChecked => 'Sommige ingrediënten konden niet worden gecontroleerd.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Bevat $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'Kan sporen bevatten van $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'Geen van je allergenen staat vermeld. Controleer voor de zekerheid het etiket.';
+
+  @override
+  String get barcodeAllergyUnknown => 'Geen allergeneninformatie voor dit product. Controleer het etiket.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Toevoegen aan favorieten';
+
+  @override
+  String get shoppingFavoriteRemove => 'Verwijderen uit favorieten';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Geef een artikel op je lijst een ster, dan voeg je het hier met één tik toe.';
+
+  @override
+  String get shoppingRepeat => 'Herhalen';
+
+  @override
+  String get shoppingRepeatNever => 'Nooit';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Elke $count dagen',
+      one: 'Elke dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count terugkerende artikelen toegevoegd',
+      one: '1 terugkerend artikel toegevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Notitie';
 }

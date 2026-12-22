@@ -6,13 +6,20 @@ import '../models/recipe_filter.dart';
 import '../models/user_doc_items.dart';
 import '../services/recipe_search.dart';
 import '../utils/recipe_taxonomy.dart';
+import 'allergy_provider.dart';
 import 'database_provider.dart';
 import 'recipe_taxonomy_provider.dart';
+import 'settings_provider.dart';
 
 /// Tells whether a recipe holds something the user is allergic to, or null
 /// while nothing can. The "free of my allergies" filter is offered only when
 /// this gives a check.
-final recipeAllergyCheckProvider = Provider<RecipeAllergyCheck?>((ref) => null);
+final recipeAllergyCheckProvider = Provider<RecipeAllergyCheck?>((ref) {
+  if (ref.watch(settingsProvider.select((s) => s.allergens.isEmpty))) return null;
+  final found = ref.watch(recipeAllergensProvider).valueOrNull;
+  if (found == null) return null;
+  return (recipe, _) => found[recipe.id]?.isNotEmpty ?? false;
+});
 
 /// Counts up with every change to what the search index is made from.
 final _libraryChangesProvider = StreamProvider<int>((ref) {

@@ -14648,4 +14648,68 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guidesFastestBodyDesktop => '레시피 페이지 주소를 복사하고 +를 클릭한 다음 붙여넣기를 클릭하세요.';
+
+  @override
+  String get allergyNothingFound => '등록한 알레르기 유발 성분이 발견되지 않았습니다. 항상 라벨을 확인하세요.';
+
+  @override
+  String get allergyNotChecked => '이 레시피의 알레르기를 확인할 수 없습니다. 재료와 라벨을 직접 확인하세요.';
+
+  @override
+  String get allergyPartlyChecked => '확인하지 못한 재료가 있습니다.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return '포함: $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return '미량 포함 가능: $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => '등록한 알레르기 유발 성분이 표시되어 있지 않습니다. 라벨을 확인하세요.';
+
+  @override
+  String get barcodeAllergyUnknown => '이 제품의 알레르기 정보가 없습니다. 라벨을 확인하세요.';
+
+  @override
+  String get shoppingFavoriteAdd => '즐겨찾기에 추가';
+
+  @override
+  String get shoppingFavoriteRemove => '즐겨찾기에서 삭제';
+
+  @override
+  String get shoppingFavoritesEmpty => '목록의 항목에 별표를 하면 여기에서 한 번에 추가할 수 있습니다.';
+
+  @override
+  String get shoppingRepeat => '반복';
+
+  @override
+  String get shoppingRepeatNever => '안 함';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일마다',
+      one: '매일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '반복 항목 $count개를 추가했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => '메모';
 }

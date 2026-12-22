@@ -7,6 +7,7 @@ import '../../theme/tokens.dart';
 import '../../utils/duration_format.dart';
 import '../../utils/recipe_title.dart';
 import '../../utils/text_scale.dart';
+import 'allergy_banner.dart' show AllergyMark;
 import 'app_context_menu.dart';
 import 'app_controls.dart' show Clickable;
 import 'recipe_image.dart';
@@ -130,6 +131,11 @@ class RecipeGridCard extends StatelessWidget {
             )
           else if (badge != null)
             Positioned(top: Space.sm, left: Space.sm, child: badge!),
+          Positioned(
+            bottom: Space.sm,
+            left: Space.sm,
+            child: AllergyMark(recipeId: recipe.id, onPhoto: true),
+          ),
         ],
       ),
     );
@@ -432,6 +438,11 @@ class RecipeListRow extends StatelessWidget {
                           ],
                         ],
                       ),
+                    ),
+                    AllergyMark(
+                      recipeId: recipe.id,
+                      size: large ? 18 : 15,
+                      padding: const EdgeInsets.only(left: Space.sm),
                     ),
                     if (recipe.isFavorite)
                       Padding(
