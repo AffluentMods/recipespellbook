@@ -5506,5 +5506,13 @@
   "resetNotSaved": "Niet alles kon in de cloud worden opgeslagen. Wat alleen op dit apparaat staat, zou verloren gaan.",
   "restorePhotosFailed": "{count, plural, =1{1 foto kon niet worden teruggezet.} other{{count} foto's konden niet worden teruggezet.}}",
   "restoreDiskFull": "Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw.",
-  "restoreAlreadyHere": "Alles uit deze back-up staat hier al."
+  "restoreAlreadyHere": "Alles uit deze back-up staat hier al.",
+  "autoBackupMissing": "{count, plural, =1{1 foto ontbreekt} other{{count} foto's ontbreken}}",
+  "autoBackupIncomplete": "{count, plural, =1{Opgeslagen, maar er ontbreekt 1 foto. Maak opnieuw een back-up als je online bent. Oudere volledige back-ups blijven bewaard.} other{Opgeslagen, maar er ontbreken {count} foto's. Maak opnieuw een back-up als je online bent. Oudere volledige back-ups blijven bewaard.}}",
+  "safetyCopyUseSync": "Cloudsynchronisatie staat aan, dus je andere apparaten gaan ook terug. Wat je sindsdien hebt toegevoegd wordt niet verwijderd en komt bij de volgende synchronisatie terug. Nieuwere wijzigingen van een ander apparaat die hier nog niet zijn, blijven behouden.",
+  "accountSwitchOtherTitle": "Van wie zijn deze spullen?",
+  "accountSwitchOtherBody": "Op dit apparaat staan dingen van een ander account, zoals een boodschappenlijst, geplande maaltijden of een voorraad.",
+  "accountSwitchOtherAdd": "Aan dit account toevoegen",
+  "accountSwitchOtherAddDetail": "Ze worden van jou en synchroniseren met je andere apparaten.",
+  "accountSwitchOtherSeparate": "Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere dingen komen terug als dat account weer inlogt."
 }

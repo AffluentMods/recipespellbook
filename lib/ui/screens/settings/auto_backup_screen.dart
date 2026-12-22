@@ -74,10 +74,15 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
     if (!_unlocked()) return;
     final l10n = AppLocalizations.of(context)!;
     final trouble = await _service.backUpNow(ref.read(databaseProvider));
+    final missing = trouble == null ? (await _service.list()).firstOrNull?.missingPhotos ?? 0 : 0;
     if (!mounted) return;
-    trouble == null
-        ? AppSnackbar.success(context, l10n.autoBackupDone)
-        : AppSnackbar.error(context, autoBackupTroubleText(l10n, trouble));
+    if (trouble != null) {
+      AppSnackbar.error(context, autoBackupTroubleText(l10n, trouble));
+    } else if (missing > 0) {
+      AppSnackbar.warning(context, l10n.autoBackupIncomplete(missing));
+    } else {
+      AppSnackbar.success(context, l10n.autoBackupDone);
+    }
   }
 
   Future<T?> _choose<T>(String title, T selected, List<(T, String)> choices) => Responsive.showAdaptiveSheet<T>(
@@ -187,6 +192,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
     final unlocked = GatedFeature.backups.isUnlockedFor(ref.watch(currentTierProvider));
     final numbers = NumberFormat.decimalPattern(l10n.localeName)..maximumFractionDigits = 1;
     final last = status.last;
+    final missing = status.backups.firstOrNull?.missingPhotos ?? 0;
     return ListView(
       padding: const EdgeInsets.only(bottom: Space.huge),
       children: [
@@ -233,7 +239,10 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           TouchRow(
             title: l10n.autoBackupLast,
             value: last == null ? l10n.syncStatusNever : formatMoment(context, last),
-            subtitle: status.trouble == null ? null : autoBackupTroubleText(l10n, status.trouble!),
+            subtitle: switch (status.trouble) {
+              final trouble? => autoBackupTroubleText(l10n, trouble),
+              _ => missing == 0 ? null : l10n.autoBackupIncomplete(missing),
+            },
             chevron: false,
           ),
         ]),
@@ -252,7 +261,8 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
               TouchRow(
                 title: formatMoment(context, backup.at),
                 subtitle: '${numbers.format(backup.bytes / (1024 * 1024))} MB'
-                    '${p.dirname(backup.path) == settings.folder || settings.folder == null ? '' : ' · ${l10n.autoBackupInApp}'}',
+                    '${p.dirname(backup.path) == settings.folder || settings.folder == null ? '' : ' · ${l10n.autoBackupInApp}'}'
+                    '${backup.missingPhotos == 0 ? '' : ' · ${l10n.autoBackupMissing(backup.missingPhotos)}'}',
                 chevron: false,
                 onTap: _restoring ? null : () => _restore(backup),
                 trailing: Builder(

@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../database/safety_copies.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../providers/library_provider.dart';
+import '../../../providers/subscription_provider.dart';
+import '../../../services/feature_gate.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
@@ -29,11 +32,15 @@ class _SafetyCopiesScreenState extends ConsumerState<SafetyCopiesScreen> {
 
   Future<void> _use(SafetyCopy copy) async {
     final l10n = AppLocalizations.of(context)!;
+    final syncs = ref.read(authProvider).isSignedIn &&
+        GatedFeature.cloudSync.isUnlockedFor(ref.read(currentTierProvider));
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.safetyCopyUseTitle),
-        content: Text(l10n.safetyCopyUseBody(formatMoment(context, copy.at))),
+        content: Text('${l10n.safetyCopyUseBody(formatMoment(context, copy.at))}'
+            '${syncs ? '\n\n${l10n.safetyCopyUseSync}' : ''}'),
+        scrollable: true,
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.safetyCopyUse)),

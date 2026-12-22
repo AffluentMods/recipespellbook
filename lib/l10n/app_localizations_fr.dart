@@ -15106,4 +15106,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Tout le contenu de cette sauvegarde est déjà ici.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos manquantes',
+      one: '1 photo manquante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauvegarde enregistrée, mais il y manque $count photos. Recommencez une fois en ligne. Les anciennes sauvegardes complètes sont conservées.',
+      one: 'Sauvegarde enregistrée, mais il y manque 1 photo. Recommencez une fois en ligne. Les anciennes sauvegardes complètes sont conservées.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'La synchronisation cloud est activée, vos autres appareils reviennent donc aussi en arrière. Ce que vous avez ajouté depuis n\'est pas supprimé et revient à la prochaine synchronisation. Les modifications plus récentes d\'un autre appareil, pas encore arrivées ici, sont conservées.';
+
+  @override
+  String get accountSwitchOtherTitle => 'À qui est-ce ?';
+
+  @override
+  String get accountSwitchOtherBody => 'Cet appareil contient des éléments d\'un autre compte, comme une liste de courses, des repas prévus ou un garde-manger.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Les ajouter à ce compte';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'Ils deviennent les vôtres et se synchronisent avec vos autres appareils.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'Vous aurez ici votre propre collection. Rien n\'est supprimé : le reste revient quand l\'autre compte se reconnecte.';
 }

@@ -9,10 +9,12 @@ import 'package:recipespellbook/database/safety_copies.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/l10n/app_localizations_en.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
+import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/auto_backup_service.dart';
 import 'package:recipespellbook/ui/screens/settings/auto_backup_screen.dart';
 import 'package:recipespellbook/ui/screens/settings/safety_copies_screen.dart';
 import 'package:recipespellbook/ui/screens/settings/sync_status_screen.dart';
+import 'package:recipespellbook/ui/widgets/account_switch_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -41,8 +43,8 @@ void main() {
             autoBackupStatusProvider.overrideWith((ref) async => (
                   settings: const AutoBackupSettings(folder: '/storage/emulated/0/Documents/A folder with a long name'),
                   last: at,
-                  trouble: AutoBackupTrouble.noFolder,
-                  backups: [SavedBackup(path: '/a/b.zip', at: at, bytes: 123456789)],
+                  trouble: dark ? null : AutoBackupTrouble.noFolder,
+                  backups: [SavedBackup(path: '/a/b.zip', at: at, bytes: 123456789, missingPhotos: 12)],
                 )),
           ],
           child: MaterialApp(
@@ -57,6 +59,21 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull, reason: '$page');
         expect(find.byType(CircularProgressIndicator), findsNothing);
+        if (dark && page is AutoBackupScreen) {
+          expect(find.textContaining('Older complete backups are kept'), findsOneWidget);
+          expect(find.textContaining('12 photos missing'), findsOneWidget);
+        }
+        if (page is! SafetyCopiesScreen) continue;
+        await tester.tap(find.byType(TextButton).first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(AlertDialog), findsOneWidget);
+        for (final recipes in [0, 12]) {
+          askWhoseRecipes(tester.element(find.byWidget(page)), const AuthUser(id: 'b', email: 'b@example.com'), recipes);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+        if (dark) expect(find.text('Whose things are these?'), findsOneWidget);
       }
     });
   }

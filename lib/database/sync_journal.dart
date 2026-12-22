@@ -119,7 +119,8 @@ class SyncJournal {
     if (at != null) await touch(db, entity, id, at: at);
   }
 
-  static const _tables = {
+  /// The table of each entity.
+  static const tables = {
     cookbooks: 'cookbooks',
     recipes: 'recipes',
     categories: 'categories',
@@ -131,7 +132,8 @@ class SyncJournal {
     shoppingListItems: 'shopping_list_items',
     shoppingCategories: 'shopping_categories',
   };
-  static const _undated = {categories, customCategories, customCourses, tags, shoppingCategories};
+  /// Those without an updatedAt of their own.
+  static const undated = {categories, customCategories, customCourses, tags, shoppingCategories};
 
   /// Rows that are here again although their deletion is still recorded
   /// (written back by an import or a transfer): the row wins and counts as
@@ -141,10 +143,10 @@ class SyncJournal {
     final now = DateTime.now().add(_afterDeletion).millisecondsSinceEpoch;
     for (final row in deleted) {
       final entity = row.read<String>('entity');
-      final table = _tables[entity];
+      final table = tables[entity];
       if (table == null) continue;
       final living = 'SELECT t.id FROM $table t JOIN sync_tombstones s ON s.entity_id = t.id AND s.entity = ?';
-      if (_undated.contains(entity)) {
+      if (undated.contains(entity)) {
         await db.customStatement(
             'INSERT OR REPLACE INTO sync_touched (entity, entity_id, touched_at) '
             'SELECT ?, t.id, ? FROM $table t JOIN sync_tombstones s ON s.entity_id = t.id AND s.entity = ?',

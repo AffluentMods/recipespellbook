@@ -15111,4 +15111,44 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Alles uit deze back-up staat hier al.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto\'s ontbreken',
+      one: '1 foto ontbreekt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Opgeslagen, maar er ontbreken $count foto\'s. Maak opnieuw een back-up als je online bent. Oudere volledige back-ups blijven bewaard.',
+      one: 'Opgeslagen, maar er ontbreekt 1 foto. Maak opnieuw een back-up als je online bent. Oudere volledige back-ups blijven bewaard.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'Cloudsynchronisatie staat aan, dus je andere apparaten gaan ook terug. Wat je sindsdien hebt toegevoegd wordt niet verwijderd en komt bij de volgende synchronisatie terug. Nieuwere wijzigingen van een ander apparaat die hier nog niet zijn, blijven behouden.';
+
+  @override
+  String get accountSwitchOtherTitle => 'Van wie zijn deze spullen?';
+
+  @override
+  String get accountSwitchOtherBody => 'Op dit apparaat staan dingen van een ander account, zoals een boodschappenlijst, geplande maaltijden of een voorraad.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Aan dit account toevoegen';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'Ze worden van jou en synchroniseren met je andere apparaten.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere dingen komen terug als dat account weer inlogt.';
 }

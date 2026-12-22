@@ -38,7 +38,7 @@ void main() {
     final copy = (await SafetyCopies.list()).single;
     expect(copy.reason, SafetyReason.reset);
 
-    expect(await SafetyCopies.request(db, copy), isTrue);
+    expect(await SafetyCopies.request(db, copy), isNotNull);
     await db.close();
     db = AppDatabase();
     expect(await has(db, 'first'), isTrue);

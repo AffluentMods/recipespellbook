@@ -2,14 +2,17 @@
 // backup that fails costs none of the ones that are there.
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/services/auto_backup_service.dart';
 import 'package:recipespellbook/services/backup_archive.dart';
+import 'package:recipespellbook/utils/device_storage.dart';
 import 'package:recipespellbook/ui/screens/settings/auto_backup_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,6 +95,78 @@ void main() {
       'holiday.zip',
     ]));
     expect(await service.list(), hasLength(2));
+  });
+
+  String name(int day, {String extra = ''}) =>
+      'RecipeSpellbook_Backup_2026-01-${'$day'.padLeft(2, '0')}_080000$extra.zip';
+  void have(Directory folder, List<String> names) {
+    for (final n in names) {
+      File(p.join(folder.path, n)).writeAsBytesSync([1]);
+    }
+  }
+
+  /// A recipe whose photo is only in the cloud, which cannot be reached here.
+  Future<void> addCloudPhoto() => phone.db.into(phone.db.recipes).insert(RecipesCompanion.insert(
+      id: 'cloud', cookbookId: 'starter', title: 'From the tablet', imagePath: const Value('user1/tart.png')));
+
+  test('one that misses photos says so, and no complete one goes for it', () async {
+    await seedLibrary(phone);
+    await addCloudPhoto();
+    have(inApp(), [name(1), name(2), name(3, extra: '_missing4'), name(4, extra: '_missing4')]);
+    expect(await service.backUpNow(phone.db), isNull);
+    final made = (await service.list()).first;
+    expect(made.missingPhotos, 1);
+    expect(isSoundBackup(made.path), isTrue);
+    expect(namesIn(inApp()), [name(1), name(2), p.basename(made.path)]);
+
+    await phone.db.recipeDao.permanentlyDeleteRecipe('cloud');
+    await Future<void>.delayed(const Duration(seconds: 1));
+    expect(await service.backUpNow(phone.db), isNull);
+    final left = await service.list();
+    expect(left.map((b) => b.missingPhotos), [0, 0], reason: 'a newer one is complete now');
+    expect(p.basename(left.last.path), name(2));
+  });
+
+  test('a backup with fewer photos than it says is not sound', () {
+    final file = File(phone.file('x.zip'))
+      ..writeAsBytesSync(zipOf({
+        'manifest.json': jsonBytes({'recipeCount': 0, 'imageCount': 2}),
+        'data.json': jsonBytes({'cookbooks': <Object>[]}),
+        'images/recipes/a.jpg': photo(1),
+      }));
+    expect(isSoundBackup(file.path), isFalse);
+  });
+
+  test('without room it does not even start', () async {
+    await seedLibrary(phone);
+    addTearDown(() => AutoBackupService.freeSpace = DeviceStorage.freeSpace);
+    AutoBackupService.freeSpace = (_) async => 1024 * 1024;
+    have(inApp(), [name(1)]);
+    expect(await service.backUpNow(phone.db), AutoBackupTrouble.noSpace);
+    expect(namesIn(inApp()), [name(1)]);
+    AutoBackupService.freeSpace = (_) async => null;
+    expect(await service.backUpNow(phone.db), isNull, reason: 'not known: it tries');
+  });
+
+  test('the free space of a computer', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(await DeviceStorage.freeSpace(phone.home.path), greaterThan(0));
+    expect(await DeviceStorage.freeSpace(p.join(phone.home.path, 'nowhere')), isNull);
+  });
+
+  test('after moving to a folder the ones in the app, and of other libraries, are cut down too', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await seedLibrary(phone);
+    expect((await service.settings()).keep, 2);
+    final usb = Directory(p.join(phone.home.path, 'usb'))..createSync();
+    have(inApp(), [for (var day = 1; day < 6; day++) ...[name(day), name(day, extra: '_library2')]]);
+    have(usb, [for (var day = 1; day < 4; day++) name(day, extra: '_library2')]);
+    await service.setFolder(usb.path);
+    expect(await service.backUpNow(phone.db), isNull);
+    expect(namesIn(inApp()), [name(4), name(4, extra: '_library2'), name(5), name(5, extra: '_library2')]);
+    expect(namesIn(usb), hasLength(4), reason: 'another device may save there');
   });
 
   test('a folder that is gone is told, costs nothing and is not tried again at once', () async {

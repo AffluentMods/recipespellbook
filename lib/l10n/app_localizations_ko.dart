@@ -14943,4 +14943,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => '이 백업의 모든 내용이 이미 있습니다.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사진 $count장 누락',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '저장했지만 사진 $count장이 빠져 있습니다. 온라인 상태에서 다시 백업하세요. 이전의 완전한 백업은 그대로 있습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => '클라우드 동기화가 켜져 있어 다른 기기도 함께 되돌아갑니다. 그 이후에 추가한 항목은 삭제되지 않으며 다음 동기화 때 다시 나타납니다. 아직 여기에 없는 다른 기기의 최신 변경 사항은 유지됩니다.';
+
+  @override
+  String get accountSwitchOtherTitle => '누구의 데이터인가요?';
+
+  @override
+  String get accountSwitchOtherBody => '이 기기에 장보기 목록, 계획한 식사, 식료품 보관함 등 다른 계정의 데이터가 있습니다.';
+
+  @override
+  String get accountSwitchOtherAdd => '이 계정에 추가';
+
+  @override
+  String get accountSwitchOtherAddDetail => '내 데이터가 되어 다른 기기와 동기화됩니다.';
+
+  @override
+  String get accountSwitchOtherSeparate => '이 기기에 나만의 보관함이 생깁니다. 아무것도 삭제되지 않으며, 다른 데이터는 해당 계정이 다시 로그인하면 돌아옵니다.';
 }

@@ -1,16 +1,23 @@
 // Signing in with another account on a device that holds somebody's recipes:
 // the person is asked, and nobody's recipes are mixed, sent or lost without
 // that.
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/database/library_files.dart';
+import 'package:recipespellbook/models/user_doc_items.dart';
 import 'package:recipespellbook/providers/auth_provider.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/providers/library_provider.dart';
 import 'package:recipespellbook/services/auth_service.dart';
+import 'package:recipespellbook/services/device_data_wiper.dart';
 import 'package:recipespellbook/services/sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -86,6 +93,110 @@ void main() {
     expect((await SharedPreferences.getInstance()).get('pantry_updated_at'), 5);
     await signIn(_ben);
     expect(await has('Ben stew'), isTrue);
+  });
+
+  test('after "Delete everything" by one, the other still gets the library of their own', () async {
+    await signIn(_anna);
+    await add('Anna soup');
+    answer = LibraryChoice.separate;
+    await signIn(_ben);
+    await add('Ben stew');
+    final bens = await LibraryFiles.ofUser('ben');
+    await signIn(_anna);
+
+    await db().deleteAllUserData();
+    await DeviceDataWiper.wipe(keep: null);
+    expect(await AuthService.instance.getLastBoundUserId(), isNull);
+    await signIn(_ben);
+    expect(await has('Ben stew'), isTrue);
+    expect(await LibraryFiles.ofUser('ben'), bens);
+    expect(asked, hasLength(1));
+
+    // The first library is nobody's now: whoever keeps apart next gets it.
+    await signIn(_anna);
+    expect(asked, hasLength(2));
+    expect(await LibraryFiles.ofUser('anna'), LibraryFiles.mainKey);
+    expect(await has('Ben stew'), isFalse);
+    expect(await LibraryFiles.ofUser('ben'), bens);
+  });
+
+  test('a library that is recorded as somebody else\'s is not taken without asking', () async {
+    await signIn(_anna);
+    await add('Anna soup');
+    await AuthService.instance.forgetLastBoundUserId(); // the keychain was lost
+    answer = LibraryChoice.separate;
+    await signIn(_ben);
+    expect(asked, [1]);
+    expect(await has('Anna soup'), isFalse);
+    expect(await LibraryFiles.ofUser('anna'), LibraryFiles.mainKey);
+  });
+
+  test('the record of a library is never overwritten', () async {
+    await LibraryFiles.assign('ben', 'library2');
+    await LibraryFiles.assign('ben', LibraryFiles.mainKey);
+    expect(await LibraryFiles.ofUser('ben'), 'library2');
+  });
+
+  group('the app was closed while the question was open', () {
+    Future<void> restart(AuthUser user) async {
+      SharedPreferences.setMockInitialValues({
+        for (final key in (await SharedPreferences.getInstance()).getKeys())
+          key: (await SharedPreferences.getInstance()).get(key)!,
+      });
+      keychain['auth_jwt'] = 'jwt';
+      keychain['auth_user'] = jsonEncode(user.toJson());
+      await http.runWithClient(
+          () => container.read(authProvider.notifier).initialize(), () => MockClient((_) async => throw http.ClientException('offline')));
+    }
+
+    test('nobody is signed in, and the recipes stay whose they were', () async {
+      await signIn(_anna);
+      await add('Anna soup');
+      await restart(_ben);
+      expect(container.read(authProvider).isSignedIn, isFalse);
+      expect(await LibraryFiles.ofUser('anna'), LibraryFiles.mainKey);
+      expect(await LibraryFiles.ofUser('ben'), isNull);
+    });
+
+    test('the library of the account that is signed in is opened', () async {
+      await signIn(_anna);
+      await add('Anna soup');
+      answer = LibraryChoice.separate;
+      await signIn(_ben);
+      await add('Ben stew');
+      await signIn(_anna);
+      await restart(_ben);
+      expect(container.read(authProvider).user?.id, 'ben');
+      expect(await has('Ben stew'), isTrue);
+    });
+  });
+
+  group('asked whenever something here is somebody\'s own', () {
+    final now = DateTime.now();
+    final things = <String, Future<void> Function()>{
+      'a shopping item': () => db().shoppingDao
+          .insertItem(ShoppingListItemsCompanion.insert(id: 'milk', listId: 'list_default', name: 'Milk')),
+      'a shopping list': () => db().into(db().shoppingLists).insert(ShoppingListsCompanion.insert(id: 'party', name: 'Party')),
+      'a planned meal': () => db().into(db().mealPlans).insert(MealPlansCompanion.insert(id: 'mp', date: now)),
+      'a cookbook': () => db().into(db().cookbooks).insert(CookbooksCompanion.insert(id: 'mine', name: 'Mine')),
+      'a tag': () => db().into(db().tags).insert(TagsCompanion.insert(id: 'tag_1', name: 'Mine')),
+      'a category': () => db().into(db().customCategories)
+          .insert(CustomCategoriesCompanion.insert(id: 'cc', cookbookId: 'starter', name: 'Mine')),
+      'a menu': () => db().userDocsDao.putItem(UserDocKeys.menus, 'm', {'name': 'Mine'}),
+      'a recipe in the trash': () => db().into(db().recipes)
+          .insert(RecipesCompanion.insert(id: 'old', cookbookId: 'starter', title: 'Old', deletedAt: Value(now))),
+      'the pantry': () async => (await SharedPreferences.getInstance()).setString('pantry_items', '["rice"]'),
+    };
+    for (final MapEntry(key: name, value: make) in things.entries) {
+      test(name, () async {
+        await signIn(_anna);
+        await make();
+        answer = null;
+        await signIn(_ben);
+        expect(asked, [0]);
+        expect(container.read(authProvider).isSignedIn, isFalse);
+      });
+    }
   });
 
   test('added: the same library, now with the new account', () async {

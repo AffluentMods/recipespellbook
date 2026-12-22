@@ -14911,4 +14911,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => '此备份中的所有内容均已存在。';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '缺少 $count 张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已保存，但缺少 $count 张照片。请在联网后重新备份。之前的完整备份会保留。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => '云端同步已开启，因此您的其他设备也会一起恢复。此后添加的内容不会被删除，会在下次同步时重新出现。其他设备上尚未同步到这里的较新更改会保留。';
+
+  @override
+  String get accountSwitchOtherTitle => '这些内容是谁的？';
+
+  @override
+  String get accountSwitchOtherBody => '本设备上有另一个账号的内容，例如购物清单、计划的餐食或食材库存。';
+
+  @override
+  String get accountSwitchOtherAdd => '添加到此账号';
+
+  @override
+  String get accountSwitchOtherAddDetail => '它们会成为您自己的内容，并与您的其他设备同步。';
+
+  @override
+  String get accountSwitchOtherSeparate => '您会在这里拥有自己的资料库。不会删除任何内容：该账号再次登录后，其他内容会重新出现。';
 }

@@ -15361,4 +15361,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Всё из этой резервной копии уже есть здесь.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'не хватает фото: $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранено, но не хватает фото: $count. Сделайте копию ещё раз, когда будет интернет. Прежние полные копии остаются.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'Облачная синхронизация включена, поэтому другие ваши устройства тоже вернутся назад. То, что вы добавили с тех пор, не удаляется и появится снова при следующей синхронизации. Более новые изменения с другого устройства, которых здесь ещё нет, сохранятся.';
+
+  @override
+  String get accountSwitchOtherTitle => 'Чьи это данные?';
+
+  @override
+  String get accountSwitchOtherBody => 'На этом устройстве есть данные другого аккаунта, например список покупок, запланированные блюда или запасы.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Добавить в этот аккаунт';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'Они станут вашими и будут синхронизироваться с другими вашими устройствами.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'У вас будет здесь своя библиотека. Ничего не удаляется: остальное вернётся, когда тот аккаунт снова войдёт.';
 }

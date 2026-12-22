@@ -14915,4 +14915,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'このバックアップの内容はすべて取り込み済みです。';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚が不足',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保存しましたが、写真$count枚が含まれていません。オンラインのときにもう一度バックアップしてください。以前の完全なバックアップは残っています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'クラウド同期がオンのため、他の端末も元に戻ります。その後に追加したものは削除されず、次の同期で戻ってきます。まだこの端末に届いていない、他の端末での新しい変更は残ります。';
+
+  @override
+  String get accountSwitchOtherTitle => 'これは誰のデータですか？';
+
+  @override
+  String get accountSwitchOtherBody => 'この端末には、買い物リスト、予定した食事、食材の在庫など、別のアカウントのデータがあります。';
+
+  @override
+  String get accountSwitchOtherAdd => 'このアカウントに追加する';
+
+  @override
+  String get accountSwitchOtherAddDetail => '自分のデータになり、他の端末と同期されます。';
+
+  @override
+  String get accountSwitchOtherSeparate => 'この端末に自分専用のライブラリができます。何も削除されません。元のデータは、そのアカウントで再びサインインすると戻ります。';
 }

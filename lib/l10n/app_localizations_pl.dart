@@ -15370,4 +15370,44 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Wszystko z tej kopii zapasowej już tu jest.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'brakuje $count zdjęć',
+      one: 'brakuje 1 zdjęcia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zapisano, ale brakuje w niej $count zdjęć. Utwórz kopię ponownie, gdy będziesz online. Starsze pełne kopie zostają.',
+      one: 'Zapisano, ale brakuje w niej 1 zdjęcia. Utwórz kopię ponownie, gdy będziesz online. Starsze pełne kopie zostają.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'Synchronizacja z chmurą jest włączona, więc inne urządzenia też wrócą do tego stanu. To, co dodano od tego czasu, nie zostanie usunięte i wróci przy następnej synchronizacji. Nowsze zmiany z innego urządzenia, których tu jeszcze nie ma, zostaną zachowane.';
+
+  @override
+  String get accountSwitchOtherTitle => 'Czyje to rzeczy?';
+
+  @override
+  String get accountSwitchOtherBody => 'Na tym urządzeniu są rzeczy z innego konta, na przykład lista zakupów, zaplanowane posiłki lub spiżarnia.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Dodaj je do tego konta';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'Staną się Twoje i będą synchronizowane z innymi Twoimi urządzeniami.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'Otrzymasz tu własną bibliotekę. Nic nie zostanie usunięte: pozostałe rzeczy wrócą, gdy ich konto znów się zaloguje.';
 }
