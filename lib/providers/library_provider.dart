@@ -1,11 +1,15 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../database/database.dart';
+import '../database/going_back.dart';
 import '../database/library_files.dart';
 import '../database/safety_copies.dart';
 import '../database/seeded_defaults.dart';
 import '../models/user_doc_items.dart';
+import '../services/auth_service.dart';
 import '../services/collab_service.dart';
 import '../services/pantry_service.dart';
 import '../services/sync_service.dart';
@@ -90,22 +94,41 @@ class LibrarySwitcher {
   }
 
   /// Puts [copy] in the place of the open library. False when it cannot be
-  /// used; then nothing changed.
+  /// used; then nothing changed. What Cloud Sync makes of it: [GoingBack].
   Future<bool> goBackTo(SafetyCopy copy) async {
-    if (!await SafetyCopies.request(_ref.read(databaseProvider), copy)) return false;
-    // The copy knows less than the server: compare everything once.
-    await SyncService.instance.clearLastSyncAt();
-    await _reopen(() async {});
-    return true;
+    final sync = SyncService.instance;
+    await sync.idle();
+    final auth = AuthService.instance;
+    final user = auth.currentUser?.id ?? await auth.getLastBoundUserId();
+    final syncedUntil = user == null ? null : await sync.syncedUntil(user);
+    final before = await SafetyCopies.request(_ref.read(databaseProvider), copy);
+    if (before == null) return false;
+    await _reopen(
+      // The copy knows less than the server: compare everything once.
+      () => sync.clearLastSyncAt(forUser: user, keepJournal: true),
+      onOpen: (db) async {
+        try {
+          await db.customSelect('SELECT 1').get();
+          if (!SafetyCopies.applied) return;
+          await GoingBack.settle(db, before,
+              syncedUntil: syncedUntil, sharedLists: CollabService.instance.collabListIds);
+        } catch (e) {
+          debugPrint('[SafetyCopies] The next sync may undo some of this: $e');
+        }
+      },
+    );
+    return SafetyCopies.applied;
   }
 
-  Future<void> _reopen(Future<void> Function() whileClosed) async {
+  Future<void> _reopen(Future<void> Function() whileClosed, {Future<void> Function(AppDatabase db)? onOpen}) async {
+    // A sync that still runs would leave its mark, and rows, behind.
     await SyncService.instance.idle();
     final old = _ref.read(databaseProvider);
     await old.close();
     await whileClosed();
     _ref.invalidate(databaseProvider);
     final db = _ref.read(databaseProvider);
+    await onOpen?.call(db);
     // The services keep the database they were given.
     SyncService.instance.setDatabase(db);
     TransferService.instance.setDatabase(db);

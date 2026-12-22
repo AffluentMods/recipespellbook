@@ -28,6 +28,8 @@ abstract final class LocalReset {
   static Future<void> deleteRecipes(AppDatabase db) async {
     await SyncService.instance.idle();
     await SafetyCopies.make(db, SafetyReason.reset);
+    // One may have started while the copy was made.
+    await SyncService.instance.idle();
     await SyncService.instance.clearLastSyncAt();
     await db.deleteLocalRecipeData();
   }

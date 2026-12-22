@@ -303,18 +303,30 @@ class SyncService {
     return iso != null ? DateTime.tryParse(iso) : null;
   }
 
-  /// Forget sync state for the current user (account switch / local reset).
-  /// The next sync pushes everything local and pulls everything remote.
-  Future<void> clearLastSyncAt() async {
+  /// Until when this device knows all there is on the server, by its own
+  /// clock. Null when it never synced.
+  Future<DateTime?> syncedUntil(String userId) async {
+    final pushed = await _readDate(_pushMarkPrefix, userId);
+    var pulled = await _readDate(_lastSyncKeyPrefix, userId);
+    final offset = (await SharedPreferences.getInstance()).getInt(_key(_clockPrefix, userId));
+    pulled = pulled?.subtract(Duration(milliseconds: offset ?? 0));
+    if (pushed == null || pulled == null) return null;
+    return pushed.isAfter(pulled) ? pushed : pulled;
+  }
+
+  /// Forget sync state for the current user (account switch / local reset), or
+  /// for [forUser]. The next sync pushes everything local and pulls
+  /// everything remote. [keepJournal]: what was not sent yet still is.
+  Future<void> clearLastSyncAt({String? forUser, bool keepJournal = false}) async {
     final prefs = await SharedPreferences.getInstance();
     for (final prefix in [_lastSyncKeyPrefix, _pushMarkPrefix, _familyCursorPrefix, _protocolPrefix, _collabMarkPrefix,
         _clockPrefix, _extrasPrefix, SyncRefusals.prefix]) {
-      await prefs.remove(_key(prefix));
+      await prefs.remove(_key(prefix, forUser));
     }
     await prefs.remove(_legacyLastSyncKey);
-    final userId = _auth.currentUser?.id;
+    final userId = forUser ?? _auth.currentUser?.id;
     if (userId != null) await PantrySync.forget(prefs, userId);
-    if (_db != null) await SyncJournal.clear(_db!);
+    if (_db != null && !keepJournal) await SyncJournal.clear(_db!);
   }
 
   /// Make the next sync push every row, not only those edited since the last

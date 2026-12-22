@@ -56,10 +56,12 @@ abstract final class SafetyCopies {
   }
 
   /// Copies the open library. False when that failed (a full disk).
-  static Future<bool> make(AppDatabase db, SafetyReason reason) async {
+  static Future<bool> make(AppDatabase db, SafetyReason reason) async => await _make(db, reason) != null;
+
+  static Future<String?> _make(AppDatabase db, SafetyReason reason) async {
     try {
       final folder = await _folder();
-      if (folder == null) return false;
+      if (folder == null) return null;
       final key = await LibraryFiles.current();
       final path = _pathFor(folder, key, reason);
       final temp = File('$path.tmp');
@@ -68,14 +70,14 @@ abstract final class SafetyCopies {
       await db.customStatement('VACUUM INTO ?', [temp.path]);
       if (!await connection.isSoundDatabase(temp.path)) {
         await temp.delete();
-        return false;
+        return null;
       }
       await temp.rename(path);
       await _prune(key);
-      return true;
+      return path;
     } catch (e) {
       debugPrint('[SafetyCopies] Copy failed: $e');
-      return false;
+      return null;
     }
   }
 
@@ -118,36 +120,46 @@ abstract final class SafetyCopies {
   }
 
   /// Asks for [copy] to take the place of the open library the next time it is
-  /// opened. The library as it is now is copied first.
-  static Future<bool> request(AppDatabase db, SafetyCopy copy) async {
-    if (!await connection.isSoundDatabase(copy.path)) return false;
+  /// opened. The library as it is now is copied first: returns that copy, or
+  /// null when [copy] cannot be used.
+  static Future<String?> request(AppDatabase db, SafetyCopy copy) async {
+    if (!await connection.isSoundDatabase(copy.path)) return null;
     // Read before the copy below can push the oldest one out.
     final held = File('${copy.path}.asked');
     await File(copy.path).copy(held.path);
-    if (!await make(db, SafetyReason.goBack)) {
+    final before = await _make(db, SafetyReason.goBack);
+    if (before == null) {
       await held.delete();
-      return false;
+      return null;
     }
     await (await SharedPreferences.getInstance()).setString(_requestPref, held.path);
-    return true;
+    return before;
   }
 
-  /// Carries out [request], while the database file is closed.
+  /// Whether the last [request] was carried out.
+  static bool applied = false;
+
+  /// Carries out [request], while the database file is closed. When that does
+  /// not work the library stays as it is.
   static Future<void> applyRequested(String database) async {
     final prefs = await SharedPreferences.getInstance();
     final asked = prefs.getString(_requestPref);
     if (asked == null) return;
+    applied = false;
+    await prefs.remove(_requestPref);
     final from = File(asked);
-    if (from.existsSync()) {
+    if (!from.existsSync()) return;
+    try {
       final next = await from.copy('$database.next');
       for (final suffix in ['-journal', '-wal', '-shm']) {
         final side = File('$database$suffix');
         if (side.existsSync()) await side.delete();
       }
       await next.rename(database);
+      applied = true;
+    } finally {
       await from.delete();
     }
-    await prefs.remove(_requestPref);
   }
 
   /// Deletes every copy of the open library ("Delete all data").
