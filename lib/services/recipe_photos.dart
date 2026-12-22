@@ -50,6 +50,9 @@ abstract final class RecipePhotos {
   /// Whether [photo] still has to be uploaded: its file is here, no cloud copy.
   static bool isWaiting(RecipePhoto photo) => _cloud(photo) == null && _file(photo) != null;
 
+  /// Whether the file of [photo] is on this device.
+  static bool hasFile(RecipePhoto photo) => _file(photo) != null;
+
   static String? _cloud(RecipePhoto? p) => p == null ? null : safeIncomingPhoto(p.serverPath) ?? safeIncomingPhoto(p.path);
 
   static String? _file(RecipePhoto? p) {

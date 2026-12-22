@@ -89,7 +89,7 @@ void main() {
     SyncService.instance.setDatabase(phone.db);
     await CollabService.instance.load();
     CollabService.instance.setDatabase(phone.db);
-    await phone.db.mealPlanDao.insertMealPlan(MealPlansCompanion.insert(
+    await phone.db.into(phone.db.mealPlans).insert(MealPlansCompanion.insert(
       id: 'dinner',
       date: DateTime(2026, 11, 2),
       customMeal: const Value('Chili night'),
