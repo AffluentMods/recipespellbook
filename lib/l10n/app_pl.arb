@@ -5506,5 +5506,12 @@
   "resetNotSaved": "Nie wszystko udało się zapisać w chmurze. To, co jest tylko na tym urządzeniu, zostałoby utracone.",
   "restorePhotosFailed": "{count, plural, =1{Nie udało się przywrócić 1 zdjęcia.} other{Nie udało się przywrócić {count} zdjęć.}}",
   "restoreDiskFull": "Na tym urządzeniu jest za mało miejsca, więc nic nie zaimportowano. Zwolnij trochę i spróbuj ponownie.",
-  "restoreAlreadyHere": "Wszystko z tej kopii zapasowej już tu jest."
+  "restoreAlreadyHere": "Wszystko z tej kopii zapasowej już tu jest.",
+  "viewPhoto": "Zobacz zdjęcie",
+  "ratingOutOfFive": "{stars} z 5 gwiazdek",
+  "colorPosition": "Kolor {current} z {total}",
+  "iconPosition": "Ikona {current} z {total}",
+  "plannerClearTime": "Usuń godzinę",
+  "colorHue": "Odcień",
+  "colorShade": "Jasność"
 }

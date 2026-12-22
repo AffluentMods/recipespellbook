@@ -137,6 +137,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                     color: c.textSecondary,
                     onPressed: widget.onClose,
                   ),
@@ -168,6 +169,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   const SizedBox(width: 8),
                   IconButton.filled(
                     icon: const Icon(Icons.add),
+                    tooltip: AppLocalizations.of(context)!.actionAdd,
                     onPressed: () => _addName(_controller.text),
                   ),
                 ],

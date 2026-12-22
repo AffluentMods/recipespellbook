@@ -2537,7 +2537,7 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
               Text(
                 _currentItem,
                 style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.outline.withValues(alpha: 0.7), fontSize: 11),
+                    ?.copyWith(color: theme.colorScheme.outline, fontSize: 11),
                 overflow: TextOverflow.ellipsis,
               ),
             ],
@@ -2548,7 +2548,7 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
                   : Icons.warning_amber_rounded,
               color: _result?.success == true
                   ? const Color(0xFF43B02A)
-                  : theme.colorScheme.tertiary,
+                  : theme.accentText,
               size: 48,
             ),
             const SizedBox(height: 12),
@@ -2598,7 +2598,7 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
                     l10n.shoppingNotFoundItems(_result!.failedItems.join(", ")),
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 11,
-                      color: theme.colorScheme.tertiary,
+                      color: theme.accentText,
                     ),
                   ),
                 ),

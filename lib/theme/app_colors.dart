@@ -133,6 +133,20 @@ class AppColors extends ThemeExtension<AppColors> {
     );
   }
 
+  /// The edge of a text field being typed in: the accent, moved until it stands
+  /// out (3:1) from the page, a card and the field's own fill.
+  Color get focusBorder => readableOn(accent, [surface, card, fill], target: 3);
+
+  /// A colour that means something of its own (a macro, a warning, a match) as
+  /// words or a small icon: the same hue, moved until it reads on the page, on
+  /// a card and on a light tint of itself.
+  Color readable(Color color) => readableOn(color, [
+    for (final ground in [surface, card]) ...[
+      ground,
+      Color.lerp(ground, color, 0.15)!,
+    ],
+  ]);
+
   /// Sensible fallback used only when the extension isn't found on the theme.
   static AppColors of(Brightness brightness) {
     final dark = brightness == Brightness.dark;
@@ -218,4 +232,7 @@ extension AppColorsContext on BuildContext {
 extension AppColorsTheme on ThemeData {
   AppColors get roles => extension<AppColors>() ?? AppColors.of(brightness);
   Color get accentText => roles.accentText;
+
+  /// See [AppColors.readable].
+  Color readable(Color color) => roles.readable(color);
 }

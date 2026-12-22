@@ -372,7 +372,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     final chips = <Widget>[];
     if (addedSections > 0) {
       chips.add(_summaryChip(theme, Icons.segment, _l10n.enhanceSectionsAdded(addedSections),
-          theme.colorScheme.primary));
+          theme.accentText));
     }
     if (newRealIng != oldRealIng) {
       chips.add(_summaryChip(theme, Icons.warning_amber_rounded,
@@ -380,7 +380,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     }
     if (newRealStep != oldRealStep) {
       chips.add(_summaryChip(theme, Icons.list_alt, _l10n.enhanceStepCount(oldRealStep, newRealStep),
-          theme.colorScheme.tertiary));
+          theme.accentText));
     }
     if (_recipe!.courseId == null && ((e['course'] as String?)?.trim().isNotEmpty ?? false)) {
       chips.add(_summaryChip(theme, Icons.restaurant_menu, _l10n.enhanceCourseAdded, theme.accentText));
@@ -521,11 +521,11 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     switch (op.kind) {
       case _DiffKind.add:
         bg = Colors.green.withValues(alpha: isDark ? 0.20 : 0.12);
-        marker = Colors.green.shade600;
+        marker = theme.readable(Colors.green);
         break;
       case _DiffKind.remove:
         bg = Colors.red.withValues(alpha: isDark ? 0.18 : 0.10);
-        marker = Colors.red.shade400;
+        marker = theme.colorScheme.error;
         break;
       case _DiffKind.same:
         bg = null;
@@ -618,7 +618,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           padding: const EdgeInsets.only(top: 14, bottom: 4),
           child: Text((step['instruction'] as String?) ?? '',
               style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.tertiary)),
+                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText)),
         ));
       } else {
         n += 1;

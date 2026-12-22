@@ -176,6 +176,7 @@ class _CommunityTagPickerState extends State<CommunityTagPicker> {
             IconButton.filled(
               onPressed: _addCustomTag,
               icon: const Icon(Icons.add, size: 18),
+              tooltip: AppLocalizations.of(context)!.actionAdd,
               visualDensity: VisualDensity.compact,
               style: IconButton.styleFrom(
                 minimumSize: const Size(36, 36),

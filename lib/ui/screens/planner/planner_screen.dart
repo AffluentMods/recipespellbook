@@ -2812,10 +2812,13 @@ class _MealBlock extends ConsumerWidget {
                     right: 8,
                     child: Container(
                       decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black26),
-                      child: Icon(
-                        isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                        color: Colors.white,
-                        size: 24,
+                      child: Semantics(
+                        selected: isSelected,
+                        child: Icon(
+                          isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                       ),
                     ),
                   ),
@@ -2833,8 +2836,10 @@ class _MealBlock extends ConsumerWidget {
                     right: 0,
                     // image (58) + card right padding (12).
                     width: 70,
+                    // The corner button does the same and has a name.
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
                       onTap: () {
                         if (selecting) {
                           sel.toggle(plan.mealPlan.id);
@@ -2862,9 +2867,9 @@ class _MealBlock extends ConsumerWidget {
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => context.push(plannedRecipeLocation(r.id, plan.mealPlan)),
-                        child: const Padding(
-                          padding: EdgeInsets.all(5),
-                          child: Icon(Icons.open_in_new, color: onColor, size: 16),
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Icon(Icons.open_in_new, color: onColor, size: 16, semanticLabel: l10n.shortcutOpenRecipe),
                         ),
                       ),
                     ),
@@ -3257,10 +3262,13 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
       dao.updateMealPlanCardColor(mealId, key);
     }
 
-    Widget dot({required Color? fill, required bool selected, Widget? child, VoidCallback? onTap}) {
-      return GestureDetector(
+    Widget dot({required Color? fill, required bool selected, required String label, Widget? child, VoidCallback? onTap}) {
+      return Clickable(
         onTap: onTap,
-        child: Container(
+        semanticLabel: label,
+        selected: selected,
+        focusRadius: BorderRadius.circular(14),
+        builder: (context, _) => Container(
           width: 28,
           height: 28,
           alignment: Alignment.center,
@@ -3287,6 +3295,7 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
           Tooltip(
             message: l10n.mealColorAuto,
             child: dot(
+              label: l10n.mealColorAuto,
               fill: autoColor,
               selected: selKey == null || selKey == 'auto',
               // Auto shows the meal-type colour with a reset glyph. White reads
@@ -3297,12 +3306,14 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
           )
         else
           dot(
+            label: l10n.colorPosition(presets.indexOf(s) + 1, presets.length),
             fill: s.color,
             selected: selKey == s.key,
             onTap: () => apply(s.key),
           ),
       // "+" custom picker (shows the picked colour once chosen).
       dot(
+        label: l10n.colorPickerTitle,
         fill: isCustom ? customColor : null,
         selected: isCustom,
         child: isCustom
@@ -3576,9 +3587,10 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                           ),
                           if (_selectedTime != null) ...[
                             const SizedBox(width: 8),
-                            GestureDetector(
+                            Clickable(
                               onTap: () => setState(() => _selectedTime = null),
-                              child: Icon(Icons.close, size: 15, color: context.appColors.onAccent),
+                              tooltip: AppLocalizations.of(context)!.plannerClearTime,
+                              builder: (context, _) => Icon(Icons.close, size: 15, color: context.appColors.onAccent),
                             ),
                           ],
                         ],

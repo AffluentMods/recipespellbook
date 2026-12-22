@@ -1809,6 +1809,7 @@ class _MacroCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ink = theme.readable(color);
 
     return Expanded(
       child: Column(
@@ -1828,13 +1829,13 @@ class _MacroCircle extends StatelessWidget {
                   value,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: color,
+                    color: ink,
                   ),
                 ),
                 Text(
                   unit,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: color,
+                    color: ink,
                   ),
                 ),
               ],
@@ -1890,6 +1891,7 @@ class NutritionBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = Theme.of(context).readable(Colors.orange);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -1899,14 +1901,14 @@ class NutritionBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
+          Icon(Icons.local_fire_department, size: 14, color: ink),
           const SizedBox(width: 4),
           Text(
             AppLocalizations.of(context)!.nutritionCalCount(nutrition.calories.round()),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Colors.orange,
+              color: ink,
             ),
           ),
         ],

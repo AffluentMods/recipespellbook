@@ -86,6 +86,7 @@ class CommunityRecipePreviewDialog extends StatelessWidget {
                           children: [
                             IconButton(
                               icon: const Icon(Icons.close, color: Colors.white, size: 22),
+                          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                               onPressed: () => Navigator.pop(context),
                             ),
                             IconButton(
@@ -115,6 +116,7 @@ class CommunityRecipePreviewDialog extends StatelessWidget {
                   children: [
                     IconButton(
                       icon: const Icon(Icons.close, size: 22),
+                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                       onPressed: () => Navigator.pop(context),
                     ),
                     IconButton(

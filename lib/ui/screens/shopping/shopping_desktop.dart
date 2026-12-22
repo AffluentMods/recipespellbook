@@ -571,7 +571,7 @@ class _DesktopQuickAddState extends ConsumerState<_DesktopQuickAdd> {
               enabledBorder: OutlineInputBorder(borderRadius: Radii.mdAll, borderSide: BorderSide(color: c.hairline)),
               focusedBorder: OutlineInputBorder(
                 borderRadius: Radii.mdAll,
-                borderSide: BorderSide(color: c.accent, width: 1.5),
+                borderSide: BorderSide(color: c.focusBorder, width: 1.5),
               ),
             ),
           ),
@@ -957,10 +957,13 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
                 if (widget.selecting)
                   Padding(
                     padding: const EdgeInsets.only(right: Space.xs),
-                    child: Icon(
-                      widget.selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                      size: 18,
-                      color: widget.selected ? c.accentText : c.textTertiary,
+                    child: Semantics(
+                      selected: widget.selected,
+                      child: Icon(
+                        widget.selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                        size: 18,
+                        color: widget.selected ? c.accentText : c.textTertiary,
+                      ),
                     ),
                   ),
                 SizedBox(width: 26, child: Text(emoji, style: const TextStyle(fontSize: 17))),

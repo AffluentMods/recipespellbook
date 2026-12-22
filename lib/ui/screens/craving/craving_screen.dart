@@ -207,8 +207,8 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
       appBar: AppBar(
         title: Text(titles[_currentStep]),
         leading: _currentStep == 0
-            ? IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))
-            : IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => _goToStep(_currentStep - 1)),
+            ? IconButton(icon: const Icon(Icons.close), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.pop(context))
+            : IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => _goToStep(_currentStep - 1)),
         bottom: _currentStep < 3
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(4),
@@ -1022,7 +1022,10 @@ class _ResultCard extends StatelessWidget {
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.outline, size: 24),
+                      child: Semantics(
+                        expanded: isExpanded,
+                        child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.outline, size: 24),
+                      ),
                     ),
                   ],
                 ),

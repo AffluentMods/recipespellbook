@@ -5506,5 +5506,12 @@
   "resetNotSaved": "すべてをクラウドに保存できませんでした。この端末にだけあるものは失われます。",
   "restorePhotosFailed": "{count, plural, other{写真 {count} 枚を復元できませんでした。}}",
   "restoreDiskFull": "この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。",
-  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。"
+  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。",
+  "viewPhoto": "写真を見る",
+  "ratingOutOfFive": "5つ星中{stars}",
+  "colorPosition": "色 {current}/{total}",
+  "iconPosition": "アイコン {current}/{total}",
+  "plannerClearTime": "時刻を消去",
+  "colorHue": "色相",
+  "colorShade": "明るさ"
 }

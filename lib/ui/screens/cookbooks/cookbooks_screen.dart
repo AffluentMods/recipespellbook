@@ -921,7 +921,7 @@ class _CookbookGrid extends ConsumerWidget {
               // the selected one.
               await deleteCookbookAndMoveOn(ref.read, cookbook.id);
             },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError),
             child: Text(l10n.actionDelete),
           ),
         ],
@@ -1063,9 +1063,11 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                         Positioned(
                           left: Space.sm,
                           bottom: Space.sm,
-                          child: GestureDetector(
+                          child: Clickable(
                             onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                            child: _AvatarStack(members: widget.members),
+                            tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                            focusRadius: BorderRadius.circular(20),
+                            builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
                           ),
                         ),
                       if (widget.isSelected)
@@ -1254,9 +1256,11 @@ class _OpenCookbookCardState extends ConsumerState<_OpenCookbookCard> {
                     if (widget.members.length > 1)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: GestureDetector(
+                        child: Clickable(
                           onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                          child: _AvatarStack(members: widget.members),
+                          tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                          focusRadius: BorderRadius.circular(20),
+                          builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
                         ),
                       ),
                     IconButton(

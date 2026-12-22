@@ -1000,6 +1000,7 @@ class _CookbookShelf extends ConsumerWidget {
                 child: Center(
                   child: Icon(
                     Icons.add_rounded,
+                    semanticLabel: l10n.newCookbook,
                     size: 28,
                     color: c.textTertiary,
                   ),

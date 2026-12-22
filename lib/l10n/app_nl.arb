@@ -5506,5 +5506,12 @@
   "resetNotSaved": "Niet alles kon in de cloud worden opgeslagen. Wat alleen op dit apparaat staat, zou verloren gaan.",
   "restorePhotosFailed": "{count, plural, =1{1 foto kon niet worden teruggezet.} other{{count} foto's konden niet worden teruggezet.}}",
   "restoreDiskFull": "Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw.",
-  "restoreAlreadyHere": "Alles uit deze back-up staat hier al."
+  "restoreAlreadyHere": "Alles uit deze back-up staat hier al.",
+  "viewPhoto": "Foto bekijken",
+  "ratingOutOfFive": "{stars} van 5 sterren",
+  "colorPosition": "Kleur {current} van {total}",
+  "iconPosition": "Pictogram {current} van {total}",
+  "plannerClearTime": "Tijd wissen",
+  "colorHue": "Tint",
+  "colorShade": "Helderheid"
 }

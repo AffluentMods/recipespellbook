@@ -82,7 +82,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         leading: _selectMode
             ? IconButton(
                 icon: const Icon(Icons.close),
-                onPressed: _deselectAll,
+                tooltip: AppLocalizations.of(context)!.selectionClear,
+          onPressed: _deselectAll,
               )
             : null,
         backgroundColor: c.surface,

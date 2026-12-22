@@ -203,8 +203,10 @@ class _PreviewSheetState extends State<_PreviewSheet> {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 children: [
+                  // The title under it opens the recipe too, and is read out.
                   GestureDetector(
                     onTap: openRecipe,
+                    excludeFromSemantics: true,
                     child: CommunityMedia(
                       publicationId: recipe.cookbook.id,
                       imagePath: recipe.imagePath,

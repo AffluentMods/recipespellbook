@@ -66,7 +66,6 @@ class NavRow extends StatelessWidget {
         hoverColor: c.hoverFill,
         highlightColor: c.pressedFill,
         splashFactory: NoSplash.splashFactory,
-        focusColor: c.accent.withValues(alpha: 0.12),
         onSecondaryTapUp: onSecondaryTap == null
             ? null
             : (d) => onSecondaryTap!(d.globalPosition),
@@ -551,7 +550,7 @@ class _ToolbarSearchFieldState extends State<ToolbarSearchField> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: Radii.mdAll,
-            borderSide: BorderSide(color: c.accent, width: 1.5),
+            borderSide: BorderSide(color: c.focusBorder, width: 1.5),
           ),
         ),
       ),
@@ -1013,7 +1012,7 @@ class _TouchSearchFieldState extends State<TouchSearchField> {
           enabledBorder: border,
           focusedBorder: OutlineInputBorder(
             borderRadius: radius,
-            borderSide: BorderSide(color: c.accent, width: 2),
+            borderSide: BorderSide(color: c.focusBorder, width: 2),
           ),
         ),
       ),
@@ -1325,12 +1324,24 @@ class Clickable extends StatefulWidget {
   final VoidCallback? onLongPress;
   final String? semanticLabel;
 
+  /// Shown on hover and read out, for a surface with no words of its own.
+  final String? tooltip;
+
+  /// Whether this one is chosen, for one of several.
+  final bool? selected;
+
+  /// Corners of the ring drawn around the surface under keyboard focus.
+  final BorderRadius focusRadius;
+
   const Clickable({
     super.key,
     required this.builder,
     this.onTap,
     this.onLongPress,
     this.semanticLabel,
+    this.tooltip,
+    this.selected,
+    this.focusRadius = Radii.mdAll,
   });
 
   @override
@@ -1344,8 +1355,12 @@ class _ClickableState extends State<Clickable> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
+    final tooltip = widget.tooltip;
+    Widget child = widget.builder(context, _hovered || _focused);
+    if (tooltip != null) child = Tooltip(message: tooltip, child: child);
     return Semantics(
       button: true,
+      selected: widget.selected,
       label: widget.semanticLabel,
       child: FocusableActionDetector(
         enabled: enabled,
@@ -1364,7 +1379,16 @@ class _ClickableState extends State<Clickable> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           onLongPress: widget.onLongPress,
-          child: widget.builder(context, _hovered || _focused),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: _focused
+                ? BoxDecoration(
+                    borderRadius: widget.focusRadius,
+                    border: Border.all(color: context.appColors.accentText, width: 2),
+                  )
+                : const BoxDecoration(),
+            child: child,
+          ),
         ),
       ),
     );

@@ -905,7 +905,7 @@ class _RatingSection extends StatelessWidget {
                     children: [
                       for (var star = 1; star <= 5; star++)
                         IconButton(
-                          tooltip: '$star/5',
+                          tooltip: l10n.ratingOutOfFive(star),
                           constraints: const BoxConstraints(minWidth: 42, minHeight: 44),
                           padding: EdgeInsets.zero,
                           onPressed: loading ? null : () => onRate(star),

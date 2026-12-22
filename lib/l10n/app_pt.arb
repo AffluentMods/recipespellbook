@@ -5506,5 +5506,12 @@
   "resetNotSaved": "Nem tudo pôde ser salvo na nuvem. O que está só neste aparelho seria perdido.",
   "restorePhotosFailed": "{count, plural, =1{Não foi possível restaurar 1 foto.} other{Não foi possível restaurar {count} fotos.}}",
   "restoreDiskFull": "Não há espaço suficiente neste aparelho, então nada foi importado. Libere espaço e tente de novo.",
-  "restoreAlreadyHere": "Tudo o que está neste backup já está aqui."
+  "restoreAlreadyHere": "Tudo o que está neste backup já está aqui.",
+  "viewPhoto": "Ver foto",
+  "ratingOutOfFive": "{stars} de 5 estrelas",
+  "colorPosition": "Cor {current} de {total}",
+  "iconPosition": "Ícone {current} de {total}",
+  "plannerClearTime": "Remover o horário",
+  "colorHue": "Matiz",
+  "colorShade": "Brilho"
 }

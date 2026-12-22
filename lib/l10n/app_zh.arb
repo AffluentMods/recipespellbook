@@ -5506,5 +5506,12 @@
   "resetNotSaved": "未能将所有内容保存到云端。仅存于本设备的内容将会丢失。",
   "restorePhotosFailed": "{count, plural, other{有 {count} 张照片无法恢复。}}",
   "restoreDiskFull": "本设备空间不足，因此未导入任何内容。请释放空间后重试。",
-  "restoreAlreadyHere": "此备份中的所有内容均已存在。"
+  "restoreAlreadyHere": "此备份中的所有内容均已存在。",
+  "viewPhoto": "查看照片",
+  "ratingOutOfFive": "{stars} 星（共 5 星）",
+  "colorPosition": "颜色 {current}/{total}",
+  "iconPosition": "图标 {current}/{total}",
+  "plannerClearTime": "清除时间",
+  "colorHue": "色相",
+  "colorShade": "亮度"
 }

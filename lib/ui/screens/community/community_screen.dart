@@ -1360,6 +1360,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                         suffixIcon: searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear, size: 18),
+                                tooltip: l10n.communityClearSearch,
                                 onPressed: () {
                                   tagSearchController.clear();
                                   onSearchChanged('');
@@ -1574,21 +1575,24 @@ class _FilterCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        color: checked ? colors.accent : Colors.transparent,
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(
-          color: checked ? colors.accent : colors.outline,
-          width: 2,
+    return Semantics(
+      checked: checked,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: checked ? colors.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(
+            color: checked ? colors.accent : colors.outline,
+            width: 2,
+          ),
         ),
+        child: checked
+            ? Icon(Icons.check, size: 18, color: colors.onAccent)
+            : null,
       ),
-      child: checked
-          ? Icon(Icons.check, size: 18, color: colors.onAccent)
-          : null,
     );
   }
 }
@@ -1621,12 +1625,15 @@ class _ActiveFilterChip extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(label, style: TextStyle(fontSize: 11, color: theme.accentText, fontWeight: FontWeight.w500)),
-          InkWell(
-            onTap: onRemove,
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Icon(Icons.close, size: 12, color: theme.accentText),
+          Tooltip(
+            message: AppLocalizations.of(context)!.actionRemove,
+            child: InkWell(
+              onTap: onRemove,
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Icon(Icons.close, size: 12, color: theme.accentText),
+              ),
             ),
           ),
         ],

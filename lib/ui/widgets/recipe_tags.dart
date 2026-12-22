@@ -8,6 +8,7 @@ import '../../theme/app_colors.dart';
 import 'app_snackbar.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
+import 'app_controls.dart';
 
 /// Model for recipe tags/collections
 class RecipeTag {
@@ -222,9 +223,12 @@ class _ManageTagsSheetState extends ConsumerState<_ManageTagsSheet> {
                     runSpacing: 8,
                     children: _tagColors.map((color) {
                       final isSelected = color == selectedColor;
-                      return GestureDetector(
+                      return Clickable(
                         onTap: () => setDialogState(() => selectedColor = color),
-                        child: Container(
+                        semanticLabel: l10n.colorPosition(_tagColors.indexOf(color) + 1, _tagColors.length),
+                        selected: isSelected,
+                        focusRadius: BorderRadius.circular(18),
+                        builder: (context, _) => Container(
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
@@ -249,9 +253,11 @@ class _ManageTagsSheetState extends ConsumerState<_ManageTagsSheet> {
                     runSpacing: 8,
                     children: _tagIcons.map((icon) {
                       final isSelected = icon == selectedIcon;
-                      return GestureDetector(
+                      return Clickable(
                         onTap: () => setDialogState(() => selectedIcon = icon),
-                        child: Container(
+                        semanticLabel: l10n.iconPosition(_tagIcons.indexOf(icon) + 1, _tagIcons.length),
+                        selected: isSelected,
+                        builder: (context, _) => Container(
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
@@ -400,11 +406,13 @@ class _TagListItem extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.edit_outlined, size: 20),
+                  tooltip: AppLocalizations.of(context)!.tagsEditTitle(tag.name),
                   onPressed: onEdit,
                   color: theme.colorScheme.outline,
                 ),
                 Checkbox(
                   value: isSelected,
+                  semanticLabel: tag.name,
                   onChanged: (_) => onToggle(),
                   activeColor: tag.color,
                 ),

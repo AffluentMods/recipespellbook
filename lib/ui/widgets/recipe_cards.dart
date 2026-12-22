@@ -84,6 +84,7 @@ class RecipeGridCard extends StatelessWidget {
         child: Clickable(
           onTap: onTap,
           onLongPress: onLongPress,
+          focusRadius: Radii.photoAll,
           builder: _card,
         ),
       );
@@ -119,7 +120,7 @@ class RecipeGridCard extends StatelessWidget {
               child: _ImageIconButton(
                 icon: recipe.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: recipe.isFavorite ? c.favorite : null,
-                tooltip: l10n.bulkFavorite,
+                tooltip: recipe.isFavorite ? l10n.recipeUnfavorite : l10n.recipeFavorite,
                 onTap: onToggleFavorite!,
               ),
             ),
@@ -493,16 +494,19 @@ class _SelectionDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return AnimatedContainer(
-      duration: Motion.fast,
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected ? c.accent : c.surface.withValues(alpha: 0.85),
-        border: Border.all(color: selected ? c.accent : c.textPrimary.withValues(alpha: 0.35), width: 1.5),
+    return Semantics(
+      selected: selected,
+      child: AnimatedContainer(
+        duration: Motion.fast,
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? c.accent : c.surface.withValues(alpha: 0.85),
+          border: Border.all(color: selected ? c.accent : c.textPrimary.withValues(alpha: 0.35), width: 1.5),
+        ),
+        child: selected ? Icon(Icons.check_rounded, size: size * 0.7, color: c.onAccent) : null,
       ),
-      child: selected ? Icon(Icons.check_rounded, size: size * 0.7, color: c.onAccent) : null,
     );
   }
 }

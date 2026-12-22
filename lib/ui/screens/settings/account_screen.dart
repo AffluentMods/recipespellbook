@@ -942,6 +942,7 @@ class _IntegrationsCardState extends ConsumerState<_IntegrationsCard> {
                     icon: searching
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.search),
+                    tooltip: l10n.searchTitle,
                     onPressed: () async {
                       final zip = controller.text.trim();
                       if (zip.isEmpty) return;

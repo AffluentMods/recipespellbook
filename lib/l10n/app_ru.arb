@@ -5506,5 +5506,12 @@
   "resetNotSaved": "Не всё удалось сохранить в облаке. То, что есть только на этом устройстве, пропадёт.",
   "restorePhotosFailed": "{count, plural, other{Не удалось восстановить {count} фото.}}",
   "restoreDiskFull": "На устройстве недостаточно места, поэтому ничего не импортировано. Освободите место и попробуйте ещё раз.",
-  "restoreAlreadyHere": "Всё из этой резервной копии уже есть здесь."
+  "restoreAlreadyHere": "Всё из этой резервной копии уже есть здесь.",
+  "viewPhoto": "Посмотреть фото",
+  "ratingOutOfFive": "{stars} из 5 звёзд",
+  "colorPosition": "Цвет {current} из {total}",
+  "iconPosition": "Значок {current} из {total}",
+  "plannerClearTime": "Убрать время",
+  "colorHue": "Оттенок",
+  "colorShade": "Яркость"
 }

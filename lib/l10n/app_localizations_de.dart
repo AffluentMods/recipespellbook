@@ -15102,4 +15102,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Alles aus diesem Backup ist bereits vorhanden.';
+
+  @override
+  String get viewPhoto => 'Foto ansehen';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars von 5 Sternen';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return 'Farbe $current von $total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return 'Symbol $current von $total';
+  }
+
+  @override
+  String get plannerClearTime => 'Uhrzeit entfernen';
+
+  @override
+  String get colorHue => 'Farbton';
+
+  @override
+  String get colorShade => 'Helligkeit';
 }

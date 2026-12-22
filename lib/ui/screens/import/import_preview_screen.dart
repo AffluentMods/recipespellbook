@@ -18,6 +18,7 @@ import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/platform_brand.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 /// Full-screen import preview — lets users review, select/deselect, and spot
 /// duplicates before committing recipes to a cookbook.
@@ -751,11 +752,11 @@ class _SummaryBar extends StatelessWidget {
                     ),
                     if (checkedDuplicates && duplicates > 0) ...[
                       Text(', ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-                      Icon(Icons.copy, size: 12, color: theme.colorScheme.tertiary),
+                      Icon(Icons.copy, size: 12, color: theme.accentText),
                       const SizedBox(width: 2),
                       Text(
                         l10n.importDuplicatesCount(duplicates),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.tertiary),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.accentText),
                       ),
                     ],
                     if (checkedDuplicates && duplicateCheckFailed) ...[
@@ -923,6 +924,7 @@ class _RecipePreviewCard extends StatelessWidget {
                       onChanged: (val) => onSelectedChanged(val ?? false),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
+                      semanticLabel: recipe.title,
                     ),
 
                     // Title + metadata
@@ -945,9 +947,10 @@ class _RecipePreviewCard extends StatelessWidget {
                                 ),
                               ),
                               if (onRenameTitle != null)
-                                GestureDetector(
+                                Clickable(
                                   onTap: () => _showRenameDialog(context),
-                                  child: Padding(
+                                  tooltip: AppLocalizations.of(context)!.importRenameRecipe,
+                                  builder: (context, _) => Padding(
                                     padding: const EdgeInsets.only(left: 4),
                                     child: Icon(Icons.edit, size: 16, color: theme.colorScheme.outline),
                                   ),
@@ -1002,10 +1005,13 @@ class _RecipePreviewCard extends StatelessWidget {
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(
-                        Icons.expand_more,
-                        color: theme.colorScheme.outline,
-                        size: 20,
+                      child: Semantics(
+                        expanded: isExpanded,
+                        child: Icon(
+                          Icons.expand_more,
+                          color: theme.colorScheme.outline,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],

@@ -514,6 +514,7 @@ class InstructionsEditorState extends ConsumerState<InstructionsEditor> {
           children: [
             IconButton(
               icon: const Icon(Icons.close),
+              tooltip: AppLocalizations.of(context)!.selectionClear,
               onPressed: _clearSelection,
               visualDensity: VisualDensity.compact,
             ),
@@ -831,9 +832,11 @@ class _StepCardState extends State<_StepCard> {
                   if (hasImage)
                     Padding(
                       padding: const EdgeInsets.only(bottom: Space.md),
-                      child: GestureDetector(
+                      child: Clickable(
                         onTap: () => _showImagePicker(context),
-                        child: ClipRRect(
+                        tooltip: AppLocalizations.of(context)!.editChangePhoto,
+                        focusRadius: Radii.lgAll,
+                        builder: (context, _) => ClipRRect(
                           borderRadius: Radii.lgAll,
                           child: SizedBox(
                             height: 120,

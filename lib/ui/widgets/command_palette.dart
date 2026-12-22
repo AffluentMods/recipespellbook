@@ -456,6 +456,7 @@ class _CommandPaletteOverlayState extends ConsumerState<_CommandPaletteOverlay>
               Positioned.fill(
                 child: GestureDetector(
                   onTap: _close,
+                  excludeFromSemantics: true,
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: ColoredBox(

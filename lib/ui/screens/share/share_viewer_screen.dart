@@ -107,6 +107,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
         title: Text(_title(l10n)),
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           onPressed: () => context.go('/'),
         ),
       ),
@@ -949,10 +950,10 @@ class _FullRecipeView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.timer_outlined, size: 14, color: theme.colorScheme.tertiary),
+                      Icon(Icons.timer_outlined, size: 14, color: theme.accentText),
                       const SizedBox(width: 4),
                       Text(_fmtTime(duration),
-                          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.tertiary)),
+                          style: theme.textTheme.labelSmall?.copyWith(color: theme.accentText)),
                     ]),
                   ),
               ],

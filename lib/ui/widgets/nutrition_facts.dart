@@ -304,7 +304,10 @@ class _NutritionFactsTableState extends State<NutritionFactsTable> {
                     turns: _showMore ? 0.5 : 0,
                     duration: Motion.base,
                     curve: Motion.standard,
-                    child: Icon(Icons.expand_more_rounded, size: 20, color: c.textTertiary),
+                    child: Semantics(
+                      expanded: _showMore,
+                      child: Icon(Icons.expand_more_rounded, size: 20, color: c.textTertiary),
+                    ),
                   ),
                 ],
               ),

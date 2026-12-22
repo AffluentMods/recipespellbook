@@ -326,6 +326,7 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
             appBar: AppBar(
               leading: IconButton(
                 icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
                 onPressed: () => Navigator.pop(ctx, false),
               ),
               title: Text(l10n.communityEditPublication),

@@ -15111,4 +15111,31 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Alles uit deze back-up staat hier al.';
+
+  @override
+  String get viewPhoto => 'Foto bekijken';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars van 5 sterren';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return 'Kleur $current van $total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return 'Pictogram $current van $total';
+  }
+
+  @override
+  String get plannerClearTime => 'Tijd wissen';
+
+  @override
+  String get colorHue => 'Tint';
+
+  @override
+  String get colorShade => 'Helderheid';
 }

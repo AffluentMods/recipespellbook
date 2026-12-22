@@ -235,7 +235,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
         title: TouchPageTitle(_isSingleRecipeMode ? l10n.publishSingleRecipeTitle : l10n.communityPublishCookbook),
         // Back: only show if we can return to step 1 (NOT in single-recipe mode).
         leading: _step > 1 && !_isPublishing && !_isSingleRecipeMode
-            ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => setState(() => _step = 1))
+            ? IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => setState(() => _step = 1))
             : null,
       ),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.isDesktopLayout(context) ? Responsive.kReadingMaxWidth : null, child: _step == 1

@@ -273,7 +273,7 @@ class _SubRecipeSelectionContentState extends State<_SubRecipeSelectionContent> 
             : l10n.subRecipeUsedNowhere)
         : null;
     final usageColor = item.usageCount != null && item.usageCount! > 0
-        ? theme.colorScheme.tertiary
+        ? theme.accentText
         : theme.colorScheme.outline;
 
     return Padding(
@@ -304,6 +304,7 @@ class _SubRecipeSelectionContentState extends State<_SubRecipeSelectionContent> 
               children: [
                 Checkbox(
                   value: isChecked,
+                  semanticLabel: item.title,
                   onChanged: (v) => setState(() {
                     if (v == true) {
                       _selected.add(item.id);

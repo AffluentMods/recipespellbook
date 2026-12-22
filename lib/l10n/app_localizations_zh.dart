@@ -14911,4 +14911,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => '此备份中的所有内容均已存在。';
+
+  @override
+  String get viewPhoto => '查看照片';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars 星（共 5 星）';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return '颜色 $current/$total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return '图标 $current/$total';
+  }
+
+  @override
+  String get plannerClearTime => '清除时间';
+
+  @override
+  String get colorHue => '色相';
+
+  @override
+  String get colorShade => '亮度';
 }

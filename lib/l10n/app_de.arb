@@ -5068,5 +5068,12 @@
   "resetNotSaved": "Nicht alles konnte in der Cloud gespeichert werden. Was nur auf diesem Gerät ist, ginge verloren.",
   "restorePhotosFailed": "{count, plural, =1{1 Foto konnte nicht wiederhergestellt werden.} other{{count} Fotos konnten nicht wiederhergestellt werden.}}",
   "restoreDiskFull": "Auf diesem Gerät ist nicht genug Platz, deshalb wurde nichts importiert. Gib Speicher frei und versuche es noch einmal.",
-  "restoreAlreadyHere": "Alles aus diesem Backup ist bereits vorhanden."
+  "restoreAlreadyHere": "Alles aus diesem Backup ist bereits vorhanden.",
+  "viewPhoto": "Foto ansehen",
+  "ratingOutOfFive": "{stars} von 5 Sternen",
+  "colorPosition": "Farbe {current} von {total}",
+  "iconPosition": "Symbol {current} von {total}",
+  "plannerClearTime": "Uhrzeit entfernen",
+  "colorHue": "Farbton",
+  "colorShade": "Helligkeit"
 }

@@ -203,6 +203,7 @@ class _ImageCropDialogState extends State<_ImageCropDialog> {
         title: Text(l10n.previewPhoto),
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: l10n.actionClose,
           onPressed: () => Navigator.pop(context, null),
         ),
       ),
@@ -2402,7 +2403,7 @@ class _MacroChip extends StatelessWidget {
             '$displayValue$unit',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
+              color: theme.readable(color),
             ),
           ),
           const SizedBox(height: 2),
@@ -2641,7 +2642,7 @@ class _PhotoPicker extends StatelessWidget {
           Positioned(
             top: Space.sm,
             right: Space.sm,
-            child: _ImageActionButton(icon: Icons.close, onTap: () => onImageSelected(null)),
+            child: _ImageActionButton(icon: Icons.close, tooltip: l10n.removePhoto, onTap: () => onImageSelected(null)),
           ),
           PositionedDirectional(
             start: Space.md,
@@ -2674,9 +2675,9 @@ class _PhotoPicker extends StatelessWidget {
 }
 
 class _ImageActionButton extends StatelessWidget {
-  final IconData icon; final VoidCallback onTap;
-  const _ImageActionButton({required this.icon, required this.onTap});
-  @override Widget build(BuildContext context) => Material(color: Colors.black54, shape: const CircleBorder(), child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, color: Colors.white, size: 20))));
+  final IconData icon; final String tooltip; final VoidCallback onTap;
+  const _ImageActionButton({required this.icon, required this.tooltip, required this.onTap});
+  @override Widget build(BuildContext context) => Tooltip(message: tooltip, child: Material(color: Colors.black54, shape: const CircleBorder(), child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, color: Colors.white, size: 20)))));
 }
 
 class _RatingSelector extends StatelessWidget {
@@ -2691,7 +2692,7 @@ class _RatingSelector extends StatelessWidget {
       Row(children: List.generate(5, (index) {
         final starIndex = index + 1;
         final isSelected = starIndex <= rating;
-        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
+        return Clickable(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), tooltip: l10n.ratingOutOfFive(starIndex), selected: starIndex == rating, builder: (context, _) => Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
       })),
     ]);
   }
@@ -3036,6 +3037,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
         title: Text(l10n.linkToIngredient(widget.ingredientName)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context, true),
         ),
       ),
@@ -3090,6 +3092,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                 suffixIcon: _search.isNotEmpty
                     ? IconButton(
                   icon: const Icon(Icons.clear),
+                  tooltip: l10n.communityClearSearch,
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _search = '');
@@ -3173,9 +3176,12 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                             ),
                           ),
-                          Icon(
-                            _showOtherCookbooks ? Icons.expand_less : Icons.expand_more,
-                            color: theme.colorScheme.outline,
+                          Semantics(
+                            expanded: _showOtherCookbooks,
+                            child: Icon(
+                              _showOtherCookbooks ? Icons.expand_less : Icons.expand_more,
+                              color: theme.colorScheme.outline,
+                            ),
                           ),
                         ],
                       ),
@@ -3267,9 +3273,11 @@ class _LinkedRecipeCard extends StatelessWidget {
           Positioned(
             top: 4,
             right: 4,
-            child: GestureDetector(
+            child: Clickable(
               onTap: onUnlink,
-              child: Container(
+              tooltip: '${AppLocalizations.of(context)!.actionRemove}, ${recipe.title}',
+              focusRadius: BorderRadius.circular(20),
+              builder: (context, _) => Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.error,

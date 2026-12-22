@@ -249,7 +249,7 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
                     maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             )),
-            IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+            IconButton(icon: const Icon(Icons.close), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.pop(context)),
           ]),
         ),
 

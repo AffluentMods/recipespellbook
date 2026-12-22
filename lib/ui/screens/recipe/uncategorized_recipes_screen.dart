@@ -86,6 +86,7 @@ class _UncategorizedRecipesScreenState
           ? AppBar(
         leading: IconButton(
           icon: const Icon(Icons.close),
+                tooltip: AppLocalizations.of(context)!.selectionClear,
           onPressed: _exitSelection,
         ),
         title: Text(l10n.selectedCount(_selectedIds.length)),

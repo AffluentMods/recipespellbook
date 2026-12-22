@@ -8,6 +8,7 @@ import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
+import 'app_controls.dart';
 
 /// A widget that displays selected tags and allows adding/removing tags
 class TagPicker extends ConsumerStatefulWidget {
@@ -294,6 +295,7 @@ class _TagSelectorSheetState extends ConsumerState<_TagSelectorSheet> {
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
                     icon: const Icon(Icons.clear),
+                          tooltip: AppLocalizations.of(context)!.communityClearSearch,
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
@@ -502,9 +504,12 @@ class _TagSelectorSheetState extends ConsumerState<_TagSelectorSheet> {
                   runSpacing: 8,
                   children: tagColors.map((color) {
                     final isSelected = color == selectedColor;
-                    return GestureDetector(
+                    return Clickable(
                       onTap: () => setDialogState(() => selectedColor = color),
-                      child: Container(
+                      semanticLabel: l10n.colorPosition(tagColors.indexOf(color) + 1, tagColors.length),
+                      selected: isSelected,
+                      focusRadius: BorderRadius.circular(18),
+                      builder: (context, _) => Container(
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
@@ -529,9 +534,10 @@ class _TagSelectorSheetState extends ConsumerState<_TagSelectorSheet> {
                   runSpacing: 8,
                   children: tagIcons.map((icon) {
                     final isSelected = icon == selectedIcon;
-                    return GestureDetector(
+                    return Clickable(
                       onTap: () => setDialogState(() => selectedIcon = isSelected ? null : icon),
-                      child: Container(
+                      selected: isSelected,
+                      builder: (context, _) => Container(
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
