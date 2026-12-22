@@ -14,6 +14,7 @@ import '../../../theme/tokens.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../../theme/app_colors.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -91,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
       },
       error: (e, _) {
         FlutterNativeSplash.remove();
-        return Scaffold(body: Center(child: Text('${AppLocalizations.of(context)!.errorGeneric}: $e')));
+        return Scaffold(body: Center(child: Text(friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.errorLoadFailed))));
       },
     );
   }

@@ -19,6 +19,7 @@ import '../ui/widgets/scan_viewfinder.dart';
 import '../ui/widgets/scanner_error_view.dart';
 import '../ui/widgets/sheet_chrome.dart';
 import 'isbn_lookup_service.dart';
+import '../utils/app_text.dart';
 import '../utils/responsive_utils.dart';
 
 /// How looking up a barcode ended. "Nobody knows this product" and "nobody
@@ -291,7 +292,7 @@ class ProductInfo {
   /// ("Cheerios Cheerios").
   String get displayName {
     final name = this.name, brand = this.brand;
-    if (name == null) return brand ?? 'Unknown Product';
+    if (name == null) return brand ?? AppText.current.unknownProduct;
     if (brand == null || name.toLowerCase().contains(brand.toLowerCase())) return name;
     return '$brand $name';
   }

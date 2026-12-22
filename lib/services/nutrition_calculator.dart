@@ -6,6 +6,7 @@ import '../database/database.dart';
 import '../services/usda_service.dart';
 import '../ui/widgets/nutrition_system.dart' as local_db;
 import '../utils/ingredient_utils.dart' show readAmount;
+import '../utils/friendly_error.dart';
 
 /// Calculates nutrition for a recipe based on its ingredients
 class NutritionCalculator {
@@ -342,7 +343,6 @@ class NutritionCalculator {
       reason = ZeroCalorieReason.seasoning;
     }
 
-    debugPrint('Negligible calorie: "${ingredient.name}" -> ${reason.name}');
 
     return IngredientNutritionResult(
       ingredient: ingredient,
@@ -513,7 +513,6 @@ class NutritionCalculator {
         );
         // Flag as uncertain when the amount is a guess.
         final amountProblem = _amountProblem(ingredient);
-        debugPrint('Local match for "${ingredient.name}" -> "$matchedKey": ${grams.toStringAsFixed(0)}g -> ${(nutrition.calories ?? 0).toStringAsFixed(0)} cal${amountProblem != null ? ' (default amount)' : ''}');
         return IngredientNutritionResult(
           ingredient: ingredient,
           isMatched: true,
@@ -564,12 +563,12 @@ class NutritionCalculator {
 
       return _buildResultFromMatch(ingredient, englishName, match);
     } catch (e) {
-      debugPrint('Error calculating nutrition for ${ingredient.name}: $e');
+      logError('Nutrition', e);
       return IngredientNutritionResult(
         ingredient: ingredient,
         isMatched: false,
         matchStatus: MatchStatus.error,
-        errorMessage: e.toString(),
+        errorMessage: errorForLog(e),
       );
     }
   }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'database.dart';
+import '../utils/app_text.dart';
 
 /// What every install starts out with (the cookbook, the shopping list, the
 /// recipe categories, the built-in tags and the shopping aisles) and the one
@@ -91,6 +92,20 @@ class SeededDefaults {
 
   // What a user can change about each seeded row, as the app writes it.
 
+  /// The names the starter cookbook can have been given: new installs name it
+  /// in the app's language, older ones all said "My Recipes".
+  static final Set<String> starterNames = AppText.inEveryLanguage((l10n) => l10n.defaultCookbookName);
+
+  static bool isStarterName(String? name) => starterNames.contains(name?.trim());
+
+  /// Whether [cookbook] is the starter cookbook the way it was seeded. Sync
+  /// dates the one it moves to a per-account id; nobody edited that one.
+  static bool untouchedStarter(Cookbook cookbook) =>
+      (cookbook.updatedAt == null || cookbook.id.contains('~')) &&
+      cookbook.deletedAt == null &&
+      cookbook.sharedOwnerId == null &&
+      untouched(cookbookRows, cookbook.id, cookbook);
+
   static final Map<String, Insertable<Cookbook>> cookbookRows = {
     starterCookbookId: const CookbooksCompanion(
       name: Value('My Recipes'),
@@ -136,19 +151,23 @@ class SeededDefaults {
   /// when it saw one, null for never).
   static bool untouched<D>(Map<String, Insertable<D>> seeded, String id, Insertable<D> row, {DateTime? editedAt}) {
     if (editedAt != null) return false;
-    final asSeeded = seeded[seedIdOf(id)];
-    return asSeeded != null && sameContent(asSeeded, row);
+    final seedId = seedIdOf(id);
+    final asSeeded = seeded[seedId];
+    return asSeeded != null &&
+        sameContent(asSeeded, row, names: D == Cookbook && seedId == starterCookbookId ? starterNames : const {});
   }
 
   /// Whether [row] says everything [expected] says. When either was made or
   /// last changed is bookkeeping and left out; dates compare to the second,
-  /// the precision they are stored with.
-  static bool sameContent<D>(Insertable<D> expected, Insertable<D> row) {
+  /// the precision they are stored with. A name in [names] is as good as the
+  /// expected one.
+  static bool sameContent<D>(Insertable<D> expected, Insertable<D> row, {Set<String> names = const {}}) {
     Object? said(Expression? column) => column is Variable ? column.value : column;
     final here = row.toColumns(false);
     for (final column in expected.toColumns(false).entries) {
       if (column.key == 'created_at' || column.key == 'updated_at') continue;
       final a = said(column.value), b = said(here[column.key]);
+      if (column.key == 'name' && names.contains(b)) continue;
       if (a is DateTime && b is DateTime ? !sameSecond(a, b) : a != b) return false;
     }
     return true;

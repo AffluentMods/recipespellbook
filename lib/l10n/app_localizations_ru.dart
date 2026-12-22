@@ -31,7 +31,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$steps шага',
       many: '$steps шагов',
       few: '$steps шага',
-      one: '1 шаг',
+      one: '$steps шаг',
     );
     String _temp1 = intl.Intl.pluralLogic(
       sections,
@@ -39,7 +39,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$sections раздела',
       many: '$sections разделов',
       few: '$sections раздела',
-      one: '1 раздел',
+      one: '$sections раздел',
     );
     return '$_temp0, $_temp1';
   }
@@ -60,31 +60,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navShopping => 'Покупки';
 
   @override
-  String get navSettings => 'Настройки';
-
-  @override
-  String get homeGreeting => 'С возвращением!';
-
-  @override
-  String get homeQuickAccess => 'Быстрый доступ';
-
-  @override
-  String get homeMealPlan => 'Блюда на сегодня';
-
-  @override
-  String get homePinnedRecipes => 'Закреплённые рецепты';
-
-  @override
   String get homeRecentRecipes => 'Недавно просмотренные';
-
-  @override
-  String get homeNoMealsPlanned => 'Нет запланированных блюд на сегодня';
-
-  @override
-  String get homeNoPinnedRecipes => 'Нет закреплённых рецептов';
-
-  @override
-  String get homeNoRecentRecipes => 'Нет недавних рецептов';
 
   @override
   String get recipesTitle => 'Рецепты';
@@ -102,12 +78,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recipeEdit => 'Редактировать рецепт';
 
   @override
-  String get recipeDelete => 'Удалить рецепт';
-
-  @override
-  String get recipeDeleteConfirm => 'Вы уверены, что хотите удалить этот рецепт?';
-
-  @override
   String get recipeFavorite => 'Добавить в избранное';
 
   @override
@@ -120,22 +90,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recipeUnpin => 'Открепить рецепт';
 
   @override
-  String get recipeShare => 'Поделиться рецептом';
-
-  @override
-  String get recipePrint => 'Распечатать рецепт';
-
-  @override
   String get recipeDuplicate => 'Дублировать рецепт';
 
   @override
-  String get recipeAddToMealPlan => 'Добавить в план питания';
-
-  @override
   String get recipeAddToShoppingList => 'Добавить в список покупок';
-
-  @override
-  String get recipeStartCooking => 'Начать готовить';
 
   @override
   String get recipeFieldTitle => 'Название';
@@ -159,15 +117,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recipeFieldServings => 'Порции';
 
   @override
-  String get recipeFieldPrepTime => 'Время подготовки';
-
-  @override
-  String get recipeFieldCookTime => 'Время приготовления';
-
-  @override
-  String get recipeFieldTotalTime => 'Общее время';
-
-  @override
   String get recipeFieldSource => 'Источник';
 
   @override
@@ -178,27 +127,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recipeFieldTags => 'Теги';
-
-  @override
-  String get recipeFieldRating => 'Рейтинг';
-
-  @override
-  String get ratingCommon => 'Обычный';
-
-  @override
-  String get ratingUncommon => 'Необычный';
-
-  @override
-  String get ratingRare => 'Редкий';
-
-  @override
-  String get ratingEpic => 'Эпический';
-
-  @override
-  String get ratingLegendary => 'Легендарный';
-
-  @override
-  String get ratingUnrated => 'Без оценки';
 
   @override
   String get minutesAbbrev => 'мин';
@@ -216,9 +144,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ingredientsEmpty => 'Ингредиенты не добавлены';
 
   @override
-  String get ingredientAdd => 'Добавить ингредиент';
-
-  @override
   String get ingredientPlaceholder => 'напр., 2 стакана муки';
 
   @override
@@ -226,12 +151,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get instructionsEmpty => 'Инструкции не добавлены';
-
-  @override
-  String get instructionAdd => 'Добавить шаг';
-
-  @override
-  String get instructionPlaceholder => 'Опишите этот шаг...';
 
   @override
   String stepNumber(int number) {
@@ -263,16 +182,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get isbnCreateBlankSubtitle => 'Начать с пустой коллекции';
 
   @override
-  String get isbnPointCamera => 'Наведите камеру на штрихкод на задней обложке';
-
-  @override
   String get isbnTypeLabel => 'ISBN';
 
   @override
   String get isbnTypeHint => '978-0-00-000000-0';
-
-  @override
-  String get isbnTypeHelp => 'Или введите ISBN, напечатанный над штрихкодом';
 
   @override
   String get isbnLookUp => 'Найти';
@@ -722,27 +635,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recipeSourceOpen => 'Открыть источник';
 
   @override
-  String get cookbookEdit => 'Редактировать книгу';
-
-  @override
   String get cookbookDelete => 'Удалить книгу';
 
   @override
   String get cookbookDeleteConfirm => 'Удалить эту книгу и все рецепты?';
-
-  @override
-  String cookbookRecipeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count рецепта',
-      many: '$count рецептов',
-      few: '$count рецепта',
-      one: '1 рецепт',
-      zero: 'Нет рецептов',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get shoppingDeli => 'Деликатесы';
@@ -781,40 +677,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get plannerTitle => 'Планировщик питания';
 
   @override
-  String get plannerEmpty => 'Нет запланированных блюд';
-
-  @override
-  String get plannerEmptySubtitle => 'Нажмите + чтобы добавить блюдо';
-
-  @override
   String get plannerAddMeal => 'Добавить блюдо';
 
   @override
-  String get plannerToday => 'Сегодня';
-
-  @override
-  String get plannerThisWeek => 'На этой неделе';
-
-  @override
-  String get plannerBreakfast => 'Завтрак';
-
-  @override
-  String get plannerLunch => 'Обед';
-
-  @override
-  String get plannerDinner => 'Ужин';
-
-  @override
-  String get plannerSnack => 'Перекус';
-
-  @override
-  String get shoppingTitle => 'Список покупок';
-
-  @override
   String get addFirstItem => 'Добавьте первый элемент';
-
-  @override
-  String get addAMeal => 'Добавить блюдо';
 
   @override
   String get clearFilters => 'Сбросить фильтры';
@@ -829,19 +695,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingAddItem => 'Добавить товар...';
 
   @override
-  String get shoppingCheckedItems => 'Отмеченные товары';
-
-  @override
   String get shoppingClearChecked => 'Удалить отмеченные';
-
-  @override
-  String get shoppingClearAll => 'Удалить всё';
-
-  @override
-  String get shoppingCategories => 'Категории покупок';
-
-  @override
-  String get shoppingUncategorized => 'Без категории';
 
   @override
   String shoppingItemCount(int count) {
@@ -851,7 +705,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count товара',
       many: '$count товаров',
       few: '$count товара',
-      one: '1 товар',
+      one: '$count товар',
       zero: 'Нет товаров',
     );
     return '$_temp0';
@@ -873,9 +727,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsThemeMode => 'Режим темы';
 
   @override
-  String get settingsThemeModeSystem => 'Системный';
-
-  @override
   String get settingsThemeModeLight => 'Светлый';
 
   @override
@@ -894,12 +745,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMeasurementsMetric => 'Метрические (мл, г)';
 
   @override
-  String get settingsKitchenBuddy => 'Режим RPG';
-
-  @override
-  String get settingsKitchenBuddySubtitle => 'Включить текст и изображения в стиле фэнтези';
-
-  @override
   String get settingsRecipes => 'Рецепты';
 
   @override
@@ -910,9 +755,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsManageTags => 'Управление тегами';
-
-  @override
-  String get settingsData => 'Данные';
 
   @override
   String get settingsExport => 'Экспорт данных';
@@ -927,12 +769,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsImportSubtitle => 'Восстановить из резервной копии';
 
   @override
-  String get settingsImportFromApps => 'Импорт из других приложений';
-
-  @override
-  String get settingsImportFromAppsSubtitle => 'Paprika, Crouton, Mela и другие';
-
-  @override
   String get settingsAbout => 'О приложении';
 
   @override
@@ -941,37 +777,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => 'Политика конфиденциальности';
-
-  @override
-  String get settingsTerms => 'Условия использования';
-
-  @override
-  String get settingsFeedback => 'Отправить отзыв';
-
-  @override
   String get importTitle => 'Импорт';
 
   @override
-  String get importCreate => 'Создать';
-
-  @override
-  String get importCreateSubtitle => 'Напишите собственный рецепт';
-
-  @override
-  String get importSubtitle => 'Из URL, изображения или файла';
-
-  @override
-  String get importChooseMethod => 'Как вы хотите добавить рецепт?';
-
-  @override
   String get importProgress => 'Импорт рецепта...';
-
-  @override
-  String get importFromURL => 'Из URL';
-
-  @override
-  String get importFromImage => 'Из изображения';
 
   @override
   String get importFromFile => 'Из файла';
@@ -981,26 +790,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importProcessing => 'Обработка...';
-
-  @override
-  String get importSuccess => 'Рецепт успешно импортирован';
-
-  @override
-  String get importError => 'Не удалось импортировать рецепт';
-
-  @override
-  String get importBulkTitle => 'Импорт рецептов';
-
-  @override
-  String importBulkFound(int count) {
-    return 'Найдено $count рецептов';
-  }
-
-  @override
-  String get importBulkImportAll => 'Импортировать всё';
-
-  @override
-  String get importBulkImportFirst => 'Импортировать первый';
 
   @override
   String get searchTitle => 'Поиск';
@@ -1036,9 +825,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionClose => 'Закрыть';
 
   @override
-  String get actionConfirm => 'Подтвердить';
-
-  @override
   String get actionUndo => 'Отменить';
 
   @override
@@ -1066,12 +852,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorNetwork => 'Ошибка сети. Проверьте подключение.';
 
   @override
-  String get errorNotFound => 'Не найдено';
-
-  @override
-  String get errorInvalidURL => 'Неверный URL';
-
-  @override
   String get successSaved => 'Успешно сохранено';
 
   @override
@@ -1081,51 +861,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get successCopied => 'Скопировано в буфер обмена';
 
   @override
-  String get confirmDeleteTitle => 'Подтвердите удаление';
-
-  @override
   String get confirmDeleteMessage => 'Это действие нельзя отменить.';
 
   @override
   String get emptyStateTitle => 'Здесь пока ничего нет';
 
   @override
-  String get emptyStateSubtitle => 'Начните с добавления первого элемента';
-
-  @override
-  String get dateToday => 'Сегодня';
-
-  @override
-  String get dateYesterday => 'Вчера';
-
-  @override
   String get dateTomorrow => 'Завтра';
-
-  @override
-  String timeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'минуты',
-      many: 'минут',
-      few: 'минуты',
-      one: 'минута',
-    );
-    return '$count $_temp0';
-  }
-
-  @override
-  String timeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'часа',
-      many: 'часов',
-      few: 'часа',
-      one: 'час',
-    );
-    return '$count $_temp0';
-  }
 
   @override
   String get trashTitle => 'Корзина';
@@ -1140,9 +882,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trashRestore => 'Восстановить';
 
   @override
-  String get trashRestored => 'восстановлено';
-
-  @override
   String get trashDeletePermanently => 'Удалить навсегда';
 
   @override
@@ -1155,29 +894,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trashEmptied => 'Корзина очищена';
 
   @override
-  String get trashDeleted => 'Удалено';
-
-  @override
-  String get trashDeletedToday => 'Удалено сегодня';
-
-  @override
-  String get trashDeletedYesterday => 'Удалено вчера';
-
-  @override
-  String trashDeletedDaysAgo(int days) {
-    return 'Удалено $days дней назад';
-  }
-
-  @override
   String get trashExpiresToday => 'Истекает сегодня';
 
   @override
   String trashDaysLeft(int days) {
-    return 'Осталось $days дней';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Осталось',
+      many: 'Осталось',
+      few: 'Осталось',
+      one: 'Остался',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'дня',
+      many: 'дней',
+      few: 'дня',
+      one: 'день',
+    );
+    return '$_temp0 $days $_temp1';
   }
-
-  @override
-  String get cookingModeTitle => 'Режим готовки';
 
   @override
   String get cookingSetTimer => 'Установить таймер';
@@ -1187,15 +925,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cookingTimerFinished => 'Ваш таймер завершился.';
-
-  @override
-  String get cookingExitTitle => 'Выйти из режима готовки?';
-
-  @override
-  String get cookingExitMessage => 'Ваш прогресс будет потерян.';
-
-  @override
-  String get cookingExit => 'Выйти';
 
   @override
   String get cookingFinish => 'Завершить';
@@ -1259,24 +988,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsQuickAccess => 'Быстрый доступ';
 
   @override
-  String get settingsPlaceholders => 'Изображения по умолчанию';
-
-  @override
   String get actionView => 'Просмотр';
 
   @override
   String get browseViewAll => 'Просмотреть все рецепты';
-
-  @override
-  String browseRecipesTotal(int count) {
-    return '$count рецептов всего';
-  }
-
-  @override
-  String get browseCourses => 'Блюда';
-
-  @override
-  String get browseCategories => 'Категории';
 
   @override
   String get browseNoCourse => 'Без блюда';
@@ -1306,64 +1021,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recentEmptySubtitle => 'Здесь появятся рецепты, которые вы просматривали';
 
   @override
-  String get recentJustNow => 'Только что';
-
-  @override
-  String recentMinutesAgo(int count) {
-    return '$count мин назад';
-  }
-
-  @override
-  String recentHoursAgo(int count) {
-    return '$count ч назад';
-  }
-
-  @override
-  String get recentYesterday => 'Вчера';
-
-  @override
-  String recentDaysAgo(int count) {
-    return '$count дней назад';
-  }
-
-  @override
-  String get importFromUrl => 'Импорт из URL';
-
-  @override
-  String get importUrlHint => 'URL рецепта';
-
-  @override
-  String get importUrlPlaceholder => 'https://example.com/recipe';
-
-  @override
-  String get importFetch => 'Получить рецепт';
-
-  @override
-  String get importFetching => 'Загрузка...';
-
-  @override
   String get importPreview => 'Предпросмотр';
-
-  @override
-  String get importRecipeFound => 'Рецепт найден!';
-
-  @override
-  String get importReviewSave => 'Просмотреть и сохранить';
-
-  @override
-  String get importEditBeforeSave => 'Вы можете отредактировать рецепт перед сохранением';
-
-  @override
-  String get importSupportedSites => 'Поддерживаемые сайты';
-
-  @override
-  String get importSupportedSitesInfo => 'Работает с большинством кулинарных сайтов!';
-
-  @override
-  String get importFromScan => 'Сканировать рецепт';
-
-  @override
-  String get importFromPdf => 'Импорт из PDF';
 
   @override
   String get cookbookNew => 'Новая книга';
@@ -1375,39 +1033,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cookbookNameHint => 'напр., Семейные рецепты';
 
   @override
-  String get cookbookDescLabel => 'Описание';
-
-  @override
-  String get cookbookDescHint => 'Коллекция рецептов...';
-
-  @override
-  String get cookbookAddCover => 'Добавить обложку';
-
-  @override
-  String get cookbookTapToAdd => 'Нажмите чтобы добавить изображение обложки';
-
-  @override
-  String get cookbookDeleteTitle => 'Удалить книгу?';
-
-  @override
-  String cookbookDeleteMessage(int count) {
-    return 'Эта книга содержит $count рецептов. Они будут перемещены в корзину.';
-  }
-
-  @override
   String get cookbookCannotDelete => 'Нельзя удалить единственную книгу';
 
   @override
   String get fontSizeTitle => 'Размер текста';
-
-  @override
-  String get fontSizeReset => 'Восстановить по умолчанию';
-
-  @override
-  String get fontSizeSmaller => 'Уменьшить текст';
-
-  @override
-  String get fontSizeLarger => 'Увеличить текст';
 
   @override
   String get defaultCookbookName => 'Мои рецепты';
@@ -1692,146 +1321,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get convertResetToOriginal => 'Восстановить оригинал';
 
   @override
-  String get settingsRecipeLayout => 'Макет рецепта';
-
-  @override
-  String get settingsRecipeLayoutDescription => 'Выберите как отображаются ингредиенты и инструкции';
-
-  @override
-  String get settingsRecipeDisplay => 'Отображение рецептов';
-
-  @override
-  String get layoutStacked => 'Стопкой';
-
-  @override
-  String get layoutStackedDescription => 'Весь контент в прокручиваемом списке';
-
-  @override
-  String get layoutTabbed => 'Вкладки';
-
-  @override
-  String get layoutTabbedDescription => 'Листайте между ингредиентами и инструкциями';
-
-  @override
-  String get recipeSwipeHint => 'Листайте для смены раздела';
-
-  @override
-  String get recipeIngredients => 'Ингредиенты';
-
-  @override
-  String get recipeInstructions => 'Инструкции';
-
-  @override
-  String get dateNextWeek => 'На следующей неделе';
-
-  @override
-  String get timeJustNow => 'Только что';
-
-  @override
-  String timeMinutesAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count минуты назад',
-      many: '$count минут назад',
-      few: '$count минуты назад',
-      one: '1 минуту назад',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count часа назад',
-      many: '$count часов назад',
-      few: '$count часа назад',
-      one: '1 час назад',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count дня назад',
-      many: '$count дней назад',
-      few: '$count дня назад',
-      one: '1 день назад',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count недели назад',
-      many: '$count недель назад',
-      few: '$count недели назад',
-      one: '1 неделю назад',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count месяца назад',
-      many: '$count месяцев назад',
-      few: '$count месяца назад',
-      one: '1 месяц назад',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count года назад',
-      many: '$count лет назад',
-      few: '$count года назад',
-      one: '1 год назад',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeInMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count минуты',
-      many: '$count минут',
-      few: '$count минуты',
-      one: '1 минуту',
-    );
-    return 'через $_temp0';
-  }
-
-  @override
-  String timeInHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count часа',
-      many: '$count часов',
-      few: '$count часа',
-      one: '1 час',
-    );
-    return 'через $_temp0';
-  }
-
-  @override
   String durationMinutes(int count) {
     return '$count мин';
   }
@@ -1844,7 +1333,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count ч',
       many: '$count ч',
       few: '$count ч',
-      one: '1 ч',
+      one: '$count ч',
     );
     return '$_temp0';
   }
@@ -1862,7 +1351,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
       zero: 'Нет рецептов',
     );
     return '$_temp0';
@@ -1876,7 +1365,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count ингредиента',
       many: '$count ингредиентов',
       few: '$count ингредиента',
-      one: '1 ингредиент',
+      one: '$count ингредиент',
       zero: 'Нет ингредиентов',
     );
     return '$_temp0';
@@ -1890,22 +1379,8 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count шага',
       many: '$count шагов',
       few: '$count шага',
-      one: '1 шаг',
+      one: '$count шаг',
       zero: 'Нет шагов',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String countItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count товара',
-      many: '$count товаров',
-      few: '$count товара',
-      one: '1 товар',
-      zero: 'Нет товаров',
     );
     return '$_temp0';
   }
@@ -1916,43 +1391,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get errorGenericTitle => 'Ошибка';
-
-  @override
   String get errorGenericMessage => 'Что-то пошло не так. Попробуйте снова.';
 
   @override
-  String get errorNetworkTitle => 'Ошибка подключения';
-
-  @override
   String get errorNetworkMessage => 'Проверьте интернет-соединение и попробуйте снова.';
-
-  @override
-  String get errorNotFoundTitle => 'Не найдено';
-
-  @override
-  String get errorNotFoundMessage => 'Запрошенный контент не найден.';
-
-  @override
-  String get errorInvalidUrlTitle => 'Неверный URL';
-
-  @override
-  String get errorInvalidUrlMessage => 'Введите корректный URL, начинающийся с http:// или https://';
-
-  @override
-  String get errorPermissionDenied => 'Доступ запрещён';
-
-  @override
-  String get errorStorageFull => 'Память заполнена';
-
-  @override
-  String get errorFileNotFound => 'Файл не найден';
-
-  @override
-  String get errorUnsupportedFormat => 'Неподдерживаемый формат файла';
-
-  @override
-  String get errorParsingFailed => 'Не удалось обработать содержимое';
 
   @override
   String get errorSaveFailed => 'Не удалось сохранить';
@@ -1961,19 +1403,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorLoadFailed => 'Не удалось загрузить';
 
   @override
-  String get errorDeleteFailed => 'Не удалось удалить';
-
-  @override
-  String get errorImportFailed => 'Не удалось импортировать';
-
-  @override
   String get errorExportFailed => 'Не удалось экспортировать';
-
-  @override
-  String get errorCameraAccess => 'Нет доступа к камере';
-
-  @override
-  String get errorGalleryAccess => 'Нет доступа к галерее';
 
   @override
   String get errorTimeout => 'Время ожидания истекло';
@@ -1982,93 +1412,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorServerError => 'Ошибка сервера. Попробуйте позже.';
 
   @override
-  String get errorNoRecipeFound => 'Рецепт не найден на этой странице';
-
-  @override
-  String get errorInvalidRecipe => 'Неверные данные рецепта';
-
-  @override
-  String get errorDuplicateRecipe => 'Этот рецепт уже существует';
-
-  @override
-  String get validationRequired => 'Это поле обязательно';
-
-  @override
-  String validationTooShort(int min) {
-    return 'Должно содержать не менее $min символов';
-  }
-
-  @override
-  String validationTooLong(int max) {
-    return 'Должно содержать менее $max символов';
-  }
-
-  @override
-  String get validationInvalidEmail => 'Введите корректный email';
-
-  @override
-  String get validationInvalidUrl => 'Введите корректный URL';
-
-  @override
-  String get validationInvalidNumber => 'Введите корректное число';
-
-  @override
-  String validationMinValue(int min) {
-    return 'Должно быть не менее $min';
-  }
-
-  @override
-  String validationMaxValue(int max) {
-    return 'Должно быть не более $max';
-  }
-
-  @override
   String get photoTakePhoto => 'Сделать фото';
 
   @override
   String get photoChooseFromGallery => 'Выбрать из галереи';
 
   @override
-  String get photoRemoveImage => 'Удалить изображение';
-
-  @override
   String get shareAsText => 'Текст';
 
   @override
-  String get shareAsImage => 'Изображение';
-
-  @override
   String get shareAsFile => 'Поделиться файлом';
-
-  @override
-  String get shareQrCode => 'QR-код рецепта';
-
-  @override
-  String get languageSystem => 'Системный язык';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageSpanish => 'Español';
-
-  @override
-  String get languageGerman => 'Deutsch';
-
-  @override
-  String get scalingOriginal => 'Оригинал';
-
-  @override
-  String get scalingHalf => 'Половина';
-
-  @override
-  String get scalingDouble => 'Двойной';
-
-  @override
-  String get scalingTriple => 'Тройной';
-
-  @override
-  String get scalingCustom => 'Пользовательский';
 
   @override
   String scalingServings(int count) {
@@ -2078,34 +1431,13 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count порции',
       many: '$count порций',
       few: '$count порции',
-      one: '1 порция',
+      one: '$count порция',
     );
     return '$_temp0';
   }
 
   @override
   String get importRecipe => 'Импорт рецепта';
-
-  @override
-  String get importFile => 'Файл';
-
-  @override
-  String get importImage => 'Изображение';
-
-  @override
-  String get importPaste => 'Вставить';
-
-  @override
-  String get importPasteUrl => 'Вставьте URL рецепта';
-
-  @override
-  String get importOr => 'OR';
-
-  @override
-  String get importSupportsFormats => 'Поддерживается экспорт из Paprika, Mela, а также JSON и ZIP';
-
-  @override
-  String get importFromSocialMedia => 'Импортируйте рецепты из любой соцсети или с любого сайта.';
 
   @override
   String get tagsTitle => 'Теги';
@@ -2124,18 +1456,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tagsEnterName => 'Название тега';
-
-  @override
-  String get tagsSearch => 'Поиск тегов...';
-
-  @override
-  String get tagsSuggested => 'Предлагаемые теги';
-
-  @override
-  String get tagsRecent => 'Недавно использованные';
-
-  @override
-  String get tagsAll => 'Все теги';
 
   @override
   String get tagVegetarian => 'Вегетарианское';
@@ -2240,21 +1560,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagSpring => 'Весна';
 
   @override
-  String get settingsImagePlaceholders => 'Изображения по умолчанию';
-
-  @override
-  String get settingsImagePlaceholdersSubtitle => 'Выберите что отображается при отсутствии изображений';
-
-  @override
-  String get settingsQuickAccessSubtitle => 'Настроить быстрый доступ';
-
-  @override
-  String get settingsManageCoursesSubtitle => 'Добавлять, редактировать или удалять блюда';
-
-  @override
-  String get settingsManageCategoriesSubtitle => 'Добавлять, редактировать или удалять категории';
-
-  @override
   String get settingsShoppingCategories => 'Категории покупок';
 
   @override
@@ -2262,11 +1567,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingIngredientMappings => 'Привязки ингредиентов';
-
-  @override
-  String shoppingPriority(int priority) {
-    return 'Приоритет: $priority';
-  }
 
   @override
   String get shoppingAddCategory => 'Добавить категорию';
@@ -2290,7 +1590,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingMappingsInfo(int count) {
-    return 'Нажмите категорию для изменения расположения. ($count привязок)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'привязки',
+      many: 'привязок',
+      few: 'привязки',
+      one: 'привязка',
+    );
+    return 'Нажмите категорию для изменения расположения. ($count $_temp0)';
   }
 
   @override
@@ -2299,40 +1607,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String shoppingMovedTo(String ingredient, String category) {
-    return '\"$ingredient\" перемещён в $category';
-  }
-
-  @override
-  String shoppingResetToDefault(String ingredient) {
-    return '\"$ingredient\" сброшен на значение по умолчанию';
-  }
-
-  @override
   String get actionReset => 'Сбросить';
 
   @override
-  String shoppingMappingMoved(String ingredient, String category) {
-    return '\"$ingredient\" перемещён в $category';
-  }
-
-  @override
-  String shoppingMappingReset(String ingredient) {
-    return '\"$ingredient\" сброшен на значение по умолчанию';
-  }
-
-  @override
   String get addPhoto => 'Добавить фото';
-
-  @override
-  String get addPhotoSubtitle => 'Нажмите чтобы выбрать из галереи или камеры';
 
   @override
   String get viewAllRecipes => 'Просмотреть все рецепты';
 
   @override
   String recipesTotal(int count) {
-    return '$count рецептов всего';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$count $_temp0 всего';
   }
 
   @override
@@ -2405,25 +1698,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryVegetable => 'Овощи';
 
   @override
-  String get or => 'или';
-
-  @override
-  String get and => 'и';
-
-  @override
-  String get wordOf => 'из';
-
-  @override
-  String get items => 'товаров';
-
-  @override
   String get more => 'больше';
 
   @override
   String get moreLabel => 'Ещё';
-
-  @override
-  String get less => 'меньше';
 
   @override
   String get all => 'Все';
@@ -2438,31 +1716,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get custom => 'Пользовательский';
 
   @override
-  String get defaultValue => 'По умолчанию';
-
-  @override
-  String get required => 'Обязательное';
-
-  @override
-  String get optional => 'Необязательное';
-
-  @override
   String get photoChooseGallery => 'Выбрать из галереи';
-
-  @override
-  String get importFirstRecipe => 'Импортировать первый';
-
-  @override
-  String get importAllRecipes => 'Импортировать все';
 
   @override
   String get parseRecipe => 'Распознать рецепт';
 
   @override
   String get shareRecipe => 'Поделиться рецептом';
-
-  @override
-  String get shareExport => 'Экспорт';
 
   @override
   String shareServings(int count) {
@@ -2483,38 +1743,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareFromApp => 'Поделился из Recipe Spellbook ✨';
 
   @override
-  String get shareCreatingCard => 'Создаю карточку рецепта...';
-
-  @override
-  String shareCheckRecipe(String title) {
-    return 'Посмотрите этот рецепт: $title';
-  }
-
-  @override
-  String shareErrorImage(String error) {
-    return 'Ошибка создания изображения: $error';
-  }
-
-  @override
-  String get editItem => 'Редактировать товар';
-
-  @override
   String get selectAll => 'Выбрать всё';
 
   @override
-  String get selectNone => 'Снять выбор';
-
-  @override
-  String get viewPlanner => 'Открыть планировщик';
-
-  @override
-  String get planNow => 'Запланировать';
-
-  @override
   String get loadingText => 'Загрузка...';
-
-  @override
-  String get errorText => 'Ошибка';
 
   @override
   String get errorLoadingMeals => 'Ошибка загрузки блюд';
@@ -2526,19 +1758,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get parsingRecipe => 'Обработка рецепта...';
 
   @override
-  String get noTextInImage => 'Текст не найден на изображении';
-
-  @override
   String failedProcessImage(String error) {
     return 'Не удалось обработать изображение: $error';
-  }
-
-  @override
-  String get cookingModeExit => 'Выйти из режима готовки';
-
-  @override
-  String cookingModeStep(int current, int total) {
-    return 'Шаг $current из $total';
   }
 
   @override
@@ -2548,43 +1769,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cookingModeNext => 'Далее';
 
   @override
-  String get cookingModeFinish => 'Завершить';
-
-  @override
-  String get cookingModeCompleted => 'Рецепт готов!';
-
-  @override
-  String get cookingModeGreatJob => 'Отличная работа! Приятного аппетита.';
-
-  @override
-  String get mealPlanBreakfast => 'Завтрак';
-
-  @override
-  String get mealPlanLunch => 'Обед';
-
-  @override
-  String get mealPlanDinner => 'Ужин';
-
-  @override
-  String get mealPlanSnack => 'Перекус';
-
-  @override
-  String get mealPlanAddMeal => 'Добавить блюдо';
-
-  @override
-  String get mealPlanRemove => 'Удалить из плана';
-
-  @override
-  String get mealPlanNoMeals => 'Нет запланированных блюд';
-
-  @override
-  String get mealPlanTapToAdd => 'Нажмите + чтобы добавить блюдо';
-
-  @override
   String get thisWeek => 'На этой неделе';
-
-  @override
-  String get itemName => 'Название товара';
 
   @override
   String get addToShoppingList => 'Добавить в список покупок';
@@ -2594,25 +1779,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String addedItemsToList(int count) {
-    return '$count товаров добавлено в список';
-  }
-
-  @override
-  String get scanToImport => 'Сканировать для импорта рецепта';
-
-  @override
-  String xOfY(int current, int total) {
-    return '$current из $total';
-  }
-
-  @override
-  String addItems(int count) {
-    return 'Добавить $count товаров';
-  }
-
-  @override
-  String failedToParse(String error) {
-    return 'Обработка не удалась: $error';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$_temp0 $count $_temp1 в список';
   }
 
   @override
@@ -2621,82 +1804,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get groupBy => 'Группировать по';
-
-  @override
   String get cookbookHint => 'Нажмите для выбора • Удерживайте для редактирования';
 
   @override
   String get rename => 'Переименовать';
 
   @override
-  String get renameCookbook => 'Переименовать книгу';
-
-  @override
   String get seeAll => 'Смотреть всё';
-
-  @override
-  String get imagePlaceholders => 'Заглушки изображений';
-
-  @override
-  String get imagePlaceholdersSubtitle => 'Выберите, что показывать, если нет изображения';
-
-  @override
-  String get homeScreenSection => 'Главный экран';
-
-  @override
-  String get quickAccessSubtitle => 'Настройте, что показывать в быстром доступе';
-
-  @override
-  String get manageCoursesSubtitle => 'Добавить, изменить или удалить типы блюд';
-
-  @override
-  String get manageCategoriesSubtitle => 'Добавить, изменить или удалить категории';
-
-  @override
-  String get shoppingCategoriesSubtitle => 'Распределите товары по отделам магазина';
-
-  @override
-  String get syncSection => 'Синхронизация';
 
   @override
   String get cloudSync => 'Облачная синхронизация';
 
   @override
-  String get comingSoon => 'Скоро';
-
-  @override
   String get resetApp => 'Сбросить приложение';
-
-  @override
-  String get resetAppSubtitle => 'Удалить все данные навсегда';
 
   @override
   String get trashSubtitle => 'Удалённые рецепты (хранятся 30 дней)';
 
   @override
-  String get importRecipeTitle => 'Импорт рецепта';
-
-  @override
-  String get importSocialMedia => 'Импортируйте рецепты из социальных сетей или любого сайта.';
-
-  @override
-  String get pasteRecipeUrl => 'Вставить URL рецепта';
-
-  @override
   String get orDivider => 'ИЛИ';
-
-  @override
-  String get fileOption => 'Файл';
-
-  @override
-  String get imageOption => 'Изображение';
-
-  @override
-  String get pasteOption => 'Вставить';
-
-  @override
-  String get supportedFormats => 'Поддерживает Paprika, Mela, JSON, ZIP';
 
   @override
   String get pasteRecipeTitle => 'Вставить рецепт';
@@ -2705,47 +1831,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pasteRecipeHint => 'Вставьте рецепт здесь...';
 
   @override
-  String get quickAccessHelpIntro => 'Эти значки показывают почему рецепты здесь:';
-
-  @override
-  String get quickAccessHelpMealPlan => 'Запланировано на сегодня';
-
-  @override
-  String get quickAccessHelpPinned => 'Вы закрепили этот рецепт';
-
-  @override
-  String get quickAccessHelpRecent => 'Недавно просмотрено';
-
-  @override
-  String get openCalendar => 'Открыть календарь';
-
-  @override
-  String get editNotes => 'Редактировать заметки';
-
-  @override
-  String get addNotesHint => 'Добавить заметки...';
-
-  @override
-  String get moveToAnotherDay => 'Переместить на другой день';
-
-  @override
-  String get addToPlan => 'Добавить в план';
-
-  @override
-  String importBulkQuestion(int count) {
-    return 'Импортировать все $count рецептов или выбрать индивидуально?';
-  }
-
-  @override
   String get importingRecipes => 'Импорт рецептов...';
-
-  @override
-  String importedRecipesCount(int count) {
-    return 'Импортировано $count рецептов';
-  }
-
-  @override
-  String get extractingArchive => 'Извлечение архива...';
 
   @override
   String get themeSpellbook => 'Spellbook';
@@ -2766,91 +1852,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themeRose => 'Роза';
 
   @override
-  String get colorTheme => 'Цветовая тема';
-
-  @override
-  String get colorThemeSubtitle => 'Выберите цветовую палитру';
-
-  @override
-  String get preview => 'Предпросмотр';
-
-  @override
-  String get previewPrimary => 'Основной';
-
-  @override
-  String get previewSecondary => 'Вторичный';
-
-  @override
-  String get previewTertiary => 'Третичный';
-
-  @override
-  String get previewError => 'Ошибка';
-
-  @override
-  String get placeholderDescription => 'Выберите что отображается когда у рецептов или книг нет изображений.';
-
-  @override
-  String get recipePlaceholders => 'Изображения рецептов';
-
-  @override
-  String get cookbookPlaceholders => 'Изображения книг';
-
-  @override
-  String get defaultImages => 'Изображения по умолчанию';
-
-  @override
-  String get defaultImagesDescription => 'Стандартные изображения приложения для рецептов и книг';
-
-  @override
-  String get themeBased => 'На основе темы';
-
-  @override
-  String get themeBasedDescription => 'Градиент с логотипом согласно вашей теме';
-
-  @override
-  String get groupBySection => 'По отделу';
-
-  @override
-  String get groupByRecipe => 'По рецепту';
-
-  @override
-  String get groupByUngrouped => 'Без группировки';
-
-  @override
-  String get copyAsText => 'Копировать как текст';
-
-  @override
-  String get printList => 'Печать списка';
-
-  @override
-  String get manageLists => 'Управление списками';
-
-  @override
   String get newList => 'Новый';
 
   @override
-  String get newShoppingList => 'Новый список покупок';
-
-  @override
-  String get listNameHint => 'Название списка';
-
-  @override
-  String get recipeLayoutSetting => 'Макет';
-
-  @override
-  String get recipeLayoutSettingSubtitle => 'Выберите как отображаются рецепты';
-
-  @override
-  String get layoutTabbedOption => 'Вид с вкладками';
-
-  @override
-  String get layoutStackedOption => 'Вид стопкой';
-
-  @override
   String get nutrientsTitle => 'Пищевая ценность';
-
-  @override
-  String get nutrientsSubtitle => 'Пищевая информация на порцию';
 
   @override
   String get addNutrients => 'Добавить пищевую информацию';
@@ -2898,18 +1903,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get perServing => 'На порцию';
 
   @override
-  String get calculatingNutrients => 'Расчёт пищевой ценности...';
-
-  @override
   String get nutrientsCalculated => 'Пищевая ценность рассчитана';
-
-  @override
-  String nutrientsFailed(String error) {
-    return 'Не удалось рассчитать пищевую ценность: $error';
-  }
-
-  @override
-  String get premiumFeature => 'Функция Premium';
 
   @override
   String get exportCurrentCookbook => 'Экспортировать текущую книгу';
@@ -2918,22 +1912,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exporting => 'Экспорт...';
 
   @override
-  String get exportAllCookbooks => 'Экспортировать все книги';
-
-  @override
   String get importing => 'Импорт...';
-
-  @override
-  String get importFromJson => 'Импорт из JSON';
-
-  @override
-  String get importFromJsonSubtitle => 'Выбрать файл резервной копии';
-
-  @override
-  String get aboutDescription => 'Ваш магический помощник для организации, планирования и приготовления вкусных блюд.';
-
-  @override
-  String get madeWithLove => 'Сделано с ❤️ для поваров по всему миру';
 
   @override
   String get resetAppWarning => 'Это навсегда удалит все ваши рецепты, планы питания, списки покупок и настройки.';
@@ -2954,55 +1933,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resetScopeLocal => 'локальные данные';
 
   @override
-  String get resetScopeCloud => 'облачные данные';
-
-  @override
   String get resetScopeAll => 'все данные и настройки';
-
-  @override
-  String get resetEverything => 'Сбросить всё';
-
-  @override
-  String get resettingApp => 'Сброс...';
-
-  @override
-  String get appResetSuccess => 'Приложение сброшено';
-
-  @override
-  String get resetFailed => 'Сброс не удался';
-
-  @override
-  String get successAdded => 'Успешно добавлено';
-
-  @override
-  String get selectToday => 'Выбрать сегодня';
-
-  @override
-  String get selectTomorrow => 'Выбрать завтра';
-
-  @override
-  String get addedManually => 'Добавлено вручную';
-
-  @override
-  String get unknownRecipe => 'Неизвестный рецепт';
-
-  @override
-  String get shoppingListEmpty => 'Ваш список покупок пуст';
-
-  @override
-  String get shoppingListEmptyHint => 'Добавьте товары или импортируйте из рецептов';
-
-  @override
-  String get settingsKitchenBuddyActive => 'Призываю магический текст...';
 
   @override
   String get shoppingCheckAll => 'Отметить всё';
 
   @override
   String get shoppingUncheckAll => 'Снять все отметки';
-
-  @override
-  String get shoppingManageLists => 'Управление списками';
 
   @override
   String get shoppingNewList => 'Новый список покупок';
@@ -3020,51 +1957,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingDeleteList => 'Удалить список?';
 
   @override
-  String get categoryProduce => 'Овощи и фрукты';
-
-  @override
-  String get categoryDairy => 'Молочные продукты';
-
-  @override
-  String get categoryMeat => 'Мясо';
-
-  @override
-  String get categoryBakery => 'Хлебобулочные';
-
-  @override
-  String get categoryFrozen => 'Замороженные';
-
-  @override
-  String get categoryBeverages => 'Напитки';
-
-  @override
-  String get categoryPantry => 'Кладовая';
-
-  @override
-  String get categorySpices => 'Специи';
-
-  @override
-  String get categoryInternational => 'Международные';
-
-  @override
-  String get categorySnacks => 'Снеки';
-
-  @override
-  String get categoryOther => 'Другое';
-
-  @override
-  String get from => 'из';
-
-  @override
-  String get deleted => 'удалено';
-
-  @override
-  String get currently => 'Сейчас в';
-
-  @override
-  String get autoDetect => 'Автоопределение';
-
-  @override
   String get category => 'Категория';
 
   @override
@@ -3080,9 +1972,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagsSearchOrCreate => 'Поиск или создание тега...';
 
   @override
-  String get tagsNoResults => 'Теги не найдены';
-
-  @override
   String get color => 'Цвет';
 
   @override
@@ -3093,12 +1982,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nutritionEmpty => 'Нет данных о питательности';
-
-  @override
-  String get nutritionEmptyHint => 'Отредактируйте рецепт и рассчитайте питательность из ингредиентов';
-
-  @override
-  String get scaled => 'масштабировано';
 
   @override
   String get nutritionCalculate => 'Рассчитать питательность';
@@ -3120,23 +2003,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String nutritionServings(int count) {
-    return '$count порций';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'порции',
+      many: 'порций',
+      few: 'порции',
+      one: 'порция',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String get nutritionIngredientBreakdown => 'Разбивка по ингредиентам';
 
   @override
-  String get nutritionIngredientsMatched => 'Сопоставленные ингредиенты';
-
-  @override
   String nutritionMatchedCount(int matched, int total) {
     return '$matched из $total сопоставлено';
-  }
-
-  @override
-  String nutritionUncertainCount(int count) {
-    return '$count для проверки';
   }
 
   @override
@@ -3149,19 +2032,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutritionRecalculate => 'Пересчитать';
 
   @override
-  String get nutritionOverwriteTitle => 'Перезаписать данные о питательности?';
-
-  @override
-  String get nutritionOverwriteMessage => 'Этот рецепт уже имеет данные о питательности. Пересчитать?';
-
-  @override
   String get nutritionCalculated => 'Питательность успешно рассчитана';
 
   @override
   String get nutritionSave => 'Сохранить питательность';
-
-  @override
-  String get nutritionSelectFood => 'Выбрать продукт USDA';
 
   @override
   String get nutritionSearchFood => 'Поиск продуктов...';
@@ -3218,12 +2092,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutritionVitaminD => 'Витамин Д';
 
   @override
-  String get layoutInfoText => 'Данные о питательности отображаются в обоих макетах.';
-
-  @override
-  String get settingsManageTagsSubtitle => 'Создавать и организовывать теги';
-
-  @override
   String get nutritionTotal => 'Всего';
 
   @override
@@ -3275,57 +2143,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutritionMatchRate => 'Процент сопоставления';
 
   @override
-  String get allergySettingsTitle => 'Настройки аллергий';
-
-  @override
-  String get allergyInfoText => 'Выберите ваши аллергены. Recipe Spellbook предупредит вас, когда рецепты их содержат.';
-
-  @override
-  String allergySelectedCount(int count) {
-    return '$count аллергенов выбрано';
-  }
-
-  @override
-  String get allergySelectAll => 'Выбрать всё';
-
-  @override
   String get allergyClearAll => 'Очистить всё';
-
-  @override
-  String get allergyMajorTitle => 'Основные аллергены';
-
-  @override
-  String get allergyMajorSubtitle => 'Пищевые аллергены, признанные FDA';
 
   @override
   String get allergyAdditionalTitle => 'Дополнительные аллергены';
 
   @override
-  String get allergyAdditionalSubtitle => 'Другие распространённые пищевые непереносимости';
-
-  @override
-  String get allergyWillWarn => 'Вы будете предупреждены об этом аллергене';
-
-  @override
   String get allergyWarningTitle => '⚠️ Предупреждение об аллергии';
 
   @override
-  String get allergyWarningTitlePossible => '⚠️ Возможные аллергены';
-
-  @override
-  String get allergyContains => 'Содержит:';
-
-  @override
-  String get allergyMayContain => 'Может содержать:';
-
-  @override
-  String get allergyContainsAllergens => 'Содержит аллергены';
-
-  @override
   String get allergyManageSettings => 'Управление настройками аллергий';
-
-  @override
-  String get allergyDetailsTitle => 'Детали аллергенов';
 
   @override
   String get settingsAllergies => 'Аллергии';
@@ -3385,16 +2212,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutritionCopyFromAuto => 'Скопировать из автоматического расчёта';
 
   @override
-  String get nutritionEstimatedDisclaimer => 'Значения приблизительны на основе данных USDA';
-
-  @override
   String get actionDiscard => 'Отменить';
 
   @override
   String get unsavedChangesTitle => 'Несохранённые изменения';
-
-  @override
-  String get unsavedChangesMessage => 'У вас есть несохранённые изменения. Хотите сохранить их?';
 
   @override
   String get tagsEmptyTitle => 'Нет тегов';
@@ -3429,12 +2250,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagsColorLabel => 'Цвет';
 
   @override
-  String get settingsKitchenBuddyEnabled => 'Зарабатывайте монеты и наряжайте своего друга!';
-
-  @override
-  String get settingsRecipeLayoutSubtitle => 'Настроить отображение рецептов';
-
-  @override
   String get shareLink => 'Ссылка';
 
   @override
@@ -3444,28 +2259,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sharePrint => 'Печать';
 
   @override
-  String get shareLinkDescription => 'Поделитесь ссылкой чтобы другие могли увидеть этот рецепт.';
-
-  @override
-  String get shareLinkNote => 'Получателям нужен Recipe Spellbook или они могут просмотреть в интернете.';
-
-  @override
   String get shareCreatingDocument => 'Создаю документ...';
-
-  @override
-  String get editLayoutTitle => 'Макет редактирования';
-
-  @override
-  String get editLayoutStacked => 'Стопкой';
-
-  @override
-  String get editLayoutTabbed => 'Вкладки';
-
-  @override
-  String get editLayoutStackedDesc => 'Все разделы в прокручиваемом виде';
-
-  @override
-  String get editLayoutTabbedDesc => 'Отдельные вкладки для деталей, ингредиентов, инструкций';
 
   @override
   String get tabDetails => 'Детали';
@@ -3477,120 +2271,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabInstructions => 'Инструкции';
 
   @override
-  String get stepImageAdd => 'Добавить изображение';
-
-  @override
-  String get stepImageChange => 'Изменить изображение';
-
-  @override
-  String get stepImageRemove => 'Удалить изображение';
-
-  @override
-  String get stepTimer => 'Таймер';
-
-  @override
-  String stepTimerMinutes(int minutes) {
-    return '$minutes мин';
-  }
-
-  @override
-  String get recipeAddToCookbook => 'Добавить в книгу';
-
-  @override
-  String get recipeMoveToTrash => 'Переместить в корзину';
-
-  @override
-  String get tagsEmpty => 'Нет тегов';
-
-  @override
   String get nutritionPerServingLabel => 'На порцию';
 
   @override
   String get nutritionTotalLabel => 'Весь рецепт';
 
   @override
-  String get trendingRecipes => 'Популярные рецепты';
-
-  @override
-  String get addShortcut => 'Добавить ярлык Recipe Spellbook';
-
-  @override
-  String get addShortcutSubtitle => 'Импортируйте рецепты одним жестом';
-
-  @override
   String get importGuides => 'Читать руководства по импорту';
-
-  @override
-  String get useOnDesktop => 'Использовать Recipe Spellbook на компьютере';
 
   @override
   String get inviteFriends => 'Пригласить друзей';
 
   @override
-  String get inviteFriendsTitle => 'Поделиться Recipe Spellbook';
-
-  @override
-  String get inviteFriendsSubtitle => 'Пригласите друзей и семью готовить вместе!';
-
-  @override
-  String get shareApp => 'Поделиться приложением';
-
-  @override
-  String get maybeLater => 'Может потом';
-
-  @override
-  String get createAccount => 'Создать аккаунт';
-
-  @override
-  String get upgradeToPremium => 'Перейти на Premium';
-
-  @override
-  String get premiumSubtitle => 'Откройте синхронизацию, неограниченные рецепты и многое другое';
-
-  @override
-  String get leaderboards => 'Таблицы лидеров';
-
-  @override
-  String get achievements => 'Достижения';
-
-  @override
-  String get cookingStats => 'Статистика готовки';
-
-  @override
-  String get stepByStepGuides => 'Пошаговые руководства';
-
-  @override
-  String get importGuidesSubtitle => 'Узнайте как импортировать из любимых приложений и сайтов';
-
-  @override
-  String get importFromOtherApps => 'Импорт из других приложений';
-
-  @override
-  String get orderOnline => 'Заказать онлайн';
-
-  @override
   String get helpTitle => 'Помощь';
 
   @override
-  String get navMenu => 'Меню';
-
-  @override
-  String get mealPlanTitle => 'Мой план питания';
-
-  @override
   String get noRecipesYet => 'Нет рецептов';
-
-  @override
-  String get breakfast => 'Завтрак';
-
-  @override
-  String get lunch => 'Обед';
-
-  @override
-  String get dinner => 'Ужин';
-
-  @override
-  String get snack => 'Перекус';
 
   @override
   String get allergenGluten => 'Глютен';
@@ -3656,31 +2352,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allergyWarningContains => 'Содержит';
 
   @override
-  String get allergyDismissForRecipe => 'Скрыть для этого рецепта';
-
-  @override
-  String get allergyDismissUndo => 'Отменить';
-
-  @override
-  String get allergyWarningDismissed => 'Предупреждение скрыто для этого рецепта';
-
-  @override
   String get scaleCustom => 'Пользовательский';
 
   @override
-  String get scaleCustomTitle => 'Пользовательский масштаб';
-
-  @override
-  String get scaleCustomHint => 'Введите число (напр., 0,75 для ¾, 2,5 для 2½)';
-
-  @override
-  String get scaleApply => 'Применить';
-
-  @override
   String get addStep => 'Добавить шаг';
-
-  @override
-  String get noInstructionsYet => 'Нет инструкций';
 
   @override
   String get addFirstStep => 'Добавить первый шаг';
@@ -3689,16 +2364,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enterInstruction => 'Введите инструкцию...';
 
   @override
-  String get addStepImage => 'Добавить изображение к шагу';
-
-  @override
-  String get removeStep => 'Удалить шаг';
-
-  @override
   String get plannerNoMeals => 'Нет запланированных блюд';
-
-  @override
-  String get plannerAddMealHint => 'Нажмите + чтобы добавить блюдо';
 
   @override
   String plannerMealAdded(String recipe, String mealType) {
@@ -3706,28 +2372,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get plannerShareMealPlan => 'Поделиться планом питания';
-
-  @override
-  String get plannerAddWeekToShopping => 'Добавить неделю в список покупок';
-
-  @override
-  String get plannerClearWeek => 'Очистить эту неделю';
-
-  @override
-  String get plannerClearWeekConfirm => 'Это удалит все запланированные блюда на этой неделе.';
-
-  @override
   String get plannerWeekCleared => 'Неделя очищена';
 
   @override
-  String get plannerGoToToday => 'Перейти к сегодня';
-
-  @override
   String get plannerAddAnother => 'Добавить ещё блюдо';
-
-  @override
-  String get plannerSearchRecipes => 'Поиск рецептов...';
 
   @override
   String get mealTypeBreakfast => 'Завтрак';
@@ -3761,9 +2409,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingByRecipe => 'По рецепту';
 
   @override
-  String get shoppingUngrouped => 'Без группировки';
-
-  @override
   String get shoppingOrderOnline => 'Заказать онлайн';
 
   @override
@@ -3779,95 +2424,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingAddedManually => 'Добавлено вручную';
 
   @override
-  String get shoppingEmptyList => 'Ваш список пуст';
-
-  @override
-  String get shoppingEmptyHint => 'Нажмите + чтобы добавить товары';
-
-  @override
   String get shoppingAddHint => 'Нажмите Enter для добавления, затем введите следующий';
-
-  @override
-  String get categoryDeli => 'Кулинария';
-
-  @override
-  String get categoryBreakfast => 'Завтраки и хлопья';
-
-  @override
-  String get categoryCanned => 'Консервы и супы';
-
-  @override
-  String get categoryCondiments => 'Соусы, приправы и специи';
-
-  @override
-  String get categoryAlcohol => 'Пиво, вино и крепкие напитки';
-
-  @override
-  String get categoryBaby => 'Детские товары';
-
-  @override
-  String get categoryBeauty => 'Красота и гигиена';
-
-  @override
-  String get categoryHousehold => 'Товары для дома';
-
-  @override
-  String get categoryPet => 'Товары для животных';
-
-  @override
-  String importFromPlatform(String platform) {
-    return 'Импорт из $platform';
-  }
-
-  @override
-  String importFromApp(String app) {
-    return 'Импорт из $app';
-  }
-
-  @override
-  String get helpAddingRecipes => 'Добавление рецептов';
-
-  @override
-  String get helpAddingRecipesDesc => 'Нажмите + в любой книге чтобы добавить рецепт.';
-
-  @override
-  String get helpImporting => 'Импорт из приложений';
-
-  @override
-  String get helpImportingDesc => 'Поделитесь рецептом из Instagram, TikTok или любого сайта.';
-
-  @override
-  String get helpMealPlanning => 'Планирование питания';
-
-  @override
-  String get helpMealPlanningDesc => 'Нажмите вкладку Планировщик чтобы запланировать питание на неделю.';
-
-  @override
-  String get helpShopping => 'Списки покупок';
-
-  @override
-  String get helpShoppingDesc => 'Добавьте ингредиенты в список. Товары организованы по отделам.';
-
-  @override
-  String get helpSyncing => 'Синхронизация';
-
-  @override
-  String get helpSyncingDesc => 'Облачная синхронизация скоро появится!';
-
-  @override
-  String get helpContactUs => 'Свяжитесь с нами';
-
-  @override
-  String get helpContactUsDesc => 'Есть вопросы? Напишите нам на support@recipespellbook.app';
 
   @override
   String get navCommunity => 'Сообщество';
 
   @override
   String get navMore => 'Ещё';
-
-  @override
-  String get navComingSoon => 'Скоро';
 
   @override
   String get keyCtrl => 'Ctrl';
@@ -4097,9 +2660,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeNothingPlanned => 'Ничего не запланировано';
 
   @override
-  String get homePlanAMeal => 'Запланировать блюдо';
-
-  @override
   String get homeJumpBackIn => 'Вернуться к рецептам';
 
   @override
@@ -4136,12 +2696,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groceriesButton => 'Покупки';
 
   @override
-  String get shareButton => 'Поделиться';
-
-  @override
-  String get scaleRecipeButton => 'Масштаб';
-
-  @override
   String get convertUnitsButton => 'Конвертировать';
 
   @override
@@ -4169,18 +2723,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteRecipeConfirm => 'Вы уверены, что хотите удалить этот рецепт? Он будет перемещён в корзину.';
 
   @override
-  String get addToShoppingListTitle => 'Добавить в список покупок';
-
-  @override
   String get viewList => 'Смотреть список';
-
-  @override
-  String get selectItems => 'Выбрать товары';
-
-  @override
-  String addToListCount(int count) {
-    return 'Добавить $count товаров';
-  }
 
   @override
   String get yes => 'Да';
@@ -4195,13 +2738,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
-  String get save => 'Сохранить';
-
-  @override
   String get restore => 'Восстановить';
-
-  @override
-  String get unselectAll => 'Снять выбор';
 
   @override
   String get deleteStep => 'Удалить шаг';
@@ -4210,37 +2747,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteSteps => 'Удалить шаги';
 
   @override
-  String get deleteStepConfirm => 'Удалить этот шаг?';
-
-  @override
-  String deleteStepsConfirm(int count) {
-    return 'Удалить $count шагов?';
-  }
-
-  @override
-  String stepSelected(int count) {
-    return '$count выбрано';
-  }
-
-  @override
-  String get selectAllSteps => 'Выбрать всё';
-
-  @override
-  String get gradientBased => 'На основе градиента';
-
-  @override
-  String get gradientBasedDescription => 'Цветовой градиент вашей темы';
-
-  @override
   String get startCooking => 'Начать готовить';
 
   @override
-  String get fontSizeLabel => 'Размер текста';
-
-  @override
-  String krogerLoginDenied(String error) {
-    return 'Вход в Kroger отклонён: $error';
-  }
+  String get krogerLoginDenied => 'Вход в Kroger отклонён.';
 
   @override
   String get krogerNoAuthCode => 'Не получен код авторизации от Kroger.';
@@ -4295,7 +2805,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта импортировано',
       many: '$count рецептов импортировано',
       few: '$count рецепта импортировано',
-      one: '1 рецепт импортирован',
+      one: '$count рецепт импортирован',
     );
     return '$_temp0';
   }
@@ -4308,7 +2818,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
     );
     return 'Импортировать $_temp0';
   }
@@ -4416,9 +2926,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importFileUnreadable => 'Не удалось прочитать этот файл.';
 
   @override
-  String get importPdfMobileOnly => 'PDF можно прочитать только в мобильном приложении. На этом устройстве скопируйте текст рецепта и вставьте его как текст.';
-
-  @override
   String get importPdfScanMobileOnly => 'Этот PDF - скан (изображения страниц), его может прочитать только мобильное приложение. На этом устройстве скопируйте текст рецепта и используйте «Вставить текст».';
 
   @override
@@ -4429,11 +2936,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get productNotFound => 'Продукт не найден';
-
-  @override
-  String barcodeNotFound(String barcode) {
-    return 'Продукт не найден по штрихкоду:\n$barcode';
-  }
 
   @override
   String get manualEntryHint => 'Вы можете ввести название продукта вручную.';
@@ -4478,9 +2980,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanAnother => 'Сканировать ещё';
 
   @override
-  String get exportFormat => 'Формат экспорта';
-
-  @override
   String get gotIt => 'Понятно';
 
   @override
@@ -4490,31 +2989,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get today => 'Сегодня';
 
   @override
-  String get shareMealPlan => 'Поделиться планом питания';
-
-  @override
   String get addWeekToShoppingList => 'Добавить неделю в список';
 
   @override
   String get clearThisWeek => 'Очистить эту неделю?';
 
   @override
-  String get clearWeekWarning => 'Это удалит все запланированные блюда на этой неделе.';
-
-  @override
-  String get goToToday => 'Перейти к сегодня';
-
-  @override
-  String get addAnotherMeal => 'Добавить ещё блюдо';
-
-  @override
   String get meal => 'Блюдо';
-
-  @override
-  String get noMealsPlanned => 'Нет запланированных блюд';
-
-  @override
-  String get tapToAddMeal => 'Нажмите + чтобы добавить';
 
   @override
   String get addMeal => 'Добавить блюдо';
@@ -4538,21 +3019,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingListGenerator => 'Генератор списка покупок';
-
-  @override
-  String reviewAndAdd(int count) {
-    return 'Просмотреть и добавить ($count товаров)';
-  }
-
-  @override
-  String addItemsToList(int count) {
-    return 'Добавить $count товаров в список';
-  }
-
-  @override
-  String addedItemsToShoppingList(int count) {
-    return '$count товаров добавлено в список покупок';
-  }
 
   @override
   String get createNewList => 'Создать новый список';
@@ -4609,14 +3075,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get localNoCloudWarning => 'У тебя нет Cloud Sync, поэтому нет резервной копии для восстановления';
 
   @override
-  String permanentDeleteWarning(String scope) {
-    return 'Это навсегда удалит $scope. Действие нельзя отменить.';
-  }
-
-  @override
-  String get dataResetComplete => 'Данные сброшены';
-
-  @override
   String get noThanks => 'Нет, спасибо';
 
   @override
@@ -4625,40 +3083,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get yesAddThem => 'Да, добавить';
-
-  @override
   String get nutritionDisplay => 'Отображение питательности';
 
   @override
   String get nutritionDisplaySubtitle => 'Стиль графика, видимые питательные вещества';
 
   @override
-  String get storeIntegrations => 'Интеграции магазинов';
-
-  @override
-  String get instacart => 'Instacart';
-
-  @override
   String get kroger => 'Kroger';
 
   @override
   String get connected => 'Подключено';
-
-  @override
-  String get setCustomApiKey => 'Установить собственный API-ключ';
-
-  @override
-  String get useOwnInstacartKey => 'Использовать собственный ключ Instacart Connect';
-
-  @override
-  String get instacartApiKey => 'API-ключ Instacart';
-
-  @override
-  String get resetToDefaultKey => 'Сбросить до ключа по умолчанию';
-
-  @override
-  String get removeCustomKey => 'Удалить собственный ключ';
 
   @override
   String get signInToKroger => 'Войти в Kroger';
@@ -4676,9 +3110,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get disconnect => 'Отключить';
 
   @override
-  String get apiKeySaved => 'API-ключ сохранён';
-
-  @override
   String get findYourKrogerStore => 'Найти магазин Kroger';
 
   @override
@@ -4690,111 +3121,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get menuImportSubtitle => 'Instagram, TikTok, сайты...';
-
-  @override
-  String get menuSyncToMobile => 'Синхронизировать на телефон';
-
-  @override
-  String get menuSyncToDesktop => 'Синхронизировать на компьютер';
-
-  @override
-  String get menuTransferToPhone => 'Перенести данные на телефон';
-
-  @override
-  String get menuTransferToDevice => 'Перенести данные на другое устройство';
-
-  @override
-  String get menuProfile => 'Профиль';
-
-  @override
-  String get menuProfileSubtitle => 'Просмотреть статистику и прогресс';
-
-  @override
-  String get menuAchievementsSubtitle => 'Разблокировать награды';
-
-  @override
-  String get menuCosmetics => 'Косметика';
-
-  @override
-  String get menuCosmeticsSubtitle => 'Настроить внешний вид';
-
-  @override
-  String get menuLeaderboardsSubtitle => 'Соревноваться с другими';
-
-  @override
-  String get menuBossBattles => 'Битвы с боссами';
-
-  @override
-  String get menuBossBattlesSubtitle => 'Эпические кулинарные испытания';
-
-  @override
-  String get menuImportRecipes => 'Импортировать рецепты';
-
-  @override
   String get menuHelpSupport => 'Помощь и поддержка';
-
-  @override
-  String menuAppVersion(String version) {
-    return 'Recipe Spellbook v$version';
-  }
-
-  @override
-  String get menuShareApp => 'Поделиться Recipe Spellbook';
-
-  @override
-  String get menuShareSubtitle => 'Пригласите друзей и семью готовить вместе!';
 
   @override
   String get menuShareMessage => 'Попробуйте Recipe Spellbook, лучшее приложение для рецептов! https://recipespellbook.app/get';
 
   @override
   String get signIn => 'Войти';
-
-  @override
-  String get helpFromWebsite => 'С веб-сайта';
-
-  @override
-  String get helpFromWebsiteDesc => 'Нажмите + в любой книге, затем вставьте URL рецепта.';
-
-  @override
-  String get helpFromSocial => 'Из Instagram или TikTok';
-
-  @override
-  String get helpFromSocialDesc => 'Скопируйте ссылку на пост с рецептом, нажмите + и вставьте.';
-
-  @override
-  String get helpFromPhoto => 'Из фото';
-
-  @override
-  String get helpFromPhotoDesc => 'Сфотографируйте рецепт в книге. Нажмите + и выберите Изображение.';
-
-  @override
-  String get helpFromPdf => 'Из PDF';
-
-  @override
-  String get helpFromPdfDesc => 'Нажмите + и выберите Файл для импорта PDF.';
-
-  @override
-  String get helpFromText => 'Из текста';
-
-  @override
-  String get helpFromTextDesc => 'Скопируйте текст рецепта, нажмите +, затем Вставить.';
-
-  @override
-  String get helpFromPaprika => 'Из Paprika';
-
-  @override
-  String get helpFromPaprikaDesc => 'В Paprika перейдите в Экспорт и выберите формат HTML.';
-
-  @override
-  String get helpFromOtherApps => 'Из других приложений';
-
-  @override
-  String get helpFromOtherAppsDesc => 'Большинство приложений для рецептов умеют экспортировать в HTML или текст.';
-
-  @override
-  String get helpCloudSync => 'Облачная синхронизация';
 
   @override
   String get accountTitle => 'Аккаунт';
@@ -4806,12 +3139,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountSyncNow => 'Синхронизировать сейчас';
 
   @override
-  String get accountIntegrations => 'Интеграции';
-
-  @override
-  String get accountDangerZone => 'Опасная зона';
-
-  @override
   String get purchasesRestored => 'Покупки успешно восстановлены!';
 
   @override
@@ -4819,9 +3146,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get restoreFailed => 'Ошибка восстановления. Попробуйте снова.';
-
-  @override
-  String get restorePurchasesLong => 'Восстановить покупки';
 
   @override
   String get cancelled => 'Отменена';
@@ -4833,22 +3157,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get renews => 'Продление';
 
   @override
-  String get plan => 'План';
-
-  @override
-  String get upgradeDescription => 'Разблокируйте облачную синхронизацию, умный импорт и многое другое.';
-
-  @override
   String get syncDescription => 'Синхронизируйте рецепты между устройствами.';
 
   @override
-  String get sync => 'Синхронизация';
-
-  @override
   String get signInToSync => 'Войдите для синхронизации';
-
-  @override
-  String get signInSyncDesc => 'Создайте резервную копию рецептов, синхронизируйте на нескольких устройствах и откройте функции premium.';
 
   @override
   String get continueWithGoogle => 'Продолжить с Google';
@@ -4860,37 +3172,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signOut => 'Выйти';
 
   @override
-  String get signOutQuestion => 'Выйти?';
-
-  @override
-  String get signOutDesc => 'Ваши рецепты остаются на этом устройстве.';
-
-  @override
   String get deleteAccount => 'Удалить аккаунт';
 
   @override
-  String get deleteAccountQuestion => 'Удалить аккаунт?';
-
-  @override
-  String get deleteAccountDesc => 'Это навсегда удалит ваш аккаунт и все синхронизированные данные.\n\nЛокально сохранённые рецепты НЕ будут удалены.';
-
-  @override
-  String get deletePermanently => 'Удалить навсегда';
-
-  @override
   String get deleteAccountFailed => 'Не удалось удалить аккаунт.';
-
-  @override
-  String get signInToApp => 'Войти в Recipe Spellbook';
-
-  @override
-  String get signInSyncLong => 'Синхронизируйте рецепты, откройте облачные резервные копии и доступ к функциям Pro.';
-
-  @override
-  String get recipesStayOnDevice => 'Ваши рецепты остаются на устройстве даже без аккаунта.';
-
-  @override
-  String get upgradeToPro => 'Перейти на Pro';
 
   @override
   String get affluentLabsPro => 'Affluent Labs Pro';
@@ -4912,29 +3197,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get manageSubscription => 'Управление подпиской';
 
   @override
-  String get tierPremium => 'Premium';
-
-  @override
-  String get tierStandard => 'Стандартный';
-
-  @override
-  String get tierBasic => 'Базовый';
-
-  @override
-  String get tierFree => 'Бесплатный';
-
-  @override
-  String tierPlan(String tier) {
-    return 'План $tier';
-  }
-
-  @override
-  String get upgradeArrow => 'Улучшить →';
-
-  @override
-  String get syncNow => 'Синхронизировать сейчас';
-
-  @override
   String get syncing => 'Синхронизация...';
 
   @override
@@ -4943,16 +3205,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get notYetSynced => 'Ещё не синхронизировано';
-
-  @override
-  String get cloudSyncSection => 'CLOUD SYNC';
-
-  @override
   String get noRecipesPlannedThisWeek => 'Нет рецептов запланировано на этой неделе';
-
-  @override
-  String get todayBadge => 'СЕГОДНЯ';
 
   @override
   String get noCourseAssigned => 'Без блюда';
@@ -4968,17 +3221,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get greatJobOrganizing => 'Отличная организация!';
-
-  @override
-  String countOfTotal(int count, int total) {
-    return '$count из $total';
-  }
-
-  @override
-  String get tapToAssignCourse => 'Нажмите чтобы назначить блюдо';
-
-  @override
-  String get tapToAssignCategory => 'Нажмите чтобы назначить категорию';
 
   @override
   String deleteCountRecipes(int count) {
@@ -5011,19 +3253,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setCategory => 'Установить категорию';
-
-  @override
-  String courseSetForCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'рецептов',
-      many: 'рецептов',
-      few: 'рецептов',
-      one: 'рецепта',
-    );
-    return 'Блюдо установлено для $count $_temp0';
-  }
 
   @override
   String categorySetForCount(int count) {
@@ -5061,36 +3290,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bulkFavorite => 'Избранное';
 
   @override
-  String get aiImportTitle => 'Импорт через AI';
-
-  @override
   String get aiCopyPrompt => 'Копировать промпт';
 
   @override
-  String get aiCopyPromptSubtitle => 'Вставьте это в ChatGPT, Claude, Gemini или любой AI с вашим рецептом.';
-
-  @override
   String get aiCopied => 'Скопировано!';
-
-  @override
-  String get aiCopyToClipboard => 'Копировать промпт';
-
-  @override
-  String get aiPreviewPrompt => 'Предпросмотр промпта';
-
-  @override
-  String get aiPasteOutput => 'Вставить результат AI';
-
-  @override
-  String get aiPasteSubtitle => 'Вставьте JSON от AI или импортируйте файл .json.';
-
-  @override
-  String get aiPasteFirst => 'Сначала вставьте или загрузите JSON.';
-
-  @override
-  String aiFailedReadFile(String error) {
-    return 'Не удалось прочитать файл: $error';
-  }
 
   @override
   String get aiUntitledRecipe => 'Рецепт без названия';
@@ -5100,9 +3303,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiImportToCookbook => 'Импортировать в книгу';
-
-  @override
-  String get aiImportSuccess => 'Рецепт успешно импортирован!';
 
   @override
   String aiImportedInto(int count, String cookbook) {
@@ -5121,35 +3321,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiNoCookbook => 'Нет кулинарной книги для импорта. Сначала добавьте книгу.';
 
   @override
-  String get aiPreviewImport => 'Предпросмотр и импорт';
-
-  @override
-  String get aiPromptCopied => 'Промпт скопирован! Вставьте его в любой AI с вашим рецептом.';
-
-  @override
   String get aiLoadJsonFile => 'Загрузить файл .json';
-
-  @override
-  String get aiPaste => 'Вставить';
 
   @override
   String get aiTipsTitle => 'Советы';
 
   @override
-  String get aiTip1 => 'Работает с ChatGPT, Claude, Gemini, Copilot или любым AI';
-
-  @override
-  String get aiTip2 => 'Вы также можете сфотографировать рецепт и вставить его с промптом';
-
-  @override
-  String get aiTip3 => 'AI конвертирует рукописные, печатные или веб-рецепты';
-
-  @override
-  String get aiTip4 => 'Если JSON содержит ошибки, попросите AI исправить их';
-
-  @override
-  String aiServingsLabel(String count) {
-    return '$count порций';
+  String aiServingsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'порции',
+      many: 'порций',
+      few: 'порции',
+      one: 'порция',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -5188,44 +3375,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allWarningsRestored => 'Все предупреждения восстановлены';
 
   @override
-  String dismissedWarnings(int count) {
-    return '$count скрыто';
-  }
-
-  @override
   String get restoringPurchases => 'Восстановление покупок...';
-
-  @override
-  String get restorePurchases => 'Восстановить';
-
-  @override
-  String get compareAllPlans => 'Сравнить все планы';
-
-  @override
-  String get oneTimeTab => 'Единовременный';
-
-  @override
-  String get payOnceKeepForever => 'Заплатите один раз, пользуйтесь всегда';
-
-  @override
-  String get cloudSyncFreeTrial => 'Попробуйте бесплатно 1 неделю';
-
-  @override
-  String get cloudSyncFeature => 'Cloud Sync';
-
-  @override
-  String get cloudSyncFamilyFeature => 'Cloud Sync+';
 
   @override
   String get unableToLoadProducts => 'Не удалось загрузить продукты.';
 
   @override
   String get noOfferingsAvailable => 'Нет доступных предложений.';
-
-  @override
-  String purchaseFailed(String error) {
-    return 'Покупка не удалась: $error';
-  }
 
   @override
   String get hintProductExample => 'напр., Органический томатный соус';
@@ -5249,25 +3405,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get removeImage => 'Удалить изображение';
 
   @override
-  String get tipsPlaceholder => 'Советы, варианты, инструкции хранения...';
-
-  @override
   String get totalCalories => 'Всего ккал';
 
   @override
   String get caloriesPerServing => 'Ккал/порция';
 
   @override
-  String get totalNutrition => 'Всего';
-
-  @override
   String get linkRecipe => 'Связать рецепт';
-
-  @override
-  String get addIngredient => 'Добавить ингредиент';
-
-  @override
-  String get searchRecipesToLink => 'Поиск рецептов для связи...';
 
   @override
   String linkToIngredient(String name) {
@@ -5278,14 +3422,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String errorSavingRecipe(String error) {
     return 'Ошибка при сохранении: $error';
   }
-
-  @override
-  String deleteSelectedCount(int count) {
-    return 'Удалить $count';
-  }
-
-  @override
-  String get takeAPhoto => 'Сделать фото';
 
   @override
   String get defaultLabel => 'По умолчанию';
@@ -5300,113 +3436,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get badgePinned => 'Закреплено';
 
   @override
-  String get badgeRecentlyViewed => 'Недавно просмотрено';
-
-  @override
-  String get displayOptions => 'Параметры отображения';
-
-  @override
-  String get showMealPlan => 'Показать план питания';
-
-  @override
-  String get showMealPlanSubtitle => 'Показать запланированные рецепты на сегодня';
-
-  @override
-  String get showPinnedRecipes => 'Показать закреплённые рецепты';
-
-  @override
-  String get showPinnedSubtitle => 'Показать закреплённые рецепты';
-
-  @override
-  String get showRecentHistory => 'Показать историю просмотров';
-
-  @override
-  String get showRecentSubtitle => 'Показать недавно просмотренные рецепты';
-
-  @override
-  String versionLabel(String version) {
-    return 'Версия $version';
-  }
-
-  @override
-  String get measurementsUS => 'стаканы, ложки, унции, °F';
-
-  @override
-  String get measurementsMetric => 'миллилитры, граммы, °C';
-
-  @override
-  String defaultRecipesImported(int count) {
-    return 'Импортировано $count рецептов по умолчанию!';
-  }
-
-  @override
-  String get shoppingListGeneratorTitle => 'Генератор списка покупок';
-
-  @override
-  String get exitShoppingListGeneratorQuestion => 'Выйти из генератора?';
-
-  @override
   String reviewAndAddItems(int count) {
-    return 'Просмотреть и добавить ($count товаров)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return 'Просмотреть и добавить ($count $_temp0)';
   }
-
-  @override
-  String addedTotalItemsToList(int count) {
-    return '$count товаров добавлено в список';
-  }
-
-  @override
-  String scaleMultiplier(String scale) {
-    return '${scale}x';
-  }
-
-  @override
-  String get printIngredients => 'Ингредиенты';
-
-  @override
-  String get printInstructions => 'Инструкции';
-
-  @override
-  String get printNotes => 'Заметки';
-
-  @override
-  String printPrep(int minutes) {
-    return 'Подготовка: $minutes мин';
-  }
-
-  @override
-  String printCook(int minutes) {
-    return 'Готовка: $minutes мин';
-  }
-
-  @override
-  String get printFooter => 'Распечатано из Recipe Spellbook';
-
-  @override
-  String printPage(int current, int total) {
-    return 'Страница $current из $total';
-  }
-
-  @override
-  String get menuNavigation => 'НАВИГАЦИЯ';
-
-  @override
-  String get menuImport => 'ИМПОРТ';
-
-  @override
-  String get menuKitchenBuddyMode => 'РЕЖИМ RPG';
-
-  @override
-  String get menuSocial => 'СООБЩЕСТВО';
-
-  @override
-  String get menuApp => 'ПРИЛОЖЕНИЕ';
-
-  @override
-  String get historyCount => 'Количество в истории';
-
-  @override
-  String get historyCountSubtitle => 'Максимальное количество недавних рецептов для отображения';
 
   @override
   String get restoreAllWarningsDesc => 'Это повторно активирует предупреждения об аллергиях для всех рецептов.';
@@ -5416,12 +3456,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signInForPurchaseDesc => 'Аккаунт требуется перед покупкой.';
-
-  @override
-  String get menuAchievements => 'Достижения';
-
-  @override
-  String get menuLeaderboards => 'Таблицы лидеров';
 
   @override
   String get requiresPremium => 'Требует Premium';
@@ -5450,12 +3484,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String deleteRecipesConfirm(int count) {
-    return 'Удалить $count рецепт(ов)?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Удалить $count $_temp0?';
   }
 
   @override
   String courseSetForRecipes(int count) {
-    return 'Блюдо установлено для $count рецепт(ов)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Блюдо установлено для $count $_temp0';
   }
 
   @override
@@ -5477,18 +3527,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signInDescription => 'Сохраняйте рецепты, синхронизируйте на нескольких устройствах.';
 
   @override
-  String get signOutConfirmTitle => 'Выйти?';
-
-  @override
-  String get signOutConfirmMessage => 'Ваши рецепты остаются на этом устройстве.';
-
-  @override
-  String get deleteAccountConfirmTitle => 'Удалить аккаунт?';
-
-  @override
-  String get deleteAccountConfirmMessage => 'Это навсегда удалит ваш аккаунт.\n\nЛокальные рецепты НЕ будут удалены.';
-
-  @override
   String planLabel(String label) {
     return 'План $label';
   }
@@ -5499,104 +3537,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String recipesMovedToTrash(int count) {
-    return '$count рецепт(ов) перемещено в корзину';
-  }
-
-  @override
   String recipesFavorited(int count) {
-    return '$count рецепт(ов) добавлено в избранное';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1 в избранное';
   }
-
-  @override
-  String get upgradeRecipeSpellbook => 'Улучшить Recipe Spellbook';
-
-  @override
-  String get choosePlanSubtitle => 'Выберите подходящий план для вашей кухни';
-
-  @override
-  String get bestValue => 'ЛУЧШАЯ ЦЕННОСТЬ';
-
-  @override
-  String get save16Badge => 'ЭКОНОМИЯ 16%';
-
-  @override
-  String get monthly => 'Ежемесячно';
 
   @override
   String get signInRequiredBeforePurchase => 'Требуется вход перед покупкой';
 
   @override
-  String get terms => 'Условия';
-
-  @override
-  String get privacy => 'Конфиденциальность';
-
-  @override
-  String get comparePlans => 'Сравнить планы';
-
-  @override
-  String get featureCloudSyncPersonal => 'Cloud Sync (личный)';
-
-  @override
-  String get featurePhotosOnSteps => 'Фото к шагам';
-
-  @override
-  String get featureCloudStorageLimited => 'Облачное хранилище: ограничено';
-
-  @override
-  String get featureFamilySharing5 => 'Семейный доступ (30 человек)';
-
-  @override
-  String get featureCloudStorage => 'Облачное хранилище';
-
-  @override
-  String get featureSharedLists => 'Общие списки покупок';
-
-  @override
-  String get featureSharedCookbooks => 'Общие кулинарные книги';
-
-  @override
-  String get featureSharedMealPlan => 'Общий план питания';
-
-  @override
-  String get featureAutoBackups => 'Автоматические резервные копии';
-
-  @override
-  String get featureFamilySharing10 => 'Семейный доступ (10 человек)';
-
-  @override
-  String get featurePrioritySync => 'Приоритетная синхронизация';
-
-  @override
-  String get featureFutureAdvanced => 'Будущие расширенные функции включены';
-
-  @override
-  String get tierCloudSync => 'Cloud\nSync';
-
-  @override
-  String get tierCloudSyncPlus => 'Cloud\nSync+';
-
-  @override
-  String get comparePrice => 'Цена';
-
-  @override
-  String get compareDeviceTransfer => 'Перенос устройства';
-
-  @override
-  String get qrCode => 'QR-код';
-
-  @override
-  String get cloud => 'Облако';
-
-  @override
-  String get comparePhotoStorage => 'Хранилище фото';
-
-  @override
   String get compareStepPhotos => 'Фото шагов';
-
-  @override
-  String get compareFamilySharing => 'Семейный доступ';
 
   @override
   String get compareSharedLists => 'Общие списки';
@@ -5611,28 +3576,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get compareBackups => 'Резервные копии';
 
   @override
-  String get compareCloudStorage => 'Облачное хранилище';
-
-  @override
-  String get compareCloudStorageBasic => 'Базовое';
-
-  @override
-  String get compareCloudStorageStandard => 'Стандартное';
-
-  @override
-  String get compareCloudStorageExtended => 'Расширенное';
-
-  @override
-  String get printOf => 'из';
-
-  @override
   String get printRecipe => 'Печать';
-
-  @override
-  String get stackedLayout => 'Макет стопкой';
-
-  @override
-  String get tabbedLayout => 'Макет с вкладками';
 
   @override
   String get printLabelIngredients => 'Ингредиенты';
@@ -5677,9 +3621,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get learnMore => 'Узнать больше';
 
   @override
-  String get retry => 'Повторить';
-
-  @override
   String get upgrade => 'Улучшить';
 
   @override
@@ -5689,25 +3630,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mealTypeDessert => 'Десерт';
 
   @override
-  String get noContentToSave => 'Нет контента для сохранения';
-
-  @override
-  String get recipeSaved => 'Рецепт сохранён!';
-
-  @override
   String get qrScanningMobileOnly => 'Сканирование QR доступно только на мобильном.';
 
   @override
-  String get communityComingSoon => 'Функции сообщества скоро появятся!';
-
-  @override
-  String somethingWentWrong(String error) {
-    return 'Что-то пошло не так: $error';
-  }
-
-  @override
   String starterRecipesAdded(int count) {
-    return '$count начальных рецептов добавлено! 🎉';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'начального рецепта',
+      many: 'начальных рецептов',
+      few: 'начальных рецепта',
+      one: 'начальный рецепт',
+    );
+    return '$_temp0 $count $_temp1! 🎉';
   }
 
   @override
@@ -5726,9 +3669,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get addDayToShoppingList => 'Добавить день в список';
-
-  @override
-  String get sendDayToShoppingList => 'Отправить день в список';
 
   @override
   String get sectionSchedule => 'Расписание';
@@ -5787,9 +3727,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get plannerMoveToDate => 'Перенести на другой день';
 
   @override
-  String get weekStartsOn => 'Неделя начинается с';
-
-  @override
   String get monday => 'Понедельник';
 
   @override
@@ -5811,58 +3748,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSurpriseMe => 'Показать карточку «Удиви меня»';
 
   @override
-  String get settingsSurpriseMeSubtitle => 'Показывать карточку с предложением рецепта на главном экране';
-
-  @override
   String get settingsNotifications => 'Уведомления';
 
   @override
-  String get settingsNotifCooking => 'Напоминания о готовке';
-
-  @override
-  String get settingsNotifCookingSubtitle => 'Оповещения о плане питания и напоминания о готовке';
-
-  @override
   String get settingsNotifCommunity => 'Обновления сообщества';
-
-  @override
-  String get settingsNotifCommunitySubtitle => 'Загрузки, оценки и комментарии к вашим рецептам';
-
-  @override
-  String get settingsNotifAchievements => 'Достижения';
-
-  @override
-  String get settingsNotifAchievementsSubtitle => 'Разблокированные достижения и оповещения о вехах';
-
-  @override
-  String get settingsNotifBuddy => 'Напоминания о заданиях';
-
-  @override
-  String get settingsNotifBuddySubtitle => 'Сброс ежедневных заданий и напоминания об XP';
-
-  @override
-  String get settingsNotifManagePreferences => 'Управление настройками уведомлений';
 
   @override
   String get settingsNotifNewDownloads => 'Новые загрузки';
 
   @override
   String get settingsNotifNewDownloadsSubtitle => 'Когда кто-то скачивает ваш опубликованный рецепт';
-
-  @override
-  String get settingsNotifRatingUpdates => 'Обновления рейтинга';
-
-  @override
-  String get settingsNotifRatingUpdatesSubtitle => 'Когда ваш опубликованный рецепт получает новую оценку';
-
-  @override
-  String get settingsNotifComments => 'Комментарии';
-
-  @override
-  String get settingsNotifCommentsSubtitle => 'Когда кто-то комментирует ваш рецепт';
-
-  @override
-  String get settingsNotifSyncNote => 'Настройки уведомлений синхронизируются с вашей учётной записью.';
 
   @override
   String get tuesday => 'Вторник';
@@ -5916,18 +3811,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String shoppingAddError(String message) {
-    return 'Ошибка: $message';
-  }
-
-  @override
   String get editCookbook => 'Редактировать книгу';
 
   @override
   String get newCookbook => 'Новая книга';
-
-  @override
-  String get tapToAddCoverImage => 'Нажмите чтобы добавить изображение обложки';
 
   @override
   String get cookbookDescriptionLabel => 'Описание';
@@ -5949,7 +3836,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count рецепта',
       many: '$count рецептов',
       few: '$count рецепта',
-      one: '1 рецепт',
+      one: '$count рецепт',
     );
     return '$_temp0';
   }
@@ -5964,7 +3851,7 @@ class AppLocalizationsRu extends AppLocalizations {
       few: 'рецепта',
       one: 'рецепт',
     );
-    return 'Эта книга содержит $count $_temp0. Они будут перемещены в корзину.\n\nВы уверены, что хотите удалить \"$name\"?';
+    return 'Эта книга содержит $count $_temp0. Всё будет перемещено в корзину.\n\nВы уверены, что хотите удалить \"$name\"?';
   }
 
   @override
@@ -5987,28 +3874,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareCookbook => 'Поделиться книгой';
 
   @override
-  String get cookbookEmpty => 'В этой книге нет рецептов для обмена';
-
-  @override
-  String get recipes => 'рецептов';
-
-  @override
-  String get sendSuggestion => 'Отправить предложение';
-
-  @override
-  String get sendSuggestionSubtitle => 'Помогите нам улучшить Recipe Spellbook';
-
-  @override
-  String get reportBug => 'Сообщить об ошибке';
-
-  @override
-  String get reportBugSubtitle => 'Что-то не работает?';
-
-  @override
   String get joinDiscord => 'Присоединиться к Discord';
-
-  @override
-  String get joinDiscordSubtitle => 'Получите помощь и делитесь рецептами';
 
   @override
   String get mealTypeAppetizer => 'Закуска';
@@ -6047,16 +3913,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutPrivacyPolicy => 'Политика конфиденциальности';
 
   @override
-  String get aboutPrivacyPolicySub => 'Как мы обрабатываем ваши данные';
-
-  @override
   String get aboutTermsOfService => 'Условия использования';
-
-  @override
-  String get aboutTermsOfServiceSub => 'Условия пользования';
-
-  @override
-  String get aboutCommunity => 'Сообщество';
 
   @override
   String get aboutCommunitySub => 'Присоединиться к нашему серверу Discord';
@@ -6065,25 +3922,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutReportBug => 'Сообщить об ошибке';
 
   @override
-  String get aboutReportBugSub => 'Помогите нам улучшить приложение';
-
-  @override
   String get aboutRateApp => 'Оценить приложение';
-
-  @override
-  String get aboutRateAppSub => 'Оставить отзыв в магазине';
 
   @override
   String get aboutLicenses => 'Лицензии с открытым исходным кодом';
 
   @override
-  String get aboutLicensesSub => 'Используемые сторонние программы';
-
-  @override
   String get sortOrder => 'Порядок сортировки';
-
-  @override
-  String get ingredientAddHeader => 'Добавить заголовок';
 
   @override
   String get saveAsRecipe => 'Сохранить как рецепт';
@@ -6110,15 +3955,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exportCourses => 'Пользовательские курсы';
 
   @override
-  String get createRecipeManually => 'Или создайте рецепт вручную';
-
-  @override
-  String get transferYourRecipes => 'Перенесите свои рецепты';
-
-  @override
-  String get transferUpgradeBanner => 'Хотите автоматическую синхронизацию? Перейдите на Premium для облачной синхронизации на всех устройствах.';
-
-  @override
   String get transferCodeLength => 'Код должен содержать 6 символов';
 
   @override
@@ -6134,19 +3970,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferItemShoppingLists => 'Списки покупок';
 
   @override
-  String get transferItemSettings => 'Настройки приложения';
-
-  @override
-  String get transferItemAccount => 'Вход в аккаунт (если отправитель вошёл)';
-
-  @override
   String get codeCopied => 'Код скопирован!';
 
   @override
   String get transferTitle => 'Передача данных';
-
-  @override
-  String get transferReceiveSubtitle => 'Введите код или отсканируйте QR с отправляющего устройства';
 
   @override
   String get transferPreparing => 'Подготовка данных...';
@@ -6268,40 +4095,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferPointCamera => 'Наведите на QR-код на отправляющем устройстве';
 
   @override
-  String get labelPrepMin => 'Подготовка (мин)';
-
-  @override
-  String get labelCookMin => 'Готовка (мин)';
-
-  @override
-  String get labelTotalCal => 'Всего ккал';
-
-  @override
-  String get labelCalPerServing => 'Ккал/порция';
-
-  @override
   String get tooltipViewSize => 'Размер отображения';
-
-  @override
-  String get pantryClearTitle => 'Очистить кладовую?';
 
   @override
   String get pantryAddHint => 'Добавить товар в кладовую...';
 
   @override
-  String get pantryAddStaples => 'Добавить все основные продукты';
-
-  @override
   String get pantrySearchHint => 'Поиск в кладовой...';
-
-  @override
-  String get settingsRecipesShopping => 'Рецепты и покупки';
-
-  @override
-  String get settingsAdvanced => 'Расширенные настройки';
-
-  @override
-  String get settingsAdvancedSubtitle => 'Теги, блюда, категории и другое';
 
   @override
   String get settingsRestoreDefaults => 'Восстановить стандартные рецепты';
@@ -6319,19 +4119,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDeleteDataSubtitle => 'Стереть данные приложения или облака';
 
   @override
-  String get settingsUpgradeSubtitle => 'Облачная синхронизация, фото и другое';
-
-  @override
   String get settingsTextSizeSubtitle => 'Настроить размер текста во всём приложении';
 
   @override
-  String get settingsGoogleOrApple => 'Google или Apple';
-
-  @override
   String get alwaysVisible => 'Всегда видно';
-
-  @override
-  String get chartNumbers => 'Числа';
 
   @override
   String get chartDonut => 'Кольцо';
@@ -6346,9 +4137,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutritionCustomScale => 'Пользовательский масштаб';
 
   @override
-  String get nutritionScaleLabel => 'Множитель масштаба';
-
-  @override
   String get nutritionScaleHint => 'напр. 0,5, 1,5, 3,0';
 
   @override
@@ -6359,9 +4147,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calAbbrev => 'ккал';
-
-  @override
-  String get nutritionServingSizeHint => 'напр. 1 стакан, 100г';
 
   @override
   String get shoppingExportList => 'Экспорт списка';
@@ -6442,31 +4227,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mealPlanThisWeekend => 'В эти выходные';
 
   @override
-  String get menuKitchenBuddy => 'Профиль RPG';
-
-  @override
-  String get menuTools => 'Инструменты';
-
-  @override
-  String get menuSupport => 'Поддержка';
-
-  @override
-  String get menuHowCanWeHelp => 'Чем можем помочь?';
-
-  @override
-  String get menuGetInTouch => 'Свяжитесь с нами или просмотрите наши руководства.';
-
-  @override
   String get menuVisitWebsite => 'Посетить наш сайт';
-
-  @override
-  String get feedbackTitleLabel => 'Заголовок';
-
-  @override
-  String get feedbackDetailsLabel => 'Подробности';
-
-  @override
-  String get feedbackDescriptionLabel => 'Описание';
 
   @override
   String get menuSigningIn => 'Вход…';
@@ -6478,9 +4239,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagsSave => 'Сохранить теги';
 
   @override
-  String get recipeFieldCategories => 'Категории';
-
-  @override
   String get selectCategories => 'Выбрать категории';
 
   @override
@@ -6490,34 +4248,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noMatchesFound => 'Совпадений не найдено';
 
   @override
-  String get taxonomyAddCategoryNew => 'Добавить как новую категорию';
-
-  @override
-  String get ingredientSubstitutionsTitle => 'Замены ингредиентов';
-
-  @override
   String get ingredientSubstitutionsSearch => 'Поиск ингредиента...';
 
   @override
   String get ingredientSubstitutionsSearchAll => 'Искать все замены';
-
-  @override
-  String get ingredientName => 'Название ингредиента';
-
-  @override
-  String get ingredientNameHint => 'напр. куркума, тахини, мисо';
-
-  @override
-  String get ingredientBulkHint => 'Введите по одному ингредиенту на строку:\n\n2 стакана муки\n1 ч. л. соли\n3 яйца';
-
-  @override
-  String get viewPlans => 'Просмотр планов';
-
-  @override
-  String get renewsLabel => 'Обновляется';
-
-  @override
-  String get upgradeToProUnlock => 'Перейдите на Pro для разблокировки';
 
   @override
   String get kitchenBuddyTitle => 'Кухонный друг';
@@ -6611,44 +4345,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textSizeExtraLarge => 'Очень большой';
 
   @override
-  String get resetDataClearedDesc => 'Все данные успешно очищены.\n\nХотите импортировать 10 стартовых рецептов по умолчанию?';
-
-  @override
-  String get yesImport => 'Да, импортировать';
-
-  @override
-  String get importingDefaultRecipes => 'Импорт рецептов по умолчанию...';
-
-  @override
-  String get checking => 'Проверка...';
-
-  @override
-  String get connectedTapToManage => 'Подключено • Нажмите для управления';
-
-  @override
-  String get notConnected => 'Не подключено';
-
-  @override
-  String get tapToSignIn => 'Нажмите для входа';
-
-  @override
-  String get noneSelected => 'Ничего не выбрано';
-
-  @override
-  String get partialBackup => 'Частичная резервная копия';
-
-  @override
-  String get settingsShopping => 'Покупки и планирование';
-
-  @override
-  String get settingsManage => 'Управление';
-
-  @override
   String get manageTags => 'Управление тегами';
 
   @override
   String tagsApplied(int count) {
-    return '$count тегов применено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Применено',
+      many: 'Применено',
+      few: 'Применено',
+      one: 'Применён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'тега',
+      many: 'тегов',
+      few: 'тега',
+      one: 'тег',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -6661,14 +4378,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tagsRecipeCount(int count) {
-    return '$count рецептов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String get communityMyPublications => 'Мои публикации';
-
-  @override
-  String get communitySearchCookbooks => 'Поиск кулинарных книг...';
 
   @override
   String get communitySortRecent => 'Новые';
@@ -6694,16 +4416,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityPublish => 'Опубликовать';
 
   @override
-  String communityByPublisher(String name) {
-    return 'от $name';
-  }
-
-  @override
-  String communityRecipeCount(int count) {
-    return '$count рецептов';
-  }
-
-  @override
   String get communityPublishCookbook => 'Опубликовать кулинарную книгу';
 
   @override
@@ -6719,36 +4431,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityNoCookbooksToPublish => 'Нет книг для публикации';
 
   @override
-  String get communityPublishInfo => 'Для публикации в книге должно быть минимум 5 рецептов. Ваши рецепты будут опубликованы как снимок, обновления не синхронизируются.';
-
-  @override
-  String get communitySelectCookbook => 'Выберите книгу для публикации';
-
-  @override
   String communityNeedMinRecipes(int count) {
     return 'Нужно минимум 5 рецептов для публикации (сейчас $count)';
   }
 
   @override
-  String get communityPublishConfirmTitle => 'Опубликовать в сообщество?';
-
-  @override
-  String communityPublishConfirmMessage(String name, int count) {
-    return '\"$name\" ($count рецептов) станет публичной. Любой сможет просматривать и скачивать.\n\nВы можете отменить публикацию в любое время.';
-  }
-
-  @override
-  String communityPublishSuccess(String name) {
-    return '\"$name\" опубликовано в сообществе!';
-  }
-
-  @override
   String get communityPublishFailed => 'Публикация не удалась';
-
-  @override
-  String communityRecipeCountNeedMore(int count) {
-    return '$count рецептов (нужно 5+)';
-  }
 
   @override
   String get communityNoPublicationsYet => 'Пока нет публикаций';
@@ -6760,28 +4448,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityUnpublish => 'Снять с публикации';
 
   @override
-  String get communityUnpublishConfirmTitle => 'Снять с публикации?';
-
-  @override
-  String communityUnpublishConfirmMessage(String title) {
-    return 'Удалить \"$title\" из сообщества? Те, кто уже скачал, сохранят свою копию.';
-  }
-
-  @override
   String communityUnpublishSuccess(String title) {
     return '\"$title\" снято с публикации';
   }
 
   @override
   String get communityUnpublishFailed => 'Не удалось снять с публикации';
-
-  @override
-  String get communityRemovedByModeration => 'Удалено модерацией';
-
-  @override
-  String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount рецептов, $downloadCount скачиваний, $timeAgo';
-  }
 
   @override
   String get communityPublicationNotFound => 'Публикация не найдена';
@@ -6805,9 +4477,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityReportOther => 'Другое';
 
   @override
-  String get communityReportSuccess => 'Жалоба отправлена. Спасибо!';
-
-  @override
   String get communitySignInToReport => 'Войдите, чтобы пожаловаться на контент';
 
   @override
@@ -6815,24 +4484,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityDownloadSuccess(String title, int count) {
-    return 'Скачано \"$title\", добавлено $count рецептов!';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'добавлено',
+      many: 'добавлено',
+      few: 'добавлено',
+      one: 'добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Скачано \"$title\", $_temp0 $count $_temp1!';
   }
-
-  @override
-  String communityDownloadFailedError(String error) {
-    return 'Скачивание не удалось: $error';
-  }
-
-  @override
-  String communityDownloadCount(int count) {
-    return '$count скачиваний';
-  }
-
-  @override
-  String get communityDownloading => 'Скачивание...';
-
-  @override
-  String get communityDownloadToMyCookbooks => 'Скачать в мои книги';
 
   @override
   String communityPrepTime(int minutes) {
@@ -6846,12 +4515,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityServingsCount(int count) {
-    return '$count порций';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'порции',
+      many: 'порций',
+      few: 'порции',
+      one: 'порция',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String communityIngredientCount(int count) {
-    return '$count ингредиентов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ингредиента',
+      many: 'ингредиентов',
+      few: 'ингредиента',
+      one: 'ингредиент',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6885,12 +4570,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get savingLabel => 'Сохранение...';
 
   @override
-  String get emptyHeader => '(пустой заголовок)';
-
-  @override
-  String get emptyIngredient => '(пустой ингредиент)';
-
-  @override
   String get recipeUpdated => 'Рецепт обновлён!';
 
   @override
@@ -6915,7 +4594,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String stepsWillBeRemoved(int count) {
-    return 'Эти $count шагов будут безвозвратно удалены.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'удалено',
+      many: 'удалено',
+      few: 'удалено',
+      one: 'удалён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return 'Будет безвозвратно $_temp0 $count $_temp1.';
   }
 
   @override
@@ -6926,7 +4621,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count шага',
       many: '$count шагов',
       few: '$count шага',
-      one: '1 шаг',
+      one: '$count шаг',
     );
     return '$_temp0';
   }
@@ -6938,9 +4633,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get instructionsAddStepsGuide => 'Добавьте шаги для пошагового руководства';
 
   @override
-  String get pinchToZoomPreview => 'Сведите пальцы для увеличения. Так будет выглядеть ваше фото';
-
-  @override
   String ingredientCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6948,7 +4640,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count ингредиента',
       many: '$count ингредиентов',
       few: '$count ингредиента',
-      one: '1 ингредиент',
+      one: '$count ингредиент',
     );
     return '$_temp0';
   }
@@ -6958,12 +4650,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ingredientTip => 'Совет: Вводите по одному ингредиенту на строку. Нажимайте Enter после каждого ингредиента.';
-
-  @override
-  String get cookbookEditSubtitle => 'Переименовать, фото обложки';
-
-  @override
-  String get shareCookbookSubtitle => 'Ссылка, семья или сообщество';
 
   @override
   String shareNamedCookbook(String name) {
@@ -7026,22 +4712,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get upgradeButton => 'Улучшить';
 
   @override
-  String publishMinRecipes(int count) {
-    return 'Нужно минимум 10 рецептов для публикации (сейчас $count)';
-  }
-
-  @override
-  String get publishConfirmTitle => 'Опубликовать в сообщество?';
-
-  @override
-  String publishConfirmMessage(String name, int count) {
-    return '\"$name\" ($count рецептов) будет публично видна. Любой сможет просматривать и скачивать.\n\nВы можете удалить её в любое время из Сообщество → Мои публикации.';
-  }
-
-  @override
-  String get publishButton => 'Опубликовать';
-
-  @override
   String get selectCourse => 'Выбрать блюдо';
 
   @override
@@ -7082,11 +4752,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importingRecipe => 'Импорт рецепта…';
 
   @override
-  String errorWithMessage(String message) {
-    return 'Ошибка: $message';
-  }
-
-  @override
   String get minutesPrepSuffix => 'м подготовки';
 
   @override
@@ -7104,9 +4769,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get familyCopyLink => 'Копировать ссылку';
 
   @override
-  String get familyCreate => 'Создать семью';
-
-  @override
   String get familyCreateFailed => 'Не удалось создать семью';
 
   @override
@@ -7119,28 +4781,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get familyDelete => 'Удалить семью';
 
   @override
-  String get familyDeleteConfirm => 'Вы уверены, что хотите удалить эту семью? Все участники будут удалены.';
-
-  @override
   String get familyDeleted => 'Семья удалена';
-
-  @override
-  String get familyEnterInviteCode => 'Введите код приглашения';
 
   @override
   String get familyInvite => 'Пригласить участников';
 
   @override
-  String get familyJoinAction => 'Присоединиться';
-
-  @override
   String get familyJoinFailed => 'Не удалось присоединиться к семье';
-
-  @override
-  String get familyJoinTitle => 'Присоединиться к семье';
-
-  @override
-  String get familyJoinWithCode => 'Присоединиться по коду';
 
   @override
   String familyJoined(String familyName) {
@@ -7152,9 +4799,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get familyLeaveAction => 'Покинуть';
-
-  @override
-  String get familyLeaveConfirm => 'Вы уверены, что хотите покинуть эту семью?';
 
   @override
   String get familyLeft => 'Семья покинута';
@@ -7175,7 +4819,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String familyMembersCount(int current, int max) {
-    return '$current из $max участников';
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'участника',
+      many: 'участников',
+      few: 'участников',
+      one: 'участника',
+    );
+    return '$current из $max $_temp0';
   }
 
   @override
@@ -7185,18 +4837,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get familyNewCodeGenerated => 'Новый код приглашения создан';
 
   @override
-  String get familyOwner => 'ВЛАДЕЛЕЦ';
-
-  @override
   String get familyRegenerateCode => 'Сгенерировать новый код';
 
   @override
   String get familyRemoveMember => 'Удалить участника';
-
-  @override
-  String familyRemoveMemberConfirm(String displayName) {
-    return 'Удалить $displayName из семьи?';
-  }
 
   @override
   String get familyRename => 'Переименовать семью';
@@ -7244,19 +4888,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get integrationsConnectedManage => 'Подключено. Нажмите для управления';
 
   @override
-  String get integrationsNotConnected => 'Не подключено';
-
-  @override
   String get integrationsTapToSignIn => 'Нажмите для входа';
 
   @override
   String get nutritionCalculateFromEdit => 'Рассчитать из экрана редактирования';
-
-  @override
-  String get nutritionCaloriesAlwaysShow => 'Всегда показывать калории';
-
-  @override
-  String get nutritionChartStyle => 'Стиль графика';
 
   @override
   String get nutritionResetDefaults => 'Сбросить по умолчанию';
@@ -7268,35 +4903,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutritionTapToCalculate => 'Нажмите для расчёта питательности';
 
   @override
-  String get nutritionVisibleNutrients => 'Видимые питательные вещества';
-
-  @override
-  String pantryAddedStaples(int count) {
-    return 'Добавлено $count основных продуктов в кладовую';
-  }
-
-  @override
-  String get pantryClearAll => 'Очистить всё';
-
-  @override
-  String get pantryClearMessage => 'Удалить все товары из кладовой?';
-
-  @override
-  String get pantryCommonStaples => 'Основные продукты';
-
-  @override
-  String get pantryEmpty => 'Ваша кладовая пуста';
-
-  @override
-  String get pantryEmptySubtitle => 'Добавьте продукты, которые всегда под рукой';
-
-  @override
   String get pantryInfoMessage => 'Продукты в кладовой будут исключены из списков покупок при добавлении ингредиентов рецепта.';
-
-  @override
-  String pantryItemCount(int count) {
-    return '$count товаров';
-  }
 
   @override
   String get mealPlanAddTitle => 'Добавить в план питания';
@@ -7394,7 +5001,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count порции',
       many: '$count порций',
       few: '$count порции',
-      one: '1 порция',
+      one: '$count порция',
     );
     return '$_temp0';
   }
@@ -7410,20 +5017,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$countString сохранения',
       many: '$countString сохранений',
       few: '$countString сохранения',
-      one: '1 сохранение',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String countPhotos(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count фото',
-      many: '$count фото',
-      few: '$count фото',
-      one: '1 фото',
+      one: '$countString сохранение',
     );
     return '$_temp0';
   }
@@ -7456,17 +5050,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get previewSavedRecipe => 'Сохранено';
 
   @override
-  String cookbookDownloadAll(int count) {
-    return 'Скачать все рецепты: $count';
-  }
-
-  @override
-  String get cookbookChooseRecipes => 'Выбрать рецепты';
-
-  @override
-  String get cookbookInside => 'В ЭТОЙ КНИГЕ';
-
-  @override
   String cookbookSize(String size) {
     return '$size МБ';
   }
@@ -7484,9 +5067,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get publicationPushUpdate => 'Опубликовать обновление';
-
-  @override
-  String get publicationChanged => 'Изменено';
 
   @override
   String publicationsChangedCount(int count) {
@@ -7620,23 +5200,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get publicationNotRated => 'Нет оценок';
 
   @override
-  String get publicationStatRecipes => 'рецепты';
-
-  @override
-  String get publicationStatSaves => 'сохранения';
-
-  @override
-  String get publicationStatRating => 'оценка';
-
-  @override
-  String unpublishConfirmTitle(String name) {
-    return 'Снять с публикации $name?';
-  }
-
-  @override
-  String get unpublishCancel => 'Оставить опубликованным';
-
-  @override
   String get communityKindRecipe => 'Рецепт';
 
   @override
@@ -7646,32 +5209,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get preparationTitle => 'Приготовление';
 
   @override
-  String get settingsBrowseCommunity => 'Обзор сообщества';
-
-  @override
-  String get settingsBrowseCommunitySubtitle => 'Откройте публичные кулинарные книги';
-
-  @override
-  String get settingsCommunity => 'Сообщество';
-
-  @override
   String get settingsFamily => 'Семья';
-
-  @override
-  String get settingsIntegrations => 'Интеграции';
-
-  @override
-  String get settingsMyPublications => 'Мои публикации';
-
-  @override
-  String get settingsMyPublicationsSubtitle => 'Управление опубликованными книгами';
 
   @override
   String get settingsShoppingPlanning => 'Покупки и планирование';
 
   @override
   String shoppingAddCountItems(int count) {
-    return 'Добавить $count товаров';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return 'Добавить $count $_temp0';
   }
 
   @override
@@ -7717,7 +5270,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingCurrentOfTotal(int current, int total) {
-    return '$current из $total товаров';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товаров',
+      one: 'товара',
+    );
+    return '$current из $total $_temp0';
   }
 
   @override
@@ -7739,12 +5300,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String shoppingExportTitle(String name) {
     return 'Экспорт \"$name\"';
   }
-
-  @override
-  String get shoppingFamilyShare => 'Семейный доступ';
-
-  @override
-  String get shoppingFamilyShareSubtitle => 'Поделиться списком с семьёй или одноразовой ссылкой';
 
   @override
   String get shoppingFromPhoto => 'Из фото';
@@ -7775,12 +5330,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingIngredientsAvailable(int count) {
-    return '$count ингредиентов доступно';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Доступно',
+      many: 'Доступно',
+      few: 'Доступно',
+      one: 'Доступен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ингредиента',
+      many: 'ингредиентов',
+      few: 'ингредиента',
+      one: 'ингредиент',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
   String shoppingItemsAddedCount(int count) {
-    return '$count товаров добавлено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено',
+      many: 'Добавлено',
+      few: 'Добавлено',
+      one: 'Добавлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -7788,17 +5375,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingItemsCopiedToClipboard(int count) {
-    return '$count товаров скопировано в буфер';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'скопировано',
+      many: 'скопировано',
+      few: 'скопировано',
+      one: 'скопирован',
+    );
+    return '$count $_temp0 $_temp1 в буфер';
   }
 
   @override
   String shoppingItemsInCart(int count, String provider) {
-    return '$count товаров в корзине $provider';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$count $_temp0 в корзине $provider';
   }
 
   @override
   String shoppingItemsOnInstacartList(int count) {
-    return '$count товаров в списке Instacart';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'товара',
+      many: 'товаров',
+      few: 'товара',
+      one: 'товар',
+    );
+    return '$count $_temp0 в списке Instacart';
   }
 
   @override
@@ -7839,9 +5458,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingTapToCreateShoppableList => 'Нажмите для создания списка покупок';
 
   @override
-  String get swipeToSwitch => 'Проведите для смены раздела';
-
-  @override
   String get syncFailed => 'Синхронизация не удалась';
 
   @override
@@ -7868,41 +5484,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textSizePreview => 'Предпросмотр';
 
   @override
-  String get transferDeviceDesktop => 'компьютер';
-
-  @override
-  String get transferDeviceMobileApp => 'мобильное приложение';
-
-  @override
-  String get transferDeviceThisDevice => 'это устройство';
-
-  @override
-  String transferExplanation(String currentDevice, String targetDevice) {
-    return 'Перенесите все рецепты, кулинарные книги и планы питания с $currentDevice на $targetDevice. Это одноразовое копирование, не синхронизация.';
-  }
-
-  @override
   String transferImportedSuccess(int count) {
-    return '$count элементов успешно импортировано.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Импортировано $count элемента.',
+      many: 'Импортировано $count элементов.',
+      few: 'Импортировано $count элемента.',
+      one: 'Импортирован $count элемент.',
+      zero: 'Ничего нового не импортировано.',
+    );
+    return '$_temp0';
   }
 
   @override
   String get transferOr => 'ИЛИ';
-
-  @override
-  String transferReceiveOn(String device) {
-    return 'Принять на $device';
-  }
-
-  @override
-  String transferSendFrom(String device) {
-    return 'Отправить с $device';
-  }
-
-  @override
-  String transferSendSubtitle(String device) {
-    return 'Сгенерируйте код, чтобы $device мог принять';
-  }
 
   @override
   String get importGuidesTitle => 'Руководства по импорту';
@@ -7911,78 +5507,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importGuidesOpenInBrowser => 'Открыть руководства в браузере';
 
   @override
-  String get importGuideHeroTitle => 'Перенесите рецепты откуда угодно';
-
-  @override
-  String get importGuideHeroSubtitle => 'Нажмите любое руководство ниже для пошаговых инструкций со скриншотами.';
-
-  @override
-  String get importGuideQuickTipLabel => 'Быстрый совет';
-
-  @override
-  String get importGuideQuickTipText => 'Самый быстрый способ? Скопируйте любую ссылку на рецепт и поделитесь ею в Recipe Spellbook. Это работает почти из любого приложения.';
-
-  @override
-  String get importGuideWebButton => 'Сайт';
-
-  @override
   String get importGuideFollowInBrowser => 'Следуйте в браузере';
 
   @override
-  String get importGuideTagPopular => 'Популярное';
-
-  @override
-  String get importGuideTagEasiest => 'Самое простое';
-
-  @override
-  String get importGuideDifficultyEasy => 'Легко';
-
-  @override
-  String get importGuideDifficultyMedium => 'Средне';
-
-  @override
-  String get importGuideTime15Sec => '15 сек';
-
-  @override
-  String get importGuideTime30Sec => '30 сек';
-
-  @override
-  String get importGuideTime1Min => '1 мин';
-
-  @override
-  String get importGuideTime2To5Min => '2-5 мин';
-
-  @override
   String importGuideStepsCount(int count) {
-    return '$count шагов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$count $_temp0';
   }
 
   @override
-  String get importGuideCategorySocial => 'Социальные сети';
-
-  @override
-  String get importGuideCategoryWebsites => 'Веб-сайты';
-
-  @override
-  String get importGuideCategoryPhotos => 'Фото и файлы';
-
-  @override
   String get importGuideCategoryOtherApps => 'Другие приложения для рецептов';
-
-  @override
-  String get importGuideCategoryAi => 'Импорт через ИИ';
-
-  @override
-  String get importGuideTagNew => 'Новое';
-
-  @override
-  String get importGuideScreenshotNeeded => 'Нужен скриншот';
-
-  @override
-  String get importGuideGifNeeded => 'Нужен GIF';
-
-  @override
-  String get importGuideVideoNeeded => 'Нужно видео';
 
   @override
   String get importGuideInstagramTitle => 'Instagram';
@@ -8372,12 +5913,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get faqTitle => 'ЧаВо';
 
   @override
-  String get faqHeroTitle => 'Часто задаваемые вопросы';
-
-  @override
-  String get faqHeroSubtitle => 'Найдите ответы и пошаговые руководства по основным функциям.';
-
-  @override
   String get faqHowToGuides => 'Пошаговые руководства';
 
   @override
@@ -8388,7 +5923,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String faqStepsCount(int count) {
-    return '$count шагов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8407,7 +5950,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get faqAddHeadersStep2Title => 'Добавьте заголовок';
 
   @override
-  String get faqAddHeadersStep2Desc => 'Нажмите кнопку «Добавить заголовок», чтобы вставить заголовок раздела.';
+  String get faqAddHeadersStep2Desc => 'Нажмите «Раздел» под ингредиентами или «Добавить раздел» под шагами.';
 
   @override
   String get faqAddHeadersStep3Title => 'Откройте меню заголовка';
@@ -8419,10 +5962,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get faqAddHeadersStep4Title => 'Измените порядок заголовков';
 
   @override
-  String get faqAddHeadersStep4Desc => 'Нажмите «Порядок сортировки» для изменения расположения. Перетащите значок ≡, чтобы переместить заголовки вверх или вниз.';
-
-  @override
-  String get faqAddHeadersStep4Tip => 'Вы можете перетаскивать заголовки, удерживая значок ≡ (две линии) на левой стороне.';
+  String get faqAddHeadersStep4Desc => 'Перетащите значок ≡, чтобы переместить заголовок.';
 
   @override
   String get faqAddHeadersStep5Title => 'Сохраните изменения';
@@ -8626,7 +6166,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityDownloadImagesIncluded(int count) {
-    return '$count изображений включено';
+    return 'Вместе с $count фото';
   }
 
   @override
@@ -8634,14 +6174,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communityDownloadTextOnlySubtitle => 'Быстрая загрузка, без изображений';
-
-  @override
-  String get communityTapToPreview => 'Нажмите на рецепт для предпросмотра';
-
-  @override
-  String communityImageCountLabel(int count) {
-    return '$count изображений';
-  }
 
   @override
   String get communityYourRating => 'Ваша оценка:';
@@ -8664,23 +6196,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityStepCount(int count) {
-    return '$count шагов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String get communityNotes => 'Заметки';
-
-  @override
-  String get communityStatPrep => 'Подготовка';
-
-  @override
-  String get communityStatCook => 'Готовка';
-
-  @override
-  String get communityStatTotal => 'Итого';
-
-  @override
-  String get communityStatServings => 'Порции';
 
   @override
   String communityStepDuration(int minutes) {
@@ -8704,12 +6232,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communityEditFailed => 'Не удалось обновить публикацию';
-
-  @override
-  String get communityNoRatingsYet => 'Пока нет оценок';
-
-  @override
-  String get communityStatusPublished => 'Опубликовано';
 
   @override
   String get communityStatusUnderReview => 'На проверке';
@@ -8738,17 +6260,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityPublishDone => 'Опубликовано!';
 
   @override
-  String communityPublishImagesSkipped(int count) {
-    return '$count изображений пропущено (отклонено модерацией)';
-  }
-
-  @override
   String communityPublishRejected(int count) {
-    return '$count отклонено модерацией';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'изображения',
+      many: 'изображений',
+      few: 'изображения',
+      one: 'изображение',
+    );
+    return 'Не удалось загрузить $count $_temp0';
   }
-
-  @override
-  String get communityConfigurePublication => 'Настройка публикации';
 
   @override
   String get communityPublishTitle => 'Название';
@@ -8772,32 +6294,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityPublishIncludeImagesSubtitle => 'Загрузить изображения рецептов вместе с книгой. Изображения проверяются на безопасность.';
 
   @override
-  String get communityPublishSummary => 'Сводка';
-
-  @override
-  String communityPublishRecipesSummary(int count) {
-    return '$count рецептов';
-  }
-
-  @override
-  String get communityPublishImagesWillUpload => 'Изображения будут загружены';
-
-  @override
-  String get communityPublishTextOnlyNoImages => 'Только текст (без изображений)';
-
-  @override
   String get communityPublishTryAgain => 'Попробовать снова';
 
   @override
   String communityPublishUploadInProgress(int current, int total) {
     return 'Публикация... ($current/$total изображений)';
   }
-
-  @override
-  String get surpriseMeTitle => 'Удиви меня!';
-
-  @override
-  String get surpriseMeSubtitle => 'Что приготовить?';
 
   @override
   String get hintNutritionCalculator => 'Знаете ли вы? Нажмите на значок питания, чтобы автоматически рассчитать пищевую ценность любого рецепта.';
@@ -8980,37 +6482,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareShoppingList => 'Поделиться списком покупок';
 
   @override
-  String get shareOneTimeLink => 'Одноразовая ссылка';
-
-  @override
-  String get shareOneTimeLinkSubtitle => 'Бесплатно • Действует 24 ч • Только просмотр/скачивание';
-
-  @override
   String get shareGenerateLink => 'Создать ссылку';
 
   @override
-  String get shareFamilyShare => 'Семейный доступ';
-
-  @override
-  String get shareFamilySyncSubtitle => 'Синхронизация в реальном времени, Права для каждого участника';
-
-  @override
-  String get shareFamilyCreateJoin => 'Создайте семью или присоединитесь к ней для совместного доступа';
-
-  @override
-  String get shareFamilyUpgradeMessage => 'Перейдите на Cloud Sync, чтобы делиться книгами рецептов и списками с семьёй в реальном времени.';
-
-  @override
   String get shareFamilySignIn => 'Войдите для использования семейного доступа';
-
-  @override
-  String get shareFamilySetupInSettings => 'Создайте семью или присоединитесь в Настройки → Семейный доступ';
-
-  @override
-  String get shareSharedWith => 'Доступ открыт для';
-
-  @override
-  String get shareRevoked => 'Совместный доступ отозван';
 
   @override
   String get shareSignInRequired => 'Войдите для создания ссылок общего доступа';
@@ -9019,120 +6494,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareCreateFailed => 'Не удалось создать ссылку';
 
   @override
-  String get shareNoFamilyMembers => 'Нет других членов семьи для совместного доступа';
-
-  @override
-  String get shareAddFamilyMembers => 'Добавить членов семьи';
-
-  @override
-  String get shareWith => 'Поделиться с';
-
-  @override
-  String shareSharedWithMember(String name) {
-    return 'Доступ открыт для $name';
-  }
-
-  @override
-  String get shareShareFailed => 'Не удалось поделиться';
-
-  @override
   String get shareLinkCopied => 'Ссылка скопирована!';
-
-  @override
-  String shareLinkExpiresIn(int hours) {
-    return 'Истекает через $hours ч';
-  }
-
-  @override
-  String get shareRevoke => 'Отозвать';
 
   @override
   String get shareUpgrade => 'Обновить';
 
   @override
-  String get sharePermReadOnly => 'Только чтение';
-
-  @override
-  String get sharePermAddOnly => 'Только добавление';
-
-  @override
-  String get sharePermFullEdit => 'Полное редактирование';
-
-  @override
-  String get sharePermFullAccess => 'Полный доступ';
-
-  @override
-  String get sharePermViewRecipes => 'Может просматривать рецепты';
-
-  @override
-  String get sharePermAddRecipes => 'Может добавлять новые рецепты';
-
-  @override
-  String get sharePermEditRecipes => 'Может редактировать любой рецепт';
-
-  @override
-  String get sharePermViewItems => 'Может просматривать элементы';
-
-  @override
-  String get sharePermAddItems => 'Может добавлять элементы, редактировать свои';
-
-  @override
-  String get sharePermEditItems => 'Может редактировать и удалять элементы';
-
-  @override
   String get shareUnknownMember => 'Неизвестный';
-
-  @override
-  String get subscriptionTitle => 'Подписка';
-
-  @override
-  String get subscriptionUpgradeToPro => 'Перейти на Pro';
-
-  @override
-  String get subscriptionUnlockFeatures => 'Откройте облачную синхронизацию, умный импорт и многое другое.';
-
-  @override
-  String get subscriptionViewPlans => 'Посмотреть тарифы';
-
-  @override
-  String get subscriptionRestored => 'Покупки успешно восстановлены!';
-
-  @override
-  String get subscriptionNoPurchases => 'Предыдущие покупки не найдены.';
-
-  @override
-  String subscriptionRestoreFailed(String error) {
-    return 'Ошибка восстановления: $error';
-  }
-
-  @override
-  String get subscriptionRestorePurchases => 'Восстановить покупки';
-
-  @override
-  String subscriptionCancelledUntil(String date) {
-    return 'Отменена: доступ до $date';
-  }
-
-  @override
-  String get subscriptionRenews => 'Продление';
-
-  @override
-  String get subscriptionPlan => 'Тариф';
-
-  @override
-  String get subscriptionLifetime => 'Пожизненная: без срока действия';
-
-  @override
-  String get subscriptionManage => 'Управление подпиской';
-
-  @override
-  String get subscriptionUnknownDate => 'Неизвестно';
-
-  @override
-  String get subscriptionUpgradeToUnlock => 'Перейдите на Pro для разблокировки';
-
-  @override
-  String get subscriptionProBadge => 'PRO';
 
   @override
   String get customThemeTitle => 'Пользовательская тема';
@@ -9184,12 +6552,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get customThemeLivePreview => 'Предпросмотр';
 
   @override
-  String get settingsUserFallback => 'Пользователь';
-
-  @override
-  String get settingsManageSection => 'Управление';
-
-  @override
   String get settingsExportNone => 'Ничего не выбрано';
 
   @override
@@ -9199,25 +6561,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSystemLanguage => 'Системный';
 
   @override
-  String get tierFamily => 'Семейный';
-
-  @override
-  String get tierCreator => 'Создатель';
-
-  @override
   String get tierFreeName => 'Бесплатный';
 
   @override
   String get tierPremiumName => 'Премиум';
-
-  @override
-  String get tierCloudSyncName => 'Cloud Sync';
-
-  @override
-  String get tierCloudSyncFamilyName => 'Cloud Sync Семья';
-
-  @override
-  String get tierCreatorName => 'Создатель';
 
   @override
   String get nutritionEstimated => 'Ориентировочные значения';
@@ -9255,18 +6602,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nutrientSugar => 'Сахар';
 
   @override
-  String get appearanceCustomThemeRequiresPremium => 'Пользовательская тема требует Premium';
-
-  @override
   String get appearancePremiumBadge => 'Premium';
 
   @override
   String get substitutionsAll => 'Все';
-
-  @override
-  String substitutionsCount(int count, String category) {
-    return '$count заменителей • $category';
-  }
 
   @override
   String get colorPickerTitle => 'Выберите цвет';
@@ -9285,7 +6624,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String scanLittleTextPdf(int count) {
-    return 'В PDF обнаружено очень мало текста ($count символов). Скан может быть слишком размытым. Попробуйте PDF лучшего качества или вставку текста.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'символа',
+      many: 'символов',
+      few: 'символа',
+      one: 'символ',
+    );
+    return 'В PDF обнаружено очень мало текста ($count $_temp0). Скан может быть слишком размытым. Попробуйте PDF лучшего качества или вставку текста.';
   }
 
   @override
@@ -9296,7 +6643,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String scanLittleTextImage(int count) {
-    return 'Обнаружено очень мало текста ($count символов). Попробуйте сделать более чёткое фото при лучшем освещении или воспользуйтесь вставкой текста.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'символа',
+      many: 'символов',
+      few: 'символа',
+      one: 'символ',
+    );
+    return 'Обнаружено очень мало текста ($count $_temp0). Попробуйте сделать более чёткое фото при лучшем освещении или воспользуйтесь вставкой текста.';
   }
 
   @override
@@ -9320,11 +6675,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagPickerExampleHint => 'напр., Романтический ужин';
 
   @override
-  String drawerProTier(String tier) {
-    return 'Pro, $tier';
-  }
-
-  @override
   String get accountStoreFallback => 'Магазин';
 
   @override
@@ -9334,22 +6684,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityUnpublishDialogMessage => 'Книга будет удалена из сообщества. Твои рецепты не пострадают.';
 
   @override
-  String get communityPublishAnotherCookbook => '+ Опубликовать ещё одну книгу';
-
-  @override
-  String get communityShareMoreWithCommunity => 'Поделись ещё с сообществом';
-
-  @override
   String get communityUploading => 'Загрузка...';
-
-  @override
-  String get communityStatRecipes => 'рецептов';
-
-  @override
-  String get communityStatDownloads => 'скачиваний';
-
-  @override
-  String get communityStatRating => 'рейтинг';
 
   @override
   String get communityRemovedByModerator => 'Эта кулинарная книга была удалена модератором.';
@@ -9371,16 +6706,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communityPublishToShare => 'Опубликуй кулинарную книгу, чтобы поделиться рецептами со всеми!';
-
-  @override
-  String communityFromCookbook(String name) {
-    return 'из $name';
-  }
-
-  @override
-  String communityIngredientsCount(int count) {
-    return '$count ингредиентов';
-  }
 
   @override
   String communitySaveRecipeTo(String title) {
@@ -9424,7 +6749,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityPartialDownloadSuccess(int count, String title) {
-    return '$count рецептов сохранено из \"$title\"';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранено',
+      many: 'Сохранено',
+      few: 'Сохранено',
+      one: 'Сохранён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1 из \"$title\"';
   }
 
   @override
@@ -9461,28 +6802,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityDeselectAllRecipes => 'Снять выделение';
 
   @override
-  String communitySelectedOfTotal(int selected, int total) {
-    return 'Выбрано $selected из $total';
-  }
-
-  @override
-  String communityDownloadRecipes(int count) {
-    return 'Скачать $count рецептов';
-  }
-
-  @override
-  String get communityNotCurrentlyRated => 'Пока без оценки';
-
-  @override
   String get communityCannotRateOwnCookbook => 'Нельзя оценить свою кулинарную книгу';
-
-  @override
-  String get communitySelectIndividualRecipes => 'Выбрать отдельные рецепты';
-
-  @override
-  String communityWithImages(String size) {
-    return '$size с изображениями';
-  }
 
   @override
   String get communitySaveRecipe => 'Сохранить рецепт';
@@ -9502,18 +6822,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String communityFailedToSave(String error) {
-    return 'Не удалось сохранить: $error';
-  }
-
-  @override
-  String get communitySaveToMyCookbooks => 'Сохранить в мои кулинарные книги';
-
-  @override
   String get communityViewCookbook => 'Посмотреть кулинарную книгу';
-
-  @override
-  String get communityPublishInProgress => 'Публикация уже идёт, сначала отмени загрузку';
 
   @override
   String get communityUnknownError => 'Неизвестная ошибка';
@@ -9525,15 +6834,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communityCancelUpload => 'Отменить загрузку';
 
   @override
-  String get communityCancelling => 'Отмена...';
-
-  @override
   String get communityPublishingFailed => 'Публикация не удалась';
-
-  @override
-  String communityTagsSummary(int count) {
-    return '$count тегов';
-  }
 
   @override
   String get creatorNotFound => 'Автор не найден';
@@ -9544,27 +6845,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get creatorStatRecipes => 'Рецепты';
-
-  @override
-  String get creatorStatCookbooks => 'Кулинарные книги';
-
-  @override
-  String get creatorStatDownloads => 'Скачивания';
-
-  @override
-  String get creatorStatAvgRating => 'Средний рейтинг';
-
-  @override
-  String get creatorPublishedCookbooks => 'Опубликованные кулинарные книги';
-
-  @override
   String get creatorNoCookbooksYet => 'Пока нет опубликованных кулинарных книг';
-
-  @override
-  String creatorRecipesCount(int count) {
-    return '$count рецептов';
-  }
 
   @override
   String get follow => 'Подписаться';
@@ -9573,46 +6854,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get following => 'Подписки';
 
   @override
-  String get unfollow => 'Отписаться';
-
-  @override
   String get followers => 'Подписчики';
 
   @override
   String get followingLabel => 'Подписки';
-
-  @override
-  String get cannotFollowSelf => 'Нельзя подписаться на себя';
-
-  @override
-  String get paywallUpgradeTitle => 'Улучшить Recipe Spellbook';
-
-  @override
-  String get paywallSubtitle => 'Твои рецепты на каждом устройстве.\nНавсегда.';
-
-  @override
-  String get paywallPremiumTitle => 'Премиум';
-
-  @override
-  String get paywallFamilyTitle => 'Семейный';
-
-  @override
-  String get paywallPremiumFeature1 => 'Облачная синхронизация на всех устройствах';
-
-  @override
-  String get paywallPremiumFeature2 => 'Пошаговые фото';
-
-  @override
-  String get paywallPremiumFeature3 => 'Автоматические резервные копии';
-
-  @override
-  String get paywallFamilyFeature1 => 'Всё из Премиум';
-
-  @override
-  String get paywallFamilyFeature2 => 'Синхронизация для семьи до 30 человек';
-
-  @override
-  String get paywallFamilyFeature3 => 'Общие кулинарные книги и списки покупок';
 
   @override
   String paywallGetPlan(String planName, String planPrice) {
@@ -9620,46 +6865,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get paywallRestorePurchases => 'Восстановить покупки';
-
-  @override
   String get paywallCompleteYourPurchase => 'Заверши покупку';
 
   @override
-  String get paywallCompleteMessage => 'После завершения покупки нажми \"Обновить\" ниже, чтобы активировать.';
-
-  @override
   String get paywallRefresh => 'Обновить';
-
-  @override
-  String get paywallYoureAllSet => 'Всё готово!';
 
   @override
   String get paywallPurchaseNotDetected => 'Покупка пока не обнаружена. Попробуй обновить ещё раз.';
 
   @override
   String get paywallWebComingSoon => 'Покупки через веб скоро';
-
-  @override
-  String get paywallWebMessage => 'А пока обнови через Android или iOS, и синхронизация заработает везде.';
-
-  @override
-  String get paywallFreeLabel => 'Бесплатно';
-
-  @override
-  String get paywallPremiumLabel => 'Премиум';
-
-  @override
-  String get paywallFamilyLabel => 'Семейный';
-
-  @override
-  String get paywallUnlimitedRecipes => 'Неограниченное количество рецептов';
-
-  @override
-  String get paywallCloudSync => 'Облачная синхронизация';
-
-  @override
-  String get paywallFamilySharing => 'Семейный доступ';
 
   @override
   String get adminModerationPanel => 'Панель модерации';
@@ -9711,7 +6926,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name, $count рецептов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$name, $count $_temp0';
   }
 
   @override
@@ -9755,33 +6978,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountFailedToUploadImage => 'Не удалось загрузить изображение';
 
   @override
-  String get accountDisplayNameHint => 'Отображаемое имя';
-
-  @override
-  String get menuDrawerYourStuff => 'Твоё';
-
-  @override
-  String get menuDrawerOrganize => 'Организуй свои коллекции рецептов';
-
-  @override
-  String get menuDrawerImportSubtitle => 'Из URL, фото или файла';
-
-  @override
-  String get menuDrawerTransferSubtitle => 'Перенос рецептов между устройствами';
-
-  @override
-  String get menuDrawerApp => 'Приложение';
-
-  @override
-  String get menuDrawerSettingsSubtitle => 'Тема, язык и настройки';
-
-  @override
-  String get moreAddRecipes => 'Добавить рецепты';
-
-  @override
-  String get moreSharing => 'Общий доступ и семья';
-
-  @override
   String get moreScanProduct => 'Сканировать штрихкод продукта';
 
   @override
@@ -9793,35 +6989,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String menuDrawerCouldNotOpenLink(String error) {
-    return 'Не удалось открыть ссылку: $error';
-  }
-
-  @override
   String get menuDrawerCouldNotOpenEmail => 'Не удалось открыть почтовый клиент';
-
-  @override
-  String menuDrawerCouldNotOpenEmailError(String error) {
-    return 'Не удалось открыть почту: $error';
-  }
 
   @override
   String get menuDrawerGuest => 'Гость';
 
   @override
-  String get menuDrawerCommunity => 'СООБЩЕСТВО';
-
-  @override
-  String get menuDrawerPublishToBuildStats => 'Опубликуй кулинарную книгу, чтобы начать собирать статистику';
-
-  @override
-  String get menuDrawerRecipesUploaded => 'рецептов\nзагружено';
-
-  @override
   String get menuDrawerDownloads => 'скачиваний';
-
-  @override
-  String get menuDrawerRating => 'рейтинг';
 
   @override
   String get recipeListCopyToCookbook => 'Копировать в книгу';
@@ -9831,61 +7005,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String recipeListCopyingRecipes(int count) {
-    return 'Копирование $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Копирование $count $_temp0...';
   }
 
   @override
   String recipeListMovingRecipes(int count) {
-    return 'Перемещение $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Перемещение $count $_temp0...';
   }
 
   @override
-  String get recipeListCreateAnotherFirst => 'Сначала создай другую кулинарную книгу';
-
-  @override
-  String get recipeListSortNewest => 'Новые';
-
-  @override
-  String get recipeListSortOldest => 'Старые';
-
-  @override
-  String get recipeListSortRating => 'По рейтингу';
-
-  @override
-  String get recipeListSortQuickest => 'Быстрые';
-
-  @override
-  String get recipeListSizeSmall => 'Мелкий';
-
-  @override
-  String get recipeListSizeMedium => 'Средний';
-
-  @override
-  String get recipeListSizeLarge => 'Крупный';
-
-  @override
   String get recipeListPinned => 'Закреплено';
-
-  @override
-  String get recipeListDeselectAll => 'Снять выделение';
-
-  @override
-  String get recipeListSelectAll => 'Выбрать все';
-
-  @override
-  String get plannerPreviousWeek => 'Предыдущая неделя';
 
   @override
   String get plannerNextWeek => 'Следующая неделя';
 
   @override
   String get plannerMoreOptions => 'Ещё';
-
-  @override
-  String get homeScreenSwitchCookbook => 'Сменить кулинарную книгу';
-
-  @override
-  String get homeScreenNewCookbook => 'Новая кулинарная книга';
 
   @override
   String get shareViewerSharedRecipe => 'Общий рецепт';
@@ -9904,31 +7055,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get importIssues => 'Проблемы импорта';
-
-  @override
-  String trashPermanentlyDeleteConfirm(int count) {
-    return 'Навсегда удалить $count рецептов? Это нельзя отменить.';
-  }
-
-  @override
-  String trashDeletingRecipes(int count) {
-    return 'Удаление $count рецептов...';
-  }
-
-  @override
   String get trashDeletingAllRecipes => 'Удаление рецептов...';
 
   @override
-  String cookbooksError(String error) {
-    return 'Ошибка: $error';
-  }
-
-  @override
   String get cookbooksShareFromApp => 'Поделиться из Recipe Spellbook';
-
-  @override
-  String get cookbooksPublishFailed => 'Публикация не удалась';
 
   @override
   String get displayName => 'Отображаемое имя';
@@ -9952,40 +7082,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get communitySection => 'Сообщество';
 
   @override
-  String get subscriptionSection => 'Подписка';
-
-  @override
   String get integrationsSection => 'ИНТЕГРАЦИИ';
-
-  @override
-  String get dangerZoneSection => 'ОПАСНАЯ ЗОНА';
-
-  @override
-  String get unlockPremium => 'Разблокировать Премиум';
-
-  @override
-  String get oneTimePurchaseDesc => 'Разовая покупка, навсегда, без подписки';
-
-  @override
-  String get viewPlansPrice => 'Тарифы: \$6.99';
-
-  @override
-  String get premiumActive => 'Премиум: активен';
-
-  @override
-  String get familyActive => 'Семейный: активен';
 
   @override
   String get cloudSyncEnabled => 'Облачная синхронизация включена';
 
   @override
   String get sharedWithMembers => 'Для семьи до 30 человек';
-
-  @override
-  String get yourForever => 'навсегда';
-
-  @override
-  String get publishCookbookToStart => 'Опубликуй кулинарную книгу, чтобы начать собирать статистику';
 
   @override
   String get removePhoto => 'Удалить фото';
@@ -10000,7 +7103,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteAccountWarning => 'Будет удалено:\n· Все сохранённые рецепты\n· Все кулинарные книги\n· Публикации в сообществе\n· Все данные аккаунта\n\nЭто нельзя отменить.';
 
   @override
-  String get typeDeleteToConfirmAccount => 'Введи DELETE для подтверждения:';
+  String get typeDeleteToConfirmAccount => 'Введи УДАЛИТЬ для подтверждения:';
 
   @override
   String get deleteForever => 'Удалить навсегда';
@@ -10032,9 +7135,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reportOther => 'Другое';
 
   @override
-  String get submitReport => 'Отправить жалобу';
-
-  @override
   String get reportSubmitted => 'Спасибо за жалобу. Мы скоро рассмотрим её.';
 
   @override
@@ -10047,13 +7147,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pendingAccountReports => 'Жалобы на аккаунты';
 
   @override
-  String get accountReportsResolved => 'Жалоба на аккаунт решена';
-
-  @override
   String get accountReportDismissed => 'Жалоба на аккаунт отклонена';
-
-  @override
-  String get communityTrending => 'ПОПУЛЯРНОЕ';
 
   @override
   String get communitySearchTags => 'Поиск тегов...';
@@ -10062,9 +7156,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String communityNoTagsFound(String query) {
     return 'Теги по запросу \"$query\" не найдены';
   }
-
-  @override
-  String get communityConfirm => 'Подтвердить';
 
   @override
   String get cravingCardTitle => 'Чего тебе хочется?';
@@ -10205,7 +7296,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String cravingFoundRecipes(int count) {
-    return 'Найдено $count рецептов под твоё настроение';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено',
+      many: 'Найдено',
+      few: 'Найдено',
+      one: 'Найден',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1 под твоё настроение';
   }
 
   @override
@@ -10255,12 +7362,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mergeCookbooksMerging(int count) {
-    return 'Объединение $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Объединение $count $_temp0...';
   }
 
   @override
   String mergeCookbooksCreated(String name, int count) {
-    return 'Создана \"$name\" с $count рецептами';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептами',
+      few: 'рецептами',
+      one: 'рецептом',
+    );
+    return 'Создана \"$name\" с $count $_temp0';
   }
 
   @override
@@ -10270,7 +7393,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mergeCookbooksButton(int count) {
-    return 'Объединить $count книг';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'книги',
+      many: 'книг',
+      few: 'книги',
+      one: 'книгу',
+    );
+    return 'Объединить $count $_temp0';
   }
 
   @override
@@ -10295,16 +7426,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPlanPremium => 'Премиум';
 
   @override
-  String get paywallPricePremium => '\$6.99';
-
-  @override
-  String get paywallSublinePremium => 'разовая, навсегда';
-
-  @override
   String get paywallFeatureCloudSync => 'Облачная синхронизация между устройствами';
-
-  @override
-  String get paywallFeatureStepPhotos => 'Пошаговые фото';
 
   @override
   String get paywallFeatureAutoBackups => 'Автоматические резервные копии';
@@ -10313,22 +7435,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPlanFamily => 'Семейный';
 
   @override
-  String get paywallSublineFamily => 'разовая, для 30 человек';
-
-  @override
-  String get paywallFeatureEverythingPremium => 'Всё из Премиум';
-
-  @override
   String get paywallFeatureFamilySync => 'Синхронизация для семьи до 30 человек';
-
-  @override
-  String get paywallFeatureSharedCookbooks => 'Общие кулинарные книги и списки покупок';
-
-  @override
-  String get paywallPriceAnchor => 'Большинство приложений с рецептами берут \$5-10/мес. Это не тот случай.';
-
-  @override
-  String get paywallTrustLine => 'Плати один раз, пользуйся всегда.';
 
   @override
   String get paywallPrivacyPolicy => 'Политика конфиденциальности';
@@ -10344,18 +7451,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallWebComingSoonDesc => 'Покупки через веб скоро будут доступны. Пока используй мобильное приложение.';
-
-  @override
-  String get paywallCompareFree => 'Бесплатно';
-
-  @override
-  String get paywallCompareUnlimitedRecipes => 'Неограниченное количество рецептов';
-
-  @override
-  String get paywallCompareCloudSync => 'Облачная синхронизация';
-
-  @override
-  String get paywallCompareFamilySharing => 'Семейный доступ';
 
   @override
   String linkCurrentlyLinked(int count) {
@@ -10399,19 +7494,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bulkMoveLabel => 'Переместить';
 
   @override
-  String get bulkPinned => 'Закреплено';
-
-  @override
   String get recipeListCreateCookbookFirst => 'Сначала создай другую кулинарную книгу';
 
   @override
   String recipeListRecipesCopied(int count) {
-    return '$count рецептов скопировано';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Скопировано',
+      many: 'Скопировано',
+      few: 'Скопировано',
+      one: 'Скопирован',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
   String recipeListRecipesMoved(int count) {
-    return '$count рецептов перемещено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Перемещено',
+      many: 'Перемещено',
+      few: 'Перемещено',
+      one: 'Перемещён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -10456,22 +7580,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String trashBulkRestored(int count) {
-    return '$count рецептов восстановлено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Восстановлено',
+      many: 'Восстановлено',
+      few: 'Восстановлено',
+      one: 'Восстановлен',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
   String trashBulkDeleteConfirm(int count) {
-    return 'Навсегда удалить $count рецептов? Это нельзя отменить.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return 'Навсегда удалить $count $_temp0? Это нельзя отменить.';
   }
 
   @override
   String trashDeletingCount(int count) {
-    return 'Удаление $count рецептов...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецептов',
+      one: 'рецепта',
+    );
+    return 'Удаление $count $_temp0...';
   }
 
   @override
   String trashBulkDeleted(int count) {
-    return '$count рецептов удалено';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено',
+      many: 'Удалено',
+      few: 'Удалено',
+      one: 'Удалён',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$_temp0 $count $_temp1';
   }
 
   @override
@@ -10479,9 +7651,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareViewerExpiredLabel => 'Истекло';
-
-  @override
-  String get shareViewerFailed => 'Не удалось загрузить общие рецепты';
 
   @override
   String get shareViewerNoConnection => 'Нет подключения к интернету';
@@ -10498,7 +7667,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shareViewerRecipeCount(int count) {
-    return '$count рецептов';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'рецепта',
+      many: 'рецептов',
+      few: 'рецепта',
+      one: 'рецепт',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -10527,7 +7704,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Этот рецепт ссылается на $count суб-рецепта',
       many: 'Этот рецепт ссылается на $count суб-рецептов',
       few: 'Этот рецепт ссылается на $count суб-рецепта',
-      one: 'Этот рецепт ссылается на 1 суб-рецепт',
+      one: 'Этот рецепт ссылается на $count суб-рецепт',
     );
     return '$_temp0. Снимите отметку с тех, которые не нужно включать.';
   }
@@ -10540,7 +7717,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count других рецептах',
       many: '$count других рецептах',
       few: '$count других рецептах',
-      one: '1 другом рецепте',
+      one: '$count другом рецепте',
     );
     return 'Используется в $_temp0';
   }
@@ -10556,7 +7733,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'автоматически связано $count суб-рецепта',
       many: 'автоматически связано $count суб-рецептов',
       few: 'автоматически связано $count суб-рецепта',
-      one: 'автоматически связан 1 суб-рецепт',
+      one: 'автоматически связан $count суб-рецепт',
     );
     return '$_temp0';
   }
@@ -10578,7 +7755,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Последняя резервная копия была $count дня назад',
       many: 'Последняя резервная копия была $count дней назад',
       few: 'Последняя резервная копия была $count дня назад',
-      one: 'Последняя резервная копия была 1 день назад',
+      one: 'Последняя резервная копия была $count день назад',
     );
     return '$_temp0';
   }
@@ -10603,7 +7780,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Выбранные рецепты ссылаются на $count суб-рецепта. Включить их, чтобы ссылки не сломались?',
       many: 'Выбранные рецепты ссылаются на $count суб-рецептов. Включить их, чтобы ссылки не сломались?',
       few: 'Выбранные рецепты ссылаются на $count суб-рецепта. Включить их, чтобы ссылки не сломались?',
-      one: 'Выбранные рецепты ссылаются на 1 суб-рецепт. Включить его, чтобы ссылка не сломалась?',
+      one: 'Выбранные рецепты ссылаются на $count суб-рецепт. Включить его, чтобы ссылка не сломалась?',
     );
     return '$_temp0';
   }
@@ -10619,12 +7796,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communityDownload => 'Скачать';
-
-  @override
-  String get exportFullZip => 'Полная резервная копия (ZIP)';
-
-  @override
-  String get exportFullZipSubtitle => 'Все данные + изображения в портативном архиве';
 
   @override
   String get importFromFileSubtitle => 'Поддерживает файлы .json и .zip';
@@ -10654,16 +7825,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exportJsonCustom => 'Пользовательский экспорт JSON';
 
   @override
-  String get editAsText => 'Править как текст';
-
-  @override
   String get editAsList => 'Править как список';
 
   @override
   String get stepsBulkEditHint => 'Разделяйте каждый шаг пустой строкой';
-
-  @override
-  String get stepsBulkEditImagesWarning => 'Некоторые фото шагов могут быть потеряны, если изменить число шагов.';
 
   @override
   String get publishToCommunity => 'Опубликовать в сообществе';
@@ -10672,19 +7837,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get publishSingleRecipeTitle => 'Опубликовать рецепт';
 
   @override
-  String get publishSingleRecipeBody => 'Поделитесь этим рецептом в ленте сообщества. Обновления не синхронизируются, поэтому опубликуйте заново, чтобы отправить изменения.';
-
-  @override
-  String get publishSingleRecipeAction => 'Опубликовать';
-
-  @override
-  String get publishSingleRecipeSuccess => 'Опубликовано!';
-
-  @override
   String get creatorsYouFollow => 'Авторы, на которых вы подписаны';
-
-  @override
-  String get noCreatorsYouFollow => 'Подпишитесь на авторов, чтобы видеть здесь их новые публикации.';
 
   @override
   String get shoppingAlsoAddToMealPlan => 'Также добавить в план питания';
@@ -10697,7 +7850,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Добавлено $count рецепта в план питания',
       many: 'Добавлено $count рецептов в план питания',
       few: 'Добавлено $count рецепта в план питания',
-      one: 'Добавлен 1 рецепт в план питания',
+      one: 'Добавлен $count рецепт в план питания',
     );
     return '$_temp0';
   }
@@ -10807,19 +7960,13 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Удалено $count позиции',
       many: 'Удалено $count позиций',
       few: 'Удалено $count позиции',
-      one: 'Удалена 1 позиция',
+      one: 'Удалена $count позиция',
     );
     return '$_temp0';
   }
 
   @override
-  String get publicationUnpublished => 'Снято с публикации';
-
-  @override
   String get cookModeVoiceTitle => 'Голосовое управление';
-
-  @override
-  String get cookModeVoiceListening => 'Слушаю… скажите «next», «back», «pause» или «set timer»';
 
   @override
   String get cookModeVoiceUnavailable => 'Голосовое управление недоступно на этом устройстве';
@@ -10894,12 +8041,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communitySearchYourRecipes => 'Поиск по вашим рецептам…';
-
-  @override
-  String get chartCompactDonut => 'Компактно';
-
-  @override
-  String get nutritionPaletteTitle => 'Цветовая палитра';
 
   @override
   String get paletteClassic => 'Классическая';
@@ -11045,9 +8186,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareViewerJoinFailed => 'Не удалось присоединиться. Попробуйте ещё раз.';
 
   @override
-  String get familyJoinWithCodeOrLink => 'Присоединиться по коду или ссылке';
-
-  @override
   String get familySignInToUse => 'Войдите, чтобы создать семью или присоединиться к ней.';
 
   @override
@@ -11135,9 +8273,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get familyErrorAlreadyInFamily => 'Вы уже состоите в семье. Чтобы присоединиться к другой, сначала покиньте текущую.';
 
   @override
-  String get familyErrorInvalidCode => 'Этот код приглашения недействителен. Проверьте его или попросите новую ссылку.';
-
-  @override
   String get familyJoinScreenTitle => 'Приглашение в семью';
 
   @override
@@ -11210,7 +8345,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Используется в $count рецептах',
-      one: 'Используется в 1 рецепте',
+      one: 'Используется в $count рецепте',
     );
     return '$_temp0';
   }
@@ -11221,7 +8356,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Не удалось скачать фото: $count',
-      one: 'Не удалось скачать 1 фото',
+      one: 'Не удалось скачать $count фото',
     );
     return '$_temp0';
   }
@@ -11245,7 +8380,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Фото, не прошедшие модерацию ($count), не вошли в:',
-      one: '1 фото не прошло модерацию и не вошло в:',
+      one: '$count фото не прошло модерацию и не вошло в:',
     );
     return '$_temp0';
   }
@@ -11266,7 +8401,7 @@ class AppLocalizationsRu extends AppLocalizations {
       locale: localeName,
       other: 'Достигнут лимит загрузки. Продолжим через $seconds секунд',
       few: 'Достигнут лимит загрузки. Продолжим через $seconds секунды',
-      one: 'Достигнут лимит загрузки. Продолжим через 1 секунду',
+      one: 'Достигнут лимит загрузки. Продолжим через $seconds секунду',
     );
     return '$_temp0';
   }
@@ -11337,21 +8472,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addRecipeSheetTitle => 'Добавить рецепт';
 
   @override
-  String get addRecipeSheetSubtitle => 'Вставьте ссылку из Instagram, TikTok, с сайта или откуда угодно.';
-
-  @override
-  String addRecipeSheetPlatformLink(String platform) {
-    return 'Ссылка из $platform';
-  }
-
-  @override
   String get addRecipeSheetLinkHint => 'Вставьте ссылку на рецепт…';
 
   @override
   String get addRecipeSheetPasteFromClipboard => 'Вставить ссылку из буфера обмена';
-
-  @override
-  String get addRecipeSheetImportFromLink => 'Импортировать рецепт по ссылке';
 
   @override
   String addRecipeSheetImportFrom(String platform) {
@@ -11362,25 +8486,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addRecipeSheetImportRecipe => 'Импортировать рецепт';
 
   @override
-  String get addRecipeSheetOtherWay => 'или другим способом';
-
-  @override
-  String get addRecipeSheetPhoto => 'Фото';
-
-  @override
-  String get addRecipeSheetPasteText => 'Вставить текст';
-
-  @override
-  String get addRecipeSheetAi => 'ИИ';
-
-  @override
-  String get addRecipeSheetScan => 'Сканер';
-
-  @override
   String get addRecipeSheetHowToImport => 'Как импортировать';
-
-  @override
-  String get addRecipeSheetTypeItIn => 'Ввести вручную';
 
   @override
   String addRecipeSheetGrabbing(String platform) {
@@ -11426,9 +8532,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String addRecipeAddToShoppingFailed(String error) {
     return 'Не удалось добавить в список покупок: $error';
   }
-
-  @override
-  String get paywallHeadline => 'Синхронизируйте рецепты, книги\nи многое другое с семьёй';
 
   @override
   String get recipeEnhanceWithAi => 'Улучшить с ИИ';
@@ -11504,9 +8607,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get familySheetSendCopy => 'Отправить копию';
-
-  @override
-  String get familySheetSendCopySubtitle => 'Разовый снимок, который можно импортировать (действует 24 ч)';
 
   @override
   String get familySheetInviteCopied => 'Ссылка-приглашение скопирована. Отправьте её кому угодно.';
@@ -11859,18 +8959,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSignedOut => 'Вы вышли из аккаунта';
 
   @override
-  String get accountStatFollowers => 'подписчики';
-
-  @override
-  String get accountStatFollowing => 'подписки';
-
-  @override
   String get settingsSwitchedToImported => 'Открыта импортированная книга';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'Сброс не удался: данные не удалены. ($error)';
-  }
+  String get resetFailedNothingDeleted => 'Сброс не удался: данные не удалены.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -12304,19 +9396,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pantryCookMissingLabel => 'Не хватает:';
-
-  @override
-  String pantryCookHaveIt(String item) {
-    return 'Есть $item? Нажми, чтобы добавить в кладовую';
-  }
-
-  @override
-  String pantryCookMoreMissing(int count) {
-    return 'ещё $count';
-  }
-
-  @override
   String get pantryCookAddMissing => 'Добавить недостающее';
 
   @override
@@ -12472,7 +9551,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Добавлено $count дня назад',
       many: 'Добавлено $count дней назад',
       few: 'Добавлено $count дня назад',
-      one: 'Добавлено вчера',
+      one: 'Добавлено $count день назад',
       zero: 'Добавлено сегодня',
     );
     return '$_temp0';
@@ -12499,7 +9578,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: 'Заморожено $count дня назад',
       many: 'Заморожено $count дней назад',
       few: 'Заморожено $count дня назад',
-      one: 'Заморожено вчера',
+      one: 'Заморожено $count день назад',
       zero: 'Заморожено сегодня',
     );
     return '$_temp0';
@@ -12639,12 +9718,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pantryMoveToNow => 'Перенести в Сейчас есть';
 
   @override
-  String get moreKitchen => 'Кухня';
-
-  @override
-  String get moreMyPantrySubtitle => 'Что есть сейчас и что есть всегда';
-
-  @override
   String get faqPantryTitle => 'Как пользоваться кладовой';
 
   @override
@@ -12733,9 +9806,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guidesTipTitle => 'Вы здесь впервые?';
 
   @override
-  String get guidesTipBody => 'Короткие руководства с картинками показывают, как всё работает.';
-
-  @override
   String get guidesTipOpen => 'Открыть руководства';
 
   @override
@@ -12805,7 +9875,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get faqCommStep2Title => 'Скачайте книгу';
 
   @override
-  String get faqCommStep2Desc => 'Откройте книгу и нажмите «Скачать все рецепты». Если нужны не все, нажмите «Выбрать отдельные рецепты».';
+  String get faqCommStep2Desc => 'Откройте книгу и сохраните все рецепты кнопкой внизу. Нажмите «Выбрать некоторые», если нужны только некоторые.';
 
   @override
   String get faqCommStep2Tip => 'Когда автор улучшит скачанную вами книгу, приложение предложит новую версию и сохранит ваши изменения.';
@@ -12836,12 +9906,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bulkNutritionAllCookbooks => 'Все ваши кулинарные книги';
-
-  @override
-  String get bulkNutritionLibraryTitle => 'Рассчитать питательность всех рецептов';
-
-  @override
-  String get bulkNutritionLibrarySubtitle => 'Заполнить пищевую ценность во всех ваших кулинарных книгах';
 
   @override
   String bulkNutritionMissing(int count) {
@@ -13019,11 +10083,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String pantryCookFromPantry(String items) {
     return 'Из вашей кладовой: $items';
-  }
-
-  @override
-  String pantryCookLineFrom(String ingredient, String items) {
-    return '$ingredient: $items';
   }
 
   @override
@@ -13239,9 +10298,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get barcodeRecordIncomplete => 'Эта запись выглядит неполной. Некоторые данные могут отсутствовать или устареть.';
-
-  @override
-  String get importGuidePopularTag => 'ПОПУЛЯРНО';
 
   @override
   String get importGuideOpenInApp => 'Откройте в Recipe Spellbook';
@@ -13746,9 +10802,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsHomeScreenSubtitle => 'Выберите, что показывать на главной';
 
   @override
-  String get homeSettingsIntro => 'Выключите то, чем не пользуетесь, чтобы главная оставалась аккуратной. Приветствие, строка поиска и кнопка добавления остаются всегда.';
-
-  @override
   String get homeSettingsGroupPlanning => 'Планирование';
 
   @override
@@ -13758,58 +10811,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeSectionLibraryChips => 'Быстрые ссылки на рецепты';
 
   @override
-  String get homeSectionLibraryChipsDesc => 'Все рецепты, Избранное и Кулинарные книги под строкой поиска';
-
-  @override
-  String get homeSectionNextSevenDaysDesc => 'Блюда, запланированные на неделю вперёд';
-
-  @override
   String get homeSectionShoppingList => 'Список покупок';
-
-  @override
-  String get homeSectionShoppingListDesc => 'Сколько ещё нужно купить';
-
-  @override
-  String get homeSectionWhatCanIMakeDesc => 'Сколько рецептов покрывают продукты из кладовой';
-
-  @override
-  String get homeSectionDinnerDesc => 'Несколько идей для ужина, у каждой своя причина';
-
-  @override
-  String get homeSectionJumpBackInDesc => 'Блюда на сегодня, закреплённые и недавно просмотренные рецепты';
-
-  @override
-  String get homeSectionFavoritesDesc => 'Ваши избранные рецепты в один ряд';
 
   @override
   String get homeSectionBrowse => 'Блюда и категории';
 
   @override
-  String get homeSectionBrowseDesc => 'Просматривайте книгу по блюдам и категориям';
-
-  @override
-  String get homeSectionCookbooksDesc => 'Полка с вашими кулинарными книгами, переключение одним касанием';
-
-  @override
-  String get homeSectionCravingDesc => 'Предлагает рецепт под настроение';
-
-  @override
   String get homeSectionGuides => 'Подсказка о руководствах';
-
-  @override
-  String get homeSectionGuidesDesc => 'Вы здесь впервые? Карточка с руководствами, пока вы её не закроете';
 
   @override
   String get homeSectionBackup => 'Напоминание о резервной копии';
 
   @override
-  String get homeSectionBackupDesc => 'Напоминание, когда облачная синхронизация выключена и у рецептов нет резервной копии';
-
-  @override
   String get homeSectionCookbookUpdates => 'Обновления книг';
-
-  @override
-  String get homeSectionCookbookUpdatesDesc => 'Уведомление, когда у книги из Сообщества есть обновление';
 
   @override
   String get homeJumpBackInMeals => 'Блюда, запланированные на сегодня';
@@ -14139,7 +11153,7 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Сохранить все рецепты ($count)',
-      one: 'Сохранить этот рецепт',
+      one: 'Сохранить $count рецепт',
     );
     return '$_temp0';
   }
@@ -15402,4 +12416,210 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sharedOnlyFirstFile => 'Импортируется только первый файл. Остальными поделитесь по одному.';
+
+  @override
+  String get errorTryAgainHint => 'Попробуйте ещё раз.';
+
+  @override
+  String get errorDeviceFull => 'На этом устройстве недостаточно места. Освободите место и попробуйте ещё раз.';
+
+  @override
+  String get communityPublishTooLarge => 'В этой кулинарной книге слишком много фотографий для публикации. Уберите часть и попробуйте ещё раз.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не удалось прочитать $count рецептов из этого файла, их нет в списке.',
+      few: 'Не удалось прочитать $count рецепта из этого файла, их нет в списке.',
+      one: 'Не удалось прочитать $count рецепт из этого файла, его нет в списке.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => 'Снимите отметку с тех, которые не нужно импортировать.';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return 'Будет импортировано: $count из $total.';
+  }
+
+  @override
+  String get aiNothingSelected => 'Ничего не выбрано';
+
+  @override
+  String get aiHidePrompt => 'Скрыть запрос';
+
+  @override
+  String get aiViewPrompt => 'Показать запрос';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return 'Импортировать: $title';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return 'Не импортировать: $title';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return 'По умолчанию: $system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => 'По умолчанию: всегда как в рецепте';
+
+  @override
+  String get unitsChangeDefault => 'Изменить в настройках';
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рецепта перемещено в \"$name\"',
+      many: '$count рецептов перемещено в \"$name\"',
+      few: '$count рецепта перемещено в \"$name\"',
+      one: '$count рецепт перемещён в \"$name\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рецепта скопировано в \"$name\"',
+      many: '$count рецептов скопировано в \"$name\"',
+      few: '$count рецепта скопировано в \"$name\"',
+      one: '$count рецепт скопирован в \"$name\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => 'По важности';
+
+  @override
+  String get listGenPickAll => 'Выберите рецепт для каждого ингредиента';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return 'Учитываются только первые рецепты (не больше $count). Некоторых связанных рецептов может не быть.';
+  }
+
+  @override
+  String get listGenLinksTooDeep => 'Эти рецепты связаны на многих уровнях. Некоторых может не быть.';
+
+  @override
+  String get storeListTitle => 'Список покупок Recipe Spellbook';
+
+  @override
+  String storeCreatingList(String store) {
+    return 'Создаём список в $store...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return 'Клетчатки ($grams г) слишком много. Обычно в рецепте всего от 5 до 30 г.';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return 'Сахара ($sugar г) больше, чем всех углеводов ($carbs г). Проверьте, как подобраны ингредиенты.';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return 'Белка ($grams г) необычно много. Проверьте, как подобраны ингредиенты.';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return 'Калории не сходятся с белками, углеводами и жирами. Ожидалось около $calories ккал.';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return 'Жира ($grams г) многовато. Проверьте количество масла.';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return 'Импортировано: $source';
+  }
+
+  @override
+  String get importedFromWeb => 'Импортировано из интернета';
+
+  @override
+  String get backupCollecting => 'Собираем данные...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    return 'Скачиваем фото: $count...';
+  }
+
+  @override
+  String get backupWriting => 'Записываем данные...';
+
+  @override
+  String get backupCompressing => 'Сжимаем...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    return 'Записываем копию, фото: $count...';
+  }
+
+  @override
+  String get exportSaveRecipes => 'Сохранить рецепты';
+
+  @override
+  String get exportSaveBackup => 'Сохранить полную копию';
+
+  @override
+  String get exportSubject => 'Экспорт из Recipe Spellbook';
+
+  @override
+  String get backupSubject => 'Полная копия Recipe Spellbook';
+
+  @override
+  String get importedCookbookName => 'Импортированная книга';
+
+  @override
+  String nameImported(String name) {
+    return '$name (импорт)';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name (копия)';
+  }
+
+  @override
+  String get communityAnonymousChef => 'Анонимный повар';
+
+  @override
+  String get untitled => 'Без названия';
+
+  @override
+  String recipeRestingNote(String time) {
+    return 'Отдых или охлаждение: $time';
+  }
+
+  @override
+  String get shareSomeone => 'Кто-то';
+
+  @override
+  String get cookbookMember => 'Участник';
+
+  @override
+  String guidePictureLabel(String title) {
+    return 'Снимок экрана: $title';
+  }
 }

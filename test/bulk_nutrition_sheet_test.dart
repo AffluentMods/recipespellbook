@@ -143,7 +143,7 @@ void main() {
     expect(radioOf('Only recipes without nutrition (1)', Icons.radio_button_checked_rounded), findsOneWidget);
     expect(radioOf('All recipes (2)', Icons.radio_button_unchecked_rounded), findsOneWidget);
 
-    await tester.tap(find.text('Calculate Nutrition'));
+    await tester.tap(find.text('Calculate nutrition').last);
     await settleUntil(tester, () => find.text('Done').evaluate().isNotEmpty);
     expect(find.text('Nutrition calculated'), findsOneWidget);
     expect(find.text('1 recipe calculated'), findsOneWidget);
@@ -167,7 +167,7 @@ void main() {
     expect(find.text('2 recipes already have nutrition'), findsOneWidget);
     await tester.tap(find.text('All recipes (2)'));
     await tester.pump();
-    await tester.tap(find.text('Calculate Nutrition'));
+    await tester.tap(find.text('Calculate nutrition').last);
     await settleUntil(tester, () => find.text('Done').evaluate().isNotEmpty);
     expect(find.text('2 recipes calculated'), findsOneWidget);
     await tester.runAsync(() async => pancakes = await db.recipeDao.getRecipeById('pancakes'));

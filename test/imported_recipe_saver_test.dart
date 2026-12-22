@@ -1196,7 +1196,7 @@ void main() {
         ],
         'steps': {'instruction': 'Mix.'},
       }).single;
-      expect(recipe.title, 'Untitled');
+      expect(recipe.title, 'Untitled recipe');
       expect(recipe.servings, '8');
       expect(recipe.prepTimeMinutes, 40);
       expect(recipe.cookTimeMinutes, 60);

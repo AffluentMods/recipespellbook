@@ -13,6 +13,7 @@ import '../../../theme/app_colors.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/duration_format.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/community_image.dart';
 import '../community/community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
@@ -877,7 +878,7 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final timeStr = result.totalTimeMinutes > 0 ? '${result.totalTimeMinutes} min' : null;
+    final timeStr = formatDurationMinutes(AppLocalizations.of(context)!, result.totalTimeMinutes);
     final servStr = result.servings;
     final course = result.courseId != null ? CourseData.getById(result.courseId!) : null;
     final category = result.categoryId != null ? CategoryData.getById(result.categoryId!) : null;

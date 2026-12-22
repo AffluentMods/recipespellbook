@@ -29,13 +29,13 @@ class AppLocalizationsPt extends AppLocalizations {
       steps,
       locale: localeName,
       other: '$steps etapas',
-      one: '1 etapa',
+      one: '$steps etapa',
     );
     String _temp1 = intl.Intl.pluralLogic(
       sections,
       locale: localeName,
       other: '$sections seções',
-      one: '1 seção',
+      one: '$sections seção',
     );
     return '$_temp0, $_temp1';
   }
@@ -56,31 +56,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navShopping => 'Compras';
 
   @override
-  String get navSettings => 'Configurações';
-
-  @override
-  String get homeGreeting => 'Bem-vindo de volta!';
-
-  @override
-  String get homeQuickAccess => 'Acesso rápido';
-
-  @override
-  String get homeMealPlan => 'Refeições de hoje';
-
-  @override
-  String get homePinnedRecipes => 'Receitas fixadas';
-
-  @override
   String get homeRecentRecipes => 'Vistas recentemente';
-
-  @override
-  String get homeNoMealsPlanned => 'Nenhuma refeição planejada para hoje';
-
-  @override
-  String get homeNoPinnedRecipes => 'Nenhuma receita fixada ainda';
-
-  @override
-  String get homeNoRecentRecipes => 'Nenhuma receita recente';
 
   @override
   String get recipesTitle => 'Receitas';
@@ -98,12 +74,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recipeEdit => 'Editar receita';
 
   @override
-  String get recipeDelete => 'Excluir receita';
-
-  @override
-  String get recipeDeleteConfirm => 'Tem certeza que deseja excluir esta receita?';
-
-  @override
   String get recipeFavorite => 'Adicionar aos favoritos';
 
   @override
@@ -116,22 +86,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recipeUnpin => 'Desafixar receita';
 
   @override
-  String get recipeShare => 'Compartilhar receita';
-
-  @override
-  String get recipePrint => 'Imprimir receita';
-
-  @override
   String get recipeDuplicate => 'Duplicar receita';
 
   @override
-  String get recipeAddToMealPlan => 'Adicionar ao plano de refeições';
-
-  @override
   String get recipeAddToShoppingList => 'Adicionar à lista de compras';
-
-  @override
-  String get recipeStartCooking => 'Começar a cozinhar';
 
   @override
   String get recipeFieldTitle => 'Título';
@@ -155,15 +113,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recipeFieldServings => 'Porções';
 
   @override
-  String get recipeFieldPrepTime => 'Tempo de preparo';
-
-  @override
-  String get recipeFieldCookTime => 'Tempo de cozimento';
-
-  @override
-  String get recipeFieldTotalTime => 'Tempo total';
-
-  @override
   String get recipeFieldSource => 'Fonte';
 
   @override
@@ -174,27 +123,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recipeFieldTags => 'Tags';
-
-  @override
-  String get recipeFieldRating => 'Avaliação';
-
-  @override
-  String get ratingCommon => 'Comum';
-
-  @override
-  String get ratingUncommon => 'Incomum';
-
-  @override
-  String get ratingRare => 'Raro';
-
-  @override
-  String get ratingEpic => 'Épico';
-
-  @override
-  String get ratingLegendary => 'Lendário';
-
-  @override
-  String get ratingUnrated => 'Sem avaliação';
 
   @override
   String get minutesAbbrev => 'min';
@@ -212,9 +140,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ingredientsEmpty => 'Nenhum ingrediente adicionado';
 
   @override
-  String get ingredientAdd => 'Adicionar ingrediente';
-
-  @override
   String get ingredientPlaceholder => 'ex.: 2 xícaras de farinha';
 
   @override
@@ -222,12 +147,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get instructionsEmpty => 'Nenhuma instrução adicionada';
-
-  @override
-  String get instructionAdd => 'Adicionar passo';
-
-  @override
-  String get instructionPlaceholder => 'Descreva este passo...';
 
   @override
   String stepNumber(int number) {
@@ -259,16 +178,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get isbnCreateBlankSubtitle => 'Comece uma coleção vazia';
 
   @override
-  String get isbnPointCamera => 'Aponte a câmera para o código de barras na contracapa';
-
-  @override
   String get isbnTypeLabel => 'ISBN';
 
   @override
   String get isbnTypeHint => '978-0-00-000000-0';
-
-  @override
-  String get isbnTypeHelp => 'Ou digite o ISBN impresso acima do código de barras';
 
   @override
   String get isbnLookUp => 'Pesquisar';
@@ -311,7 +224,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String isbnPages(int count) {
-    return '$count páginas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'páginas',
+      one: 'página',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -396,7 +315,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Ler $count páginas',
-      one: 'Ler 1 página',
+      one: 'Ler $count página',
     );
     return '$_temp0';
   }
@@ -421,7 +340,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas encontradas',
-      one: '1 receita encontrada',
+      one: '$count receita encontrada',
       zero: 'Nenhuma receita encontrada',
     );
     return '$_temp0';
@@ -433,7 +352,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count páginas',
-      one: '1 página',
+      one: '$count página',
     );
     return '$_temp0';
   }
@@ -482,7 +401,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ingredientes',
-      one: '1 ingrediente',
+      one: '$count ingrediente',
       zero: 'Nenhum ingrediente',
     );
     return '$_temp0';
@@ -494,7 +413,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count passos',
-      one: '1 passo',
+      one: '$count passo',
       zero: 'Nenhum passo',
     );
     return '$_temp0';
@@ -542,7 +461,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Adicionar $count receitas',
-      one: 'Adicionar 1 receita',
+      one: 'Adicionar $count receita',
     );
     return '$_temp0';
   }
@@ -558,7 +477,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas adicionadas a $book',
-      one: '1 receita adicionada a $book',
+      one: '$count receita adicionada a $book',
     );
     return '$_temp0';
   }
@@ -569,7 +488,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível adicionar $count receitas',
-      one: 'Não foi possível adicionar 1 receita',
+      one: 'Não foi possível adicionar $count receita',
     );
     return '$_temp0';
   }
@@ -631,7 +550,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível ler $count páginas. Escaneie-as de novo para adicionar o que falta.',
-      one: 'Não foi possível ler 1 página. Escaneie-a de novo para adicionar o que falta.',
+      one: 'Não foi possível ler $count página. Escaneie-a de novo para adicionar o que falta.',
     );
     return '$_temp0';
   }
@@ -694,25 +613,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recipeSourceOpen => 'Abrir a fonte';
 
   @override
-  String get cookbookEdit => 'Editar livro';
-
-  @override
   String get cookbookDelete => 'Excluir livro';
 
   @override
   String get cookbookDeleteConfirm => 'Excluir este livro e todas as suas receitas?';
-
-  @override
-  String cookbookRecipeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count receitas',
-      one: '1 receita',
-      zero: 'Nenhuma receita',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get shoppingDeli => 'Frios';
@@ -751,40 +655,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerTitle => 'Planejador de refeições';
 
   @override
-  String get plannerEmpty => 'Nenhuma refeição planejada';
-
-  @override
-  String get plannerEmptySubtitle => 'Toque em + para adicionar uma refeição';
-
-  @override
   String get plannerAddMeal => 'Adicionar refeição';
 
   @override
-  String get plannerToday => 'Hoje';
-
-  @override
-  String get plannerThisWeek => 'Esta semana';
-
-  @override
-  String get plannerBreakfast => 'Café da manhã';
-
-  @override
-  String get plannerLunch => 'Almoço';
-
-  @override
-  String get plannerDinner => 'Jantar';
-
-  @override
-  String get plannerSnack => 'Lanche';
-
-  @override
-  String get shoppingTitle => 'Lista de compras';
-
-  @override
   String get addFirstItem => 'Adicione o primeiro item';
-
-  @override
-  String get addAMeal => 'Adicionar refeição';
 
   @override
   String get clearFilters => 'Limpar filtros';
@@ -799,19 +673,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingAddItem => 'Adicionar item...';
 
   @override
-  String get shoppingCheckedItems => 'Itens marcados';
-
-  @override
   String get shoppingClearChecked => 'Remover marcados';
-
-  @override
-  String get shoppingClearAll => 'Remover tudo';
-
-  @override
-  String get shoppingCategories => 'Categorias de compras';
-
-  @override
-  String get shoppingUncategorized => 'Sem categoria';
 
   @override
   String shoppingItemCount(int count) {
@@ -819,7 +681,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens',
-      one: '1 item',
+      one: '$count item',
       zero: 'Nenhum item',
     );
     return '$_temp0';
@@ -841,9 +703,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsThemeMode => 'Modo de tema';
 
   @override
-  String get settingsThemeModeSystem => 'Sistema';
-
-  @override
   String get settingsThemeModeLight => 'Claro';
 
   @override
@@ -862,12 +721,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsMeasurementsMetric => 'Métrico (ml, g)';
 
   @override
-  String get settingsKitchenBuddy => 'Modo RPG';
-
-  @override
-  String get settingsKitchenBuddySubtitle => 'Ativar texto e imagens no estilo fantasia';
-
-  @override
   String get settingsRecipes => 'Receitas';
 
   @override
@@ -878,9 +731,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsManageTags => 'Gerenciar tags';
-
-  @override
-  String get settingsData => 'Dados';
 
   @override
   String get settingsExport => 'Exportar dados';
@@ -895,12 +745,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsImportSubtitle => 'Restaurar de backup';
 
   @override
-  String get settingsImportFromApps => 'Importar de outros aplicativos';
-
-  @override
-  String get settingsImportFromAppsSubtitle => 'Paprika, Crouton, Mela e mais';
-
-  @override
   String get settingsAbout => 'Sobre';
 
   @override
@@ -909,37 +753,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => 'Política de privacidade';
-
-  @override
-  String get settingsTerms => 'Termos de serviço';
-
-  @override
-  String get settingsFeedback => 'Enviar feedback';
-
-  @override
   String get importTitle => 'Importar';
 
   @override
-  String get importCreate => 'Criar';
-
-  @override
-  String get importCreateSubtitle => 'Escreva sua própria receita';
-
-  @override
-  String get importSubtitle => 'De URL, imagem ou arquivo';
-
-  @override
-  String get importChooseMethod => 'Como você gostaria de adicionar sua receita?';
-
-  @override
   String get importProgress => 'Importando receita...';
-
-  @override
-  String get importFromURL => 'De URL';
-
-  @override
-  String get importFromImage => 'De imagem';
 
   @override
   String get importFromFile => 'De arquivo';
@@ -949,26 +766,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get importProcessing => 'Processando...';
-
-  @override
-  String get importSuccess => 'Receita importada com sucesso';
-
-  @override
-  String get importError => 'Falha ao importar receita';
-
-  @override
-  String get importBulkTitle => 'Importar receitas';
-
-  @override
-  String importBulkFound(int count) {
-    return '$count receitas encontradas';
-  }
-
-  @override
-  String get importBulkImportAll => 'Importar tudo';
-
-  @override
-  String get importBulkImportFirst => 'Importar a primeira';
 
   @override
   String get searchTitle => 'Pesquisa';
@@ -1004,9 +801,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionClose => 'Fechar';
 
   @override
-  String get actionConfirm => 'Confirmar';
-
-  @override
   String get actionUndo => 'Desfazer';
 
   @override
@@ -1034,12 +828,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorNetwork => 'Erro de rede. Verifique sua conexão.';
 
   @override
-  String get errorNotFound => 'Não encontrado';
-
-  @override
-  String get errorInvalidURL => 'URL inválida';
-
-  @override
   String get successSaved => 'Salvo com sucesso';
 
   @override
@@ -1049,47 +837,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get successCopied => 'Copiado para a área de transferência';
 
   @override
-  String get confirmDeleteTitle => 'Confirmar exclusão';
-
-  @override
   String get confirmDeleteMessage => 'Esta ação não pode ser desfeita.';
 
   @override
   String get emptyStateTitle => 'Nada aqui ainda';
 
   @override
-  String get emptyStateSubtitle => 'Comece adicionando seu primeiro item';
-
-  @override
-  String get dateToday => 'Hoje';
-
-  @override
-  String get dateYesterday => 'Ontem';
-
-  @override
   String get dateTomorrow => 'Amanhã';
-
-  @override
-  String timeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'minutos',
-      one: 'minuto',
-    );
-    return '$count $_temp0';
-  }
-
-  @override
-  String timeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'horas',
-      one: 'hora',
-    );
-    return '$count $_temp0';
-  }
 
   @override
   String get trashTitle => 'Lixeira';
@@ -1104,9 +858,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trashRestore => 'Restaurar';
 
   @override
-  String get trashRestored => 'restaurado';
-
-  @override
   String get trashDeletePermanently => 'Excluir permanentemente';
 
   @override
@@ -1119,29 +870,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trashEmptied => 'Lixeira esvaziada';
 
   @override
-  String get trashDeleted => 'Excluído';
-
-  @override
-  String get trashDeletedToday => 'Excluído hoje';
-
-  @override
-  String get trashDeletedYesterday => 'Excluído ontem';
-
-  @override
-  String trashDeletedDaysAgo(int days) {
-    return 'Excluído há $days dias';
-  }
-
-  @override
   String get trashExpiresToday => 'Expira hoje';
 
   @override
   String trashDaysLeft(int days) {
-    return '$days dias restantes';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'dias restantes',
+      one: 'dia restante',
+    );
+    return '$days $_temp0';
   }
-
-  @override
-  String get cookingModeTitle => 'Modo de cozimento';
 
   @override
   String get cookingSetTimer => 'Definir temporizador';
@@ -1151,15 +891,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cookingTimerFinished => 'Seu temporizador terminou.';
-
-  @override
-  String get cookingExitTitle => 'Sair do modo de cozimento?';
-
-  @override
-  String get cookingExitMessage => 'Seu progresso será perdido.';
-
-  @override
-  String get cookingExit => 'Sair';
 
   @override
   String get cookingFinish => 'Concluir';
@@ -1223,24 +954,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsQuickAccess => 'Acesso rápido';
 
   @override
-  String get settingsPlaceholders => 'Imagens padrão';
-
-  @override
   String get actionView => 'Visualizar';
 
   @override
   String get browseViewAll => 'Ver todas as receitas';
-
-  @override
-  String browseRecipesTotal(int count) {
-    return '$count receitas no total';
-  }
-
-  @override
-  String get browseCourses => 'Tipos de prato';
-
-  @override
-  String get browseCategories => 'Categorias';
 
   @override
   String get browseNoCourse => 'Sem tipo de prato';
@@ -1270,64 +987,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recentEmptySubtitle => 'As receitas que você visualizar aparecerão aqui';
 
   @override
-  String get recentJustNow => 'Agora mesmo';
-
-  @override
-  String recentMinutesAgo(int count) {
-    return 'Há $count min';
-  }
-
-  @override
-  String recentHoursAgo(int count) {
-    return 'Há $count horas';
-  }
-
-  @override
-  String get recentYesterday => 'Ontem';
-
-  @override
-  String recentDaysAgo(int count) {
-    return 'Há $count dias';
-  }
-
-  @override
-  String get importFromUrl => 'Importar de URL';
-
-  @override
-  String get importUrlHint => 'URL da receita';
-
-  @override
-  String get importUrlPlaceholder => 'https://exemplo.com/receita';
-
-  @override
-  String get importFetch => 'Buscar receita';
-
-  @override
-  String get importFetching => 'Buscando...';
-
-  @override
   String get importPreview => 'Visualização';
-
-  @override
-  String get importRecipeFound => 'Receita encontrada!';
-
-  @override
-  String get importReviewSave => 'Revisar e salvar';
-
-  @override
-  String get importEditBeforeSave => 'Você pode editar a receita antes de salvar';
-
-  @override
-  String get importSupportedSites => 'Sites suportados';
-
-  @override
-  String get importSupportedSitesInfo => 'Funciona com a maioria dos sites de receitas!';
-
-  @override
-  String get importFromScan => 'Escanear receita';
-
-  @override
-  String get importFromPdf => 'Importar de PDF';
 
   @override
   String get cookbookNew => 'Novo livro';
@@ -1339,39 +999,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cookbookNameHint => 'ex.: Receitas da família';
 
   @override
-  String get cookbookDescLabel => 'Descrição';
-
-  @override
-  String get cookbookDescHint => 'Uma coleção de receitas...';
-
-  @override
-  String get cookbookAddCover => 'Adicionar capa';
-
-  @override
-  String get cookbookTapToAdd => 'Toque para adicionar imagem de capa';
-
-  @override
-  String get cookbookDeleteTitle => 'Excluir livro?';
-
-  @override
-  String cookbookDeleteMessage(int count) {
-    return 'Este livro contém $count receitas. Elas serão movidas para a lixeira.';
-  }
-
-  @override
   String get cookbookCannotDelete => 'Não é possível excluir seu único livro';
 
   @override
   String get fontSizeTitle => 'Tamanho do texto';
-
-  @override
-  String get fontSizeReset => 'Redefinir padrão';
-
-  @override
-  String get fontSizeSmaller => 'Texto menor';
-
-  @override
-  String get fontSizeLarger => 'Texto maior';
 
   @override
   String get defaultCookbookName => 'Minhas receitas';
@@ -1656,130 +1287,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get convertResetToOriginal => 'Redefinir para original';
 
   @override
-  String get settingsRecipeLayout => 'Layout de receita';
-
-  @override
-  String get settingsRecipeLayoutDescription => 'Escolha como ingredientes e instruções são exibidos';
-
-  @override
-  String get settingsRecipeDisplay => 'Exibição de receitas';
-
-  @override
-  String get layoutStacked => 'Empilhado';
-
-  @override
-  String get layoutStackedDescription => 'Todo o conteúdo em uma lista rolável';
-
-  @override
-  String get layoutTabbed => 'Abas';
-
-  @override
-  String get layoutTabbedDescription => 'Deslize entre ingredientes e instruções';
-
-  @override
-  String get recipeSwipeHint => 'Deslize para mudar de seção';
-
-  @override
-  String get recipeIngredients => 'Ingredientes';
-
-  @override
-  String get recipeInstructions => 'Instruções';
-
-  @override
-  String get dateNextWeek => 'Próxima semana';
-
-  @override
-  String get timeJustNow => 'Agora mesmo';
-
-  @override
-  String timeMinutesAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Há $count minutos',
-      one: 'Há 1 minuto',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Há $count horas',
-      one: 'Há 1 hora',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Há $count dias',
-      one: 'Há 1 dia',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Há $count semanas',
-      one: 'Há 1 semana',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Há $count meses',
-      one: 'Há 1 mês',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Há $count anos',
-      one: 'Há 1 ano',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeInMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count minutos',
-      one: '1 minuto',
-    );
-    return 'em $_temp0';
-  }
-
-  @override
-  String timeInHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count horas',
-      one: '1 hora',
-    );
-    return 'em $_temp0';
-  }
-
-  @override
   String durationMinutes(int count) {
     return '$count min';
   }
@@ -1790,7 +1297,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count h',
-      one: '1 h',
+      one: '$count h',
     );
     return '$_temp0';
   }
@@ -1806,7 +1313,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas',
-      one: '1 receita',
+      one: '$count receita',
       zero: 'Nenhuma receita',
     );
     return '$_temp0';
@@ -1818,7 +1325,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ingredientes',
-      one: '1 ingrediente',
+      one: '$count ingrediente',
       zero: 'Nenhum ingrediente',
     );
     return '$_temp0';
@@ -1830,67 +1337,28 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count passos',
-      one: '1 passo',
+      one: '$count passo',
       zero: 'Nenhum passo',
     );
     return '$_temp0';
   }
 
   @override
-  String countItems(int count) {
+  String countSelected(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count itens',
-      one: '1 item',
-      zero: 'Nenhum item',
+      other: 'selecionados',
+      one: 'selecionado',
     );
-    return '$_temp0';
+    return '$count $_temp0';
   }
-
-  @override
-  String countSelected(int count) {
-    return '$count selecionado(s)';
-  }
-
-  @override
-  String get errorGenericTitle => 'Erro';
 
   @override
   String get errorGenericMessage => 'Algo deu errado. Tente novamente.';
 
   @override
-  String get errorNetworkTitle => 'Erro de conexão';
-
-  @override
   String get errorNetworkMessage => 'Verifique sua conexão e tente novamente.';
-
-  @override
-  String get errorNotFoundTitle => 'Não encontrado';
-
-  @override
-  String get errorNotFoundMessage => 'O conteúdo solicitado não foi encontrado.';
-
-  @override
-  String get errorInvalidUrlTitle => 'URL inválida';
-
-  @override
-  String get errorInvalidUrlMessage => 'Insira uma URL válida começando com http:// ou https://';
-
-  @override
-  String get errorPermissionDenied => 'Permissão negada';
-
-  @override
-  String get errorStorageFull => 'Armazenamento cheio';
-
-  @override
-  String get errorFileNotFound => 'Arquivo não encontrado';
-
-  @override
-  String get errorUnsupportedFormat => 'Formato de arquivo não suportado';
-
-  @override
-  String get errorParsingFailed => 'Falha ao analisar o conteúdo';
 
   @override
   String get errorSaveFailed => 'Falha ao salvar';
@@ -1899,19 +1367,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorLoadFailed => 'Falha ao carregar';
 
   @override
-  String get errorDeleteFailed => 'Falha ao excluir';
-
-  @override
-  String get errorImportFailed => 'Falha ao importar';
-
-  @override
   String get errorExportFailed => 'Falha ao exportar';
-
-  @override
-  String get errorCameraAccess => 'Não foi possível acessar a câmera';
-
-  @override
-  String get errorGalleryAccess => 'Não foi possível acessar a galeria';
 
   @override
   String get errorTimeout => 'Tempo esgotado';
@@ -1920,93 +1376,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorServerError => 'Erro do servidor. Tente novamente mais tarde.';
 
   @override
-  String get errorNoRecipeFound => 'Nenhuma receita encontrada nesta página';
-
-  @override
-  String get errorInvalidRecipe => 'Dados de receita inválidos';
-
-  @override
-  String get errorDuplicateRecipe => 'Esta receita já existe';
-
-  @override
-  String get validationRequired => 'Este campo é obrigatório';
-
-  @override
-  String validationTooShort(int min) {
-    return 'Deve ter pelo menos $min caracteres';
-  }
-
-  @override
-  String validationTooLong(int max) {
-    return 'Deve ter menos de $max caracteres';
-  }
-
-  @override
-  String get validationInvalidEmail => 'Insira um email válido';
-
-  @override
-  String get validationInvalidUrl => 'Insira uma URL válida';
-
-  @override
-  String get validationInvalidNumber => 'Insira um número válido';
-
-  @override
-  String validationMinValue(int min) {
-    return 'Deve ser pelo menos $min';
-  }
-
-  @override
-  String validationMaxValue(int max) {
-    return 'Deve ser no máximo $max';
-  }
-
-  @override
   String get photoTakePhoto => 'Tirar foto';
 
   @override
   String get photoChooseFromGallery => 'Escolher da galeria';
 
   @override
-  String get photoRemoveImage => 'Remover imagem';
-
-  @override
   String get shareAsText => 'Texto';
 
   @override
-  String get shareAsImage => 'Imagem';
-
-  @override
   String get shareAsFile => 'Compartilhar como arquivo';
-
-  @override
-  String get shareQrCode => 'Código QR da receita';
-
-  @override
-  String get languageSystem => 'Padrão do sistema';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageSpanish => 'Español';
-
-  @override
-  String get languageGerman => 'Deutsch';
-
-  @override
-  String get scalingOriginal => 'Original';
-
-  @override
-  String get scalingHalf => 'Metade';
-
-  @override
-  String get scalingDouble => 'Dobro';
-
-  @override
-  String get scalingTriple => 'Triplo';
-
-  @override
-  String get scalingCustom => 'Personalizado';
 
   @override
   String scalingServings(int count) {
@@ -2014,34 +1393,13 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count porções',
-      one: '1 porção',
+      one: '$count porção',
     );
     return '$_temp0';
   }
 
   @override
   String get importRecipe => 'Importar receita';
-
-  @override
-  String get importFile => 'Arquivo';
-
-  @override
-  String get importImage => 'Imagem';
-
-  @override
-  String get importPaste => 'Colar';
-
-  @override
-  String get importPasteUrl => 'Colar URL da receita';
-
-  @override
-  String get importOr => 'OU';
-
-  @override
-  String get importSupportsFormats => 'Aceita exportações do Paprika, Mela, JSON e ZIP';
-
-  @override
-  String get importFromSocialMedia => 'Importe suas receitas de qualquer rede social ou site.';
 
   @override
   String get tagsTitle => 'Tags';
@@ -2060,18 +1418,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tagsEnterName => 'Nome da tag';
-
-  @override
-  String get tagsSearch => 'Pesquisar tags...';
-
-  @override
-  String get tagsSuggested => 'Tags sugeridas';
-
-  @override
-  String get tagsRecent => 'Usadas recentemente';
-
-  @override
-  String get tagsAll => 'Todas as tags';
 
   @override
   String get tagVegetarian => 'Vegetariano';
@@ -2176,21 +1522,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagSpring => 'Primavera';
 
   @override
-  String get settingsImagePlaceholders => 'Imagens padrão';
-
-  @override
-  String get settingsImagePlaceholdersSubtitle => 'Escolha o que aparece quando as imagens estão ausentes';
-
-  @override
-  String get settingsQuickAccessSubtitle => 'Configurar acesso rápido';
-
-  @override
-  String get settingsManageCoursesSubtitle => 'Adicionar, editar ou excluir tipos de prato';
-
-  @override
-  String get settingsManageCategoriesSubtitle => 'Adicionar, editar ou excluir categorias';
-
-  @override
   String get settingsShoppingCategories => 'Categorias de compras';
 
   @override
@@ -2198,11 +1529,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shoppingIngredientMappings => 'Mapeamentos de ingredientes';
-
-  @override
-  String shoppingPriority(int priority) {
-    return 'Prioridade: $priority';
-  }
 
   @override
   String get shoppingAddCategory => 'Adicionar categoria';
@@ -2226,7 +1552,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shoppingMappingsInfo(int count) {
-    return 'Toque na categoria para alterar a localização. ($count mapeamentos)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mapeamentos',
+      one: 'mapeamento',
+    );
+    return 'Toque na categoria para alterar a localização. ($count $_temp0)';
   }
 
   @override
@@ -2235,40 +1567,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String shoppingMovedTo(String ingredient, String category) {
-    return '\"$ingredient\" movido para $category';
-  }
-
-  @override
-  String shoppingResetToDefault(String ingredient) {
-    return '\"$ingredient\" redefinido para padrão';
-  }
-
-  @override
   String get actionReset => 'Redefinir';
 
   @override
-  String shoppingMappingMoved(String ingredient, String category) {
-    return '\"$ingredient\" movido para $category';
-  }
-
-  @override
-  String shoppingMappingReset(String ingredient) {
-    return '\"$ingredient\" redefinido para padrão';
-  }
-
-  @override
   String get addPhoto => 'Adicionar foto';
-
-  @override
-  String get addPhotoSubtitle => 'Toque para selecionar da galeria ou câmera';
 
   @override
   String get viewAllRecipes => 'Ver todas as receitas';
 
   @override
   String recipesTotal(int count) {
-    return '$count receitas no total';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return '$count $_temp0 no total';
   }
 
   @override
@@ -2341,25 +1656,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get categoryVegetable => 'Legume';
 
   @override
-  String get or => 'ou';
-
-  @override
-  String get and => 'e';
-
-  @override
-  String get wordOf => 'de';
-
-  @override
-  String get items => 'itens';
-
-  @override
   String get more => 'mais';
 
   @override
   String get moreLabel => 'Mais';
-
-  @override
-  String get less => 'menos';
 
   @override
   String get all => 'Tudo';
@@ -2374,31 +1674,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get custom => 'Personalizado';
 
   @override
-  String get defaultValue => 'Padrão';
-
-  @override
-  String get required => 'Obrigatório';
-
-  @override
-  String get optional => 'Opcional';
-
-  @override
   String get photoChooseGallery => 'Escolher da galeria';
-
-  @override
-  String get importFirstRecipe => 'Importar a primeira';
-
-  @override
-  String get importAllRecipes => 'Importar todas';
 
   @override
   String get parseRecipe => 'Analisar receita';
 
   @override
   String get shareRecipe => 'Compartilhar receita';
-
-  @override
-  String get shareExport => 'Exportar';
 
   @override
   String shareServings(int count) {
@@ -2419,38 +1701,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareFromApp => 'Compartilhado do Recipe Spellbook ✨';
 
   @override
-  String get shareCreatingCard => 'Criando cartão da receita...';
-
-  @override
-  String shareCheckRecipe(String title) {
-    return 'Veja esta receita: $title';
-  }
-
-  @override
-  String shareErrorImage(String error) {
-    return 'Erro ao criar imagem: $error';
-  }
-
-  @override
-  String get editItem => 'Editar item';
-
-  @override
   String get selectAll => 'Selecionar tudo';
 
   @override
-  String get selectNone => 'Selecionar nenhum';
-
-  @override
-  String get viewPlanner => 'Ver planejador';
-
-  @override
-  String get planNow => 'Planejar agora';
-
-  @override
   String get loadingText => 'Carregando...';
-
-  @override
-  String get errorText => 'Erro';
 
   @override
   String get errorLoadingMeals => 'Erro ao carregar refeições';
@@ -2462,19 +1716,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get parsingRecipe => 'Analisando receita...';
 
   @override
-  String get noTextInImage => 'Nenhum texto encontrado na imagem';
-
-  @override
   String failedProcessImage(String error) {
     return 'Falha ao processar imagem: $error';
-  }
-
-  @override
-  String get cookingModeExit => 'Sair do modo de cozimento';
-
-  @override
-  String cookingModeStep(int current, int total) {
-    return 'Passo $current de $total';
   }
 
   @override
@@ -2484,43 +1727,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cookingModeNext => 'Próximo';
 
   @override
-  String get cookingModeFinish => 'Concluir';
-
-  @override
-  String get cookingModeCompleted => 'Receita concluída!';
-
-  @override
-  String get cookingModeGreatJob => 'Ótimo trabalho! Bom apetite.';
-
-  @override
-  String get mealPlanBreakfast => 'Café da manhã';
-
-  @override
-  String get mealPlanLunch => 'Almoço';
-
-  @override
-  String get mealPlanDinner => 'Jantar';
-
-  @override
-  String get mealPlanSnack => 'Lanche';
-
-  @override
-  String get mealPlanAddMeal => 'Adicionar refeição';
-
-  @override
-  String get mealPlanRemove => 'Remover do plano';
-
-  @override
-  String get mealPlanNoMeals => 'Nenhuma refeição planejada';
-
-  @override
-  String get mealPlanTapToAdd => 'Toque em + para adicionar uma refeição';
-
-  @override
   String get thisWeek => 'Esta semana';
-
-  @override
-  String get itemName => 'Nome do item';
 
   @override
   String get addToShoppingList => 'Adicionar à lista de compras';
@@ -2530,25 +1737,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String addedItemsToList(int count) {
-    return '$count itens adicionados à lista';
-  }
-
-  @override
-  String get scanToImport => 'Escanear para importar receita';
-
-  @override
-  String xOfY(int current, int total) {
-    return '$current de $total';
-  }
-
-  @override
-  String addItems(int count) {
-    return 'Adicionar $count itens';
-  }
-
-  @override
-  String failedToParse(String error) {
-    return 'Falha ao analisar: $error';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens adicionados',
+      one: 'item adicionado',
+    );
+    return '$count $_temp0 à lista';
   }
 
   @override
@@ -2557,82 +1752,25 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get groupBy => 'Agrupar por';
-
-  @override
   String get cookbookHint => 'Toque para selecionar • Toque longo para editar';
 
   @override
   String get rename => 'Renomear';
 
   @override
-  String get renameCookbook => 'Renomear livro';
-
-  @override
   String get seeAll => 'Ver tudo';
-
-  @override
-  String get imagePlaceholders => 'Imagens padrão';
-
-  @override
-  String get imagePlaceholdersSubtitle => 'Escolha o que aparece quando faltam imagens';
-
-  @override
-  String get homeScreenSection => 'Tela inicial';
-
-  @override
-  String get quickAccessSubtitle => 'Configure o que aparece no Acesso rápido';
-
-  @override
-  String get manageCoursesSubtitle => 'Adicionar, editar ou remover tipos de prato';
-
-  @override
-  String get manageCategoriesSubtitle => 'Adicionar, editar ou remover categorias';
-
-  @override
-  String get shoppingCategoriesSubtitle => 'Organizar itens por corredor';
-
-  @override
-  String get syncSection => 'Sincronização';
 
   @override
   String get cloudSync => 'Sincronização na nuvem';
 
   @override
-  String get comingSoon => 'Em breve';
-
-  @override
   String get resetApp => 'Redefinir aplicativo';
-
-  @override
-  String get resetAppSubtitle => 'Excluir todos os dados permanentemente';
 
   @override
   String get trashSubtitle => 'Receitas excluídas (30 dias de retenção)';
 
   @override
-  String get importRecipeTitle => 'Importar receita';
-
-  @override
-  String get importSocialMedia => 'Importe suas receitas de redes sociais ou qualquer site.';
-
-  @override
-  String get pasteRecipeUrl => 'Colar URL da receita';
-
-  @override
   String get orDivider => 'OU';
-
-  @override
-  String get fileOption => 'Arquivo';
-
-  @override
-  String get imageOption => 'Imagem';
-
-  @override
-  String get pasteOption => 'Colar';
-
-  @override
-  String get supportedFormats => 'Suporta Paprika, Mela, JSON, ZIP';
 
   @override
   String get pasteRecipeTitle => 'Colar receita';
@@ -2641,47 +1779,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pasteRecipeHint => 'Cole sua receita aqui...';
 
   @override
-  String get quickAccessHelpIntro => 'Estes emblemas indicam por que as receitas aparecem aqui:';
-
-  @override
-  String get quickAccessHelpMealPlan => 'Planejado para hoje';
-
-  @override
-  String get quickAccessHelpPinned => 'Você fixou esta receita';
-
-  @override
-  String get quickAccessHelpRecent => 'Visto recentemente';
-
-  @override
-  String get openCalendar => 'Abrir calendário';
-
-  @override
-  String get editNotes => 'Editar notas';
-
-  @override
-  String get addNotesHint => 'Adicionar notas...';
-
-  @override
-  String get moveToAnotherDay => 'Mover para outro dia';
-
-  @override
-  String get addToPlan => 'Adicionar ao plano';
-
-  @override
-  String importBulkQuestion(int count) {
-    return 'Deseja importar as $count receitas ou selecionar individualmente?';
-  }
-
-  @override
   String get importingRecipes => 'Importando receitas...';
-
-  @override
-  String importedRecipesCount(int count) {
-    return '$count receitas importadas';
-  }
-
-  @override
-  String get extractingArchive => 'Extraindo arquivo...';
 
   @override
   String get themeSpellbook => 'Grimório';
@@ -2702,91 +1800,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themeRose => 'Rosa';
 
   @override
-  String get colorTheme => 'Tema de cor';
-
-  @override
-  String get colorThemeSubtitle => 'Escolha a paleta de cores';
-
-  @override
-  String get preview => 'Visualização';
-
-  @override
-  String get previewPrimary => 'Primária';
-
-  @override
-  String get previewSecondary => 'Secundária';
-
-  @override
-  String get previewTertiary => 'Terciária';
-
-  @override
-  String get previewError => 'Erro';
-
-  @override
-  String get placeholderDescription => 'Escolha o que aparece quando receitas ou livros não têm imagens.';
-
-  @override
-  String get recipePlaceholders => 'Imagens de receitas';
-
-  @override
-  String get cookbookPlaceholders => 'Imagens de livros';
-
-  @override
-  String get defaultImages => 'Imagens padrão';
-
-  @override
-  String get defaultImagesDescription => 'Arte padrão do app para receitas e livros de receitas';
-
-  @override
-  String get themeBased => 'Baseado no tema';
-
-  @override
-  String get themeBasedDescription => 'Gradiente com logo de acordo com seu tema';
-
-  @override
-  String get groupBySection => 'Por seção';
-
-  @override
-  String get groupByRecipe => 'Por receita';
-
-  @override
-  String get groupByUngrouped => 'Sem agrupamento';
-
-  @override
-  String get copyAsText => 'Copiar como texto';
-
-  @override
-  String get printList => 'Imprimir lista';
-
-  @override
-  String get manageLists => 'Gerenciar listas';
-
-  @override
   String get newList => 'Novo';
 
   @override
-  String get newShoppingList => 'Nova lista de compras';
-
-  @override
-  String get listNameHint => 'Nome da lista';
-
-  @override
-  String get recipeLayoutSetting => 'Layout';
-
-  @override
-  String get recipeLayoutSettingSubtitle => 'Escolha como as receitas são exibidas';
-
-  @override
-  String get layoutTabbedOption => 'Vista em abas';
-
-  @override
-  String get layoutStackedOption => 'Vista empilhada';
-
-  @override
   String get nutrientsTitle => 'Nutrição';
-
-  @override
-  String get nutrientsSubtitle => 'Informações nutricionais por porção';
 
   @override
   String get addNutrients => 'Adicionar informações nutricionais';
@@ -2834,18 +1851,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get perServing => 'Por porção';
 
   @override
-  String get calculatingNutrients => 'Calculando nutrição...';
-
-  @override
   String get nutrientsCalculated => 'Nutrição calculada';
-
-  @override
-  String nutrientsFailed(String error) {
-    return 'Não foi possível calcular nutrição: $error';
-  }
-
-  @override
-  String get premiumFeature => 'Recurso Premium';
 
   @override
   String get exportCurrentCookbook => 'Exportar livro atual';
@@ -2854,22 +1860,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exporting => 'Exportando...';
 
   @override
-  String get exportAllCookbooks => 'Exportar todos os livros';
-
-  @override
   String get importing => 'Importando...';
-
-  @override
-  String get importFromJson => 'Importar de JSON';
-
-  @override
-  String get importFromJsonSubtitle => 'Selecionar arquivo de backup';
-
-  @override
-  String get aboutDescription => 'Seu companheiro mágico para organizar, planejar e cozinhar refeições deliciosas.';
-
-  @override
-  String get madeWithLove => 'Feito com ❤️ para cozinheiros ao redor do mundo';
 
   @override
   String get resetAppWarning => 'Isso excluirá permanentemente todas as suas receitas, planos de refeições, listas de compras e configurações.';
@@ -2890,55 +1881,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get resetScopeLocal => 'dados locais';
 
   @override
-  String get resetScopeCloud => 'dados na nuvem';
-
-  @override
   String get resetScopeAll => 'todos os dados e configurações';
-
-  @override
-  String get resetEverything => 'Redefinir tudo';
-
-  @override
-  String get resettingApp => 'Redefinindo...';
-
-  @override
-  String get appResetSuccess => 'Aplicativo redefinido';
-
-  @override
-  String get resetFailed => 'Falha ao redefinir';
-
-  @override
-  String get successAdded => 'Adicionado com sucesso';
-
-  @override
-  String get selectToday => 'Selecionar hoje';
-
-  @override
-  String get selectTomorrow => 'Selecionar amanhã';
-
-  @override
-  String get addedManually => 'Adicionado manualmente';
-
-  @override
-  String get unknownRecipe => 'Receita desconhecida';
-
-  @override
-  String get shoppingListEmpty => 'Sua lista de compras está vazia';
-
-  @override
-  String get shoppingListEmptyHint => 'Adicione itens ou importe de receitas';
-
-  @override
-  String get settingsKitchenBuddyActive => 'Invocando texto mágico...';
 
   @override
   String get shoppingCheckAll => 'Marcar tudo';
 
   @override
   String get shoppingUncheckAll => 'Desmarcar tudo';
-
-  @override
-  String get shoppingManageLists => 'Gerenciar listas';
 
   @override
   String get shoppingNewList => 'Nova lista de compras';
@@ -2956,51 +1905,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingDeleteList => 'Excluir lista?';
 
   @override
-  String get categoryProduce => 'Frutas & Legumes';
-
-  @override
-  String get categoryDairy => 'Laticínios';
-
-  @override
-  String get categoryMeat => 'Carne';
-
-  @override
-  String get categoryBakery => 'Padaria';
-
-  @override
-  String get categoryFrozen => 'Congelados';
-
-  @override
-  String get categoryBeverages => 'Bebidas';
-
-  @override
-  String get categoryPantry => 'Despensa';
-
-  @override
-  String get categorySpices => 'Especiarias';
-
-  @override
-  String get categoryInternational => 'Internacional';
-
-  @override
-  String get categorySnacks => 'Petiscos';
-
-  @override
-  String get categoryOther => 'Outro';
-
-  @override
-  String get from => 'de';
-
-  @override
-  String get deleted => 'excluído';
-
-  @override
-  String get currently => 'Atualmente em';
-
-  @override
-  String get autoDetect => 'Detecção automática';
-
-  @override
   String get category => 'Categoria';
 
   @override
@@ -3016,9 +1920,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagsSearchOrCreate => 'Pesquisar ou criar tag...';
 
   @override
-  String get tagsNoResults => 'Nenhuma tag encontrada';
-
-  @override
   String get color => 'Cor';
 
   @override
@@ -3029,12 +1930,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nutritionEmpty => 'Nenhum dado nutricional';
-
-  @override
-  String get nutritionEmptyHint => 'Edite esta receita e calcule a nutrição a partir dos ingredientes';
-
-  @override
-  String get scaled => 'dimensionado';
 
   @override
   String get nutritionCalculate => 'Calcular nutrição';
@@ -3056,23 +1951,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String nutritionServings(int count) {
-    return '$count porções';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'porções',
+      one: 'porção',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String get nutritionIngredientBreakdown => 'Detalhamento por ingrediente';
 
   @override
-  String get nutritionIngredientsMatched => 'Ingredientes combinados';
-
-  @override
   String nutritionMatchedCount(int matched, int total) {
     return '$matched de $total combinados';
-  }
-
-  @override
-  String nutritionUncertainCount(int count) {
-    return '$count para verificar';
   }
 
   @override
@@ -3085,19 +1978,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionRecalculate => 'Recalcular';
 
   @override
-  String get nutritionOverwriteTitle => 'Sobrescrever dados nutricionais?';
-
-  @override
-  String get nutritionOverwriteMessage => 'Esta receita já tem dados nutricionais. Deseja recalcular?';
-
-  @override
   String get nutritionCalculated => 'Nutrição calculada com sucesso';
 
   @override
   String get nutritionSave => 'Salvar nutrição';
-
-  @override
-  String get nutritionSelectFood => 'Selecionar alimento USDA';
 
   @override
   String get nutritionSearchFood => 'Pesquisar alimentos...';
@@ -3154,12 +2038,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionVitaminD => 'Vitamina D';
 
   @override
-  String get layoutInfoText => 'Os dados nutricionais aparecem em ambos os layouts.';
-
-  @override
-  String get settingsManageTagsSubtitle => 'Criar e organizar tags';
-
-  @override
   String get nutritionTotal => 'Total';
 
   @override
@@ -3211,57 +2089,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionMatchRate => 'Taxa de combinação';
 
   @override
-  String get allergySettingsTitle => 'Configurações de alergias';
-
-  @override
-  String get allergyInfoText => 'Selecione seus alérgenos. O Recipe Spellbook irá alertá-lo quando as receitas os contiverem.';
-
-  @override
-  String allergySelectedCount(int count) {
-    return '$count alérgenos selecionados';
-  }
-
-  @override
-  String get allergySelectAll => 'Selecionar tudo';
-
-  @override
   String get allergyClearAll => 'Limpar tudo';
-
-  @override
-  String get allergyMajorTitle => 'Alérgenos principais';
-
-  @override
-  String get allergyMajorSubtitle => 'Alérgenos alimentares reconhecidos pela FDA';
 
   @override
   String get allergyAdditionalTitle => 'Alérgenos adicionais';
 
   @override
-  String get allergyAdditionalSubtitle => 'Outras sensibilidades alimentares comuns';
-
-  @override
-  String get allergyWillWarn => 'Você será alertado sobre este alérgeno';
-
-  @override
   String get allergyWarningTitle => '⚠️ Aviso de Alergia';
 
   @override
-  String get allergyWarningTitlePossible => '⚠️ Possíveis Alérgenos';
-
-  @override
-  String get allergyContains => 'Contém:';
-
-  @override
-  String get allergyMayContain => 'Pode conter:';
-
-  @override
-  String get allergyContainsAllergens => 'Contém alérgenos';
-
-  @override
   String get allergyManageSettings => 'Gerenciar configurações de alergias';
-
-  @override
-  String get allergyDetailsTitle => 'Detalhes de alérgenos';
 
   @override
   String get settingsAllergies => 'Alergias';
@@ -3321,16 +2158,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionCopyFromAuto => 'Copiar do cálculo automático';
 
   @override
-  String get nutritionEstimatedDisclaimer => 'Os valores são estimados com base em dados USDA';
-
-  @override
   String get actionDiscard => 'Descartar';
 
   @override
   String get unsavedChangesTitle => 'Alterações não salvas';
-
-  @override
-  String get unsavedChangesMessage => 'Você tem alterações não salvas. Deseja salvá-las?';
 
   @override
   String get tagsEmptyTitle => 'Nenhuma tag';
@@ -3365,12 +2196,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagsColorLabel => 'Cor';
 
   @override
-  String get settingsKitchenBuddyEnabled => 'Ganhe moedas e vista seu ajudante!';
-
-  @override
-  String get settingsRecipeLayoutSubtitle => 'Personalizar exibição de receitas';
-
-  @override
   String get shareLink => 'Link';
 
   @override
@@ -3380,28 +2205,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sharePrint => 'Imprimir';
 
   @override
-  String get shareLinkDescription => 'Compartilhe um link para outros verem esta receita.';
-
-  @override
-  String get shareLinkNote => 'Os destinatários precisam do Recipe Spellbook ou podem ver na web.';
-
-  @override
   String get shareCreatingDocument => 'Criando documento...';
-
-  @override
-  String get editLayoutTitle => 'Layout de edição';
-
-  @override
-  String get editLayoutStacked => 'Empilhado';
-
-  @override
-  String get editLayoutTabbed => 'Abas';
-
-  @override
-  String get editLayoutStackedDesc => 'Todas as seções em uma vista rolável';
-
-  @override
-  String get editLayoutTabbedDesc => 'Abas separadas para detalhes, ingredientes, instruções';
 
   @override
   String get tabDetails => 'Detalhes';
@@ -3413,120 +2217,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabInstructions => 'Instruções';
 
   @override
-  String get stepImageAdd => 'Adicionar imagem';
-
-  @override
-  String get stepImageChange => 'Alterar imagem';
-
-  @override
-  String get stepImageRemove => 'Remover imagem';
-
-  @override
-  String get stepTimer => 'Temporizador';
-
-  @override
-  String stepTimerMinutes(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get recipeAddToCookbook => 'Adicionar ao livro';
-
-  @override
-  String get recipeMoveToTrash => 'Mover para a lixeira';
-
-  @override
-  String get tagsEmpty => 'Nenhuma tag';
-
-  @override
   String get nutritionPerServingLabel => 'Por porção';
 
   @override
   String get nutritionTotalLabel => 'Receita inteira';
 
   @override
-  String get trendingRecipes => 'Receitas em alta';
-
-  @override
-  String get addShortcut => 'Adicionar atalho do Recipe Spellbook';
-
-  @override
-  String get addShortcutSubtitle => 'Importe receitas com um gesto';
-
-  @override
   String get importGuides => 'Ler nossos guias de importação';
-
-  @override
-  String get useOnDesktop => 'Usar Recipe Spellbook no computador';
 
   @override
   String get inviteFriends => 'Convidar amigos';
 
   @override
-  String get inviteFriendsTitle => 'Compartilhar Recipe Spellbook';
-
-  @override
-  String get inviteFriendsSubtitle => 'Convide seus amigos e família para cozinhar juntos!';
-
-  @override
-  String get shareApp => 'Compartilhar aplicativo';
-
-  @override
-  String get maybeLater => 'Talvez depois';
-
-  @override
-  String get createAccount => 'Criar conta';
-
-  @override
-  String get upgradeToPremium => 'Atualizar para Premium';
-
-  @override
-  String get premiumSubtitle => 'Desbloqueie sincronização, receitas ilimitadas e mais';
-
-  @override
-  String get leaderboards => 'Classificações';
-
-  @override
-  String get achievements => 'Conquistas';
-
-  @override
-  String get cookingStats => 'Estatísticas de culinária';
-
-  @override
-  String get stepByStepGuides => 'Guias passo a passo';
-
-  @override
-  String get importGuidesSubtitle => 'Aprenda a importar de seus aplicativos e sites favoritos';
-
-  @override
-  String get importFromOtherApps => 'Importar de outros aplicativos';
-
-  @override
-  String get orderOnline => 'Pedir online';
-
-  @override
   String get helpTitle => 'Ajuda';
 
   @override
-  String get navMenu => 'Menu';
-
-  @override
-  String get mealPlanTitle => 'Meu plano de refeições';
-
-  @override
   String get noRecipesYet => 'Nenhuma receita';
-
-  @override
-  String get breakfast => 'Café da manhã';
-
-  @override
-  String get lunch => 'Almoço';
-
-  @override
-  String get dinner => 'Jantar';
-
-  @override
-  String get snack => 'Lanche';
 
   @override
   String get allergenGluten => 'Glúten';
@@ -3592,31 +2298,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allergyWarningContains => 'Contém';
 
   @override
-  String get allergyDismissForRecipe => 'Ignorar para esta receita';
-
-  @override
-  String get allergyDismissUndo => 'Desfazer';
-
-  @override
-  String get allergyWarningDismissed => 'Aviso ignorado para esta receita';
-
-  @override
   String get scaleCustom => 'Personalizado';
 
   @override
-  String get scaleCustomTitle => 'Escala personalizada';
-
-  @override
-  String get scaleCustomHint => 'Insira um número (ex.: 0,75 para ¾, 2,5 para 2½)';
-
-  @override
-  String get scaleApply => 'Aplicar';
-
-  @override
   String get addStep => 'Adicionar passo';
-
-  @override
-  String get noInstructionsYet => 'Nenhuma instrução ainda';
 
   @override
   String get addFirstStep => 'Adicionar primeiro passo';
@@ -3625,16 +2310,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enterInstruction => 'Insira a instrução...';
 
   @override
-  String get addStepImage => 'Adicionar imagem ao passo';
-
-  @override
-  String get removeStep => 'Remover passo';
-
-  @override
   String get plannerNoMeals => 'Nenhuma refeição planejada';
-
-  @override
-  String get plannerAddMealHint => 'Toque em + para adicionar uma refeição';
 
   @override
   String plannerMealAdded(String recipe, String mealType) {
@@ -3642,28 +2318,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get plannerShareMealPlan => 'Compartilhar plano de refeições';
-
-  @override
-  String get plannerAddWeekToShopping => 'Adicionar semana à lista de compras';
-
-  @override
-  String get plannerClearWeek => 'Limpar esta semana';
-
-  @override
-  String get plannerClearWeekConfirm => 'Isso removerá todas as refeições planejadas desta semana.';
-
-  @override
   String get plannerWeekCleared => 'Semana limpa';
 
   @override
-  String get plannerGoToToday => 'Ir para hoje';
-
-  @override
   String get plannerAddAnother => 'Adicionar outra refeição';
-
-  @override
-  String get plannerSearchRecipes => 'Pesquisar receitas...';
 
   @override
   String get mealTypeBreakfast => 'Café da manhã';
@@ -3695,9 +2353,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingByRecipe => 'Por receita';
 
   @override
-  String get shoppingUngrouped => 'Sem agrupamento';
-
-  @override
   String get shoppingOrderOnline => 'Pedir online';
 
   @override
@@ -3713,95 +2368,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingAddedManually => 'Adicionado manualmente';
 
   @override
-  String get shoppingEmptyList => 'Sua lista está vazia';
-
-  @override
-  String get shoppingEmptyHint => 'Toque em + para adicionar itens';
-
-  @override
   String get shoppingAddHint => 'Toque em Enter para adicionar, depois digite o próximo';
-
-  @override
-  String get categoryDeli => 'Frios';
-
-  @override
-  String get categoryBreakfast => 'Café da manhã & Cereais';
-
-  @override
-  String get categoryCanned => 'Conservas & Sopas';
-
-  @override
-  String get categoryCondiments => 'Condimentos, Molhos & Temperos';
-
-  @override
-  String get categoryAlcohol => 'Cerveja, Vinho & Destilados';
-
-  @override
-  String get categoryBaby => 'Bebê';
-
-  @override
-  String get categoryBeauty => 'Beleza & Cuidados pessoais';
-
-  @override
-  String get categoryHousehold => 'Utilidades domésticas';
-
-  @override
-  String get categoryPet => 'Animais';
-
-  @override
-  String importFromPlatform(String platform) {
-    return 'Importar de $platform';
-  }
-
-  @override
-  String importFromApp(String app) {
-    return 'Importar de $app';
-  }
-
-  @override
-  String get helpAddingRecipes => 'Adicionando receitas';
-
-  @override
-  String get helpAddingRecipesDesc => 'Toque em + em qualquer livro para adicionar uma receita.';
-
-  @override
-  String get helpImporting => 'Importar de aplicativos';
-
-  @override
-  String get helpImportingDesc => 'Compartilhe uma receita do Instagram, TikTok ou qualquer site.';
-
-  @override
-  String get helpMealPlanning => 'Planejamento de refeições';
-
-  @override
-  String get helpMealPlanningDesc => 'Toque na aba Planejador para planejar suas refeições da semana.';
-
-  @override
-  String get helpShopping => 'Listas de compras';
-
-  @override
-  String get helpShoppingDesc => 'Adicione ingredientes à sua lista. Os itens são organizados por corredor.';
-
-  @override
-  String get helpSyncing => 'Sincronização';
-
-  @override
-  String get helpSyncingDesc => 'Sincronização na nuvem chegando em breve!';
-
-  @override
-  String get helpContactUs => 'Entre em contato';
-
-  @override
-  String get helpContactUsDesc => 'Dúvidas? Escreva-nos em support@recipespellbook.app';
 
   @override
   String get navCommunity => 'Comunidade';
 
   @override
   String get navMore => 'Mais';
-
-  @override
-  String get navComingSoon => 'Em breve';
 
   @override
   String get keyCtrl => 'Ctrl';
@@ -4015,7 +2588,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens para comprar',
-      one: '1 item para comprar',
+      one: '$count item para comprar',
     );
     return '$_temp0';
   }
@@ -4027,9 +2600,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeNothingPlanned => 'Nada planejado';
-
-  @override
-  String get homePlanAMeal => 'Planejar uma refeição';
 
   @override
   String get homeJumpBackIn => 'Continue de onde parou';
@@ -4048,7 +2618,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count livros de receitas',
-      one: '1 livro de receitas',
+      one: '$count livro de receitas',
     );
     return '$_temp0';
   }
@@ -4064,12 +2634,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get groceriesButton => 'Compras';
-
-  @override
-  String get shareButton => 'Compartilhar';
-
-  @override
-  String get scaleRecipeButton => 'Dimensionar';
 
   @override
   String get convertUnitsButton => 'Converter';
@@ -4099,18 +2663,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteRecipeConfirm => 'Tem certeza que deseja excluir esta receita? Ela será movida para a lixeira.';
 
   @override
-  String get addToShoppingListTitle => 'Adicionar à lista de compras';
-
-  @override
   String get viewList => 'Ver lista';
-
-  @override
-  String get selectItems => 'Selecionar itens';
-
-  @override
-  String addToListCount(int count) {
-    return 'Adicionar $count itens';
-  }
 
   @override
   String get yes => 'Sim';
@@ -4125,13 +2678,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get delete => 'Excluir';
 
   @override
-  String get save => 'Salvar';
-
-  @override
   String get restore => 'Restaurar';
-
-  @override
-  String get unselectAll => 'Desmarcar tudo';
 
   @override
   String get deleteStep => 'Excluir passo';
@@ -4140,37 +2687,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteSteps => 'Excluir passos';
 
   @override
-  String get deleteStepConfirm => 'Excluir este passo?';
-
-  @override
-  String deleteStepsConfirm(int count) {
-    return 'Excluir $count passos?';
-  }
-
-  @override
-  String stepSelected(int count) {
-    return '$count selecionado(s)';
-  }
-
-  @override
-  String get selectAllSteps => 'Selecionar tudo';
-
-  @override
-  String get gradientBased => 'Baseado em gradiente';
-
-  @override
-  String get gradientBasedDescription => 'Gradiente de cor do seu tema';
-
-  @override
   String get startCooking => 'Começar a cozinhar';
 
   @override
-  String get fontSizeLabel => 'Tamanho do texto';
-
-  @override
-  String krogerLoginDenied(String error) {
-    return 'Login Kroger negado: $error';
-  }
+  String get krogerLoginDenied => 'Login Kroger negado.';
 
   @override
   String get krogerNoAuthCode => 'Nenhum código de autorização recebido do Kroger.';
@@ -4340,9 +2860,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importFileUnreadable => 'Não foi possível ler esse arquivo.';
 
   @override
-  String get importPdfMobileOnly => 'PDFs só podem ser lidos no app para celular. Neste dispositivo, copie o texto da receita e cole-o como texto.';
-
-  @override
   String get importPdfScanMobileOnly => 'Este PDF é uma digitalização (imagens de páginas) que só o app para celular consegue ler. Neste dispositivo, copie o texto da receita e use Colar texto.';
 
   @override
@@ -4353,11 +2870,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get productNotFound => 'Produto não encontrado';
-
-  @override
-  String barcodeNotFound(String barcode) {
-    return 'Nenhum produto encontrado para o código de barras:\n$barcode';
-  }
 
   @override
   String get manualEntryHint => 'Você pode inserir manualmente o nome do produto.';
@@ -4402,9 +2914,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scanAnother => 'Escanear outro';
 
   @override
-  String get exportFormat => 'Formato de exportação';
-
-  @override
   String get gotIt => 'Entendi';
 
   @override
@@ -4414,31 +2923,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get today => 'Hoje';
 
   @override
-  String get shareMealPlan => 'Compartilhar plano de refeições';
-
-  @override
   String get addWeekToShoppingList => 'Adicionar semana à lista';
 
   @override
   String get clearThisWeek => 'Limpar esta semana?';
 
   @override
-  String get clearWeekWarning => 'Isso removerá todas as refeições planejadas desta semana.';
-
-  @override
-  String get goToToday => 'Ir para hoje';
-
-  @override
-  String get addAnotherMeal => 'Adicionar outra refeição';
-
-  @override
   String get meal => 'Refeição';
-
-  @override
-  String get noMealsPlanned => 'Nenhuma refeição planejada';
-
-  @override
-  String get tapToAddMeal => 'Toque em + para adicionar';
 
   @override
   String get addMeal => 'Adicionar refeição';
@@ -4462,21 +2953,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shoppingListGenerator => 'Gerador de lista de compras';
-
-  @override
-  String reviewAndAdd(int count) {
-    return 'Revisar e adicionar ($count itens)';
-  }
-
-  @override
-  String addItemsToList(int count) {
-    return 'Adicionar $count itens à lista';
-  }
-
-  @override
-  String addedItemsToShoppingList(int count) {
-    return '$count itens adicionados à lista de compras';
-  }
 
   @override
   String get createNewList => 'Criar nova lista';
@@ -4533,14 +3009,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get localNoCloudWarning => 'Você não tem Cloud Sync, então não há backup para recuperar';
 
   @override
-  String permanentDeleteWarning(String scope) {
-    return 'Isso excluirá permanentemente $scope. Esta ação não pode ser desfeita.';
-  }
-
-  @override
-  String get dataResetComplete => 'Redefinição de dados concluída';
-
-  @override
   String get noThanks => 'Não, obrigado';
 
   @override
@@ -4549,40 +3017,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get yesAddThem => 'Sim, adicionar';
-
-  @override
   String get nutritionDisplay => 'Exibição nutricional';
 
   @override
   String get nutritionDisplaySubtitle => 'Estilo de gráfico, nutrientes visíveis';
 
   @override
-  String get storeIntegrations => 'Integrações de lojas';
-
-  @override
-  String get instacart => 'Instacart';
-
-  @override
   String get kroger => 'Kroger';
 
   @override
   String get connected => 'Conectado';
-
-  @override
-  String get setCustomApiKey => 'Definir chave API personalizada';
-
-  @override
-  String get useOwnInstacartKey => 'Usar sua própria chave Instacart Connect';
-
-  @override
-  String get instacartApiKey => 'Chave API Instacart';
-
-  @override
-  String get resetToDefaultKey => 'Redefinir para chave padrão';
-
-  @override
-  String get removeCustomKey => 'Remover chave personalizada';
 
   @override
   String get signInToKroger => 'Entrar no Kroger';
@@ -4600,9 +3044,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get disconnect => 'Desconectar';
 
   @override
-  String get apiKeySaved => 'Chave API salva';
-
-  @override
   String get findYourKrogerStore => 'Encontrar sua loja Kroger';
 
   @override
@@ -4614,111 +3055,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get menuImportSubtitle => 'Instagram, TikTok, sites...';
-
-  @override
-  String get menuSyncToMobile => 'Sincronizar para celular';
-
-  @override
-  String get menuSyncToDesktop => 'Sincronizar para computador';
-
-  @override
-  String get menuTransferToPhone => 'Transferir dados para seu telefone';
-
-  @override
-  String get menuTransferToDevice => 'Transferir dados para outro dispositivo';
-
-  @override
-  String get menuProfile => 'Perfil';
-
-  @override
-  String get menuProfileSubtitle => 'Ver suas estatísticas e progresso';
-
-  @override
-  String get menuAchievementsSubtitle => 'Desbloquear recompensas';
-
-  @override
-  String get menuCosmetics => 'Cosméticos';
-
-  @override
-  String get menuCosmeticsSubtitle => 'Personalizar sua aparência';
-
-  @override
-  String get menuLeaderboardsSubtitle => 'Competir com outros';
-
-  @override
-  String get menuBossBattles => 'Batalhas de chefe';
-
-  @override
-  String get menuBossBattlesSubtitle => 'Desafios épicos de culinária';
-
-  @override
-  String get menuImportRecipes => 'Importar receitas';
-
-  @override
   String get menuHelpSupport => 'Ajuda & Suporte';
-
-  @override
-  String menuAppVersion(String version) {
-    return 'Recipe Spellbook v$version';
-  }
-
-  @override
-  String get menuShareApp => 'Compartilhar Recipe Spellbook';
-
-  @override
-  String get menuShareSubtitle => 'Convide seus amigos e família para cozinhar juntos!';
 
   @override
   String get menuShareMessage => 'Confira o Recipe Spellbook - o melhor aplicativo de receitas! https://recipespellbook.app/get';
 
   @override
   String get signIn => 'Entrar';
-
-  @override
-  String get helpFromWebsite => 'De um site';
-
-  @override
-  String get helpFromWebsiteDesc => 'Toque em + em qualquer livro, depois cole uma URL de receita.';
-
-  @override
-  String get helpFromSocial => 'Do Instagram ou TikTok';
-
-  @override
-  String get helpFromSocialDesc => 'Copie o link de uma publicação de receita, toque em + e cole.';
-
-  @override
-  String get helpFromPhoto => 'De uma foto';
-
-  @override
-  String get helpFromPhotoDesc => 'Tire uma foto de uma receita em um livro. Toque em + e escolha Imagem.';
-
-  @override
-  String get helpFromPdf => 'De um PDF';
-
-  @override
-  String get helpFromPdfDesc => 'Toque em + e escolha Arquivo para importar um PDF.';
-
-  @override
-  String get helpFromText => 'De texto';
-
-  @override
-  String get helpFromTextDesc => 'Copie o texto de uma receita, toque em + e então Colar.';
-
-  @override
-  String get helpFromPaprika => 'Do Paprika';
-
-  @override
-  String get helpFromPaprikaDesc => 'No Paprika, vá em Exportar e escolha o formato HTML.';
-
-  @override
-  String get helpFromOtherApps => 'De outros aplicativos';
-
-  @override
-  String get helpFromOtherAppsDesc => 'A maioria dos apps de receitas pode exportar em HTML ou texto.';
-
-  @override
-  String get helpCloudSync => 'Sincronização na nuvem';
 
   @override
   String get accountTitle => 'Conta';
@@ -4730,12 +3073,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountSyncNow => 'Sincronizar agora';
 
   @override
-  String get accountIntegrations => 'Integrações';
-
-  @override
-  String get accountDangerZone => 'Zona de perigo';
-
-  @override
   String get purchasesRestored => 'Compras restauradas com sucesso!';
 
   @override
@@ -4743,9 +3080,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreFailed => 'Falha na restauração. Tente novamente.';
-
-  @override
-  String get restorePurchasesLong => 'Restaurar compras';
 
   @override
   String get cancelled => 'Cancelada';
@@ -4757,22 +3091,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get renews => 'Renovação';
 
   @override
-  String get plan => 'Plano';
-
-  @override
-  String get upgradeDescription => 'Desbloqueie sincronização na nuvem, importação inteligente e mais.';
-
-  @override
   String get syncDescription => 'Mantenha suas receitas sincronizadas entre dispositivos.';
 
   @override
-  String get sync => 'Sincronizar';
-
-  @override
   String get signInToSync => 'Entre para sincronizar';
-
-  @override
-  String get signInSyncDesc => 'Faça backup de suas receitas, sincronize em vários dispositivos e desbloqueie recursos premium.';
 
   @override
   String get continueWithGoogle => 'Continuar com Google';
@@ -4784,37 +3106,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signOut => 'Sair';
 
   @override
-  String get signOutQuestion => 'Sair?';
-
-  @override
-  String get signOutDesc => 'Suas receitas permanecem neste dispositivo. Você pode entrar de novo quando quiser para reativar a sincronização.';
-
-  @override
   String get deleteAccount => 'Excluir conta';
 
   @override
-  String get deleteAccountQuestion => 'Excluir conta?';
-
-  @override
-  String get deleteAccountDesc => 'Isso exclui permanentemente sua conta e todos os dados sincronizados.\n\nAs receitas armazenadas localmente NÃO serão excluídas.';
-
-  @override
-  String get deletePermanently => 'Excluir permanentemente';
-
-  @override
   String get deleteAccountFailed => 'Falha ao excluir conta.';
-
-  @override
-  String get signInToApp => 'Entrar no Recipe Spellbook';
-
-  @override
-  String get signInSyncLong => 'Sincronize suas receitas, desbloqueie backup na nuvem e acesse recursos Pro.';
-
-  @override
-  String get recipesStayOnDevice => 'Suas receitas permanecem neste dispositivo mesmo sem conta.';
-
-  @override
-  String get upgradeToPro => 'Atualizar para Pro';
 
   @override
   String get affluentLabsPro => 'Affluent Labs Pro';
@@ -4836,29 +3131,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manageSubscription => 'Gerenciar assinatura';
 
   @override
-  String get tierPremium => 'Premium';
-
-  @override
-  String get tierStandard => 'Padrão';
-
-  @override
-  String get tierBasic => 'Básico';
-
-  @override
-  String get tierFree => 'Gratuito';
-
-  @override
-  String tierPlan(String tier) {
-    return 'Plano $tier';
-  }
-
-  @override
-  String get upgradeArrow => 'Atualizar →';
-
-  @override
-  String get syncNow => 'Sincronizar agora';
-
-  @override
   String get syncing => 'Sincronizando...';
 
   @override
@@ -4867,16 +3139,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get notYetSynced => 'Ainda não sincronizado';
-
-  @override
-  String get cloudSyncSection => 'SYNC NUVEM';
-
-  @override
   String get noRecipesPlannedThisWeek => 'Nenhuma receita planejada esta semana';
-
-  @override
-  String get todayBadge => 'HOJE';
 
   @override
   String get noCourseAssigned => 'Sem tipo de prato';
@@ -4892,17 +3155,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get greatJobOrganizing => 'Ótimo trabalho de organização!';
-
-  @override
-  String countOfTotal(int count, int total) {
-    return '$count de $total';
-  }
-
-  @override
-  String get tapToAssignCourse => 'Toque para atribuir tipo';
-
-  @override
-  String get tapToAssignCategory => 'Toque para atribuir categoria';
 
   @override
   String deleteCountRecipes(int count) {
@@ -4931,17 +3183,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setCategory => 'Definir categoria';
-
-  @override
-  String courseSetForCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'receitas',
-      one: 'receita',
-    );
-    return 'Tipo definido para $count $_temp0';
-  }
 
   @override
   String categorySetForCount(int count) {
@@ -4975,36 +3216,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bulkFavorite => 'Favorito';
 
   @override
-  String get aiImportTitle => 'Importar via IA';
-
-  @override
   String get aiCopyPrompt => 'Copiar prompt';
 
   @override
-  String get aiCopyPromptSubtitle => 'Cole isto no ChatGPT, Claude, Gemini ou qualquer IA com sua receita.';
-
-  @override
   String get aiCopied => 'Copiado!';
-
-  @override
-  String get aiCopyToClipboard => 'Copiar prompt';
-
-  @override
-  String get aiPreviewPrompt => 'Visualizar prompt';
-
-  @override
-  String get aiPasteOutput => 'Colar saída da IA';
-
-  @override
-  String get aiPasteSubtitle => 'Cole o JSON fornecido pela IA ou importe um arquivo .json.';
-
-  @override
-  String get aiPasteFirst => 'Cole ou carregue o JSON primeiro.';
-
-  @override
-  String aiFailedReadFile(String error) {
-    return 'Falha ao ler arquivo: $error';
-  }
 
   @override
   String get aiUntitledRecipe => 'Receita sem título';
@@ -5014,9 +3229,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiImportToCookbook => 'Importar para o livro';
-
-  @override
-  String get aiImportSuccess => 'Receita importada com sucesso!';
 
   @override
   String aiImportedInto(int count, String cookbook) {
@@ -5033,35 +3245,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aiNoCookbook => 'Não há nenhum livro de receitas para importar. Adicione um livro de receitas primeiro.';
 
   @override
-  String get aiPreviewImport => 'Visualizar e importar';
-
-  @override
-  String get aiPromptCopied => 'Prompt copiado! Cole em qualquer IA com sua receita.';
-
-  @override
   String get aiLoadJsonFile => 'Carregar arquivo .json';
-
-  @override
-  String get aiPaste => 'Colar';
 
   @override
   String get aiTipsTitle => 'Dicas';
 
   @override
-  String get aiTip1 => 'Funciona com ChatGPT, Claude, Gemini, Copilot ou qualquer IA';
-
-  @override
-  String get aiTip2 => 'Você também pode tirar uma foto de uma receita e colar com o prompt';
-
-  @override
-  String get aiTip3 => 'A IA converterá receitas manuscritas, impressas ou da web';
-
-  @override
-  String get aiTip4 => 'Se o JSON tiver erros, peça à IA para corrigi-lo';
-
-  @override
-  String aiServingsLabel(String count) {
-    return '$count porções';
+  String aiServingsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'porções',
+      one: 'porção',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -5100,44 +3297,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allWarningsRestored => 'Todos os avisos restaurados';
 
   @override
-  String dismissedWarnings(int count) {
-    return '$count ignorado(s)';
-  }
-
-  @override
   String get restoringPurchases => 'Restaurando compras...';
-
-  @override
-  String get restorePurchases => 'Restaurar';
-
-  @override
-  String get compareAllPlans => 'Comparar todos os planos';
-
-  @override
-  String get oneTimeTab => 'Único';
-
-  @override
-  String get payOnceKeepForever => 'Pague uma vez, mantenha para sempre';
-
-  @override
-  String get cloudSyncFreeTrial => 'Experimente grátis por 1 semana';
-
-  @override
-  String get cloudSyncFeature => 'Sync Nuvem';
-
-  @override
-  String get cloudSyncFamilyFeature => 'Sync Nuvem+';
 
   @override
   String get unableToLoadProducts => 'Não foi possível carregar os produtos.';
 
   @override
   String get noOfferingsAvailable => 'Nenhuma oferta disponível.';
-
-  @override
-  String purchaseFailed(String error) {
-    return 'Falha na compra: $error';
-  }
 
   @override
   String get hintProductExample => 'ex.: Molho de tomate orgânico';
@@ -5161,25 +3327,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get removeImage => 'Remover imagem';
 
   @override
-  String get tipsPlaceholder => 'Dicas, variações, instruções de armazenamento...';
-
-  @override
   String get totalCalories => 'Cal. totais';
 
   @override
   String get caloriesPerServing => 'Cal./porção';
 
   @override
-  String get totalNutrition => 'Total';
-
-  @override
   String get linkRecipe => 'Vincular receita';
-
-  @override
-  String get addIngredient => 'Adicionar ingrediente';
-
-  @override
-  String get searchRecipesToLink => 'Pesquisar receitas para vincular...';
 
   @override
   String linkToIngredient(String name) {
@@ -5190,14 +3344,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorSavingRecipe(String error) {
     return 'Erro ao salvar: $error';
   }
-
-  @override
-  String deleteSelectedCount(int count) {
-    return 'Excluir $count';
-  }
-
-  @override
-  String get takeAPhoto => 'Tirar uma foto';
 
   @override
   String get defaultLabel => 'Padrão';
@@ -5212,113 +3358,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get badgePinned => 'Fixado';
 
   @override
-  String get badgeRecentlyViewed => 'Visto recentemente';
-
-  @override
-  String get displayOptions => 'Opções de exibição';
-
-  @override
-  String get showMealPlan => 'Mostrar plano de refeições';
-
-  @override
-  String get showMealPlanSubtitle => 'Mostrar receitas planejadas para hoje';
-
-  @override
-  String get showPinnedRecipes => 'Mostrar receitas fixadas';
-
-  @override
-  String get showPinnedSubtitle => 'Mostrar receitas fixadas';
-
-  @override
-  String get showRecentHistory => 'Mostrar histórico recente';
-
-  @override
-  String get showRecentSubtitle => 'Mostrar receitas vistas recentemente';
-
-  @override
-  String versionLabel(String version) {
-    return 'Versão $version';
-  }
-
-  @override
-  String get measurementsUS => 'xícaras, colheres, onças, °F';
-
-  @override
-  String get measurementsMetric => 'mililitros, gramas, °C';
-
-  @override
-  String defaultRecipesImported(int count) {
-    return '$count receitas padrão importadas!';
-  }
-
-  @override
-  String get shoppingListGeneratorTitle => 'Gerador de lista de compras';
-
-  @override
-  String get exitShoppingListGeneratorQuestion => 'Sair do gerador?';
-
-  @override
   String reviewAndAddItems(int count) {
-    return 'Revisar e adicionar ($count itens)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens',
+      one: 'item',
+    );
+    return 'Revisar e adicionar ($count $_temp0)';
   }
-
-  @override
-  String addedTotalItemsToList(int count) {
-    return '$count itens adicionados à lista';
-  }
-
-  @override
-  String scaleMultiplier(String scale) {
-    return '${scale}x';
-  }
-
-  @override
-  String get printIngredients => 'Ingredientes';
-
-  @override
-  String get printInstructions => 'Instruções';
-
-  @override
-  String get printNotes => 'Notas';
-
-  @override
-  String printPrep(int minutes) {
-    return 'Preparo: $minutes min';
-  }
-
-  @override
-  String printCook(int minutes) {
-    return 'Cozimento: $minutes min';
-  }
-
-  @override
-  String get printFooter => 'Impresso do Recipe Spellbook';
-
-  @override
-  String printPage(int current, int total) {
-    return 'Página $current de $total';
-  }
-
-  @override
-  String get menuNavigation => 'NAVEGAÇÃO';
-
-  @override
-  String get menuImport => 'IMPORTAR';
-
-  @override
-  String get menuKitchenBuddyMode => 'MODO RPG';
-
-  @override
-  String get menuSocial => 'SOCIAL';
-
-  @override
-  String get menuApp => 'APLICATIVO';
-
-  @override
-  String get historyCount => 'Contagem de histórico';
-
-  @override
-  String get historyCountSubtitle => 'Número máximo de receitas recentes a exibir';
 
   @override
   String get restoreAllWarningsDesc => 'Isso reativará avisos de alergias para todas as receitas.';
@@ -5328,12 +3376,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get signInForPurchaseDesc => 'Uma conta é necessária antes da compra.';
-
-  @override
-  String get menuAchievements => 'Conquistas';
-
-  @override
-  String get menuLeaderboards => 'Classificações';
 
   @override
   String get requiresPremium => 'Requer Premium';
@@ -5362,12 +3404,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String deleteRecipesConfirm(int count) {
-    return 'Excluir $count receita(s)?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Excluir $count $_temp0?';
   }
 
   @override
   String courseSetForRecipes(int count) {
-    return 'Tipo definido para $count receita(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Tipo definido para $count $_temp0';
   }
 
   @override
@@ -5389,18 +3443,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signInDescription => 'Faça backup das suas receitas, sincronize entre dispositivos e desbloqueie recursos premium.';
 
   @override
-  String get signOutConfirmTitle => 'Sair?';
-
-  @override
-  String get signOutConfirmMessage => 'Suas receitas permanecem neste dispositivo. Você pode entrar de novo quando quiser para reativar a sincronização.';
-
-  @override
-  String get deleteAccountConfirmTitle => 'Excluir conta?';
-
-  @override
-  String get deleteAccountConfirmMessage => 'Isso exclui permanentemente sua conta.\n\nAs receitas locais NÃO serão excluídas.';
-
-  @override
   String planLabel(String label) {
     return 'Plano $label';
   }
@@ -5411,104 +3453,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String recipesMovedToTrash(int count) {
-    return '$count receita(s) movida(s) para a lixeira';
-  }
-
-  @override
   String recipesFavorited(int count) {
-    return '$count receita(s) adicionada(s) aos favoritos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas adicionadas',
+      one: 'receita adicionada',
+    );
+    return '$count $_temp0 aos favoritos';
   }
-
-  @override
-  String get upgradeRecipeSpellbook => 'Atualizar Recipe Spellbook';
-
-  @override
-  String get choosePlanSubtitle => 'Escolha o plano certo para sua cozinha';
-
-  @override
-  String get bestValue => 'MELHOR VALOR';
-
-  @override
-  String get save16Badge => 'ECONOMIZE 16%';
-
-  @override
-  String get monthly => 'Mensal';
 
   @override
   String get signInRequiredBeforePurchase => 'Login necessário antes da compra';
 
   @override
-  String get terms => 'Termos';
-
-  @override
-  String get privacy => 'Privacidade';
-
-  @override
-  String get comparePlans => 'Comparar planos';
-
-  @override
-  String get featureCloudSyncPersonal => 'Sync na nuvem (pessoal)';
-
-  @override
-  String get featurePhotosOnSteps => 'Fotos nas etapas';
-
-  @override
-  String get featureCloudStorageLimited => 'Armazenamento na nuvem: limitado';
-
-  @override
-  String get featureFamilySharing5 => 'Compartilhamento familiar (30 membros)';
-
-  @override
-  String get featureCloudStorage => 'Armazenamento na nuvem';
-
-  @override
-  String get featureSharedLists => 'Listas de compras compartilhadas';
-
-  @override
-  String get featureSharedCookbooks => 'Livros de receitas compartilhados';
-
-  @override
-  String get featureSharedMealPlan => 'Plano de refeições compartilhado';
-
-  @override
-  String get featureAutoBackups => 'Backups automáticos';
-
-  @override
-  String get featureFamilySharing10 => 'Compartilhamento familiar (10 membros)';
-
-  @override
-  String get featurePrioritySync => 'Sincronização prioritária';
-
-  @override
-  String get featureFutureAdvanced => 'Futuros recursos avançados incluídos';
-
-  @override
-  String get tierCloudSync => 'Cloud\nSync';
-
-  @override
-  String get tierCloudSyncPlus => 'Cloud\nSync+';
-
-  @override
-  String get comparePrice => 'Preço';
-
-  @override
-  String get compareDeviceTransfer => 'Transferência de dispositivo';
-
-  @override
-  String get qrCode => 'Código QR';
-
-  @override
-  String get cloud => 'Nuvem';
-
-  @override
-  String get comparePhotoStorage => 'Armazenamento de fotos';
-
-  @override
   String get compareStepPhotos => 'Fotos de etapas';
-
-  @override
-  String get compareFamilySharing => 'Compartilhamento familiar';
 
   @override
   String get compareSharedLists => 'Listas compartilhadas';
@@ -5523,28 +3482,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get compareBackups => 'Backups';
 
   @override
-  String get compareCloudStorage => 'Armazenamento na nuvem';
-
-  @override
-  String get compareCloudStorageBasic => 'Básico';
-
-  @override
-  String get compareCloudStorageStandard => 'Padrão';
-
-  @override
-  String get compareCloudStorageExtended => 'Estendido';
-
-  @override
-  String get printOf => 'de';
-
-  @override
   String get printRecipe => 'Imprimir';
-
-  @override
-  String get stackedLayout => 'Layout empilhado';
-
-  @override
-  String get tabbedLayout => 'Layout em abas';
 
   @override
   String get printLabelIngredients => 'Ingredientes';
@@ -5589,9 +3527,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get learnMore => 'Saiba mais';
 
   @override
-  String get retry => 'Tentar novamente';
-
-  @override
   String get upgrade => 'Atualizar';
 
   @override
@@ -5601,25 +3536,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mealTypeDessert => 'Sobremesa';
 
   @override
-  String get noContentToSave => 'Nenhum conteúdo para salvar';
-
-  @override
-  String get recipeSaved => 'Receita salva!';
-
-  @override
   String get qrScanningMobileOnly => 'O escaneamento de QR só está disponível no celular.';
 
   @override
-  String get communityComingSoon => 'Recursos de comunidade chegando em breve!';
-
-  @override
-  String somethingWentWrong(String error) {
-    return 'Algo deu errado: $error';
-  }
-
-  @override
   String starterRecipesAdded(int count) {
-    return '$count receitas iniciais adicionadas! 🎉';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas iniciais adicionadas',
+      one: 'receita inicial adicionada',
+    );
+    return '$count $_temp0! 🎉';
   }
 
   @override
@@ -5638,9 +3565,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get addDayToShoppingList => 'Adicionar dia à lista';
-
-  @override
-  String get sendDayToShoppingList => 'Enviar dia à lista';
 
   @override
   String get sectionSchedule => 'Agenda';
@@ -5680,7 +3604,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count refeições removidas',
-      one: '1 refeição removida',
+      one: '$count refeição removida',
     );
     return '$_temp0';
   }
@@ -5695,9 +3619,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plannerMoveToDate => 'Mover para a data';
-
-  @override
-  String get weekStartsOn => 'A semana começa em';
 
   @override
   String get monday => 'Segunda-feira';
@@ -5721,58 +3642,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSurpriseMe => 'Mostrar cartão \'Surpreenda-me\'';
 
   @override
-  String get settingsSurpriseMeSubtitle => 'Mostrar cartão de sugestão de receita na tela inicial';
-
-  @override
   String get settingsNotifications => 'Notificações';
 
   @override
-  String get settingsNotifCooking => 'Lembretes de cozinha';
-
-  @override
-  String get settingsNotifCookingSubtitle => 'Alertas do plano de refeições e lembretes de cozinha';
-
-  @override
   String get settingsNotifCommunity => 'Novidades da comunidade';
-
-  @override
-  String get settingsNotifCommunitySubtitle => 'Downloads, avaliações e comentários nas suas receitas';
-
-  @override
-  String get settingsNotifAchievements => 'Conquistas';
-
-  @override
-  String get settingsNotifAchievementsSubtitle => 'Conquistas desbloqueadas e alertas de marcos';
-
-  @override
-  String get settingsNotifBuddy => 'Lembretes do Kitchen Buddy';
-
-  @override
-  String get settingsNotifBuddySubtitle => 'Sequências de login e bônus de moedas do Kitchen Buddy';
-
-  @override
-  String get settingsNotifManagePreferences => 'Gerenciar preferências de notificação';
 
   @override
   String get settingsNotifNewDownloads => 'Novos downloads';
 
   @override
   String get settingsNotifNewDownloadsSubtitle => 'Quando alguém baixa sua receita publicada';
-
-  @override
-  String get settingsNotifRatingUpdates => 'Atualizações de avaliação';
-
-  @override
-  String get settingsNotifRatingUpdatesSubtitle => 'Quando sua receita publicada recebe uma nova avaliação';
-
-  @override
-  String get settingsNotifComments => 'Comentários';
-
-  @override
-  String get settingsNotifCommentsSubtitle => 'Quando alguém comenta na sua receita';
-
-  @override
-  String get settingsNotifSyncNote => 'As preferências de notificação são sincronizadas com sua conta.';
 
   @override
   String get tuesday => 'Terça-feira';
@@ -5820,18 +3699,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String shoppingAddError(String message) {
-    return 'Erro: $message';
-  }
-
-  @override
   String get editCookbook => 'Editar livro';
 
   @override
   String get newCookbook => 'Novo livro';
-
-  @override
-  String get tapToAddCoverImage => 'Toque para adicionar imagem de capa';
 
   @override
   String get cookbookDescriptionLabel => 'Descrição';
@@ -5864,7 +3735,13 @@ class AppLocalizationsPt extends AppLocalizations {
       other: 'receitas',
       one: 'receita',
     );
-    return 'Este livro contém $count $_temp0. Elas serão movidas para a lixeira.\n\nTem certeza que deseja excluir \"$name\"?';
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Elas serão movidas',
+      one: 'Ela será movida',
+    );
+    return 'Este livro contém $count $_temp0. $_temp1 para a lixeira.\n\nTem certeza que deseja excluir \"$name\"?';
   }
 
   @override
@@ -5887,28 +3764,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareCookbook => 'Compartilhar livro';
 
   @override
-  String get cookbookEmpty => 'Este livro não tem receitas para compartilhar';
-
-  @override
-  String get recipes => 'receitas';
-
-  @override
-  String get sendSuggestion => 'Enviar sugestão';
-
-  @override
-  String get sendSuggestionSubtitle => 'Ajude-nos a melhorar o Recipe Spellbook';
-
-  @override
-  String get reportBug => 'Reportar bug';
-
-  @override
-  String get reportBugSubtitle => 'Algo não está funcionando?';
-
-  @override
   String get joinDiscord => 'Entrar no nosso Discord';
-
-  @override
-  String get joinDiscordSubtitle => 'Obtenha ajuda e compartilhe receitas';
 
   @override
   String get mealTypeAppetizer => 'Entrada';
@@ -5947,16 +3803,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutPrivacyPolicy => 'Política de privacidade';
 
   @override
-  String get aboutPrivacyPolicySub => 'Como tratamos seus dados';
-
-  @override
   String get aboutTermsOfService => 'Termos de serviço';
-
-  @override
-  String get aboutTermsOfServiceSub => 'Termos de uso';
-
-  @override
-  String get aboutCommunity => 'Comunidade';
 
   @override
   String get aboutCommunitySub => 'Entrar em nosso servidor Discord';
@@ -5965,25 +3812,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutReportBug => 'Reportar bug';
 
   @override
-  String get aboutReportBugSub => 'Ajude-nos a melhorar o aplicativo';
-
-  @override
   String get aboutRateApp => 'Avaliar o aplicativo';
-
-  @override
-  String get aboutRateAppSub => 'Deixar uma avaliação na loja';
 
   @override
   String get aboutLicenses => 'Licenças de código aberto';
 
   @override
-  String get aboutLicensesSub => 'Softwares de terceiros usados';
-
-  @override
   String get sortOrder => 'Ordem de classificação';
-
-  @override
-  String get ingredientAddHeader => 'Adicionar cabeçalho';
 
   @override
   String get saveAsRecipe => 'Salvar como receita';
@@ -6010,15 +3845,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exportCourses => 'Tipos de prato personalizados';
 
   @override
-  String get createRecipeManually => 'Ou criar uma receita manualmente';
-
-  @override
-  String get transferYourRecipes => 'Transfira suas receitas';
-
-  @override
-  String get transferUpgradeBanner => 'Quer sincronização automática? Atualize para Premium para sincronização na nuvem em todos os seus dispositivos.';
-
-  @override
   String get transferCodeLength => 'O código deve ter 6 caracteres';
 
   @override
@@ -6034,19 +3860,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transferItemShoppingLists => 'Listas de compras';
 
   @override
-  String get transferItemSettings => 'Configurações do app';
-
-  @override
-  String get transferItemAccount => 'Login da conta (se o remetente estiver conectado)';
-
-  @override
   String get codeCopied => 'Código copiado!';
 
   @override
   String get transferTitle => 'Transferir Dados';
-
-  @override
-  String get transferReceiveSubtitle => 'Insira um código ou escaneie o QR do dispositivo emissor';
 
   @override
   String get transferPreparing => 'Preparando seus dados...';
@@ -6074,7 +3891,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fotos não couberam na transferência e ficam neste dispositivo.',
-      one: '1 foto não coube na transferência e fica neste dispositivo.',
+      one: '$count foto não coube na transferência e fica neste dispositivo.',
     );
     return '$_temp0 Para mover tudo com todas as fotos, não use este código. Em vez disso, use Exportar dados nas Configurações deste dispositivo e Importar dados no outro.';
   }
@@ -6088,7 +3905,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fotos não cabem em uma transferência e ficariam neste dispositivo.',
-      one: '1 foto não cabe em uma transferência e ficaria neste dispositivo.',
+      one: '$count foto não cabe em uma transferência e ficaria neste dispositivo.',
     );
     return '$_temp0 Um arquivo de backup leva todas as fotos: cancele e use Exportar dados nas Configurações deste dispositivo e Importar dados no outro. Use um ou outro. Um backup importado depois de uma transferência adiciona todas as receitas uma segunda vez.';
   }
@@ -6108,7 +3925,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas já estavam neste dispositivo e foram mantidas como estavam.',
-      one: '1 receita já estava neste dispositivo e foi mantida como estava.',
+      one: '$count receita já estava neste dispositivo e foi mantida como estava.',
     );
     return '$_temp0';
   }
@@ -6162,40 +3979,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transferPointCamera => 'Aponte para o código QR do dispositivo emissor';
 
   @override
-  String get labelPrepMin => 'Preparo (min)';
-
-  @override
-  String get labelCookMin => 'Cozimento (min)';
-
-  @override
-  String get labelTotalCal => 'Cal totais';
-
-  @override
-  String get labelCalPerServing => 'Cal/porção';
-
-  @override
   String get tooltipViewSize => 'Tamanho da visualização';
-
-  @override
-  String get pantryClearTitle => 'Limpar despensa?';
 
   @override
   String get pantryAddHint => 'Adicionar item à despensa...';
 
   @override
-  String get pantryAddStaples => 'Adicionar todos os básicos';
-
-  @override
   String get pantrySearchHint => 'Pesquisar na despensa...';
-
-  @override
-  String get settingsRecipesShopping => 'Receitas e Compras';
-
-  @override
-  String get settingsAdvanced => 'Configurações Avançadas';
-
-  @override
-  String get settingsAdvancedSubtitle => 'Tags, tipos de prato, categorias e mais';
 
   @override
   String get settingsRestoreDefaults => 'Restaurar receitas padrão';
@@ -6213,19 +4003,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsDeleteDataSubtitle => 'Apagar dados do app ou da nuvem';
 
   @override
-  String get settingsUpgradeSubtitle => 'Sync na nuvem, fotos e mais';
-
-  @override
   String get settingsTextSizeSubtitle => 'Ajustar o tamanho do texto em todo o app';
 
   @override
-  String get settingsGoogleOrApple => 'Google ou Apple';
-
-  @override
   String get alwaysVisible => 'Sempre visível';
-
-  @override
-  String get chartNumbers => 'Números';
 
   @override
   String get chartDonut => 'Rosca';
@@ -6240,9 +4021,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionCustomScale => 'Escala Personalizada';
 
   @override
-  String get nutritionScaleLabel => 'Multiplicador de escala';
-
-  @override
   String get nutritionScaleHint => 'ex.: 0,5, 1,5, 3,0';
 
   @override
@@ -6253,9 +4031,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get calAbbrev => 'Cal';
-
-  @override
-  String get nutritionServingSizeHint => 'ex.: 1 xícara, 100g';
 
   @override
   String get shoppingExportList => 'Exportar lista';
@@ -6336,31 +4111,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mealPlanThisWeekend => 'Este Fim de Semana';
 
   @override
-  String get menuKitchenBuddy => 'Perfil RPG';
-
-  @override
-  String get menuTools => 'Ferramentas';
-
-  @override
-  String get menuSupport => 'Suporte';
-
-  @override
-  String get menuHowCanWeHelp => 'Como podemos ajudar?';
-
-  @override
-  String get menuGetInTouch => 'Entre em contato ou consulte nossos guias.';
-
-  @override
   String get menuVisitWebsite => 'Visitar nosso Site';
-
-  @override
-  String get feedbackTitleLabel => 'Título';
-
-  @override
-  String get feedbackDetailsLabel => 'Detalhes';
-
-  @override
-  String get feedbackDescriptionLabel => 'Descrição';
 
   @override
   String get menuSigningIn => 'Entrando…';
@@ -6372,9 +4123,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagsSave => 'Salvar Tags';
 
   @override
-  String get recipeFieldCategories => 'Categorias';
-
-  @override
   String get selectCategories => 'Selecionar categorias';
 
   @override
@@ -6384,34 +4132,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noMatchesFound => 'Nenhuma correspondência encontrada';
 
   @override
-  String get taxonomyAddCategoryNew => 'Adicionar como nova categoria';
-
-  @override
-  String get ingredientSubstitutionsTitle => 'Substituições de Ingredientes';
-
-  @override
   String get ingredientSubstitutionsSearch => 'Pesquisar um ingrediente...';
 
   @override
   String get ingredientSubstitutionsSearchAll => 'Pesquisar todas as substituições';
-
-  @override
-  String get ingredientName => 'Nome do Ingrediente';
-
-  @override
-  String get ingredientNameHint => 'ex.: cúrcuma, tahini, missô';
-
-  @override
-  String get ingredientBulkHint => 'Insira um ingrediente por linha:\n\n2 xícaras de farinha\n1 col. chá de sal\n3 ovos';
-
-  @override
-  String get viewPlans => 'Ver Planos';
-
-  @override
-  String get renewsLabel => 'Renova';
-
-  @override
-  String get upgradeToProUnlock => 'Atualize para Pro para desbloquear';
 
   @override
   String get kitchenBuddyTitle => 'Kitchen Buddy';
@@ -6505,44 +4229,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textSizeExtraLarge => 'Extra Grande';
 
   @override
-  String get resetDataClearedDesc => 'Todos os dados foram limpos com sucesso.\n\nGostaria de importar as 10 receitas iniciais padrão?';
-
-  @override
-  String get yesImport => 'Sim, importar';
-
-  @override
-  String get importingDefaultRecipes => 'Importando receitas padrão...';
-
-  @override
-  String get checking => 'Verificando...';
-
-  @override
-  String get connectedTapToManage => 'Conectado • Toque para gerenciar';
-
-  @override
-  String get notConnected => 'Não conectado';
-
-  @override
-  String get tapToSignIn => 'Toque para entrar';
-
-  @override
-  String get noneSelected => 'Nenhum Selecionado';
-
-  @override
-  String get partialBackup => 'Backup Parcial';
-
-  @override
-  String get settingsShopping => 'Compras e Planejamento';
-
-  @override
-  String get settingsManage => 'Gerenciar';
-
-  @override
   String get manageTags => 'Gerenciar Tags';
 
   @override
   String tagsApplied(int count) {
-    return '$count tags aplicadas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'tags aplicadas',
+      one: 'tag aplicada',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6555,14 +4252,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String tagsRecipeCount(int count) {
-    return '$count receitas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String get communityMyPublications => 'Minhas Publicações';
-
-  @override
-  String get communitySearchCookbooks => 'Pesquisar livros...';
 
   @override
   String get communitySortRecent => 'Recentes';
@@ -6588,16 +4288,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityPublish => 'Publicar';
 
   @override
-  String communityByPublisher(String name) {
-    return 'por $name';
-  }
-
-  @override
-  String communityRecipeCount(int count) {
-    return '$count receitas';
-  }
-
-  @override
   String get communityPublishCookbook => 'Publicar Livro';
 
   @override
@@ -6613,36 +4303,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityNoCookbooksToPublish => 'Nenhum livro para publicar';
 
   @override
-  String get communityPublishInfo => 'Os livros precisam de pelo menos 5 receitas para publicar. Suas receitas serão compartilhadas como um snapshot, atualizações não serão sincronizadas.';
-
-  @override
-  String get communitySelectCookbook => 'Selecione um livro para publicar';
-
-  @override
   String communityNeedMinRecipes(int count) {
     return 'Necessário pelo menos 5 receitas para publicar (tem $count)';
   }
 
   @override
-  String get communityPublishConfirmTitle => 'Publicar na Comunidade?';
-
-  @override
-  String communityPublishConfirmMessage(String name, int count) {
-    return 'Isso compartilhará \"$name\" ($count receitas) publicamente. Qualquer pessoa poderá ver e baixar.\n\nVocê pode despublicar a qualquer momento.';
-  }
-
-  @override
-  String communityPublishSuccess(String name) {
-    return '\"$name\" publicado na comunidade!';
-  }
-
-  @override
   String get communityPublishFailed => 'Falha ao publicar';
-
-  @override
-  String communityRecipeCountNeedMore(int count) {
-    return '$count receitas (precisa de 5+)';
-  }
 
   @override
   String get communityNoPublicationsYet => 'Nenhuma publicação ainda';
@@ -6654,28 +4320,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityUnpublish => 'Despublicar';
 
   @override
-  String get communityUnpublishConfirmTitle => 'Despublicar?';
-
-  @override
-  String communityUnpublishConfirmMessage(String title) {
-    return 'Remover \"$title\" da comunidade? Quem já baixou manterá sua cópia.';
-  }
-
-  @override
   String communityUnpublishSuccess(String title) {
     return '\"$title\" despublicado';
   }
 
   @override
   String get communityUnpublishFailed => 'Falha ao despublicar';
-
-  @override
-  String get communityRemovedByModeration => 'Removido por moderação';
-
-  @override
-  String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount receitas, $downloadCount downloads, $timeAgo';
-  }
 
   @override
   String get communityPublicationNotFound => 'Publicação não encontrada';
@@ -6699,9 +4349,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityReportOther => 'Outro';
 
   @override
-  String get communityReportSuccess => 'Denúncia enviada. Obrigado!';
-
-  @override
   String get communitySignInToReport => 'Entre para denunciar conteúdo';
 
   @override
@@ -6709,24 +4356,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityDownloadSuccess(String title, int count) {
-    return '\"$title\" baixado, $count receitas adicionadas!';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas adicionadas',
+      one: 'receita adicionada',
+    );
+    return '\"$title\" baixado, $count $_temp0!';
   }
-
-  @override
-  String communityDownloadFailedError(String error) {
-    return 'Falha no download: $error';
-  }
-
-  @override
-  String communityDownloadCount(int count) {
-    return '$count downloads';
-  }
-
-  @override
-  String get communityDownloading => 'Baixando...';
-
-  @override
-  String get communityDownloadToMyCookbooks => 'Baixar para Meus Livros';
 
   @override
   String communityPrepTime(int minutes) {
@@ -6740,12 +4377,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityServingsCount(int count) {
-    return '$count porções';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'porções',
+      one: 'porção',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String communityIngredientCount(int count) {
-    return '$count ingredientes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ingredientes',
+      one: 'ingrediente',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -6779,12 +4428,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get savingLabel => 'Salvando...';
 
   @override
-  String get emptyHeader => '(cabeçalho vazio)';
-
-  @override
-  String get emptyIngredient => '(ingrediente vazio)';
-
-  @override
   String get recipeUpdated => 'Receita atualizada!';
 
   @override
@@ -6809,7 +4452,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String stepsWillBeRemoved(int count) {
-    return 'Estes $count passos serão removidos permanentemente.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Estes $count passos serão removidos',
+      one: 'Este passo será removido',
+    );
+    return '$_temp0 permanentemente.';
   }
 
   @override
@@ -6818,7 +4467,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count passos',
-      one: '1 passo',
+      one: '$count passo',
     );
     return '$_temp0';
   }
@@ -6830,15 +4479,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get instructionsAddStepsGuide => 'Adicione passos para guiar a receita';
 
   @override
-  String get pinchToZoomPreview => 'Beliscar para ampliar. É assim que sua foto ficará';
-
-  @override
   String ingredientCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count ingredientes',
-      one: '1 ingrediente',
+      one: '$count ingrediente',
     );
     return '$_temp0';
   }
@@ -6848,12 +4494,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ingredientTip => 'Dica: Insira um ingrediente por linha. Pressione Enter após cada ingrediente.';
-
-  @override
-  String get cookbookEditSubtitle => 'Renomear, foto de capa';
-
-  @override
-  String get shareCookbookSubtitle => 'Link, família ou comunidade';
 
   @override
   String shareNamedCookbook(String name) {
@@ -6916,22 +4556,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get upgradeButton => 'Atualizar';
 
   @override
-  String publishMinRecipes(int count) {
-    return 'Necessário pelo menos 10 receitas para publicar (tem $count)';
-  }
-
-  @override
-  String get publishConfirmTitle => 'Publicar na Comunidade?';
-
-  @override
-  String publishConfirmMessage(String name, int count) {
-    return '\"$name\" ($count receitas) será visível publicamente. Qualquer pessoa pode ver e baixar.\n\nVocê pode removê-lo a qualquer momento em Comunidade → Minhas Publicações.';
-  }
-
-  @override
-  String get publishButton => 'Publicar';
-
-  @override
   String get selectCourse => 'Selecionar Tipo de Prato';
 
   @override
@@ -6972,11 +4596,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importingRecipe => 'Importando receita…';
 
   @override
-  String errorWithMessage(String message) {
-    return 'Erro: $message';
-  }
-
-  @override
   String get minutesPrepSuffix => 'min prep';
 
   @override
@@ -6994,9 +4613,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familyCopyLink => 'Copiar Link';
 
   @override
-  String get familyCreate => 'Criar Família';
-
-  @override
   String get familyCreateFailed => 'Falha ao criar família';
 
   @override
@@ -7009,28 +4625,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familyDelete => 'Excluir Família';
 
   @override
-  String get familyDeleteConfirm => 'Tem certeza que deseja excluir esta família? Todos os membros serão removidos.';
-
-  @override
   String get familyDeleted => 'Família excluída';
-
-  @override
-  String get familyEnterInviteCode => 'Inserir código de convite';
 
   @override
   String get familyInvite => 'Convidar Membros';
 
   @override
-  String get familyJoinAction => 'Entrar';
-
-  @override
   String get familyJoinFailed => 'Falha ao entrar na família';
-
-  @override
-  String get familyJoinTitle => 'Entrar na Família';
-
-  @override
-  String get familyJoinWithCode => 'Entrar com Código';
 
   @override
   String familyJoined(String familyName) {
@@ -7042,9 +4643,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get familyLeaveAction => 'Sair';
-
-  @override
-  String get familyLeaveConfirm => 'Tem certeza que deseja sair desta família?';
 
   @override
   String get familyLeft => 'Saiu da família';
@@ -7065,7 +4663,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String familyMembersCount(int current, int max) {
-    return '$current de $max membros';
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'membros',
+      one: 'membro',
+    );
+    return '$current de $max $_temp0';
   }
 
   @override
@@ -7075,18 +4679,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familyNewCodeGenerated => 'Novo código de convite gerado';
 
   @override
-  String get familyOwner => 'PROPRIETÁRIO';
-
-  @override
   String get familyRegenerateCode => 'Regenerar Código';
 
   @override
   String get familyRemoveMember => 'Remover Membro';
-
-  @override
-  String familyRemoveMemberConfirm(String displayName) {
-    return 'Remover $displayName da família?';
-  }
 
   @override
   String get familyRename => 'Renomear Família';
@@ -7134,19 +4730,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get integrationsConnectedManage => 'Conectado - Toque para gerenciar';
 
   @override
-  String get integrationsNotConnected => 'Não conectado';
-
-  @override
   String get integrationsTapToSignIn => 'Toque para entrar';
 
   @override
   String get nutritionCalculateFromEdit => 'Calcular pela tela de edição';
-
-  @override
-  String get nutritionCaloriesAlwaysShow => 'Sempre mostrar calorias';
-
-  @override
-  String get nutritionChartStyle => 'Estilo do Gráfico';
 
   @override
   String get nutritionResetDefaults => 'Redefinir para Padrão';
@@ -7158,35 +4745,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionTapToCalculate => 'Toque para calcular nutrição';
 
   @override
-  String get nutritionVisibleNutrients => 'Nutrientes Visíveis';
-
-  @override
-  String pantryAddedStaples(int count) {
-    return '$count básicos adicionados à despensa';
-  }
-
-  @override
-  String get pantryClearAll => 'Limpar Tudo';
-
-  @override
-  String get pantryClearMessage => 'Remover todos os itens da sua despensa?';
-
-  @override
-  String get pantryCommonStaples => 'Básicos Comuns';
-
-  @override
-  String get pantryEmpty => 'Sua despensa está vazia';
-
-  @override
-  String get pantryEmptySubtitle => 'Adicione itens que você sempre tem em mãos';
-
-  @override
   String get pantryInfoMessage => 'Itens na sua despensa serão excluídos das listas de compras ao adicionar ingredientes de receitas.';
-
-  @override
-  String pantryItemCount(int count) {
-    return '$count itens';
-  }
 
   @override
   String get mealPlanAddTitle => 'Adicionar ao plano de refeições';
@@ -7282,7 +4841,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count porções',
-      one: '1 porção',
+      one: '$count porção',
     );
     return '$_temp0';
   }
@@ -7296,18 +4855,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString salvamentos',
-      one: '1 salvamento',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String countPhotos(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fotos',
-      one: '1 foto',
+      one: '$countString salvamento',
     );
     return '$_temp0';
   }
@@ -7330,7 +4878,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String filterApply(int count) {
-    return 'Mostrar $count resultados';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'resultados',
+      one: 'resultado',
+    );
+    return 'Mostrar $count $_temp0';
   }
 
   @override
@@ -7338,17 +4892,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get previewSavedRecipe => 'Salva';
-
-  @override
-  String cookbookDownloadAll(int count) {
-    return 'Baixar todas as $count receitas';
-  }
-
-  @override
-  String get cookbookChooseRecipes => 'Escolher receitas';
-
-  @override
-  String get cookbookInside => 'NESTE LIVRO';
 
   @override
   String cookbookSize(String size) {
@@ -7370,15 +4913,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get publicationPushUpdate => 'Publicar atualização';
 
   @override
-  String get publicationChanged => 'Alterado';
-
-  @override
   String publicationsChangedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count livros alterados desde a publicação',
-      one: '1 livro alterado desde a publicação',
+      one: '$count livro alterado desde a publicação',
     );
     return '$_temp0';
   }
@@ -7392,7 +4932,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Atualizar $count livros?',
-      one: 'Atualizar 1 livro?',
+      one: 'Atualizar $count livro?',
     );
     return '$_temp0';
   }
@@ -7428,7 +4968,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count atualizados',
-      one: '1 atualizado',
+      one: '$count atualizado',
     );
     return '$_temp0';
   }
@@ -7439,7 +4979,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count já estavam em dia',
-      one: '1 já estava em dia',
+      one: '$count já estava em dia',
     );
     return '$_temp0';
   }
@@ -7450,7 +4990,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count não estão vinculados a um livro neste dispositivo. Atualize-os um por um com Publicar atualização.',
-      one: '1 não está vinculado a um livro neste dispositivo. Atualize-o separadamente com Publicar atualização.',
+      one: '$count não está vinculado a um livro neste dispositivo. Atualize-o separadamente com Publicar atualização.',
     );
     return '$_temp0';
   }
@@ -7461,7 +5001,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count não puderam ser atualizados:',
-      one: '1 não pôde ser atualizado:',
+      one: '$count não pôde ser atualizado:',
     );
     return '$_temp0';
   }
@@ -7472,7 +5012,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Mais $count não foram atualizados. Use Atualizar todos os alterados de novo para terminar.',
-      one: 'Mais 1 não foi atualizado. Use Atualizar todos os alterados de novo para terminar.',
+      one: 'Mais $count não foi atualizado. Use Atualizar todos os alterados de novo para terminar.',
     );
     return '$_temp0';
   }
@@ -7490,23 +5030,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get publicationNotRated => 'Sem avaliação';
 
   @override
-  String get publicationStatRecipes => 'receitas';
-
-  @override
-  String get publicationStatSaves => 'salvamentos';
-
-  @override
-  String get publicationStatRating => 'avaliação';
-
-  @override
-  String unpublishConfirmTitle(String name) {
-    return 'Despublicar $name?';
-  }
-
-  @override
-  String get unpublishCancel => 'Manter publicado';
-
-  @override
   String get communityKindRecipe => 'Receita';
 
   @override
@@ -7516,32 +5039,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get preparationTitle => 'Modo de preparo';
 
   @override
-  String get settingsBrowseCommunity => 'Explorar Comunidade';
-
-  @override
-  String get settingsBrowseCommunitySubtitle => 'Descobrir livros públicos';
-
-  @override
-  String get settingsCommunity => 'Comunidade';
-
-  @override
   String get settingsFamily => 'Família';
-
-  @override
-  String get settingsIntegrations => 'Integrações';
-
-  @override
-  String get settingsMyPublications => 'Minhas Publicações';
-
-  @override
-  String get settingsMyPublicationsSubtitle => 'Gerenciar seus livros publicados';
 
   @override
   String get settingsShoppingPlanning => 'Compras e Planejamento';
 
   @override
   String shoppingAddCountItems(int count) {
-    return 'Adicionar $count itens';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens',
+      one: 'item',
+    );
+    return 'Adicionar $count $_temp0';
   }
 
   @override
@@ -7587,7 +5098,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shoppingCurrentOfTotal(int current, int total) {
-    return '$current de $total itens';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'itens',
+      one: 'item',
+    );
+    return '$current de $total $_temp0';
   }
 
   @override
@@ -7609,12 +5126,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String shoppingExportTitle(String name) {
     return 'Exportar \"$name\"';
   }
-
-  @override
-  String get shoppingFamilyShare => 'Compartilhamento Familiar';
-
-  @override
-  String get shoppingFamilyShareSubtitle => 'Compartilhar lista com família ou link de uso único';
 
   @override
   String get shoppingFromPhoto => 'De foto';
@@ -7645,12 +5156,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shoppingIngredientsAvailable(int count) {
-    return '$count ingredientes disponíveis';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ingredientes disponíveis',
+      one: 'ingrediente disponível',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String shoppingItemsAddedCount(int count) {
-    return '$count itens adicionados';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens adicionados',
+      one: 'item adicionado',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -7658,17 +5181,35 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shoppingItemsCopiedToClipboard(int count) {
-    return '$count itens copiados para a área de transferência';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens copiados',
+      one: 'item copiado',
+    );
+    return '$count $_temp0 para a área de transferência';
   }
 
   @override
   String shoppingItemsInCart(int count, String provider) {
-    return '$count itens no seu carrinho $provider';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens',
+      one: 'item',
+    );
+    return '$count $_temp0 no seu carrinho $provider';
   }
 
   @override
   String shoppingItemsOnInstacartList(int count) {
-    return '$count itens na sua lista Instacart';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'itens',
+      one: 'item',
+    );
+    return '$count $_temp0 na sua lista Instacart';
   }
 
   @override
@@ -7709,9 +5250,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingTapToCreateShoppableList => 'Toque para criar uma lista de compras';
 
   @override
-  String get swipeToSwitch => 'Deslize para mudar de seção';
-
-  @override
   String get syncFailed => 'Falha na sincronização';
 
   @override
@@ -7738,41 +5276,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textSizePreview => 'Visualização';
 
   @override
-  String get transferDeviceDesktop => 'computador';
-
-  @override
-  String get transferDeviceMobileApp => 'app móvel';
-
-  @override
-  String get transferDeviceThisDevice => 'este dispositivo';
-
-  @override
-  String transferExplanation(String currentDevice, String targetDevice) {
-    return 'Mova todas as suas receitas, livros e planos de refeições de $currentDevice para seu $targetDevice. Esta é uma cópia única, não uma sincronização.';
-  }
-
-  @override
   String transferImportedSuccess(int count) {
-    return '$count itens importados com sucesso.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens importados com sucesso.',
+      one: '$count item importado com sucesso.',
+      zero: 'Nada novo foi importado.',
+    );
+    return '$_temp0';
   }
 
   @override
   String get transferOr => 'OU';
-
-  @override
-  String transferReceiveOn(String device) {
-    return 'Receber em $device';
-  }
-
-  @override
-  String transferSendFrom(String device) {
-    return 'Enviar de $device';
-  }
-
-  @override
-  String transferSendSubtitle(String device) {
-    return 'Gere um código para seu $device receber';
-  }
 
   @override
   String get importGuidesTitle => 'Guias de Importação';
@@ -7781,78 +5297,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importGuidesOpenInBrowser => 'Abrir guias no navegador';
 
   @override
-  String get importGuideHeroTitle => 'Traga suas receitas de qualquer lugar';
-
-  @override
-  String get importGuideHeroSubtitle => 'Toque em qualquer guia abaixo para instruções passo a passo com capturas de tela.';
-
-  @override
-  String get importGuideQuickTipLabel => 'Dica rápida';
-
-  @override
-  String get importGuideQuickTipText => 'A forma mais rápida? Copie qualquer link de receita e compartilhe com o Recipe Spellbook. Funciona em quase qualquer app.';
-
-  @override
-  String get importGuideWebButton => 'Web';
-
-  @override
   String get importGuideFollowInBrowser => 'Acompanhar no navegador';
 
   @override
-  String get importGuideTagPopular => 'Popular';
-
-  @override
-  String get importGuideTagEasiest => 'Mais fácil';
-
-  @override
-  String get importGuideDifficultyEasy => 'Fácil';
-
-  @override
-  String get importGuideDifficultyMedium => 'Médio';
-
-  @override
-  String get importGuideTime15Sec => '15 seg';
-
-  @override
-  String get importGuideTime30Sec => '30 seg';
-
-  @override
-  String get importGuideTime1Min => '1 min';
-
-  @override
-  String get importGuideTime2To5Min => '2-5 min';
-
-  @override
   String importGuideStepsCount(int count) {
-    return '$count passos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'passos',
+      one: 'passo',
+    );
+    return '$count $_temp0';
   }
 
   @override
-  String get importGuideCategorySocial => 'Redes Sociais';
-
-  @override
-  String get importGuideCategoryWebsites => 'Sites';
-
-  @override
-  String get importGuideCategoryPhotos => 'Fotos e Arquivos';
-
-  @override
   String get importGuideCategoryOtherApps => 'Outros Apps de Receitas';
-
-  @override
-  String get importGuideCategoryAi => 'Importação por IA';
-
-  @override
-  String get importGuideTagNew => 'Novo';
-
-  @override
-  String get importGuideScreenshotNeeded => 'Captura de tela necessária';
-
-  @override
-  String get importGuideGifNeeded => 'GIF necessário';
-
-  @override
-  String get importGuideVideoNeeded => 'Vídeo necessário';
 
   @override
   String get importGuideInstagramTitle => 'Instagram';
@@ -8242,12 +5701,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get faqTitle => 'FAQ';
 
   @override
-  String get faqHeroTitle => 'Perguntas frequentes';
-
-  @override
-  String get faqHeroSubtitle => 'Encontre respostas e guias passo a passo para funcionalidades comuns.';
-
-  @override
   String get faqHowToGuides => 'Guias práticos';
 
   @override
@@ -8258,7 +5711,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String faqStepsCount(int count) {
-    return '$count passos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'passos',
+      one: 'passo',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8277,7 +5736,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get faqAddHeadersStep2Title => 'Adicione um cabeçalho';
 
   @override
-  String get faqAddHeadersStep2Desc => 'Toque no botão \'Adicionar Cabeçalho\' para inserir um cabeçalho de seção.';
+  String get faqAddHeadersStep2Desc => 'Toque em Seção abaixo dos ingredientes, ou em Adicionar seção abaixo dos passos.';
 
   @override
   String get faqAddHeadersStep3Title => 'Abra o menu do cabeçalho';
@@ -8289,10 +5748,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get faqAddHeadersStep4Title => 'Reordene seus cabeçalhos';
 
   @override
-  String get faqAddHeadersStep4Desc => 'Toque em Ordem de Classificação para reorganizar. Arraste a alça ≡ para mover cabeçalhos para cima ou para baixo.';
-
-  @override
-  String get faqAddHeadersStep4Tip => 'Você pode arrastar cabeçalhos segurando a alça ≡ (duas linhas) no lado esquerdo.';
+  String get faqAddHeadersStep4Desc => 'Arraste a alça ≡ para mover um cabeçalho.';
 
   @override
   String get faqAddHeadersStep5Title => 'Salve suas alterações';
@@ -8496,7 +5952,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityDownloadImagesIncluded(int count) {
-    return '$count imagens incluídas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fotos incluídas',
+      one: 'foto incluída',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -8504,14 +5966,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get communityDownloadTextOnlySubtitle => 'Download mais rápido, sem imagens';
-
-  @override
-  String get communityTapToPreview => 'Toque em uma receita para ver a prévia';
-
-  @override
-  String communityImageCountLabel(int count) {
-    return '$count imagens';
-  }
 
   @override
   String get communityYourRating => 'Sua avaliação';
@@ -8534,23 +5988,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityStepCount(int count) {
-    return '$count passos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'passos',
+      one: 'passo',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String get communityNotes => 'Notas';
-
-  @override
-  String get communityStatPrep => 'Preparo';
-
-  @override
-  String get communityStatCook => 'Cozimento';
-
-  @override
-  String get communityStatTotal => 'Total';
-
-  @override
-  String get communityStatServings => 'Porções';
 
   @override
   String communityStepDuration(int minutes) {
@@ -8574,12 +6022,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get communityEditFailed => 'Falha ao atualizar a publicação';
-
-  @override
-  String get communityNoRatingsYet => 'Ainda sem avaliações';
-
-  @override
-  String get communityStatusPublished => 'Publicado';
 
   @override
   String get communityStatusUnderReview => 'Em revisão';
@@ -8608,17 +6050,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityPublishDone => 'Publicado!';
 
   @override
-  String communityPublishImagesSkipped(int count) {
-    return '$count imagens foram ignoradas (rejeitadas pela moderação)';
-  }
-
-  @override
   String communityPublishRejected(int count) {
-    return '$count rejeitadas pela moderação';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'imagens',
+      one: 'imagem',
+    );
+    return 'Não foi possível enviar $count $_temp0';
   }
-
-  @override
-  String get communityConfigurePublication => 'Configurar publicação';
 
   @override
   String get communityPublishTitle => 'Título';
@@ -8642,32 +6082,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityPublishIncludeImagesSubtitle => 'Enviar imagens de receitas com este livro. As imagens são verificadas para segurança.';
 
   @override
-  String get communityPublishSummary => 'Resumo';
-
-  @override
-  String communityPublishRecipesSummary(int count) {
-    return '$count receitas';
-  }
-
-  @override
-  String get communityPublishImagesWillUpload => 'As imagens serão enviadas';
-
-  @override
-  String get communityPublishTextOnlyNoImages => 'Apenas texto (sem imagens)';
-
-  @override
   String get communityPublishTryAgain => 'Tentar novamente';
 
   @override
   String communityPublishUploadInProgress(int current, int total) {
     return 'Publicação em progresso... ($current/$total imagens)';
   }
-
-  @override
-  String get surpriseMeTitle => 'Surpreenda-me!';
-
-  @override
-  String get surpriseMeSubtitle => 'O que devo cozinhar?';
 
   @override
   String get hintNutritionCalculator => 'Sabia que? Toque no ícone de nutrição para calcular automaticamente os valores nutricionais de qualquer receita.';
@@ -8850,37 +6270,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareShoppingList => 'Compartilhar lista de compras';
 
   @override
-  String get shareOneTimeLink => 'Link único';
-
-  @override
-  String get shareOneTimeLinkSubtitle => 'Grátis • Expira em 24h • Apenas visualizar/baixar';
-
-  @override
   String get shareGenerateLink => 'Gerar link';
 
   @override
-  String get shareFamilyShare => 'Compartilhamento familiar';
-
-  @override
-  String get shareFamilySyncSubtitle => 'Sincronização em tempo real, Permissões por membro';
-
-  @override
-  String get shareFamilyCreateJoin => 'Crie ou entre em uma família para compartilhar';
-
-  @override
-  String get shareFamilyUpgradeMessage => 'Atualize para Cloud Sync para compartilhar livros de receitas e listas com sua família em tempo real.';
-
-  @override
   String get shareFamilySignIn => 'Faça login para usar o compartilhamento familiar';
-
-  @override
-  String get shareFamilySetupInSettings => 'Crie ou entre em uma família em Configurações → Compartilhamento familiar';
-
-  @override
-  String get shareSharedWith => 'Compartilhado com';
-
-  @override
-  String get shareRevoked => 'Compartilhamento revogado';
 
   @override
   String get shareSignInRequired => 'Faça login para criar links de compartilhamento';
@@ -8889,120 +6282,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareCreateFailed => 'Falha ao criar o link';
 
   @override
-  String get shareNoFamilyMembers => 'Nenhum outro membro da família para compartilhar';
-
-  @override
-  String get shareAddFamilyMembers => 'Adicionar membros da família';
-
-  @override
-  String get shareWith => 'Compartilhar com';
-
-  @override
-  String shareSharedWithMember(String name) {
-    return 'Compartilhado com $name';
-  }
-
-  @override
-  String get shareShareFailed => 'Falha ao compartilhar';
-
-  @override
   String get shareLinkCopied => 'Link copiado!';
-
-  @override
-  String shareLinkExpiresIn(int hours) {
-    return 'Expira em ${hours}h';
-  }
-
-  @override
-  String get shareRevoke => 'Revogar';
 
   @override
   String get shareUpgrade => 'Atualizar';
 
   @override
-  String get sharePermReadOnly => 'Somente leitura';
-
-  @override
-  String get sharePermAddOnly => 'Apenas adicionar';
-
-  @override
-  String get sharePermFullEdit => 'Edição completa';
-
-  @override
-  String get sharePermFullAccess => 'Acesso total';
-
-  @override
-  String get sharePermViewRecipes => 'Pode ver receitas';
-
-  @override
-  String get sharePermAddRecipes => 'Pode adicionar novas receitas';
-
-  @override
-  String get sharePermEditRecipes => 'Pode editar qualquer receita';
-
-  @override
-  String get sharePermViewItems => 'Pode ver itens';
-
-  @override
-  String get sharePermAddItems => 'Pode adicionar itens, editar os próprios';
-
-  @override
-  String get sharePermEditItems => 'Pode editar e excluir itens';
-
-  @override
   String get shareUnknownMember => 'Desconhecido';
-
-  @override
-  String get subscriptionTitle => 'Assinatura';
-
-  @override
-  String get subscriptionUpgradeToPro => 'Atualizar para Pro';
-
-  @override
-  String get subscriptionUnlockFeatures => 'Desbloqueie sincronização na nuvem, importação inteligente e mais.';
-
-  @override
-  String get subscriptionViewPlans => 'Ver planos';
-
-  @override
-  String get subscriptionRestored => 'Compras restauradas com sucesso!';
-
-  @override
-  String get subscriptionNoPurchases => 'Nenhuma compra anterior encontrada.';
-
-  @override
-  String subscriptionRestoreFailed(String error) {
-    return 'Falha na restauração: $error';
-  }
-
-  @override
-  String get subscriptionRestorePurchases => 'Restaurar compras';
-
-  @override
-  String subscriptionCancelledUntil(String date) {
-    return 'Cancelada: acesso até $date';
-  }
-
-  @override
-  String get subscriptionRenews => 'Renova em';
-
-  @override
-  String get subscriptionPlan => 'Plano';
-
-  @override
-  String get subscriptionLifetime => 'Vitalícia: nunca expira';
-
-  @override
-  String get subscriptionManage => 'Gerenciar assinatura';
-
-  @override
-  String get subscriptionUnknownDate => 'Desconhecida';
-
-  @override
-  String get subscriptionUpgradeToUnlock => 'Atualize para Pro para desbloquear';
-
-  @override
-  String get subscriptionProBadge => 'PRO';
 
   @override
   String get customThemeTitle => 'Tema personalizado';
@@ -9054,12 +6340,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get customThemeLivePreview => 'Pré-visualização ao vivo';
 
   @override
-  String get settingsUserFallback => 'Usuário';
-
-  @override
-  String get settingsManageSection => 'Gerenciar';
-
-  @override
   String get settingsExportNone => 'Nenhum selecionado';
 
   @override
@@ -9069,25 +6349,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSystemLanguage => 'Sistema';
 
   @override
-  String get tierFamily => 'FAMÍLIA';
-
-  @override
-  String get tierCreator => 'CRIADOR';
-
-  @override
   String get tierFreeName => 'Grátis';
 
   @override
   String get tierPremiumName => 'Premium';
-
-  @override
-  String get tierCloudSyncName => 'Cloud Sync';
-
-  @override
-  String get tierCloudSyncFamilyName => 'Cloud Sync Família';
-
-  @override
-  String get tierCreatorName => 'Criador';
 
   @override
   String get nutritionEstimated => 'Valores estimados';
@@ -9125,18 +6390,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutrientSugar => 'Açúcar';
 
   @override
-  String get appearanceCustomThemeRequiresPremium => 'Tema personalizado requer Premium';
-
-  @override
   String get appearancePremiumBadge => 'Premium';
 
   @override
   String get substitutionsAll => 'Todos';
-
-  @override
-  String substitutionsCount(int count, String category) {
-    return '$count substitutos • $category';
-  }
 
   @override
   String get colorPickerTitle => 'Escolha uma cor';
@@ -9155,7 +6412,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String scanLittleTextPdf(int count) {
-    return 'Muito pouco texto detectado no PDF ($count caracteres). A digitalização pode estar borrada. Tente um PDF de melhor qualidade ou use a opção Colar texto.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'caracteres',
+      one: 'caractere',
+    );
+    return 'Muito pouco texto detectado no PDF ($count $_temp0). A digitalização pode estar borrada. Tente um PDF de melhor qualidade ou use a opção Colar texto.';
   }
 
   @override
@@ -9166,7 +6429,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String scanLittleTextImage(int count) {
-    return 'Muito pouco texto detectado ($count caracteres). Tente uma foto mais nítida com melhor iluminação, ou use a opção Colar texto.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'caracteres',
+      one: 'caractere',
+    );
+    return 'Muito pouco texto detectado ($count $_temp0). Tente uma foto mais nítida com melhor iluminação, ou use a opção Colar texto.';
   }
 
   @override
@@ -9190,11 +6459,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagPickerExampleHint => 'ex. Noite de encontro';
 
   @override
-  String drawerProTier(String tier) {
-    return 'Pro, $tier';
-  }
-
-  @override
   String get accountStoreFallback => 'Loja';
 
   @override
@@ -9204,22 +6468,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityUnpublishDialogMessage => 'Ele será removido da comunidade. Suas receitas não serão afetadas.';
 
   @override
-  String get communityPublishAnotherCookbook => '+ Publicar outro livro de receitas';
-
-  @override
-  String get communityShareMoreWithCommunity => 'Compartilhe mais com a comunidade';
-
-  @override
   String get communityUploading => 'Enviando...';
-
-  @override
-  String get communityStatRecipes => 'receitas';
-
-  @override
-  String get communityStatDownloads => 'downloads';
-
-  @override
-  String get communityStatRating => 'avaliação';
 
   @override
   String get communityRemovedByModerator => 'Este livro de receitas foi removido por um moderador.';
@@ -9241,16 +6490,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get communityPublishToShare => 'Publique um livro de receitas para compartilhar suas receitas com todo mundo!';
-
-  @override
-  String communityFromCookbook(String name) {
-    return 'de $name';
-  }
-
-  @override
-  String communityIngredientsCount(int count) {
-    return '$count ingredientes';
-  }
 
   @override
   String communitySaveRecipeTo(String title) {
@@ -9294,7 +6533,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityPartialDownloadSuccess(int count, String title) {
-    return '$count receitas salvas de \"$title\"';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas salvas',
+      one: 'receita salva',
+    );
+    return '$count $_temp0 de \"$title\"';
   }
 
   @override
@@ -9331,28 +6576,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityDeselectAllRecipes => 'Desmarcar todas';
 
   @override
-  String communitySelectedOfTotal(int selected, int total) {
-    return '$selected de $total selecionadas';
-  }
-
-  @override
-  String communityDownloadRecipes(int count) {
-    return 'Baixar $count receitas';
-  }
-
-  @override
-  String get communityNotCurrentlyRated => 'Ainda sem avaliações';
-
-  @override
   String get communityCannotRateOwnCookbook => 'Você não pode avaliar seu próprio livro de receitas';
-
-  @override
-  String get communitySelectIndividualRecipes => 'Selecionar receitas individualmente';
-
-  @override
-  String communityWithImages(String size) {
-    return '$size com imagens';
-  }
 
   @override
   String get communitySaveRecipe => 'Salvar receita';
@@ -9372,18 +6596,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String communityFailedToSave(String error) {
-    return 'Falha ao salvar: $error';
-  }
-
-  @override
-  String get communitySaveToMyCookbooks => 'Salvar nos meus livros de receitas';
-
-  @override
   String get communityViewCookbook => 'Ver livro de receitas';
-
-  @override
-  String get communityPublishInProgress => 'Publicação em andamento. Cancele o envio primeiro.';
 
   @override
   String get communityUnknownError => 'Erro desconhecido';
@@ -9395,15 +6608,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityCancelUpload => 'Cancelar envio';
 
   @override
-  String get communityCancelling => 'Cancelando...';
-
-  @override
   String get communityPublishingFailed => 'Falha ao publicar';
-
-  @override
-  String communityTagsSummary(int count) {
-    return '$count tags';
-  }
 
   @override
   String get creatorNotFound => 'Criador não encontrado';
@@ -9414,27 +6619,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get creatorStatRecipes => 'Receitas';
-
-  @override
-  String get creatorStatCookbooks => 'Livros';
-
-  @override
-  String get creatorStatDownloads => 'Downloads';
-
-  @override
-  String get creatorStatAvgRating => 'Avaliação média';
-
-  @override
-  String get creatorPublishedCookbooks => 'Livros de receitas publicados';
-
-  @override
   String get creatorNoCookbooksYet => 'Nenhum livro de receitas publicado ainda';
-
-  @override
-  String creatorRecipesCount(int count) {
-    return '$count receitas';
-  }
 
   @override
   String get follow => 'Seguir';
@@ -9443,46 +6628,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get following => 'Seguindo';
 
   @override
-  String get unfollow => 'Deixar de seguir';
-
-  @override
   String get followers => 'Seguidores';
 
   @override
   String get followingLabel => 'Seguindo';
-
-  @override
-  String get cannotFollowSelf => 'Você não pode seguir a si mesmo';
-
-  @override
-  String get paywallUpgradeTitle => 'Atualizar Recipe Spellbook';
-
-  @override
-  String get paywallSubtitle => 'Suas receitas em todos os dispositivos.\nPara sempre.';
-
-  @override
-  String get paywallPremiumTitle => 'Premium';
-
-  @override
-  String get paywallFamilyTitle => 'Família';
-
-  @override
-  String get paywallPremiumFeature1 => 'Sincronização na nuvem em todos os dispositivos';
-
-  @override
-  String get paywallPremiumFeature2 => 'Fotos passo a passo';
-
-  @override
-  String get paywallPremiumFeature3 => 'Backups automáticos';
-
-  @override
-  String get paywallFamilyFeature1 => 'Tudo do Premium';
-
-  @override
-  String get paywallFamilyFeature2 => 'Até 30 membros da família sincronizados';
-
-  @override
-  String get paywallFamilyFeature3 => 'Livros de receitas e listas de compras compartilhados';
 
   @override
   String paywallGetPlan(String planName, String planPrice) {
@@ -9490,46 +6639,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get paywallRestorePurchases => 'Restaurar compras';
-
-  @override
   String get paywallCompleteYourPurchase => 'Conclua sua compra';
 
   @override
-  String get paywallCompleteMessage => 'Depois de concluir a compra, toque em \"Atualizar\" abaixo para ativá-la.';
-
-  @override
   String get paywallRefresh => 'Atualizar';
-
-  @override
-  String get paywallYoureAllSet => 'Tudo pronto!';
 
   @override
   String get paywallPurchaseNotDetected => 'Compra ainda não detectada. Tente atualizar de novo.';
 
   @override
   String get paywallWebComingSoon => 'Compras na web em breve';
-
-  @override
-  String get paywallWebMessage => 'Enquanto isso, atualize pelo Android ou iOS e tudo sincroniza em todos os lugares.';
-
-  @override
-  String get paywallFreeLabel => 'Grátis';
-
-  @override
-  String get paywallPremiumLabel => 'Premium';
-
-  @override
-  String get paywallFamilyLabel => 'Família';
-
-  @override
-  String get paywallUnlimitedRecipes => 'Receitas ilimitadas';
-
-  @override
-  String get paywallCloudSync => 'Sincronização na nuvem';
-
-  @override
-  String get paywallFamilySharing => 'Compartilhamento familiar';
 
   @override
   String get adminModerationPanel => 'Painel de moderação';
@@ -9581,7 +6700,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return 'Por $name, $count receitas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Por $name, $count $_temp0';
   }
 
   @override
@@ -9625,33 +6750,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountFailedToUploadImage => 'Falha ao enviar a imagem';
 
   @override
-  String get accountDisplayNameHint => 'Nome de exibição';
-
-  @override
-  String get menuDrawerYourStuff => 'Suas coisas';
-
-  @override
-  String get menuDrawerOrganize => 'Organize suas coleções de receitas';
-
-  @override
-  String get menuDrawerImportSubtitle => 'De qualquer URL, foto ou arquivo';
-
-  @override
-  String get menuDrawerTransferSubtitle => 'Mova receitas entre dispositivos';
-
-  @override
-  String get menuDrawerApp => 'App';
-
-  @override
-  String get menuDrawerSettingsSubtitle => 'Tema, idioma e preferências';
-
-  @override
-  String get moreAddRecipes => 'Adicionar receitas';
-
-  @override
-  String get moreSharing => 'Compartilhamento e família';
-
-  @override
   String get moreScanProduct => 'Escanear código de barras de produto';
 
   @override
@@ -9663,35 +6761,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String menuDrawerCouldNotOpenLink(String error) {
-    return 'Não foi possível abrir o link: $error';
-  }
-
-  @override
   String get menuDrawerCouldNotOpenEmail => 'Não foi possível abrir o app de email';
-
-  @override
-  String menuDrawerCouldNotOpenEmailError(String error) {
-    return 'Não foi possível abrir o email: $error';
-  }
 
   @override
   String get menuDrawerGuest => 'Convidado';
 
   @override
-  String get menuDrawerCommunity => 'COMUNIDADE';
-
-  @override
-  String get menuDrawerPublishToBuildStats => 'Publique um livro de receitas para começar a ver suas estatísticas aqui';
-
-  @override
-  String get menuDrawerRecipesUploaded => 'receitas\nenviadas';
-
-  @override
   String get menuDrawerDownloads => 'downloads';
-
-  @override
-  String get menuDrawerRating => 'avaliação';
 
   @override
   String get recipeListCopyToCookbook => 'Copiar para livro';
@@ -9701,61 +6777,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String recipeListCopyingRecipes(int count) {
-    return 'Copiando $count receitas...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Copiando $count $_temp0...';
   }
 
   @override
   String recipeListMovingRecipes(int count) {
-    return 'Movendo $count receitas...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Movendo $count $_temp0...';
   }
 
   @override
-  String get recipeListCreateAnotherFirst => 'Crie outro livro primeiro';
-
-  @override
-  String get recipeListSortNewest => 'Mais recentes';
-
-  @override
-  String get recipeListSortOldest => 'Mais antigas';
-
-  @override
-  String get recipeListSortRating => 'Avaliação';
-
-  @override
-  String get recipeListSortQuickest => 'Mais rápidas';
-
-  @override
-  String get recipeListSizeSmall => 'Pequeno';
-
-  @override
-  String get recipeListSizeMedium => 'Médio';
-
-  @override
-  String get recipeListSizeLarge => 'Grande';
-
-  @override
   String get recipeListPinned => 'Fixada';
-
-  @override
-  String get recipeListDeselectAll => 'Desmarcar tudo';
-
-  @override
-  String get recipeListSelectAll => 'Selecionar tudo';
-
-  @override
-  String get plannerPreviousWeek => 'Semana anterior';
 
   @override
   String get plannerNextWeek => 'Próxima semana';
 
   @override
   String get plannerMoreOptions => 'Mais opções';
-
-  @override
-  String get homeScreenSwitchCookbook => 'Trocar de livro';
-
-  @override
-  String get homeScreenNewCookbook => 'Novo livro';
 
   @override
   String get shareViewerSharedRecipe => 'Receita compartilhada';
@@ -9774,37 +6823,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get importIssues => 'Problemas na importação';
-
-  @override
-  String trashPermanentlyDeleteConfirm(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'receitas',
-      one: 'receita',
-    );
-    return 'Excluir permanentemente $count $_temp0? Isso não pode ser desfeito.';
-  }
-
-  @override
-  String trashDeletingRecipes(int count) {
-    return 'Excluindo $count receitas...';
-  }
-
-  @override
   String get trashDeletingAllRecipes => 'Excluindo receitas...';
 
   @override
-  String cookbooksError(String error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get cookbooksShareFromApp => 'Compartilhado do Recipe Spellbook';
-
-  @override
-  String get cookbooksPublishFailed => 'Falha ao publicar';
 
   @override
   String get displayName => 'Nome de exibição';
@@ -9828,40 +6850,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communitySection => 'Comunidade';
 
   @override
-  String get subscriptionSection => 'Assinatura';
-
-  @override
   String get integrationsSection => 'INTEGRAÇÕES';
-
-  @override
-  String get dangerZoneSection => 'ZONA DE PERIGO';
-
-  @override
-  String get unlockPremium => 'Desbloquear Premium';
-
-  @override
-  String get oneTimePurchaseDesc => 'Compra única, seu para sempre, sem assinatura';
-
-  @override
-  String get viewPlansPrice => 'Ver planos: \$6.99';
-
-  @override
-  String get premiumActive => 'Premium: ativo';
-
-  @override
-  String get familyActive => 'Família: ativo';
 
   @override
   String get cloudSyncEnabled => 'Sincronização na nuvem ativada';
 
   @override
   String get sharedWithMembers => 'Compartilhado com até 30 membros';
-
-  @override
-  String get yourForever => 'seu para sempre';
-
-  @override
-  String get publishCookbookToStart => 'Publique um livro de receitas para começar a ver suas estatísticas aqui';
 
   @override
   String get removePhoto => 'Excluir foto';
@@ -9876,7 +6871,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAccountWarning => 'Isso excluirá:\n· Todas as suas receitas salvas\n· Todos os seus livros de receitas\n· Suas publicações na comunidade\n· Todos os dados da conta\n\nIsso não pode ser desfeito.';
 
   @override
-  String get typeDeleteToConfirmAccount => 'Digite DELETE para confirmar:';
+  String get typeDeleteToConfirmAccount => 'Digite EXCLUIR para confirmar:';
 
   @override
   String get deleteForever => 'Excluir para sempre';
@@ -9908,9 +6903,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reportOther => 'Outro';
 
   @override
-  String get submitReport => 'Enviar denúncia';
-
-  @override
   String get reportSubmitted => 'Obrigado pela denúncia. Vamos analisá-la em breve.';
 
   @override
@@ -9923,13 +6915,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pendingAccountReports => 'Denúncias de contas';
 
   @override
-  String get accountReportsResolved => 'Denúncia da conta resolvida';
-
-  @override
   String get accountReportDismissed => 'Denúncia da conta descartada';
-
-  @override
-  String get communityTrending => 'EM ALTA';
 
   @override
   String get communitySearchTags => 'Pesquisar tags';
@@ -9938,9 +6924,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String communityNoTagsFound(String query) {
     return 'Nenhuma tag encontrada para \"$query\"';
   }
-
-  @override
-  String get communityConfirm => 'Confirmar';
 
   @override
   String get cravingCardTitle => 'Está com vontade de quê?';
@@ -10081,7 +7064,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String cravingFoundRecipes(int count) {
-    return 'Encontramos $count receitas que combinam com sua vibe';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas que combinam',
+      one: 'receita que combina',
+    );
+    return 'Encontramos $count $_temp0 com sua vibe';
   }
 
   @override
@@ -10131,12 +7120,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String mergeCookbooksMerging(int count) {
-    return 'Mesclando $count receitas...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Mesclando $count $_temp0...';
   }
 
   @override
   String mergeCookbooksCreated(String name, int count) {
-    return '\"$name\" criado com $count receitas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return '\"$name\" criado com $count $_temp0';
   }
 
   @override
@@ -10146,7 +7147,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String mergeCookbooksButton(int count) {
-    return 'Mesclar $count livros';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'livros',
+      one: 'livro',
+    );
+    return 'Mesclar $count $_temp0';
   }
 
   @override
@@ -10171,16 +7178,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paywallPlanPremium => 'Premium';
 
   @override
-  String get paywallPricePremium => '\$6.99';
-
-  @override
-  String get paywallSublinePremium => 'pagamento único, seu para sempre';
-
-  @override
   String get paywallFeatureCloudSync => 'Sincronização na nuvem entre dispositivos';
-
-  @override
-  String get paywallFeatureStepPhotos => 'Fotos passo a passo';
 
   @override
   String get paywallFeatureAutoBackups => 'Backups automáticos';
@@ -10189,22 +7187,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paywallPlanFamily => 'Família';
 
   @override
-  String get paywallSublineFamily => 'pagamento único, compartilhe com 30 pessoas';
-
-  @override
-  String get paywallFeatureEverythingPremium => 'Tudo do Premium';
-
-  @override
   String get paywallFeatureFamilySync => 'Até 30 membros da família sincronizados';
-
-  @override
-  String get paywallFeatureSharedCookbooks => 'Livros de receitas e listas de compras compartilhados';
-
-  @override
-  String get paywallPriceAnchor => 'A maioria dos apps de receitas cobra \$5-10/mês. Este não.';
-
-  @override
-  String get paywallTrustLine => 'Pague uma vez, seu para sempre.';
 
   @override
   String get paywallPrivacyPolicy => 'Política de privacidade';
@@ -10220,18 +7203,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paywallWebComingSoonDesc => 'As compras no app pela web estarão disponíveis em breve. Use o app para celular para assinar.';
-
-  @override
-  String get paywallCompareFree => 'Grátis';
-
-  @override
-  String get paywallCompareUnlimitedRecipes => 'Receitas ilimitadas';
-
-  @override
-  String get paywallCompareCloudSync => 'Sincronização na nuvem';
-
-  @override
-  String get paywallCompareFamilySharing => 'Compartilhamento familiar';
 
   @override
   String linkCurrentlyLinked(int count) {
@@ -10275,19 +7246,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bulkMoveLabel => 'Mover';
 
   @override
-  String get bulkPinned => 'Fixada';
-
-  @override
   String get recipeListCreateCookbookFirst => 'Crie outro livro primeiro';
 
   @override
   String recipeListRecipesCopied(int count) {
-    return '$count receitas copiadas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas copiadas',
+      one: 'receita copiada',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String recipeListRecipesMoved(int count) {
-    return '$count receitas movidas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas movidas',
+      one: 'receita movida',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -10332,22 +7312,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String trashBulkRestored(int count) {
-    return '$count receitas restauradas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas restauradas',
+      one: 'receita restaurada',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String trashBulkDeleteConfirm(int count) {
-    return 'Excluir permanentemente $count receitas? Isso não pode ser desfeito.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Excluir permanentemente $count $_temp0? Isso não pode ser desfeito.';
   }
 
   @override
   String trashDeletingCount(int count) {
-    return 'Excluindo $count receitas...';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return 'Excluindo $count $_temp0...';
   }
 
   @override
   String trashBulkDeleted(int count) {
-    return '$count receitas excluídas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas excluídas',
+      one: 'receita excluída',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -10355,9 +7359,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shareViewerExpiredLabel => 'Expirado';
-
-  @override
-  String get shareViewerFailed => 'Falha ao carregar as receitas compartilhadas';
 
   @override
   String get shareViewerNoConnection => 'Sem conexão com a internet';
@@ -10374,7 +7375,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shareViewerRecipeCount(int count) {
-    return '$count receitas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receitas',
+      one: 'receita',
+    );
+    return '$count $_temp0';
   }
 
   @override
@@ -10401,7 +7408,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Esta receita vincula $count sub-receitas',
-      one: 'Esta receita vincula 1 sub-receita',
+      one: 'Esta receita vincula $count sub-receita',
     );
     return '$_temp0. Desmarque as que não quiser incluir.';
   }
@@ -10412,7 +7419,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count outras receitas',
-      one: '1 outra receita',
+      one: '$count outra receita',
     );
     return 'Usada em $_temp0';
   }
@@ -10426,7 +7433,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count sub-receitas vinculadas automaticamente',
-      one: '1 sub-receita vinculada automaticamente',
+      one: '$count sub-receita vinculada automaticamente',
     );
     return '$_temp0';
   }
@@ -10446,7 +7453,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Último backup há $count dias',
-      one: 'Último backup há 1 dia',
+      one: 'Último backup há $count dia',
     );
     return '$_temp0';
   }
@@ -10469,7 +7476,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'As receitas selecionadas referenciam $count sub-receitas. Incluí-las para os vínculos não quebrarem?',
-      one: 'As receitas selecionadas referenciam 1 sub-receita. Incluí-la para o vínculo não quebrar?',
+      one: 'As receitas selecionadas referenciam $count sub-receita. Incluí-la para o vínculo não quebrar?',
     );
     return '$_temp0';
   }
@@ -10485,12 +7492,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get communityDownload => 'Baixar';
-
-  @override
-  String get exportFullZip => 'Backup completo (ZIP)';
-
-  @override
-  String get exportFullZipSubtitle => 'Todos os dados + imagens em um arquivo portátil';
 
   @override
   String get importFromFileSubtitle => 'Aceita arquivos de backup .json e .zip';
@@ -10520,16 +7521,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exportJsonCustom => 'Exportação JSON personalizada';
 
   @override
-  String get editAsText => 'Editar como texto';
-
-  @override
   String get editAsList => 'Editar como lista';
 
   @override
   String get stepsBulkEditHint => 'Separe cada passo com uma linha em branco';
-
-  @override
-  String get stepsBulkEditImagesWarning => 'Algumas fotos dos passos podem ser perdidas se você alterar o número de passos.';
 
   @override
   String get publishToCommunity => 'Publicar na comunidade';
@@ -10538,19 +7533,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get publishSingleRecipeTitle => 'Publicar receita';
 
   @override
-  String get publishSingleRecipeBody => 'Compartilhe esta receita no feed da comunidade. As atualizações não são sincronizadas, então republique para enviar as alterações.';
-
-  @override
-  String get publishSingleRecipeAction => 'Publicar';
-
-  @override
-  String get publishSingleRecipeSuccess => 'Publicada!';
-
-  @override
   String get creatorsYouFollow => 'Criadores que você segue';
-
-  @override
-  String get noCreatorsYouFollow => 'Siga criadores para ver as publicações mais recentes deles aqui.';
 
   @override
   String get shoppingAlsoAddToMealPlan => 'Adicionar também ao plano de refeições';
@@ -10561,7 +7544,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas adicionadas ao plano de refeições',
-      one: '1 receita adicionada ao plano de refeições',
+      one: '$count receita adicionada ao plano de refeições',
     );
     return '$_temp0';
   }
@@ -10572,13 +7555,13 @@ class AppLocalizationsPt extends AppLocalizations {
       recipeCount,
       locale: localeName,
       other: '$recipeCount receitas',
-      one: '1 receita',
+      one: '$recipeCount receita',
     );
     String _temp1 = intl.Intl.pluralLogic(
       ingredientCount,
       locale: localeName,
       other: '$ingredientCount ingredientes selecionados',
-      one: '1 ingrediente selecionado',
+      one: '$ingredientCount ingrediente selecionado',
     );
     return '$_temp0 • $_temp1';
   }
@@ -10589,13 +7572,13 @@ class AppLocalizationsPt extends AppLocalizations {
       itemCount,
       locale: localeName,
       other: '$itemCount itens',
-      one: '1 item',
+      one: '$itemCount item',
     );
     String _temp1 = intl.Intl.pluralLogic(
       recipeCount,
       locale: localeName,
       other: '$recipeCount receitas',
-      one: '1 receita',
+      one: '$recipeCount receita',
     );
     return '$_temp0 de $_temp1';
   }
@@ -10606,7 +7589,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Adicionar $count itens à lista',
-      one: 'Adicionar 1 item à lista',
+      one: 'Adicionar $count item à lista',
     );
     return '$_temp0';
   }
@@ -10659,19 +7642,13 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens removidos',
-      one: '1 item removido',
+      one: '$count item removido',
     );
     return '$_temp0';
   }
 
   @override
-  String get publicationUnpublished => 'Despublicada';
-
-  @override
   String get cookModeVoiceTitle => 'Controle por voz';
-
-  @override
-  String get cookModeVoiceListening => 'Ouvindo… diga \"next\", \"back\", \"pause\" ou \"set timer\"';
 
   @override
   String get cookModeVoiceUnavailable => 'Controle por voz indisponível neste dispositivo';
@@ -10746,12 +7723,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get communitySearchYourRecipes => 'Pesquisar suas receitas…';
-
-  @override
-  String get chartCompactDonut => 'Compacto';
-
-  @override
-  String get nutritionPaletteTitle => 'Paleta de cores';
 
   @override
   String get paletteClassic => 'Clássica';
@@ -10897,9 +7868,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareViewerJoinFailed => 'Não foi possível entrar. Tente de novo.';
 
   @override
-  String get familyJoinWithCodeOrLink => 'Entrar com código ou link';
-
-  @override
   String get familySignInToUse => 'Faça login para criar ou entrar em uma família.';
 
   @override
@@ -10925,7 +7893,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count vagas restantes',
-      one: '1 vaga restante',
+      one: '$count vaga restante',
     );
     return '$_temp0';
   }
@@ -10983,9 +7951,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get familyErrorAlreadyInFamily => 'Você já está em uma família. Saia dela primeiro para entrar em outra.';
-
-  @override
-  String get familyErrorInvalidCode => 'Esse código de convite não é válido. Confira o código ou peça um novo link.';
 
   @override
   String get familyJoinScreenTitle => 'Convite de família';
@@ -11060,7 +8025,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Usada em $count receitas',
-      one: 'Usada em 1 receita',
+      one: 'Usada em $count receita',
     );
     return '$_temp0';
   }
@@ -11071,7 +8036,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível baixar $count fotos',
-      one: 'Não foi possível baixar 1 foto',
+      one: 'Não foi possível baixar $count foto',
     );
     return '$_temp0';
   }
@@ -11095,7 +8060,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fotos não foram aceitas pela moderação e ficaram de fora de:',
-      one: '1 foto não foi aceita pela moderação e ficou de fora de:',
+      one: '$count foto não foi aceita pela moderação e ficou de fora de:',
     );
     return '$_temp0';
   }
@@ -11115,7 +8080,7 @@ class AppLocalizationsPt extends AppLocalizations {
       seconds,
       locale: localeName,
       other: 'Limite de envio atingido. Continuando em $seconds segundos',
-      one: 'Limite de envio atingido. Continuando em 1 segundo',
+      one: 'Limite de envio atingido. Continuando em $seconds segundo',
     );
     return '$_temp0';
   }
@@ -11159,7 +8124,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível salvar $count itens neste dispositivo.',
-      one: 'Não foi possível salvar 1 item neste dispositivo.',
+      one: 'Não foi possível salvar $count item neste dispositivo.',
     );
     return '$_temp0 Para tentar de novo, digite o mesmo código outra vez em até um dia.';
   }
@@ -11170,7 +8135,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Backup salvo, mas $count fotos ficaram de fora.',
-      one: 'Backup salvo, mas 1 foto ficou de fora.',
+      one: 'Backup salvo, mas $count foto ficou de fora.',
     );
     return '$_temp0 Fotos que estão só na nuvem precisam de conexão com a internet. Conecte-se e faça o backup de novo para incluí-las.';
   }
@@ -11182,21 +8147,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get addRecipeSheetTitle => 'Adicionar uma receita';
 
   @override
-  String get addRecipeSheetSubtitle => 'Cole um link do Instagram, do TikTok, de um site, de qualquer lugar.';
-
-  @override
-  String addRecipeSheetPlatformLink(String platform) {
-    return 'Link do $platform';
-  }
-
-  @override
   String get addRecipeSheetLinkHint => 'Cole o link de uma receita…';
 
   @override
   String get addRecipeSheetPasteFromClipboard => 'Colar link da área de transferência';
-
-  @override
-  String get addRecipeSheetImportFromLink => 'Importar receita do link';
 
   @override
   String addRecipeSheetImportFrom(String platform) {
@@ -11207,25 +8161,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get addRecipeSheetImportRecipe => 'Importar receita';
 
   @override
-  String get addRecipeSheetOtherWay => 'ou de outra forma';
-
-  @override
-  String get addRecipeSheetPhoto => 'Foto';
-
-  @override
-  String get addRecipeSheetPasteText => 'Colar texto';
-
-  @override
-  String get addRecipeSheetAi => 'IA';
-
-  @override
-  String get addRecipeSheetScan => 'Escanear';
-
-  @override
   String get addRecipeSheetHowToImport => 'Como importar';
-
-  @override
-  String get addRecipeSheetTypeItIn => 'Digitar à mão';
 
   @override
   String addRecipeSheetGrabbing(String platform) {
@@ -11271,9 +8207,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String addRecipeAddToShoppingFailed(String error) {
     return 'Falha ao adicionar à lista de compras: $error';
   }
-
-  @override
-  String get paywallHeadline => 'Sincronize receitas, livros de receitas e mais\ncom sua família';
 
   @override
   String get recipeEnhanceWithAi => 'Melhorar com IA';
@@ -11351,9 +8284,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familySheetSendCopy => 'Enviar uma cópia';
 
   @override
-  String get familySheetSendCopySubtitle => 'Uma cópia única que a pessoa pode importar (expira em 24h)';
-
-  @override
   String get familySheetInviteCopied => 'Link de convite copiado. Envie para quem quiser.';
 
   @override
@@ -11409,7 +8339,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '+$count seções',
-      one: '+1 seção',
+      one: '+$count seção',
     );
     return '$_temp0';
   }
@@ -11457,7 +8387,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas encontradas',
-      one: '1 receita encontrada',
+      one: '$count receita encontrada',
     );
     return '$_temp0';
   }
@@ -11502,7 +8432,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count resultados encontrados',
-      one: '1 resultado encontrado',
+      one: '$count resultado encontrado',
     );
     return '$_temp0';
   }
@@ -11521,7 +8451,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas vinculadas',
-      one: '1 receita vinculada',
+      one: '$count receita vinculada',
     );
     return '$_temp0';
   }
@@ -11583,14 +8513,20 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Vinculado a $count receitas. Selecione o que incluir:',
-      one: 'Vinculado a 1 receita. Selecione o que incluir:',
+      one: 'Vinculado a $count receita. Selecione o que incluir:',
     );
     return '$_temp0';
   }
 
   @override
   String listGenSelectedOf(int selected, int total) {
-    return '$selected/$total ingredientes';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'ingredientes',
+      one: 'ingrediente',
+    );
+    return '$selected/$total $_temp0';
   }
 
   @override
@@ -11627,7 +8563,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Esta receita tem $count receitas vinculadas:',
-      one: 'Esta receita tem 1 receita vinculada:',
+      one: 'Esta receita tem $count receita vinculada:',
     );
     return '$_temp0';
   }
@@ -11676,7 +8612,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '+ $count passos a mais',
-      one: '+ 1 passo a mais',
+      one: '+ $count passo a mais',
     );
     return '$_temp0';
   }
@@ -11690,18 +8626,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authSignedOut => 'Você saiu da conta';
 
   @override
-  String get accountStatFollowers => 'seguidores';
-
-  @override
-  String get accountStatFollowing => 'seguindo';
-
-  @override
   String get settingsSwitchedToImported => 'Agora usando o livro de receitas importado';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'Falha ao redefinir: nenhum dado foi excluído. ($error)';
-  }
+  String get resetFailedNothingDeleted => 'Falha ao redefinir: nenhum dado foi excluído.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -11868,7 +8796,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count pessoas',
-      one: '1 pessoa',
+      one: '$count pessoa',
     );
     return '$_temp0';
   }
@@ -11936,7 +8864,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas novas',
-      one: '1 receita nova',
+      one: '$count receita nova',
     );
     return '$_temp0';
   }
@@ -11947,7 +8875,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas alteradas',
-      one: '1 receita alterada',
+      one: '$count receita alterada',
     );
     return '$_temp0';
   }
@@ -11958,7 +8886,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas removidas pelo criador',
-      one: '1 receita removida pelo criador',
+      one: '$count receita removida pelo criador',
     );
     return '$_temp0';
   }
@@ -12034,7 +8962,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count prontas agora',
-      one: '1 pronta agora',
+      one: '$count pronta agora',
       zero: 'Nenhuma pronta ainda',
     );
     return '$_temp0';
@@ -12046,7 +8974,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count com 1 ou 2 itens faltando',
-      one: '1 com 1 ou 2 itens faltando',
+      one: '$count com 1 ou 2 itens faltando',
     );
     return '$_temp0';
   }
@@ -12057,7 +8985,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens na despensa',
-      one: '1 item na despensa',
+      one: '$count item na despensa',
       zero: 'Sua despensa está vazia',
     );
     return '$_temp0';
@@ -12069,7 +8997,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas os usam',
-      one: '1 receita os usa',
+      one: '$count receita os usa',
       zero: 'Nenhuma receita os usa ainda',
     );
     return '$_temp0';
@@ -12116,19 +9044,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String pantryCookCovered(int covered, int total) {
     return '$covered de $total na despensa';
-  }
-
-  @override
-  String get pantryCookMissingLabel => 'Falta:';
-
-  @override
-  String pantryCookHaveIt(String item) {
-    return 'Tem $item? Toque para adicionar à despensa';
-  }
-
-  @override
-  String pantryCookMoreMissing(int count) {
-    return '+$count a mais';
   }
 
   @override
@@ -12181,7 +9096,7 @@ class AppLocalizationsPt extends AppLocalizations {
       weeks,
       locale: localeName,
       other: 'Uma favorita que você não faz há $weeks semanas',
-      one: 'Uma favorita que você não faz há 1 semana',
+      one: 'Uma favorita que você não faz há $weeks semana',
     );
     return '$_temp0';
   }
@@ -12195,7 +9110,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Só $count coisas para comprar',
-      one: 'Só 1 coisa para comprar',
+      one: 'Só $count coisa para comprar',
     );
     return '$_temp0';
   }
@@ -12211,7 +9126,7 @@ class AppLocalizationsPt extends AppLocalizations {
       weeks,
       locale: localeName,
       other: 'Feita há $weeks semanas',
-      one: 'Feita há 1 semana',
+      one: 'Feita há $weeks semana',
     );
     return '$_temp0';
   }
@@ -12222,7 +9137,7 @@ class AppLocalizationsPt extends AppLocalizations {
       weeks,
       locale: localeName,
       other: 'Não aberta há $weeks semanas',
-      one: 'Não aberta há 1 semana',
+      one: 'Não aberta há $weeks semana',
     );
     return '$_temp0';
   }
@@ -12233,7 +9148,7 @@ class AppLocalizationsPt extends AppLocalizations {
       stars,
       locale: localeName,
       other: 'Nota de $stars estrelas',
-      one: 'Nota de 1 estrela',
+      one: 'Nota de $stars estrela',
     );
     return '$_temp0';
   }
@@ -12262,7 +9177,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Isso remove $count itens. Sua lista Sempre tenho continua.',
-      one: 'Isso remove 1 item. Sua lista Sempre tenho continua.',
+      one: 'Isso remove $count item. Sua lista Sempre tenho continua.',
     );
     return '$_temp0';
   }
@@ -12285,7 +9200,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Adicionado há $count semanas',
-      one: 'Adicionado há 1 semana',
+      one: 'Adicionado há $count semana',
     );
     return '$_temp0';
   }
@@ -12308,7 +9223,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Congelado há $count semanas',
-      one: 'Congelado há 1 semana',
+      one: 'Congelado há $count semana',
     );
     return '$_temp0';
   }
@@ -12348,7 +9263,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens para conferir',
-      one: '1 item para conferir',
+      one: '$count item para conferir',
     );
     return '$_temp0';
   }
@@ -12380,7 +9295,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Adicionar $count ingredientes',
-      one: 'Adicionar 1 ingrediente',
+      one: 'Adicionar $count ingrediente',
       zero: 'Adicionar',
     );
     return '$_temp0';
@@ -12392,7 +9307,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ingredientes adicionados',
-      one: '1 ingrediente adicionado',
+      one: '$count ingrediente adicionado',
     );
     return '$_temp0';
   }
@@ -12426,12 +9341,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pantryMoveToNow => 'Mover para Tenho agora';
-
-  @override
-  String get moreKitchen => 'Cozinha';
-
-  @override
-  String get moreMyPantrySubtitle => 'O que você tem agora e sempre tem';
 
   @override
   String get faqPantryTitle => 'Como usar sua despensa';
@@ -12505,7 +9414,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens guardados na despensa',
-      one: '1 item guardado na despensa',
+      one: '$count item guardado na despensa',
     );
     return '$_temp0';
   }
@@ -12518,9 +9427,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guidesTipTitle => 'É novo por aqui?';
-
-  @override
-  String get guidesTipBody => 'Guias curtos com imagens mostram como tudo funciona.';
 
   @override
   String get guidesTipOpen => 'Ver os guias';
@@ -12592,7 +9498,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get faqCommStep2Title => 'Baixe um livro';
 
   @override
-  String get faqCommStep2Desc => 'Abra um livro e toque em Baixar todas as receitas. Toque em Selecionar receitas individualmente se quiser só algumas.';
+  String get faqCommStep2Desc => 'Abra um livro e salve todas as receitas com o botão de baixo. Toque em Escolher algumas se quiser só algumas.';
 
   @override
   String get faqCommStep2Tip => 'Quando o autor melhora um livro que você baixou, o app oferece a nova versão e mantém suas próprias mudanças.';
@@ -12625,18 +9531,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bulkNutritionAllCookbooks => 'Todos os seus livros de receitas';
 
   @override
-  String get bulkNutritionLibraryTitle => 'Calcular a nutrição de todas as receitas';
-
-  @override
-  String get bulkNutritionLibrarySubtitle => 'Preencher a nutrição em todos os seus livros de receitas';
-
-  @override
   String bulkNutritionMissing(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count receitas ainda não têm informação nutricional',
-      one: '1 receita ainda não tem informação nutricional',
+      one: '$count receita ainda não tem informação nutricional',
     );
     return '$_temp0';
   }
@@ -12647,7 +9547,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas já têm informação nutricional',
-      one: '1 receita já tem informação nutricional',
+      one: '$count receita já tem informação nutricional',
     );
     return '$_temp0';
   }
@@ -12658,7 +9558,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count delas foram digitadas à mão ou vieram com a receita',
-      one: '1 delas foi digitada à mão ou veio com a receita',
+      one: '$count delas foi digitada à mão ou veio com a receita',
     );
     return '$_temp0';
   }
@@ -12695,7 +9595,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas calculadas',
-      one: '1 receita calculada',
+      one: '$count receita calculada',
     );
     return '$_temp0';
   }
@@ -12706,7 +9606,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas ignoradas',
-      one: '1 receita ignorada',
+      one: '$count receita ignorada',
     );
     return '$_temp0';
   }
@@ -12717,7 +9617,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Inclui $count sub-receitas de outros livros',
-      one: 'Inclui 1 sub-receita de outro livro',
+      one: 'Inclui $count sub-receita de outro livro',
     );
     return '$_temp0';
   }
@@ -12728,7 +9628,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Em $count receitas, menos de 70% dos ingredientes foram reconhecidos',
-      one: 'Em 1 receita, menos de 70% dos ingredientes foram reconhecidos',
+      one: 'Em $count receita, menos de 70% dos ingredientes foram reconhecidos',
     );
     return '$_temp0';
   }
@@ -12739,7 +9639,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível calcular $count receitas',
-      one: 'Não foi possível calcular 1 receita',
+      one: 'Não foi possível calcular $count receita',
     );
     return '$_temp0';
   }
@@ -12780,7 +9680,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Esta lista está compartilhada com $count pessoas. Excluí-la interrompe a sincronização para todos.',
-      one: 'Esta lista está compartilhada com 1 pessoa. Excluí-la interrompe a sincronização para todos.',
+      one: 'Esta lista está compartilhada com $count pessoa. Excluí-la interrompe a sincronização para todos.',
     );
     return '$_temp0';
   }
@@ -12788,11 +9688,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String pantryCookFromPantry(String items) {
     return 'Da sua despensa: $items';
-  }
-
-  @override
-  String pantryCookLineFrom(String ingredient, String items) {
-    return '$ingredient: $items';
   }
 
   @override
@@ -12859,7 +9754,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'O link não inclui $count fotos que demoraram demais para enviar.',
-      one: 'O link não inclui 1 foto que demorou demais para enviar.',
+      one: 'O link não inclui $count foto que demorou demais para enviar.',
     );
     return '$_temp0';
   }
@@ -13004,9 +9899,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get barcodeRecordIncomplete => 'Este registro parece incompleto. Alguns dados podem estar faltando ou desatualizados.';
-
-  @override
-  String get importGuidePopularTag => 'POPULAR';
 
   @override
   String get importGuideOpenInApp => 'Abrir no Recipe Spellbook';
@@ -13248,7 +10140,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'O servidor não manteve $count fotos, então elas ficaram de fora. Elas serão enviadas de novo na próxima atualização.',
-      one: 'O servidor não manteve 1 foto, então ela ficou de fora. Ela será enviada de novo na próxima atualização.',
+      one: 'O servidor não manteve $count foto, então ela ficou de fora. Ela será enviada de novo na próxima atualização.',
     );
     return '$_temp0';
   }
@@ -13273,7 +10165,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count livros de receitas',
-      one: '1 livro de receitas',
+      one: '$count livro de receitas',
     );
     return '$_temp0';
   }
@@ -13284,7 +10176,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas',
-      one: '1 receita',
+      one: '$count receita',
     );
     return '$_temp0';
   }
@@ -13295,7 +10187,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count listas de compras',
-      one: '1 lista de compras',
+      one: '$count lista de compras',
     );
     return '$_temp0';
   }
@@ -13306,7 +10198,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count refeições planejadas',
-      one: '1 refeição planejada',
+      one: '$count refeição planejada',
     );
     return '$_temp0';
   }
@@ -13317,7 +10209,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count tags',
-      one: '1 tag',
+      one: '$count tag',
     );
     return '$_temp0';
   }
@@ -13328,7 +10220,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '($count duplicatas ignoradas)',
-      one: '(1 duplicata ignorada)',
+      one: '($count duplicata ignorada)',
     );
     return '$_temp0';
   }
@@ -13339,7 +10231,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Exportação do Recipe Spellbook ($count receitas)',
-      one: 'Exportação do Recipe Spellbook (1 receita)',
+      one: 'Exportação do Recipe Spellbook ($count receita)',
     );
     return '$_temp0';
   }
@@ -13407,7 +10299,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens importados',
-      one: '1 item importado',
+      one: '$count item importado',
     );
     return '$_temp0';
   }
@@ -13478,7 +10370,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count receitas de $cookbook os usam',
-      one: '1 receita de $cookbook os usa',
+      one: '$count receita de $cookbook os usa',
       zero: 'Nenhuma receita de $cookbook os usa ainda',
     );
     return '$_temp0';
@@ -13491,9 +10383,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsHomeScreenSubtitle => 'Escolha o que aparece no Início';
 
   @override
-  String get homeSettingsIntro => 'Desative o que você não usa para manter o Início organizado. A saudação, a barra de pesquisa e o botão de adicionar sempre ficam.';
-
-  @override
   String get homeSettingsGroupPlanning => 'Planejamento';
 
   @override
@@ -13503,58 +10392,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeSectionLibraryChips => 'Atalhos da biblioteca';
 
   @override
-  String get homeSectionLibraryChipsDesc => 'Todas as receitas, Favoritos e Livros de receitas abaixo da barra de pesquisa';
-
-  @override
-  String get homeSectionNextSevenDaysDesc => 'As refeições planejadas para a próxima semana';
-
-  @override
   String get homeSectionShoppingList => 'Lista de compras';
-
-  @override
-  String get homeSectionShoppingListDesc => 'Quanto falta comprar';
-
-  @override
-  String get homeSectionWhatCanIMakeDesc => 'Quantas receitas sua despensa cobre';
-
-  @override
-  String get homeSectionDinnerDesc => 'Algumas ideias para o jantar, cada uma com um motivo';
-
-  @override
-  String get homeSectionJumpBackInDesc => 'Refeições de hoje, receitas fixadas e vistas recentemente';
-
-  @override
-  String get homeSectionFavoritesDesc => 'Suas receitas favoritas em uma fileira';
 
   @override
   String get homeSectionBrowse => 'Tipos de prato e categorias';
 
   @override
-  String get homeSectionBrowseDesc => 'Navegue pelo livro por tipo de prato e categoria';
-
-  @override
-  String get homeSectionCookbooksDesc => 'Sua estante de livros de receitas, para trocar com um toque';
-
-  @override
-  String get homeSectionCravingDesc => 'Sugere uma receita para a sua vontade';
-
-  @override
   String get homeSectionGuides => 'Dica dos guias';
-
-  @override
-  String get homeSectionGuidesDesc => 'É novo por aqui? Um cartão com os guias, até você fechá-lo';
 
   @override
   String get homeSectionBackup => 'Lembrete de backup';
 
   @override
-  String get homeSectionBackupDesc => 'Um lembrete quando a sincronização na nuvem está desativada e as receitas não têm backup';
-
-  @override
   String get homeSectionCookbookUpdates => 'Atualizações de livros';
-
-  @override
-  String get homeSectionCookbookUpdatesDesc => 'Um aviso quando um livro de receitas da Comunidade tem uma atualização';
 
   @override
   String get homeJumpBackInMeals => 'Refeições planejadas para hoje';
@@ -13618,7 +10468,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count páginas',
-      one: '1 página',
+      one: '$count página',
     );
     return '$_temp0';
   }
@@ -13629,7 +10479,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível adicionar $count receitas.',
-      one: 'Não foi possível adicionar 1 receita.',
+      one: 'Não foi possível adicionar $count receita.',
     );
     return '$_temp0';
   }
@@ -13830,7 +10680,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString seguidores',
-      one: '1 seguidor',
+      one: '$countString seguidor',
     );
     return '$_temp0';
   }
@@ -13844,7 +10694,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'avaliado com $rating por $countString pessoas',
-      one: 'avaliado com $rating por 1 pessoa',
+      one: 'avaliado com $rating por $countString pessoa',
     );
     return '$_temp0';
   }
@@ -13863,7 +10713,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString publicações, $saves no total',
-      one: '1 publicação, $saves no total',
+      one: '$countString publicação, $saves no total',
     );
     return '$_temp0';
   }
@@ -14135,7 +10985,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'mais $count opções',
-      one: 'mais 1 opção',
+      one: 'mais $count opção',
     );
     return '$_temp0';
   }
@@ -14429,7 +11279,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString estão em análise: $titles',
-      one: '1 está em análise: $titles',
+      one: '$countString está em análise: $titles',
     );
     return '$_temp0';
   }
@@ -14500,7 +11350,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Funciona por mais $countString horas',
-      one: 'Funciona por mais 1 hora',
+      one: 'Funciona por mais $countString hora',
     );
     return '$_temp0';
   }
@@ -14579,7 +11429,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count estrelas ou mais',
-      one: '1 estrela ou mais',
+      one: '$count estrela ou mais',
     );
     return '$_temp0';
   }
@@ -14622,7 +11472,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count refeições adicionadas',
-      one: '1 refeição adicionada',
+      one: '$count refeição adicionada',
     );
     return '$_temp0';
   }
@@ -14661,7 +11511,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count refeições',
-      one: '1 refeição',
+      one: '$count refeição',
       zero: 'Nenhuma refeição',
     );
     return '$_temp0';
@@ -14679,7 +11529,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count semanas',
-      one: '1 semana',
+      one: '$count semana',
     );
     return '$_temp0';
   }
@@ -14696,7 +11546,7 @@ class AppLocalizationsPt extends AppLocalizations {
       missing,
       locale: localeName,
       other: '$missing de $total refeições não têm dados nutricionais e não são contadas',
-      one: '1 de $total refeições não tem dados nutricionais e não é contada',
+      one: '$missing de $total refeições não tem dados nutricionais e não é contada',
     );
     return '$_temp0';
   }
@@ -14845,7 +11695,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens recorrentes adicionados',
-      one: '1 item recorrente adicionado',
+      one: '$count item recorrente adicionado',
     );
     return '$_temp0';
   }
@@ -14877,7 +11727,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Há $count receitas de outra conta neste aparelho.',
-      one: 'Há 1 receita de outra conta neste aparelho.',
+      one: 'Há $count receita de outra conta neste aparelho.',
     );
     return '$_temp0';
   }
@@ -14918,7 +11768,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fotos ainda não estão na nuvem',
-      one: '1 foto ainda não está na nuvem',
+      one: '$count foto ainda não está na nuvem',
     );
     return '$_temp0';
   }
@@ -14951,7 +11801,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count outros itens, como itens de compras ou refeições planejadas, não foram aceitos',
-      one: '1 outro item, como um item de compras ou uma refeição planejada, não foi aceito',
+      one: '$count outro item, como um item de compras ou uma refeição planejada, não foi aceito',
     );
     return '$_temp0';
   }
@@ -15077,7 +11927,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Não foi possível restaurar $count fotos.',
-      one: 'Não foi possível restaurar 1 foto.',
+      one: 'Não foi possível restaurar $count foto.',
     );
     return '$_temp0';
   }
@@ -15130,4 +11980,217 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sharedOnlyFirstFile => 'Apenas o primeiro arquivo é importado. Compartilhe os outros um de cada vez.';
+
+  @override
+  String get errorTryAgainHint => 'Tente novamente.';
+
+  @override
+  String get errorDeviceFull => 'Não há espaço suficiente neste dispositivo. Libere espaço e tente novamente.';
+
+  @override
+  String get communityPublishTooLarge => 'Este livro de receitas tem fotos demais para ser publicado. Retire algumas e tente novamente.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count receitas deste arquivo não puderam ser lidas e não estão na lista.',
+      one: '$count receita deste arquivo não pôde ser lida e não está na lista.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => 'Desmarque as que você não quer importar.';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return 'Serão importadas $count de $total.';
+  }
+
+  @override
+  String get aiNothingSelected => 'Nada selecionado';
+
+  @override
+  String get aiHidePrompt => 'Ocultar prompt';
+
+  @override
+  String get aiViewPrompt => 'Ver prompt';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return 'Importar $title';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return 'Deixar $title de fora';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return 'Padrão: $system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => 'Padrão: sempre como está escrito';
+
+  @override
+  String get unitsChangeDefault => 'Alterar o padrão nas configurações';
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count receitas movidas para \"$name\"',
+      one: 'Receita movida para \"$name\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count receitas copiadas para \"$name\"',
+      one: 'Receita copiada para \"$name\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => 'Prioridade';
+
+  @override
+  String get listGenPickAll => 'Escolha uma receita para cada ingrediente';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return 'Só as primeiras $count receitas são usadas. Algumas receitas vinculadas podem faltar.';
+  }
+
+  @override
+  String get listGenLinksTooDeep => 'Estas receitas estão vinculadas em muitos níveis. Algumas podem faltar.';
+
+  @override
+  String get storeListTitle => 'Lista de compras do Recipe Spellbook';
+
+  @override
+  String storeCreatingList(String store) {
+    return 'Criando a lista no $store...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return 'As fibras ($grams g) parecem muito altas. A maioria das receitas tem de 5 a 30 g no total.';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return 'O açúcar ($sugar g) passa do total de carboidratos ($carbs g). Confira os ingredientes associados.';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return 'As proteínas ($grams g) estão altas demais. Confira os ingredientes associados.';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return 'As calorias não batem com proteínas, carboidratos e gorduras. Esperado: cerca de $calories kcal.';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return 'A gordura ($grams g) parece alta. Confira as quantidades de manteiga e óleo.';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return 'Importado de $source';
+  }
+
+  @override
+  String get importedFromWeb => 'Importado da web';
+
+  @override
+  String get backupCollecting => 'Reunindo dados...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Baixando $count fotos...',
+      one: 'Baixando $count foto...',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupWriting => 'Gravando dados...';
+
+  @override
+  String get backupCompressing => 'Compactando...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gravando o backup com $count fotos...',
+      one: 'Gravando o backup com $count foto...',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSaveRecipes => 'Salvar receitas';
+
+  @override
+  String get exportSaveBackup => 'Salvar backup completo';
+
+  @override
+  String get exportSubject => 'Exportação do Recipe Spellbook';
+
+  @override
+  String get backupSubject => 'Backup completo do Recipe Spellbook';
+
+  @override
+  String get importedCookbookName => 'Livro importado';
+
+  @override
+  String nameImported(String name) {
+    return '$name (importado)';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name (cópia)';
+  }
+
+  @override
+  String get communityAnonymousChef => 'Chef anônimo';
+
+  @override
+  String get untitled => 'Sem título';
+
+  @override
+  String recipeRestingNote(String time) {
+    return 'Descanso ou refrigeração: $time';
+  }
+
+  @override
+  String get shareSomeone => 'Alguém';
+
+  @override
+  String get cookbookMember => 'Membro';
+
+  @override
+  String guidePictureLabel(String title) {
+    return 'Captura de tela: $title';
+  }
 }

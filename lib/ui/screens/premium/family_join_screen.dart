@@ -100,7 +100,7 @@ class _FamilyJoinScreenState extends ConsumerState<FamilyJoinScreen> {
         AppSnackbar.error(context, l10n.familyErrorAlreadyInFamily);
         await _load();
       default:
-        AppSnackbar.error(context, r.message ?? l10n.familyJoinFailed);
+        AppSnackbar.error(context, l10n.familyJoinFailed);
     }
   }
 

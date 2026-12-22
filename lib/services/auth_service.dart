@@ -512,7 +512,9 @@ class AuthService {
         // google_sign_in plugin only works on mobile — skip on desktop
         await GoogleSignIn().signOut();
       }
-    } catch (_) {}
+    } catch (_) {
+      // Google keeps its own session; the app's is over either way.
+    }
 
     _currentUser = null;
     _currentJwt = null;

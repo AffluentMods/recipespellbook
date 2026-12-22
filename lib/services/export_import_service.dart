@@ -20,6 +20,7 @@ import '../models/recipe_extras.dart';
 import '../utils/disk_full.dart';
 import '../utils/photo_paths.dart';
 import '../utils/platform_utils.dart';
+import '../utils/app_text.dart';
 import 'backup_archive.dart';
 import 'backup_extras.dart';
 import 'backup_reminder_service.dart';
@@ -370,7 +371,7 @@ class ExportImportService {
       final bytes = utf8.encode(jsonStr);
       await SharePlus.instance.share(ShareParams(
         files: [XFile.fromData(Uint8List.fromList(bytes), name: filename, mimeType: 'application/json')],
-        subject: 'Recipe Spellbook Export',
+        subject: AppText.current.exportSubject,
       ));
       return FileShareOutcome.shared;
     } else {
@@ -378,7 +379,7 @@ class ExportImportService {
       final file = File(p.join(dir.path, filename));
       await file.writeAsString(jsonStr);
       return shareOrSaveFile(file.path,
-          subject: 'Recipe Spellbook Export', sharePositionOrigin: sharePositionOrigin);
+          subject: AppText.current.exportSubject, sharePositionOrigin: sharePositionOrigin);
     }
   }
 
@@ -387,7 +388,7 @@ class ExportImportService {
     if (isWeb) {
       // On web, FilePicker.saveFile returns null; use bytes param instead
       final result = await FilePicker.platform.saveFile(
-        dialogTitle: 'Save recipes',
+        dialogTitle: AppText.current.exportSaveRecipes,
         fileName: defaultName,
         type: FileType.custom,
         allowedExtensions: ['json'],
@@ -396,7 +397,7 @@ class ExportImportService {
       return result != null;
     }
     final result = await FilePicker.platform.saveFile(
-      dialogTitle: 'Save recipes',
+      dialogTitle: AppText.current.exportSaveRecipes,
       fileName: defaultName,
       type: FileType.custom,
       allowedExtensions: ['json'],
@@ -437,7 +438,7 @@ class ExportImportService {
   }) async {
     final archive = Archive();
 
-    onProgress?.call('Collecting data...');
+    onProgress?.call(AppText.current.backupCollecting);
     final data = await exportSelective(options, embedImages: false);
     final cookbooks = data['cookbooks'] as List? ?? [];
     final images = _collectZipImages([...cookbooks, ...?(data['trash'] as List?)]);
@@ -453,7 +454,7 @@ class ExportImportService {
       }
     }
     if (images.inCloud.isNotEmpty) {
-      onProgress?.call('Downloading ${images.inCloud.length} photos...');
+      onProgress?.call(AppText.current.backupDownloadingPhotos(images.inCloud.length));
       final cloudPaths = images.inCloud.keys.toList();
       final fetched = await _fetchCloudPhotoBytes(cloudPaths);
       for (final (i, path) in cloudPaths.indexed) {
@@ -487,12 +488,12 @@ class ExportImportService {
       'mealPlanCount': (data['mealPlans'] as List?)?.length ?? 0,
     };
 
-    onProgress?.call('Writing data...');
+    onProgress?.call(AppText.current.backupWriting);
     backupTextFiles(manifest, data).forEach((name, text) {
       archive.addFile(ArchiveFile(name, 0, utf8.encode(text)));
     });
 
-    onProgress?.call('Compressing...');
+    onProgress?.call(AppText.current.backupCompressing);
     final zipBytes = ZipEncoder().encode(archive);
     return (bytes: Uint8List.fromList(zipBytes!), photosLeftOut: leftOut);
   }
@@ -560,7 +561,7 @@ class ExportImportService {
     ExportOptions options = const ExportOptions.all(),
     void Function(String status)? onProgress,
   }) async {
-    onProgress?.call('Collecting data...');
+    onProgress?.call(AppText.current.backupCollecting);
     // No base64 — recipes carry localImagePath fields instead.
     final data = await exportSelective(options, embedImages: false);
     final cookbooks = data['cookbooks'] as List? ?? [];
@@ -578,7 +579,7 @@ class ExportImportService {
     var notFetched = 0;
     Directory? fetchedDir;
     if (inCloud.isNotEmpty) {
-      onProgress?.call('Downloading ${inCloud.length} photos...');
+      onProgress?.call(AppText.current.backupDownloadingPhotos(inCloud.length));
       fetchedDir = Directory(p.join(
           (await getTemporaryDirectory()).path, 'backup_photos_${DateTime.now().microsecondsSinceEpoch}'));
       final fetched = await _fetchCloudPhotos(inCloud.keys.toList(), fetchedDir);
@@ -610,7 +611,7 @@ class ExportImportService {
       'mealPlanCount': (data['mealPlans'] as List?)?.length ?? 0,
     };
 
-    onProgress?.call('Writing backup file (${imageFiles.length} images)...');
+    onProgress?.call(AppText.current.backupWritingPhotos(imageFiles.length));
     try {
       // Turning the library into text and writing the zip take a while, and
       // froze the whole phone when they ran where the screen is drawn.
@@ -704,7 +705,7 @@ class ExportImportService {
       // Web has no file system — in-memory is the only option there.
       final zip = await exportFullZipWithReport(options: options, onProgress: onProgress);
       final result = await FilePicker.platform.saveFile(
-        dialogTitle: 'Save full backup',
+        dialogTitle: AppText.current.exportSaveBackup,
         fileName: filename,
         type: FileType.custom,
         allowedExtensions: ['zip'],
@@ -716,7 +717,7 @@ class ExportImportService {
     if (isDesktop) {
       // Desktop saveFile returns a destination path — stream straight to it.
       final result = await FilePicker.platform.saveFile(
-        dialogTitle: 'Save full backup',
+        dialogTitle: AppText.current.exportSaveBackup,
         fileName: filename,
         type: FileType.custom,
         allowedExtensions: ['zip'],
@@ -740,7 +741,7 @@ class ExportImportService {
         done = await _shareZip(tmp, sharePositionOrigin);
       } else {
         final result = await FilePicker.platform.saveFile(
-          dialogTitle: 'Save full backup',
+          dialogTitle: AppText.current.exportSaveBackup,
           fileName: filename,
           type: FileType.custom,
           allowedExtensions: ['zip'],
@@ -772,7 +773,7 @@ class ExportImportService {
       leftOut = zip.photosLeftOut;
       final result = await SharePlus.instance.share(ShareParams(
         files: [XFile.fromData(zip.bytes, name: filename, mimeType: 'application/zip')],
-        subject: 'Recipe Spellbook Full Backup',
+        subject: AppText.current.backupSubject,
       ));
       done = result.status != ShareResultStatus.dismissed;
     } else {
@@ -797,12 +798,12 @@ class ExportImportService {
   static Future<bool> _shareZip(File file, Rect? sharePositionOrigin) async {
     if (!supportsFileSharing) {
       final outcome = await shareOrSaveFile(file.path,
-          subject: 'Recipe Spellbook Full Backup', sharePositionOrigin: sharePositionOrigin);
+          subject: AppText.current.backupSubject, sharePositionOrigin: sharePositionOrigin);
       return outcome != FileShareOutcome.cancelled;
     }
     final result = await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'application/zip')],
-      subject: 'Recipe Spellbook Full Backup',
+      subject: AppText.current.backupSubject,
       sharePositionOrigin: sharePositionOrigin,
     ));
     return result.status != ShareResultStatus.dismissed;
@@ -1324,9 +1325,17 @@ class ExportImportService {
       if (ownLibrary && cookbookData['sharedOwnerId'] != null) continue;
       final baseName = (cookbookData['name'] as String?)?.trim().isNotEmpty == true
           ? (cookbookData['name'] as String).trim()
-          : 'Imported Cookbook';
+          : AppText.current.importedCookbookName;
       final originalId = cookbookData['id'];
-      final sameNameId = cookbookByName[baseName.toLowerCase()];
+      // The starter cookbook of a device in another language is the same
+      // cookbook under another name, as long as nobody renamed either.
+      final starter = localCookbooks[SeededDefaults.starterCookbookId];
+      final sameStarter = originalId == SeededDefaults.starterCookbookId &&
+          starter != null &&
+          starter.deletedAt == null &&
+          SeededDefaults.isStarterName(baseName) &&
+          SeededDefaults.isStarterName(starter.name);
+      final sameNameId = cookbookByName[baseName.toLowerCase()] ?? (sameStarter ? starter.id : null);
       final updating = !updateExisting
           ? null
           : originalId is String && isLive(originalId)
@@ -1440,7 +1449,7 @@ class ExportImportService {
           cookbookId = sameNameId;
           restoreDetails = false;
         } else {
-          cookbookId = await _createCookbook('$baseName (imported)', cookbookByName);
+          cookbookId = await _createCookbook(AppText.current.nameImported(baseName), cookbookByName);
         }
       }
       arriving[cookbookId] = (arriving[cookbookId] ?? 0) + arrivingHere;
@@ -1972,7 +1981,7 @@ class ExportImportService {
           final deletedAt = _parseDate(info['deletedAt']) ?? DateTime.now();
           await db.into(db.cookbooks).insert(CookbooksCompanion.insert(
                 id: id,
-                name: (info['name'] as String?)?.trim().isNotEmpty == true ? info['name'] as String : 'Imported Cookbook',
+                name: (info['name'] as String?)?.trim().isNotEmpty == true ? info['name'] as String : AppText.current.importedCookbookName,
                 description: Value(info['description'] as String?),
                 imagePath: Value(photos.take(info['imagePath'])),
                 deletedAt: Value(deletedAt),
@@ -2024,12 +2033,12 @@ class ExportImportService {
 
       final baseName = (list['name'] as String?)?.trim().isNotEmpty == true
           ? (list['name'] as String).trim()
-          : 'Imported List';
+          : AppText.current.shoppingImportedList;
       // A list name holds 100 characters. With " (imported)" behind it a
       // long one went over, and that one row failed the whole restore.
-      const suffix = ' (imported)';
+      final suffixLength = AppText.current.nameImported('').length;
       final plainName = _clipped(baseName, _listNameLength);
-      final importedName = '${_clipped(baseName, _listNameLength - suffix.length)}$suffix';
+      final importedName = AppText.current.nameImported(_clipped(baseName, _listNameLength - suffixLength));
 
       final wanted = {for (final i in items) itemKey(i['name'], i['unit'])};
       final twins = [

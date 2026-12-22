@@ -108,7 +108,7 @@ Future<_App> _openReview(WidgetTester tester, List<(DateTime, String)> planned) 
   await _settle(tester);
   await tester.tap(find.text('Groceries'));
   await _settle(tester, rounds: 8);
-  await tester.tap(find.textContaining('Review & Add'));
+  await tester.tap(find.textContaining('Review & add'));
   await _settle(tester);
   expect(find.text('Also add to meal plan'), findsOneWidget);
   return _App(db, container);

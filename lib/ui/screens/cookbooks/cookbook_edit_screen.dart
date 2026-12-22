@@ -16,6 +16,7 @@ import '../../../providers/database_provider.dart';
 import '../../../providers/navigation_guard_provider.dart';
 import '../../../services/bulk_nutrition_service.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
@@ -219,7 +220,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        AppSnackbar.info(context, '${AppLocalizations.of(context)!.errorGeneric}: $e');
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.errorSaveFailed));
       }
     }
   }

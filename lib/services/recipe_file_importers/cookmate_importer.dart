@@ -7,6 +7,7 @@ import 'import_fields.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
 import 'loose_xml.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Cookmate / My CookBook (.mcb, .xml) files.
 ///
@@ -142,7 +143,9 @@ class CookmateImporter {
           ImportPhotos.release(recipe);
           recipes.add(recipe);
         }
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
     return recipes;
   }

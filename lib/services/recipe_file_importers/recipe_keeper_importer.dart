@@ -8,6 +8,7 @@ import '../imported_nutrition.dart';
 import 'import_fields.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Recipe Keeper export files.
 ///
@@ -120,7 +121,7 @@ class RecipeKeeperImporter {
           recipes.add(recipe);
         }
       } catch (_) {
-        // Skip malformed recipe entries
+        SkippedRecipes.add();
       }
     }
 

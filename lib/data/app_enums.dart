@@ -489,14 +489,5 @@ Color _ensureReadable(Color fg, Color bg, {double target = 4.5}) {
 /// Measurement system enum
 enum MeasurementSystem {
   us,
-  metric;
-
-  String get displayName {
-    switch (this) {
-      case MeasurementSystem.us:
-        return 'US (Imperial)';
-      case MeasurementSystem.metric:
-        return 'Metric';
-    }
-  }
+  metric,
 }

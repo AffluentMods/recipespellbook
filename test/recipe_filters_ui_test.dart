@@ -161,7 +161,7 @@ void main() {
   testWidgets('phone: Quickest puts a recipe without a time last', (tester) async {
     final db = await _library(tester);
     await _open(tester, db, const RecipeListScreen(cookbookId: 'c', title: 'All recipes'), _phone);
-    await tester.tap(find.byTooltip('Sort Order').first, warnIfMissed: false);
+    await tester.tap(find.byTooltip('Sort order').first, warnIfMissed: false);
     await _settle(tester);
     await tester.tap(find.text('Quickest').last);
     await _settle(tester);

@@ -70,7 +70,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Paprika 3'));
     await settle(tester);
-    expect(find.text('Export All Recipes'), findsOneWidget);
+    expect(find.text('Export all recipes'), findsOneWidget);
     await tester.ensureVisible(find.text('Choose the file'));
     await tester.tap(find.text('Choose the file'));
     await settle(tester);

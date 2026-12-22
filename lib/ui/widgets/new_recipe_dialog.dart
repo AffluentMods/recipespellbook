@@ -42,6 +42,7 @@ import 'platform_brand.dart';
 import '../../services/barcode_scanner_service.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/text_normalize.dart';
+import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
@@ -659,7 +660,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
             }
           } catch (e) {
             if (mounted) {
-              _showError(AppLocalizations.of(context)!.addRecipeAddToShoppingFailed(e.toString()));
+              _showError(AppLocalizations.of(context)!.addRecipeAddToShoppingFailed(friendlyReason(AppLocalizations.of(context)!, e)));
             }
           }
         }
@@ -918,7 +919,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     } catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
-      _showError(l10n.failedToImport(e.toString()));
+      _showError(l10n.failedToImport(friendlyReason(l10n, e)));
     } finally {
       if (!handedOver && workFolder != null) unawaited(ImportPreviewScreen.deleteTemporaryFolder(workFolder));
     }
@@ -1026,7 +1027,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     } catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
-      _showError(l10n.failedProcessImage(e.toString()));
+      _showError(l10n.failedProcessImage(friendlyReason(l10n, e)));
     }
   }
 
@@ -1051,7 +1052,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       _showImportPreview(recipes, sourceText: text);
     } catch (e) {
       _hideLoading();
-      _showError(l10n.failedToParse(e.toString()));
+      _showError(l10n.failedToImport(friendlyReason(l10n, e)));
     }
   }
 
@@ -1236,7 +1237,14 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         }
       }
 
-      final recipes = await FileImportDispatcher.importFile(filename, path: path, bytes: bytes, photoFolder: photoFolder);
+      var skipped = 0;
+      final recipes = await FileImportDispatcher.importFile(
+        filename,
+        path: path,
+        bytes: bytes,
+        photoFolder: photoFolder,
+        onSkipped: (count) => skipped = count,
+      );
       if (_stopped(cancellation)) return;
 
       _hideLoading();
@@ -1244,7 +1252,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         _showError(l10n.importNoRecipeInFile);
         return;
       }
-      handedOver = _showImportPreview(recipes, temporaryFolder: photoFolder);
+      handedOver = _showImportPreview(recipes, temporaryFolder: photoFolder, unreadable: skipped);
     } on FileImportException catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
@@ -1252,7 +1260,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     } catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
-      _showError(l10n.failedToImport(e.toString()));
+      _showError(l10n.failedToImport(friendlyReason(l10n, e)));
     } finally {
       if (!handedOver && photoFolder != null) unawaited(ImportPreviewScreen.deleteTemporaryFolder(photoFolder));
     }
@@ -1299,6 +1307,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     String? sourceText,
     VideoTextSource? videoTextSource,
     String? temporaryFolder,
+    int unreadable = 0,
   }) {
     // Only while this sheet is still on top: if it was swiped away while the
     // import finished, pop would close the page under it instead (a blank
@@ -1316,6 +1325,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
           sourceText: sourceText,
           videoTextSource: videoTextSource,
           temporaryFolder: temporaryFolder,
+          unreadable: unreadable,
         ),
       ),
     );

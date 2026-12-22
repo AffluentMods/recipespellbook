@@ -11,6 +11,7 @@ import '../models/imported_recipe.dart';
 import '../utils/ingredient_utils.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../utils/text_normalize.dart';
+import '../utils/app_text.dart';
 import 'book_scan/book_page_splitter.dart' show isSectionHeading, sectionHeadingTitle;
 import 'limited_fetch.dart';
 import 'recipe_import_engine.dart';
@@ -81,7 +82,7 @@ class ImportedRecipeSaver {
   }) async {
     final recipeId = 'recipe_${_uuid.v4()}';
     final now = DateTime.now();
-    final title = recipe.title.trim().isEmpty ? 'Untitled recipe' : recipe.title.trim();
+    final title = recipe.title.trim().isEmpty ? AppText.current.bookScanUntitled : recipe.title.trim();
     final rating = recipe.rating;
 
     final known = library ?? await ImportLibrary.load(db);
@@ -1133,7 +1134,7 @@ class OwnExport {
     };
     final title = _text(r['title'])?.trim() ?? '';
     return ImportedRecipe(
-      title: title.isEmpty ? 'Untitled' : title,
+      title: title.isEmpty ? AppText.current.bookScanUntitled : title,
       description: _text(r['description']),
       servings: _text(r['servings']),
       prepTimeMinutes: _int(r['prepTimeMinutes']),

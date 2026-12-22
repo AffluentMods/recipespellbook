@@ -6,38 +6,23 @@
   "sectionLabel": "섹션",
   "stepsSectionsCount": "{steps, plural, other{{steps}단계}}, {sections, plural, other{{sections}개 섹션}}",
   "@@locale": "ko",
-  "@@last_modified": "2026-01-28",
   "appTitle": "Recipe Spellbook",
   "navHome": "홈",
   "navCookbooks": "요리책",
   "navPlanner": "플래너",
   "navShopping": "쇼핑",
-  "navSettings": "설정",
-  "homeGreeting": "돌아오셨군요!",
-  "homeQuickAccess": "빠른 접근",
-  "homeMealPlan": "오늘의 식사",
-  "homePinnedRecipes": "고정된 레시피",
   "homeRecentRecipes": "최근 본 항목",
-  "homeNoMealsPlanned": "오늘 계획된 식사가 없습니다",
-  "homeNoPinnedRecipes": "고정된 레시피가 없습니다",
-  "homeNoRecentRecipes": "최근 레시피가 없습니다",
   "recipesTitle": "레시피",
   "recipesEmpty": "레시피가 없습니다",
   "recipesEmptySubtitle": "첫 번째 레시피를 추가하여 시작하세요",
   "recipeAdd": "레시피 추가",
   "recipeEdit": "레시피 편집",
-  "recipeDelete": "레시피 삭제",
-  "recipeDeleteConfirm": "이 레시피를 삭제하시겠습니까?",
   "recipeFavorite": "즐겨찾기에 추가",
   "recipeUnfavorite": "즐겨찾기에서 제거",
   "recipePin": "레시피 고정",
   "recipeUnpin": "고정 해제",
-  "recipeShare": "레시피 공유",
-  "recipePrint": "레시피 인쇄",
   "recipeDuplicate": "레시피 복제",
-  "recipeAddToMealPlan": "식사 계획에 추가",
   "recipeAddToShoppingList": "쇼핑 목록에 추가",
-  "recipeStartCooking": "요리 시작",
   "recipeFieldTitle": "제목",
   "recipeFieldDescription": "설명",
   "recipeFieldIngredients": "재료",
@@ -45,31 +30,18 @@
   "recipeFieldNotes": "메모",
   "notesTitle": "메모",
   "recipeFieldServings": "인분",
-  "recipeFieldPrepTime": "준비 시간",
-  "recipeFieldCookTime": "조리 시간",
-  "recipeFieldTotalTime": "총 시간",
   "recipeFieldSource": "출처",
   "recipeFieldCourse": "코스",
   "recipeFieldCategory": "카테고리",
   "recipeFieldTags": "태그",
-  "recipeFieldRating": "평점",
-  "ratingCommon": "일반",
-  "ratingUncommon": "특별",
-  "ratingRare": "희귀",
-  "ratingEpic": "에픽",
-  "ratingLegendary": "전설",
-  "ratingUnrated": "미평가",
   "minutesAbbrev": "분",
   "hoursAbbrev": "시간",
   "servingsUnit": "인분",
   "ingredientsTitle": "재료",
   "ingredientsEmpty": "추가된 재료가 없습니다",
-  "ingredientAdd": "재료 추가",
   "ingredientPlaceholder": "예: 밀가루 2컵",
   "instructionsTitle": "조리법",
   "instructionsEmpty": "추가된 조리법이 없습니다",
-  "instructionAdd": "단계 추가",
-  "instructionPlaceholder": "이 단계를 설명하세요...",
   "stepNumber": "단계 {number}",
   "@stepNumber": {
     "placeholders": {
@@ -81,17 +53,8 @@
   "cookbooksTitle": "요리책",
   "cookbooksEmpty": "요리책이 없습니다",
   "cookbookAdd": "새 요리책",
-  "cookbookEdit": "요리책 편집",
   "cookbookDelete": "요리책 삭제",
   "cookbookDeleteConfirm": "이 요리책과 모든 레시피를 삭제하시겠습니까?",
-  "cookbookRecipeCount": "{count, plural, other{{count}개의 레시피}}",
-  "@cookbookRecipeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "shoppingDeli": "델리",
   "shoppingCannedGoods": "통조림 및 수프",
   "shoppingCondiments": "조미료 및 소스",
@@ -104,27 +67,13 @@
   "shoppingHousehold": "생활용품",
   "shoppingPersonalCare": "개인 위생용품",
   "plannerTitle": "식사 플래너",
-  "plannerEmpty": "계획된 식사가 없습니다",
-  "plannerEmptySubtitle": "+ 버튼을 눌러 식사를 추가하세요",
   "plannerAddMeal": "식사 추가",
-  "plannerToday": "오늘",
-  "plannerThisWeek": "이번 주",
-  "plannerBreakfast": "아침식사",
-  "plannerLunch": "점심식사",
-  "plannerDinner": "저녁식사",
-  "plannerSnack": "간식",
-  "shoppingTitle": "쇼핑 목록",
   "addFirstItem": "첫 항목 추가",
-  "addAMeal": "식사 추가",
   "clearFilters": "필터 지우기",
   "shoppingEmpty": "목록이 비어 있습니다",
   "shoppingEmptySubtitle": "항목을 추가하거나 레시피에서 가져오세요",
   "shoppingAddItem": "항목 추가...",
-  "shoppingCheckedItems": "체크된 항목",
   "shoppingClearChecked": "체크된 항목 삭제",
-  "shoppingClearAll": "모두 삭제",
-  "shoppingCategories": "쇼핑 카테고리",
-  "shoppingUncategorized": "카테고리 없음",
   "shoppingItemCount": "{count, plural, other{{count}개}}",
   "@shoppingItemCount": {
     "placeholders": {
@@ -137,26 +86,20 @@
   "settingsAppearance": "외관",
   "settingsTheme": "테마",
   "settingsThemeMode": "테마 모드",
-  "settingsThemeModeSystem": "시스템",
   "settingsThemeModeLight": "라이트",
   "settingsThemeModeDark": "다크",
   "settingsLanguage": "언어",
   "settingsMeasurements": "단위",
   "settingsMeasurementsUS": "미국식 (컵, 온스)",
   "settingsMeasurementsMetric": "미터법 (ml, g)",
-  "settingsKitchenBuddy": "RPG 모드",
-  "settingsKitchenBuddySubtitle": "판타지 스타일 텍스트 및 이미지 활성화",
   "settingsRecipes": "레시피",
   "settingsManageCourses": "코스 관리",
   "settingsManageCategories": "카테고리 관리",
   "settingsManageTags": "태그 관리",
-  "settingsData": "데이터",
   "settingsExport": "데이터 내보내기",
   "settingsExportSubtitle": "레시피 백업",
   "settingsImport": "데이터 가져오기",
   "settingsImportSubtitle": "백업에서 복원",
-  "settingsImportFromApps": "다른 앱에서 가져오기",
-  "settingsImportFromAppsSubtitle": "Paprika, Crouton, Mela 등",
   "settingsAbout": "정보",
   "settingsVersion": "버전 {version}",
   "@settingsVersion": {
@@ -166,33 +109,11 @@
       }
     }
   },
-  "settingsPrivacy": "개인정보 처리방침",
-  "settingsTerms": "이용약관",
-  "settingsFeedback": "피드백 보내기",
   "importTitle": "가져오기",
-  "importCreate": "만들기",
-  "importCreateSubtitle": "나만의 레시피 작성",
-  "importSubtitle": "URL, 이미지 또는 파일에서",
-  "importChooseMethod": "레시피를 어떻게 추가하시겠습니까?",
   "importProgress": "레시피 가져오는 중...",
-  "importFromURL": "URL에서",
-  "importFromImage": "이미지에서",
   "importFromFile": "파일에서",
   "importFromText": "텍스트에서 가져오기",
   "importProcessing": "처리 중...",
-  "importSuccess": "레시피를 성공적으로 가져왔습니다",
-  "importError": "레시피 가져오기 실패",
-  "importBulkTitle": "레시피 가져오기",
-  "importBulkFound": "{count}개의 레시피를 찾았습니다",
-  "@importBulkFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importBulkImportAll": "모두 가져오기",
-  "importBulkImportFirst": "첫 번째 가져오기",
   "searchTitle": "검색",
   "searchHint": "레시피 검색...",
   "searchNoResults": "레시피를 찾을 수 없습니다",
@@ -204,7 +125,6 @@
   "actionAdd": "추가",
   "actionDone": "완료",
   "actionClose": "닫기",
-  "actionConfirm": "확인",
   "actionUndo": "실행 취소",
   "actionRetry": "다시 시도",
   "actionCopy": "복사",
@@ -214,54 +134,20 @@
   "actionClear": "지우기",
   "errorGeneric": "오류가 발생했습니다",
   "errorNetwork": "네트워크 오류. 연결을 확인하세요.",
-  "errorNotFound": "찾을 수 없습니다",
-  "errorInvalidURL": "잘못된 URL",
   "successSaved": "성공적으로 저장되었습니다",
   "successDeleted": "성공적으로 삭제되었습니다",
   "successCopied": "클립보드에 복사되었습니다",
-  "confirmDeleteTitle": "삭제 확인",
   "confirmDeleteMessage": "이 작업은 취소할 수 없습니다.",
   "emptyStateTitle": "아직 아무것도 없습니다",
-  "emptyStateSubtitle": "첫 번째 항목을 추가하여 시작하세요",
-  "dateToday": "오늘",
-  "dateYesterday": "어제",
   "dateTomorrow": "내일",
-  "timeMinutes": "{count, plural, other{{count}분}}",
-  "@timeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHours": "{count, plural, other{{count}시간}}",
-  "@timeHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trashTitle": "휴지통",
   "trashEmpty": "휴지통이 비어 있습니다",
   "trashEmptySubtitle": "삭제된 레시피는 30일 동안 여기에 보관됩니다",
   "trashRestore": "복원",
-  "trashRestored": "복원되었습니다",
   "trashDeletePermanently": "영구 삭제",
   "trashEmptyTrash": "휴지통 비우기",
   "trashEmptyConfirm": "휴지통의 모든 레시피가 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
   "trashEmptied": "휴지통을 비웠습니다",
-  "trashDeleted": "삭제되었습니다",
-  "trashDeletedToday": "오늘 삭제됨",
-  "trashDeletedYesterday": "어제 삭제됨",
-  "trashDeletedDaysAgo": "{days}일 전에 삭제됨",
-  "@trashDeletedDaysAgo": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "trashExpiresToday": "오늘 만료됨",
   "trashDaysLeft": "{days}일 남음",
   "@trashDaysLeft": {
@@ -271,13 +157,9 @@
       }
     }
   },
-  "cookingModeTitle": "요리 모드",
   "cookingSetTimer": "타이머 설정",
   "cookingTimerDone": "타이머 완료!",
   "cookingTimerFinished": "타이머가 종료되었습니다.",
-  "cookingExitTitle": "요리 모드를 종료하시겠습니까?",
-  "cookingExitMessage": "진행 상황이 사라집니다.",
-  "cookingExit": "종료",
   "cookingFinish": "완료",
   "taxonomyAddCourse": "코스 추가",
   "taxonomyEditCourse": "코스 편집",
@@ -311,19 +193,8 @@
     }
   },
   "settingsQuickAccess": "빠른 접근",
-  "settingsPlaceholders": "기본 이미지",
   "actionView": "보기",
   "browseViewAll": "모든 레시피 보기",
-  "browseRecipesTotal": "총 {count}개의 레시피",
-  "@browseRecipesTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "browseCourses": "코스",
-  "browseCategories": "카테고리",
   "browseNoCourse": "코스 없음",
   "browseUncategorized": "미분류",
   "favoritesTitle": "즐겨찾기",
@@ -333,66 +204,12 @@
   "recentTitle": "최근 본 항목",
   "recentEmpty": "최근 레시피가 없습니다",
   "recentEmptySubtitle": "본 레시피가 여기에 표시됩니다",
-  "recentJustNow": "방금",
-  "recentMinutesAgo": "{count}분 전",
-  "@recentMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentHoursAgo": "{count}시간 전",
-  "@recentHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentYesterday": "어제",
-  "recentDaysAgo": "{count}일 전",
-  "@recentDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importFromUrl": "URL에서 가져오기",
-  "importUrlHint": "레시피 URL",
-  "importUrlPlaceholder": "https://example.com/recipe",
-  "importFetch": "레시피 가져오기",
-  "importFetching": "가져오는 중...",
   "importPreview": "미리보기",
-  "importRecipeFound": "레시피를 찾았습니다!",
-  "importReviewSave": "검토 및 저장",
-  "importEditBeforeSave": "저장하기 전에 레시피를 편집할 수 있습니다",
-  "importSupportedSites": "지원 사이트",
-  "importSupportedSitesInfo": "대부분의 레시피 사이트에서 작동합니다!",
-  "importFromScan": "레시피 스캔",
-  "importFromPdf": "PDF에서 가져오기",
   "cookbookNew": "새 요리책",
   "cookbookNameLabel": "요리책 이름",
   "cookbookNameHint": "예: 가족 레시피",
-  "cookbookDescLabel": "설명",
-  "cookbookDescHint": "레시피 모음...",
-  "cookbookAddCover": "표지 추가",
-  "cookbookTapToAdd": "탭하여 표지 이미지 추가",
-  "cookbookDeleteTitle": "요리책을 삭제하시겠습니까?",
-  "cookbookDeleteMessage": "이 요리책에는 {count}개의 레시피가 있습니다. 휴지통으로 이동됩니다.",
-  "@cookbookDeleteMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cookbookCannotDelete": "유일한 요리책은 삭제할 수 없습니다",
   "fontSizeTitle": "글자 크기",
-  "fontSizeReset": "기본값으로 초기화",
-  "fontSizeSmaller": "글자 작게",
-  "fontSizeLarger": "글자 크게",
   "defaultCookbookName": "내 레시피",
   "defaultCookbookDescription": "개인 레시피 모음",
   "defaultShoppingListName": "쇼핑 목록",
@@ -487,82 +304,6 @@
   "convertImperialToMetric": "야드파운드법 → 미터법",
   "convertImperialToMetricDesc": "컵 → ml, oz → g, 작은술 → ml",
   "convertResetToOriginal": "원래대로 초기화",
-  "settingsRecipeLayout": "레시피 레이아웃",
-  "settingsRecipeLayoutDescription": "재료와 조리법 표시 방법 선택",
-  "settingsRecipeDisplay": "레시피 표시",
-  "layoutStacked": "스택형",
-  "layoutStackedDescription": "모든 콘텐츠를 스크롤 목록으로 표시",
-  "layoutTabbed": "탭형",
-  "layoutTabbedDescription": "재료와 조리법 사이 스와이프",
-  "recipeSwipeHint": "스와이프하여 섹션 전환",
-  "recipeIngredients": "재료",
-  "recipeInstructions": "조리법",
-  "dateNextWeek": "다음 주",
-  "timeJustNow": "방금",
-  "timeMinutesAgo": "{count, plural, other{{count}분 전}}",
-  "@timeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHoursAgo": "{count, plural, other{{count}시간 전}}",
-  "@timeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeDaysAgo": "{count, plural, other{{count}일 전}}",
-  "@timeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeWeeksAgo": "{count, plural, other{{count}주 전}}",
-  "@timeWeeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMonthsAgo": "{count, plural, other{{count}개월 전}}",
-  "@timeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeYearsAgo": "{count, plural, other{{count}년 전}}",
-  "@timeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInMinutes": "{count, plural, other{{count}분 후}}",
-  "@timeInMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInHours": "{count, plural, other{{count}시간 후}}",
-  "@timeInHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "durationMinutes": "{count}분",
   "@durationMinutes": {
     "placeholders": {
@@ -614,14 +355,6 @@
       }
     }
   },
-  "countItems": "{count, plural, other{{count}개}}",
-  "@countItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "countSelected": "{count}개 선택됨",
   "@countSelected": {
     "placeholders": {
@@ -630,83 +363,17 @@
       }
     }
   },
-  "errorGenericTitle": "오류",
   "errorGenericMessage": "오류가 발생했습니다. 다시 시도하세요.",
-  "errorNetworkTitle": "연결 오류",
   "errorNetworkMessage": "인터넷 연결을 확인하고 다시 시도하세요.",
-  "errorNotFoundTitle": "찾을 수 없습니다",
-  "errorNotFoundMessage": "요청한 콘텐츠를 찾을 수 없습니다.",
-  "errorInvalidUrlTitle": "잘못된 URL",
-  "errorInvalidUrlMessage": "http:// 또는 https://로 시작하는 올바른 URL을 입력하세요",
-  "errorPermissionDenied": "접근이 거부되었습니다",
-  "errorStorageFull": "저장 공간이 가득 찼습니다",
-  "errorFileNotFound": "파일을 찾을 수 없습니다",
-  "errorUnsupportedFormat": "지원되지 않는 파일 형식",
-  "errorParsingFailed": "콘텐츠 처리 실패",
   "errorSaveFailed": "저장 실패",
   "errorLoadFailed": "불러오기 실패",
-  "errorDeleteFailed": "삭제 실패",
-  "errorImportFailed": "가져오기 실패",
   "errorExportFailed": "내보내기 실패",
-  "errorCameraAccess": "카메라에 접근할 수 없습니다",
-  "errorGalleryAccess": "갤러리에 접근할 수 없습니다",
   "errorTimeout": "시간 초과",
   "errorServerError": "서버 오류. 나중에 다시 시도하세요.",
-  "errorNoRecipeFound": "이 페이지에서 레시피를 찾을 수 없습니다",
-  "errorInvalidRecipe": "잘못된 레시피 데이터",
-  "errorDuplicateRecipe": "이 레시피는 이미 존재합니다",
-  "validationRequired": "이 필드는 필수입니다",
-  "validationTooShort": "{min}자 이상이어야 합니다",
-  "@validationTooShort": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationTooLong": "{max}자 미만이어야 합니다",
-  "@validationTooLong": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "validationInvalidEmail": "유효한 이메일 주소를 입력하세요",
-  "validationInvalidUrl": "유효한 URL을 입력하세요",
-  "validationInvalidNumber": "유효한 숫자를 입력하세요",
-  "validationMinValue": "{min} 이상이어야 합니다",
-  "@validationMinValue": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationMaxValue": "{max} 이하이어야 합니다",
-  "@validationMaxValue": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "photoTakePhoto": "사진 찍기",
   "photoChooseFromGallery": "갤러리에서 선택",
-  "photoRemoveImage": "이미지 제거",
   "shareAsText": "텍스트",
-  "shareAsImage": "이미지",
   "shareAsFile": "파일로 공유",
-  "shareQrCode": "레시피 QR 코드",
-  "languageSystem": "시스템 기본값",
-  "languageEnglish": "English",
-  "languageSpanish": "Español",
-  "languageGerman": "Deutsch",
-  "scalingOriginal": "원본",
-  "scalingHalf": "절반",
-  "scalingDouble": "2배",
-  "scalingTriple": "3배",
-  "scalingCustom": "사용자 지정",
   "scalingServings": "{count, plural, other{{count}인분}}",
   "@scalingServings": {
     "placeholders": {
@@ -716,23 +383,12 @@
     }
   },
   "importRecipe": "레시피 가져오기",
-  "importFile": "파일",
-  "importImage": "이미지",
-  "importPaste": "붙여넣기",
-  "importPasteUrl": "레시피 URL 붙여넣기",
-  "importOr": "OR",
-  "importSupportsFormats": "Paprika, Mela, JSON, ZIP 내보내기 파일 지원",
-  "importFromSocialMedia": "소셜 미디어나 웹사이트에서 레시피를 가져오세요.",
   "tagsTitle": "태그",
   "tagsSelect": "태그 선택",
   "tagsNoTags": "태그 없음",
   "tagsCreate": "태그 만들기",
   "tagsCreateNew": "새 태그 만들기",
   "tagsEnterName": "태그 이름",
-  "tagsSearch": "태그 검색...",
-  "tagsSuggested": "추천 태그",
-  "tagsRecent": "최근 사용",
-  "tagsAll": "모든 태그",
   "tagVegetarian": "채식",
   "tagVegan": "비건",
   "tagGlutenFree": "글루텐 프리",
@@ -767,15 +423,9 @@
   "tagWinter": "겨울",
   "tagFall": "가을",
   "tagSpring": "봄",
-  "settingsImagePlaceholders": "기본 이미지",
-  "settingsImagePlaceholdersSubtitle": "이미지가 없을 때 표시할 항목 선택",
-  "settingsQuickAccessSubtitle": "빠른 접근 구성",
-  "settingsManageCoursesSubtitle": "코스 추가, 편집 또는 삭제",
-  "settingsManageCategoriesSubtitle": "카테고리 추가, 편집 또는 삭제",
   "settingsShoppingCategories": "쇼핑 카테고리",
   "settingsShoppingCategoriesSubtitle": "통로별로 항목 정리",
   "shoppingIngredientMappings": "재료 매핑",
-  "shoppingPriority": "우선순위: {priority}",
   "shoppingAddCategory": "카테고리 추가",
   "shoppingEditCategory": "카테고리 편집",
   "shoppingDeleteCategory": "카테고리를 삭제하시겠습니까?",
@@ -805,54 +455,8 @@
       }
     }
   },
-  "shoppingMovedTo": "\"{ingredient}\"이(가) {category}(으)로 이동되었습니다",
-  "@shoppingMovedTo": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingResetToDefault": "\"{ingredient}\"이(가) 기본값으로 초기화되었습니다",
-  "@shoppingResetToDefault": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "actionReset": "초기화",
-  "@shoppingPriority": {
-    "placeholders": {
-      "priority": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingMappingMoved": "\"{ingredient}\"이(가) {category}(으)로 이동되었습니다",
-  "@shoppingMappingMoved": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingMappingReset": "\"{ingredient}\"이(가) 기본값으로 초기화되었습니다",
-  "@shoppingMappingReset": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "addPhoto": "사진 추가",
-  "addPhotoSubtitle": "탭하여 갤러리 또는 카메라에서 선택",
   "viewAllRecipes": "모든 레시피 보기",
   "recipesTotal": "총 {count}개의 레시피",
   "@recipesTotal": {
@@ -885,26 +489,15 @@
   "categorySeafood": "해산물",
   "categorySoup": "수프",
   "categoryVegetable": "채소",
-  "or": "또는",
-  "and": "그리고",
-  "wordOf": "의",
-  "items": "개",
   "more": "더",
   "moreLabel": "더 보기",
-  "less": "적게",
   "all": "전체",
   "none": "없음",
   "other": "기타",
   "custom": "사용자 지정",
-  "defaultValue": "기본값",
-  "required": "필수",
-  "optional": "선택",
   "photoChooseGallery": "갤러리에서 선택",
-  "importFirstRecipe": "첫 번째 가져오기",
-  "importAllRecipes": "모두 가져오기",
   "parseRecipe": "레시피 분석",
   "shareRecipe": "레시피 공유",
-  "shareExport": "내보내기",
   "shareServings": "{count}인분",
   "@shareServings": {
     "placeholders": {
@@ -930,34 +523,11 @@
     }
   },
   "shareFromApp": "Recipe Spellbook에서 공유 ✨",
-  "shareCreatingCard": "레시피 카드 만드는 중...",
-  "shareCheckRecipe": "이 레시피를 확인하세요: {title}",
-  "@shareCheckRecipe": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "shareErrorImage": "이미지 생성 오류: {error}",
-  "@shareErrorImage": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "editItem": "항목 편집",
   "selectAll": "모두 선택",
-  "selectNone": "선택 해제",
-  "viewPlanner": "플래너 보기",
-  "planNow": "지금 계획하기",
   "loadingText": "로딩 중...",
-  "errorText": "오류",
   "errorLoadingMeals": "식사 불러오기 오류",
   "readingImage": "이미지 읽는 중...",
   "parsingRecipe": "레시피 처리 중...",
-  "noTextInImage": "이미지에서 텍스트를 찾을 수 없습니다",
   "failedProcessImage": "이미지 처리 실패: {error}",
   "@failedProcessImage": {
     "placeholders": {
@@ -966,33 +536,9 @@
       }
     }
   },
-  "cookingModeExit": "요리 모드 종료",
-  "cookingModeStep": "단계 {current} / {total}",
-  "@cookingModeStep": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "cookingModePrevious": "이전",
   "cookingModeNext": "다음",
-  "cookingModeFinish": "완료",
-  "cookingModeCompleted": "레시피 완성!",
-  "cookingModeGreatJob": "잘 하셨습니다! 맛있게 드세요.",
-  "mealPlanBreakfast": "아침식사",
-  "mealPlanLunch": "점심식사",
-  "mealPlanDinner": "저녁식사",
-  "mealPlanSnack": "간식",
-  "mealPlanAddMeal": "식사 추가",
-  "mealPlanRemove": "계획에서 제거",
-  "mealPlanNoMeals": "계획된 식사가 없습니다",
-  "mealPlanTapToAdd": "+ 버튼을 눌러 식사 추가",
   "thisWeek": "이번 주",
-  "itemName": "항목 이름",
   "addToShoppingList": "쇼핑 목록에 추가",
   "addToList": "목록에 추가",
   "addedItemsToList": "목록에 {count}개를 추가했습니다",
@@ -1003,36 +549,7 @@
       }
     }
   },
-  "scanToImport": "스캔하여 레시피 가져오기",
-  "xOfY": "{total}개 중 {current}개",
-  "@xOfY": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "addItems": "{count}개 추가",
-  "@addItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToParse": "처리 실패: {error}",
-  "@failedToParse": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToImport": "가져오기 실패: {error}",
-  "groupBy": "그룹화 기준",
   "@failedToImport": {
     "placeholders": {
       "error": {
@@ -1042,93 +559,22 @@
   },
   "cookbookHint": "탭하여 선택 • 길게 눌러 편집",
   "rename": "이름 바꾸기",
-  "renameCookbook": "요리책 이름 바꾸기",
   "seeAll": "모두 보기",
-  "imagePlaceholders": "기본 이미지",
-  "imagePlaceholdersSubtitle": "이미지가 없을 때 표시할 항목 선택",
-  "homeScreenSection": "홈 화면",
-  "quickAccessSubtitle": "빠른 접근에 표시할 항목 설정",
-  "manageCoursesSubtitle": "코스 추가, 편집 또는 삭제",
-  "manageCategoriesSubtitle": "카테고리 추가, 편집 또는 삭제",
-  "shoppingCategoriesSubtitle": "매장 코너별로 항목 정리",
-  "syncSection": "동기화",
   "cloudSync": "클라우드 동기화",
-  "comingSoon": "곧 출시",
   "resetApp": "앱 초기화",
-  "resetAppSubtitle": "모든 데이터를 영구적으로 삭제",
   "trashSubtitle": "삭제된 레시피 (30일 보관)",
-  "importRecipeTitle": "레시피 가져오기",
-  "importSocialMedia": "소셜 미디어나 모든 웹사이트에서 레시피를 가져오세요.",
-  "pasteRecipeUrl": "레시피 URL 붙여넣기",
   "orDivider": "또는",
-  "fileOption": "파일",
-  "imageOption": "이미지",
-  "pasteOption": "붙여넣기",
-  "supportedFormats": "Paprika, Mela, JSON, ZIP 지원",
   "pasteRecipeTitle": "레시피 붙여넣기",
   "pasteRecipeHint": "여기에 레시피를 붙여넣으세요...",
-  "quickAccessHelpIntro": "이 배지는 레시피가 여기에 표시되는 이유를 나타냅니다:",
-  "quickAccessHelpMealPlan": "오늘 계획됨",
-  "quickAccessHelpPinned": "이 레시피를 고정했습니다",
-  "quickAccessHelpRecent": "최근에 봤습니다",
-  "openCalendar": "달력 열기",
-  "editNotes": "메모 편집",
-  "addNotesHint": "메모 추가...",
-  "moveToAnotherDay": "다른 날로 이동",
-  "addToPlan": "계획에 추가",
-  "importBulkQuestion": "{count}개의 레시피를 모두 가져오시겠습니까, 아니면 개별 선택하시겠습니까?",
-  "@importBulkQuestion": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importingRecipes": "레시피 가져오는 중...",
-  "importedRecipesCount": "{count}개의 레시피를 가져왔습니다",
-  "@importedRecipesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "extractingArchive": "아카이브 압축 해제 중...",
   "themeSpellbook": "스펠북",
   "themeForest": "포레스트",
   "themeOcean": "오션",
   "themeSunset": "선셋",
   "themeMidnight": "미드나잇",
   "themeRose": "로즈",
-  "colorTheme": "색상 테마",
-  "colorThemeSubtitle": "색상 팔레트 선택",
-  "preview": "미리보기",
-  "previewPrimary": "기본",
-  "previewSecondary": "보조",
-  "previewTertiary": "세 번째",
-  "previewError": "오류",
-  "placeholderDescription": "레시피나 요리책에 이미지가 없을 때 표시할 항목을 선택하세요.",
-  "recipePlaceholders": "레시피 이미지",
-  "cookbookPlaceholders": "요리책 이미지",
-  "defaultImages": "기본 이미지",
-  "defaultImagesDescription": "레시피와 요리책의 기본 앱 이미지",
-  "themeBased": "테마 기반",
-  "themeBasedDescription": "테마에 맞는 로고가 있는 그라데이션",
-  "groupBySection": "통로별",
-  "groupByRecipe": "레시피별",
-  "groupByUngrouped": "그룹 없음",
-  "copyAsText": "텍스트로 복사",
-  "printList": "목록 인쇄",
-  "manageLists": "목록 관리",
   "newList": "새로 만들기",
-  "newShoppingList": "새 쇼핑 목록",
-  "listNameHint": "목록 이름",
-  "recipeLayoutSetting": "레이아웃",
-  "recipeLayoutSettingSubtitle": "레시피 표시 방법 선택",
-  "layoutTabbedOption": "탭 보기",
-  "layoutStackedOption": "스택 보기",
   "nutrientsTitle": "영양소",
-  "nutrientsSubtitle": "1인분당 영양 정보",
   "addNutrients": "영양 정보 추가",
   "calculateNutrients": "재료에서 계산",
   "nutrientsDisclaimer": "영양 수치는 추정치입니다.",
@@ -1144,80 +590,33 @@
   "transFat": "트랜스지방",
   "servingSize": "1회 제공량",
   "perServing": "1인분당",
-  "calculatingNutrients": "영양소 계산 중...",
   "nutrientsCalculated": "영양소가 계산되었습니다",
-  "nutrientsFailed": "영양소 계산 실패: {error}",
-  "@nutrientsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumFeature": "프리미엄 기능",
   "exportCurrentCookbook": "현재 요리책 내보내기",
   "exporting": "내보내는 중...",
-  "exportAllCookbooks": "모든 요리책 내보내기",
   "importing": "가져오는 중...",
-  "importFromJson": "JSON에서 가져오기",
-  "importFromJsonSubtitle": "백업 파일 선택",
-  "aboutDescription": "맛있는 식사를 정리하고 계획하고 요리하는 마법 같은 파트너.",
-  "madeWithLove": "전 세계 요리사를 위해 ❤️로 만들었습니다",
   "resetAppWarning": "모든 레시피, 식사 계획, 쇼핑 목록 및 설정이 영구적으로 삭제됩니다.",
   "actionContinue": "계속",
   "finalConfirmation": "최종 확인",
   "typeDeleteToConfirm": "삭제를 입력하여 확인",
   "typeDeleteHint": "삭제",
   "resetScopeLocal": "로컬 데이터",
-  "resetScopeCloud": "클라우드 데이터",
   "resetScopeAll": "모든 데이터 및 설정",
-  "resetEverything": "모두 초기화",
-  "resettingApp": "초기화 중...",
-  "appResetSuccess": "앱이 초기화되었습니다",
-  "resetFailed": "초기화 실패",
-  "successAdded": "성공적으로 추가되었습니다",
-  "selectToday": "오늘 선택",
-  "selectTomorrow": "내일 선택",
-  "addedManually": "수동으로 추가됨",
-  "unknownRecipe": "알 수 없는 레시피",
-  "shoppingListEmpty": "쇼핑 목록이 비어 있습니다",
-  "shoppingListEmptyHint": "항목을 추가하거나 레시피에서 가져오세요",
-  "settingsKitchenBuddyActive": "마법 텍스트 소환 중...",
   "shoppingCheckAll": "모두 체크",
   "shoppingUncheckAll": "체크 해제",
-  "shoppingManageLists": "목록 관리",
   "shoppingNewList": "새 쇼핑 목록",
   "shoppingListName": "목록 이름",
   "shoppingLists": "쇼핑 목록",
   "shoppingRenameList": "목록 이름 바꾸기",
   "shoppingDeleteList": "목록을 삭제하시겠습니까?",
-  "categoryProduce": "채소 및 과일",
-  "categoryDairy": "유제품",
-  "categoryMeat": "육류",
-  "categoryBakery": "베이커리",
-  "categoryFrozen": "냉동식품",
-  "categoryBeverages": "음료",
-  "categoryPantry": "식료품",
-  "categorySpices": "향신료",
-  "categoryInternational": "수입 식품",
-  "categorySnacks": "스낵",
-  "categoryOther": "기타",
-  "from": "에서",
-  "deleted": "삭제됨",
-  "currently": "현재",
-  "autoDetect": "자동 감지",
   "category": "카테고리",
   "actionNew": "새로 만들기",
   "actionCreate": "만들기",
   "tagsAdd": "태그 추가",
   "tagsSearchOrCreate": "태그 검색 또는 만들기...",
-  "tagsNoResults": "태그를 찾을 수 없습니다",
   "color": "색상",
   "icon": "아이콘",
   "nutritionTitle": "영양 정보",
   "nutritionEmpty": "영양 데이터가 없습니다",
-  "nutritionEmptyHint": "레시피를 편집하고 재료에서 영양소를 계산하세요",
-  "scaled": "배율 조정됨",
   "nutritionCalculate": "영양소 계산",
   "nutritionCalculating": "계산 중...",
   "nutritionMatchingIngredients": "USDA 데이터베이스와 재료 매칭 중",
@@ -1233,7 +632,6 @@
     }
   },
   "nutritionIngredientBreakdown": "재료별 분류",
-  "nutritionIngredientsMatched": "매칭된 재료",
   "nutritionMatchedCount": "{total}개 중 {matched}개 매칭됨",
   "@nutritionMatchedCount": {
     "placeholders": {
@@ -1245,22 +643,11 @@
       }
     }
   },
-  "nutritionUncertainCount": "{count}개 확인 필요",
-  "@nutritionUncertainCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nutritionUncertain": "매칭 확인",
   "nutritionNotFound": "일치하는 항목 없음. 탭하여 검색",
   "nutritionRecalculate": "재계산",
-  "nutritionOverwriteTitle": "영양 데이터를 덮어쓰시겠습니까?",
-  "nutritionOverwriteMessage": "이 레시피에는 이미 영양 데이터가 있습니다. 재계산하시겠습니까?",
   "nutritionCalculated": "영양소 계산이 완료되었습니다",
   "nutritionSave": "영양소 저장",
-  "nutritionSelectFood": "USDA 식품 선택",
   "nutritionSearchFood": "식품 검색...",
   "nutritionNoResults": "결과 없음",
   "nutritionCalories": "칼로리",
@@ -1279,8 +666,6 @@
   "nutritionVitaminA": "비타민 A",
   "nutritionVitaminC": "비타민 C",
   "nutritionVitaminD": "비타민 D",
-  "layoutInfoText": "영양 데이터는 두 레이아웃 모두에 표시됩니다.",
-  "settingsManageTagsSubtitle": "태그 만들기 및 구성",
   "nutritionTotal": "합계",
   "nutritionAutoCalculate": "자동 계산",
   "nutritionManualEntry": "수동 입력",
@@ -1298,30 +683,10 @@
   "nutritionApplyManual": "수동 값 적용",
   "nutritionTotalRecipe": "레시피 전체 영양 정보",
   "nutritionMatchRate": "매칭률",
-  "allergySettingsTitle": "알레르기 설정",
-  "allergyInfoText": "알레르겐을 선택하세요. 레시피에 포함된 경우 Recipe Spellbook이 알려드립니다.",
-  "allergySelectedCount": "{count}개의 알레르겐 선택됨",
-  "@allergySelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "allergySelectAll": "모두 선택",
   "allergyClearAll": "모두 지우기",
-  "allergyMajorTitle": "주요 알레르겐",
-  "allergyMajorSubtitle": "FDA 인정 식품 알레르겐",
   "allergyAdditionalTitle": "추가 알레르겐",
-  "allergyAdditionalSubtitle": "기타 일반적인 식품 과민증",
-  "allergyWillWarn": "이 알레르겐에 대해 경고를 받습니다",
   "allergyWarningTitle": "⚠️ 알레르기 경고",
-  "allergyWarningTitlePossible": "⚠️ 잠재적 알레르겐",
-  "allergyContains": "포함:",
-  "allergyMayContain": "포함 가능성:",
-  "allergyContainsAllergens": "알레르겐 포함",
   "allergyManageSettings": "알레르기 설정 관리",
-  "allergyDetailsTitle": "알레르겐 세부 정보",
   "settingsAllergies": "알레르기",
   "settingsAllergiesSubtitle": "알레르겐 경고 설정",
   "allergenMilk": "우유/유제품",
@@ -1341,10 +706,8 @@
   "allergenCorn": "옥수수",
   "allergenNightshades": "가짓과",
   "nutritionCopyFromAuto": "자동 계산에서 복사",
-  "nutritionEstimatedDisclaimer": "USDA 데이터 기반 추정치",
   "actionDiscard": "취소",
   "unsavedChangesTitle": "저장되지 않은 변경 사항",
-  "unsavedChangesMessage": "저장되지 않은 변경 사항이 있습니다. 저장하시겠습니까?",
   "tagsEmptyTitle": "태그 없음",
   "tagsEmptySubtitle": "태그를 만들어 레시피를 정리하세요.",
   "tagsLoadDefaults": "기본 태그 불러오기",
@@ -1362,66 +725,19 @@
   "tagsNameLabel": "태그 이름",
   "tagsIconLabel": "아이콘 (이모지)",
   "tagsColorLabel": "색상",
-  "settingsRecipeLayoutSubtitle": "레시피 표시 사용자 지정",
   "shareLink": "링크",
   "shareDocument": "PDF",
   "sharePrint": "인쇄",
-  "shareLinkDescription": "링크를 공유하여 다른 사람들이 이 레시피를 볼 수 있게 합니다.",
-  "shareLinkNote": "받는 사람은 Recipe Spellbook이 필요하거나 웹에서 볼 수 있습니다.",
   "shareCreatingDocument": "문서 만드는 중...",
-  "editLayoutTitle": "편집 레이아웃",
-  "editLayoutStacked": "스택형",
-  "editLayoutTabbed": "탭형",
-  "editLayoutStackedDesc": "모든 섹션을 스크롤 보기로",
-  "editLayoutTabbedDesc": "세부 정보, 재료, 조리법을 별도 탭으로",
   "tabDetails": "세부 정보",
   "tabIngredients": "재료",
   "tabInstructions": "조리법",
-  "stepImageAdd": "이미지 추가",
-  "stepImageChange": "이미지 변경",
-  "stepImageRemove": "이미지 제거",
-  "stepTimer": "타이머",
-  "stepTimerMinutes": "{minutes}분",
-  "@stepTimerMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeAddToCookbook": "요리책에 추가",
-  "recipeMoveToTrash": "휴지통으로 이동",
-  "tagsEmpty": "태그 없음",
   "nutritionPerServingLabel": "1인분당",
   "nutritionTotalLabel": "레시피 전체",
-  "trendingRecipes": "인기 레시피",
-  "addShortcut": "Recipe Spellbook 바로가기 추가",
-  "addShortcutSubtitle": "제스처로 레시피 가져오기",
   "importGuides": "가져오기 가이드 읽기",
-  "useOnDesktop": "컴퓨터에서 Recipe Spellbook 사용",
   "inviteFriends": "친구 초대",
-  "inviteFriendsTitle": "Recipe Spellbook 공유",
-  "inviteFriendsSubtitle": "친구와 가족을 함께 요리에 초대하세요!",
-  "shareApp": "앱 공유",
-  "maybeLater": "나중에",
-  "createAccount": "계정 만들기",
-  "upgradeToPremium": "프리미엄으로 업그레이드",
-  "premiumSubtitle": "동기화, 무제한 레시피 등을 잠금 해제",
-  "leaderboards": "리더보드",
-  "achievements": "업적",
-  "cookingStats": "요리 통계",
-  "stepByStepGuides": "단계별 가이드",
-  "importGuidesSubtitle": "좋아하는 앱과 사이트에서 가져오는 방법 알아보기",
-  "importFromOtherApps": "다른 앱에서 가져오기",
-  "orderOnline": "온라인 주문",
   "helpTitle": "도움말",
-  "navMenu": "메뉴",
-  "mealPlanTitle": "내 식사 계획",
   "noRecipesYet": "레시피가 없습니다",
-  "breakfast": "아침식사",
-  "lunch": "점심식사",
-  "dinner": "저녁식사",
-  "snack": "간식",
   "allergenGluten": "글루텐",
   "allergenChocolate": "초콜릿 및 카카오",
   "allergenCaffeine": "카페인",
@@ -1443,21 +759,11 @@
   "allergenRedMeat": "붉은 고기 (알파-갈)",
   "allergenGelatin": "젤라틴",
   "allergyWarningContains": "포함",
-  "allergyDismissForRecipe": "이 레시피에서 숨기기",
-  "allergyDismissUndo": "실행 취소",
-  "allergyWarningDismissed": "이 레시피의 경고를 숨겼습니다",
   "scaleCustom": "사용자 지정",
-  "scaleCustomTitle": "사용자 지정 배율",
-  "scaleCustomHint": "숫자 입력 (예: ¾은 0.75, 2½는 2.5)",
-  "scaleApply": "적용",
   "addStep": "단계 추가",
-  "noInstructionsYet": "조리법이 없습니다",
   "addFirstStep": "첫 번째 단계 추가",
   "enterInstruction": "조리법을 입력하세요...",
-  "addStepImage": "단계에 이미지 추가",
-  "removeStep": "단계 제거",
   "plannerNoMeals": "계획된 식사가 없습니다",
-  "plannerAddMealHint": "+ 버튼을 눌러 식사 추가",
   "plannerMealAdded": "{mealType}에 {recipe}이(가) 추가되었습니다",
   "@plannerMealAdded": {
     "placeholders": {
@@ -1469,14 +775,8 @@
       }
     }
   },
-  "plannerShareMealPlan": "식사 계획 공유",
-  "plannerAddWeekToShopping": "이번 주를 쇼핑 목록에 추가",
-  "plannerClearWeek": "이번 주 지우기",
-  "plannerClearWeekConfirm": "이번 주의 모든 계획된 식사가 삭제됩니다.",
   "plannerWeekCleared": "이번 주를 지웠습니다",
-  "plannerGoToToday": "오늘로 이동",
   "plannerAddAnother": "다른 식사 추가",
-  "plannerSearchRecipes": "레시피 검색...",
   "mealTypeBreakfast": "아침식사",
   "mealTypeLunch": "점심식사",
   "mealTypeDinner": "저녁식사",
@@ -1491,58 +791,15 @@
   },
   "shoppingBySection": "통로별",
   "shoppingByRecipe": "레시피별",
-  "shoppingUngrouped": "그룹 없음",
   "shoppingOrderOnline": "온라인 주문",
   "shoppingEditItem": "항목 편집",
   "shoppingItemName": "항목 이름",
   "shoppingSelectCategory": "카테고리 선택",
   "shoppingAddedManually": "수동으로 추가됨",
-  "shoppingEmptyList": "목록이 비어 있습니다",
-  "shoppingEmptyHint": "+ 버튼을 눌러 항목 추가",
   "shoppingAddHint": "Enter를 눌러 추가, 다음 항목 입력",
-  "categoryDeli": "델리",
-  "categoryBreakfast": "아침 식사 및 시리얼",
-  "categoryCanned": "통조림 및 수프",
-  "categoryCondiments": "조미료, 소스 및 향신료",
-  "categoryAlcohol": "맥주, 와인 및 주류",
-  "categoryBaby": "유아용품",
-  "categoryBeauty": "뷰티 및 개인 위생",
-  "categoryHousehold": "생활용품",
-  "categoryPet": "반려동물",
-  "importFromPlatform": "{platform}에서 가져오기",
-  "@importFromPlatform": {
-    "placeholders": {
-      "platform": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromApp": "{app}에서 가져오기",
-  "@importFromApp": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "helpAddingRecipes": "레시피 추가",
-  "helpAddingRecipesDesc": "요리책에서 +를 탭하여 레시피를 추가하세요.",
-  "helpImporting": "앱에서 가져오기",
-  "helpImportingDesc": "Instagram, TikTok 또는 웹사이트에서 레시피를 공유하세요.",
-  "helpMealPlanning": "식사 계획",
-  "helpMealPlanningDesc": "플래너 탭을 탭하여 주간 식사를 계획하세요.",
-  "helpShopping": "쇼핑 목록",
-  "helpShoppingDesc": "목록에 재료를 추가하세요. 항목은 통로별로 정리됩니다.",
-  "helpSyncing": "동기화",
-  "helpSyncingDesc": "클라우드 동기화가 곧 출시됩니다!",
-  "helpContactUs": "문의하기",
-  "helpContactUsDesc": "질문이 있으신가요? support@recipespellbook.app으로 문의하세요.",
   "navCommunity": "커뮤니티",
-  "navComingSoon": "곧 출시",
   "mealPlanButton": "식사 계획",
   "groceriesButton": "쇼핑",
-  "shareButton": "공유",
-  "scaleRecipeButton": "배율",
   "convertUnitsButton": "단위 변환",
   "allergyDismissTooltip": "경고 숨기기",
   "allergyDisablePrompt": "이 레시피의 경고를 영구적으로 비활성화하시겠습니까?",
@@ -1552,55 +809,18 @@
   "recipeDeleted": "레시피가 휴지통으로 이동되었습니다",
   "deleteRecipeTitle": "레시피 삭제",
   "deleteRecipeConfirm": "이 레시피를 삭제하시겠습니까? 휴지통으로 이동됩니다.",
-  "addToShoppingListTitle": "쇼핑 목록에 추가",
   "viewList": "목록 보기",
-  "selectItems": "항목 선택",
-  "addToListCount": "{count}개 추가",
-  "@addToListCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "yes": "예",
   "no": "아니오",
   "cancel": "취소",
   "delete": "삭제",
-  "save": "저장",
   "restore": "복원",
-  "unselectAll": "선택 해제",
   "deleteStep": "단계 삭제",
   "deleteSteps": "단계 삭제",
-  "deleteStepConfirm": "이 단계를 삭제하시겠습니까?",
-  "deleteStepsConfirm": "{count}개의 단계를 삭제하시겠습니까?",
-  "@deleteStepsConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "stepSelected": "{count}개 선택됨",
-  "@stepSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selectAllSteps": "모두 선택",
-  "gradientBased": "그라데이션 기반",
-  "gradientBasedDescription": "테마의 색상 그라데이션",
   "startCooking": "요리 시작",
-  "fontSizeLabel": "글자 크기",
-  "krogerLoginDenied": "Kroger 로그인 거부됨: {error}",
+  "krogerLoginDenied": "Kroger 로그인 거부됨.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Kroger에서 인증 코드를 받지 못했습니다.",
   "krogerConnected": "Kroger에 연결되었습니다! 장바구니에 직접 항목을 보낼 수 있습니다.",
@@ -1634,14 +854,6 @@
     }
   },
   "productNotFound": "제품을 찾을 수 없습니다",
-  "barcodeNotFound": "바코드에 대한 제품을 찾을 수 없습니다:\n{barcode}",
-  "@barcodeNotFound": {
-    "placeholders": {
-      "barcode": {
-        "type": "String"
-      }
-    }
-  },
   "manualEntryHint": "제품 이름을 수동으로 입력할 수 있습니다.",
   "scanAgain": "다시 스캔",
   "enterManually": "수동으로 입력",
@@ -1654,19 +866,12 @@
   "nutritionPer100g": "영양 정보 (100g당)",
   "findRecipesWithThis": "이것을 사용한 레시피 찾기",
   "scanAnother": "다른 것 스캔",
-  "exportFormat": "내보내기 형식",
   "gotIt": "알겠습니다",
   "calendar": "달력",
   "today": "오늘",
-  "shareMealPlan": "식사 계획 공유",
   "addWeekToShoppingList": "이번 주를 목록에 추가",
   "clearThisWeek": "이번 주를 지우시겠습니까?",
-  "clearWeekWarning": "이번 주의 모든 계획된 식사가 삭제됩니다.",
-  "goToToday": "오늘로 이동",
-  "addAnotherMeal": "다른 식사 추가",
   "meal": "식사",
-  "noMealsPlanned": "계획된 식사가 없습니다",
-  "tapToAddMeal": "+ 버튼을 눌러 추가",
   "addMeal": "식사 추가",
   "addToDay": "{dayName}에 추가",
   "@addToDay": {
@@ -1681,30 +886,6 @@
   "exitShoppingListGenerator": "목록 생성기를 종료하시겠습니까?",
   "actionExit": "종료",
   "shoppingListGenerator": "쇼핑 목록 생성기",
-  "reviewAndAdd": "검토 및 추가 ({count}개)",
-  "@reviewAndAdd": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addItemsToList": "목록에 {count}개 추가",
-  "@addItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addedItemsToShoppingList": "쇼핑 목록에 {count}개를 추가했습니다",
-  "@addedItemsToShoppingList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "createNewList": "새 목록 만들기",
   "listName": "목록 이름",
   "manage": "관리",
@@ -1713,19 +894,8 @@
   "whatToDelete": "무엇을 삭제하시겠습니까?",
   "localData": "로컬 데이터",
   "localDataDesc": "이 기기의 레시피, 요리책, 식사 계획, 쇼핑 목록",
-  "cloudData": "클라우드 데이터",
-  "cloudDataDesc": "곧 출시: 클라우드 동기화는 아직 사용 불가",
   "allData": "모든 데이터",
   "allDataDesc": "로컬 데이터, 클라우드 데이터, 계정까지 모든 것을 영구적으로 삭제합니다. 완전히 처음부터 다시 시작합니다.",
-  "permanentDeleteWarning": "{scope}이(가) 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
-  "@permanentDeleteWarning": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "dataResetComplete": "데이터가 초기화되었습니다",
   "noThanks": "아니요, 괜찮습니다",
   "importFailed": "가져오기 실패: {error}",
   "@importFailed": {
@@ -1735,24 +905,15 @@
       }
     }
   },
-  "yesAddThem": "예, 추가하세요",
   "nutritionDisplay": "영양 표시",
   "nutritionDisplaySubtitle": "차트 스타일, 표시할 영양소",
-  "storeIntegrations": "스토어 연동",
-  "instacart": "Instacart",
   "kroger": "Kroger",
   "connected": "연결됨",
-  "setCustomApiKey": "사용자 지정 API 키 설정",
-  "useOwnInstacartKey": "나만의 Instacart Connect 키 사용",
-  "instacartApiKey": "Instacart API 키",
-  "resetToDefaultKey": "기본 키로 초기화",
-  "removeCustomKey": "사용자 지정 키 제거",
   "signInToKroger": "Kroger에 로그인",
   "connectToAddItems": "연결하여 장바구니에 항목 추가",
   "setPreferredStore": "선호 매장 설정",
   "searchByZipCode": "우편번호로 검색",
   "disconnect": "연결 해제",
-  "apiKeySaved": "API 키가 저장되었습니다",
   "findYourKrogerStore": "Kroger 매장 찾기",
   "enterZipCode": "우편번호 입력",
   "storeSet": "매장이 설정되었습니다: {name}",
@@ -1763,80 +924,25 @@
       }
     }
   },
-  "menuImportSubtitle": "Instagram, TikTok, 웹사이트...",
-  "menuSyncToMobile": "모바일에 동기화",
-  "menuSyncToDesktop": "컴퓨터에 동기화",
-  "menuTransferToPhone": "스마트폰으로 데이터 전송",
-  "menuTransferToDevice": "다른 기기로 데이터 전송",
-  "menuProfile": "프로필",
-  "menuProfileSubtitle": "통계 및 진행 상황 보기",
-  "menuAchievementsSubtitle": "보상 잠금 해제",
-  "menuCosmetics": "코스메틱",
-  "menuCosmeticsSubtitle": "외관 사용자 지정",
-  "menuLeaderboardsSubtitle": "다른 사용자와 경쟁",
-  "menuBossBattles": "보스 배틀",
-  "menuBossBattlesSubtitle": "장대한 요리 도전",
-  "menuImportRecipes": "레시피 가져오기",
   "menuHelpSupport": "도움말 및 지원",
-  "menuAppVersion": "Recipe Spellbook v{version}",
-  "@menuAppVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "menuShareApp": "Recipe Spellbook 공유",
-  "menuShareSubtitle": "친구와 가족을 함께 요리에 초대하세요!",
   "menuShareMessage": "Recipe Spellbook을 확인하세요 - 최고의 레시피 앱! https://recipespellbook.app/get",
   "signIn": "로그인",
-  "helpFromWebsite": "웹사이트에서",
-  "helpFromWebsiteDesc": "요리책에서 +를 탭한 다음 레시피 URL을 붙여넣으세요.",
-  "helpFromSocial": "Instagram 또는 TikTok에서",
-  "helpFromSocialDesc": "레시피 게시물 링크를 복사하고 +를 탭하여 붙여넣으세요.",
-  "helpFromPhoto": "사진에서",
-  "helpFromPhotoDesc": "책의 레시피 사진을 찍으세요. +를 탭하고 이미지를 선택하세요.",
-  "helpFromPdf": "PDF에서",
-  "helpFromPdfDesc": "+를 탭하고 파일을 선택하여 PDF를 가져오세요.",
-  "helpFromText": "텍스트에서",
-  "helpFromTextDesc": "레시피 텍스트를 복사하고 +를 탭한 다음 붙여넣기를 선택하세요.",
-  "helpFromPaprika": "Paprika에서",
-  "helpFromPaprikaDesc": "Paprika에서 내보내기로 이동하여 HTML 형식을 선택하세요.",
-  "helpFromOtherApps": "다른 앱에서",
-  "helpFromOtherAppsDesc": "대부분의 레시피 앱은 HTML 또는 텍스트로 내보낼 수 있습니다.",
-  "helpCloudSync": "클라우드 동기화",
   "accountTitle": "계정",
   "accountCloudSync": "클라우드 동기화",
   "accountSyncNow": "지금 동기화",
-  "accountIntegrations": "연동",
-  "accountDangerZone": "위험 구역",
   "purchasesRestored": "구매가 성공적으로 복원되었습니다!",
   "noPurchasesFound": "이전 구매 내역을 찾을 수 없습니다.",
   "restoreFailed": "복원에 실패했습니다. 다시 시도해 주세요.",
-  "restorePurchasesLong": "구매 복원",
   "cancelled": "취소됨",
   "accessUntil": "접근 가능 기한",
   "renews": "갱신일",
-  "plan": "플랜",
-  "upgradeDescription": "클라우드 동기화, 스마트 가져오기 등을 잠금 해제하세요.",
   "syncDescription": "기기 간에 레시피를 동기화합니다.",
-  "sync": "동기화",
   "signInToSync": "동기화하려면 로그인",
-  "signInSyncDesc": "레시피를 백업하고 여러 기기에서 동기화하고 프리미엄 기능을 잠금 해제하세요.",
   "continueWithGoogle": "Google로 계속",
   "continueWithApple": "Apple로 계속",
   "signOut": "로그아웃",
-  "signOutQuestion": "로그아웃하시겠습니까?",
-  "signOutDesc": "레시피는 이 기기에 남아 있습니다.",
   "deleteAccount": "계정 삭제",
-  "deleteAccountQuestion": "계정을 삭제하시겠습니까?",
-  "deleteAccountDesc": "계정과 모든 동기화된 데이터가 영구적으로 삭제됩니다.\n\n로컬에 저장된 레시피는 삭제되지 않습니다.",
-  "deletePermanently": "영구 삭제",
   "deleteAccountFailed": "계정 삭제 실패.",
-  "signInToApp": "Recipe Spellbook에 로그인",
-  "signInSyncLong": "레시피를 동기화하고 클라우드 백업을 잠금 해제하고 Pro 기능에 액세스하세요.",
-  "recipesStayOnDevice": "레시피는 계정 없이도 이 기기에 남아 있습니다.",
-  "upgradeToPro": "Pro로 업그레이드",
   "affluentLabsPro": "Affluent Labs Pro",
   "cancelledAccessUntil": "취소됨: {date}까지 이용 가능",
   "@cancelledAccessUntil": {
@@ -1856,20 +962,6 @@
     }
   },
   "manageSubscription": "구독 관리",
-  "tierPremium": "프리미엄",
-  "tierStandard": "스탠다드",
-  "tierBasic": "베이직",
-  "tierFree": "무료",
-  "tierPlan": "{tier} 플랜",
-  "@tierPlan": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeArrow": "업그레이드 →",
-  "syncNow": "지금 동기화",
   "syncing": "동기화 중...",
   "lastSynced": "마지막 동기화 {time}",
   "@lastSynced": {
@@ -1879,28 +971,12 @@
       }
     }
   },
-  "notYetSynced": "아직 동기화되지 않음",
-  "cloudSyncSection": "클라우드 동기화",
   "noRecipesPlannedThisWeek": "이번 주에 계획된 레시피가 없습니다",
-  "todayBadge": "오늘",
   "noCourseAssigned": "코스 없음",
   "uncategorized": "미분류",
   "allRecipesHaveCourse": "모든 레시피에 코스가 지정되었습니다!",
   "allRecipesCategorized": "모든 레시피가 분류되었습니다!",
   "greatJobOrganizing": "잘 정리되었습니다!",
-  "countOfTotal": "{total}개 중 {count}개",
-  "@countOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "tapToAssignCourse": "탭하여 코스 지정",
-  "tapToAssignCategory": "탭하여 카테고리 지정",
   "deleteCountRecipes": "{count, plural, other{{count}개의 레시피}}를 삭제하시겠습니까?",
   "@deleteCountRecipes": {
     "placeholders": {
@@ -1919,14 +995,6 @@
   },
   "setCourse": "코스 설정",
   "setCategory": "카테고리 설정",
-  "courseSetForCount": "{count, plural, other{{count}개의 레시피}}에 코스가 설정되었습니다",
-  "@courseSetForCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "categorySetForCount": "{count, plural, other{{count}개의 레시피}}에 카테고리가 설정되었습니다",
   "@categorySetForCount": {
     "placeholders": {
@@ -1946,41 +1014,18 @@
   "bulkCourse": "코스",
   "bulkCategory": "카테고리",
   "bulkFavorite": "즐겨찾기",
-  "aiImportTitle": "AI로 가져오기",
   "aiCopyPrompt": "프롬프트 복사",
-  "aiCopyPromptSubtitle": "이것을 ChatGPT, Claude, Gemini 또는 레시피와 함께 AI에 붙여넣으세요.",
   "aiCopied": "복사되었습니다!",
-  "aiCopyToClipboard": "프롬프트 복사",
-  "aiPreviewPrompt": "프롬프트 미리보기",
-  "aiPasteOutput": "AI 출력 붙여넣기",
-  "aiPasteSubtitle": "AI의 JSON을 붙여넣거나 .json 파일을 가져오세요.",
-  "aiPasteFirst": "먼저 JSON을 붙여넣거나 로드하세요.",
-  "aiFailedReadFile": "파일 읽기 실패: {error}",
-  "@aiFailedReadFile": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "aiUntitledRecipe": "제목 없는 레시피",
   "aiImporting": "가져오는 중...",
   "aiImportToCookbook": "요리책에 가져오기",
-  "aiImportSuccess": "레시피를 성공적으로 가져왔습니다!",
-  "aiPreviewImport": "미리보기 및 가져오기",
-  "aiPromptCopied": "프롬프트가 복사되었습니다! 레시피와 함께 AI에 붙여넣으세요.",
   "aiLoadJsonFile": ".json 파일 로드",
-  "aiPaste": "붙여넣기",
   "aiTipsTitle": "팁",
-  "aiTip1": "ChatGPT, Claude, Gemini, Copilot 또는 모든 AI에서 작동",
-  "aiTip2": "레시피 사진을 찍어 프롬프트와 함께 붙여넣을 수도 있습니다",
-  "aiTip3": "AI는 손으로 쓴, 인쇄된 또는 웹 레시피를 변환합니다",
-  "aiTip4": "JSON에 오류가 있으면 AI에 수정을 요청하세요",
   "aiServingsLabel": "{count}인분",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2021,31 +1066,9 @@
   "restoreAllWarningsQuestion": "모든 경고를 복원하시겠습니까?",
   "restoreAll": "모두 복원",
   "allWarningsRestored": "모든 경고가 복원되었습니다",
-  "dismissedWarnings": "{count}개 숨겨짐",
-  "@dismissedWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoringPurchases": "구매 복원 중...",
-  "restorePurchases": "복원",
-  "compareAllPlans": "모든 플랜 비교",
-  "oneTimeTab": "일회성",
-  "payOnceKeepForever": "한 번 결제, 영원히 사용",
-  "cloudSyncFeature": "Cloud Sync",
-  "cloudSyncFamilyFeature": "Cloud Sync+",
   "unableToLoadProducts": "제품을 로드할 수 없습니다.",
   "noOfferingsAvailable": "사용 가능한 오퍼가 없습니다.",
-  "purchaseFailed": "구매 실패: {error}",
-  "@purchaseFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "hintProductExample": "예: 유기농 토마토 소스",
   "previewPhoto": "사진 미리보기",
   "retake": "다시 찍기",
@@ -2053,13 +1076,9 @@
   "takePhoto": "사진 찍기",
   "chooseFromGallery": "갤러리에서 선택",
   "removeImage": "이미지 제거",
-  "tipsPlaceholder": "팁, 변형, 보관 방법...",
   "totalCalories": "총 칼로리",
   "caloriesPerServing": "칼로리/인분",
-  "totalNutrition": "합계",
   "linkRecipe": "레시피 연결",
-  "addIngredient": "재료 추가",
-  "searchRecipesToLink": "연결할 레시피 검색...",
   "linkToIngredient": "\"{name}\"에 연결",
   "@linkToIngredient": {
     "placeholders": {
@@ -2076,47 +1095,10 @@
       }
     }
   },
-  "deleteSelectedCount": "{count}개 삭제",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "takeAPhoto": "사진 찍기",
   "defaultLabel": "기본값",
   "scaleRecipe": "레시피 배율 조정",
   "scaleHint": "예: 2.5",
   "badgePinned": "고정됨",
-  "badgeRecentlyViewed": "최근에 봤습니다",
-  "displayOptions": "표시 옵션",
-  "showMealPlan": "식사 계획 표시",
-  "showMealPlanSubtitle": "오늘의 계획된 레시피 표시",
-  "showPinnedRecipes": "고정된 레시피 표시",
-  "showPinnedSubtitle": "고정된 레시피 표시",
-  "showRecentHistory": "최근 기록 표시",
-  "showRecentSubtitle": "최근 본 레시피 표시",
-  "versionLabel": "버전 {version}",
-  "@versionLabel": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "measurementsUS": "컵, 스푼, 온스, °F",
-  "measurementsMetric": "밀리리터, 그램, °C",
-  "defaultRecipesImported": "{count}개의 기본 레시피를 가져왔습니다!",
-  "@defaultRecipesImported": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingListGeneratorTitle": "쇼핑 목록 생성기",
-  "exitShoppingListGeneratorQuestion": "생성기를 종료하시겠습니까?",
   "reviewAndAddItems": "검토 및 추가 ({count}개)",
   "@reviewAndAddItems": {
     "placeholders": {
@@ -2125,65 +1107,9 @@
       }
     }
   },
-  "addedTotalItemsToList": "목록에 {count}개를 추가했습니다",
-  "@addedTotalItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scaleMultiplier": "{scale}배",
-  "@scaleMultiplier": {
-    "placeholders": {
-      "scale": {
-        "type": "String"
-      }
-    }
-  },
-  "printIngredients": "재료",
-  "printInstructions": "조리법",
-  "printNotes": "메모",
-  "printPrep": "준비: {minutes}분",
-  "@printPrep": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printCook": "조리: {minutes}분",
-  "@printCook": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printFooter": "Recipe Spellbook에서 인쇄",
-  "printPage": "{current}/{total} 페이지",
-  "@printPage": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "menuNavigation": "탐색",
-  "menuImport": "가져오기",
-  "menuKitchenBuddyMode": "RPG 모드",
-  "menuSocial": "소셜",
-  "menuApp": "앱",
-  "historyCount": "기록 수",
-  "historyCountSubtitle": "표시할 최근 레시피의 최대 수",
   "restoreAllWarningsDesc": "이렇게 하면 모든 레시피의 알레르기 경고가 다시 활성화됩니다.",
   "signInToContinue": "계속하려면 로그인",
   "signInForPurchaseDesc": "구매 전 계정이 필요합니다.",
-  "menuAchievements": "업적",
-  "menuLeaderboards": "리더보드",
   "requiresPremium": "프리미엄 필요",
   "deleteCount": "{count}개 삭제",
   "@deleteCount": {
@@ -2234,10 +1160,6 @@
   "paste": "붙여넣기",
   "previewAndImport": "미리보기 및 가져오기",
   "signInDescription": "레시피를 저장하고 여러 기기에서 동기화하세요.",
-  "signOutConfirmTitle": "로그아웃하시겠습니까?",
-  "signOutConfirmMessage": "레시피는 이 기기에 남아 있습니다.",
-  "deleteAccountConfirmTitle": "계정을 삭제하시겠습니까?",
-  "deleteAccountConfirmMessage": "계정이 영구적으로 삭제됩니다.\n\n로컬 레시피는 삭제되지 않습니다.",
   "planLabel": "{label} 플랜",
   "@planLabel": {
     "placeholders": {
@@ -2254,53 +1176,14 @@
       }
     }
   },
-  "recipesMovedToTrash": "{count}개의 레시피가 휴지통으로 이동되었습니다",
-  "@recipesMovedToTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recipesFavorited": "{count}개의 레시피가 즐겨찾기에 추가되었습니다",
-  "upgradeRecipeSpellbook": "Recipe Spellbook 업그레이드",
-  "choosePlanSubtitle": "주방에 맞는 플랜을 선택하세요",
-  "bestValue": "최고의 가치",
-  "save16Badge": "16% 절약",
-  "monthly": "월간",
   "signInRequiredBeforePurchase": "구매 전 로그인 필요",
-  "terms": "약관",
-  "privacy": "개인정보",
-  "comparePlans": "플랜 비교",
-  "featureCloudSyncPersonal": "클라우드 동기화 (개인)",
-  "featurePhotosOnSteps": "단계별 사진",
-  "featureCloudStorageLimited": "클라우드 저장공간: 제한됨",
-  "featureCloudStorage": "클라우드 저장공간",
-  "featureAutoBackups": "자동 백업",
-  "featureFamilySharing5": "가족 공유 (30명)",
-  "featureSharedLists": "공유 쇼핑 목록",
-  "featureSharedCookbooks": "공유 요리책",
-  "featureSharedMealPlan": "공유 식사 계획",
-  "featureFamilySharing10": "가족 공유 (10명)",
-  "featurePrioritySync": "우선 동기화",
-  "featureFutureAdvanced": "향후 고급 기능 포함",
-  "tierCloudSync": "Cloud\nSync",
-  "tierCloudSyncPlus": "Cloud\nSync+",
-  "comparePrice": "가격",
-  "compareDeviceTransfer": "기기 전송",
-  "qrCode": "QR 코드",
-  "cloud": "클라우드",
-  "comparePhotoStorage": "사진 저장공간",
   "compareStepPhotos": "단계 사진",
-  "compareFamilySharing": "가족 공유",
   "compareSharedLists": "공유 목록",
   "compareSharedCookbooks": "공유 요리책",
   "compareSharedMealPlan": "공유 식사 계획",
   "compareBackups": "백업",
-  "printOf": "/",
   "printRecipe": "인쇄",
-  "stackedLayout": "스택형 레이아웃",
-  "tabbedLayout": "탭형 레이아웃",
   "printLabelIngredients": "재료",
   "printLabelInstructions": "조리법",
   "printLabelNotes": "메모",
@@ -2315,22 +1198,10 @@
   "ingredientPreview": "재료 미리보기",
   "resetToDefault": "기본값으로 재설정",
   "learnMore": "자세히 알아보기",
-  "retry": "다시 시도",
   "upgrade": "업그레이드",
   "cookingMode": "요리 모드",
   "mealTypeDessert": "디저트",
-  "noContentToSave": "저장할 콘텐츠가 없습니다",
-  "recipeSaved": "레시피가 저장되었습니다!",
   "qrScanningMobileOnly": "QR 스캔은 모바일에서만 사용 가능합니다.",
-  "communityComingSoon": "커뮤니티 기능이 곧 출시됩니다!",
-  "somethingWentWrong": "오류가 발생했습니다: {error}",
-  "@somethingWentWrong": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "starterRecipesAdded": "{count}개의 스타터 레시피가 추가되었습니다! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
@@ -2354,7 +1225,6 @@
   "noItemsFoundInText": "텍스트에서 항목을 찾을 수 없습니다",
   "noTextFoundInImage": "이미지에서 텍스트를 찾을 수 없습니다",
   "addDayToShoppingList": "오늘을 목록에 추가",
-  "sendDayToShoppingList": "오늘을 목록으로 보내기",
   "sectionSchedule": "일정",
   "sectionMeal": "식사",
   "changeTime": "시간 변경",
@@ -2372,7 +1242,6 @@
   },
   "actionRemove": "제거",
   "plannerMealRemoved": "식사가 제거되었습니다",
-  "weekStartsOn": "주 시작일",
   "monday": "월요일",
   "saturday": "토요일",
   "sunday": "일요일",
@@ -2380,16 +1249,8 @@
   "ingredientHeaderHint": "예: 소스용",
   "settingsWeekStartDay": "주 시작일",
   "settingsSurpriseMe": "'깜짝 추천' 카드 표시",
-  "settingsSurpriseMeSubtitle": "홈 화면에 레시피 추천 카드 표시",
   "settingsNotifications": "알림",
-  "settingsNotifCooking": "요리 알림",
-  "settingsNotifCookingSubtitle": "식단 계획 알림 및 요리 리마인더",
   "settingsNotifCommunity": "커뮤니티 업데이트",
-  "settingsNotifCommunitySubtitle": "레시피 다운로드, 평가 및 댓글",
-  "settingsNotifAchievements": "업적",
-  "settingsNotifAchievementsSubtitle": "업적 달성 및 마일스톤 알림",
-  "settingsNotifBuddy": "퀘스트 알림",
-  "settingsNotifBuddySubtitle": "일일 퀘스트 초기화 및 XP 리마인더",
   "tuesday": "화요일",
   "wednesday": "수요일",
   "thursday": "목요일",
@@ -2430,17 +1291,8 @@
       }
     }
   },
-  "shoppingAddError": "오류: {message}",
-  "@shoppingAddError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "editCookbook": "요리책 편집",
   "newCookbook": "새 요리책",
-  "tapToAddCoverImage": "탭하여 표지 이미지 추가",
   "cookbookDescriptionLabel": "설명",
   "cookbookDescriptionHint": "레시피 모음...",
   "cookbookNameRequired": "이름을 입력하세요",
@@ -2476,14 +1328,7 @@
   "cookbookLeaveConfirm": "\"{name}\"에서 나갈까요? 이 기기에서 사라지며, 모든 레시피는 소유자에게 남습니다. 다시 참여하려면 새 초대를 요청하세요.",
   "cookbookLeaveFailed": "요리책에서 나가지 못했습니다. 연결을 확인하고 다시 시도하세요.",
   "shareCookbook": "요리책 공유",
-  "cookbookEmpty": "이 요리책에는 공유할 레시피가 없습니다",
-  "recipes": "레시피",
-  "sendSuggestion": "제안 보내기",
-  "sendSuggestionSubtitle": "Recipe Spellbook 개선에 도움을 주세요",
-  "reportBug": "버그 신고",
-  "reportBugSubtitle": "제대로 작동하지 않는 것이 있나요?",
   "joinDiscord": "Discord에 참여",
-  "joinDiscordSubtitle": "도움을 받고 레시피를 공유하세요",
   "mealTypeAppetizer": "전채",
   "allergenContains": "함유",
   "settingsIngredientLayout": "재료 레이아웃",
@@ -2496,19 +1341,12 @@
   "searchCookbooks": "요리책 검색...",
   "aboutWebsite": "웹사이트",
   "aboutPrivacyPolicy": "개인정보 처리방침",
-  "aboutPrivacyPolicySub": "데이터 처리 방법",
   "aboutTermsOfService": "이용약관",
-  "aboutTermsOfServiceSub": "이용 조건",
-  "aboutCommunity": "커뮤니티",
   "aboutCommunitySub": "Discord 서버에 참여",
   "aboutReportBug": "버그 신고",
-  "aboutReportBugSub": "앱 개선에 도움을 주세요",
   "aboutRateApp": "앱 평가",
-  "aboutRateAppSub": "스토어에 리뷰 남기기",
   "aboutLicenses": "오픈 소스 라이선스",
-  "aboutLicensesSub": "사용된 타사 소프트웨어",
   "sortOrder": "정렬 순서",
-  "ingredientAddHeader": "제목 추가",
   "saveAsRecipe": "레시피로 저장",
   "exportFullBackup": "전체 백업",
   "exportCookbooksRecipes": "요리책 및 레시피",
@@ -2517,19 +1355,13 @@
   "exportTags": "태그",
   "exportCategories": "사용자 지정 카테고리",
   "exportCourses": "사용자 지정 코스",
-  "createRecipeManually": "또는 레시피를 직접 만들기",
-  "transferYourRecipes": "레시피 전송",
-  "transferUpgradeBanner": "자동 동기화를 원하시나요? 프리미엄으로 업그레이드하여 모든 기기에서 클라우드 동기화하세요.",
   "transferCodeLength": "코드는 6자여야 합니다",
   "transferItemRecipes": "모든 레시피",
   "transferItemCookbooks": "요리책 및 카테고리",
   "transferItemMealPlans": "식사 계획",
   "transferItemShoppingLists": "쇼핑 목록",
-  "transferItemSettings": "앱 설정",
-  "transferItemAccount": "계정 로그인 (발신자가 로그인한 경우)",
   "codeCopied": "코드가 복사되었습니다!",
   "transferTitle": "데이터 전송",
-  "transferReceiveSubtitle": "보내는 기기의 코드를 입력하거나 QR을 스캔하세요",
   "transferPreparing": "데이터 준비 중...",
   "transferFailed": "전송 실패",
   "transferScanDesc": "다른 기기에서 이 QR을 스캔하거나 아래 코드를 입력하세요.",
@@ -2543,35 +1375,21 @@
   "transferWhatMoves": "전송되는 내용:",
   "transferMergeNote": "이 기기의 기존 데이터와 병합됩니다. 중복은 건너뜁니다.",
   "transferPointCamera": "보내는 기기의 QR 코드에 카메라를 향하세요",
-  "labelPrepMin": "준비 (분)",
-  "labelCookMin": "조리 (분)",
-  "labelTotalCal": "총 칼로리",
-  "labelCalPerServing": "칼로리/1인분",
   "tooltipViewSize": "보기 크기",
-  "pantryClearTitle": "식료품 저장소를 비우시겠습니까?",
   "pantryAddHint": "식료품 저장소에 항목 추가...",
-  "pantryAddStaples": "모든 기본 식재료 추가",
   "pantrySearchHint": "식료품 저장소 검색...",
-  "settingsRecipesShopping": "레시피 및 쇼핑",
-  "settingsAdvanced": "고급 설정",
-  "settingsAdvancedSubtitle": "태그, 코스, 카테고리 등",
   "settingsDeleteData": "데이터 삭제",
   "settingsDeleteDataSubtitle": "앱 또는 클라우드 데이터 삭제",
-  "settingsUpgradeSubtitle": "클라우드 동기화, 사진 등",
   "settingsTextSizeSubtitle": "앱 전체의 텍스트 크기 조정",
-  "settingsGoogleOrApple": "Google 또는 Apple",
   "alwaysVisible": "항상 표시",
-  "chartNumbers": "숫자",
   "chartDonut": "도넛",
   "chartBars": "막대",
   "unitKcal": "kcal",
   "nutritionCustomScale": "사용자 지정 배율",
-  "nutritionScaleLabel": "배율",
   "nutritionScaleHint": "예: 0.5, 1.5, 3.0",
   "nutritionSet": "설정",
   "nutritionApplyRecalculate": "적용 및 재계산",
   "calAbbrev": "kcal",
-  "nutritionServingSizeHint": "예: 1컵, 100g",
   "shoppingExportList": "목록 내보내기",
   "shoppingExportListSubtitle": "텍스트 파일로 공유 또는 백업",
   "shoppingImportList": "목록 가져오기",
@@ -2598,32 +1416,15 @@
   "importNoItemsDetected": "항목이 감지되지 않았습니다",
   "mealPlanDate": "날짜",
   "mealPlanThisWeekend": "이번 주말",
-  "menuKitchenBuddy": "RPG 프로필",
-  "menuTools": "도구",
-  "menuSupport": "지원",
-  "menuHowCanWeHelp": "어떻게 도와드릴까요?",
-  "menuGetInTouch": "문의하거나 가이드를 둘러보세요.",
   "menuVisitWebsite": "웹사이트 방문",
-  "feedbackTitleLabel": "제목",
-  "feedbackDetailsLabel": "세부 정보",
-  "feedbackDescriptionLabel": "설명",
   "menuSigningIn": "로그인 중…",
   "menuSignInSync": "로그인하여 동기화 및 백업",
   "tagsSave": "태그 저장",
-  "recipeFieldCategories": "카테고리",
   "selectCategories": "카테고리 선택",
   "searchOrCreateNew": "검색 또는 새로 만들기...",
   "noMatchesFound": "일치하는 항목이 없습니다",
-  "taxonomyAddCategoryNew": "새 카테고리로 추가",
-  "ingredientSubstitutionsTitle": "재료 대체품",
   "ingredientSubstitutionsSearch": "재료 검색...",
   "ingredientSubstitutionsSearchAll": "모든 대체품 검색",
-  "ingredientName": "재료 이름",
-  "ingredientNameHint": "예: 강황, 타히니, 된장",
-  "ingredientBulkHint": "한 줄에 하나의 재료를 입력:\n\n밀가루 2컵\n소금 1작은술\n달걀 3개",
-  "viewPlans": "플랜 보기",
-  "renewsLabel": "갱신일",
-  "upgradeToProUnlock": "Pro로 업그레이드하여 잠금 해제",
   "settingsNoMatchingSettings": "일치하는 설정이 없습니다",
   "settingsSearchHint": "설정 검색...",
   "textSizeSmall": "작게",
@@ -2631,24 +1432,12 @@
   "textSizeMedium": "보통",
   "textSizeLarge": "크게",
   "textSizeExtraLarge": "매우 크게",
-  "resetDataClearedDesc": "모든 데이터가 성공적으로 삭제되었습니다.\n\n기본 스타터 레시피 10개를 가져오시겠습니까?",
-  "yesImport": "예, 가져오기",
-  "importingDefaultRecipes": "기본 레시피 가져오는 중...",
-  "checking": "확인 중...",
-  "connectedTapToManage": "연결됨 • 탭하여 관리",
-  "notConnected": "연결되지 않음",
-  "tapToSignIn": "탭하여 로그인",
-  "noneSelected": "선택 없음",
-  "partialBackup": "부분 백업",
-  "settingsShopping": "쇼핑 및 계획",
-  "settingsManage": "관리",
   "manageTags": "태그 관리",
   "tagsApplied": "{count}개의 태그 적용됨",
   "tagsEditTitle": "\"{name}\" 편집",
   "tagsEditComingSoon": "태그 편집 곧 출시!",
   "tagsRecipeCount": "{count}개의 레시피",
   "communityMyPublications": "내 출판물",
-  "communitySearchCookbooks": "요리책 검색...",
   "communitySortRecent": "최신",
   "communitySortPopular": "인기",
   "communitySortMostDownloaded": "다운로드 순",
@@ -2656,30 +1445,18 @@
   "communityNoCookbooksYet": "아직 요리책이 없습니다",
   "communityClearSearch": "검색 지우기",
   "communityPublish": "게시",
-  "communityByPublisher": "{name} 제작",
-  "communityRecipeCount": "{count}개의 레시피",
   "communityPublishCookbook": "요리책 게시",
   "communitySignInToPublish": "게시하려면 로그인",
   "communitySignInToPublishMessage": "커뮤니티에 요리책을 공유하려면 계정이 필요합니다.",
   "communityGoToSettings": "설정으로 이동",
   "communityNoCookbooksToPublish": "게시할 요리책이 없습니다",
-  "communityPublishInfo": "요리책을 게시하려면 최소 5개의 레시피가 필요합니다. 레시피는 스냅샷으로 공유되며 업데이트는 동기화되지 않습니다.",
-  "communitySelectCookbook": "게시할 요리책 선택",
   "communityNeedMinRecipes": "게시하려면 최소 5개의 레시피가 필요합니다 (현재 {count}개)",
-  "communityPublishConfirmTitle": "커뮤니티에 게시하시겠습니까?",
-  "communityPublishConfirmMessage": "\"{name}\" ({count}개의 레시피)가 공개됩니다. 누구나 둘러보고 다운로드할 수 있습니다.\n\n언제든지 게시를 취소할 수 있습니다.",
-  "communityPublishSuccess": "\"{name}\"이(가) 커뮤니티에 게시되었습니다!",
   "communityPublishFailed": "게시 실패",
-  "communityRecipeCountNeedMore": "{count}개의 레시피 (5개 이상 필요)",
   "communityNoPublicationsYet": "아직 출판물이 없습니다",
   "communityNoPublicationsMessage": "요리책을 게시하여 커뮤니티와 공유하세요.",
   "communityUnpublish": "게시 취소",
-  "communityUnpublishConfirmTitle": "게시를 취소하시겠습니까?",
-  "communityUnpublishConfirmMessage": "\"{title}\"을(를) 커뮤니티에서 제거하시겠습니까? 이미 다운로드한 사람들의 사본은 유지됩니다.",
   "communityUnpublishSuccess": "\"{title}\" 게시가 취소되었습니다",
   "communityUnpublishFailed": "게시 취소 실패",
-  "communityRemovedByModeration": "관리자에 의해 제거됨",
-  "communityPublicationStats": "{recipeCount}개의 레시피, {downloadCount}회 다운로드, {timeAgo}",
   "communityPublicationNotFound": "출판물을 찾을 수 없습니다",
   "communityReport": "신고",
   "communityReportTitle": "이 요리책 신고",
@@ -2687,14 +1464,9 @@
   "communityReportInappropriate": "부적절한 콘텐츠",
   "communityReportStolen": "도용/복사된 레시피",
   "communityReportOther": "기타",
-  "communityReportSuccess": "신고가 접수되었습니다. 감사합니다!",
   "communitySignInToReport": "콘텐츠를 신고하려면 로그인",
   "communityDownloadFailed": "다운로드 실패",
   "communityDownloadSuccess": "\"{title}\" 다운로드 완료, {count}개의 레시피 추가!",
-  "communityDownloadFailedError": "다운로드 실패: {error}",
-  "communityDownloadCount": "{count}회 다운로드",
-  "communityDownloading": "다운로드 중...",
-  "communityDownloadToMyCookbooks": "내 요리책에 다운로드",
   "communityPrepTime": "{minutes}분 준비",
   "communityCookTime": "{minutes}분 조리",
   "communityServingsCount": "{count}인분",
@@ -2709,8 +1481,6 @@
   "pinchToZoomCropped": "핀치하여 확대. 잘린 영역이 저장됩니다",
   "pinchToZoomOrUseAsIs": "핀치하여 확대 및 자르기. 또는 그대로 사용",
   "savingLabel": "저장 중...",
-  "emptyHeader": "(빈 제목)",
-  "emptyIngredient": "(빈 재료)",
   "recipeUpdated": "레시피가 업데이트되었습니다!",
   "nutritionLessInfo": "정보 줄이기",
   "nutritionMoreInfo": "정보 더 보기",
@@ -2722,12 +1492,9 @@
   "stepCount": "{count, plural, =1{1단계} other{{count}단계}}",
   "instructionsNoSteps": "아직 조리법이 없습니다",
   "instructionsAddStepsGuide": "레시피 안내를 위한 단계 추가",
-  "pinchToZoomPreview": "핀치하여 확대. 사진 완성 미리보기",
   "ingredientCount": "{count, plural, =1{1가지 재료} other{{count}가지 재료}}",
   "ingredientPerLineHint": "한 줄에 하나의 재료를 입력:\n\n밀가루 2컵\n소금 1작은술\n달걀 3개",
   "ingredientTip": "팁: 한 줄에 하나의 재료를 입력하세요. 각 재료 뒤에 Enter를 누르세요.",
-  "cookbookEditSubtitle": "이름 바꾸기, 표지 사진",
-  "shareCookbookSubtitle": "링크, 가족 또는 커뮤니티",
   "shareNamedCookbook": "\"{name}\" 공유",
   "shareNamedList": "\"{name}\" 공유",
   "@shareNamedList": {
@@ -2753,10 +1520,6 @@
   "unlockFeature": "{feature} 잠금 해제",
   "notNow": "지금은 아님",
   "upgradeButton": "업그레이드",
-  "publishMinRecipes": "게시하려면 최소 10개의 레시피가 필요합니다 (현재 {count}개)",
-  "publishConfirmTitle": "커뮤니티에 게시하시겠습니까?",
-  "publishConfirmMessage": "\"{name}\" ({count}개의 레시피)가 공개됩니다. 누구나 둘러보고 다운로드할 수 있습니다.\n\n커뮤니티 → 내 출판물에서 언제든지 제거할 수 있습니다.",
-  "publishButton": "게시",
   "selectCourse": "코스 선택",
   "selectCategory": "카테고리 선택",
   "taxonomyNone": "없음",
@@ -2769,29 +1532,21 @@
   "quickAccessEmptyPinned": "고정된 레시피가 없습니다",
   "quickAccessEmptyRecent": "최근 레시피가 없습니다",
   "importingRecipe": "레시피 가져오는 중…",
-  "errorWithMessage": "오류: {message}",
   "minutesPrepSuffix": "분 준비",
   "minutesCookSuffix": "분 조리",
   "couldNotOpenUrl": "{url}을(를) 열 수 없습니다",
   "familyCodeCopied": "초대 코드가 복사되었습니다!",
   "familyCopyLink": "링크 복사",
-  "familyCreate": "가족 만들기",
   "familyCreateFailed": "가족 만들기 실패",
   "familyCreateTitle": "가족 만들기",
   "familyCreated": "가족이 생성되었습니다!",
   "familyDelete": "가족 삭제",
-  "familyDeleteConfirm": "이 가족을 삭제하시겠습니까? 모든 구성원이 제거됩니다.",
   "familyDeleted": "가족이 삭제되었습니다",
-  "familyEnterInviteCode": "초대 코드 입력",
   "familyInvite": "구성원 초대",
-  "familyJoinAction": "참여",
   "familyJoinFailed": "가족 참여 실패",
-  "familyJoinTitle": "가족 참여",
-  "familyJoinWithCode": "코드로 참여",
   "familyJoined": "{familyName}에 참여했습니다!",
   "familyLeave": "가족 탈퇴",
   "familyLeaveAction": "탈퇴",
-  "familyLeaveConfirm": "이 가족을 탈퇴하시겠습니까?",
   "familyLeft": "가족을 탈퇴했습니다",
   "familyLinkCopied": "초대 링크가 복사되었습니다!",
   "familyManage": "가족 관리",
@@ -2800,10 +1555,8 @@
   "familyMembersCount": "{max}명 중 {current}명의 구성원",
   "familyNameHint": "가족 이름",
   "familyNewCodeGenerated": "새 초대 코드가 생성되었습니다",
-  "familyOwner": "소유자",
   "familyRegenerateCode": "코드 재생성",
   "familyRemoveMember": "구성원 제거",
-  "familyRemoveMemberConfirm": "{displayName}을(를) 가족에서 제거하시겠습니까?",
   "familyRename": "가족 이름 바꾸기",
   "familyShareMessage": "Recipe Spellbook의 가족에 참여하세요! 코드: {inviteCode} 또는 이 링크를 사용하세요: {shareLink}",
   "familyShareSubject": "Recipe Spellbook 가족에 참여하세요",
@@ -2817,30 +1570,13 @@
   "ingredientSubstitutionsTryDifferent": "다른 재료를 시도해 보세요",
   "integrationsChecking": "확인 중...",
   "integrationsConnectedManage": "연결됨 - 탭하여 관리",
-  "integrationsNotConnected": "연결되지 않음",
   "integrationsTapToSignIn": "탭하여 로그인",
   "nutritionCalculateFromEdit": "편집 화면에서 계산",
-  "nutritionCaloriesAlwaysShow": "항상 칼로리 표시",
-  "nutritionChartStyle": "차트 스타일",
   "nutritionResetDefaults": "기본값으로 초기화",
   "nutritionSettingsLink": "영양 설정",
   "nutritionTapToCalculate": "탭하여 영양소 계산",
-  "nutritionVisibleNutrients": "표시할 영양소",
-  "pantryAddedStaples": "식료품 저장소에 {count}개의 기본 식재료를 추가했습니다",
-  "pantryClearAll": "모두 지우기",
-  "pantryClearMessage": "식료품 저장소에서 모든 항목을 제거하시겠습니까?",
-  "pantryCommonStaples": "일반 기본 식재료",
-  "pantryEmpty": "식료품 저장소가 비어 있습니다",
-  "pantryEmptySubtitle": "항상 갖고 있는 항목을 추가하세요",
   "pantryInfoMessage": "식료품 저장소의 항목은 레시피 재료를 추가할 때 쇼핑 목록에서 제외됩니다.",
-  "pantryItemCount": "{count}개의 항목",
-  "settingsBrowseCommunity": "커뮤니티 둘러보기",
-  "settingsBrowseCommunitySubtitle": "공개 요리책 발견",
-  "settingsCommunity": "커뮤니티",
   "settingsFamily": "가족",
-  "settingsIntegrations": "연동",
-  "settingsMyPublications": "내 출판물",
-  "settingsMyPublicationsSubtitle": "게시된 요리책 관리",
   "settingsShoppingPlanning": "쇼핑 및 계획",
   "shoppingAddCountItems": "{count}개의 항목 추가",
   "shoppingAddIngredient": "재료 추가",
@@ -2857,8 +1593,6 @@
   "shoppingErrorReadingImage": "이미지 읽기 오류: {error}",
   "shoppingExportFailed": "내보내기 실패: {error}",
   "shoppingExportTitle": "\"{name}\" 내보내기",
-  "shoppingFamilyShare": "가족 공유",
-  "shoppingFamilyShareSubtitle": "가족 또는 일회성 링크로 목록 공유",
   "shoppingFromPhoto": "사진에서",
   "shoppingFromText": "텍스트에서",
   "shoppingGallery": "갤러리",
@@ -2885,7 +1619,6 @@
   "shoppingStartTyping": "입력을 시작하면 추천이 표시됩니다",
   "shoppingTapToAddToCart": "탭하여 장바구니에 직접 추가",
   "shoppingTapToCreateShoppableList": "탭하여 쇼핑 목록 만들기",
-  "swipeToSwitch": "스와이프하여 섹션 전환",
   "syncFailed": "동기화 실패",
   "syncPhotosStuck": "사진을 업로드할 수 없음",
   "syncPhotosStuckDetail": "레시피는 동기화되었지만 일부 사진을 지금 업로드할 수 없습니다. 자동으로 다시 시도합니다.",
@@ -2894,39 +1627,13 @@
   "syncHealthPantry": "식료품 저장소를 동기화하지 못했습니다. 다음 동기화 때 다시 시도합니다.",
   "syncSuccess": "동기화 완료: {pushed}개 푸시, {pulled}개 풀",
   "textSizePreview": "미리보기",
-  "transferDeviceDesktop": "컴퓨터",
-  "transferDeviceMobileApp": "모바일 앱",
-  "transferDeviceThisDevice": "이 기기",
-  "transferExplanation": "{currentDevice}에서 {targetDevice}(으)로 모든 레시피, 요리책, 식사 계획을 이동합니다. 이것은 일회성 복사이며 동기화가 아닙니다.",
   "transferImportedSuccess": "{count}개의 항목을 성공적으로 가져왔습니다.",
   "transferOr": "또는",
-  "transferReceiveOn": "{device}에서 수신",
-  "transferSendFrom": "{device}에서 보내기",
-  "transferSendSubtitle": "{device}가 수신할 코드 생성",
   "importGuidesTitle": "가져오기 가이드",
   "importGuidesOpenInBrowser": "브라우저에서 가이드 열기",
-  "importGuideHeroTitle": "어디서든 레시피를 가져오세요",
-  "importGuideHeroSubtitle": "아래 가이드를 탭하여 스크린샷이 포함된 단계별 안내를 확인하세요.",
-  "importGuideQuickTipLabel": "빠른 팁",
-  "importGuideQuickTipText": "가장 빠른 방법은 레시피 링크를 복사하여 Recipe Spellbook으로 공유하는 것입니다. 거의 모든 앱에서 작동합니다.",
-  "importGuideWebButton": "웹",
   "importGuideFollowInBrowser": "브라우저에서 따라하기",
-  "importGuideTagPopular": "인기",
-  "importGuideTagEasiest": "가장 쉬운",
-  "importGuideDifficultyEasy": "쉬움",
-  "importGuideDifficultyMedium": "보통",
-  "importGuideTime15Sec": "15초",
-  "importGuideTime30Sec": "30초",
-  "importGuideTime1Min": "1분",
-  "importGuideTime2To5Min": "2~5분",
   "importGuideStepsCount": "{count}단계",
-  "importGuideCategorySocial": "소셜 미디어",
-  "importGuideCategoryWebsites": "웹사이트",
-  "importGuideCategoryPhotos": "사진 및 파일",
   "importGuideCategoryOtherApps": "다른 레시피 앱",
-  "importGuideScreenshotNeeded": "스크린샷 필요",
-  "importGuideGifNeeded": "GIF 필요",
-  "importGuideVideoNeeded": "동영상 필요",
   "importGuideInstagramTitle": "Instagram",
   "importGuideInstagramSubtitle": "릴스, 게시물, 스토리에서 가져오기",
   "importGuideInstagramStep1Title": "레시피 게시물 또는 릴스 찾기",
@@ -3021,17 +1728,8 @@
   "importGuideTextStep3Tip": "서식이 없어도 됩니다. 재료, 만드는 법 같은 제목이 있으면 더 정확합니다.",
   "importGuideTextStep4Title": "검토 및 저장",
   "importGuideTextStep4Desc": "파싱된 레시피를 확인하고 조정한 후 저장하세요.",
-  "importGuidePaprikaTitle": "Paprika Recipe Manager",
   "importGuidePaprikaSubtitle": "Paprika 3의 모든 레시피를 사진과 함께 가져오기",
-  "importGuidePaprikaStep1Title": "Paprika에서 내보내기",
-  "importGuidePaprikaStep1Desc": "Paprika에서 설정(톱니바퀴 아이콘) > 내보내기로 이동하세요. \"모든 레시피 내보내기\"를 선택하고 .paprikarecipes 파일로 저장하세요.",
   "importGuidePaprikaStep2Title": "모든 레시피 내보내기",
-  "importGuidePaprikaStep2Desc": "파일을 자신에게 이메일로 보내거나, iCloud/Google Drive에 저장하거나, AirDrop으로 전송하세요.",
-  "importGuidePaprikaStep3Title": "Recipe Spellbook에서 가져오기",
-  "importGuidePaprikaStep3Desc": "Recipe Spellbook을 열고 설정 > 데이터 > 가져오기로 이동하여 .paprikarecipes 파일을 선택하세요.",
-  "importGuidePaprikaStep4Title": "가져오기 대기",
-  "importGuidePaprikaStep4Desc": "모든 Paprika 레시피가 재료, 단계, 메모, 사진, 카테고리와 함께 가져옵니다.",
-  "importGuidePaprikaStep4Tip": "대규모 라이브러리(100개 이상)는 1분 정도 걸릴 수 있습니다. 가져오기 중에도 앱을 사용할 수 있습니다.",
   "importGuideOtherAppsTitle": "다른 레시피 앱",
   "importGuideOtherAppsSubtitle": "레시피를 내보낼 수 있는 모든 앱",
   "importGuideOtherAppsStep1Title": "현재 앱에서 내보내기",
@@ -3111,7 +1809,6 @@
   "bylineByAuthor": "작성자: {author}",
   "countServings": "{count, plural, other{{count}인분}}",
   "countSaves": "{count, plural, other{저장 {count}회}}",
-  "countPhotos": "{count, plural, other{사진 {count}장}}",
   "durationPrep": "준비 {duration}",
   "durationCook": "조리 {duration}",
   "filterHasPhotosOnly": "사진 있는 것만",
@@ -3119,15 +1816,11 @@
   "filterApply": "결과 {count}개 보기",
   "filterNoMatches": "일치 항목 없음",
   "previewSavedRecipe": "저장됨",
-  "cookbookDownloadAll": "레시피 {count}개 모두 다운로드",
-  "cookbookChooseRecipes": "레시피 선택",
-  "cookbookInside": "이 레시피북의 내용",
   "cookbookSize": "{size} MB",
   "publicationStateLive": "게시 중",
   "publicationStatePending": "검토 중",
   "publicationUpdatedAgo": "{relativeTime} 업데이트됨",
   "publicationPushUpdate": "업데이트 게시",
-  "publicationChanged": "변경됨",
   "publicationsChangedCount": "{count, plural, other{게시 후 변경된 레시피북 {count}개}}",
   "publicationsUpdateAllChanged": "변경된 항목 모두 업데이트",
   "publicationsUpdateAllConfirmTitle": "{count, plural, other{레시피북 {count}개를 업데이트할까요?}}",
@@ -3147,11 +1840,6 @@
   "publicationsUpdateAllNameNotSaved": "레시피는 업데이트되었지만 새 이름은 저장되지 않았습니다.",
   "publicationsUpdateAllNothing": "업데이트할 항목이 없었습니다.",
   "publicationNotRated": "평가 없음",
-  "publicationStatRecipes": "레시피",
-  "publicationStatSaves": "저장",
-  "publicationStatRating": "평점",
-  "unpublishConfirmTitle": "{name}을(를) 내리시겠어요?",
-  "unpublishCancel": "게시 유지",
   "communityKindRecipe": "레시피",
   "communityKindCookbook": "레시피북",
   "preparationTitle": "조리법",
@@ -3178,15 +1866,6 @@
   },
   "communityDownloadTextOnly": "텍스트만",
   "communityDownloadTextOnlySubtitle": "빠른 다운로드, 이미지 없음",
-  "communityTapToPreview": "레시피를 탭하여 미리보기",
-  "communityImageCountLabel": "이미지 {count}개",
-  "@communityImageCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityYourRating": "내 평점:",
   "communityRateThis": "이 요리책 평가하기:",
   "communityDownloadingImages": "이미지 다운로드 중... {current}/{total}",
@@ -3218,10 +1897,6 @@
     }
   },
   "communityNotes": "메모",
-  "communityStatPrep": "준비",
-  "communityStatCook": "조리",
-  "communityStatTotal": "합계",
-  "communityStatServings": "인분",
   "communityStepDuration": "{minutes}분",
   "@communityStepDuration": {
     "placeholders": {
@@ -3236,8 +1911,6 @@
   "communityEditTags": "태그",
   "communityEditSuccess": "출판 정보가 업데이트되었습니다!",
   "communityEditFailed": "출판 정보 업데이트 실패",
-  "communityNoRatingsYet": "아직 평가 없음",
-  "communityStatusPublished": "게시됨",
   "communityStatusUnderReview": "검토 중",
   "communityStatusRemoved": "삭제됨",
   "communityUnderReview": "이 요리책은 검토 팀의 심사를 받고 있습니다.",
@@ -3256,14 +1929,6 @@
   "communityPublishPublishing": "커뮤니티에 게시 중...",
   "communityPublishBackground": "이 화면을 떠나도 괜찮습니다. 게시는 백그라운드에서 계속됩니다.",
   "communityPublishDone": "게시 완료!",
-  "communityPublishImagesSkipped": "이미지 {count}개가 건너뛰어졌습니다 (검토에서 거부됨)",
-  "@communityPublishImagesSkipped": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityPublishRejected": "{count}개 검토에서 거부됨",
   "@communityPublishRejected": {
     "placeholders": {
@@ -3272,7 +1937,6 @@
       }
     }
   },
-  "communityConfigurePublication": "출판 설정",
   "communityPublishTitle": "제목",
   "communityPublishTitleHint": "요리책 제목",
   "communityPublishDescription": "설명",
@@ -3280,17 +1944,6 @@
   "communityPublishTags": "태그",
   "communityPublishIncludeImages": "이미지 포함",
   "communityPublishIncludeImagesSubtitle": "이 요리책에 레시피 이미지를 업로드합니다. 이미지는 안전성 검사를 받습니다.",
-  "communityPublishSummary": "요약",
-  "communityPublishRecipesSummary": "레시피 {count}개",
-  "@communityPublishRecipesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishImagesWillUpload": "이미지가 업로드됩니다",
-  "communityPublishTextOnlyNoImages": "텍스트만 (이미지 없음)",
   "communityPublishTryAgain": "다시 시도",
   "communityPublishUploadInProgress": "게시 진행 중... (이미지 {current}/{total})",
   "@communityPublishUploadInProgress": {
@@ -3303,7 +1956,6 @@
       }
     }
   },
-  "settingsKitchenBuddyEnabled": "코인을 모아 버디를 꾸며 보세요!",
   "kitchenBuddyTitle": "키친 버디",
   "kitchenBuddyCloset": "옷장",
   "kitchenBuddyShop": "상점",
@@ -3324,15 +1976,12 @@
   "kitchenBuddyNameLabel": "버디 이름",
   "kitchenBuddyNameHint": "이름 입력...",
   "kitchenBuddyCreate": "버디 만들기",
-  "cloudSyncFreeTrial": "1주일 무료 체험",
   "settingsRestoreDefaults": "기본 레시피 복원",
   "settingsRestoreDefaultsSubtitle": "스타터 레시피 10개 다시 추가",
   "settingsRestoreDefaultsConfirm": "요리책에 스타터 레시피 10개를 추가할까요? 기존 레시피는 영향을 받지 않습니다.",
   "onboardingBlankConfirmTitle": "빈 상태로 시작할까요?",
   "onboardingBlankConfirmBody": "스타터 레시피는 나중에 언제든 설정에서 추가할 수 있습니다.",
   "onboardingBlankConfirmYes": "네, 빈 상태로 시작",
-  "surpriseMeTitle": "추천해줘!",
-  "surpriseMeSubtitle": "뭘 요리할까?",
   "hintNutritionCalculator": "알고 계셨나요? 영양 아이콘을 탭하면 모든 레시피의 영양 정보를 자동 계산할 수 있습니다.",
   "hintCookingScreen": "요리 모드를 사용해보세요! 레시피에서 '요리'를 탭하면 핸즈프리로 단계별 안내를 받을 수 있습니다.",
   "hintIngredientHeaders": "팁: 재료에 ':'로 끝나는 줄을 입력하면 섹션 제목을 만들 수 있습니다.",
@@ -3413,12 +2062,11 @@
   },
   "faqAddHeadersStep1Desc": "레시피를 열고 편집 아이콘을 탭합니다.",
   "faqAddHeadersStep1Title": "레시피 편집기 열기",
-  "faqAddHeadersStep2Desc": "'헤더 추가' 버튼을 탭하여 섹션 헤더를 삽입합니다.",
+  "faqAddHeadersStep2Desc": "재료 아래의 섹션 또는 단계 아래의 섹션 추가 버튼을 누르세요.",
   "faqAddHeadersStep2Title": "헤더 추가하기",
   "faqAddHeadersStep3Desc": "헤더 옆의 세 점(⋮)을 탭하여 추가 옵션을 확인합니다.",
   "faqAddHeadersStep3Title": "헤더 메뉴 열기",
-  "faqAddHeadersStep4Desc": "정렬 순서를 탭하여 재배열합니다. ≡ 핸들을 드래그하여 헤더를 위아래로 이동합니다.",
-  "faqAddHeadersStep4Tip": "왼쪽의 ≡(두 줄) 핸들을 길게 눌러 헤더를 드래그할 수 있습니다.",
+  "faqAddHeadersStep4Desc": "≡ 핸들을 드래그하여 제목을 위아래로 옮기세요.",
   "faqAddHeadersStep4Title": "헤더 순서 변경하기",
   "faqAddHeadersStep5Desc": "저장 버튼을 탭하여 새 헤더를 유지합니다.",
   "faqAddHeadersStep5Title": "변경사항 저장하기",
@@ -3444,8 +2092,6 @@
   "faqDeviceTransferAnswer": "네! 설정 > 데이터 > 기기 간 전송에서 기기 간 전송 기능을 사용하세요. 이전 기기에서 코드를 생성하고 새 기기에서 입력하세요. 모든 레시피, 요리책, 이미지가 전송됩니다.",
   "faqDeviceTransferSubtitle": "휴대폰과 태블릿 간 레시피 전송",
   "faqDeviceTransferTitle": "다른 기기에서 가져올 수 있나요?",
-  "faqHeroSubtitle": "주요 기능에 대한 답변과 단계별 가이드를 찾아보세요.",
-  "faqHeroTitle": "자주 묻는 질문",
   "faqHowToGuides": "사용 가이드",
   "faqImportFailedAnswer": "가져오기가 실패하는 이유는 여러 가지입니다:\n\n• 웹사이트가 자동 접근을 차단할 수 있습니다. 레시피 텍스트를 복사하여 텍스트 가져오기를 사용해 보세요.\n• 링크가 만료되었거나 비공개일 수 있습니다. 공개 링크인지 확인하세요.\n• 일부 사이트는 분석하기 어려운 형식을 사용합니다. 대안으로 AI 가져오기를 사용해 보세요.\n• 인터넷 연결을 확인하고 다시 시도하세요.",
   "faqImportFailedSubtitle": "일반적인 원인과 해결 방법",
@@ -3478,27 +2124,14 @@
   "importGuideAiStep5Title": "미리보기 및 가져오기",
   "importGuideAiSubtitle": "AI로 레시피를 생성하고 즉시 가져오기",
   "importGuideAiTitle": "AI (ChatGPT, Claude 등)",
-  "importGuideCategoryAi": "AI 가져오기",
-  "importGuideTagNew": "신규",
-  "settingsNotifManagePreferences": "알림 환경설정 관리",
   "settingsNotifNewDownloads": "새 다운로드",
   "settingsNotifNewDownloadsSubtitle": "누군가 게시한 레시피를 다운로드할 때",
-  "settingsNotifRatingUpdates": "평점 업데이트",
-  "settingsNotifRatingUpdatesSubtitle": "게시한 레시피에 새 평점이 등록될 때",
-  "settingsNotifComments": "댓글",
-  "settingsNotifCommentsSubtitle": "누군가 레시피에 댓글을 달 때",
-  "settingsNotifSyncNote": "알림 환경설정은 계정과 동기화됩니다.",
   "accountStoreFallback": "스토어",
-  "appearanceCustomThemeRequiresPremium": "맞춤 테마는 프리미엄이 필요합니다",
   "appearancePremiumBadge": "프리미엄",
   "colorPickerHex": "Hex",
   "colorPickerSelect": "선택",
   "colorPickerTitle": "색상 선택",
   "communityTagHint": "맞춤 태그 추가...",
-  "compareCloudStorage": "클라우드 저장소",
-  "compareCloudStorageBasic": "기본",
-  "compareCloudStorageExtended": "확장",
-  "compareCloudStorageStandard": "표준",
   "customThemeAccent": "강조",
   "customThemeAccentDesc": "FAB, 스위치, 보조 하이라이트",
   "customThemeBackground": "배경",
@@ -3508,14 +2141,6 @@
   "customThemePrimaryDesc": "버튼, 하이라이트, 앱 바",
   "customThemeStartFromPreset": "프리셋에서 시작",
   "customThemeTitle": "맞춤 테마",
-  "drawerProTier": "Pro, {tier}",
-  "@drawerProTier": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
   "nutrientCal": "kcal",
   "nutrientSugar": "당류",
   "nutritionEstimated": "추정값",
@@ -3566,107 +2191,19 @@
   "scanSelectPages": "여러 페이지 선택",
   "settingsExportNone": "선택 안 됨",
   "settingsExportPartial": "부분 백업",
-  "settingsManageSection": "관리",
   "settingsSystemLanguage": "시스템",
-  "settingsUserFallback": "사용자",
-  "shareAddFamilyMembers": "가족 구성원 추가",
   "shareCreateFailed": "링크 생성 실패",
-  "shareFamilyCreateJoin": "공유하려면 가족을 만들거나 참여하세요",
-  "shareFamilySetupInSettings": "설정 → 가족 공유에서 가족을 만들거나 참여하세요",
-  "shareFamilyShare": "가족 공유",
   "shareFamilySignIn": "가족 공유를 사용하려면 로그인하세요",
-  "shareFamilySyncSubtitle": "실시간 동기화, 구성원별 권한",
-  "shareFamilyUpgradeMessage": "Cloud Sync로 업그레이드하여 가족과 레시피북과 목록을 실시간으로 공유하세요.",
   "shareGenerateLink": "링크 생성",
   "shareLinkCopied": "링크가 복사되었습니다!",
-  "shareLinkExpiresIn": "{hours}시간 후 만료",
-  "@shareLinkExpiresIn": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "shareNoFamilyMembers": "공유할 다른 가족 구성원이 없습니다",
-  "shareOneTimeLink": "일회용 링크",
-  "shareOneTimeLinkSubtitle": "무료 • 24시간 만료 • 보기/다운로드만 가능",
-  "sharePermAddItems": "항목 추가 및 자신의 항목 편집 가능",
-  "sharePermAddOnly": "추가만",
-  "sharePermAddRecipes": "새 레시피 추가 가능",
-  "sharePermEditItems": "항목 편집 및 삭제 가능",
-  "sharePermEditRecipes": "모든 레시피 편집 가능",
-  "sharePermFullAccess": "전체 액세스",
-  "sharePermFullEdit": "전체 편집",
-  "sharePermReadOnly": "읽기 전용",
-  "sharePermViewItems": "항목 보기 가능",
-  "sharePermViewRecipes": "레시피 보기 가능",
-  "shareRevoke": "취소",
-  "shareRevoked": "공유가 취소되었습니다",
-  "shareShareFailed": "공유 실패",
-  "shareSharedWith": "공유 대상",
-  "shareSharedWithMember": "{name}과(와) 공유 중",
-  "@shareSharedWithMember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "shareShoppingList": "장보기 목록 공유",
   "shareSignInRequired": "공유 링크를 만들려면 로그인하세요",
   "shareUnknownMember": "알 수 없음",
   "shareUpgrade": "업그레이드",
-  "shareWith": "공유 대상",
-  "subscriptionCancelledUntil": "취소됨: {date}까지 이용 가능",
-  "@subscriptionCancelledUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionLifetime": "평생: 만료 없음",
-  "subscriptionManage": "구독 관리",
-  "subscriptionNoPurchases": "이전 구매 내역이 없습니다.",
-  "subscriptionPlan": "플랜",
-  "subscriptionProBadge": "PRO",
-  "subscriptionRenews": "갱신일",
-  "subscriptionRestoreFailed": "복원 실패: {error}",
-  "@subscriptionRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRestorePurchases": "구매 복원",
-  "subscriptionRestored": "구매가 성공적으로 복원되었습니다!",
-  "subscriptionTitle": "구독",
-  "subscriptionUnknownDate": "알 수 없음",
-  "subscriptionUnlockFeatures": "클라우드 동기화, 스마트 가져오기 등을 잠금 해제하세요.",
-  "subscriptionUpgradeToPro": "Pro로 업그레이드",
-  "subscriptionUpgradeToUnlock": "잠금 해제하려면 Pro로 업그레이드",
-  "subscriptionViewPlans": "플랜 보기",
   "substitutionsAll": "모두",
-  "substitutionsCount": "{count}개 대체 재료 • {category}",
-  "@substitutionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
   "tagPickerExampleHint": "예: 데이트 나이트",
   "tagPickerLoadDefaults": "기본 태그 불러오기",
   "tagPickerOrganize": "태그로 레시피를 정리할 수 있습니다",
-  "tierCloudSyncFamilyName": "Cloud Sync 패밀리",
-  "tierCloudSyncName": "Cloud Sync",
-  "tierCreator": "크리에이터",
-  "tierCreatorName": "크리에이터",
-  "tierFamily": "패밀리",
   "tierFreeName": "무료",
   "tierPremiumName": "프리미엄",
   "customThemeLightMode": "라이트",
@@ -3689,14 +2226,12 @@
       }
     }
   },
-  "accountDisplayNameHint": "표시 이름",
   "accountFailedToUploadImage": "이미지 업로드 실패",
   "accountProfilePictureUpdateFailed": "프로필 사진 업데이트 실패",
   "accountProfilePictureUpdated": "프로필 사진이 업데이트되었습니다",
   "accountProfileUpdateFailed": "프로필 업데이트 실패",
   "accountProfileUpdated": "프로필이 업데이트되었습니다",
   "accountReportDismissed": "계정 신고가 기각되었습니다",
-  "accountReportsResolved": "계정 신고가 해결되었습니다",
   "adminAllClear": "모두 완료!",
   "adminApprove": "승인",
   "adminByPublisher": "{name}, 레시피 {count}개",
@@ -3732,8 +2267,6 @@
   "bulkCopyLabel": "복사",
   "bulkDeleteLabel": "삭제",
   "bulkMoveLabel": "이동",
-  "bulkPinned": "고정됨",
-  "cannotFollowSelf": "자신을 팔로우할 수 없습니다",
   "cannotReportSelf": "자신을 신고할 수 없습니다",
   "chooseFromLibrary": "라이브러리에서 선택",
   "cloudSyncEnabled": "클라우드 동기화 활성화됨",
@@ -3743,16 +2276,13 @@
   "communityBrowseCookbooks": "요리책",
   "communityBrowseRecipes": "레시피",
   "communityCancelUpload": "업로드 취소",
-  "communityCancelling": "취소 중...",
   "communityCannotRateOwnCookbook": "자신의 요리책에 평가할 수 없습니다",
   "communityCannotReportOwn": "자신의 게시물을 신고할 수 없습니다",
   "communityChooseCookbook": "요리책 선택",
-  "communityConfirm": "확인",
   "communityCookbookUpdated": "요리책이 업데이트되었습니다",
   "communityCreateCookbookFirst": "먼저 요리책을 만드세요",
   "communityCreateCookbookFirstToSave": "레시피를 저장하려면 먼저 요리책을 만드세요",
   "communityDeselectAllRecipes": "전체 선택 해제",
-  "communityDownloadRecipes": "레시피 {count}개 다운로드",
   "communityDownloadingCookbook": "요리책 다운로드 중...",
   "communityEditCookbook": "요리책 편집",
   "communityEditDescriptionLabel": "설명",
@@ -3760,20 +2290,14 @@
   "communityEditTitle": "제목",
   "communityEditTooltip": "편집",
   "communityExistingCookbook": "기존 요리책",
-  "communityFailedToSave": "저장 실패: {error}",
   "communityFailedToSaveRating": "평가 저장에 실패했습니다. 다시 시도해 주세요.",
   "communityFailedToUpdate": "업데이트 실패",
-  "communityFromCookbook": "{name}에서",
-  "communityIngredientsCount": "재료 {count}개",
   "communityNewCookbook": "새 요리책",
   "communityNoCookbooksYetCreate": "아직 요리책이 없습니다",
   "communityNoCookbooksYetSaveNew": "아직 요리책이 없습니다. 레시피는 새 요리책에 저장됩니다.",
   "communityNoRecipesYet": "아직 커뮤니티 레시피가 없습니다",
   "communityNoTagsFound": "\"{query}\"에 대한 태그를 찾을 수 없습니다",
-  "communityNotCurrentlyRated": "아직 평가되지 않음",
   "communityPartialDownloadSuccess": "\"{title}\"에서 레시피 {count}개 저장됨",
-  "communityPublishAnotherCookbook": "+ 다른 요리책 게시",
-  "communityPublishInProgress": "게시 진행 중, 먼저 업로드를 취소하세요",
   "communityPublishToShare": "요리책을 게시하여 모두와 레시피를 공유하세요!",
   "communityPublishingFailed": "게시 실패",
   "communityRecipeSaved": "\"{title}\" 저장됨!",
@@ -3783,21 +2307,12 @@
   "communitySaveRecipeCount": "레시피 {count}개 저장",
   "communitySaveRecipeTo": "\"{title}\" 저장 위치...",
   "communitySaveTo": "저장 위치:",
-  "communitySaveToMyCookbooks": "내 요리책에 저장",
   "communitySavingRecipe": "레시피 저장 중...",
   "communitySavingRecipes": "레시피 저장 중...",
   "communitySearchTags": "태그 검색...",
   "communitySection": "커뮤니티",
   "communitySelectAllRecipes": "전체 선택",
-  "communitySelectIndividualRecipes": "개별 레시피 선택",
-  "communitySelectedOfTotal": "{total}개 중 {selected}개 선택됨",
-  "communityShareMoreWithCommunity": "커뮤니티와 더 많이 공유하세요",
-  "communityStatDownloads": "다운로드",
-  "communityStatRating": "평점",
-  "communityStatRecipes": "레시피",
   "communitySubRecipe": "서브 레시피",
-  "communityTagsSummary": "태그 {count}개",
-  "communityTrending": "인기",
   "communityTryDifferentSearch": "다른 검색어를 시도하거나 필터를 지우세요",
   "communityUnknownError": "알 수 없는 오류",
   "communityUnpublishDialogMessage": "커뮤니티에서 제거됩니다. 레시피에는 영향이 없습니다.",
@@ -3805,9 +2320,6 @@
   "communityUploadCancelled": "업로드 취소됨",
   "communityUploading": "업로드 중...",
   "communityViewCookbook": "요리책 보기",
-  "communityWithImages": "이미지 포함 {size}",
-  "cookbooksError": "오류: {error}",
-  "cookbooksPublishFailed": "게시 실패",
   "cookbooksShareFromApp": "Recipe Spellbook에서 공유됨",
   "copyToCookbook": "요리책으로 복사",
   "cravingAdjustFilters": "필터 조정",
@@ -3868,13 +2380,6 @@
   "creatorMemberSince": "{date}부터 회원",
   "creatorNoCookbooksYet": "아직 게시된 요리책이 없습니다",
   "creatorNotFound": "크리에이터를 찾을 수 없습니다",
-  "creatorPublishedCookbooks": "게시된 요리책",
-  "creatorRecipesCount": "레시피 {count}개",
-  "creatorStatAvgRating": "평균 평점",
-  "creatorStatCookbooks": "요리책",
-  "creatorStatDownloads": "다운로드",
-  "creatorStatRecipes": "레시피",
-  "dangerZoneSection": "위험 영역",
   "deleteAccountTitle": "계정을 영구적으로 삭제하시겠습니까?",
   "deleteAccountWarning": "다음이 삭제됩니다:\n· 저장된 모든 레시피\n· 모든 요리책\n· 커뮤니티 게시물\n· 모든 계정 데이터\n\n이 작업은 되돌릴 수 없습니다.",
   "deleteForever": "영구 삭제",
@@ -3883,19 +2388,13 @@
   "editDisplayName": "표시 이름 편집",
   "exportAdvanced": "고급 옵션",
   "exportCurrentCookbookSubtitle": "현재 요리책만 JSON 파일로",
-  "exportFullZip": "전체 백업 (ZIP)",
-  "exportFullZipSubtitle": "모든 데이터 + 이미지를 포터블 아카이브로",
   "exportJsonCustom": "사용자 지정 JSON 내보내기",
-  "familyActive": "패밀리: 활성",
   "follow": "팔로우",
   "followers": "팔로워",
   "following": "팔로잉",
   "followingLabel": "팔로잉",
   "hintCookbookSwitcher": "상단의 요리책 이름을 탭하여 요리책을 전환하세요!",
-  "homeScreenNewCookbook": "새 요리책",
-  "homeScreenSwitchCookbook": "요리책 전환",
   "importFromFileSubtitle": ".json 및 .zip 백업 파일 지원",
-  "importIssues": "가져오기 문제",
   "integrationsSection": "연동",
   "linkAvailable": "{count}개 사용 가능",
   "linkCopyToCookbookNote": "다른 요리책의 레시피가 연결 시 이 요리책으로 복사됩니다.",
@@ -3906,22 +2405,10 @@
   "linkSearchRecipes": "레시피 검색...",
   "linkWillBeCopied": "이 요리책으로 복사됩니다",
   "localNoCloudWarning": "Cloud Sync가 없어 복구할 백업이 없습니다",
-  "menuDrawerApp": "앱",
-  "menuDrawerCommunity": "커뮤니티",
   "menuDrawerCouldNotOpenEmail": "이메일 클라이언트를 열 수 없습니다",
-  "menuDrawerCouldNotOpenEmailError": "이메일을 열 수 없습니다: {error}",
-  "menuDrawerCouldNotOpenLink": "링크를 열 수 없습니다: {error}",
   "menuDrawerCouldNotOpenUrl": "{url}을(를) 열 수 없습니다",
   "menuDrawerDownloads": "다운로드",
   "menuDrawerGuest": "게스트",
-  "menuDrawerImportSubtitle": "URL, 사진 또는 파일에서",
-  "menuDrawerOrganize": "레시피 컬렉션 정리",
-  "menuDrawerPublishToBuildStats": "요리책을 게시하여 여기에서 통계를 쌓으세요",
-  "menuDrawerRating": "평점",
-  "menuDrawerRecipesUploaded": "업로드된\n레시피",
-  "menuDrawerSettingsSubtitle": "테마, 언어 및 환경설정",
-  "menuDrawerTransferSubtitle": "기기 간 레시피 이동",
-  "menuDrawerYourStuff": "내 항목",
   "mergeCookbooksButton": "요리책 {count}개 병합",
   "mergeCookbooksCancel": "취소",
   "mergeCookbooksCreated": "레시피 {count}개로 \"{name}\" 생성됨",
@@ -3937,78 +2424,32 @@
   "nameContainsUnsupported": "이름에 지원되지 않는 문자가 포함되어 있습니다",
   "nameCooldownMessage": "{date}에 다시 이름을 변경할 수 있습니다",
   "nameTooShort": "이름은 최소 2자 이상이어야 합니다",
-  "oneTimePurchaseDesc": "일회성 구매, 영원히 소유, 구독 없음",
   "paywallCheckoutOpened": "방금 열린 브라우저 창에서 구매를 완료하세요.",
-  "paywallCloudSync": "클라우드 동기화",
-  "paywallCompareCloudSync": "클라우드 동기화",
-  "paywallCompareFamilySharing": "가족 공유",
-  "paywallCompareFree": "무료",
-  "paywallCompareUnlimitedRecipes": "무제한 레시피",
-  "paywallCompleteMessage": "구매를 완료한 후 아래 \"새로고침\" 을 탭하여 활성화하세요.",
   "paywallCompleteYourPurchase": "구매 완료",
-  "paywallFamilyFeature1": "프리미엄의 모든 기능",
-  "paywallFamilyFeature2": "최대 30명의 가족과 함께 동기화",
-  "paywallFamilyFeature3": "공유 요리책 & 쇼핑 목록",
-  "paywallFamilyLabel": "패밀리",
-  "paywallFamilySharing": "가족 공유",
-  "paywallFamilyTitle": "패밀리",
   "paywallFeatureAutoBackups": "자동 백업",
   "paywallFeatureCloudSync": "기기 간 클라우드 동기화",
-  "paywallFeatureEverythingPremium": "프리미엄의 모든 기능",
   "paywallFeatureFamilySync": "최대 30명의 가족과 함께 동기화",
-  "paywallFeatureSharedCookbooks": "공유 요리책 & 쇼핑 목록",
-  "paywallFeatureStepPhotos": "단계별 사진",
-  "paywallFreeLabel": "무료",
   "paywallGetPlan": "{planName} 구매: {planPrice}",
   "paywallPlanFamily": "패밀리",
   "paywallPlanPremium": "프리미엄",
-  "paywallPremiumFeature1": "모든 기기에서 클라우드 동기화",
-  "paywallPremiumFeature2": "단계별 사진",
-  "paywallPremiumFeature3": "자동 백업",
-  "paywallPremiumLabel": "프리미엄",
-  "paywallPremiumTitle": "프리미엄",
-  "paywallPriceAnchor": "대부분의 레시피 앱은 월 $5~10을 청구합니다. 이 앱은 다릅니다.",
-  "paywallPricePremium": "$6.99",
   "paywallPrivacyPolicy": "개인정보 처리방침",
   "paywallPurchaseNotDetected": "아직 구매가 감지되지 않았습니다. 다시 새로고침해 보세요.",
   "paywallPurchaseSuccess": "구매 성공!",
   "paywallRefresh": "새로고침",
-  "paywallRestorePurchases": "구매 복원",
-  "paywallSublineFamily": "일회성, 30명과 공유",
-  "paywallSublinePremium": "일회성, 영원히 소유",
-  "paywallSubtitle": "모든 기기에서 내 레시피를.\n영원히.",
   "paywallTerms": "약관",
-  "paywallTrustLine": "한 번 결제, 영원히 소유.",
-  "paywallUnlimitedRecipes": "무제한 레시피",
-  "paywallUpgradeTitle": "Recipe Spellbook 업그레이드",
   "paywallWebComingSoon": "웹 구매 곧 출시",
   "paywallWebComingSoonDesc": "웹 인앱 구매가 곧 출시됩니다. 모바일 앱에서 구독해 주세요.",
-  "paywallWebMessage": "그동안 Android 또는 iOS에서 업그레이드하면 모든 곳에서 동기화됩니다.",
-  "paywallYoureAllSet": "모두 준비되었습니다!",
   "pendingAccountReports": "계정 신고",
   "plannerMoreOptions": "더 많은 옵션",
   "plannerNextWeek": "다음 주",
-  "plannerPreviousWeek": "이전 주",
-  "premiumActive": "프리미엄: 활성",
-  "publishCookbookToStart": "요리책을 게시하여 여기에서 통계를 쌓으세요",
   "recipeListCopyToCookbook": "요리책으로 복사",
   "recipeListCopyingRecipes": "레시피 {count}개 복사 중...",
-  "recipeListCreateAnotherFirst": "먼저 다른 요리책을 만드세요",
   "recipeListCreateCookbookFirst": "먼저 다른 요리책을 만드세요",
-  "recipeListDeselectAll": "전체 선택 해제",
   "recipeListMoveToCookbook": "요리책으로 이동",
   "recipeListMovingRecipes": "레시피 {count}개 이동 중...",
   "recipeListPinned": "고정됨",
   "recipeListRecipesCopied": "레시피 {count}개 복사됨",
   "recipeListRecipesMoved": "레시피 {count}개 이동됨",
-  "recipeListSelectAll": "전체 선택",
-  "recipeListSizeLarge": "크게",
-  "recipeListSizeMedium": "보통",
-  "recipeListSizeSmall": "작게",
-  "recipeListSortNewest": "최신순",
-  "recipeListSortOldest": "오래된순",
-  "recipeListSortQuickest": "빠른순",
-  "recipeListSortRating": "평점순",
   "removePhoto": "사진 제거",
   "reportAccount": "이 계정 신고",
   "reportAccountTitle": "이 계정을 신고하는 이유는 무엇인가요?",
@@ -4023,7 +2464,6 @@
   "shareViewerExpired": "이 공유 링크가 만료되었습니다",
   "shareViewerExpiredLabel": "만료됨",
   "shareViewerExpires": "만료: {date}",
-  "shareViewerFailed": "공유된 레시피를 불러오지 못했습니다",
   "shareViewerGoHome": "홈으로",
   "shareViewerHoursRemaining": "{hours}시간 남음",
   "shareViewerMinutesRemaining": "{minutes}분 남음",
@@ -4040,24 +2480,16 @@
   "sortQuickest": "빠른순",
   "sortRating": "평점순",
   "sortZToA": "가나다 역순",
-  "submitReport": "신고 제출",
-  "subscriptionSection": "구독",
   "trashBulkDeleteConfirm": "레시피 {count}개를 영구적으로 삭제하시겠습니까? 되돌릴 수 없습니다.",
   "trashBulkDeleted": "레시피 {count}개 삭제됨",
   "trashBulkRestored": "레시피 {count}개 복원됨",
   "trashDeletingAllRecipes": "레시피 삭제 중...",
   "trashDeletingCount": "레시피 {count}개 삭제 중...",
-  "trashDeletingRecipes": "레시피 {count}개 삭제 중...",
-  "trashPermanentlyDeleteConfirm": "레시피 {count}개를 영구적으로 삭제하시겠습니까? 되돌릴 수 없습니다.",
   "trashSelectedCount": "{count}개 선택됨",
-  "typeDeleteToConfirmAccount": "확인하려면 DELETE를 입력하세요:",
-  "unfollow": "팔로우 취소",
-  "unlockPremium": "프리미엄 잠금 해제",
-  "viewPlansPrice": "플랜 보기: $6.99",
+  "typeDeleteToConfirmAccount": "확인하려면 삭제를 입력하세요:",
   "viewSizeLarge": "크게",
   "viewSizeMedium": "보통",
   "viewSizeSmall": "작게",
-  "yourForever": "영원히 소유",
   "subRecipeSheetCopyTitle": "하위 레시피도 함께 복사할까요?",
   "subRecipeSheetMoveTitle": "하위 레시피도 함께 이동할까요?",
   "subRecipeSheetDeleteTitle": "레시피와 하위 레시피를 삭제할까요?",
@@ -4080,17 +2512,11 @@
   "communityDownloadSkipSubRecipes": "제외하기",
   "actionMove": "이동",
   "communityDownload": "다운로드",
-  "editAsText": "텍스트로 편집",
   "editAsList": "목록으로 편집",
   "stepsBulkEditHint": "각 단계는 빈 줄로 구분하세요",
-  "stepsBulkEditImagesWarning": "단계 수를 변경하면 일부 단계 사진이 손실될 수 있습니다.",
   "publishToCommunity": "커뮤니티에 게시",
   "publishSingleRecipeTitle": "레시피 게시",
-  "publishSingleRecipeBody": "이 레시피를 커뮤니티 피드에 공유합니다. 변경 사항은 자동으로 동기화되지 않으니, 다시 게시하여 반영하세요.",
-  "publishSingleRecipeAction": "게시",
-  "publishSingleRecipeSuccess": "게시되었습니다!",
   "creatorsYouFollow": "팔로우 중인 크리에이터",
-  "noCreatorsYouFollow": "크리에이터를 팔로우하면 최신 게시물을 여기에서 볼 수 있습니다.",
   "shoppingAlsoAddToMealPlan": "식단 계획에도 추가",
   "shoppingMealPlanAddedCount": "{count, plural, =1{레시피 1개를 식단 계획에 추가했습니다} other{레시피 {count}개를 식단 계획에 추가했습니다}}",
   "communityICookedThis": "이거 만들어봤어요",
@@ -4102,9 +2528,7 @@
   "communityRepublishSuccess": "게시된 버전이 업데이트되었습니다",
   "shoppingItemRemoved": "항목이 삭제되었습니다",
   "shoppingItemsRemoved": "{count, plural, =1{항목 1개 삭제됨} other{항목 {count}개 삭제됨}}",
-  "publicationUnpublished": "게시 취소됨",
   "cookModeVoiceTitle": "음성 제어",
-  "cookModeVoiceListening": "듣고 있습니다… \"next\", \"back\", \"pause\" 또는 \"set timer\"라고 말하세요",
   "cookModeVoiceUnavailable": "이 기기에서는 음성 제어를 사용할 수 없습니다",
   "communityRepublishSourceMissing": "이 기기에서 원본 레시피를 찾을 수 없습니다. 업데이트된 버전을 공유하려면 해당 레시피에서 다시 게시하세요.",
   "importNothingSaved": "가져오기 실패: 아무것도 저장되지 않았습니다. 다시 시도해 주세요.",
@@ -4129,8 +2553,6 @@
   "communityPublishSingleRecipeOptionSub": "레시피 하나만 공유, 요리책 불필요",
   "communityPickRecipeToPublish": "게시할 레시피 선택",
   "communitySearchYourRecipes": "내 레시피 검색…",
-  "chartCompactDonut": "간략히",
-  "nutritionPaletteTitle": "색상 팔레트",
   "paletteClassic": "클래식",
   "paletteWarm": "따뜻한 색",
   "paletteCool": "시원한 색",
@@ -4164,7 +2586,6 @@
   "importNoRecipeInText": "해당 텍스트에서 레시피를 찾지 못했습니다. 재료나 단계가 필요합니다.",
   "importNoRecipeInFile": "해당 파일에서 레시피를 찾지 못했습니다.",
   "importFileUnreadable": "해당 파일을 읽을 수 없습니다.",
-  "importPdfMobileOnly": "PDF는 모바일 앱에서만 읽을 수 있습니다. 이 기기에서는 레시피 텍스트를 복사해 텍스트로 붙여넣으세요.",
   "importPdfScanMobileOnly": "이 PDF는 스캔(페이지 이미지)이라 모바일 앱에서만 읽을 수 있습니다. 이 기기에서는 레시피 텍스트를 복사해 텍스트 붙여넣기를 사용하세요.",
   "importPhotoMobileOnly": "사진은 모바일 앱에서만 읽을 수 있습니다.",
   "scanProductNoRecipe": "이 제품에는 레시피로 저장할 재료나 영양 정보가 없습니다.",
@@ -4204,10 +2625,8 @@
   "isbnAddFromBarcodeSubtitle": "ISBN으로 종이 요리책 추가",
   "isbnCreateBlank": "새 요리책 만들기",
   "isbnCreateBlankSubtitle": "빈 컬렉션으로 시작",
-  "isbnPointCamera": "뒤표지의 바코드에 카메라를 향하게 하세요",
   "isbnTypeLabel": "ISBN",
   "isbnTypeHint": "978-0-00-000000-0",
-  "isbnTypeHelp": "또는 바코드 위에 인쇄된 ISBN을 입력하세요",
   "isbnLookUp": "조회",
   "isbnInvalid": "올바른 ISBN이 아닌 것 같습니다. 10자리 또는 13자리 숫자를 확인하고 다시 시도하세요.",
   "isbnLookingUp": "책을 찾는 중…",
@@ -4377,7 +2796,6 @@
   "homeToBuy": "{count, plural, =1{구매할 항목 1개} other{구매할 항목 {count}개}}",
   "homeAndMore": "+{count}개 더",
   "homeNothingPlanned": "계획된 식사 없음",
-  "homePlanAMeal": "식사 계획하기",
   "homeJumpBackIn": "이어서 보기",
   "shoppingAddNamed": "“{name}” 추가",
   "shoppingUncheck": "목록으로 되돌리기",
@@ -4408,8 +2826,6 @@
   "transferErrorSyncRunning": "동기화가 진행 중입니다. 잠시 후 다시 시도하세요.",
   "transferErrorUnreadable": "이 전송을 읽을 수 없습니다. 보내는 기기에서 새 코드를 만드세요.",
   "transferErrorNotSaved": "전송은 도착했지만 저장하지 못했습니다. 이 기기에서는 아무것도 바뀌지 않았습니다. 같은 코드로 다시 시도하세요.",
-  "moreAddRecipes": "레시피 추가",
-  "moreSharing": "공유 및 가족",
   "moreScanProduct": "제품 바코드 스캔",
   "moreScanProductSubtitle": "포장 제품 정보 조회",
   "importErrorNoPicker": "파일 선택기를 열 수 없습니다. 다시 시도하세요.",
@@ -4458,7 +2874,6 @@
   "shareViewerOwnerLapsed": "소유자의 구독이 더 이상 활성 상태가 아니어서 지금은 이 요리책을 공유할 수 없습니다.",
   "shareViewerNotCollab": "이 링크는 일회성 사본이며, 실시간 초대가 아닙니다.",
   "shareViewerJoinFailed": "참여하지 못했습니다. 다시 시도하세요.",
-  "familyJoinWithCodeOrLink": "코드 또는 링크로 참여",
   "familySignInToUse": "가족을 만들거나 참여하려면 로그인하세요.",
   "familyInviteMember": "가족 구성원 초대",
   "familyInviteSheetTitle": "{familyName}에 초대",
@@ -4482,7 +2897,6 @@
   "familyErrorSubscription": "가족을 만들려면 프리미엄 플랜이 필요합니다.",
   "familyErrorFull": "이 가족은 인원이 가득 찼습니다.",
   "familyErrorAlreadyInFamily": "이미 가족에 속해 있습니다. 다른 가족에 참여하려면 먼저 탈퇴하세요.",
-  "familyErrorInvalidCode": "유효하지 않은 초대 코드입니다. 코드를 확인하거나 새 링크를 요청하세요.",
   "familyJoinScreenTitle": "가족 초대",
   "familyJoinPrompt": "{familyName}에 참여할까요?",
   "familyJoinInvitedBy": "{name} 님이 요리책, 쇼핑 목록, 식사 계획을 함께 공유하자고 초대했습니다.",
@@ -4496,20 +2910,11 @@
   "familyJoinInvalid": "이 가족 초대는 더 이상 유효하지 않습니다",
   "familyJoinInvalidHint": "초대 코드가 변경되었을 수 있습니다. 새 링크를 요청하거나 다른 링크를 붙여넣으세요.",
   "addRecipeSheetTitle": "레시피 추가",
-  "addRecipeSheetSubtitle": "Instagram, TikTok, 웹사이트 등 어디서든 링크를 붙여넣으세요.",
-  "addRecipeSheetPlatformLink": "{platform} 링크",
   "addRecipeSheetLinkHint": "레시피 링크 붙여넣기…",
   "addRecipeSheetPasteFromClipboard": "클립보드에서 링크 붙여넣기",
-  "addRecipeSheetImportFromLink": "링크에서 레시피 가져오기",
   "addRecipeSheetImportFrom": "{platform}에서 가져오기",
   "addRecipeSheetImportRecipe": "레시피 가져오기",
-  "addRecipeSheetOtherWay": "또는 다른 방법으로",
-  "addRecipeSheetPhoto": "사진",
-  "addRecipeSheetPasteText": "텍스트 붙여넣기",
-  "addRecipeSheetAi": "AI",
-  "addRecipeSheetScan": "스캔",
   "addRecipeSheetHowToImport": "가져오는 방법",
-  "addRecipeSheetTypeItIn": "직접 입력",
   "addRecipeSheetGrabbing": "{platform}에서 레시피를 가져오는 중…",
   "addRecipeNothingToPaste": "붙여넣을 내용이 없습니다. 먼저 레시피 링크를 복사하세요.",
   "addRecipePasteLinkFirst": "먼저 레시피 링크를 붙여넣으세요.",
@@ -4523,7 +2928,6 @@
   "addRecipeLinkUnreadable": "이 링크에서 레시피를 읽을 수 없습니다. 다른 링크를 사용하거나 아래에 레시피 텍스트를 붙여넣으세요.",
   "addRecipeAddedToShopping": "쇼핑 목록에 추가했습니다: {item}",
   "addRecipeAddToShoppingFailed": "쇼핑 목록에 추가하지 못했습니다: {error}",
-  "paywallHeadline": "레시피, 요리책 등을\n가족과 함께 동기화하세요",
   "recipeEnhanceWithAi": "AI로 다듬기",
   "featureGateRequiresTier": "{tier} 이상 필요",
   "featureGateUpgradeBody": "이 기능은 {tier} 이상이 필요합니다. 업그레이드하고 {feature} 등을 이용하세요.",
@@ -4547,7 +2951,6 @@
   "familySheetInviteWithLink": "링크로 초대",
   "familySheetCreateInviteLink": "초대 링크 만들기",
   "familySheetSendCopy": "사본 보내기",
-  "familySheetSendCopySubtitle": "받는 사람이 가져올 수 있는 일회성 스냅샷(24시간 후 만료)",
   "familySheetInviteCopied": "초대 링크를 복사했습니다. 누구에게나 보내세요.",
   "familySheetAnyoneCanJoin": "이 링크가 있는 사람은 누구나 참여할 수 있습니다",
   "enhanceCopied": "복사했습니다! ChatGPT, Claude 또는 다른 AI에 붙여넣으세요.",
@@ -4630,10 +3033,8 @@
   "cravingMoreSteps": "{count, plural, =1{+ 1단계 더} other{+ {count}단계 더}}",
   "authSignedInAs": "{name} 님으로 로그인됨",
   "authSignedOut": "로그아웃됨",
-  "accountStatFollowers": "팔로워",
-  "accountStatFollowing": "팔로잉",
   "settingsSwitchedToImported": "가져온 요리책으로 전환했습니다",
-  "resetFailedNothingDeleted": "초기화 실패: 아무 데이터도 삭제되지 않았습니다. ({error})",
+  "resetFailedNothingDeleted": "초기화 실패: 아무 데이터도 삭제되지 않았습니다.",
   "selectedOfTotal": "{total}개 중 {selected}개",
   "platformStripSemantics": "Instagram, TikTok, YouTube, Pinterest 및 모든 레시피 웹사이트에서 사용할 수 있습니다",
   "previewRecipeTitle": "할머니의 유명한 초콜릿 케이크",
@@ -4742,9 +3143,6 @@
   "pantryCookNoResultsHint": "가지고 있는 재료를 몇 가지 더 추가하면 여기에 레시피가 나타나요.",
   "pantryCookNoFilterResults": "이 필터에 맞는 레시피가 없어요",
   "pantryCookCovered": "{total}개 중 {covered}개 보유",
-  "pantryCookMissingLabel": "부족:",
-  "pantryCookHaveIt": "{item} 있나요? 탭하여 식료품 저장소에 추가",
-  "pantryCookMoreMissing": "+{count}개 더",
   "pantryCookAddMissing": "부족한 재료 추가",
   "pantryCookAddMissingTooltip": "부족한 재료를 쇼핑 목록에 추가",
   "pantryCookAddedToPantry": "{item}을(를) 식료품 저장소에 추가했어요",
@@ -4806,8 +3204,6 @@
   "pantryPackFridge": "냉장고 기본",
   "pantryPackFresh": "신선 기본",
   "pantryMoveToNow": "지금 있는 재료로 이동",
-  "moreKitchen": "주방",
-  "moreMyPantrySubtitle": "지금 있는 재료와 항상 있는 재료",
   "faqPantryTitle": "식료품 저장소 사용법",
   "faqPantrySubtitle": "가진 재료를 관리하고 만들 수 있는 요리를 찾아보세요",
   "faqPantryStep1Title": "식료품 저장소 열기",
@@ -4834,7 +3230,6 @@
   "shoppingPutAwayClear": "목록에서 삭제",
   "shoppingPutAwayNothing": "체크한 항목 중 저장소에 넣을 것이 없어요",
   "guidesTipTitle": "처음이신가요?",
-  "guidesTipBody": "그림이 있는 짧은 가이드로 모든 기능의 사용법을 알 수 있어요.",
   "guidesTipOpen": "가이드 보기",
   "faqPlanTitle": "한 주 식단을 짜고 장보는 방법",
   "faqPlanSubtitle": "식사를 계획하고, 장보기 목록을 만들고, 산 것을 정리하기",
@@ -4858,7 +3253,7 @@
   "faqCommStep1Title": "커뮤니티 열기",
   "faqCommStep1Desc": "화면 아래의 커뮤니티를 누른 뒤 요리책을 누르면 레시피 하나가 아니라 요리책 전체를 볼 수 있어요.",
   "faqCommStep2Title": "요리책 다운로드",
-  "faqCommStep2Desc": "요리책을 열고 레시피 모두 다운로드를 누르세요. 일부만 원하면 개별 레시피 선택을 누르세요.",
+  "faqCommStep2Desc": "요리책을 열고 아래쪽 버튼으로 레시피를 모두 저장하세요. 일부만 원하면 골라서 저장 버튼을 누르세요.",
   "faqCommStep2Tip": "다운로드한 요리책을 작성자가 개선하면 앱이 새 버전을 알려 주고, 내가 바꾼 내용은 그대로 남겨요.",
   "faqCommStep3Title": "저장 위치 고르기",
   "faqCommStep3Desc": "다운로드 옆의 화살표를 눌러 새 요리책으로 저장하거나 기존 요리책에 추가하세요.",
@@ -4869,8 +3264,6 @@
   "bulkNutritionAction": "영양소 계산",
   "bulkNutritionCookbookSubtitle": "이 요리책의 레시피에 영양 정보를 채워요",
   "bulkNutritionAllCookbooks": "내 모든 요리책",
-  "bulkNutritionLibraryTitle": "모든 레시피의 영양소 계산",
-  "bulkNutritionLibrarySubtitle": "모든 요리책의 레시피에 영양 정보를 채워요",
   "bulkNutritionMissing": "{count, plural, other{영양 정보가 아직 없는 레시피 {count}개}}",
   "bulkNutritionExisting": "{count, plural, other{이미 영양 정보가 있는 레시피 {count}개}}",
   "bulkNutritionEntered": "{count, plural, other{그중 {count}개는 직접 입력했거나 레시피와 함께 들어온 정보예요}}",
@@ -4897,7 +3290,6 @@
   "clearWeekRangeWarning": "{start}~{end}에 계획된 모든 식사가 삭제됩니다. 되돌릴 수 없습니다.",
   "shoppingDeleteSharedListConfirm": "{count, plural, other{이 목록은 {count}명과 공유 중입니다. 삭제하면 모두의 동기화가 중지됩니다.}}",
   "pantryCookFromPantry": "식료품 저장소에서: {items}",
-  "pantryCookLineFrom": "{ingredient}: {items}",
   "cookingStopTimer": "타이머 중지",
   "cookingStartTimerFor": "{duration} 타이머 시작",
   "durationSeconds": "{count}초",
@@ -4954,7 +3346,6 @@
   "barcodeDataSource": "Open Food Facts 데이터 (커뮤니티 제공)",
   "barcodeDataUpdated": "{date} 업데이트",
   "barcodeRecordIncomplete": "이 정보는 불완전해 보입니다. 일부 내용이 빠졌거나 오래되었을 수 있습니다.",
-  "importGuidePopularTag": "인기",
   "importGuideOpenInApp": "Recipe Spellbook에서 열기",
   "importGuideReviewImport": "확인하고 가져오기",
   "importGuideExportRecipes": "레시피 내보내기",
@@ -5073,28 +3464,14 @@
   "pantryCookRecipesInCookbookUsing": "{count, plural, =0{{cookbook}에서 아직 사용하는 레시피가 없어요} other{{cookbook}의 {count}개 레시피에서 사용}}",
   "settingsHomeScreen": "홈 화면",
   "settingsHomeScreenSubtitle": "홈에 표시할 항목 선택",
-  "homeSettingsIntro": "사용하지 않는 항목을 끄면 홈이 깔끔해져요. 인사말, 검색창, 추가 버튼은 항상 표시돼요.",
   "homeSettingsGroupPlanning": "계획",
   "homeSettingsGroupTips": "팁과 알림",
   "homeSectionLibraryChips": "라이브러리 바로가기",
-  "homeSectionLibraryChipsDesc": "검색창 아래의 모든 레시피, 즐겨찾기, 요리책",
-  "homeSectionNextSevenDaysDesc": "앞으로 일주일 동안 계획한 식사",
   "homeSectionShoppingList": "쇼핑 목록",
-  "homeSectionShoppingListDesc": "아직 살 것의 개수",
-  "homeSectionWhatCanIMakeDesc": "식료품 저장소로 만들 수 있는 레시피 수",
-  "homeSectionDinnerDesc": "이유와 함께 보여 주는 저녁 아이디어 몇 가지",
-  "homeSectionJumpBackInDesc": "오늘의 식사, 고정한 레시피와 최근 본 레시피",
-  "homeSectionFavoritesDesc": "즐겨찾는 레시피를 한 줄로",
   "homeSectionBrowse": "코스와 카테고리",
-  "homeSectionBrowseDesc": "코스와 카테고리별로 요리책 둘러보기",
-  "homeSectionCookbooksDesc": "요리책 선반, 탭 한 번으로 전환",
-  "homeSectionCravingDesc": "기분에 맞는 레시피를 추천합니다",
   "homeSectionGuides": "가이드 팁",
-  "homeSectionGuidesDesc": "처음이신가요? 닫을 때까지 보이는 사용법 가이드 카드",
   "homeSectionBackup": "백업 알림",
-  "homeSectionBackupDesc": "클라우드 동기화가 꺼져 있고 레시피가 백업되지 않았을 때 알림",
   "homeSectionCookbookUpdates": "요리책 업데이트",
-  "homeSectionCookbookUpdatesDesc": "커뮤니티에서 받은 요리책에 업데이트가 있을 때 알림",
   "homeJumpBackInMeals": "오늘 계획한 식사",
   "homeJumpBackInPinned": "고정한 레시피",
   "homeJumpBackInRecent": "최근 본 레시피",
@@ -5515,5 +3892,52 @@
   "accountSwitchOtherAdd": "이 계정에 추가",
   "accountSwitchOtherAddDetail": "내 데이터가 되어 다른 기기와 동기화됩니다.",
   "accountSwitchOtherSeparate": "이 기기에 나만의 보관함이 생깁니다. 아무것도 삭제되지 않으며, 다른 데이터는 해당 계정이 다시 로그인하면 돌아옵니다.",
-  "sharedOnlyFirstFile": "첫 번째 파일만 가져옵니다. 나머지는 하나씩 공유하세요."
+  "sharedOnlyFirstFile": "첫 번째 파일만 가져옵니다. 나머지는 하나씩 공유하세요.",
+  "errorTryAgainHint": "다시 시도해 주세요.",
+  "errorDeviceFull": "이 기기에 저장 공간이 부족합니다. 공간을 확보한 후 다시 시도해 주세요.",
+  "communityPublishTooLarge": "이 요리책은 사진이 너무 많아 게시할 수 없습니다. 일부를 빼고 다시 시도해 주세요.",
+  "importRecipesUnreadable": "{count, plural, other{이 파일의 레시피 {count}개를 읽을 수 없어 목록에 없습니다.}}",
+  "aiUntickHint": "가져오지 않을 항목은 선택을 해제하세요.",
+  "aiKeepCount": "{total}개 중 {count}개를 가져옵니다.",
+  "aiNothingSelected": "선택한 항목 없음",
+  "aiHidePrompt": "프롬프트 숨기기",
+  "aiViewPrompt": "프롬프트 보기",
+  "aiIncludeRecipe": "{title} 가져오기",
+  "aiLeaveOutRecipe": "{title} 제외",
+  "unitsDefaultIs": "기본값: {system}",
+  "unitsDefaultOriginal": "기본값: 항상 원래 표기대로",
+  "unitsChangeDefault": "설정에서 기본값 변경",
+  "recipesMovedTo": "{count, plural, other{레시피 {count}개를 \"{name}\"(으)로 이동했습니다}}",
+  "recipesCopiedTo": "{count, plural, other{레시피 {count}개를 \"{name}\"(으)로 복사했습니다}}",
+  "quickAccessSortPriority": "우선순위",
+  "listGenPickAll": "모든 재료의 레시피를 선택하세요",
+  "listGenTooManyRecipes": "처음 {count}개의 레시피만 사용합니다. 연결된 레시피 일부가 빠질 수 있습니다.",
+  "listGenLinksTooDeep": "레시피가 여러 단계로 연결되어 있습니다. 일부가 빠질 수 있습니다.",
+  "storeListTitle": "Recipe Spellbook 쇼핑 목록",
+  "storeCreatingList": "{store}에서 목록을 만드는 중...",
+  "nutriWarnFiber": "식이섬유({grams} g)가 매우 높아 보입니다. 대부분의 레시피는 총 5~30 g입니다.",
+  "nutriWarnSugar": "당류({sugar} g)가 총 탄수화물({carbs} g)보다 많습니다. 재료 연결을 확인하세요.",
+  "nutriWarnProtein": "단백질({grams} g)이 비정상적으로 높습니다. 재료 연결을 확인하세요.",
+  "nutriWarnCalories": "칼로리가 단백질, 탄수화물, 지방과 맞지 않습니다. 예상 값은 약 {calories} kcal입니다.",
+  "nutriWarnFat": "지방({grams} g)이 높아 보입니다. 버터와 기름의 양을 확인하세요.",
+  "importedFromSource": "{source}에서 가져옴",
+  "importedFromWeb": "웹에서 가져옴",
+  "backupCollecting": "데이터를 모으는 중...",
+  "backupDownloadingPhotos": "사진 {count}장 다운로드 중...",
+  "backupWriting": "데이터를 쓰는 중...",
+  "backupCompressing": "압축하는 중...",
+  "backupWritingPhotos": "사진 {count}장이 포함된 백업을 쓰는 중...",
+  "exportSaveRecipes": "레시피 저장",
+  "exportSaveBackup": "전체 백업 저장",
+  "exportSubject": "Recipe Spellbook 내보내기",
+  "backupSubject": "Recipe Spellbook 전체 백업",
+  "importedCookbookName": "가져온 요리책",
+  "nameImported": "{name} (가져옴)",
+  "nameCopy": "{name} (복사본)",
+  "communityAnonymousChef": "익명의 셰프",
+  "untitled": "제목 없음",
+  "recipeRestingNote": "휴지 또는 냉장: {time}",
+  "shareSomeone": "누군가",
+  "cookbookMember": "멤버",
+  "guidePictureLabel": "스크린샷: {title}"
 }

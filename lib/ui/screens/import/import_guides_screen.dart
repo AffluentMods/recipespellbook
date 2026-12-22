@@ -1183,7 +1183,7 @@ class _StepText {
 }
 
 class _StepAsset {
-  final String description; // What the picture shows, for screen readers
+  final String description; // What the picture shows, for whoever replaces it
   final String filename;
 
   const _StepAsset({required this.description, required this.filename});
@@ -1226,7 +1226,7 @@ class _GuideDetailScreen extends StatelessWidget {
                     description: step.description,
                     tip: step.tip,
                     picture: step.asset == null ? null : 'assets/images/guides/${step.asset!.filename}',
-                    pictureLabel: step.asset?.description,
+                    pictureLabel: l10n.guidePictureLabel(step.title),
                   ),
                 if (offersFile) ...[
                   FilledButton(

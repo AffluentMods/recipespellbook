@@ -5,6 +5,7 @@ import '../../models/imported_recipe.dart';
 import '../recipe_import_engine.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Paprika 3 (.paprikarecipes, .paprikarecipe) files.
 ///
@@ -83,6 +84,7 @@ class PaprikaImporter {
       } catch (_) {
         // Skip malformed recipe files
         unreadable++;
+        SkippedRecipes.add();
       }
     }
 

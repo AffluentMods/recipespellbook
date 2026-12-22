@@ -21,6 +21,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/week_start.dart';
+import '../../../utils/friendly_error.dart';
 import '../../../services/recipe_search.dart';
 import '../../../services/shopping_list_generator.dart';
 import '../../../theme/app_colors.dart';
@@ -394,7 +395,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                           loading: () =>
                               const Center(child: CircularProgressIndicator()),
                           error: (e, _) => Center(
-                              child: Text(l10n.errorWithMessage(e.toString()))),
+                              child: Text(friendlyError(l10n, e, what: l10n.errorLoadingMeals))),
                           data: (plans) => _DayTimeline(
                             plans: plans,
                             date: selectedDate,
@@ -439,7 +440,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                             loading: () =>
                                 const Center(child: CircularProgressIndicator()),
                             error: (e, _) => Center(
-                                child: Text(l10n.errorWithMessage(e.toString()))),
+                                child: Text(friendlyError(l10n, e, what: l10n.errorLoadingMeals))),
                             data: (plans) => _DayTimeline(
                               plans: plans,
                               date: selectedDate,
@@ -508,7 +509,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                     type: MaterialType.transparency,
                     child: mealPlansAsync.when(
                       loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (e, _) => Center(child: Text(l10n.errorWithMessage(e.toString()))),
+                      error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadingMeals))),
                       data: (plans) => _DayTimeline(
                         plans: plans,
                         date: selectedDate,

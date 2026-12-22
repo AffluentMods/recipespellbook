@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'auth_service.dart';
+import '../utils/app_text.dart';
 
 /// Master switch for the Instacart / Kroger grocery integrations.
 ///
@@ -831,7 +832,7 @@ class GroceryService {
       // IDP API — single call, Instacart handles product matching
         return _sendViaInstacartIdp(
           ingredientNames: ingredientNames,
-          title: listTitle ?? 'Shopping List',
+          title: listTitle ?? AppText.current.storeListTitle,
           onProgress: onProgress,
         );
       case GroceryProvider.kroger:
@@ -852,7 +853,7 @@ class GroceryService {
     required String title,
     void Function(int current, int total, String item)? onProgress,
   }) async {
-    onProgress?.call(0, 1, 'Creating shopping list on Instacart...');
+    onProgress?.call(0, 1, AppText.current.storeCreatingList('Instacart'));
 
     final lineItems = ingredientNames
         .map((name) => buildInstacartLineItem(name))

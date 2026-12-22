@@ -840,6 +840,8 @@ const _spanishToEnglish = <String, String>{
 // FRENCH → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _frenchToEnglish = <String, String>{
+  'maïs': 'corn',
+  'fécule de maïs': 'cornstarch',
   'farine': 'flour',
   'lait': 'milk',
   'beurre': 'butter',
@@ -885,6 +887,8 @@ const _frenchToEnglish = <String, String>{
 // ITALIAN → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _italianToEnglish = <String, String>{
+  'mais': 'corn',
+  'amido di mais': 'cornstarch',
   'farina': 'flour',
   'latte': 'milk',
   'burro': 'butter',
@@ -934,6 +938,8 @@ const _italianToEnglish = <String, String>{
 // PORTUGUESE → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _portugueseToEnglish = <String, String>{
+  'milho': 'corn',
+  'amido de milho': 'cornstarch',
   'farinha': 'flour',
   'leite': 'milk',
   'manteiga': 'butter',
@@ -977,6 +983,8 @@ const _portugueseToEnglish = <String, String>{
 // DUTCH → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _dutchToEnglish = <String, String>{
+  'maïs': 'corn',
+  'maïzena': 'cornstarch',
   'bloem': 'flour',
   'melk': 'milk',
   'boter': 'butter',
@@ -1021,6 +1029,8 @@ const _dutchToEnglish = <String, String>{
 // POLISH → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _polishToEnglish = <String, String>{
+  'kukurydza': 'corn',
+  'skrobia kukurydziana': 'cornstarch',
   'mąka': 'flour',
   'mleko': 'milk',
   'masło': 'butter',
@@ -1064,6 +1074,8 @@ const _polishToEnglish = <String, String>{
 // RUSSIAN → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _russianToEnglish = <String, String>{
+  'кукуруза': 'corn',
+  'кукурузный крахмал': 'cornstarch',
   'мука': 'flour',
   'молоко': 'milk',
   'масло': 'butter',
@@ -1108,6 +1120,9 @@ const _russianToEnglish = <String, String>{
 // JAPANESE → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _japaneseToEnglish = <String, String>{
+  'とうもろこし': 'corn',
+  'トウモロコシ': 'corn',
+  'コーンスターチ': 'cornstarch',
   '小麦粉': 'flour',
   '牛乳': 'milk',
   'バター': 'butter',
@@ -1154,6 +1169,8 @@ const _japaneseToEnglish = <String, String>{
 // KOREAN → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _koreanToEnglish = <String, String>{
+  '옥수수': 'corn',
+  '옥수수 전분': 'cornstarch',
   '밀가루': 'flour',
   '우유': 'milk',
   '버터': 'butter',
@@ -1200,6 +1217,9 @@ const _koreanToEnglish = <String, String>{
 // CHINESE → ENGLISH (Placeholder - expand as needed)
 // ============================================================
 const _chineseToEnglish = <String, String>{
+  '玉米': 'corn',
+  '玉米淀粉': 'cornstarch',
+  '玉米粉': 'cornmeal',
   '面粉': 'flour',
   '牛奶': 'milk',
   '黄油': 'butter',

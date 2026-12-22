@@ -120,14 +120,14 @@ void main() {
   Future<void> preview(WidgetTester tester, String answer) async {
     await tester.enterText(find.byType(TextField), answer);
     await tester.pump();
-    await tester.ensureVisible(find.text('Preview & Import'));
+    await tester.ensureVisible(find.text('Preview & import'));
     await tester.pump();
-    await tester.tap(find.text('Preview & Import'));
+    await tester.tap(find.text('Preview & import'));
     await settle(tester);
   }
 
   /// From the pasted answer to the end of the import.
-  Future<void> import(WidgetTester tester, String answer, {String button = 'Import to Cookbook'}) async {
+  Future<void> import(WidgetTester tester, String answer, {String button = 'Import to cookbook'}) async {
     await preview(tester, answer);
     await tester.tap(find.text(button));
     await settle(tester, rounds: 6);
@@ -151,10 +151,10 @@ void main() {
         final app = await pumpApp(tester, size: size);
         await openImport(tester, app);
         await preview(tester, _six);
-        expect(find.text('6 Recipes Found'), findsOneWidget);
+        expect(find.text('6 recipes found'), findsOneWidget);
 
         app.writes.delay = const Duration(milliseconds: 600);
-        final spot = tester.getCenter(find.text('Import 6 Recipes'));
+        final spot = tester.getCenter(find.text('Import 6 recipes'));
         // Twice before the screen can react, and once more while it saves.
         await tester.tapAt(spot);
         await tester.tapAt(spot);
@@ -187,7 +187,7 @@ void main() {
 
       // Activated twice before the first press has closed the sheet, as an
       // assistive tool can do: the framework only swallows a second touch.
-      final importButton = filledButton(tester, 'Import 6 Recipes');
+      final importButton = filledButton(tester, 'Import 6 recipes');
       importButton.onPressed!();
       importButton.onPressed!();
       await settleUntil(tester, () => find.text('HOME').evaluate().isNotEmpty);
@@ -206,17 +206,17 @@ void main() {
       await tester.enterText(find.byType(TextField), _six);
       await tester.pump();
       // Activated twice before the first sheet is up.
-      final previewButton = filledButton(tester, 'Preview & Import');
+      final previewButton = filledButton(tester, 'Preview & import');
       previewButton.onPressed!();
       previewButton.onPressed!();
       await settle(tester);
-      expect(find.text('Import 6 Recipes'), findsNWidgets(2));
+      expect(find.text('Import 6 recipes'), findsNWidgets(2));
 
       // The sheet underneath is confirmed while the first import is saving.
       app.writes.delay = const Duration(milliseconds: 600);
-      await tester.tap(find.text('Import 6 Recipes').last);
+      await tester.tap(find.text('Import 6 recipes').last);
       await settle(tester, rounds: 1);
-      await tester.tap(find.text('Import 6 Recipes').first, warnIfMissed: false);
+      await tester.tap(find.text('Import 6 recipes').first, warnIfMissed: false);
       await settleUntil(tester, () => find.text('HOME').evaluate().isNotEmpty);
       await settle(tester);
       app.writes.delay = Duration.zero;
@@ -233,7 +233,7 @@ void main() {
       await preview(tester, _six);
 
       app.writes.delay = const Duration(milliseconds: 300);
-      await tester.tap(find.text('Import 6 Recipes'));
+      await tester.tap(find.text('Import 6 recipes'));
       await settle(tester, rounds: 1);
       expect(find.text('Importing...'), findsOneWidget);
 
@@ -258,7 +258,7 @@ void main() {
       await preview(tester, _six);
 
       app.writes.delay = const Duration(seconds: 2);
-      await tester.tap(find.text('Import 6 Recipes'));
+      await tester.tap(find.text('Import 6 recipes'));
       await settle(tester, rounds: 1);
       await tester.binding.handlePopRoute();
       await settle(tester, rounds: 12);
@@ -282,10 +282,10 @@ void main() {
         await import(tester, _recipeJson('Chicken Stew'));
 
         // The sheet is gone and the reason is where the user is looking.
-        expect(find.text('Import to Cookbook'), findsNothing);
+        expect(find.text('Import to cookbook'), findsNothing);
         expect(find.textContaining('nothing was saved').hitTestable(), findsOneWidget);
         expect(find.textContaining('SqliteException'), findsNothing);
-        expect(filledButton(tester, 'Preview & Import').onPressed, isNotNull);
+        expect(filledButton(tester, 'Preview & import').onPressed, isNotNull);
         expect(tester.takeException(), isNull);
 
         expect(await imported(tester, app), isEmpty);
@@ -317,7 +317,7 @@ void main() {
       final app = await pumpApp(tester);
       await openImport(tester, app);
       await preview(tester, _recipeJson('Solo Soup'));
-      await tester.tap(find.text('Import to Cookbook'));
+      await tester.tap(find.text('Import to cookbook'));
       // Frame by frame: the screen is gone a few frames after it closes.
       for (var i = 0; i < 60; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1)));
@@ -366,7 +366,7 @@ void main() {
       await clearSnackbar(tester);
 
       await openImport(tester, app, cookbookId: 'gone');
-      await import(tester, '[${_recipeJson('Soup B')},${_recipeJson('Soup C')}]', button: 'Import 2 Recipes');
+      await import(tester, '[${_recipeJson('Soup B')},${_recipeJson('Soup C')}]', button: 'Import 2 recipes');
       expect(find.text('2 recipes imported into My Recipes.'), findsOneWidget);
       await clearSnackbar(tester);
 
@@ -382,7 +382,7 @@ void main() {
       await import(tester, _recipeJson('Soup A'));
 
       expect(find.text('There is no cookbook to import into. Add a cookbook first.').hitTestable(), findsOneWidget);
-      expect(filledButton(tester, 'Preview & Import').onPressed, isNotNull);
+      expect(filledButton(tester, 'Preview & import').onPressed, isNotNull);
       expect(await imported(tester, app), isEmpty);
     });
   });
@@ -404,7 +404,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.byType(ErrorWidget), findsNothing);
-      expect(find.text('1 Recipe Found'), findsOneWidget);
+      expect(find.text('1 recipe found'), findsOneWidget);
       expect(find.text('Main Dish'), findsOneWidget);
       expect(find.text('Pasta, Casserole'), findsOneWidget);
 
@@ -417,7 +417,7 @@ void main() {
         expect(find.text(tag), findsOneWidget);
       }
 
-      await tester.tap(find.text('Import to Cookbook'));
+      await tester.tap(find.text('Import to cookbook'));
       await settle(tester, rounds: 6);
       final recipe = (await imported(tester, app)).single;
       expect(recipe.courseId, 'main');
@@ -431,7 +431,7 @@ void main() {
       final app = await pumpApp(tester);
       await openImport(tester, app);
       await preview(tester, '[${[for (var i = 1; i <= 3; i++) _recipeJson('Recipe $i')].join(',')}]');
-      expect(find.text('3 Recipes Found'), findsOneWidget);
+      expect(find.text('3 recipes found'), findsOneWidget);
       expect(find.byType(Checkbox), findsNWidgets(3));
 
       await tester.tap(find.byType(Checkbox).at(1));
@@ -442,7 +442,7 @@ void main() {
       await tester.tap(find.byType(Checkbox).at(1));
       await tester.tap(find.byType(Checkbox).at(2));
       await settle(tester);
-      await tester.tap(find.text('Import 2 Recipes'));
+      await tester.tap(find.text('Import 2 recipes'));
       await settle(tester, rounds: 6);
       final titles = [for (final r in await imported(tester, app)) r.title];
       expect(titles, unorderedEquals(['Recipe 1', 'Recipe 2']));
@@ -467,7 +467,7 @@ void main() {
       await openImport(tester, app);
       await preview(tester, _recipeJson('Soup'));
       expect(find.byType(Checkbox), findsNothing);
-      expect(find.text('Import to Cookbook'), findsOneWidget);
+      expect(find.text('Import to cookbook'), findsOneWidget);
     });
 
     testWidgets('an answer that cannot be read is explained on the page, with no sheet', (tester) async {

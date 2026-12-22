@@ -5,7 +5,9 @@ import '../providers/database_provider.dart';
 import '../ui/screens/shopping/shopping_list_generator_screen.dart';
 import '../ui/widgets/app_snackbar.dart';
 import '../utils/planned_servings.dart';
+import '../utils/friendly_error.dart';
 import 'ingredient_resolver_service.dart';
+import '../l10n/app_localizations.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // SHOPPING LIST GENERATOR — Single Entry Point
@@ -51,7 +53,7 @@ Future<void> launchShoppingListGenerator(
   } catch (e) {
     overlay.remove();
     if (context.mounted) {
-      AppSnackbar.info(context, 'Error resolving ingredients: $e');
+      AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
     }
   }
 }
@@ -83,7 +85,7 @@ Future<void> launchShoppingListGeneratorFromMealPlan(
   } catch (e) {
     overlay.remove();
     if (context.mounted) {
-      AppSnackbar.info(context, 'Error resolving ingredients: $e');
+      AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
     }
   }
 }

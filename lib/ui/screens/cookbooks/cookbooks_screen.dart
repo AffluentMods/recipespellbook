@@ -33,6 +33,7 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/share_link_dialogs.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/app_controls.dart';
@@ -204,7 +205,7 @@ class _CookbooksScreenState extends ConsumerState<CookbooksScreen> {
       ),
       body: cookbooksAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('${l10n.errorGeneric}: $e')),
+        error: (e, st) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
         data: (cookbooks) {
           final filtered = _query.isEmpty
               ? cookbooks
@@ -698,7 +699,7 @@ class _CookbookGrid extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         AppSnackbar.dismiss(context);
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.failedToCreateLink));
       }
     }
   }
@@ -752,7 +753,7 @@ class _CookbookGrid extends ConsumerWidget {
                   onPressed: () {
                     SharePlus.instance.share(ShareParams(
                       text: link.url,
-                      subject: 'Shared from Recipe Spellbook',
+                      subject: AppLocalizations.of(ctx)!.cookbooksShareFromApp,
                       sharePositionOrigin: shareOrigin(ctx),
                     ));
                   },
@@ -899,7 +900,7 @@ class _CookbookGrid extends ConsumerWidget {
     } catch (e) {
       AppSnackbar.dismiss(context);
       if (context.mounted) {
-        AppSnackbar.error(context, l10n.mergeCookbooksFailed(e.toString()));
+        AppSnackbar.error(context, l10n.mergeCookbooksFailed(friendlyReason(l10n, e)));
       }
     }
   }
@@ -954,7 +955,7 @@ void _showCookbookMembers(BuildContext context, Cookbook cookbook, List<_Cookboo
           for (final m in members)
             ListTile(
               leading: _Avatar(member: m, size: 40),
-              title: Text(m.name ?? 'Member'),
+              title: Text(m.name ?? AppLocalizations.of(ctx)!.cookbookMember),
             ),
           const SizedBox(height: 8),
         ],

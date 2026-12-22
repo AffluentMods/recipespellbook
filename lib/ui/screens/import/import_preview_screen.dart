@@ -11,10 +11,13 @@ import '../../../models/imported_recipe.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/imported_recipe_saver.dart';
 import '../../../services/video_recipe_import.dart';
+import '../../../utils/app_text.dart';
 import '../../../utils/recipe_similarity.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../utils/duration_format.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/platform_brand.dart';
 import '../../../theme/app_colors.dart';
@@ -37,6 +40,9 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
   /// still reading from it.
   final String? temporaryFolder;
 
+  /// How many recipes of the file could not be read and are missing here.
+  final int unreadable;
+
   const ImportPreviewScreen({
     super.key,
     required this.recipes,
@@ -45,6 +51,7 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
     this.sourceUrl,
     this.videoTextSource,
     this.temporaryFolder,
+    this.unreadable = 0,
   });
 
   /// Deletes [folder] and what is in it. Never throws.
@@ -113,11 +120,21 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     // not offered: a title alone is not a recipe.
     _recipes = widget.recipes.where(hasRecipeContent).toList();
     _emptyCount = widget.recipes.length - _recipes.length;
+    // The importer's own English word for a recipe without a title.
+    for (final r in _recipes) {
+      if (r.title == 'Untitled Recipe') r.title = AppText.current.bookScanUntitled;
+    }
     _selected = List.filled(_recipes.length, true);
     _expanded = List.filled(_recipes.length, false);
     _dupStatus = List.filled(_recipes.length, DuplicateStatus.none);
     _checkForDuplicates();
     _loadLibrary();
+    if (widget.unreadable > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppSnackbar.warning(context, AppLocalizations.of(context)!.importRecipesUnreadable(widget.unreadable));
+      });
+    }
   }
 
   Future<void> _loadLibrary() async {
@@ -352,8 +369,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
             if (images[i] == null && _hasImage(recipe)) result.imagesMissing++;
             result.imagesMissing += _stepPhotoCount(recipe) - stepImages.whereType<String>().length;
           } catch (e) {
-            result.errors.add('${recipe.title}: ${_sanitizeError(e)}');
-            debugPrint('[Import] Failed to import "${recipe.title}": $e');
+            result.errors.add('${recipe.title}: ${friendlyReason(l10n, e)}');
             // The pictures stored for it belong to no recipe now.
             if (documentsDir != null) {
               await ImportedRecipeSaver.discardImages(
@@ -382,7 +398,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
         debugPrint('[Import] Failed to link the imported recipes: $e');
       }
     } catch (e) {
-      result.errors.add(_sanitizeError(e));
+      result.errors.add(friendlyReason(l10n, e));
     } finally {
       client.close();
     }
@@ -470,30 +486,6 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     } catch (_) {
       return null;
     }
-  }
-
-  /// Extracts a user-friendly message from a raw exception.
-  static String _sanitizeError(Object e) {
-    var msg = e.toString();
-    // Strip Dart exception class prefixes
-    for (final prefix in [
-      'SqliteException',
-      'DriftRemoteException',
-      'FormatException',
-      'Exception: ',
-      'StateError: ',
-    ]) {
-      final idx = msg.indexOf(prefix);
-      if (idx >= 0) {
-        msg = msg.substring(idx);
-        break;
-      }
-    }
-    // Truncate overly long messages
-    if (msg.length > 120) {
-      msg = '${msg.substring(0, 117)}...';
-    }
-    return msg;
   }
 
   @override
@@ -988,7 +980,7 @@ class _RecipePreviewCard extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 _MetaChip(
                                   icon: Icons.timer_outlined,
-                                  label: _formatTime(recipe.prepTimeMinutes, recipe.cookTimeMinutes),
+                                  label: formatTotalDuration(AppLocalizations.of(context)!, recipe.prepTimeMinutes, recipe.cookTimeMinutes) ?? '',
                                   theme: theme,
                                 ),
                               ],
@@ -1070,13 +1062,6 @@ class _RecipePreviewCard extends StatelessWidget {
       case OwnExport.sourceApp: return 'Recipe Spellbook';
       default: return app;
     }
-  }
-
-  static String _formatTime(int? prep, int? cook) {
-    final total = (prep ?? 0) + (cook ?? 0);
-    if (total == 0) return '';
-    if (total >= 60) return '${total ~/ 60}h ${total % 60}m';
-    return '${total}m';
   }
 }
 

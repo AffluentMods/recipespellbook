@@ -16,38 +16,23 @@
     }
   },
   "@@locale": "en",
-  "@@last_modified": "2026-01-28",
   "appTitle": "Recipe Spellbook",
   "navHome": "Home",
   "navCookbooks": "Cookbooks",
   "navPlanner": "Planner",
   "navShopping": "Shopping",
-  "navSettings": "Settings",
-  "homeGreeting": "Welcome back!",
-  "homeQuickAccess": "Quick Access",
-  "homeMealPlan": "Today's Meals",
-  "homePinnedRecipes": "Pinned Recipes",
-  "homeRecentRecipes": "Recently Viewed",
-  "homeNoMealsPlanned": "No meals planned for today",
-  "homeNoPinnedRecipes": "No pinned recipes yet",
-  "homeNoRecentRecipes": "No recent recipes",
+  "homeRecentRecipes": "Recently viewed",
   "recipesTitle": "Recipes",
   "recipesEmpty": "No recipes yet",
   "recipesEmptySubtitle": "Add your first recipe to get started",
-  "recipeAdd": "Add Recipe",
-  "recipeEdit": "Edit Recipe",
-  "recipeDelete": "Delete Recipe",
-  "recipeDeleteConfirm": "Are you sure you want to delete this recipe?",
+  "recipeAdd": "Add recipe",
+  "recipeEdit": "Edit recipe",
   "recipeFavorite": "Add to favorites",
   "recipeUnfavorite": "Remove from favorites",
   "recipePin": "Pin recipe",
   "recipeUnpin": "Unpin recipe",
-  "recipeShare": "Share recipe",
-  "recipePrint": "Print recipe",
   "recipeDuplicate": "Duplicate recipe",
-  "recipeAddToMealPlan": "Add to meal plan",
   "recipeAddToShoppingList": "Add to shopping list",
-  "recipeStartCooking": "Start Cooking",
   "recipeFieldTitle": "Title",
   "recipeFieldDescription": "Description",
   "recipeFieldIngredients": "Ingredients",
@@ -55,31 +40,18 @@
   "recipeFieldNotes": "Notes",
   "notesTitle": "Notes",
   "recipeFieldServings": "Servings",
-  "recipeFieldPrepTime": "Prep Time",
-  "recipeFieldCookTime": "Cook Time",
-  "recipeFieldTotalTime": "Total Time",
   "recipeFieldSource": "Source",
   "recipeFieldCourse": "Course",
   "recipeFieldCategory": "Category",
   "recipeFieldTags": "Tags",
-  "recipeFieldRating": "Rating",
-  "ratingCommon": "Common",
-  "ratingUncommon": "Uncommon",
-  "ratingRare": "Rare",
-  "ratingEpic": "Epic",
-  "ratingLegendary": "Legendary",
-  "ratingUnrated": "Unrated",
   "minutesAbbrev": "min",
   "hoursAbbrev": "hr",
   "servingsUnit": "servings",
   "ingredientsTitle": "Ingredients",
   "ingredientsEmpty": "No ingredients added",
-  "ingredientAdd": "Add ingredient",
   "ingredientPlaceholder": "e.g., 2 cups flour",
   "instructionsTitle": "Instructions",
   "instructionsEmpty": "No instructions added",
-  "instructionAdd": "Add step",
-  "instructionPlaceholder": "Describe this step...",
   "stepNumber": "Step {number}",
   "@stepNumber": {
     "placeholders": {
@@ -90,16 +62,14 @@
   },
   "cookbooksTitle": "Cookbooks",
   "cookbooksEmpty": "No cookbooks yet",
-  "cookbookAdd": "New Cookbook",
+  "cookbookAdd": "New cookbook",
   "isbnScreenTitle": "Add a cookbook by barcode",
   "isbnAddFromBarcode": "Add a printed cookbook",
   "isbnAddFromBarcodeSubtitle": "Add a printed cookbook from its ISBN",
   "isbnCreateBlank": "Create a new cookbook",
   "isbnCreateBlankSubtitle": "Start an empty collection",
-  "isbnPointCamera": "Point your camera at the barcode on the back cover",
   "isbnTypeLabel": "ISBN",
   "isbnTypeHint": "978-0-00-000000-0",
-  "isbnTypeHelp": "Or type the ISBN printed above the barcode",
   "isbnLookUp": "Look up",
   "isbnInvalid": "That doesn't look like a valid ISBN. Check the 10 or 13 digits and try again.",
   "isbnLookingUp": "Looking up the book…",
@@ -113,7 +83,7 @@
   "isbnAddedTitle": "Added to your cookbooks",
   "isbnAddedBody": "Now add the recipes you cook from it.",
   "isbnAddRecipes": "Add recipes from this book",
-  "isbnPages": "{count} pages",
+  "isbnPages": "{count} {count, plural, =1{page} other{pages}}",
   "@isbnPages": {
     "placeholders": {
       "count": {
@@ -389,18 +359,8 @@
   },
   "bookScanOptions": "More options",
   "recipeSourceOpen": "Open the source",
-  "cookbookEdit": "Edit Cookbook",
-  "cookbookDelete": "Delete Cookbook",
+  "cookbookDelete": "Delete cookbook",
   "cookbookDeleteConfirm": "Delete this cookbook and all its recipes?",
-  "cookbookRecipeCount": "{count, plural, =0{No recipes} =1{1 recipe} other{{count} recipes}}",
-  "@cookbookRecipeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "shoppingDeli": "Deli",
   "shoppingCannedGoods": "Canned Goods & Soups",
   "shoppingCondiments": "Condiments & Sauces",
@@ -412,28 +372,14 @@
   "shoppingPet": "Pet",
   "shoppingHousehold": "Household",
   "shoppingPersonalCare": "Personal Care",
-  "plannerTitle": "Meal Planner",
-  "plannerEmpty": "No meals planned",
-  "plannerEmptySubtitle": "Tap + to add a meal for this day",
-  "plannerAddMeal": "Add Meal",
-  "plannerToday": "Today",
-  "plannerThisWeek": "This Week",
-  "plannerBreakfast": "Breakfast",
-  "plannerLunch": "Lunch",
-  "plannerDinner": "Dinner",
-  "plannerSnack": "Snack",
-  "shoppingTitle": "Shopping List",
+  "plannerTitle": "Meal planner",
+  "plannerAddMeal": "Add meal",
   "addFirstItem": "Add your first item",
-  "addAMeal": "Add a meal",
   "clearFilters": "Clear filters",
   "shoppingEmpty": "Your list is empty",
   "shoppingEmptySubtitle": "Add items or import from recipes",
   "shoppingAddItem": "Add item...",
-  "shoppingCheckedItems": "Checked Items",
   "shoppingClearChecked": "Clear checked items",
-  "shoppingClearAll": "Clear all items",
-  "shoppingCategories": "Shopping Categories",
-  "shoppingUncategorized": "Uncategorized",
   "shoppingItemCount": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
   "@shoppingItemCount": {
     "placeholders": {
@@ -446,27 +392,21 @@
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
-  "settingsThemeMode": "Theme Mode",
-  "settingsThemeModeSystem": "System",
+  "settingsThemeMode": "Theme mode",
   "settingsThemeModeLight": "Light",
   "settingsThemeModeDark": "Dark",
   "settingsLanguage": "Language",
   "settingsMeasurements": "Units",
   "settingsMeasurementsUS": "US (cups, oz)",
   "settingsMeasurementsMetric": "Metric (ml, g)",
-  "settingsKitchenBuddy": "Kitchen Buddy",
-  "settingsKitchenBuddySubtitle": "A cute chef companion you dress up with coins",
   "settingsRecipes": "Recipes",
   "settingsManageCourses": "Manage courses",
   "settingsManageCategories": "Manage categories",
   "settingsManageTags": "Manage tags",
-  "settingsData": "Data",
   "settingsExport": "Export data",
   "settingsExportSubtitle": "Backup your recipes",
   "settingsImport": "Import data",
   "settingsImportSubtitle": "Restore from backup",
-  "settingsImportFromApps": "Import from Other Apps",
-  "settingsImportFromAppsSubtitle": "Paprika, Crouton, Mela & more",
   "settingsAbout": "About",
   "settingsVersion": "Version {version}",
   "@settingsVersion": {
@@ -476,33 +416,11 @@
       }
     }
   },
-  "settingsPrivacy": "Privacy Policy",
-  "settingsTerms": "Terms of Service",
-  "settingsFeedback": "Send Feedback",
   "importTitle": "Import",
-  "importCreate": "Create",
-  "importCreateSubtitle": "Write your own recipe",
-  "importSubtitle": "From URL, image, or file",
-  "importChooseMethod": "How would you like to add your recipe?",
   "importProgress": "Importing recipe...",
-  "importFromURL": "From URL",
-  "importFromImage": "From Image",
   "importFromFile": "Import from file",
-  "importFromText": "Import from Text",
+  "importFromText": "Import from text",
   "importProcessing": "Processing...",
-  "importSuccess": "Recipe imported successfully",
-  "importError": "Failed to import recipe",
-  "importBulkTitle": "Import Recipes",
-  "importBulkFound": "Found {count} recipes",
-  "@importBulkFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importBulkImportAll": "Import All",
-  "importBulkImportFirst": "Import First",
   "searchTitle": "Search",
   "searchHint": "Search recipes...",
   "searchNoResults": "No recipes found",
@@ -514,7 +432,6 @@
   "actionAdd": "Add",
   "actionDone": "Done",
   "actionClose": "Close",
-  "actionConfirm": "Confirm",
   "actionUndo": "Undo",
   "actionRetry": "Retry",
   "actionCopy": "Copy",
@@ -524,56 +441,22 @@
   "actionClear": "Clear",
   "errorGeneric": "Something went wrong",
   "errorNetwork": "Network error. Please check your connection.",
-  "errorNotFound": "Not found",
-  "errorInvalidURL": "Invalid URL",
   "successSaved": "Saved successfully",
   "successDeleted": "Deleted successfully",
   "successCopied": "Copied to clipboard",
-  "confirmDeleteTitle": "Confirm Delete",
   "confirmDeleteMessage": "This action cannot be undone.",
   "emptyStateTitle": "Nothing here yet",
-  "emptyStateSubtitle": "Get started by adding your first item",
-  "dateToday": "Today",
-  "dateYesterday": "Yesterday",
   "dateTomorrow": "Tomorrow",
-  "timeMinutes": "{count} {count, plural, =1{minute} other{minutes}}",
-  "@timeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHours": "{count} {count, plural, =1{hour} other{hours}}",
-  "@timeHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trashTitle": "Trash",
   "trashEmpty": "Trash is empty",
   "trashEmptySubtitle": "Deleted recipes will appear here for 30 days",
   "trashRestore": "Restore",
-  "trashRestored": "restored",
   "trashDeletePermanently": "Delete permanently",
   "trashEmptyTrash": "Empty trash",
   "trashEmptyConfirm": "This will permanently delete all recipes in the trash. This action cannot be undone.",
   "trashEmptied": "Trash emptied",
-  "trashDeleted": "Deleted",
-  "trashDeletedToday": "Deleted today",
-  "trashDeletedYesterday": "Deleted yesterday",
-  "trashDeletedDaysAgo": "Deleted {days} days ago",
-  "@trashDeletedDaysAgo": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "trashExpiresToday": "Expires today",
-  "trashDaysLeft": "{days} days left",
+  "trashDaysLeft": "{days} {days, plural, =1{day} other{days}} left",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -581,27 +464,23 @@
       }
     }
   },
-  "cookingModeTitle": "Cooking Mode",
-  "cookingSetTimer": "Set Timer",
-  "cookingTimerDone": "Timer Done!",
+  "cookingSetTimer": "Set timer",
+  "cookingTimerDone": "Timer done!",
   "cookingTimerFinished": "Your timer has finished.",
-  "cookingExitTitle": "Exit Cooking Mode?",
-  "cookingExitMessage": "Your progress will be lost.",
-  "cookingExit": "Exit",
   "cookingFinish": "Finish",
-  "taxonomyAddCourse": "Add Course",
-  "taxonomyEditCourse": "Edit Course",
-  "taxonomyDeleteCourse": "Delete Course?",
-  "taxonomyAddCategory": "Add Category",
-  "taxonomyEditCategory": "Edit Category",
-  "taxonomyDeleteCategory": "Delete Category?",
+  "taxonomyAddCourse": "Add course",
+  "taxonomyEditCourse": "Edit course",
+  "taxonomyDeleteCourse": "Delete course?",
+  "taxonomyAddCategory": "Add category",
+  "taxonomyEditCategory": "Edit category",
+  "taxonomyDeleteCategory": "Delete category?",
   "taxonomyBuiltIn": "Built-in",
   "taxonomyCustom": "Custom",
-  "taxonomyRestoreDefaults": "Restore Defaults",
+  "taxonomyRestoreDefaults": "Restore defaults",
   "taxonomyDefaultsRestored": "Custom items deleted, defaults restored",
-  "taxonomyCourseName": "Course Name",
+  "taxonomyCourseName": "Course name",
   "taxonomyCourseNameHint": "e.g., Brunch, Appetizer",
-  "taxonomyCategoryName": "Category Name",
+  "taxonomyCategoryName": "Category name",
   "taxonomyCategoryNameHint": "e.g., Gluten-Free, Low-Carb",
   "taxonomyEmojiHint": "Tap the emoji field to change it",
   "taxonomyDeleteCourseMessage": "Delete \"{name}\"? Recipes using this course will become uncategorized.",
@@ -620,92 +499,27 @@
       }
     }
   },
-  "settingsQuickAccess": "Quick Access",
-  "settingsPlaceholders": "Image Placeholders",
+  "settingsQuickAccess": "Quick access",
   "actionView": "View",
-  "browseViewAll": "View All Recipes",
-  "browseRecipesTotal": "{count} recipes total",
-  "@browseRecipesTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "browseCourses": "Courses",
-  "browseCategories": "Categories",
-  "browseNoCourse": "No Course",
+  "browseViewAll": "View all recipes",
+  "browseNoCourse": "No course",
   "browseUncategorized": "Uncategorized",
   "favoritesTitle": "Favorites",
   "favoritesEmpty": "No favorite recipes yet",
   "favoritesEmptySubtitle": "Tap the star on any recipe to add it here",
   "favoritesRemoved": "Removed from favorites",
-  "recentTitle": "Recently Viewed",
+  "recentTitle": "Recently viewed",
   "recentEmpty": "No recently viewed recipes",
   "recentEmptySubtitle": "Recipes you view will appear here",
-  "recentJustNow": "Just now",
-  "recentMinutesAgo": "{count} min ago",
-  "@recentMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentHoursAgo": "{count} hours ago",
-  "@recentHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentYesterday": "Yesterday",
-  "recentDaysAgo": "{count} days ago",
-  "@recentDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importFromUrl": "Import from URL",
-  "importUrlHint": "Recipe URL",
-  "importUrlPlaceholder": "https://example.com/recipe",
-  "importFetch": "Fetch Recipe",
-  "importFetching": "Fetching...",
   "importPreview": "Preview",
-  "importRecipeFound": "Recipe found!",
-  "importReviewSave": "Review & Save",
-  "importEditBeforeSave": "You can edit the recipe before saving",
-  "importSupportedSites": "Supported Sites",
-  "importSupportedSitesInfo": "Works with most recipe sites including AllRecipes, Food Network, Tasty, BBC Good Food, Epicurious, Serious Eats, Bon Appétit, and many more!",
-  "importFromScan": "Scan Recipe",
-  "importFromPdf": "Import from PDF",
-  "cookbookNew": "New Cookbook",
-  "cookbookNameLabel": "Cookbook Name",
+  "cookbookNew": "New cookbook",
+  "cookbookNameLabel": "Cookbook name",
   "cookbookNameHint": "e.g., Family Favorites",
-  "cookbookDescLabel": "Description",
-  "cookbookDescHint": "A collection of recipes...",
-  "cookbookAddCover": "Add Cover",
-  "cookbookTapToAdd": "Tap to add cover image",
-  "cookbookDeleteTitle": "Delete Cookbook?",
-  "cookbookDeleteMessage": "This cookbook contains {count} recipes. They will be moved to trash.",
-  "@cookbookDeleteMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cookbookCannotDelete": "Cannot delete your only cookbook",
-  "fontSizeTitle": "Text Size",
-  "fontSizeReset": "Reset to Default",
-  "fontSizeSmaller": "Smaller text",
-  "fontSizeLarger": "Larger text",
+  "fontSizeTitle": "Text size",
   "defaultCookbookName": "My Recipes",
   "defaultCookbookDescription": "Your personal recipe collection",
-  "defaultShoppingListName": "Shopping List",
+  "defaultShoppingListName": "Shopping list",
   "courseBreakfast": "Breakfast",
   "courseLunch": "Lunch",
   "courseDinner": "Dinner",
@@ -791,88 +605,12 @@
   "unitCentimeterAbbrev": "cm",
   "unitMillimeter": "millimeter",
   "unitMillimeterAbbrev": "mm",
-  "convertUnitsTitle": "Convert Units",
+  "convertUnitsTitle": "Convert units",
   "convertMetricToImperial": "Metric → Imperial",
   "convertMetricToImperialDesc": "ml → fl oz, g → oz, kg → lb",
   "convertImperialToMetric": "Imperial → Metric",
   "convertImperialToMetricDesc": "cups → ml, oz → g, tsp → ml",
-  "convertResetToOriginal": "Reset to Original",
-  "settingsRecipeLayout": "Recipe Layout",
-  "settingsRecipeLayoutDescription": "Choose how ingredients and instructions are displayed",
-  "settingsRecipeDisplay": "Recipe Display",
-  "layoutStacked": "Stacked",
-  "layoutStackedDescription": "Show all content in a scrollable list",
-  "layoutTabbed": "Tabbed",
-  "layoutTabbedDescription": "Swipe between ingredients and instructions",
-  "recipeSwipeHint": "Swipe to switch sections",
-  "recipeIngredients": "Ingredients",
-  "recipeInstructions": "Instructions",
-  "dateNextWeek": "Next week",
-  "timeJustNow": "Just now",
-  "timeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
-  "@timeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "@timeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
-  "@timeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeWeeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
-  "@timeWeeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMonthsAgo": "{count, plural, =1{1 month ago} other{{count} months ago}}",
-  "@timeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeYearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
-  "@timeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInMinutes": "in {count, plural, =1{1 minute} other{{count} minutes}}",
-  "@timeInMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInHours": "in {count, plural, =1{1 hour} other{{count} hours}}",
-  "@timeInHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "convertResetToOriginal": "Reset to original",
   "durationMinutes": "{count} min",
   "@durationMinutes": {
     "placeholders": {
@@ -925,14 +663,6 @@
       }
     }
   },
-  "countItems": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
-  "@countItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "countSelected": "{count} selected",
   "@countSelected": {
     "placeholders": {
@@ -941,83 +671,17 @@
       }
     }
   },
-  "errorGenericTitle": "Error",
   "errorGenericMessage": "Something went wrong. Please try again.",
-  "errorNetworkTitle": "Connection Error",
   "errorNetworkMessage": "Please check your internet connection and try again.",
-  "errorNotFoundTitle": "Not Found",
-  "errorNotFoundMessage": "The requested content could not be found.",
-  "errorInvalidUrlTitle": "Invalid URL",
-  "errorInvalidUrlMessage": "Please enter a valid URL starting with http:// or https://",
-  "errorPermissionDenied": "Permission denied",
-  "errorStorageFull": "Storage is full",
-  "errorFileNotFound": "File not found",
-  "errorUnsupportedFormat": "Unsupported file format",
-  "errorParsingFailed": "Failed to parse content",
   "errorSaveFailed": "Failed to save",
   "errorLoadFailed": "Failed to load",
-  "errorDeleteFailed": "Failed to delete",
-  "errorImportFailed": "Failed to import",
   "errorExportFailed": "Failed to export",
-  "errorCameraAccess": "Cannot access camera",
-  "errorGalleryAccess": "Cannot access photo library",
   "errorTimeout": "Request timed out",
   "errorServerError": "Server error. Please try again later.",
-  "errorNoRecipeFound": "No recipe data found on this page",
-  "errorInvalidRecipe": "Invalid recipe data",
-  "errorDuplicateRecipe": "This recipe already exists",
-  "validationRequired": "This field is required",
-  "validationTooShort": "Must be at least {min} characters",
-  "@validationTooShort": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationTooLong": "Must be less than {max} characters",
-  "@validationTooLong": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "validationInvalidEmail": "Please enter a valid email",
-  "validationInvalidUrl": "Please enter a valid URL",
-  "validationInvalidNumber": "Please enter a valid number",
-  "validationMinValue": "Must be at least {min}",
-  "@validationMinValue": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationMaxValue": "Must be at most {max}",
-  "@validationMaxValue": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "photoTakePhoto": "Take Photo",
-  "photoChooseFromGallery": "Choose from Gallery",
-  "photoRemoveImage": "Remove Image",
+  "photoTakePhoto": "Take photo",
+  "photoChooseFromGallery": "Choose from gallery",
   "shareAsText": "Text",
-  "shareAsImage": "Image",
   "shareAsFile": "File (.json)",
-  "shareQrCode": "Recipe QR Code",
-  "languageSystem": "System Default",
-  "languageEnglish": "English",
-  "languageSpanish": "Español",
-  "languageGerman": "Deutsch",
-  "scalingOriginal": "Original",
-  "scalingHalf": "Half",
-  "scalingDouble": "Double",
-  "scalingTriple": "Triple",
-  "scalingCustom": "Custom",
   "scalingServings": "{count, plural, =1{1 serving} other{{count} servings}}",
   "@scalingServings": {
     "placeholders": {
@@ -1027,23 +691,12 @@
     }
   },
   "importRecipe": "Import a recipe",
-  "importFile": "File",
-  "importImage": "Image",
-  "importPaste": "Paste",
-  "importPasteUrl": "Paste recipe URL",
-  "importOr": "OR",
-  "importSupportsFormats": "Supports Paprika, Mela, JSON, ZIP exports",
-  "importFromSocialMedia": "Import your recipes from any social media platform or website.",
   "tagsTitle": "Tags",
-  "tagsSelect": "Select Tags",
+  "tagsSelect": "Select tags",
   "tagsNoTags": "No tags yet",
-  "tagsCreate": "Create Tag",
+  "tagsCreate": "Create tag",
   "tagsCreateNew": "Create new tag",
   "tagsEnterName": "Enter tag name",
-  "tagsSearch": "Search tags...",
-  "tagsSuggested": "Suggested Tags",
-  "tagsRecent": "Recently Used",
-  "tagsAll": "All Tags",
   "tagVegetarian": "Vegetarian",
   "tagVegan": "Vegan",
   "tagGlutenFree": "Gluten-Free",
@@ -1078,18 +731,12 @@
   "tagWinter": "Winter",
   "tagFall": "Fall",
   "tagSpring": "Spring",
-  "settingsImagePlaceholders": "Image Placeholders",
-  "settingsImagePlaceholdersSubtitle": "Choose what shows when images are missing",
-  "settingsQuickAccessSubtitle": "Configure what appears in Quick Access",
-  "settingsManageCoursesSubtitle": "Add, edit, or remove courses",
-  "settingsManageCategoriesSubtitle": "Add, edit, or remove categories",
   "settingsShoppingCategories": "Shopping categories",
   "settingsShoppingCategoriesSubtitle": "Organize items by aisle",
-  "shoppingIngredientMappings": "Ingredient Mappings",
-  "shoppingPriority": "Priority: {priority}",
-  "shoppingAddCategory": "Add Category",
-  "shoppingEditCategory": "Edit Category",
-  "shoppingDeleteCategory": "Delete Category?",
+  "shoppingIngredientMappings": "Ingredient mappings",
+  "shoppingAddCategory": "Add category",
+  "shoppingEditCategory": "Edit category",
+  "shoppingDeleteCategory": "Delete category?",
   "shoppingDeleteCategoryMessage": "Delete \"{name}\"? Items in this category will become uncategorized.",
   "@shoppingDeleteCategoryMessage": {
     "placeholders": {
@@ -1100,7 +747,7 @@
   },
   "shoppingCategoryName": "Name",
   "shoppingSearchIngredients": "Search ingredients...",
-  "shoppingMappingsInfo": "Tap the category to change where an ingredient goes. ({count} mappings)",
+  "shoppingMappingsInfo": "Tap the category to change where an ingredient goes. ({count} {count, plural, =1{mapping} other{mappings}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -1116,56 +763,10 @@
       }
     }
   },
-  "shoppingMovedTo": "\"{ingredient}\" moved to {category}",
-  "@shoppingMovedTo": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingResetToDefault": "\"{ingredient}\" reset to default",
-  "@shoppingResetToDefault": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "actionReset": "Reset",
-  "@shoppingPriority": {
-    "placeholders": {
-      "priority": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingMappingMoved": "\"{ingredient}\" moved to {category}",
-  "@shoppingMappingMoved": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingMappingReset": "\"{ingredient}\" reset to default",
-  "@shoppingMappingReset": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
-  "addPhoto": "Add Photo",
-  "addPhotoSubtitle": "Tap to select from gallery or camera",
-  "viewAllRecipes": "View All Recipes",
-  "recipesTotal": "{count} recipes total",
+  "addPhoto": "Add photo",
+  "viewAllRecipes": "View all recipes",
+  "recipesTotal": "{count} {count, plural, =1{recipe} other{recipes}} total",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -1196,26 +797,15 @@
   "categorySeafood": "Seafood",
   "categorySoup": "Soup",
   "categoryVegetable": "Vegetable",
-  "or": "or",
-  "and": "and",
-  "wordOf": "of",
-  "items": "items",
   "more": "more",
   "moreLabel": "More",
-  "less": "less",
   "all": "All",
   "none": "None",
   "other": "Other",
   "custom": "Custom",
-  "defaultValue": "Default",
-  "required": "Required",
-  "optional": "Optional",
-  "photoChooseGallery": "Choose from Gallery",
-  "importFirstRecipe": "Import First",
-  "importAllRecipes": "Import All",
-  "parseRecipe": "Parse Recipe",
-  "shareRecipe": "Share Recipe",
-  "shareExport": "Export",
+  "photoChooseGallery": "Choose from gallery",
+  "parseRecipe": "Parse recipe",
+  "shareRecipe": "Share recipe",
   "shareServings": "Servings: {count}",
   "@shareServings": {
     "placeholders": {
@@ -1241,34 +831,11 @@
     }
   },
   "shareFromApp": "Shared from Recipe Spellbook",
-  "shareCreatingCard": "Creating recipe card...",
-  "shareCheckRecipe": "Check out this recipe: {title}",
-  "@shareCheckRecipe": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "shareErrorImage": "Error creating image: {error}",
-  "@shareErrorImage": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "editItem": "Edit Item",
   "selectAll": "Select all",
-  "selectNone": "Select None",
-  "viewPlanner": "View Planner",
-  "planNow": "Plan Now",
   "loadingText": "Loading...",
-  "errorText": "Error",
   "errorLoadingMeals": "Error loading meals",
   "readingImage": "Reading image...",
   "parsingRecipe": "Parsing recipe...",
-  "noTextInImage": "No text found in image",
   "failedProcessImage": "Failed to process image: {error}",
   "@failedProcessImage": {
     "placeholders": {
@@ -1277,34 +844,10 @@
       }
     }
   },
-  "cookingModeExit": "Exit Cooking Mode",
-  "cookingModeStep": "Step {current} of {total}",
-  "@cookingModeStep": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "cookingModePrevious": "Previous",
   "cookingModeNext": "Next",
-  "cookingModeFinish": "Finish",
-  "cookingModeCompleted": "Recipe Completed!",
-  "cookingModeGreatJob": "Great job! Enjoy your meal.",
-  "mealPlanBreakfast": "Breakfast",
-  "mealPlanLunch": "Lunch",
-  "mealPlanDinner": "Dinner",
-  "mealPlanSnack": "Snack",
-  "mealPlanAddMeal": "Add Meal",
-  "mealPlanRemove": "Remove from Plan",
-  "mealPlanNoMeals": "No meals planned",
-  "mealPlanTapToAdd": "Tap + to add a meal",
-  "thisWeek": "This Week",
-  "itemName": "Item name",
-  "addToShoppingList": "Add to Shopping List",
+  "thisWeek": "This week",
+  "addToShoppingList": "Add to shopping list",
   "addToList": "Add to list",
   "addedItemsToList": "{count, plural, =1{Added 1 item to your shopping list} other{Added {count} items to your shopping list}}",
   "@addedItemsToList": {
@@ -1314,36 +857,7 @@
       }
     }
   },
-  "scanToImport": "Scan to import recipe",
-  "xOfY": "{current} of {total}",
-  "@xOfY": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "addItems": "Add {count} Items",
-  "@addItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToParse": "Failed to parse: {error}",
-  "@failedToParse": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToImport": "Failed to import: {error}",
-  "groupBy": "Group by",
   "@failedToImport": {
     "placeholders": {
       "error": {
@@ -1353,95 +867,24 @@
   },
   "cookbookHint": "Tap to select • Long press to edit",
   "rename": "Rename",
-  "renameCookbook": "Rename Cookbook",
   "seeAll": "See all",
-  "imagePlaceholders": "Image Placeholders",
-  "imagePlaceholdersSubtitle": "Choose what shows when images are missing",
-  "homeScreenSection": "Home Screen",
-  "quickAccessSubtitle": "Configure what appears in Quick Access",
-  "manageCoursesSubtitle": "Add, edit, or remove courses",
-  "manageCategoriesSubtitle": "Add, edit, or remove categories",
-  "shoppingCategoriesSubtitle": "Organize items by aisle",
-  "syncSection": "Sync",
   "cloudSync": "Cloud Sync",
-  "comingSoon": "Coming soon",
-  "resetApp": "Reset App",
-  "resetAppSubtitle": "Delete all data permanently",
+  "resetApp": "Reset app",
   "trashSubtitle": "Deleted recipes (30-day retention)",
-  "importRecipeTitle": "Import Recipe",
-  "importSocialMedia": "Import your recipes from any social media platform or website.",
-  "pasteRecipeUrl": "Paste recipe URL",
   "orDivider": "OR",
-  "fileOption": "File",
-  "imageOption": "Image",
-  "pasteOption": "Paste",
-  "supportedFormats": "Supports Paprika, Mela, JSON, ZIP exports",
-  "pasteRecipeTitle": "Paste Recipe",
+  "pasteRecipeTitle": "Paste recipe",
   "pasteRecipeHint": "Paste your recipe here...",
-  "quickAccessHelpIntro": "These badges indicate why recipes appear here:",
-  "quickAccessHelpMealPlan": "Scheduled for today",
-  "quickAccessHelpPinned": "You've pinned this recipe",
-  "quickAccessHelpRecent": "Recently viewed",
-  "openCalendar": "Open calendar",
-  "editNotes": "Edit notes",
-  "addNotesHint": "Add notes...",
-  "moveToAnotherDay": "Move to another day",
-  "addToPlan": "Add to Plan",
-  "importBulkQuestion": "Would you like to import all {count} recipes or select individually?",
-  "@importBulkQuestion": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importingRecipes": "Importing recipes...",
-  "importedRecipesCount": "Imported {count} recipes",
-  "@importedRecipesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "extractingArchive": "Extracting archive...",
   "themeSpellbook": "Spellbook",
   "themeForest": "Forest",
   "themeOcean": "Ocean",
   "themeSunset": "Sunset",
   "themeMidnight": "Midnight",
   "themeRose": "Rose",
-  "colorTheme": "Color Theme",
-  "colorThemeSubtitle": "Choose your app's color palette",
-  "preview": "Preview",
-  "previewPrimary": "Primary",
-  "previewSecondary": "Secondary",
-  "previewTertiary": "Tertiary",
-  "previewError": "Error",
-  "placeholderDescription": "Choose what to display when recipes or cookbooks don't have images.",
-  "recipePlaceholders": "Recipe Placeholders",
-  "cookbookPlaceholders": "Cookbook Placeholders",
-  "defaultImages": "Default Images",
-  "defaultImagesDescription": "Default app artwork for recipes and cookbooks",
-  "themeBased": "Theme-based",
-  "themeBasedDescription": "Gradient with logo based on your color theme",
-  "groupBySection": "By Section",
-  "groupByRecipe": "By Recipe",
-  "groupByUngrouped": "Ungrouped",
-  "copyAsText": "Copy as Text",
-  "printList": "Print List",
-  "manageLists": "Manage Lists",
   "newList": "New",
-  "newShoppingList": "New Shopping List",
-  "listNameHint": "List name",
-  "recipeLayoutSetting": "Recipe Layout",
-  "recipeLayoutSettingSubtitle": "Choose how recipe details are displayed",
-  "layoutTabbedOption": "Tabbed View",
-  "layoutStackedOption": "Stacked View",
   "nutrientsTitle": "Nutrition",
-  "nutrientsSubtitle": "Nutritional information per serving",
-  "addNutrients": "Add Nutrition Info",
-  "calculateNutrients": "Calculate from Ingredients",
+  "addNutrients": "Add nutrition info",
+  "calculateNutrients": "Calculate from ingredients",
   "nutrientsDisclaimer": "Nutritional values are estimates. Accuracy depends on ingredient measurements. Using a food scale with gram measurements provides the best accuracy.",
   "calories": "Calories",
   "protein": "Protein",
@@ -1451,91 +894,44 @@
   "sugar": "Sugar",
   "sodium": "Sodium",
   "cholesterol": "Cholesterol",
-  "saturatedFat": "Saturated Fat",
-  "transFat": "Trans Fat",
-  "servingSize": "Serving Size",
-  "perServing": "Per Serving",
-  "calculatingNutrients": "Calculating nutrition...",
+  "saturatedFat": "Saturated fat",
+  "transFat": "Trans fat",
+  "servingSize": "Serving size",
+  "perServing": "Per serving",
   "nutrientsCalculated": "Nutrition calculated",
-  "nutrientsFailed": "Could not calculate nutrition: {error}",
-  "@nutrientsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumFeature": "Premium Feature",
-  "exportCurrentCookbook": "Export Current Cookbook",
+  "exportCurrentCookbook": "Export current cookbook",
   "exporting": "Exporting...",
-  "exportAllCookbooks": "Export All Cookbooks",
   "importing": "Importing...",
-  "importFromJson": "Import from JSON",
-  "importFromJsonSubtitle": "Select a backup file",
-  "aboutDescription": "Your magical recipe companion for organizing, planning, and cooking delicious meals.",
-  "madeWithLove": "Made with ❤️ for home cooks everywhere",
   "resetAppWarning": "This will permanently delete all your recipes, meal plans, shopping lists, and settings. This cannot be undone.",
   "actionContinue": "Continue",
-  "finalConfirmation": "Final Confirmation",
+  "finalConfirmation": "Final confirmation",
   "typeDeleteToConfirm": "Type DELETE to confirm",
   "typeDeleteHint": "DELETE",
   "resetScopeLocal": "local data",
-  "resetScopeCloud": "cloud data",
   "resetScopeAll": "all data, cloud sync, and your account",
-  "resetEverything": "Reset Everything",
-  "resettingApp": "Resetting app...",
-  "appResetSuccess": "App reset successfully",
-  "resetFailed": "Reset failed",
-  "successAdded": "Added successfully",
-  "selectToday": "Select Today",
-  "selectTomorrow": "Select Tomorrow",
-  "addedManually": "Added Manually",
-  "unknownRecipe": "Unknown Recipe",
-  "shoppingListEmpty": "Your shopping list is empty",
-  "shoppingListEmptyHint": "Add items or import from recipes",
-  "settingsKitchenBuddyActive": "Your Kitchen Buddy is ready to cook!",
-  "shoppingCheckAll": "Check All",
-  "shoppingUncheckAll": "Uncheck All",
-  "shoppingManageLists": "Manage Lists",
-  "shoppingNewList": "New Shopping List",
+  "shoppingCheckAll": "Check all",
+  "shoppingUncheckAll": "Uncheck all",
+  "shoppingNewList": "New shopping list",
   "shoppingListName": "List name",
-  "shoppingLists": "Shopping Lists",
-  "shoppingRenameList": "Rename List",
-  "shoppingDeleteList": "Delete List?",
-  "categoryProduce": "Produce",
-  "categoryDairy": "Dairy",
-  "categoryMeat": "Meat",
-  "categoryBakery": "Bakery",
-  "categoryFrozen": "Frozen",
-  "categoryBeverages": "Beverages",
-  "categoryPantry": "Pantry",
-  "categorySpices": "Spices",
-  "categoryInternational": "International",
-  "categorySnacks": "Snacks",
-  "categoryOther": "Other",
-  "from": "from",
-  "deleted": "deleted",
-  "currently": "Currently in",
-  "autoDetect": "Auto-detect",
+  "shoppingLists": "Shopping lists",
+  "shoppingRenameList": "Rename list",
+  "shoppingDeleteList": "Delete list?",
   "category": "Category",
   "actionNew": "New",
   "actionCreate": "Create",
-  "tagsAdd": "Add Tag",
+  "tagsAdd": "Add tag",
   "tagsSearchOrCreate": "Search or create tag...",
-  "tagsNoResults": "No matching tags found",
   "color": "Color",
   "icon": "Icon",
   "nutritionTitle": "Nutrition",
   "nutritionEmpty": "No nutrition data",
-  "nutritionEmptyHint": "Edit this recipe and calculate nutrition from ingredients",
-  "scaled": "scaled",
-  "nutritionCalculate": "Calculate Nutrition",
+  "nutritionCalculate": "Calculate nutrition",
   "nutritionCalculating": "Calculating nutrition...",
   "nutritionMatchingIngredients": "Matching ingredients to USDA database",
   "nutritionCalculationFailed": "Could not calculate nutrition",
   "nutritionDisclaimer": "Nutrition values are estimates based on USDA data. Actual values may vary depending on specific products, preparation methods, and portion sizes.",
-  "nutritionPerServing": "Per Serving",
-  "nutritionServings": "{count} servings",
+  "nutritionPerServing": "Per serving",
+  "nutritionServings": "{count} {count, plural, =1{serving} other{servings}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -1543,8 +939,7 @@
       }
     }
   },
-  "nutritionIngredientBreakdown": "Ingredient Breakdown",
-  "nutritionIngredientsMatched": "Ingredients Matched",
+  "nutritionIngredientBreakdown": "Ingredient breakdown",
   "nutritionMatchedCount": "{matched} of {total} matched",
   "@nutritionMatchedCount": {
     "placeholders": {
@@ -1556,31 +951,20 @@
       }
     }
   },
-  "nutritionUncertainCount": "{count} need review",
-  "@nutritionUncertainCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nutritionUncertain": "verify match",
   "nutritionNotFound": "No match found - tap to search",
   "nutritionRecalculate": "Recalculate",
-  "nutritionOverwriteTitle": "Overwrite Nutrition Data?",
-  "nutritionOverwriteMessage": "This recipe already has nutrition data. Do you want to recalculate and replace it with new values?",
   "nutritionCalculated": "Nutrition calculated successfully",
-  "nutritionSave": "Save Nutrition",
-  "nutritionSelectFood": "Select USDA Food",
+  "nutritionSave": "Save nutrition",
   "nutritionSearchFood": "Search foods...",
   "nutritionNoResults": "No results found",
   "nutritionCalories": "Calories",
   "nutritionProtein": "Protein",
   "nutritionCarbs": "Carbohydrates",
-  "nutritionFat": "Total Fat",
-  "nutritionSaturatedFat": "Saturated Fat",
-  "nutritionTransFat": "Trans Fat",
-  "nutritionFiber": "Dietary Fiber",
+  "nutritionFat": "Total fat",
+  "nutritionSaturatedFat": "Saturated fat",
+  "nutritionTransFat": "Trans fat",
+  "nutritionFiber": "Dietary fiber",
   "nutritionSugar": "Sugars",
   "nutritionCholesterol": "Cholesterol",
   "nutritionSodium": "Sodium",
@@ -1590,58 +974,36 @@
   "nutritionVitaminA": "Vitamin A",
   "nutritionVitaminC": "Vitamin C",
   "nutritionVitaminD": "Vitamin D",
-  "layoutInfoText": "Nutrition data (if calculated) will appear in both layouts. Tabbed layout allows swiping between sections.",
-  "settingsManageTagsSubtitle": "Create and organize recipe tags",
   "nutritionTotal": "Total",
   "nutritionAutoCalculate": "Auto-Calculate",
-  "nutritionManualEntry": "Enter Manually",
-  "nutritionManualEntryTitle": "Enter Known Values",
+  "nutritionManualEntry": "Enter manually",
+  "nutritionManualEntryTitle": "Enter known values",
   "nutritionManualEntryDescription": "If you know the exact nutrition values (from packaging, website, etc.), enter them here.",
-  "nutritionMainNutrients": "Main Nutrients",
-  "nutritionOtherNutrients": "Other Nutrients",
+  "nutritionMainNutrients": "Main nutrients",
+  "nutritionOtherNutrients": "Other nutrients",
   "nutritionEnterAtLeastOne": "Enter at least calories or one macro nutrient",
   "nutritionHowToFix": "How to fix",
-  "nutritionHowToImproveAccuracy": "How to Improve Accuracy",
-  "nutritionEditIngredient": "Edit Ingredient",
+  "nutritionHowToImproveAccuracy": "How to improve accuracy",
+  "nutritionEditIngredient": "Edit ingredient",
   "nutritionSearchUsda": "Search USDA",
-  "nutritionEnterManually": "Enter Manually",
+  "nutritionEnterManually": "Enter manually",
   "nutritionManualIngredientHint": "Enter the nutrition values for this ingredient amount. Check the package label or a nutrition database.",
-  "nutritionApplyManual": "Apply Manual Values",
-  "nutritionTotalRecipe": "Total Recipe Nutrition",
-  "nutritionMatchRate": "Match Rate",
-  "allergySettingsTitle": "Allergy Settings",
-  "allergyInfoText": "Select your allergens below. Recipe Spellbook will warn you when recipes contain ingredients you're allergic to.",
-  "allergySelectedCount": "{count} allergens selected",
-  "@allergySelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "allergySelectAll": "Select All",
+  "nutritionApplyManual": "Apply manual values",
+  "nutritionTotalRecipe": "Total recipe nutrition",
+  "nutritionMatchRate": "Match rate",
   "allergyClearAll": "Clear all",
-  "allergyMajorTitle": "Major Allergens",
-  "allergyMajorSubtitle": "FDA-recognized major food allergens",
   "allergyAdditionalTitle": "Other allergens",
-  "allergyAdditionalSubtitle": "Other common food sensitivities",
-  "allergyWillWarn": "You'll be warned about this allergen",
-  "allergyWarningTitle": "⚠️ Allergy Warning",
-  "allergyWarningTitlePossible": "⚠️ Possible Allergens",
-  "allergyContains": "Contains:",
-  "allergyMayContain": "May contain:",
-  "allergyContainsAllergens": "Contains allergens",
+  "allergyWarningTitle": "⚠️ Allergy warning",
   "allergyManageSettings": "Manage allergy settings",
-  "allergyDetailsTitle": "Allergen Details",
   "settingsAllergies": "Allergies",
   "settingsAllergiesSubtitle": "Set up allergen warnings",
-  "allergenMilk": "Milk/Dairy",
+  "allergenMilk": "Milk/dairy",
   "allergenEggs": "Eggs",
   "allergenFish": "Fish",
   "allergenShellfish": "Shellfish",
-  "allergenTreeNuts": "Tree Nuts",
+  "allergenTreeNuts": "Tree nuts",
   "allergenPeanuts": "Peanuts",
-  "allergenWheat": "Wheat/Gluten",
+  "allergenWheat": "Wheat/gluten",
   "allergenSoy": "Soy",
   "allergenSesame": "Sesame",
   "allergenMustard": "Mustard",
@@ -1651,17 +1013,15 @@
   "allergenSulfites": "Sulfites",
   "allergenCorn": "Corn",
   "allergenNightshades": "Nightshades",
-  "nutritionCopyFromAuto": "Copy from Auto-Calculate",
-  "nutritionEstimatedDisclaimer": "Values are estimated based on USDA data",
+  "nutritionCopyFromAuto": "Copy from auto-calculate",
   "actionDiscard": "Discard",
   "unsavedChangesTitle": "Discard changes?",
-  "unsavedChangesMessage": "You have unsaved changes. Do you want to save them?",
-  "tagsEmptyTitle": "No Tags Yet",
+  "tagsEmptyTitle": "No tags yet",
   "tagsEmptySubtitle": "Create tags to organize your recipes by dietary needs, meal type, and more.",
-  "tagsLoadDefaults": "Load Default Tags",
-  "tagsAddNew": "Add Tag",
-  "tagsEdit": "Edit Tag",
-  "tagsDelete": "Delete Tag",
+  "tagsLoadDefaults": "Load default tags",
+  "tagsAddNew": "Add tag",
+  "tagsEdit": "Edit tag",
+  "tagsDelete": "Delete tag",
   "tagsDeleteConfirm": "Are you sure you want to delete \"{name}\"?",
   "@tagsDeleteConfirm": {
     "placeholders": {
@@ -1670,76 +1030,28 @@
       }
     }
   },
-  "tagsNameLabel": "Tag Name",
+  "tagsNameLabel": "Tag name",
   "tagsIconLabel": "Icon (emoji)",
   "tagsColorLabel": "Color",
-  "settingsKitchenBuddyEnabled": "Earn coins and dress up your buddy!",
-  "settingsRecipeLayoutSubtitle": "Customize how recipes are displayed",
   "shareLink": "Link",
   "shareDocument": "PDF",
   "sharePrint": "Print",
-  "shareLinkDescription": "Share a link that others can use to view this recipe.",
-  "shareLinkNote": "Recipients need the Recipe Spellbook app or can view on web.",
   "shareCreatingDocument": "Creating document...",
-  "editLayoutTitle": "Edit Layout",
-  "editLayoutStacked": "Stacked",
-  "editLayoutTabbed": "Tabbed",
-  "editLayoutStackedDesc": "All sections in one scrollable view",
-  "editLayoutTabbedDesc": "Separate tabs for details, ingredients, instructions",
   "tabDetails": "Details",
   "tabIngredients": "Ingredients",
   "tabInstructions": "Instructions",
-  "stepImageAdd": "Add Image",
-  "stepImageChange": "Change Image",
-  "stepImageRemove": "Remove Image",
-  "stepTimer": "Timer",
-  "stepTimerMinutes": "{minutes} min",
-  "@stepTimerMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeAddToCookbook": "Add to Cookbook",
-  "recipeMoveToTrash": "Move to Trash",
-  "tagsEmpty": "No tags",
-  "nutritionPerServingLabel": "Per Serving",
-  "nutritionTotalLabel": "Total Recipe",
-  "trendingRecipes": "Trending recipes",
-  "addShortcut": "Add the Recipe Spellbook shortcut",
-  "addShortcutSubtitle": "Import recipes with one tap",
+  "nutritionPerServingLabel": "Per serving",
+  "nutritionTotalLabel": "Total recipe",
   "importGuides": "Read our import guides",
-  "useOnDesktop": "Use Recipe Spellbook on desktop",
   "inviteFriends": "Invite friends",
-  "inviteFriendsTitle": "Share Recipe Spellbook",
-  "inviteFriendsSubtitle": "Invite your friends and family to start cooking together!",
-  "shareApp": "Share App",
-  "maybeLater": "Maybe later",
-  "createAccount": "Create account",
-  "upgradeToPremium": "Upgrade to Premium",
-  "premiumSubtitle": "Unlock sync, unlimited recipes & more",
-  "leaderboards": "Leaderboards",
-  "achievements": "Achievements",
-  "cookingStats": "Cooking Stats",
-  "stepByStepGuides": "Step-by-step guides",
-  "importGuidesSubtitle": "Learn how to import recipes from your favorite apps and websites",
-  "importFromOtherApps": "Import from other apps",
-  "orderOnline": "Order online",
   "helpTitle": "Help",
-  "navMenu": "Menu",
-  "mealPlanTitle": "My Meal Plan",
   "noRecipesYet": "No recipes yet",
-  "breakfast": "Breakfast",
-  "lunch": "Lunch",
-  "dinner": "Dinner",
-  "snack": "Snack",
   "allergenGluten": "Gluten",
-  "allergenChocolate": "Chocolate & Cocoa",
+  "allergenChocolate": "Chocolate & cocoa",
   "allergenCaffeine": "Caffeine",
   "allergenAlcohol": "Alcohol",
   "allergenCitrus": "Citrus",
-  "allergenStoneFruits": "Stone Fruits",
+  "allergenStoneFruits": "Stone fruits",
   "allergenCoconut": "Coconut",
   "allergenGarlic": "Garlic",
   "allergenOnion": "Onion",
@@ -1747,29 +1059,19 @@
   "allergenAvocado": "Avocado",
   "allergenBanana": "Banana",
   "allergenKiwi": "Kiwi",
-  "allergenLatexFoods": "Latex Cross-Reactive",
+  "allergenLatexFoods": "Latex cross-reactive",
   "allergenFodmap": "High FODMAP",
-  "allergenHistamine": "High Histamine",
+  "allergenHistamine": "High histamine",
   "allergenSalicylates": "Salicylates",
   "allergenMsg": "MSG",
-  "allergenRedMeat": "Red Meat (Alpha-gal)",
+  "allergenRedMeat": "Red meat (Alpha-gal)",
   "allergenGelatin": "Gelatin",
   "allergyWarningContains": "May contain:",
-  "allergyDismissForRecipe": "Dismiss for this recipe",
-  "allergyDismissUndo": "Undo",
-  "allergyWarningDismissed": "Warning dismissed for this recipe",
   "scaleCustom": "Custom",
-  "scaleCustomTitle": "Custom Scale",
-  "scaleCustomHint": "Enter any number (e.g., 0.75 for 3/4, 2.5 for 2½)",
-  "scaleApply": "Apply",
   "addStep": "Add step",
-  "noInstructionsYet": "No instructions yet",
   "addFirstStep": "Add first step",
   "enterInstruction": "Enter instruction...",
-  "addStepImage": "Add step image",
-  "removeStep": "Remove step",
   "plannerNoMeals": "No meals planned",
-  "plannerAddMealHint": "Tap + to add a meal for this day",
   "plannerMealAdded": "{recipe} added to {mealType}",
   "@plannerMealAdded": {
     "placeholders": {
@@ -1781,14 +1083,8 @@
       }
     }
   },
-  "plannerShareMealPlan": "Share meal plan",
-  "plannerAddWeekToShopping": "Add week to shopping list",
-  "plannerClearWeek": "Clear this week",
-  "plannerClearWeekConfirm": "This will remove all meals planned for this week. This cannot be undone.",
   "plannerWeekCleared": "Week cleared",
-  "plannerGoToToday": "Go to today",
   "plannerAddAnother": "Add another meal",
-  "plannerSearchRecipes": "Search recipes...",
   "mealTypeBreakfast": "Breakfast",
   "mealTypeLunch": "Lunch",
   "mealTypeDinner": "Dinner",
@@ -1801,57 +1097,16 @@
       }
     }
   },
-  "shoppingBySection": "By Section",
-  "shoppingByRecipe": "By Recipe",
-  "shoppingUngrouped": "Ungrouped",
+  "shoppingBySection": "By section",
+  "shoppingByRecipe": "By recipe",
   "shoppingOrderOnline": "Order online",
-  "shoppingEditItem": "Edit Item",
+  "shoppingEditItem": "Edit item",
   "shoppingItemName": "Item name",
   "shoppingSelectCategory": "Select category",
   "shoppingAddedManually": "Added manually",
-  "shoppingEmptyList": "Your list is empty",
-  "shoppingEmptyHint": "Tap + to add items or add ingredients from your recipes",
   "shoppingAddHint": "Press Enter or tap send to add, then type the next item",
-  "categoryDeli": "Deli",
-  "categoryBreakfast": "Breakfast & Cereal",
-  "categoryCanned": "Canned Goods & Soups",
-  "categoryCondiments": "Condiments, Sauces & Spices",
-  "categoryAlcohol": "Beer, Wine & Spirits",
-  "categoryBaby": "Baby",
-  "categoryBeauty": "Beauty & Personal Care",
-  "categoryHousehold": "Housewares",
-  "categoryPet": "Pet",
-  "importFromPlatform": "Import from {platform}",
-  "@importFromPlatform": {
-    "placeholders": {
-      "platform": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromApp": "Import from {app}",
-  "@importFromApp": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "helpAddingRecipes": "Adding Recipes",
-  "helpAddingRecipesDesc": "Tap the + button in any cookbook to add a recipe. You can import from URLs, take photos, or enter manually.",
-  "helpImporting": "Importing from Apps",
-  "helpImportingDesc": "Share a recipe from Instagram, TikTok, or any website directly to Recipe Spellbook.",
-  "helpMealPlanning": "Meal Planning",
-  "helpMealPlanningDesc": "Tap the Meal Plan tab to plan your meals for the week. Tap + on any day to add recipes.",
-  "helpShopping": "Shopping Lists",
-  "helpShoppingDesc": "Add ingredients from recipes to your shopping list. Items are organized by store section.",
-  "helpSyncing": "Syncing",
-  "helpSyncingDesc": "With Premium, your recipes, cookbooks and photos sync automatically across all your devices.",
-  "helpContactUs": "Contact Us",
-  "helpContactUsDesc": "Have questions or feedback? Email us at support@recipespellbook.app",
   "navCommunity": "Community",
   "navMore": "More",
-  "navComingSoon": "Coming soon",
   "keyCtrl": "Ctrl",
   "keyShift": "Shift",
   "keyAlt": "Alt",
@@ -1963,7 +1218,6 @@
     }
   },
   "homeNothingPlanned": "Nothing planned",
-  "homePlanAMeal": "Plan a meal",
   "homeJumpBackIn": "Jump back in",
   "shoppingAddNamed": "Add “{name}”",
   "@shoppingAddNamed": {
@@ -1984,10 +1238,8 @@
   },
   "detailChooseRecipe": "Choose a recipe",
   "detailChooseRecipeHint": "Pick one from the list to read it here.",
-  "mealPlanButton": "Meal Plan",
+  "mealPlanButton": "Meal plan",
   "groceriesButton": "Groceries",
-  "shareButton": "Share",
-  "scaleRecipeButton": "Scale",
   "convertUnitsButton": "Convert",
   "allergyDismissTooltip": "Dismiss warning",
   "allergyDisablePrompt": "Disable this warning permanently for this recipe?",
@@ -1995,57 +1247,20 @@
   "allergyRestoreWarnings": "Restore warnings",
   "recipeDuplicated": "Recipe duplicated",
   "recipeDeleted": "Recipe deleted",
-  "deleteRecipeTitle": "Delete Recipe",
+  "deleteRecipeTitle": "Delete recipe",
   "deleteRecipeConfirm": "Are you sure you want to delete this recipe? It will be moved to trash.",
-  "addToShoppingListTitle": "Add to Shopping List",
-  "viewList": "View List",
-  "selectItems": "Select items",
-  "addToListCount": "Add {count} items",
-  "@addToListCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "viewList": "View list",
   "yes": "Yes",
   "no": "No",
   "cancel": "Cancel",
   "delete": "Delete",
-  "save": "Save",
   "restore": "Restore",
-  "unselectAll": "Unselect All",
-  "deleteStep": "Delete Step",
-  "deleteSteps": "Delete Steps",
-  "deleteStepConfirm": "Delete this step?",
-  "deleteStepsConfirm": "Delete {count} steps?",
-  "@deleteStepsConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "stepSelected": "{count} selected",
-  "@stepSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selectAllSteps": "Select All",
-  "gradientBased": "Gradient-Based",
-  "gradientBasedDescription": "Color gradient based on your theme",
-  "startCooking": "Start Cooking",
-  "fontSizeLabel": "Font Size",
-  "krogerLoginDenied": "Kroger login was denied: {error}",
+  "deleteStep": "Delete step",
+  "deleteSteps": "Delete steps",
+  "startCooking": "Start cooking",
+  "krogerLoginDenied": "Kroger login was denied.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "No authorization code received from Kroger.",
   "krogerConnected": "Kroger connected! You can now send items directly to your cart.",
@@ -2053,9 +1268,9 @@
   "krogerConnecting": "Connecting to Kroger…",
   "krogerExchanging": "Exchanging authorization...",
   "krogerConnectedTitle": "Connected!",
-  "krogerConnectionFailed": "Connection Failed",
-  "goToShoppingList": "Go to Shopping List",
-  "tryAgain": "Try Again",
+  "krogerConnectionFailed": "Connection failed",
+  "goToShoppingList": "Go to shopping list",
+  "tryAgain": "Try again",
   "scannerCameraError": "The camera or the barcode reader could not start.",
   "@scannerCameraError": {
     "description": "Barcode and QR scanners: the camera or the barcode reader failed to start. A Try Again button follows."
@@ -2110,7 +1325,7 @@
       }
     }
   },
-  "importRenameRecipe": "Rename Recipe",
+  "importRenameRecipe": "Rename recipe",
   "importNeedsReview": "Some of this may not have been read correctly. Check the ingredients and steps after importing.",
   "importingCount": "Importing {current} of {total}...",
   "@importingCount": {
@@ -2124,7 +1339,7 @@
     }
   },
   "importStopping": "Stopping...",
-  "importStoppedCount": "{imported} of {total} recipes imported",
+  "importStoppedCount": "{imported} of {total} {total, plural, =1{recipe} other{recipes}} imported",
   "@importStoppedCount": {
     "placeholders": {
       "imported": {
@@ -2167,49 +1382,33 @@
   "importNoRecipeInText": "We couldn't find a recipe in that text. It needs the ingredients or the steps.",
   "importNoRecipeInFile": "No recipe found in that file.",
   "importFileUnreadable": "That file could not be read.",
-  "importPdfMobileOnly": "PDFs can only be read in the mobile app. On this device, copy the recipe text and use Paste text.",
   "importPdfScanMobileOnly": "This PDF is a scan (pictures of pages), which only the mobile app can read. On this device, copy the recipe text and use Paste text.",
   "@importPdfScanMobileOnly": {
     "description": "Import on a computer: the PDF has no text of its own (a scan), and reading pictures of pages needs the phone app."
   },
   "importPhotoMobileOnly": "Photos can only be read in the mobile app.",
   "scanProductNoRecipe": "This product has no ingredients or nutrition facts to save as a recipe.",
-  "productNotFound": "Product Not Found",
-  "barcodeNotFound": "No product found for barcode:\n{barcode}",
-  "@barcodeNotFound": {
-    "placeholders": {
-      "barcode": {
-        "type": "String"
-      }
-    }
-  },
+  "productNotFound": "Product not found",
   "manualEntryHint": "You can manually enter the product name.",
-  "productLookupFailed": "Could Not Look Up Product",
+  "productLookupFailed": "Could not look up product",
   "productLookupFailedHint": "The product database did not answer. Check your connection and try again, or enter the product name yourself.",
-  "scanAgain": "Scan Again",
-  "enterManually": "Enter Manually",
-  "enterProductName": "Enter Product Name",
+  "scanAgain": "Scan again",
+  "enterManually": "Enter manually",
+  "enterProductName": "Enter product name",
   "productName": "Product name",
-  "scanBarcode": "Scan Barcode",
+  "scanBarcode": "Scan barcode",
   "lookingUpProduct": "Looking up product...",
   "pointCameraBarcode": "Point your camera at a product barcode",
-  "unknownProduct": "Unknown Product",
+  "unknownProduct": "Unknown product",
   "nutritionPer100g": "Nutrition (per 100g)",
-  "findRecipesWithThis": "Find Recipes with This",
-  "scanAnother": "Scan Another",
-  "exportFormat": "Export Format",
+  "findRecipesWithThis": "Find recipes with this",
+  "scanAnother": "Scan another",
   "gotIt": "Got it",
   "calendar": "Calendar",
   "today": "Today",
-  "shareMealPlan": "Share meal plan",
   "addWeekToShoppingList": "Add week to shopping list",
   "clearThisWeek": "Clear this week?",
-  "clearWeekWarning": "This will remove all meals planned for this week. This cannot be undone.",
-  "goToToday": "Go to today",
-  "addAnotherMeal": "Add another meal",
   "meal": "Meal",
-  "noMealsPlanned": "No meals planned",
-  "tapToAddMeal": "Tap + to add a meal for this day",
   "addMeal": "Add meal",
   "addToDay": "Add to {dayName}",
   "@addToDay": {
@@ -2221,42 +1420,18 @@
   },
   "searchRecipes": "Search recipes...",
   "noRecipesFound": "No recipes found",
-  "exitShoppingListGenerator": "Exit Shopping List Generator?",
+  "exitShoppingListGenerator": "Exit shopping list generator?",
   "actionExit": "Exit",
-  "shoppingListGenerator": "Shopping List Generator",
-  "reviewAndAdd": "Review & Add ({count} items)",
-  "@reviewAndAdd": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addItemsToList": "Add {count} items to list",
-  "@addItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addedItemsToShoppingList": "Added {count} items to shopping list",
-  "@addedItemsToShoppingList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "shoppingListGenerator": "Shopping list generator",
   "createNewList": "Create new list",
   "listName": "List name",
   "manage": "Manage",
   "myPantry": "My pantry",
   "itemsAlwaysOnHand": "Items you always have on hand",
   "whatToDelete": "What would you like to delete?",
-  "localData": "Local Data",
+  "localData": "Local data",
   "localDataDesc": "Deletes recipes, cookbooks, meal plans, and shopping lists on this device only. Cloud data stays intact and will sync back.",
-  "allData": "All Data",
+  "allData": "All data",
   "allDataDesc": "Permanently deletes EVERYTHING: local data, cloud data, and your account. Complete fresh start.",
   "allDataWarningTitle": "This will delete everything",
   "allDataWarningCloudData": "All recipes, cookbooks, and meal plans synced to the cloud",
@@ -2266,15 +1441,6 @@
   "allDataIUnderstand": "I understand this will permanently delete all my data",
   "allDataNoUndo": "I understand this action cannot be undone",
   "localNoCloudWarning": "You don't have Cloud Sync, so there is no backup to recover from",
-  "permanentDeleteWarning": "This will permanently delete {scope}. This cannot be undone.",
-  "@permanentDeleteWarning": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "dataResetComplete": "Data Reset Complete",
   "noThanks": "No thanks",
   "importFailed": "Import failed: {error}",
   "@importFailed": {
@@ -2284,24 +1450,15 @@
       }
     }
   },
-  "yesAddThem": "Yes, add them",
   "nutritionDisplay": "Nutrition display",
   "nutritionDisplaySubtitle": "Chart style, visible nutrients",
-  "storeIntegrations": "Store Integrations",
-  "instacart": "Instacart",
   "kroger": "Kroger",
   "connected": "Connected",
-  "setCustomApiKey": "Set custom API key",
-  "useOwnInstacartKey": "Use your own Instacart Connect key",
-  "instacartApiKey": "Instacart API Key",
-  "resetToDefaultKey": "Reset to default key",
-  "removeCustomKey": "Remove custom key, use built-in",
   "signInToKroger": "Sign in to Kroger",
   "connectToAddItems": "Connect to add items to your cart",
   "setPreferredStore": "Set preferred store",
   "searchByZipCode": "Search by zip code",
   "disconnect": "Disconnect",
-  "apiKeySaved": "API key saved",
   "findYourKrogerStore": "Find your Kroger store",
   "enterZipCode": "Enter zip code",
   "storeSet": "Store set: {name}",
@@ -2312,80 +1469,25 @@
       }
     }
   },
-  "menuImportSubtitle": "Instagram, TikTok, websites...",
-  "menuSyncToMobile": "Sync to mobile",
-  "menuSyncToDesktop": "Sync to desktop",
-  "menuTransferToPhone": "Transfer data to your phone",
-  "menuTransferToDevice": "Transfer data to another device",
-  "menuProfile": "Profile",
-  "menuProfileSubtitle": "View your stats and progress",
-  "menuAchievementsSubtitle": "Unlock rewards",
-  "menuCosmetics": "Cosmetics",
-  "menuCosmeticsSubtitle": "Customize your look",
-  "menuLeaderboardsSubtitle": "Compete with others",
-  "menuBossBattles": "Boss Battles",
-  "menuBossBattlesSubtitle": "Epic cooking challenges",
-  "menuImportRecipes": "Import Recipes",
   "menuHelpSupport": "Help",
-  "menuAppVersion": "Recipe Spellbook v{version}",
-  "@menuAppVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "menuShareApp": "Share Recipe Spellbook",
-  "menuShareSubtitle": "Invite your friends and family to start cooking together!",
   "menuShareMessage": "Check out Recipe Spellbook - the best recipe app! https://recipespellbook.app/get",
   "signIn": "Sign in",
-  "helpFromWebsite": "From a website",
-  "helpFromWebsiteDesc": "Tap + in any cookbook, then paste a recipe URL. Works with most recipe sites including AllRecipes, Food Network, NYT Cooking, and thousands more.",
-  "helpFromSocial": "From Instagram or TikTok",
-  "helpFromSocialDesc": "Copy the link to a recipe post, then tap + and paste it. Recipe Spellbook will extract the recipe from the page.",
-  "helpFromPhoto": "From a photo",
-  "helpFromPhotoDesc": "Take a photo of a recipe in a cookbook or magazine. Tap + then choose Image to scan it with OCR.",
-  "helpFromPdf": "From a PDF",
-  "helpFromPdfDesc": "Tap + then choose File to import a PDF recipe. The text will be extracted automatically.",
-  "helpFromText": "From text",
-  "helpFromTextDesc": "Copy recipe text from anywhere, tap + then Paste. Recipe Spellbook will detect ingredients and instructions.",
-  "helpFromPaprika": "From Paprika",
-  "helpFromPaprikaDesc": "In Paprika, go to Export and choose \"HTML\" format. Then tap + in Recipe Spellbook and import the HTML file.",
-  "helpFromOtherApps": "From other apps",
-  "helpFromOtherAppsDesc": "Most recipe apps can export as HTML or text. Export from your old app, then import the file here using the + button.",
-  "helpCloudSync": "Cloud Sync",
   "accountTitle": "Account",
   "accountCloudSync": "Cloud sync",
   "accountSyncNow": "Sync now",
-  "accountIntegrations": "Integrations",
-  "accountDangerZone": "Danger Zone",
   "purchasesRestored": "Purchases restored successfully!",
   "noPurchasesFound": "No previous purchases found.",
   "restoreFailed": "Restore failed. Please try again.",
-  "restorePurchasesLong": "Restore Purchases",
   "cancelled": "Cancelled",
   "accessUntil": "access until",
   "renews": "Renews",
-  "plan": "Plan",
-  "upgradeDescription": "Unlock cloud sync, smart import, and more.",
   "syncDescription": "Keep your recipes synced across devices.",
-  "sync": "Sync",
   "signInToSync": "Sign in to sync recipes",
-  "signInSyncDesc": "Back up your recipes, sync across devices, and unlock premium features.",
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "signOut": "Sign out",
-  "signOutQuestion": "Sign out?",
-  "signOutDesc": "Your recipes stay on this device. You can sign back in anytime to re-enable sync.",
   "deleteAccount": "Delete account",
-  "deleteAccountQuestion": "Delete account?",
-  "deleteAccountDesc": "This permanently deletes your account and all synced data from our servers.\n\nRecipes stored locally on this device will NOT be deleted.",
-  "deletePermanently": "Delete permanently",
   "deleteAccountFailed": "Failed to delete account. Please try again.",
-  "signInToApp": "Sign in to Recipe Spellbook",
-  "signInSyncLong": "Sync your recipes across devices, unlock cloud backup, and access Pro features.",
-  "recipesStayOnDevice": "Your recipes stay on this device even without an account.",
-  "upgradeToPro": "Upgrade to Pro",
   "affluentLabsPro": "Affluent Labs Pro",
   "cancelledAccessUntil": "Cancelled: access until {date}",
   "@cancelledAccessUntil": {
@@ -2405,20 +1507,6 @@
     }
   },
   "manageSubscription": "Manage subscription",
-  "tierPremium": "PREMIUM",
-  "tierStandard": "Standard",
-  "tierBasic": "Basic",
-  "tierFree": "FREE",
-  "tierPlan": "{tier} Plan",
-  "@tierPlan": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeArrow": "Upgrade →",
-  "syncNow": "Sync Now",
   "syncing": "Syncing...",
   "lastSynced": "Last synced {time}",
   "@lastSynced": {
@@ -2428,28 +1516,12 @@
       }
     }
   },
-  "notYetSynced": "Not yet synced",
-  "cloudSyncSection": "CLOUD SYNC",
   "noRecipesPlannedThisWeek": "No recipes planned this week",
-  "todayBadge": "TODAY",
-  "noCourseAssigned": "No Course Assigned",
+  "noCourseAssigned": "No course assigned",
   "uncategorized": "Uncategorized",
   "allRecipesHaveCourse": "All recipes have a course!",
   "allRecipesCategorized": "All recipes are categorized!",
   "greatJobOrganizing": "Great job organizing your recipes.",
-  "countOfTotal": "{count} of {total}",
-  "@countOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "tapToAssignCourse": "Tap to assign a course",
-  "tapToAssignCategory": "Tap to assign a category",
   "deleteCountRecipes": "Delete {count} {count, plural, =1{recipe} other{recipes}}?",
   "@deleteCountRecipes": {
     "placeholders": {
@@ -2466,16 +1538,8 @@
       }
     }
   },
-  "setCourse": "Set Course",
-  "setCategory": "Set Category",
-  "courseSetForCount": "Course set for {count} {count, plural, =1{recipe} other{recipes}}",
-  "@courseSetForCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "setCourse": "Set course",
+  "setCategory": "Set category",
   "categorySetForCount": "Category set for {count} {count, plural, =1{recipe} other{recipes}}",
   "@categorySetForCount": {
     "placeholders": {
@@ -2495,27 +1559,11 @@
   "bulkCourse": "Course",
   "bulkCategory": "Category",
   "bulkFavorite": "Favorite",
-  "aiImportTitle": "Import from AI",
   "aiCopyPrompt": "Copy the prompt",
-  "aiCopyPromptSubtitle": "Paste this into ChatGPT, Claude, Gemini, or any AI along with your recipe.",
   "aiCopied": "Copied!",
-  "aiCopyToClipboard": "Copy Prompt to Clipboard",
-  "aiPreviewPrompt": "Preview prompt",
-  "aiPasteOutput": "Paste the AI output",
-  "aiPasteSubtitle": "Paste the JSON the AI gave you, or import a .json file.",
-  "aiPasteFirst": "Paste or load JSON first.",
-  "aiFailedReadFile": "Failed to read file: {error}",
-  "@aiFailedReadFile": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "aiUntitledRecipe": "Untitled Recipe",
+  "aiUntitledRecipe": "Untitled recipe",
   "aiImporting": "Importing...",
-  "aiImportToCookbook": "Import to Cookbook",
-  "aiImportSuccess": "Recipe imported successfully!",
+  "aiImportToCookbook": "Import to cookbook",
   "aiImportedInto": "{count, plural, =1{Recipe imported into {cookbook}.} other{{count} recipes imported into {cookbook}.}}",
   "@aiImportedInto": {
     "description": "Shown in place of the usual success message when the cookbook that was asked for no longer exists and another one was used.",
@@ -2529,20 +1577,13 @@
     }
   },
   "aiNoCookbook": "There is no cookbook to import into. Add a cookbook first.",
-  "aiPreviewImport": "Preview & Import",
-  "aiPromptCopied": "Prompt copied! Paste it into any AI with your recipe.",
   "aiLoadJsonFile": "Load .json file",
-  "aiPaste": "Paste",
   "aiTipsTitle": "Tips",
-  "aiTip1": "Works with ChatGPT, Claude, Gemini, Copilot, or any AI",
-  "aiTip2": "You can also take a photo of a recipe and paste it with the prompt",
-  "aiTip3": "The AI will convert handwritten, printed, or web recipes",
-  "aiTip4": "If the JSON has errors, try telling the AI to fix it",
-  "aiServingsLabel": "{count} servings",
+  "aiServingsLabel": "{count} {count, plural, =1{serving} other{servings}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2578,51 +1619,24 @@
       }
     }
   },
-  "restoreAllWarnings": "Restore All Warnings",
+  "restoreAllWarnings": "Restore all warnings",
   "warningsRestoredForRecipe": "Warnings restored for recipe",
-  "restoreAllWarningsQuestion": "Restore All Warnings?",
-  "restoreAll": "Restore All",
+  "restoreAllWarningsQuestion": "Restore all warnings?",
+  "restoreAll": "Restore all",
   "allWarningsRestored": "All warnings restored",
-  "dismissedWarnings": "{count} dismissed",
-  "@dismissedWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoringPurchases": "Restoring purchases...",
-  "restorePurchases": "Restore",
-  "compareAllPlans": "Compare all plans",
-  "oneTimeTab": "One-Time",
-  "payOnceKeepForever": "Pay once, keep forever",
-  "cloudSyncFreeTrial": "Try free for 1 week",
-  "cloudSyncFeature": "Cloud Sync",
-  "cloudSyncFamilyFeature": "Cloud Sync Family",
   "unableToLoadProducts": "Unable to load products. Try again.",
   "noOfferingsAvailable": "No offerings available. Try again later.",
-  "purchaseFailed": "Purchase failed: {error}",
-  "@purchaseFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "hintProductExample": "e.g., Organic Pasta Sauce",
-  "previewPhoto": "Preview Photo",
+  "previewPhoto": "Preview photo",
   "retake": "Retake",
-  "usePhoto": "Use Photo",
+  "usePhoto": "Use photo",
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
   "removeImage": "Remove image",
-  "tipsPlaceholder": "Tips, variations, storage instructions...",
   "totalCalories": "Total cal",
   "caloriesPerServing": "Cal/serving",
-  "totalNutrition": "Total",
-  "linkRecipe": "Link Recipe",
-  "addIngredient": "Add Ingredient",
-  "searchRecipesToLink": "Search recipes to link...",
+  "linkRecipe": "Link recipe",
   "linkToIngredient": "Link to \"{name}\"",
   "@linkToIngredient": {
     "placeholders": {
@@ -2639,48 +1653,11 @@
       }
     }
   },
-  "deleteSelectedCount": "Delete {count}",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "takeAPhoto": "Take a photo",
   "defaultLabel": "Default",
-  "scaleRecipe": "Scale Recipe",
+  "scaleRecipe": "Scale recipe",
   "scaleHint": "e.g., 2.5",
   "badgePinned": "Pinned",
-  "badgeRecentlyViewed": "Recently Viewed",
-  "displayOptions": "Display Options",
-  "showMealPlan": "Show Meal Plan",
-  "showMealPlanSubtitle": "Display today's scheduled recipes",
-  "showPinnedRecipes": "Show Pinned Recipes",
-  "showPinnedSubtitle": "Display recipes you've pinned",
-  "showRecentHistory": "Show Recent History",
-  "showRecentSubtitle": "Display recently viewed recipes",
-  "versionLabel": "Version {version}",
-  "@versionLabel": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "measurementsUS": "cups, tablespoons, ounces, °F",
-  "measurementsMetric": "milliliters, grams, °C",
-  "defaultRecipesImported": "{count} default recipes imported!",
-  "@defaultRecipesImported": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingListGeneratorTitle": "Shopping List Generator",
-  "exitShoppingListGeneratorQuestion": "Exit Shopping List Generator?",
-  "reviewAndAddItems": "{count, plural, =1{Review & Add (1 item)} other{Review & Add ({count} items)}}",
+  "reviewAndAddItems": "{count, plural, =1{Review & add (1 item)} other{Review & add ({count} items)}}",
   "@reviewAndAddItems": {
     "placeholders": {
       "count": {
@@ -2688,65 +1665,9 @@
       }
     }
   },
-  "addedTotalItemsToList": "Added {count} items to shopping list",
-  "@addedTotalItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scaleMultiplier": "{scale}x",
-  "@scaleMultiplier": {
-    "placeholders": {
-      "scale": {
-        "type": "String"
-      }
-    }
-  },
-  "printIngredients": "Ingredients",
-  "printInstructions": "Instructions",
-  "printNotes": "Notes",
-  "printPrep": "Prep: {minutes} min",
-  "@printPrep": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printCook": "Cook: {minutes} min",
-  "@printCook": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printFooter": "Printed from Recipe Spellbook",
-  "printPage": "Page {current} of {total}",
-  "@printPage": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "menuNavigation": "NAVIGATION",
-  "menuImport": "IMPORT",
-  "menuKitchenBuddyMode": "KITCHEN BUDDY",
-  "menuSocial": "SOCIAL",
-  "menuApp": "APP",
-  "historyCount": "History Count",
-  "historyCountSubtitle": "Maximum number of recent recipes to show",
   "restoreAllWarningsDesc": "This will re-enable allergy warnings for all recipes. You will start seeing warnings again when viewing these recipes.",
   "signInToContinue": "Sign in to continue",
   "signInForPurchaseDesc": "An account is required before purchasing so your subscription stays linked across devices.",
-  "menuAchievements": "Achievements",
-  "menuLeaderboards": "Leaderboards",
   "requiresPremium": "Requires Premium",
   "deleteCount": "Delete {count}",
   "@deleteCount": {
@@ -2768,7 +1689,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "Delete {count} recipe(s)?",
+  "deleteRecipesConfirm": "Delete {count} {count, plural, =1{recipe} other{recipes}}?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2776,7 +1697,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Course set for {count} recipe(s)",
+  "courseSetForRecipes": "Course set for {count} {count, plural, =1{recipe} other{recipes}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2795,12 +1716,8 @@
   "promptCopied": "Prompt copied! Paste it into any AI with your recipe.",
   "importFromAI": "Import from AI",
   "paste": "Paste",
-  "previewAndImport": "Preview & Import",
+  "previewAndImport": "Preview & import",
   "signInDescription": "Back up your recipes, sync across devices, and unlock premium features.",
-  "signOutConfirmTitle": "Sign out?",
-  "signOutConfirmMessage": "Your recipes stay on this device. You can sign back in anytime to re-enable sync.",
-  "deleteAccountConfirmTitle": "Delete account?",
-  "deleteAccountConfirmMessage": "This permanently deletes your account and all synced data from our servers.\n\nRecipes stored locally on this device will NOT be deleted.",
   "planLabel": "{label} plan",
   "@planLabel": {
     "placeholders": {
@@ -2817,57 +1734,14 @@
       }
     }
   },
-  "recipesMovedToTrash": "{count} recipe(s) moved to trash",
-  "@recipesMovedToTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recipesFavorited": "{count} recipe(s) favorited",
-  "upgradeRecipeSpellbook": "Upgrade Recipe Spellbook",
-  "choosePlanSubtitle": "Choose the plan that fits your kitchen",
-  "bestValue": "BEST VALUE",
-  "save16Badge": "SAVE 16%",
-  "monthly": "Monthly",
+  "recipesFavorited": "{count} {count, plural, =1{recipe} other{recipes}} added to favorites",
   "signInRequiredBeforePurchase": "Sign-in required before purchase",
-  "terms": "Terms",
-  "privacy": "Privacy",
-  "comparePlans": "Compare Plans",
-  "featureCloudSyncPersonal": "Cloud sync (personal)",
-  "featurePhotosOnSteps": "Photos on steps",
-  "featureCloudStorageLimited": "Cloud storage: Limited",
-  "featureFamilySharing5": "Family sharing (30 members)",
-  "featureCloudStorage": "Cloud storage",
-  "featureSharedLists": "Shared shopping lists",
-  "featureSharedCookbooks": "Shared cookbooks",
-  "featureSharedMealPlan": "Shared meal planning",
-  "featureAutoBackups": "Automatic backups",
-  "featureFamilySharing10": "Family sharing (10 members)",
-  "featurePrioritySync": "Priority sync performance",
-  "featureFutureAdvanced": "Future advanced features included",
-  "tierCloudSync": "CLOUD SYNC",
-  "tierCloudSyncPlus": "Cloud\nSync+",
-  "comparePrice": "Price",
-  "compareDeviceTransfer": "Device transfer",
-  "qrCode": "QR code",
-  "cloud": "Cloud",
-  "comparePhotoStorage": "Photo storage",
   "compareStepPhotos": "Step photos",
-  "compareFamilySharing": "Family sharing",
   "compareSharedLists": "Shared lists",
   "compareSharedCookbooks": "Shared cookbooks",
   "compareSharedMealPlan": "Shared meal plan",
   "compareBackups": "Backups",
-  "compareCloudStorage": "Cloud Storage",
-  "compareCloudStorageBasic": "Basic",
-  "compareCloudStorageStandard": "Standard",
-  "compareCloudStorageExtended": "Extended",
-  "printOf": "of",
   "printRecipe": "Print",
-  "stackedLayout": "Stacked Layout",
-  "tabbedLayout": "Tabbed Layout",
   "printLabelIngredients": "Ingredients",
   "printLabelInstructions": "Instructions",
   "printLabelNotes": "Notes",
@@ -2879,26 +1753,14 @@
   "smallerText": "Smaller text",
   "largerText": "Larger text",
   "textSize": "Text size",
-  "ingredientPreview": "Ingredient Preview",
-  "resetToDefault": "Reset to Default",
+  "ingredientPreview": "Ingredient preview",
+  "resetToDefault": "Reset to default",
   "learnMore": "Learn more",
-  "retry": "Retry",
   "upgrade": "Upgrade",
-  "cookingMode": "Cooking Mode",
+  "cookingMode": "Cooking mode",
   "mealTypeDessert": "Dessert",
-  "noContentToSave": "No content to save",
-  "recipeSaved": "Recipe saved!",
   "qrScanningMobileOnly": "QR scanning is only available on mobile devices.",
-  "communityComingSoon": "Community features coming in a future update!",
-  "somethingWentWrong": "Something went wrong: {error}",
-  "@somethingWentWrong": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "starterRecipesAdded": "Added {count} starter recipes! 🎉",
+  "starterRecipesAdded": "Added {count} starter {count, plural, =1{recipe} other{recipes}}! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -2921,7 +1783,6 @@
   "noItemsFoundInText": "No items found in text",
   "noTextFoundInImage": "No text found in image",
   "addDayToShoppingList": "Add day to shopping list",
-  "sendDayToShoppingList": "Send day to shopping list",
   "sectionSchedule": "Schedule",
   "sectionMeal": "Meal",
   "changeTime": "Change time",
@@ -2957,32 +1818,17 @@
   },
   "plannerChangeMealType": "Change meal type",
   "plannerMoveToDate": "Move to date",
-  "weekStartsOn": "Week starts on",
   "monday": "Monday",
   "saturday": "Saturday",
   "sunday": "Sunday",
   "ingredientHeader": "Header",
   "ingredientHeaderHint": "e.g., For the sauce",
   "settingsWeekStartDay": "Week starts on",
-  "settingsSurpriseMe": "Show 'Surprise Me' card",
-  "settingsSurpriseMeSubtitle": "Show recipe suggestion card on home screen",
+  "settingsSurpriseMe": "Show 'Surprise me' card",
   "settingsNotifications": "Notifications",
-  "settingsNotifCooking": "Cooking Reminders",
-  "settingsNotifCookingSubtitle": "Meal plan alerts and cooking reminders",
-  "settingsNotifCommunity": "Community Updates",
-  "settingsNotifCommunitySubtitle": "Downloads, ratings, and comments on your recipes",
-  "settingsNotifAchievements": "Achievements",
-  "settingsNotifAchievementsSubtitle": "Achievement unlocks and milestone alerts",
-  "settingsNotifBuddy": "Buddy Reminders",
-  "settingsNotifBuddySubtitle": "Kitchen Buddy login streaks and coin bonuses",
-  "settingsNotifManagePreferences": "Manage notification preferences",
+  "settingsNotifCommunity": "Community updates",
   "settingsNotifNewDownloads": "Someone saves my recipe",
   "settingsNotifNewDownloadsSubtitle": "From what you published in Community",
-  "settingsNotifRatingUpdates": "Rating updates",
-  "settingsNotifRatingUpdatesSubtitle": "When your published recipe gets a new rating",
-  "settingsNotifComments": "Comments",
-  "settingsNotifCommentsSubtitle": "When someone comments on your recipe",
-  "settingsNotifSyncNote": "Notification preferences are synced with your account.",
   "tuesday": "Tuesday",
   "wednesday": "Wednesday",
   "thursday": "Thursday",
@@ -3023,21 +1869,12 @@
       }
     }
   },
-  "shoppingAddError": "Error: {message}",
-  "@shoppingAddError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
-  "editCookbook": "Edit Cookbook",
-  "newCookbook": "New Cookbook",
-  "tapToAddCoverImage": "Tap to add cover image",
+  "editCookbook": "Edit cookbook",
+  "newCookbook": "New cookbook",
   "cookbookDescriptionLabel": "Description",
   "cookbookDescriptionHint": "A collection of recipes...",
   "cookbookNameRequired": "Please enter a name",
-  "addCover": "Add Cover",
+  "addCover": "Add cover",
   "recipeCount": "{count} {count, plural, =1{recipe} other{recipes}}",
   "@recipeCount": {
     "placeholders": {
@@ -3046,7 +1883,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. They will be moved to trash.\n\nAre you sure you want to delete \"{name}\"?",
+  "cookbookDeleteWithRecipes": "This cookbook contains {count} {count, plural, =1{recipe} other{recipes}}. {count, plural, =1{It} other{They}} will be moved to trash.\n\nAre you sure you want to delete \"{name}\"?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -3082,15 +1919,8 @@
   "@cookbookLeaveFailed": {
     "description": "Shown when leaving a shared cookbook did not reach the server."
   },
-  "shareCookbook": "Share Cookbook",
-  "cookbookEmpty": "This cookbook has no recipes to share",
-  "recipes": "recipes",
-  "sendSuggestion": "Send a Suggestion",
-  "sendSuggestionSubtitle": "Help us improve Recipe Spellbook",
-  "reportBug": "Report a Bug",
-  "reportBugSubtitle": "Something not working right?",
+  "shareCookbook": "Share cookbook",
   "joinDiscord": "Join our Discord",
-  "joinDiscordSubtitle": "Get help, chat, and share recipes",
   "mealTypeAppetizer": "Appetizer",
   "allergenContains": "Contains",
   "settingsIngredientLayout": "Ingredient layout",
@@ -3103,40 +1933,27 @@
   "searchCookbooks": "Search cookbooks...",
   "aboutWebsite": "Website",
   "aboutPrivacyPolicy": "Privacy policy",
-  "aboutPrivacyPolicySub": "How we handle your data",
   "aboutTermsOfService": "Terms of service",
-  "aboutTermsOfServiceSub": "Usage terms and conditions",
-  "aboutCommunity": "Community",
   "aboutCommunitySub": "Join our Discord",
   "aboutReportBug": "Report a problem",
-  "aboutReportBugSub": "Help us improve the app",
   "aboutRateApp": "Rate the app",
-  "aboutRateAppSub": "Leave a review on the store",
   "aboutLicenses": "Open source licenses",
-  "aboutLicensesSub": "Third-party software used",
-  "sortOrder": "Sort Order",
-  "ingredientAddHeader": "Add Header",
-  "saveAsRecipe": "Save as Recipe",
-  "exportFullBackup": "Full Backup",
-  "exportCookbooksRecipes": "Cookbooks & Recipes",
-  "exportShoppingLists": "Shopping Lists",
-  "exportMealPlans": "Meal Plans",
+  "sortOrder": "Sort order",
+  "saveAsRecipe": "Save as recipe",
+  "exportFullBackup": "Full backup",
+  "exportCookbooksRecipes": "Cookbooks & recipes",
+  "exportShoppingLists": "Shopping lists",
+  "exportMealPlans": "Meal plans",
   "exportTags": "Tags",
-  "exportCategories": "Custom Categories",
-  "exportCourses": "Custom Courses",
-  "createRecipeManually": "Or create a recipe manually",
-  "transferYourRecipes": "Transfer your recipes",
-  "transferUpgradeBanner": "Want automatic sync? Upgrade to Premium for cloud sync across all your devices.",
+  "exportCategories": "Custom categories",
+  "exportCourses": "Custom courses",
   "transferCodeLength": "Code must be 6 characters",
   "transferItemRecipes": "All recipes",
   "transferItemCookbooks": "Cookbooks & categories",
   "transferItemMealPlans": "Meal plans",
   "transferItemShoppingLists": "Shopping lists",
-  "transferItemSettings": "App settings",
-  "transferItemAccount": "Account sign-in (if sender is logged in)",
   "codeCopied": "Code copied!",
-  "transferTitle": "Transfer Data",
-  "transferReceiveSubtitle": "Enter a code or scan QR from the sending device",
+  "transferTitle": "Transfer data",
   "transferPreparing": "Preparing your data...",
   "transferFailed": "Transfer failed",
   "transferScanDesc": "Scan this QR on your other device, or enter the code below.",
@@ -3150,7 +1967,7 @@
       }
     }
   },
-  "transferPhotosLeftOut": "{count, plural, =1{1 photo did not fit into the transfer and stays on this device.} other{{count} photos did not fit into the transfer and stay on this device.}} To move everything with every photo, do not use this code. Use Export Data in Settings on this device and Import Data on the other instead.",
+  "transferPhotosLeftOut": "{count, plural, =1{1 photo did not fit into the transfer and stays on this device.} other{{count} photos did not fit into the transfer and stay on this device.}} To move everything with every photo, do not use this code. Use Export data in Settings on this device and Import data on the other instead.",
   "@transferPhotosLeftOut": {
     "placeholders": {
       "count": {
@@ -3159,7 +1976,7 @@
     }
   },
   "transferPhotosLeftOutTitle": "Not every photo fits",
-  "transferPhotosLeftOutAsk": "{count, plural, =1{1 photo does not fit into a transfer and would stay on this device.} other{{count} photos do not fit into a transfer and would stay on this device.}} A backup file carries every photo: cancel, then use Export Data in Settings on this device and Import Data on the other. Use one or the other. A backup imported after a transfer adds every recipe a second time.",
+  "transferPhotosLeftOutAsk": "{count, plural, =1{1 photo does not fit into a transfer and would stay on this device.} other{{count} photos do not fit into a transfer and would stay on this device.}} A backup file carries every photo: cancel, then use Export data in Settings on this device and Import data on the other. Use one or the other. A backup imported after a transfer adds every recipe a second time.",
   "@transferPhotosLeftOutAsk": {
     "placeholders": {
       "count": {
@@ -3184,7 +2001,7 @@
   "transferEnterCode": "Enter transfer code",
   "transferWhatMoves": "What gets transferred:",
   "transferMergeNote": "Existing data on this device will be merged. Duplicates are skipped.",
-  "transferErrorTooLarge": "Your library is too large to send in one transfer. Use Export Data in Settings to make a backup file, and Import Data on the other device.",
+  "transferErrorTooLarge": "Your library is too large to send in one transfer. Use Export data in Settings to make a backup file, and Import data on the other device.",
   "transferErrorOffline": "Could not reach the server. Check your connection and try again.",
   "transferErrorServer": "The server could not complete the transfer. Try again in a moment.",
   "transferErrorCodeNotFound": "Transfer code not found. Check the code and try again.",
@@ -3194,38 +2011,24 @@
   "transferErrorUnreadable": "This transfer could not be read. Create a new code on the sending device.",
   "transferErrorNotSaved": "The transfer arrived but could not be saved. Nothing on this device was changed. Try again with the same code.",
   "transferPointCamera": "Point at the QR code on the sending device",
-  "labelPrepMin": "Prep (min)",
-  "labelCookMin": "Cook (min)",
-  "labelTotalCal": "Total cal",
-  "labelCalPerServing": "Cal/serving",
   "tooltipViewSize": "View size",
-  "pantryClearTitle": "Clear pantry?",
   "pantryAddHint": "Add item to pantry...",
-  "pantryAddStaples": "Add all staples",
   "pantrySearchHint": "Search pantry...",
-  "settingsRecipesShopping": "Recipes & Shopping",
-  "settingsAdvanced": "Advanced Settings",
-  "settingsAdvancedSubtitle": "Tags, courses, categories & more",
   "settingsRestoreDefaults": "Restore default recipes",
   "settingsRestoreDefaultsSubtitle": "Re-add the 10 starter recipes",
   "settingsRestoreDefaultsConfirm": "Add 10 starter recipes to your cookbook? Existing recipes won't be affected.",
   "settingsDeleteData": "Delete data",
   "settingsDeleteDataSubtitle": "Erase app or cloud data",
-  "settingsUpgradeSubtitle": "Cloud sync, photos & more",
   "settingsTextSizeSubtitle": "Adjust text size across the entire app",
-  "settingsGoogleOrApple": "Google or Apple",
   "alwaysVisible": "Always visible",
-  "chartNumbers": "Numbers",
   "chartDonut": "Donut",
   "chartBars": "Bars",
   "unitKcal": "kcal",
-  "nutritionCustomScale": "Custom Scale",
-  "nutritionScaleLabel": "Scale multiplier",
+  "nutritionCustomScale": "Custom scale",
   "nutritionScaleHint": "e.g. 0.5, 1.5, 3.0",
   "nutritionSet": "Set",
-  "nutritionApplyRecalculate": "Apply & Recalculate",
+  "nutritionApplyRecalculate": "Apply & recalculate",
   "calAbbrev": "Cal",
-  "nutritionServingSizeHint": "e.g., 1 cup, 100g",
   "shoppingExportList": "Export list",
   "shoppingExportListSubtitle": "Share as a text file or backup",
   "shoppingImportList": "Import list",
@@ -3252,32 +2055,15 @@
   "importNoItemsDetected": "No items detected",
   "mealPlanDate": "Date",
   "mealPlanThisWeekend": "This weekend",
-  "menuKitchenBuddy": "Kitchen Buddy",
-  "menuTools": "Tools",
-  "menuSupport": "Support",
-  "menuHowCanWeHelp": "How can we help?",
-  "menuGetInTouch": "Get in touch or browse our guides.",
-  "menuVisitWebsite": "Visit our Website",
-  "feedbackTitleLabel": "Title",
-  "feedbackDetailsLabel": "Details",
-  "feedbackDescriptionLabel": "Description",
+  "menuVisitWebsite": "Visit our website",
   "menuSigningIn": "Signing in…",
   "menuSignInSync": "Sign in to sync & back up",
-  "tagsSave": "Save Tags",
-  "recipeFieldCategories": "Categories",
+  "tagsSave": "Save tags",
   "selectCategories": "Select categories",
   "searchOrCreateNew": "Search or create new...",
   "noMatchesFound": "No matches found",
-  "taxonomyAddCategoryNew": "Add as new category",
-  "ingredientSubstitutionsTitle": "Ingredient Substitutions",
   "ingredientSubstitutionsSearch": "Search for an ingredient...",
   "ingredientSubstitutionsSearchAll": "Search all substitutions",
-  "ingredientName": "Ingredient Name",
-  "ingredientNameHint": "e.g. turmeric, tahini, miso",
-  "ingredientBulkHint": "Enter one ingredient per line:\n\n2 cups flour\n1 tsp salt\n3 eggs",
-  "viewPlans": "View Plans",
-  "renewsLabel": "Renews",
-  "upgradeToProUnlock": "Upgrade to Pro to unlock",
   "kitchenBuddyTitle": "Kitchen Buddy",
   "kitchenBuddyCloset": "Closet",
   "kitchenBuddyShop": "Shop",
@@ -3339,20 +2125,9 @@
   "textSizeDefault": "Default",
   "textSizeMedium": "Medium",
   "textSizeLarge": "Large",
-  "textSizeExtraLarge": "Extra Large",
-  "resetDataClearedDesc": "All data has been cleared successfully.\n\nWould you like to import the 10 default starter recipes?",
-  "yesImport": "Yes, Import",
-  "importingDefaultRecipes": "Importing default recipes...",
-  "checking": "Checking...",
-  "connectedTapToManage": "Connected • Tap to manage",
-  "notConnected": "Not connected",
-  "tapToSignIn": "Tap to sign in",
-  "noneSelected": "None Selected",
-  "partialBackup": "Partial Backup",
-  "settingsShopping": "Shopping & Planning",
-  "settingsManage": "Manage",
-  "manageTags": "Manage Tags",
-  "tagsApplied": "{count} tags applied",
+  "textSizeExtraLarge": "Extra large",
+  "manageTags": "Manage tags",
+  "tagsApplied": "{count} {count, plural, =1{tag} other{tags}} applied",
   "@tagsApplied": {
     "placeholders": {
       "count": {
@@ -3369,7 +2144,7 @@
     }
   },
   "tagsEditComingSoon": "Tag editing coming soon!",
-  "tagsRecipeCount": "{count} recipes",
+  "tagsRecipeCount": "{count} {count, plural, =1{recipe} other{recipes}}",
   "@tagsRecipeCount": {
     "placeholders": {
       "count": {
@@ -3378,7 +2153,6 @@
     }
   },
   "communityMyPublications": "My publications",
-  "communitySearchCookbooks": "Search cookbooks...",
   "communitySortRecent": "Recent",
   "communitySortPopular": "Popular",
   "communitySortMostDownloaded": "Downloaded",
@@ -3393,29 +2167,11 @@
   "communityNoCookbooksYet": "No cookbooks yet",
   "communityClearSearch": "Clear search",
   "communityPublish": "Publish",
-  "communityByPublisher": "by {name}",
-  "@communityByPublisher": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "communityRecipeCount": "{count} recipes",
-  "@communityRecipeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishCookbook": "Publish Cookbook",
+  "communityPublishCookbook": "Publish cookbook",
   "communitySignInToPublish": "Sign in to publish",
   "communitySignInToPublishMessage": "You need an account to share cookbooks with the community.",
   "communityGoToSettings": "Go to Settings",
   "communityNoCookbooksToPublish": "No cookbooks to publish",
-  "communityPublishInfo": "Cookbooks need at least 5 recipes to publish. Your recipes will be shared as a snapshot, updates won't sync.",
-  "communitySelectCookbook": "Select a cookbook to publish",
   "communityNeedMinRecipes": "Need at least 5 recipes to publish (has {count})",
   "@communityNeedMinRecipes": {
     "placeholders": {
@@ -3424,47 +2180,10 @@
       }
     }
   },
-  "communityPublishConfirmTitle": "Publish to Community?",
-  "communityPublishConfirmMessage": "This will share \"{name}\" ({count} recipes) publicly. Anyone can browse and download it.\n\nYou can unpublish it anytime.",
-  "@communityPublishConfirmMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishSuccess": "\"{name}\" published to the community!",
-  "@communityPublishSuccess": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "communityPublishFailed": "Publish failed",
-  "communityRecipeCountNeedMore": "{count} recipes (need 5+)",
-  "@communityRecipeCountNeedMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityNoPublicationsYet": "No publications yet",
   "communityNoPublicationsMessage": "Publish a cookbook to share it with the community.",
   "communityUnpublish": "Unpublish",
-  "communityUnpublishConfirmTitle": "Unpublish?",
-  "communityUnpublishConfirmMessage": "Remove \"{title}\" from the community? People who already downloaded it will keep their copy.",
-  "@communityUnpublishConfirmMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "communityUnpublishSuccess": "\"{title}\" unpublished",
   "@communityUnpublishSuccess": {
     "placeholders": {
@@ -3474,21 +2193,6 @@
     }
   },
   "communityUnpublishFailed": "Failed to unpublish",
-  "communityRemovedByModeration": "Removed by moderation",
-  "communityPublicationStats": "{recipeCount} recipes, {downloadCount} downloads, {timeAgo}",
-  "@communityPublicationStats": {
-    "placeholders": {
-      "recipeCount": {
-        "type": "int"
-      },
-      "downloadCount": {
-        "type": "int"
-      },
-      "timeAgo": {
-        "type": "String"
-      }
-    }
-  },
   "communityPublicationNotFound": "Publication not found",
   "communityReport": "Report",
   "communityReportTitle": "Report this cookbook",
@@ -3496,10 +2200,9 @@
   "communityReportInappropriate": "Inappropriate content",
   "communityReportStolen": "Stolen / copied recipes",
   "communityReportOther": "Other",
-  "communityReportSuccess": "Report submitted. Thank you!",
   "communitySignInToReport": "Sign in to report content",
   "communityDownloadFailed": "Download failed",
-  "communityDownloadSuccess": "Downloaded \"{title}\", {count} recipes added!",
+  "communityDownloadSuccess": "Downloaded \"{title}\", {count} {count, plural, =1{recipe} other{recipes}} added!",
   "@communityDownloadSuccess": {
     "placeholders": {
       "title": {
@@ -3510,24 +2213,6 @@
       }
     }
   },
-  "communityDownloadFailedError": "Download failed: {error}",
-  "@communityDownloadFailedError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "communityDownloadCount": "{count} downloads",
-  "@communityDownloadCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityDownloading": "Downloading...",
-  "communityDownloadToMyCookbooks": "Download to My Cookbooks",
   "communityPrepTime": "{minutes}m prep",
   "@communityPrepTime": {
     "placeholders": {
@@ -3544,7 +2229,7 @@
       }
     }
   },
-  "communityServingsCount": "{count} servings",
+  "communityServingsCount": "{count} {count, plural, =1{serving} other{servings}}",
   "@communityServingsCount": {
     "placeholders": {
       "count": {
@@ -3552,7 +2237,7 @@
       }
     }
   },
-  "communityIngredientCount": "{count} ingredients",
+  "communityIngredientCount": "{count} {count, plural, =1{ingredient} other{ingredients}}",
   "@communityIngredientCount": {
     "placeholders": {
       "count": {
@@ -3570,8 +2255,6 @@
   "pinchToZoomCropped": "Pinch to zoom. Cropped area will be saved",
   "pinchToZoomOrUseAsIs": "Pinch to zoom and crop. Or use as-is",
   "savingLabel": "Saving...",
-  "emptyHeader": "(empty header)",
-  "emptyIngredient": "(empty ingredient)",
   "recipeUpdated": "Recipe updated!",
   "nutritionLessInfo": "Less info",
   "nutritionMoreInfo": "More info",
@@ -3584,9 +2267,9 @@
     }
   },
   "scaleAdjustQuantities": "Adjust ingredient quantities",
-  "scaleOriginalLabel": "1x (Original)",
+  "scaleOriginalLabel": "1x (original)",
   "stepWillBeRemoved": "This step will be permanently removed.",
-  "stepsWillBeRemoved": "These {count} steps will be permanently removed.",
+  "stepsWillBeRemoved": "{count, plural, =1{This step} other{These {count} steps}} will be permanently removed.",
   "@stepsWillBeRemoved": {
     "placeholders": {
       "count": {
@@ -3604,7 +2287,6 @@
   },
   "instructionsNoSteps": "No instructions yet",
   "instructionsAddStepsGuide": "Add steps to guide through the recipe",
-  "pinchToZoomPreview": "Pinch to zoom. This is how your photo will look",
   "ingredientCount": "{count, plural, =1{1 ingredient} other{{count} ingredients}}",
   "@ingredientCount": {
     "placeholders": {
@@ -3615,8 +2297,6 @@
   },
   "ingredientPerLineHint": "Enter one ingredient per line:\n\n2 cups flour\n1 tsp salt\n3 eggs",
   "ingredientTip": "Tip: Enter one ingredient per line. Press Enter after each ingredient.",
-  "cookbookEditSubtitle": "Rename, cover photo",
-  "shareCookbookSubtitle": "Link, family, or community",
   "shareNamedCookbook": "Share \"{name}\"",
   "@shareNamedCookbook": {
     "placeholders": {
@@ -3634,16 +2314,16 @@
     }
   },
   "shareAsTextDescription": "Send list items as plain text",
-  "oneTimeLink": "One-Time Link",
+  "oneTimeLink": "One-time link",
   "oneTimeLinkDescription": "Free • 24h expiry • Anyone can download",
-  "familyShare": "Family Share",
+  "familyShare": "Family share",
   "familyShareDescription": "Real-time sync with family members",
   "postToCommunity": "Post to Community",
   "postToCommunityDescription": "Publish for anyone to discover & download",
   "signInToShare": "Sign in to create share links",
   "generatingLink": "Generating link...",
   "failedToCreateLink": "Failed to create link",
-  "linkCreated": "Link Created!",
+  "linkCreated": "Link created!",
   "expiresIn24Hours": "Expires in 24 hours",
   "linkCopied": "Link copied!",
   "unlockFeature": "Unlock {feature}",
@@ -3656,29 +2336,8 @@
   },
   "notNow": "Not now",
   "upgradeButton": "Upgrade",
-  "publishMinRecipes": "Need at least 10 recipes to publish (has {count})",
-  "@publishMinRecipes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "publishConfirmTitle": "Post to Community?",
-  "publishConfirmMessage": "\"{name}\" ({count} recipes) will be publicly visible. Anyone can browse and download it.\n\nYou can remove it anytime from Community → My publications.",
-  "@publishConfirmMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "publishButton": "Publish",
-  "selectCourse": "Select Course",
-  "selectCategory": "Select Category",
+  "selectCourse": "Select course",
+  "selectCategory": "Select category",
   "taxonomyNone": "None",
   "createTaxonomy": "Create \"{name}\"",
   "@createTaxonomy": {
@@ -3703,14 +2362,6 @@
   "quickAccessEmptyPinned": "No pinned recipes",
   "quickAccessEmptyRecent": "No recent recipes",
   "importingRecipe": "Importing recipe…",
-  "errorWithMessage": "Error: {message}",
-  "@errorWithMessage": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "minutesPrepSuffix": "m prep",
   "minutesCookSuffix": "m cook",
   "couldNotOpenUrl": "Could not open {url}",
@@ -3723,19 +2374,13 @@
   },
   "familyCodeCopied": "Invite code copied!",
   "familyCopyLink": "Copy link",
-  "familyCreate": "Start a family",
   "familyCreateFailed": "Failed to create family",
   "familyCreateTitle": "Name your family",
   "familyCreated": "Family created!",
   "familyDelete": "Delete family",
-  "familyDeleteConfirm": "Are you sure you want to delete this family? All members will be removed.",
   "familyDeleted": "Family deleted",
-  "familyEnterInviteCode": "Enter invite code",
   "familyInvite": "Invite people",
-  "familyJoinAction": "Join",
   "familyJoinFailed": "Failed to join family",
-  "familyJoinTitle": "Join Family",
-  "familyJoinWithCode": "Join with Code",
   "familyJoined": "Joined {familyName}!",
   "@familyJoined": {
     "placeholders": {
@@ -3746,7 +2391,6 @@
   },
   "familyLeave": "Leave family",
   "familyLeaveAction": "Leave",
-  "familyLeaveConfirm": "Are you sure you want to leave this family?",
   "familyLeft": "Left family",
   "familyLinkCopied": "Invite link copied!",
   "familyManage": "Manage your family",
@@ -3759,7 +2403,7 @@
     }
   },
   "familyMembers": "Members",
-  "familyMembersCount": "{current} of {max} members",
+  "familyMembersCount": "{current} of {max} {max, plural, =1{member} other{members}}",
   "@familyMembersCount": {
     "placeholders": {
       "current": {
@@ -3772,17 +2416,8 @@
   },
   "familyNameHint": "Family name",
   "familyNewCodeGenerated": "New invite code generated",
-  "familyOwner": "OWNER",
   "familyRegenerateCode": "New code",
-  "familyRemoveMember": "Remove Member",
-  "familyRemoveMemberConfirm": "Remove {displayName} from the family?",
-  "@familyRemoveMemberConfirm": {
-    "placeholders": {
-      "displayName": {
-        "type": "String"
-      }
-    }
-  },
+  "familyRemoveMember": "Remove member",
   "familyRename": "Rename family",
   "familyShareMessage": "Join my family on Recipe Spellbook! Code: {inviteCode} or use this link: {shareLink}",
   "@familyShareMessage": {
@@ -3820,38 +2455,13 @@
   "ingredientSubstitutionsTryDifferent": "Try a different ingredient",
   "integrationsChecking": "Checking...",
   "integrationsConnectedManage": "Connected - Tap to manage",
-  "integrationsNotConnected": "Not connected",
   "integrationsTapToSignIn": "Tap to sign in",
   "nutritionCalculateFromEdit": "Calculate from the edit screen",
-  "nutritionCaloriesAlwaysShow": "Always show calories",
-  "nutritionChartStyle": "Chart Style",
   "nutritionResetDefaults": "Reset",
   "nutritionSettingsLink": "Nutrition settings",
   "nutritionTapToCalculate": "Tap to calculate nutrition",
-  "nutritionVisibleNutrients": "Visible Nutrients",
-  "pantryAddedStaples": "Added {count} staples to pantry",
-  "@pantryAddedStaples": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "pantryClearAll": "Clear All",
-  "pantryClearMessage": "Remove all items from your pantry?",
-  "pantryCommonStaples": "Common Staples",
-  "pantryEmpty": "Your pantry is empty",
-  "pantryEmptySubtitle": "Add items you always have on hand",
   "pantryInfoMessage": "Items in your pantry will be excluded from shopping lists when adding recipe ingredients.",
-  "pantryItemCount": "{count} items",
-  "@pantryItemCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mealPlanAddTitle": "Add to Meal Plan",
+  "mealPlanAddTitle": "Add to meal plan",
   "mealPlanMealLabel": "Meal",
   "mealPlanAdding": "Adding...",
   "mealPlanDateFormat": "{weekday}, {month} {day}",
@@ -3872,8 +2482,8 @@
   "splashSpellbook": "Spellbook",
   "splashTagline": "Your culinary adventure awaits",
   "servingSizeHint": "e.g., 1 cup, 100g",
-  "mainNutrients": "Main Nutrients",
-  "additionalNutrients": "Additional Nutrients",
+  "mainNutrients": "Main nutrients",
+  "additionalNutrients": "Additional nutrients",
   "onboardingWelcomeTo": "Welcome to",
   "onboardingAppName": "Recipe Spellbook!",
   "onboardingDescription": "10 handpicked recipes from around the world to get you started.",
@@ -3884,7 +2494,7 @@
   "onboardingBlankConfirmTitle": "Start with nothing?",
   "onboardingBlankConfirmBody": "You can always add the starter recipes later from Settings.",
   "onboardingBlankConfirmYes": "Yes, start empty",
-  "onboardingSpellbookAwaits": "Your Spellbook Awaits",
+  "onboardingSpellbookAwaits": "Your spellbook awaits",
   "onboardingYourSpellbookAwaits": "Your spellbook awaits...",
   "onboardingSummoning": "Summoning...",
   "onboardingBlankSpellbook": "Start with a blank spellbook",
@@ -3916,14 +2526,6 @@
       }
     }
   },
-  "countPhotos": "{count, plural, one{1 photo} other{{count} photos}}",
-  "@countPhotos": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "durationPrep": "{duration} prep",
   "@durationPrep": {
     "placeholders": {
@@ -3942,7 +2544,7 @@
   },
   "filterHasPhotosOnly": "Has photos only",
   "filterHasPhotosOnlySub": "Hide recipes without an image",
-  "filterApply": "Show {count} results",
+  "filterApply": "Show {count} {count, plural, =1{result} other{results}}",
   "@filterApply": {
     "placeholders": {
       "count": {
@@ -3952,16 +2554,6 @@
   },
   "filterNoMatches": "No matches",
   "previewSavedRecipe": "Saved",
-  "cookbookDownloadAll": "Download all {count} recipes",
-  "@cookbookDownloadAll": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "cookbookChooseRecipes": "Choose recipes",
-  "cookbookInside": "INSIDE THIS COOKBOOK",
   "cookbookSize": "{size} MB",
   "@cookbookSize": {
     "placeholders": {
@@ -3981,7 +2573,6 @@
     }
   },
   "publicationPushUpdate": "Push update",
-  "publicationChanged": "Changed",
   "publicationsChangedCount": "{count, plural, =1{1 cookbook changed since it was published} other{{count} cookbooks changed since they were published}}",
   "@publicationsChangedCount": {
     "placeholders": {
@@ -4070,30 +2661,12 @@
   "publicationsUpdateAllNameNotSaved": "The recipes were updated, but the new name was not saved.",
   "publicationsUpdateAllNothing": "Nothing needed an update.",
   "publicationNotRated": "Not rated",
-  "publicationStatRecipes": "recipes",
-  "publicationStatSaves": "saves",
-  "publicationStatRating": "rating",
-  "unpublishConfirmTitle": "Unpublish {name}?",
-  "@unpublishConfirmTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "unpublishCancel": "Keep published",
   "communityKindRecipe": "Recipe",
   "communityKindCookbook": "Cookbook",
   "preparationTitle": "Preparation",
-  "settingsBrowseCommunity": "Browse Community",
-  "settingsBrowseCommunitySubtitle": "Discover public cookbooks",
-  "settingsCommunity": "Community",
   "settingsFamily": "Family",
-  "settingsIntegrations": "Integrations",
-  "settingsMyPublications": "My publications",
-  "settingsMyPublicationsSubtitle": "Manage your published cookbooks",
   "settingsShoppingPlanning": "Shopping and planning",
-  "shoppingAddCountItems": "Add {count} items",
+  "shoppingAddCountItems": "Add {count} {count, plural, =1{item} other{items}}",
   "@shoppingAddCountItems": {
     "placeholders": {
       "count": {
@@ -4101,7 +2674,7 @@
       }
     }
   },
-  "shoppingAddIngredient": "Add Ingredient",
+  "shoppingAddIngredient": "Add ingredient",
   "shoppingAddedItemName": "Added \"{name}\"",
   "@shoppingAddedItemName": {
     "placeholders": {
@@ -4162,7 +2735,7 @@
       }
     }
   },
-  "shoppingCurrentOfTotal": "{current} of {total} items",
+  "shoppingCurrentOfTotal": "{current} of {total} {total, plural, =1{item} other{items}}",
   "@shoppingCurrentOfTotal": {
     "placeholders": {
       "current": {
@@ -4205,18 +2778,16 @@
       }
     }
   },
-  "shoppingFamilyShare": "Family Share",
-  "shoppingFamilyShareSubtitle": "Share list with family or one-time link",
   "shoppingFromPhoto": "From photo",
   "shoppingFromText": "From text",
   "shoppingGallery": "gallery",
   "shoppingImportItems": "Import items",
   "shoppingImportShoppingList": "Import shopping list",
   "shoppingImportTextHint": "2 cups flour\nchicken breast\n1 lb ground beef\nmilk\n...",
-  "shoppingImportedList": "Imported List",
+  "shoppingImportedList": "Imported list",
   "shoppingIngredientHint": "e.g., chicken breast, olive oil",
-  "shoppingIngredientName": "Ingredient Name",
-  "shoppingIngredientsAvailable": "{count} ingredients available",
+  "shoppingIngredientName": "Ingredient name",
+  "shoppingIngredientsAvailable": "{count} {count, plural, =1{ingredient} other{ingredients}} available",
   "@shoppingIngredientsAvailable": {
     "placeholders": {
       "count": {
@@ -4224,7 +2795,7 @@
       }
     }
   },
-  "shoppingItemsAddedCount": "{count} items added",
+  "shoppingItemsAddedCount": "{count} {count, plural, =1{item} other{items}} added",
   "@shoppingItemsAddedCount": {
     "placeholders": {
       "count": {
@@ -4233,7 +2804,7 @@
     }
   },
   "shoppingItemsAddedSuccess": "Items added!",
-  "shoppingItemsCopiedToClipboard": "{count} items copied to clipboard",
+  "shoppingItemsCopiedToClipboard": "{count} {count, plural, =1{item} other{items}} copied to clipboard",
   "@shoppingItemsCopiedToClipboard": {
     "placeholders": {
       "count": {
@@ -4241,7 +2812,7 @@
       }
     }
   },
-  "shoppingItemsInCart": "{count} items in your {provider} cart",
+  "shoppingItemsInCart": "{count} {count, plural, =1{item} other{items}} in your {provider} cart",
   "@shoppingItemsInCart": {
     "placeholders": {
       "count": {
@@ -4252,7 +2823,7 @@
       }
     }
   },
-  "shoppingItemsOnInstacartList": "{count} items on your Instacart list",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, =1{item} other{items}} on your Instacart list",
   "@shoppingItemsOnInstacartList": {
     "placeholders": {
       "count": {
@@ -4285,7 +2856,6 @@
   "shoppingStartTyping": "Start typing to see suggestions",
   "shoppingTapToAddToCart": "Tap to add items directly to your cart",
   "shoppingTapToCreateShoppableList": "Tap to create a shoppable list",
-  "swipeToSwitch": "Swipe to switch sections",
   "syncFailed": "Sync failed",
   "syncPhotosStuck": "Photos not uploading",
   "syncPhotosStuckDetail": "Your recipes are synced, but some photos can't upload right now. They keep trying on their own.",
@@ -4313,20 +2883,6 @@
     }
   },
   "textSizePreview": "Preview",
-  "transferDeviceDesktop": "desktop",
-  "transferDeviceMobileApp": "mobile app",
-  "transferDeviceThisDevice": "this device",
-  "transferExplanation": "Move all your recipes, cookbooks, and meal plans from {currentDevice} to your {targetDevice}. This is a one-time copy, not a sync.",
-  "@transferExplanation": {
-    "placeholders": {
-      "currentDevice": {
-        "type": "String"
-      },
-      "targetDevice": {
-        "type": "String"
-      }
-    }
-  },
   "transferImportedSuccess": "{count, plural, =0{Nothing new was imported.} =1{1 item imported successfully.} other{{count} items imported successfully.}}",
   "@transferImportedSuccess": {
     "placeholders": {
@@ -4336,47 +2892,10 @@
     }
   },
   "transferOr": "OR",
-  "transferReceiveOn": "Receive on {device}",
-  "@transferReceiveOn": {
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
-  },
-  "transferSendFrom": "Send from {device}",
-  "@transferSendFrom": {
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
-  },
-  "transferSendSubtitle": "Generate a code for your {device} to receive",
-  "@transferSendSubtitle": {
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
-  },
   "importGuidesTitle": "Import guides",
   "importGuidesOpenInBrowser": "Open guides in browser",
-  "importGuideHeroTitle": "Bring your recipes from anywhere",
-  "importGuideHeroSubtitle": "Tap any guide below for step-by-step instructions with screenshots.",
-  "importGuideQuickTipLabel": "Quick tip",
-  "importGuideQuickTipText": "The fastest way? Copy any recipe link and share it to Recipe Spellbook. It works from almost any app.",
-  "importGuideWebButton": "Web",
   "importGuideFollowInBrowser": "Follow along in browser",
-  "importGuideTagPopular": "Popular",
-  "importGuideTagEasiest": "Easiest",
-  "importGuideDifficultyEasy": "Easy",
-  "importGuideDifficultyMedium": "Medium",
-  "importGuideTime15Sec": "15 sec",
-  "importGuideTime30Sec": "30 sec",
-  "importGuideTime1Min": "1 min",
-  "importGuideTime2To5Min": "2-5 min",
-  "importGuideStepsCount": "{count} steps",
+  "importGuideStepsCount": "{count} {count, plural, =1{step} other{steps}}",
   "@importGuideStepsCount": {
     "placeholders": {
       "count": {
@@ -4384,15 +2903,7 @@
       }
     }
   },
-  "importGuideCategorySocial": "Social Media",
-  "importGuideCategoryWebsites": "Websites",
-  "importGuideCategoryPhotos": "Photos & Files",
   "importGuideCategoryOtherApps": "Recipe apps",
-  "importGuideCategoryAi": "AI Import",
-  "importGuideTagNew": "New",
-  "importGuideScreenshotNeeded": "Screenshot needed",
-  "importGuideGifNeeded": "GIF needed",
-  "importGuideVideoNeeded": "Video needed",
   "importGuideInstagramTitle": "Instagram",
   "importGuideInstagramSubtitle": "Import from Reels, posts, and stories",
   "importGuideInstagramStep1Title": "Find a recipe post or Reel",
@@ -4453,7 +2964,7 @@
   "importGuideWebsiteStep4Desc": "Find and tap Recipe Spellbook in the app list.",
   "importGuideWebsiteStep5Title": "Preview & import",
   "importGuideWebsiteStep5Desc": "Review the extracted recipe and tap Import to save it to your cookbook.",
-  "importGuideWebsiteStep5Tip": "Works with 10,000+ recipe sites. If extraction fails, try the \"From Text\" method.",
+  "importGuideWebsiteStep5Tip": "Works with 10,000+ recipe sites. If extraction fails, try the \"From text\" method.",
   "importGuidePhotoTitle": "Photos and printed pages",
   "importGuidePhotoSubtitle": "Scan recipes from books, magazines, or handwritten cards",
   "importGuidePhotoStep1Title": "Photograph the recipe",
@@ -4489,7 +3000,7 @@
   "importGuideTextStep4Desc": "Check the parsed recipe, make any adjustments, and save.",
   "importGuideAiTitle": "AI (ChatGPT, Claude, etc.)",
   "importGuideAiSubtitle": "Generate recipes with AI and import them instantly",
-  "importGuideAiStep1Title": "Open AI Import",
+  "importGuideAiStep1Title": "Open AI import",
   "importGuideAiStep1Desc": "Tap + to add a recipe, then choose \"AI (ChatGPT, Claude, etc.)\".",
   "importGuideAiStep2Title": "Copy the prompt",
   "importGuideAiStep2Desc": "Tap the copy prompt button. Then open your favorite AI, ChatGPT, Claude, Gemini, or any other, and paste the prompt.",
@@ -4513,21 +3024,19 @@
   "importGuideDeviceTransferTitle": "Another phone or tablet",
   "importGuideDeviceTransferSubtitle": "Copy your recipes to a new device with a code",
   "importGuideDeviceTransferStep1Title": "Open Transfer on the OLD device",
-  "importGuideDeviceTransferStep1Desc": "On the old device, sign in, then open Settings, Transfer Data, and choose \"This device has my recipes\".",
+  "importGuideDeviceTransferStep1Desc": "On the old device, sign in, then open Settings, Transfer data, and choose \"This device has my recipes\".",
   "importGuideDeviceTransferStep2Title": "Get the transfer code",
   "importGuideDeviceTransferStep2Desc": "A 6-character code appears. It works for 15 minutes.",
   "importGuideDeviceTransferStep3Title": "Enter code on NEW device",
-  "importGuideDeviceTransferStep3Desc": "On the new device, open Settings, Transfer Data, choose \"This is the new device\" and enter the code. No account is needed there.",
+  "importGuideDeviceTransferStep3Desc": "On the new device, open Settings, Transfer data, choose \"This is the new device\" and enter the code. No account is needed there.",
   "importGuideDeviceTransferStep4Title": "Recipes transferred!",
   "importGuideDeviceTransferStep4Desc": "All your recipes, cookbooks, shopping lists, and meal plans are transferred to the new device.",
   "importGuideDeviceTransferStep4Tip": "Have a paid account? Just sign in on the new device and everything syncs automatically.",
   "faqTitle": "FAQs",
-  "faqHeroTitle": "Frequently asked questions",
-  "faqHeroSubtitle": "Find answers and step-by-step guides for common features.",
   "faqHowToGuides": "How-to guides",
   "faqCommonQuestions": "Common questions",
   "faqSeeHowTo": "See how-to guide",
-  "faqStepsCount": "{count} steps",
+  "faqStepsCount": "{count} {count, plural, =1{step} other{steps}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -4540,12 +3049,11 @@
   "faqAddHeadersStep1Title": "Open the recipe editor",
   "faqAddHeadersStep1Desc": "Open a recipe and tap the edit icon.",
   "faqAddHeadersStep2Title": "Add a header",
-  "faqAddHeadersStep2Desc": "Tap the 'Add Header' button to insert a section header.",
+  "faqAddHeadersStep2Desc": "Tap Section under the ingredients, or Add section under the steps.",
   "faqAddHeadersStep3Title": "Open the header menu",
   "faqAddHeadersStep3Desc": "Tap the three dots (⋮) next to the header for more options.",
   "faqAddHeadersStep4Title": "Reorder your headers",
-  "faqAddHeadersStep4Desc": "Tap Sort Order to rearrange. Drag the ≡ handle to move headers up or down.",
-  "faqAddHeadersStep4Tip": "You can drag headers by holding the ≡ (two lines) handle on the left side.",
+  "faqAddHeadersStep4Desc": "Drag the ≡ handle to move a header up or down.",
   "faqAddHeadersStep5Title": "Save your changes",
   "faqAddHeadersStep5Desc": "Tap the save button to keep your new headers.",
   "faqAddHeadersStep6Title": "Done!",
@@ -4556,8 +3064,8 @@
   "faqAddSublinkedStep1Desc": "Open a recipe and tap the edit icon.",
   "faqAddSublinkedStep2Title": "Open the menu",
   "faqAddSublinkedStep2Desc": "Tap the three dots (⋮) in the edit screen.",
-  "faqAddSublinkedStep3Title": "Tap Link Recipe",
-  "faqAddSublinkedStep3Desc": "Select 'Link Recipe' from the menu.",
+  "faqAddSublinkedStep3Title": "Tap Link recipe",
+  "faqAddSublinkedStep3Desc": "Select 'Link recipe' from the menu.",
   "faqAddSublinkedStep4Title": "Choose a recipe to link",
   "faqAddSublinkedStep4Desc": "Tap the link icon next to the recipe you want to connect (e.g., Pizza Dough).",
   "faqAddSublinkedStep5Title": "Save your changes",
@@ -4570,7 +3078,7 @@
   "faqWhatAreSublinkedTitle": "What are sublinked recipes?",
   "faqWhatAreSublinkedSubtitle": "Connect related recipes together",
   "faqWhatAreSublinkedAnswer": "Sublinked recipes let you connect related recipes together. For example, a Margherita Pizza recipe can link to your Pizza Dough recipe. When viewing the main recipe, you can tap the linked recipe to jump straight to it, no searching needed.",
-  "faqMacroCalcTitle": "How to use the Macro Calculator",
+  "faqMacroCalcTitle": "How to use the macro calculator",
   "faqMacroCalcSubtitle": "Auto-calculate calories and macros for any recipe",
   "faqMacroCalcStep1Title": "Open a recipe",
   "faqMacroCalcStep1Desc": "Open any recipe to view its details.",
@@ -4579,7 +3087,7 @@
   "faqMacroCalcStep3Title": "View the calculator",
   "faqMacroCalcStep3Desc": "The calculator automatically matches your ingredients to the USDA food database and shows the match rate, calories, and macro breakdown.",
   "faqMacroCalcStep4Title": "Enter manually",
-  "faqMacroCalcStep4Desc": "Tap 'Enter Manually' to edit nutrition values by hand if you prefer to input your own data instead of using the auto-calculated results.",
+  "faqMacroCalcStep4Desc": "Tap 'Enter manually' to edit nutrition values by hand if you prefer to input your own data instead of using the auto-calculated results.",
   "faqMacroCalcStep5Title": "Review ingredient matches",
   "faqMacroCalcStep5Desc": "Scroll down to see each ingredient matched to a USDA food item. Sublinked recipes (like Pizza Dough) use their own stored nutrition instead.",
   "faqMacroCalcStep5Tip": "Not sure what a sublinked recipe is? Check out the 'What are sublinked recipes?' section in the FAQ!",
@@ -4590,13 +3098,13 @@
   "faqMacroCalcStep8Title": "Save your results",
   "faqMacroCalcStep8Desc": "Tap Save to store the nutrition data. The macros will now appear on your recipe with charts and detailed breakdowns per serving.",
   "faqMacroCalcStep9Title": "Customize the display",
-  "faqMacroCalcStep9Desc": "Go to Settings > Nutrition Display to choose which nutrients to show and how the charts are displayed.",
-  "faqWhatIsMacroCalcTitle": "What is the Macro Calculator?",
+  "faqMacroCalcStep9Desc": "Go to Settings > Nutrition display to choose which nutrients to show and how the charts are displayed.",
+  "faqWhatIsMacroCalcTitle": "What is the macro calculator?",
   "faqWhatIsMacroCalcSubtitle": "Automatic nutrition estimation for recipes",
-  "faqWhatIsMacroCalcAnswer": "The Macro Calculator automatically estimates the nutritional content of your recipes by matching each ingredient to the USDA food database. It calculates calories, protein, carbs, fat, fiber, sugar, sodium, and more, all per serving. You can find it in the Nutrition section of any recipe.",
+  "faqWhatIsMacroCalcAnswer": "The macro calculator automatically estimates the nutritional content of your recipes by matching each ingredient to the USDA food database. It calculates calories, protein, carbs, fat, fiber, sugar, sodium, and more, all per serving. You can find it in the Nutrition section of any recipe.",
   "faqImportFailedTitle": "Why did my import fail?",
   "faqImportFailedSubtitle": "Common reasons and fixes",
-  "faqImportFailedAnswer": "Imports can fail for a few reasons:\n\n• The website may block automated access. Try copying the recipe text and using Text Import instead.\n• The link may have expired or be private. Make sure it’s a public link.\n• Some sites use formats that are harder to parse. Try the AI import as an alternative.\n• Check your internet connection and try again.",
+  "faqImportFailedAnswer": "Imports can fail for a few reasons:\n\n• The website may block automated access. Try copying the recipe text and using text import instead.\n• The link may have expired or be private. Make sure it’s a public link.\n• Some sites use formats that are harder to parse. Try the AI import as an alternative.\n• Check your internet connection and try again.",
   "faqDeviceTransferTitle": "Can I import from other devices?",
   "faqDeviceTransferSubtitle": "Transfer recipes between phones and tablets",
   "faqDeviceTransferAnswer": "Yes! Use the Device Transfer feature in Settings > Data > Device Transfer. Generate a code on your old device and enter it on your new one. All your recipes, cookbooks, and images will be transferred.",
@@ -4610,7 +3118,7 @@
   "communityHasImages": "Has images",
   "communityListView": "List view",
   "communityGridView": "Grid view",
-  "communityDownloadOptions": "Download Options",
+  "communityDownloadOptions": "Download options",
   "communityDownloadWithImages": "With images ({size})",
   "@communityDownloadWithImages": {
     "placeholders": {
@@ -4619,7 +3127,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} photos included",
+  "communityDownloadImagesIncluded": "{count} {count, plural, =1{photo} other{photos}} included",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -4629,15 +3137,6 @@
   },
   "communityDownloadTextOnly": "Text only",
   "communityDownloadTextOnlySubtitle": "Just recipes, no images",
-  "communityTapToPreview": "Tap any recipe to preview",
-  "communityImageCountLabel": "{count} photos",
-  "@communityImageCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityYourRating": "Your rating",
   "communityRateThis": "Rate this",
   "communityDownloadingImages": "Downloading images... ({current}/{total})",
@@ -4651,7 +3150,7 @@
       }
     }
   },
-  "communityViewFullRecipe": "View Full Recipe",
+  "communityViewFullRecipe": "View full recipe",
   "communityMoreIngredients": "+ {count} more",
   "@communityMoreIngredients": {
     "placeholders": {
@@ -4660,7 +3159,7 @@
       }
     }
   },
-  "communityStepCount": "{count, plural, =1{1 Step} other{{count} Steps}}",
+  "communityStepCount": "{count, plural, =1{1 step} other{{count} steps}}",
   "@communityStepCount": {
     "placeholders": {
       "count": {
@@ -4669,10 +3168,6 @@
     }
   },
   "communityNotes": "Notes",
-  "communityStatPrep": "Prep",
-  "communityStatCook": "Cook",
-  "communityStatTotal": "Total",
-  "communityStatServings": "Servings",
   "communityStepDuration": "{minutes} min",
   "@communityStepDuration": {
     "placeholders": {
@@ -4681,15 +3176,13 @@
       }
     }
   },
-  "communityEditPublication": "Edit Publication",
+  "communityEditPublication": "Edit publication",
   "communityEditDescription": "Description",
   "communityEditDescriptionHint": "Add a description...",
   "communityEditTags": "Tags",
   "communityEditSuccess": "Publication updated",
   "communityEditFailed": "Failed to update publication",
-  "communityNoRatingsYet": "No ratings yet",
-  "communityStatusPublished": "Published",
-  "communityStatusUnderReview": "Under Review",
+  "communityStatusUnderReview": "Under review",
   "communityStatusRemoved": "Removed",
   "communityUnderReview": "This cookbook is under review by our moderation team.",
   "communityPublishPreparing": "Preparing...",
@@ -4707,15 +3200,7 @@
   "communityPublishPublishing": "Publishing...",
   "communityPublishBackground": "You can browse while publishing continues.\nKeep the app open, switching apps may cause uploads to fail.",
   "communityPublishDone": "Published!",
-  "communityPublishImagesSkipped": "{count} images could not be uploaded (upload failed or rejected)",
-  "@communityPublishImagesSkipped": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishRejected": "{count} images failed to upload",
+  "communityPublishRejected": "{count} {count, plural, =1{image} other{images}} failed to upload",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -4723,26 +3208,14 @@
       }
     }
   },
-  "communityConfigurePublication": "Configure Publication",
   "communityPublishTitle": "Title",
   "communityPublishTitleHint": "Cookbook title",
   "communityPublishDescription": "Description",
   "communityPublishDescriptionHint": "Describe your cookbook...",
   "communityPublishTags": "Tags",
-  "communityPublishIncludeImages": "Include Images",
+  "communityPublishIncludeImages": "Include images",
   "communityPublishIncludeImagesSubtitle": "Upload recipe photos with the cookbook",
-  "communityPublishSummary": "Summary",
-  "communityPublishRecipesSummary": "{count} recipes will be published",
-  "@communityPublishRecipesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishImagesWillUpload": "Images will be uploaded",
-  "communityPublishTextOnlyNoImages": "Text only, no images",
-  "communityPublishTryAgain": "Try Again",
+  "communityPublishTryAgain": "Try again",
   "communityPublishUploadInProgress": "Upload in progress ({current}/{total}). Wait for it to finish before publishing again.",
   "@communityPublishUploadInProgress": {
     "placeholders": {
@@ -4754,8 +3227,6 @@
       }
     }
   },
-  "surpriseMeTitle": "Surprise Me!",
-  "surpriseMeSubtitle": "What should I cook?",
   "hintNutritionCalculator": "Did you know? Tap the nutrition icon to auto-calculate nutrition for any recipe.",
   "hintCookingScreen": "Try cooking mode! Tap 'Cook' on any recipe for hands-free step-by-step instructions.",
   "hintIngredientHeaders": "Tip: Type a line ending with ':' in ingredients to create a section header.",
@@ -4780,11 +3251,11 @@
     }
   },
   "nutrientCalories": "Calories",
-  "nutrientTotalFat": "Total Fat",
-  "nutrientSaturatedFat": "Saturated Fat",
-  "nutrientTransFat": "Trans Fat",
-  "nutrientMonounsaturatedFat": "Monounsaturated Fat",
-  "nutrientPolyunsaturatedFat": "Polyunsaturated Fat",
+  "nutrientTotalFat": "Total fat",
+  "nutrientSaturatedFat": "Saturated fat",
+  "nutrientTransFat": "Trans fat",
+  "nutrientMonounsaturatedFat": "Monounsaturated fat",
+  "nutrientPolyunsaturatedFat": "Polyunsaturated fat",
   "nutrientCarbohydrates": "Carbohydrates",
   "nutrientFiber": "Fiber",
   "nutrientSugars": "Sugars",
@@ -4808,7 +3279,7 @@
   "nutrientThiaminB1": "Thiamin (B1)",
   "nutrientRiboflavinB2": "Riboflavin (B2)",
   "nutrientNiacinB3": "Niacin (B3)",
-  "nutrientPantothenicAcidB5": "Pantothenic Acid (B5)",
+  "nutrientPantothenicAcidB5": "Pantothenic acid (B5)",
   "nutrientVitaminB6": "Vitamin B6",
   "nutrientVitaminB12": "Vitamin B12",
   "nutrientFolate": "Folate",
@@ -4834,85 +3305,15 @@
       }
     }
   },
-  "shareShoppingList": "Share Shopping List",
-  "shareOneTimeLink": "One-Time Link",
-  "shareOneTimeLinkSubtitle": "Free • 24h expiry • View/download only",
-  "shareGenerateLink": "Generate Link",
-  "shareFamilyShare": "Family Share",
-  "shareFamilySyncSubtitle": "Real-time sync • Per-member permissions",
-  "shareFamilyCreateJoin": "Create or join a family to share",
-  "shareFamilyUpgradeMessage": "Upgrade to Cloud Sync to share cookbooks and lists with your family in real-time.",
+  "shareShoppingList": "Share shopping list",
+  "shareGenerateLink": "Generate link",
   "shareFamilySignIn": "Sign in to use family sharing",
-  "shareFamilySetupInSettings": "Create or join a family in Settings → Family Sharing",
-  "shareSharedWith": "Shared with",
-  "shareRevoked": "Share revoked",
   "shareSignInRequired": "Sign in to create share links",
   "shareCreateFailed": "Failed to create link",
-  "shareNoFamilyMembers": "No other family members to share with",
-  "shareAddFamilyMembers": "Add family members",
-  "shareWith": "Share with",
-  "shareSharedWithMember": "Shared with {name}",
-  "@shareSharedWithMember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shareShareFailed": "Failed to share",
   "shareLinkCopied": "Link copied!",
-  "shareLinkExpiresIn": "Expires in {hours}h",
-  "@shareLinkExpiresIn": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "shareRevoke": "Revoke",
   "shareUpgrade": "Upgrade",
-  "sharePermReadOnly": "Read Only",
-  "sharePermAddOnly": "Add Only",
-  "sharePermFullEdit": "Full Edit",
-  "sharePermFullAccess": "Full Access",
-  "sharePermViewRecipes": "Can view recipes",
-  "sharePermAddRecipes": "Can add new recipes",
-  "sharePermEditRecipes": "Can edit any recipe",
-  "sharePermViewItems": "Can view items",
-  "sharePermAddItems": "Can add items, edit own",
-  "sharePermEditItems": "Can edit & delete items",
   "shareUnknownMember": "Unknown",
-  "subscriptionTitle": "Subscription",
-  "subscriptionUpgradeToPro": "Upgrade to Pro",
-  "subscriptionUnlockFeatures": "Unlock cloud sync, smart import, and more.",
-  "subscriptionViewPlans": "View Plans",
-  "subscriptionRestored": "Purchases restored successfully!",
-  "subscriptionNoPurchases": "No previous purchases found.",
-  "subscriptionRestoreFailed": "Restore failed: {error}",
-  "@subscriptionRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRestorePurchases": "Restore purchases",
-  "subscriptionCancelledUntil": "Cancelled: access until {date}",
-  "@subscriptionCancelledUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRenews": "Renews",
-  "subscriptionPlan": "Plan",
-  "subscriptionLifetime": "Lifetime: never expires",
-  "subscriptionManage": "Manage subscription",
-  "subscriptionUnknownDate": "Unknown",
-  "subscriptionUpgradeToUnlock": "Upgrade to Pro to unlock",
-  "subscriptionProBadge": "PRO",
-  "customThemeTitle": "Custom Theme",
+  "customThemeTitle": "Custom theme",
   "customThemeColors": "Colors",
   "customThemeBackground": "Background",
   "customThemeBackgroundDesc": "App background, scaffold",
@@ -4940,19 +3341,12 @@
       }
     }
   },
-  "customThemeLivePreview": "Live Preview",
-  "settingsUserFallback": "User",
-  "settingsManageSection": "Manage",
-  "settingsExportNone": "None Selected",
-  "settingsExportPartial": "Partial Backup",
+  "customThemeLivePreview": "Live preview",
+  "settingsExportNone": "None selected",
+  "settingsExportPartial": "Partial backup",
   "settingsSystemLanguage": "System",
-  "tierFamily": "FAMILY",
-  "tierCreator": "CREATOR",
   "tierFreeName": "Free",
   "tierPremiumName": "Premium",
-  "tierCloudSyncName": "Cloud Sync",
-  "tierCloudSyncFamilyName": "Cloud Sync Family",
-  "tierCreatorName": "Creator",
   "nutritionEstimated": "Estimated values",
   "nutritionTipMatch": "Tap any ingredient to change its USDA food match",
   "nutritionTipManual": "Enter exact nutrition values if you know them",
@@ -4971,26 +3365,14 @@
   },
   "nutrientCal": "Cal",
   "nutrientSugar": "Sugar",
-  "appearanceCustomThemeRequiresPremium": "Custom theme requires Premium",
   "appearancePremiumBadge": "Premium",
   "substitutionsAll": "All",
-  "substitutionsCount": "{count} substitutes • {category}",
-  "@substitutionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
   "colorPickerTitle": "Pick a color",
   "colorPickerHex": "Hex",
   "colorPickerSelect": "Select",
   "scanSelectPages": "Select multiple pages",
   "scanNoTextPdf": "No text found in PDF. Try using a clearer scan or the Text paste option instead.",
-  "scanLittleTextPdf": "Very little text detected in PDF ({count} characters). The scan may be too blurry. Try a higher quality PDF, or use the Text paste option instead.",
+  "scanLittleTextPdf": "Very little text detected in PDF ({count} {count, plural, =1{character} other{characters}}). The scan may be too blurry. Try a higher quality PDF, or use the Text paste option instead.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -5000,7 +3382,7 @@
   },
   "scanNoRecipePdf": "No recipe found in PDF. Check that the pages show the ingredients or the steps, or use the Text paste option instead.",
   "scanNoTextImage": "No text found in image. Try taking the photo in better lighting, or use the Text paste option instead.",
-  "scanLittleTextImage": "Very little text detected ({count} characters). Try a clearer photo with better lighting, or use the Text paste option instead.",
+  "scanLittleTextImage": "Very little text detected ({count} {count, plural, =1{character} other{characters}}). Try a clearer photo with better lighting, or use the Text paste option instead.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -5022,25 +3404,12 @@
   },
   "communityTagHint": "Add custom tag...",
   "tagPickerOrganize": "Tags help you organize your recipes",
-  "tagPickerLoadDefaults": "Load Default Tags",
+  "tagPickerLoadDefaults": "Load default tags",
   "tagPickerExampleHint": "e.g., Date Night",
-  "drawerProTier": "Pro, {tier}",
-  "@drawerProTier": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
   "accountStoreFallback": "Store",
   "communityUnpublishDialogTitle": "Unpublish this cookbook?",
   "communityUnpublishDialogMessage": "It will be removed from the community. Your recipes are unaffected.",
-  "communityPublishAnotherCookbook": "+ Publish another cookbook",
-  "communityShareMoreWithCommunity": "Share more with the community",
   "communityUploading": "Uploading...",
-  "communityStatRecipes": "recipes",
-  "communityStatDownloads": "downloads",
-  "communityStatRating": "rating",
   "communityRemovedByModerator": "This cookbook was removed by a moderator.",
   "communityBrowseRecipes": "Recipes",
   "communityBrowseCookbooks": "Cookbooks",
@@ -5048,22 +3417,6 @@
   "communityTryDifferentSearch": "Try a different search term or clear your filters",
   "communityBeFirstToShare": "Be the first to share a cookbook with the community!",
   "communityPublishToShare": "Publish a cookbook to share your recipes with everyone!",
-  "communityFromCookbook": "from {name}",
-  "@communityFromCookbook": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "communityIngredientsCount": "{count} ingredients",
-  "@communityIngredientsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communitySaveRecipeTo": "Save \"{title}\" to...",
   "@communitySaveRecipeTo": {
     "placeholders": {
@@ -5072,14 +3425,14 @@
       }
     }
   },
-  "communityNewCookbook": "New Cookbook",
-  "communityExistingCookbook": "Existing Cookbook",
+  "communityNewCookbook": "New cookbook",
+  "communityExistingCookbook": "Existing cookbook",
   "communityAddToExistingCookbook": "Add to one of your cookbooks",
-  "communityChooseCookbook": "Choose Cookbook",
+  "communityChooseCookbook": "Choose cookbook",
   "communityNoCookbooksYetSaveNew": "No cookbooks yet. Recipes will be saved to a new cookbook.",
   "communityCreateCookbookFirstToSave": "Create a cookbook first to save recipes",
   "communitySaveTo": "Save to:",
-  "communitySaveRecipeCount": "Save {count} Recipes",
+  "communitySaveRecipeCount": "Save {count} recipes",
   "@communitySaveRecipeCount": {
     "placeholders": {
       "count": {
@@ -5090,7 +3443,7 @@
   "communityFailedToSaveRating": "Failed to save rating. Please try again.",
   "communityDownloadingCookbook": "Downloading cookbook...",
   "communitySavingRecipes": "Saving recipes...",
-  "communityPartialDownloadSuccess": "{count} recipes saved from \"{title}\"",
+  "communityPartialDownloadSuccess": "{count} {count, plural, =1{recipe} other{recipes}} saved from \"{title}\"",
   "@communityPartialDownloadSuccess": {
     "placeholders": {
       "count": {
@@ -5102,46 +3455,17 @@
     }
   },
   "communityCannotReportOwn": "You cannot report your own publication",
-  "communityEditCookbook": "Edit Cookbook",
+  "communityEditCookbook": "Edit cookbook",
   "communityEditTitle": "Title",
   "communityEditDescriptionLabel": "Description",
   "communityEditTagsLabel": "Tags",
   "communityCookbookUpdated": "Cookbook updated",
   "communityFailedToUpdate": "Failed to update",
-  "communitySaveChanges": "Save Changes",
+  "communitySaveChanges": "Save changes",
   "communityEditTooltip": "Edit",
-  "communitySelectAllRecipes": "Select All",
-  "communityDeselectAllRecipes": "Deselect All",
-  "communitySelectedOfTotal": "{selected} of {total} selected",
-  "@communitySelectedOfTotal": {
-    "placeholders": {
-      "selected": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "communityDownloadRecipes": "Download {count} Recipes",
-  "@communityDownloadRecipes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityNotCurrentlyRated": "Not currently rated",
+  "communitySelectAllRecipes": "Select all",
+  "communityDeselectAllRecipes": "Deselect all",
   "communityCannotRateOwnCookbook": "You cannot rate your own cookbook",
-  "communitySelectIndividualRecipes": "Select Individual Recipes",
-  "communityWithImages": "{size} with images",
-  "@communityWithImages": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "communitySaveRecipe": "Save recipe",
   "communityNoCookbooksYetCreate": "No cookbooks yet",
   "communityCreateCookbookFirst": "Create a cookbook first",
@@ -5154,30 +3478,11 @@
       }
     }
   },
-  "communityFailedToSave": "Failed to save: {error}",
-  "@communityFailedToSave": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "communitySaveToMyCookbooks": "Save to My Cookbooks",
   "communityViewCookbook": "View cookbook",
-  "communityPublishInProgress": "Publishing in progress, cancel the upload first",
   "communityUnknownError": "Unknown error",
   "communityUploadCancelled": "Upload cancelled",
-  "communityCancelUpload": "Cancel Upload",
-  "communityCancelling": "Cancelling...",
+  "communityCancelUpload": "Cancel upload",
   "communityPublishingFailed": "Publishing failed",
-  "communityTagsSummary": "{count} tags",
-  "@communityTagsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "creatorNotFound": "Creator not found",
   "creatorMemberSince": "Member since {date}",
   "@creatorMemberSince": {
@@ -5187,36 +3492,11 @@
       }
     }
   },
-  "creatorStatRecipes": "Recipes",
-  "creatorStatCookbooks": "Cookbooks",
-  "creatorStatDownloads": "Downloads",
-  "creatorStatAvgRating": "Avg Rating",
-  "creatorPublishedCookbooks": "Published Cookbooks",
   "creatorNoCookbooksYet": "No published cookbooks yet",
-  "creatorRecipesCount": "{count} recipes",
-  "@creatorRecipesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "follow": "Follow",
   "following": "Following",
-  "unfollow": "Unfollow",
   "followers": "Followers",
   "followingLabel": "Following",
-  "cannotFollowSelf": "You cannot follow yourself",
-  "paywallUpgradeTitle": "Upgrade Recipe Spellbook",
-  "paywallSubtitle": "Your recipes on every device.\nForever.",
-  "paywallPremiumTitle": "Premium",
-  "paywallFamilyTitle": "Family",
-  "paywallPremiumFeature1": "Cloud sync across all devices",
-  "paywallPremiumFeature2": "Step-by-step photos",
-  "paywallPremiumFeature3": "Automatic backups",
-  "paywallFamilyFeature1": "Everything in Premium",
-  "paywallFamilyFeature2": "Up to 30 family members sync together",
-  "paywallFamilyFeature3": "Shared cookbooks & shopping lists",
   "paywallGetPlan": "Get {planName}: {planPrice}",
   "@paywallGetPlan": {
     "placeholders": {
@@ -5228,25 +3508,15 @@
       }
     }
   },
-  "paywallRestorePurchases": "Restore purchases",
-  "paywallCompleteYourPurchase": "Complete Your Purchase",
-  "paywallCompleteMessage": "After completing your purchase, tap \"Refresh\" below to activate it.",
+  "paywallCompleteYourPurchase": "Complete your purchase",
   "paywallRefresh": "Refresh",
-  "paywallYoureAllSet": "You're all set!",
   "paywallPurchaseNotDetected": "Purchase not detected yet. Try refreshing again.",
-  "paywallWebComingSoon": "Web Purchases Coming Soon",
-  "paywallWebMessage": "In the meantime, upgrade on Android or iOS and it syncs everywhere.",
-  "paywallFreeLabel": "Free",
-  "paywallPremiumLabel": "Premium",
-  "paywallFamilyLabel": "Family",
-  "paywallUnlimitedRecipes": "Unlimited recipes",
-  "paywallCloudSync": "Cloud sync",
-  "paywallFamilySharing": "Family sharing",
-  "adminModerationPanel": "Moderation Panel",
-  "adminPendingReview": "Pending Review",
-  "adminPendingFlags": "Pending Flags",
-  "adminPendingReports": "Pending Reports",
-  "adminUserReports": "User Reports",
+  "paywallWebComingSoon": "Web purchases coming soon",
+  "adminModerationPanel": "Moderation panel",
+  "adminPendingReview": "Pending review",
+  "adminPendingFlags": "Pending flags",
+  "adminPendingReports": "Pending reports",
+  "adminUserReports": "User reports",
   "adminAllClear": "All clear!",
   "adminNoPendingItems": "No pending items to review.",
   "adminFailedToApprove": "Failed to approve",
@@ -5258,7 +3528,7 @@
   "adminContentRemovedResolved": "Content removed & report resolved",
   "adminReportDismissed": "Report dismissed",
   "adminFailedToResolveReport": "Failed to resolve report",
-  "adminByPublisher": "By {name}, {count} recipes",
+  "adminByPublisher": "By {name}, {count} {count, plural, =1{recipe} other{recipes}}",
   "@adminByPublisher": {
     "placeholders": {
       "name": {
@@ -5287,23 +3557,14 @@
       }
     }
   },
-  "adminRemoveContent": "Remove Content",
-  "adminDismissReport": "Dismiss Report",
-  "adminDismissFlag": "Dismiss Flag",
+  "adminRemoveContent": "Remove content",
+  "adminDismissReport": "Dismiss report",
+  "adminDismissFlag": "Dismiss flag",
   "accountProfileUpdated": "Profile updated",
   "accountProfileUpdateFailed": "Failed to update profile",
   "accountProfilePictureUpdated": "Profile picture updated",
   "accountProfilePictureUpdateFailed": "Failed to update profile picture",
   "accountFailedToUploadImage": "Failed to upload image",
-  "accountDisplayNameHint": "Display name",
-  "menuDrawerYourStuff": "Your Stuff",
-  "menuDrawerOrganize": "Organize your recipe collections",
-  "menuDrawerImportSubtitle": "From any URL, photo or file",
-  "menuDrawerTransferSubtitle": "Move recipes between devices",
-  "menuDrawerApp": "App",
-  "menuDrawerSettingsSubtitle": "Theme, language & preferences",
-  "moreAddRecipes": "Add recipes",
-  "moreSharing": "Sharing & family",
   "moreScanProduct": "Scan a product barcode",
   "moreScanProductSubtitle": "Look up a packaged product",
   "menuDrawerCouldNotOpenUrl": "Could not open {url}",
@@ -5314,32 +3575,12 @@
       }
     }
   },
-  "menuDrawerCouldNotOpenLink": "Could not open link: {error}",
-  "@menuDrawerCouldNotOpenLink": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "menuDrawerCouldNotOpenEmail": "Could not open email client",
-  "menuDrawerCouldNotOpenEmailError": "Could not open email: {error}",
-  "@menuDrawerCouldNotOpenEmailError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "menuDrawerGuest": "Guest",
-  "menuDrawerCommunity": "COMMUNITY",
-  "menuDrawerPublishToBuildStats": "Publish a cookbook to start building your stats here",
-  "menuDrawerRecipesUploaded": "recipes\nuploaded",
   "menuDrawerDownloads": "downloads",
-  "menuDrawerRating": "rating",
-  "recipeListCopyToCookbook": "Copy to Cookbook",
-  "recipeListMoveToCookbook": "Move to Cookbook",
-  "recipeListCopyingRecipes": "Copying {count} recipes...",
+  "recipeListCopyToCookbook": "Copy to cookbook",
+  "recipeListMoveToCookbook": "Move to cookbook",
+  "recipeListCopyingRecipes": "Copying {count} {count, plural, =1{recipe} other{recipes}}...",
   "@recipeListCopyingRecipes": {
     "placeholders": {
       "count": {
@@ -5347,7 +3588,7 @@
       }
     }
   },
-  "recipeListMovingRecipes": "Moving {count} recipes...",
+  "recipeListMovingRecipes": "Moving {count} {count, plural, =1{recipe} other{recipes}}...",
   "@recipeListMovingRecipes": {
     "placeholders": {
       "count": {
@@ -5355,24 +3596,11 @@
       }
     }
   },
-  "recipeListCreateAnotherFirst": "Create another cookbook first",
-  "recipeListSortNewest": "Newest",
-  "recipeListSortOldest": "Oldest",
-  "recipeListSortRating": "Rating",
-  "recipeListSortQuickest": "Quickest",
-  "recipeListSizeSmall": "Small",
-  "recipeListSizeMedium": "Medium",
-  "recipeListSizeLarge": "Large",
   "recipeListPinned": "Pinned",
-  "recipeListDeselectAll": "Deselect all",
-  "recipeListSelectAll": "Select all",
-  "plannerPreviousWeek": "Previous week",
   "plannerNextWeek": "Next week",
   "plannerMoreOptions": "More options",
-  "homeScreenSwitchCookbook": "Switch Cookbook",
-  "homeScreenNewCookbook": "New Cookbook",
-  "shareViewerSharedRecipe": "Shared Recipe",
-  "shareViewerGoHome": "Go Home",
+  "shareViewerSharedRecipe": "Shared recipe",
+  "shareViewerGoHome": "Go home",
   "shareViewerSharedBy": "Shared by {name}",
   "@shareViewerSharedBy": {
     "placeholders": {
@@ -5389,59 +3617,24 @@
       }
     }
   },
-  "importIssues": "Import Issues",
-  "trashPermanentlyDeleteConfirm": "Permanently delete {count} {count, plural, =1{recipe} other{recipes}}? This cannot be undone.",
-  "@trashPermanentlyDeleteConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "trashDeletingRecipes": "Deleting {count} recipes...",
-  "@trashDeletingRecipes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trashDeletingAllRecipes": "Deleting recipes...",
-  "cookbooksError": "Error: {error}",
-  "@cookbooksError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "cookbooksShareFromApp": "Shared from Recipe Spellbook",
-  "cookbooksPublishFailed": "Publish failed",
-  "displayName": "Display Name",
-  "editDisplayName": "Edit Display Name",
+  "displayName": "Display name",
+  "editDisplayName": "Edit display name",
   "displayNameHelper": "Used on your profile and in the community.",
-  "saveName": "Save Name",
+  "saveName": "Save name",
   "nameContainsUnsupported": "Name contains unsupported characters",
   "nameTooShort": "Name must be at least 2 characters",
   "communitySection": "Community",
-  "subscriptionSection": "Plan",
   "integrationsSection": "INTEGRATIONS",
-  "dangerZoneSection": "DANGER ZONE",
-  "unlockPremium": "Unlock Premium",
-  "oneTimePurchaseDesc": "One-time purchase, yours forever, no subscription",
-  "viewPlansPrice": "View Plans: $6.99",
-  "premiumActive": "Premium: Active",
-  "familyActive": "Family: Active",
   "cloudSyncEnabled": "Cloud sync enabled",
   "sharedWithMembers": "Shared with up to 30 members",
-  "yourForever": "yours forever",
-  "publishCookbookToStart": "Publish a cookbook to start building your stats here",
   "removePhoto": "Remove photo",
   "chooseFromLibrary": "Choose from library",
   "deleteAccountTitle": "Permanently delete your account?",
   "deleteAccountWarning": "This will delete:\n· All your saved recipes\n· All your cookbooks\n· Your community publications\n· All account data\n\nThis cannot be undone.",
   "typeDeleteToConfirmAccount": "Type DELETE to confirm:",
-  "deleteForever": "Delete Forever",
+  "deleteForever": "Delete forever",
   "nameCooldownMessage": "You can change your name again on {date}",
   "@nameCooldownMessage": {
     "placeholders": {
@@ -5457,14 +3650,11 @@
   "reportStolen": "Stolen recipes / copyright",
   "reportHarassment": "Harassment",
   "reportOther": "Other",
-  "submitReport": "Submit Report",
   "reportSubmitted": "Thanks for your report. We'll review it shortly.",
   "alreadyReportedRecently": "You already reported this account recently",
   "cannotReportSelf": "You cannot report yourself",
-  "pendingAccountReports": "Account Reports",
-  "accountReportsResolved": "Account report resolved",
+  "pendingAccountReports": "Account reports",
   "accountReportDismissed": "Account report dismissed",
-  "communityTrending": "TRENDING",
   "communitySearchTags": "Search tags",
   "communityNoTagsFound": "No tags found for \"{query}\"",
   "@communityNoTagsFound": {
@@ -5474,7 +3664,6 @@
       }
     }
   },
-  "communityConfirm": "Confirm",
   "cravingCardTitle": "What are you craving?",
   "cravingCardSubtitle": "Find recipes that match your mood",
   "cravingStep1Title": "What are you feeling?",
@@ -5498,10 +3687,10 @@
   "cravingMoodLight": "Light",
   "cravingMoodFilling": "Filling",
   "cravingMoodQuick": "Quick",
-  "cravingMoodSpecial": "Something Special",
+  "cravingMoodSpecial": "Something special",
   "cravingCatDessert": "Dessert",
   "cravingCatPastry": "Pastry",
-  "cravingCatBakedGoods": "Baked Goods",
+  "cravingCatBakedGoods": "Baked goods",
   "cravingCatBreakfast": "Breakfast",
   "cravingCatDinner": "Dinner",
   "cravingCatLunch": "Lunch",
@@ -5510,15 +3699,15 @@
   "cravingCatSauce": "Sauce",
   "cravingCatSalad": "Salad",
   "cravingCatSnack": "Snack",
-  "cravingCatMainDish": "Main Dish",
+  "cravingCatMainDish": "Main dish",
   "cravingCatPasta": "Pasta",
-  "cravingCatRice": "Rice Dishes",
+  "cravingCatRice": "Rice dishes",
   "cravingCatCasserole": "Casserole",
   "cravingCatUnder20": "Under 20 min",
   "cravingCatUnder30": "Under 30 min",
   "cravingCat5Ings": "5 ingredients or less",
   "cravingCatImpressive": "Impressive",
-  "cravingCatCrowdPleaser": "Crowd Pleaser",
+  "cravingCatCrowdPleaser": "Crowd pleaser",
   "cravingCatFavorites": "Favorites",
   "cravingSourceMyRecipesTitle": "My saved recipes",
   "cravingSourceMyRecipesSubtitle": "From your personal library",
@@ -5527,7 +3716,7 @@
   "cravingSourceBothTitle": "Both: surprise me",
   "cravingSourceBothSubtitle": "Mix of yours and community",
   "cravingReshuffle": "Reshuffle",
-  "cravingFoundRecipes": "Found {count} recipes matching your vibe",
+  "cravingFoundRecipes": "Found {count} {count, plural, =1{recipe} other{recipes}} matching your vibe",
   "@cravingFoundRecipes": {
     "placeholders": {
       "count": {
@@ -5545,12 +3734,12 @@
   "cravingSkipStep": "Skip this step →",
   "cravingFindRecipes": "Find recipes",
   "mergeCookbooksMenu": "Merge cookbooks",
-  "mergeCookbooksTitle": "Merge Cookbooks",
+  "mergeCookbooksTitle": "Merge cookbooks",
   "mergeCookbooksNameLabel": "New cookbook name",
-  "mergeCookbooksDefaultName": "Merged Cookbook",
+  "mergeCookbooksDefaultName": "Merged cookbook",
   "mergeCookbooksNeedTwo": "You need at least 2 cookbooks to merge",
   "mergeCookbooksNoRecipes": "No recipes to merge",
-  "mergeCookbooksMerging": "Merging {count} recipes...",
+  "mergeCookbooksMerging": "Merging {count} {count, plural, =1{recipe} other{recipes}}...",
   "@mergeCookbooksMerging": {
     "placeholders": {
       "count": {
@@ -5558,7 +3747,7 @@
       }
     }
   },
-  "mergeCookbooksCreated": "Created \"{name}\" with {count} recipes",
+  "mergeCookbooksCreated": "Created \"{name}\" with {count} {count, plural, =1{recipe} other{recipes}}",
   "@mergeCookbooksCreated": {
     "placeholders": {
       "name": {
@@ -5577,7 +3766,7 @@
       }
     }
   },
-  "mergeCookbooksButton": "Merge {count} cookbooks",
+  "mergeCookbooksButton": "Merge {count} {count, plural, =1{cookbook} other{cookbooks}}",
   "@mergeCookbooksButton": {
     "placeholders": {
       "count": {
@@ -5586,33 +3775,21 @@
     }
   },
   "mergeCookbooksCancel": "Cancel",
-  "combinedIngredients": "Combined Ingredients",
+  "combinedIngredients": "Combined ingredients",
   "communitySubRecipe": "Sub-recipe",
   "copyToCookbook": "Copy to cookbook",
   "moveToCookbook": "Move to cookbook",
   "hintCookbookSwitcher": "Tap the cookbook name at the top to switch between your cookbooks!",
   "paywallPlanPremium": "Premium",
-  "paywallPricePremium": "$6.99",
-  "paywallSublinePremium": "one-time, yours forever",
   "paywallFeatureCloudSync": "Cloud sync across devices",
-  "paywallFeatureStepPhotos": "Step-by-step photos",
   "paywallFeatureAutoBackups": "Automatic backups",
   "paywallPlanFamily": "Family",
-  "paywallSublineFamily": "one-time, share with 30 people",
-  "paywallFeatureEverythingPremium": "Everything in Premium",
   "paywallFeatureFamilySync": "Up to 30 family members sync together",
-  "paywallFeatureSharedCookbooks": "Shared cookbooks & shopping lists",
-  "paywallPriceAnchor": "Most recipe apps charge $5-10/month. This isn't that.",
-  "paywallTrustLine": "Pay once, yours forever.",
-  "paywallPrivacyPolicy": "Privacy Policy",
+  "paywallPrivacyPolicy": "Privacy policy",
   "paywallTerms": "Terms",
   "paywallPurchaseSuccess": "Purchase successful!",
   "paywallCheckoutOpened": "Complete your purchase in the browser window that just opened.",
   "paywallWebComingSoonDesc": "In-app purchases for web are coming soon. Please use the mobile app to subscribe.",
-  "paywallCompareFree": "Free",
-  "paywallCompareUnlimitedRecipes": "Unlimited recipes",
-  "paywallCompareCloudSync": "Cloud sync",
-  "paywallCompareFamilySharing": "Family sharing",
   "linkCurrentlyLinked": "{count} currently linked",
   "@linkCurrentlyLinked": {
     "placeholders": {
@@ -5652,9 +3829,8 @@
   "bulkCopyLabel": "Copy",
   "bulkDeleteLabel": "Delete",
   "bulkMoveLabel": "Move",
-  "bulkPinned": "Pinned",
   "recipeListCreateCookbookFirst": "Create another cookbook first",
-  "recipeListRecipesCopied": "{count} recipes copied",
+  "recipeListRecipesCopied": "{count} {count, plural, =1{recipe} other{recipes}} copied",
   "@recipeListRecipesCopied": {
     "placeholders": {
       "count": {
@@ -5662,7 +3838,7 @@
       }
     }
   },
-  "recipeListRecipesMoved": "{count} recipes moved",
+  "recipeListRecipesMoved": "{count} {count, plural, =1{recipe} other{recipes}} moved",
   "@recipeListRecipesMoved": {
     "placeholders": {
       "count": {
@@ -5699,7 +3875,7 @@
       }
     }
   },
-  "trashBulkRestored": "{count} recipes restored",
+  "trashBulkRestored": "{count} {count, plural, =1{recipe} other{recipes}} restored",
   "@trashBulkRestored": {
     "placeholders": {
       "count": {
@@ -5707,7 +3883,7 @@
       }
     }
   },
-  "trashBulkDeleteConfirm": "Permanently delete {count} recipes? This cannot be undone.",
+  "trashBulkDeleteConfirm": "Permanently delete {count} {count, plural, =1{recipe} other{recipes}}? This cannot be undone.",
   "@trashBulkDeleteConfirm": {
     "placeholders": {
       "count": {
@@ -5715,7 +3891,7 @@
       }
     }
   },
-  "trashDeletingCount": "Deleting {count} recipes...",
+  "trashDeletingCount": "Deleting {count} {count, plural, =1{recipe} other{recipes}}...",
   "@trashDeletingCount": {
     "placeholders": {
       "count": {
@@ -5723,7 +3899,7 @@
       }
     }
   },
-  "trashBulkDeleted": "{count} recipes deleted",
+  "trashBulkDeleted": "{count} {count, plural, =1{recipe} other{recipes}} deleted",
   "@trashBulkDeleted": {
     "placeholders": {
       "count": {
@@ -5733,7 +3909,6 @@
   },
   "shareViewerExpired": "This share link has expired",
   "shareViewerExpiredLabel": "Expired",
-  "shareViewerFailed": "Failed to load shared recipes",
   "shareViewerNoConnection": "No internet connection",
   "shareViewerHoursRemaining": "{hours}h remaining",
   "@shareViewerHoursRemaining": {
@@ -5751,7 +3926,7 @@
       }
     }
   },
-  "shareViewerRecipeCount": "{count} recipes",
+  "shareViewerRecipeCount": "{count} {count, plural, =1{recipe} other{recipes}}",
   "@shareViewerRecipeCount": {
     "placeholders": {
       "count": {
@@ -5759,7 +3934,7 @@
       }
     }
   },
-  "shareViewerUntitled": "Untitled Recipe",
+  "shareViewerUntitled": "Untitled recipe",
   "subRecipeSheetCopyTitle": "Copy with sub-recipes?",
   "subRecipeSheetMoveTitle": "Move with sub-recipes?",
   "subRecipeSheetDeleteTitle": "Delete recipe and sub-recipes?",
@@ -5817,8 +3992,6 @@
   "communityDownloadSkipSubRecipes": "Skip them",
   "actionMove": "Move",
   "communityDownload": "Download",
-  "exportFullZip": "Full Backup (ZIP)",
-  "exportFullZipSubtitle": "All data + images in a portable archive",
   "importFromFileSubtitle": "Supports .json and .zip backup files",
   "importErrorNoPicker": "The file picker could not be opened. Try again.",
   "importErrorUnreadable": "This backup file could not be read. It may be damaged or incomplete.",
@@ -5828,17 +4001,11 @@
   "exportAdvanced": "Advanced options",
   "exportCurrentCookbookSubtitle": "JSON file of current cookbook only",
   "exportJsonCustom": "Custom JSON export",
-  "editAsText": "Edit as text",
   "editAsList": "Edit as list",
   "stepsBulkEditHint": "Separate each step with a blank line",
-  "stepsBulkEditImagesWarning": "Some step photos may be lost if you change the number of steps.",
   "publishToCommunity": "Publish to community",
   "publishSingleRecipeTitle": "Publish recipe",
-  "publishSingleRecipeBody": "Share this recipe to the community feed. Updates won't sync, so re-publish to push changes.",
-  "publishSingleRecipeAction": "Publish",
-  "publishSingleRecipeSuccess": "Published!",
   "creatorsYouFollow": "Creators you follow",
-  "noCreatorsYouFollow": "Follow creators to see their latest publications here.",
   "shoppingAlsoAddToMealPlan": "Also add to meal plan",
   "shoppingMealPlanAddedCount": "{count, plural, =1{Added 1 recipe to meal plan} other{Added {count} recipes to meal plan}}",
   "@shoppingMealPlanAddedCount": {
@@ -5900,9 +4067,7 @@
       }
     }
   },
-  "publicationUnpublished": "Unpublished",
   "cookModeVoiceTitle": "Voice control",
-  "cookModeVoiceListening": "Listening… say next, back, pause, or set timer",
   "cookModeVoiceUnavailable": "Voice control unavailable on this device",
   "communityRepublishSourceMissing": "Couldn't find the original recipe on this device. Publish it again from the recipe to share an updated version.",
   "importNothingSaved": "Import failed: nothing was saved. Please try again.",
@@ -5934,8 +4099,6 @@
   "communityPublishSingleRecipeOptionSub": "Share one recipe, no cookbook needed",
   "communityPickRecipeToPublish": "Choose a recipe to publish",
   "communitySearchYourRecipes": "Search your recipes…",
-  "chartCompactDonut": "Compact",
-  "nutritionPaletteTitle": "Color palette",
   "paletteClassic": "Classic",
   "paletteWarm": "Warm",
   "paletteCool": "Cool",
@@ -5990,7 +4153,6 @@
   "shareViewerOwnerLapsed": "The owner's subscription is no longer active, so this cookbook can't be shared right now.",
   "shareViewerNotCollab": "This link is a one-time copy, not a live invite.",
   "shareViewerJoinFailed": "Couldn't join. Please try again.",
-  "familyJoinWithCodeOrLink": "Join with code or link",
   "familySignInToUse": "Sign in to create or join a family.",
   "familyInviteMember": "Invite family member",
   "familyInviteSheetTitle": "Invite to {familyName}",
@@ -6056,7 +4218,6 @@
   "familyErrorSubscription": "A Premium plan is required to create a family.",
   "familyErrorFull": "This family is full.",
   "familyErrorAlreadyInFamily": "You're already in a family. Leave it first to join another.",
-  "familyErrorInvalidCode": "That invite code isn't valid. Check it or ask for a new link.",
   "familyJoinScreenTitle": "Family invite",
   "familyJoinPrompt": "Join {familyName}?",
   "@familyJoinPrompt": {
@@ -6115,7 +4276,7 @@
   "familyJoinInvalid": "This family invite isn't valid anymore",
   "familyJoinInvalidHint": "The invite code may have been changed. Ask for a new link, or paste another one.",
   "importLinksNotSaved": "links between recipes could not be saved",
-  "importStoppedSomeFailed": "{imported} of {total} recipes imported, {failed} failed",
+  "importStoppedSomeFailed": "{imported} of {total} {total, plural, =1{recipe} other{recipes}} imported, {failed} failed",
   "@importStoppedSomeFailed": {
     "placeholders": {
       "imported": {
@@ -6238,19 +4399,8 @@
   },
   "deleteAllDataAccountFailed": "Your account could not be deleted, so nothing was deleted. Check your internet connection and try again.",
   "addRecipeSheetTitle": "Add a recipe",
-  "addRecipeSheetSubtitle": "Paste a link from Instagram, TikTok, a website, anywhere.",
-  "addRecipeSheetPlatformLink": "{platform} link",
-  "@addRecipeSheetPlatformLink": {
-    "description": "Chip shown above the link field when a pasted link is recognised, e.g. 'Instagram link'.",
-    "placeholders": {
-      "platform": {
-        "type": "String"
-      }
-    }
-  },
   "addRecipeSheetLinkHint": "Paste a recipe link…",
   "addRecipeSheetPasteFromClipboard": "Paste link from clipboard",
-  "addRecipeSheetImportFromLink": "Import recipe from link",
   "addRecipeSheetImportFrom": "Import from {platform}",
   "@addRecipeSheetImportFrom": {
     "description": "Main button when the pasted link is from a known platform, e.g. 'Import from TikTok'.",
@@ -6261,22 +4411,7 @@
     }
   },
   "addRecipeSheetImportRecipe": "Import recipe",
-  "addRecipeSheetOtherWay": "or another way",
-  "@addRecipeSheetOtherWay": {
-    "description": "Divider label above the other ways to add a recipe (photo, text, file, AI, scan)."
-  },
-  "addRecipeSheetPhoto": "Photo",
-  "addRecipeSheetPasteText": "Paste text",
-  "addRecipeSheetAi": "AI",
-  "addRecipeSheetScan": "Scan",
-  "@addRecipeSheetScan": {
-    "description": "Tile that opens the barcode/QR scanner."
-  },
   "addRecipeSheetHowToImport": "How to import",
-  "addRecipeSheetTypeItIn": "Type it in",
-  "@addRecipeSheetTypeItIn": {
-    "description": "Link that opens an empty recipe to type in by hand."
-  },
   "addRecipeSheetGrabbing": "Grabbing the recipe from {platform}…",
   "@addRecipeSheetGrabbing": {
     "placeholders": {
@@ -6311,10 +4446,6 @@
       }
     }
   },
-  "paywallHeadline": "Sync recipes, cookbooks and more\nwith your family",
-  "@paywallHeadline": {
-    "description": "Paywall headline. The line break keeps it on two balanced lines."
-  },
   "recipeEnhanceWithAi": "Enhance with AI",
   "featureGateRequiresTier": "Requires {tier} or higher",
   "@featureGateRequiresTier": {
@@ -6337,9 +4468,9 @@
       }
     }
   },
-  "gatedFeatureCreatorPage": "Creator Page",
-  "gatedFeatureCustomDomain": "Custom Domain",
-  "storageLimitReachedTitle": "Storage Limit Reached",
+  "gatedFeatureCreatorPage": "Creator page",
+  "gatedFeatureCustomDomain": "Custom domain",
+  "storageLimitReachedTitle": "Storage limit reached",
   "storageLimitReachedBody": "You've used {used} MB of your {limit} limit. Delete some photos or upgrade for more storage.",
   "@storageLimitReachedBody": {
     "description": "{used} is a number of megabytes like 48.5; {limit} is a size like 50 MB.",
@@ -6368,7 +4499,6 @@
   "familySheetInviteWithLink": "Invite with a link",
   "familySheetCreateInviteLink": "Create invite link",
   "familySheetSendCopy": "Send a copy",
-  "familySheetSendCopySubtitle": "A one-time snapshot they can import (expires in 24h)",
   "familySheetInviteCopied": "Invite link copied. Send it to anyone.",
   "familySheetAnyoneCanJoin": "Anyone with this link can join",
   "enhanceCopied": "Copied! Paste it into ChatGPT, Claude, or any AI.",
@@ -6433,7 +4563,7 @@
   "enhanceCompare": "Compare",
   "enhanceAdded": "Added",
   "enhanceRemoved": "Removed",
-  "aiRecipesFound": "{count, plural, =1{1 Recipe Found} other{{count} Recipes Found}}",
+  "aiRecipesFound": "{count, plural, =1{1 recipe found} other{{count} recipes found}}",
   "@aiRecipesFound": {
     "placeholders": {
       "count": {
@@ -6443,9 +4573,9 @@
   },
   "aiCopyPromptHelp": "Copy this prompt, paste it into any AI (ChatGPT, Claude, Gemini) along with your recipe, then paste the response below.",
   "aiWeirdFormatTip": "Have recipes in a weird format? Paste them into any free AI (ChatGPT, Claude, etc.) with this prompt and it'll convert them for you. Works with spreadsheets, emails, screenshots, and more!",
-  "aiPasteResponseTitle": "Paste AI Response",
+  "aiPasteResponseTitle": "Paste AI response",
   "aiTipsBody": "Works with any AI. You can also take a photo of a recipe and paste it with the prompt. If the JSON has errors, ask the AI to fix it.",
-  "nutriSheetReviewTitle": "Nutrition Review",
+  "nutriSheetReviewTitle": "Nutrition review",
   "nutriSheetReviewHint": "Tap ingredients below to change their USDA match or enter values manually.",
   "nutriSheetManuallyEdited": "{count} manually edited",
   "@nutriSheetManuallyEdited": {
@@ -6486,7 +4616,7 @@
       }
     }
   },
-  "nutriSheetLinkedRecipe": "Linked Recipe",
+  "nutriSheetLinkedRecipe": "Linked recipe",
   "nutriSheetRecipesLinked": "{count, plural, =1{1 recipe linked} other{{count} recipes linked}}",
   "@nutriSheetRecipesLinked": {
     "placeholders": {
@@ -6516,13 +4646,13 @@
   "nutriSheetNoDataOpenRecipe": "No nutrition data. Open the recipe to calculate it first.",
   "nutriSheetRecipeScale": "Recipe scale",
   "nutriSheetRecipeScaleHint": "How much of the linked recipe does this ingredient use?",
-  "nutritionFactsTitle": "Nutrition Facts",
-  "recipeEditDetailedNutrition": "Detailed Nutrition",
+  "nutritionFactsTitle": "Nutrition facts",
+  "recipeEditDetailedNutrition": "Detailed nutrition",
   "listGenExitBody": "Are you sure you wish to exit the shopping list generator? Unsaved changes will be lost.",
-  "listGenChooseLinked": "Choose Linked Recipes",
+  "listGenChooseLinked": "Choose linked recipes",
   "listGenChooseLinkedBody": "Some ingredients link to multiple recipes. Select which ones to include.",
-  "listGenSelectIngredients": "Select Ingredients",
-  "listGenReviewAdd": "Review & Add",
+  "listGenSelectIngredients": "Select ingredients",
+  "listGenReviewAdd": "Review & add",
   "listGenInRecipe": "in {recipe}",
   "@listGenInRecipe": {
     "description": "Under an ingredient: the recipe it belongs to.",
@@ -6540,7 +4670,7 @@
       }
     }
   },
-  "listGenSelectedOf": "{selected}/{total} ingredients",
+  "listGenSelectedOf": "{selected}/{total} {total, plural, =1{ingredient} other{ingredients}}",
   "@listGenSelectedOf": {
     "placeholders": {
       "selected": {
@@ -6568,7 +4698,7 @@
     }
   },
   "shoppingSharingStopped": "Sharing stopped",
-  "shoppingStopSharingOnly": "Stop Sharing Only",
+  "shoppingStopSharingOnly": "Stop sharing only",
   "shoppingShopOnInstacart": "Shop on Instacart",
   "shoppingNamedItemRemoved": "{name} removed",
   "@shoppingNamedItemRemoved": {
@@ -6578,7 +4708,7 @@
       }
     }
   },
-  "exportLinkedTitle": "Export Linked Recipes?",
+  "exportLinkedTitle": "Export linked recipes?",
   "exportLinkedBody": "{count, plural, =1{This recipe has 1 linked recipe:} other{This recipe has {count} linked recipes:}}",
   "@exportLinkedBody": {
     "placeholders": {
@@ -6596,8 +4726,8 @@
       }
     }
   },
-  "exportLinkedAll": "Export All",
-  "pdfLinkedRecipes": "Linked Recipes",
+  "exportLinkedAll": "Export all",
+  "pdfLinkedRecipes": "Linked recipes",
   "taxonomyCourseExists": "Course \"{name}\" already exists",
   "@taxonomyCourseExists": {
     "placeholders": {
@@ -6645,16 +4775,10 @@
     }
   },
   "authSignedOut": "Signed out",
-  "accountStatFollowers": "followers",
-  "accountStatFollowing": "following",
   "settingsSwitchedToImported": "Switched to imported cookbook",
-  "resetFailedNothingDeleted": "Reset failed: no data was deleted. ({error})",
+  "resetFailedNothingDeleted": "Reset failed: no data was deleted.",
   "@resetFailedNothingDeleted": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when a reset did not go through"
   },
   "selectedOfTotal": "{selected} of {total}",
   "@selectedOfTotal": {
@@ -6959,27 +5083,6 @@
       }
     }
   },
-  "pantryCookMissingLabel": "Missing:",
-  "@pantryCookMissingLabel": {
-    "description": "Label before the list of ingredients a recipe still needs."
-  },
-  "pantryCookHaveIt": "Have {item}? Tap to add it to your pantry",
-  "@pantryCookHaveIt": {
-    "description": "Tooltip on a missing ingredient: tapping it adds it to the pantry.",
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
-  "pantryCookMoreMissing": "+{count} more",
-  "@pantryCookMoreMissing": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "pantryCookAddMissing": "Add missing",
   "pantryCookAddMissingTooltip": "Add missing to shopping list",
   "pantryCookAddedToPantry": "Added {item} to your pantry",
@@ -7162,8 +5265,6 @@
   "pantryPackFridge": "Fridge basics",
   "pantryPackFresh": "Fresh basics",
   "pantryMoveToNow": "Move to On hand now",
-  "moreKitchen": "Kitchen",
-  "moreMyPantrySubtitle": "What you have on hand and always keep",
   "faqPantryTitle": "How to use your pantry",
   "faqPantrySubtitle": "Keep track of what you have and see what you can cook",
   "faqPantryStep1Title": "Open your pantry",
@@ -7197,7 +5298,6 @@
   "shoppingPutAwayClear": "Remove from list",
   "shoppingPutAwayNothing": "Nothing ticked goes in a pantry",
   "guidesTipTitle": "New here?",
-  "guidesTipBody": "Short guides with pictures show how everything works.",
   "guidesTipOpen": "See the guides",
   "faqPlanTitle": "How to plan your week and shop",
   "faqPlanSubtitle": "Plan meals, make the shopping list, put the food away",
@@ -7208,7 +5308,7 @@
   "faqPlanStep3Title": "Your week at a glance",
   "faqPlanStep3Desc": "Planned meals show on their day with the number of servings. Tap one to open the recipe.",
   "faqPlanStep4Title": "Make the shopping list",
-  "faqPlanStep4Desc": "Tap Groceries. Everything the recipes need is listed, and what is already in your pantry is left unticked. Tap Review & Add.",
+  "faqPlanStep4Desc": "Tap Groceries. Everything the recipes need is listed, and what is already in your pantry is left unticked. Tap Review & add.",
   "faqPlanStep4Tip": "Keep your pantry up to date and the shopping list gets shorter on its own.",
   "faqPlanStep5Title": "Shop",
   "faqPlanStep5Desc": "The list is sorted by aisle. Tap the circle next to an item when it is in your cart.",
@@ -7221,19 +5321,17 @@
   "faqCommStep1Title": "Open Community",
   "faqCommStep1Desc": "Tap Community at the bottom, then Cookbooks to see whole cookbooks instead of single recipes.",
   "faqCommStep2Title": "Download a cookbook",
-  "faqCommStep2Desc": "Open a cookbook and tap Download all. Tap Select Individual Recipes if you only want some.",
+  "faqCommStep2Desc": "Open a cookbook and save all its recipes with the button at the bottom. Tap Choose some if you only want a few.",
   "faqCommStep2Tip": "When the author improves a cookbook you downloaded, the app offers the new version and keeps your own changes.",
   "faqCommStep3Title": "Choose where it goes",
-  "faqCommStep3Desc": "Tap the arrow next to Download all to save it as a New Cookbook or add it to an Existing Cookbook.",
+  "faqCommStep3Desc": "Tap the arrow next to the button to save it as a new cookbook or add it to an existing cookbook.",
   "faqCommStep4Title": "Look before you download",
-  "faqCommStep4Desc": "Tap a recipe for a quick look, or View Full Recipe to see all of it.",
+  "faqCommStep4Desc": "Tap a recipe for a quick look, or View full recipe to see all of it.",
   "faqCommStep5Title": "Share your own",
   "faqCommStep5Desc": "Tap Publish to share one of your cookbooks or recipes with everyone. You need to be signed in.",
   "bulkNutritionAction": "Calculate nutrition",
   "bulkNutritionCookbookSubtitle": "Fill in nutrition for the recipes in this cookbook",
   "bulkNutritionAllCookbooks": "All your cookbooks",
-  "bulkNutritionLibraryTitle": "Calculate nutrition for all recipes",
-  "bulkNutritionLibrarySubtitle": "Fill in nutrition across all your cookbooks",
   "bulkNutritionMissing": "{count, plural, =1{1 recipe has no nutrition yet} other{{count} recipes have no nutrition yet}}",
   "@bulkNutritionMissing": {
     "placeholders": {
@@ -7381,18 +5479,6 @@
       }
     }
   },
-  "pantryCookLineFrom": "{ingredient}: {items}",
-  "@pantryCookLineFrom": {
-    "description": "One line of the tooltip on From your pantry in What can I make?: a recipe's ingredient and the pantry item that covers it.",
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "items": {
-        "type": "String"
-      }
-    }
-  },
   "cookingStopTimer": "Stop timer",
   "@cookingStopTimer": {
     "description": "Tooltip of the stop button on a running timer in cooking mode."
@@ -7526,7 +5612,7 @@
   "@fileImportDamagedZip": {
     "description": "Import > File: a ZIP file that does not open."
   },
-  "fileImportOwnBackup": "This is a Recipe Spellbook backup. Restore it from Settings, Import Data.",
+  "fileImportOwnBackup": "This is a Recipe Spellbook backup. Restore it from Settings, Import data.",
   "@fileImportOwnBackup": {
     "description": "Import > File: a backup of this app found where single recipes were expected."
   },
@@ -7701,19 +5787,15 @@
   "@barcodeRecordIncomplete": {
     "description": "Barcode scan result: the product record has few fields filled in."
   },
-  "importGuidePopularTag": "POPULAR",
-  "@importGuidePopularTag": {
-    "description": "Import guides: tag on the guides of the most used apps."
-  },
   "importGuideOpenInApp": "Open in Recipe Spellbook",
   "@importGuideOpenInApp": {
     "description": "Import guides: title of the step that picks the exported file in this app."
   },
-  "importGuideReviewImport": "Review & Import",
+  "importGuideReviewImport": "Review & import",
   "@importGuideReviewImport": {
     "description": "Import guides: title of the last step."
   },
-  "importGuideExportRecipes": "Export Recipes",
+  "importGuideExportRecipes": "Export recipes",
   "@importGuideExportRecipes": {
     "description": "Import guides: title of the step that exports from the other app."
   },
@@ -7779,7 +5861,7 @@
   },
   "importGuidePaprikaSubtitle": "Import all recipes from Paprika 3 with photos",
   "importGuidePaprikaStep1": "Open Paprika 3 on your device. Go to Settings or the File menu.",
-  "importGuidePaprikaStep2Title": "Export All Recipes",
+  "importGuidePaprikaStep2Title": "Export all recipes",
   "importGuidePaprikaStep2": "Tap \"Export\" and choose \"Paprika Export Format\" (.paprikarecipes). This creates a file with all your recipes and photos.",
   "importGuidePaprikaStep2Tip": "On iOS/Android: Settings > Export. On Desktop: File > Export.",
   "importGuidePaprikaStep4": "Preview your recipes, deselect any you don't want, then tap Import. Photos will be included automatically.",
@@ -7788,7 +5870,7 @@
   "importGuideMelaStep2Tip": "You can also share individual recipes as .melarecipe files.",
   "importGuideMelaStep4": "Preview and import your recipes. Categories will be converted to tags.",
   "importGuideCroutonSubtitle": "Import recipes from Crouton app",
-  "importGuideCroutonStep2Title": "Export Data",
+  "importGuideCroutonStep2Title": "Export data",
   "importGuideCroutonStep2": "Tap \"Export\" to create a .crumb file with all your recipes.",
   "importGuideCroutonStep4": "Preview your recipes and import them. Ingredient sections are preserved.",
   "importGuideRecipeKeeperSubtitle": "Import from Recipe Keeper (ZIP or HTML)",
@@ -8146,10 +6228,6 @@
   "@settingsHomeScreenSubtitle": {
     "description": "Subtitle of the Home screen entry in Settings."
   },
-  "homeSettingsIntro": "Turn off what you do not use to keep Home tidy. The greeting, the search bar and the add button always stay.",
-  "@homeSettingsIntro": {
-    "description": "Top of Settings > Home screen."
-  },
   "homeSettingsGroupPlanning": "Planning",
   "@homeSettingsGroupPlanning": {
     "description": "Group title in Settings > Home screen: the week's meals, the shopping list, what the pantry covers and dinner ideas."
@@ -8162,39 +6240,26 @@
   "@homeSectionLibraryChips": {
     "description": "Home section switch: the All recipes, Favorites and Cookbooks chips under the search bar."
   },
-  "homeSectionLibraryChipsDesc": "All recipes, Favorites and Cookbooks under the search bar",
-  "homeSectionNextSevenDaysDesc": "The meals you planned for the week ahead",
   "homeSectionShoppingList": "Shopping list",
   "@homeSectionShoppingList": {
     "description": "Home section switch: the shopping list at a glance."
   },
-  "homeSectionShoppingListDesc": "How much is still to buy",
-  "homeSectionWhatCanIMakeDesc": "How many recipes your pantry covers",
-  "homeSectionDinnerDesc": "A few dinner ideas, each with a reason",
-  "homeSectionJumpBackInDesc": "Today's meals, pinned and recently viewed recipes",
-  "homeSectionFavoritesDesc": "Your favorite recipes in a row",
   "homeSectionBrowse": "Courses and categories",
   "@homeSectionBrowse": {
     "description": "Home section switch: the course and category chips to browse the cookbook by."
   },
-  "homeSectionBrowseDesc": "Browse the cookbook by course and category",
-  "homeSectionCookbooksDesc": "Your cookbook shelf, to switch with a tap",
-  "homeSectionCravingDesc": "Suggests a recipe for your mood",
   "homeSectionGuides": "Guides tip",
   "@homeSectionGuides": {
     "description": "Home section switch: the New here? card that points to the how-to guides."
   },
-  "homeSectionGuidesDesc": "New here? A card with the how-to guides, until you close it",
   "homeSectionBackup": "Backup reminder",
   "@homeSectionBackup": {
     "description": "Home section switch: the banner shown when cloud sync is off."
   },
-  "homeSectionBackupDesc": "A reminder when cloud sync is off and recipes are not backed up",
   "homeSectionCookbookUpdates": "Cookbook updates",
   "@homeSectionCookbookUpdates": {
     "description": "Home section switch: the Update available notice for a cookbook saved from Community."
   },
-  "homeSectionCookbookUpdatesDesc": "A notice when a cookbook from Community has an update",
   "homeJumpBackInMeals": "Today's planned meals",
   "@homeJumpBackInMeals": {
     "description": "Under Jump back in in Settings > Home screen: show today's planned recipes in it."
@@ -10255,5 +8320,310 @@
   "sharedOnlyFirstFile": "Only the first file is imported. Share the others one at a time.",
   "@sharedOnlyFirstFile": {
     "description": "Shown when several files (not photos) are shared to the app at once; only the first is imported"
+  },
+  "errorTryAgainHint": "Please try again.",
+  "@errorTryAgainHint": {
+    "description": "What to do after an action failed for no known reason. Follows the name of what failed."
+  },
+  "errorDeviceFull": "There is not enough space on this device. Free some up and try again.",
+  "@errorDeviceFull": {
+    "description": "Shown when something could not be saved because the device has no space left"
+  },
+  "communityPublishTooLarge": "This cookbook has too many photos to publish. Leave some out and try again.",
+  "@communityPublishTooLarge": {
+    "description": "Shown when a cookbook has too many megabytes of photos to be published"
+  },
+  "importRecipesUnreadable": "{count, plural, =1{1 recipe in this file could not be read and is not in the list.} other{{count} recipes in this file could not be read and are not in the list.}}",
+  "@importRecipesUnreadable": {
+    "description": "Warning over the import preview: some recipes of the picked file are damaged and are missing from the list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiUntickHint": "Untick any you don't want to import.",
+  "@aiUntickHint": {
+    "description": "AI import, over several found recipes with checkboxes"
+  },
+  "aiKeepCount": "{count} of {total} will be imported.",
+  "@aiKeepCount": {
+    "description": "AI import, how many of the found recipes stay ticked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiNothingSelected": "Nothing selected",
+  "@aiNothingSelected": {
+    "description": "AI import button while no recipe is ticked"
+  },
+  "aiHidePrompt": "Hide prompt",
+  "@aiHidePrompt": {
+    "description": "Link that folds the AI prompt text away"
+  },
+  "aiViewPrompt": "View prompt",
+  "@aiViewPrompt": {
+    "description": "Link that shows the AI prompt text"
+  },
+  "aiIncludeRecipe": "Import {title}",
+  "@aiIncludeRecipe": {
+    "description": "Screen reader text of a ticked checkbox in the AI import",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiLeaveOutRecipe": "Leave out {title}",
+  "@aiLeaveOutRecipe": {
+    "description": "Screen reader text of an unticked checkbox in the AI import",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsDefaultIs": "Default: {system}",
+  "@unitsDefaultIs": {
+    "description": "Under the link to the unit settings; system is US or Metric",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsDefaultOriginal": "Default: always as written",
+  "@unitsDefaultOriginal": {
+    "description": "Under the link to the unit settings when amounts are never converted"
+  },
+  "unitsChangeDefault": "Change the default in settings",
+  "@unitsChangeDefault": {
+    "description": "Link in the unit sheet of a recipe to the settings"
+  },
+  "recipesMovedTo": "{count, plural, =1{Moved to \"{name}\"} other{Moved {count} recipes to \"{name}\"}}",
+  "@recipesMovedTo": {
+    "description": "Snackbar after moving recipes to another cookbook",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesCopiedTo": "{count, plural, =1{Copied to \"{name}\"} other{Copied {count} recipes to \"{name}\"}}",
+  "@recipesCopiedTo": {
+    "description": "Snackbar after copying recipes to another cookbook",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickAccessSortPriority": "Priority",
+  "@quickAccessSortPriority": {
+    "description": "Sort order of the quick access page: planned meals first, then pinned, then recent"
+  },
+  "listGenPickAll": "Choose a recipe for every ingredient",
+  "@listGenPickAll": {
+    "description": "Button of the shopping list builder while a linked recipe is still to be chosen"
+  },
+  "listGenTooManyRecipes": "Only the first {count} recipes are used. Some linked recipes may be missing.",
+  "@listGenTooManyRecipes": {
+    "description": "Warning in the shopping list builder",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listGenLinksTooDeep": "These recipes are linked many levels deep. Some of them may be missing.",
+  "@listGenLinksTooDeep": {
+    "description": "Warning in the shopping list builder: recipes linked in recipes linked in recipes"
+  },
+  "storeListTitle": "Recipe Spellbook shopping list",
+  "@storeListTitle": {
+    "description": "Title of the list the app makes in the shop (Instacart)"
+  },
+  "storeCreatingList": "Creating the list on {store}...",
+  "@storeCreatingList": {
+    "description": "Progress while the list is made in the shop; store is a brand name",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "nutriWarnFiber": "Fiber ({grams} g) seems very high. Most recipes have 5 to 30 g in total.",
+  "@nutriWarnFiber": {
+    "description": "Warning in the nutrition sheet: a value looks wrong",
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnSugar": "Sugar ({sugar} g) is more than all carbs ({carbs} g). Check the ingredient matches.",
+  "@nutriWarnSugar": {
+    "description": "Warning in the nutrition sheet: more sugar than carbohydrates cannot be",
+    "placeholders": {
+      "sugar": {
+        "type": "int"
+      },
+      "carbs": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnProtein": "Protein ({grams} g) is unusually high. Check the ingredient matches.",
+  "@nutriWarnProtein": {
+    "description": "Warning in the nutrition sheet: a value looks wrong",
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnCalories": "The calories do not fit the protein, carbs and fat. Expected about {calories} kcal.",
+  "@nutriWarnCalories": {
+    "description": "Warning in the nutrition sheet: calories do not fit protein, carbs and fat",
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "nutriWarnFat": "Fat ({grams} g) seems high. Check the butter and oil amounts.",
+  "@nutriWarnFat": {
+    "description": "Warning in the nutrition sheet: a value looks wrong",
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "importedFromSource": "Imported from {source}",
+  "@importedFromSource": {
+    "description": "Pill over an imported recipe; source is a site or app name",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "importedFromWeb": "Imported from the web",
+  "@importedFromWeb": {
+    "description": "Pill over a recipe imported from a website"
+  },
+  "backupCollecting": "Collecting data...",
+  "@backupCollecting": {
+    "description": "Progress while a backup is made"
+  },
+  "backupDownloadingPhotos": "{count, plural, =1{Downloading {count} photo...} other{Downloading {count} photos...}}",
+  "@backupDownloadingPhotos": {
+    "description": "Progress while a backup is made: photos that are only in the cloud",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWriting": "Writing data...",
+  "@backupWriting": {
+    "description": "Progress while a backup is made"
+  },
+  "backupCompressing": "Compressing...",
+  "@backupCompressing": {
+    "description": "Progress while a backup is made"
+  },
+  "backupWritingPhotos": "{count, plural, =1{Writing the backup with {count} photo...} other{Writing the backup with {count} photos...}}",
+  "@backupWritingPhotos": {
+    "description": "Progress while the backup file is written",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSaveRecipes": "Save recipes",
+  "@exportSaveRecipes": {
+    "description": "Title of the save dialog for exported recipes"
+  },
+  "exportSaveBackup": "Save full backup",
+  "@exportSaveBackup": {
+    "description": "Title of the save dialog for a full backup"
+  },
+  "exportSubject": "Recipe Spellbook export",
+  "@exportSubject": {
+    "description": "Subject line when exported recipes are shared"
+  },
+  "backupSubject": "Recipe Spellbook full backup",
+  "@backupSubject": {
+    "description": "Subject line when a full backup is shared"
+  },
+  "importedCookbookName": "Imported cookbook",
+  "@importedCookbookName": {
+    "description": "Name for a cookbook in a backup that has none"
+  },
+  "nameImported": "{name} (imported)",
+  "@nameImported": {
+    "description": "Name of an imported cookbook or list when one with that name is here already",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameCopy": "{name} (Copy)",
+  "@nameCopy": {
+    "description": "Title of a duplicated recipe",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityAnonymousChef": "Anonymous chef",
+  "@communityAnonymousChef": {
+    "description": "Shown for a community member who has set no name"
+  },
+  "untitled": "Untitled",
+  "@untitled": {
+    "description": "A cookbook or recipe without a title"
+  },
+  "recipeRestingNote": "Resting or chilling: {time}",
+  "@recipeRestingNote": {
+    "description": "Note added to an imported recipe: the time that is neither prep nor cook",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSomeone": "Someone",
+  "@shareSomeone": {
+    "description": "Who shared something, when no name is known"
+  },
+  "cookbookMember": "Member",
+  "@cookbookMember": {
+    "description": "A member of a shared cookbook without a name"
+  },
+  "guidePictureLabel": "Screenshot: {title}",
+  "@guidePictureLabel": {
+    "description": "Screen reader text of a screenshot in a guide",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

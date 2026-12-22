@@ -16,6 +16,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/duration_format.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/community/author_row.dart';
@@ -314,7 +315,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
         }
       }
     } catch (e) {
-      if (mounted) AppSnackbar.error(context, l10n.communityDownloadFailedError(e.toString()));
+      if (mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.communityDownloadFailed));
     } finally {
       if (mounted) setState(() { _downloading = false; _downloadStatus = ''; });
     }

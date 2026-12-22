@@ -67,6 +67,7 @@ Future<SubRecipeSelectionResult?> showSubRecipeSelectionSheetMulti({
   required SubRecipeAction action,
 }) async {
   final dao = ref.read(recipeDaoProvider);
+  final l10n = AppLocalizations.of(context)!;
   final items = <SubRecipeSelectionItem>[];
   final allParentIdsSet = parentRecipeIds.toSet();
   bool hasAnySubRecipes = false;
@@ -80,7 +81,7 @@ Future<SubRecipeSelectionResult?> showSubRecipeSelectionSheetMulti({
       title: parent.title,
       imagePath: parent.imagePath,
       isParent: true,
-      subtitle: _buildSubtitle(parent),
+      subtitle: _buildSubtitle(l10n, parent),
     ));
 
     final subRecipes = await dao.getLinkedRecipes(parentId);
@@ -104,7 +105,7 @@ Future<SubRecipeSelectionResult?> showSubRecipeSelectionSheetMulti({
         imagePath: sub.imagePath,
         isParent: false,
         usageCount: usageCount,
-        subtitle: _buildSubtitle(sub),
+        subtitle: _buildSubtitle(l10n, sub),
       ));
     }
   }
@@ -128,11 +129,11 @@ Future<SubRecipeSelectionResult?> showSubRecipeSelectionSheetMulti({
   );
 }
 
-String? _buildSubtitle(Recipe r) {
+String? _buildSubtitle(AppLocalizations l10n, Recipe r) {
   final parts = <String>[];
-  if (r.prepTimeMinutes != null) parts.add('${r.prepTimeMinutes}m prep');
-  if (r.cookTimeMinutes != null) parts.add('${r.cookTimeMinutes}m cook');
-  if (r.servings != null) parts.add('${r.servings} srv');
+  if (r.prepTimeMinutes != null) parts.add(l10n.communityPrepTime(r.prepTimeMinutes!));
+  if (r.cookTimeMinutes != null) parts.add(l10n.communityCookTime(r.cookTimeMinutes!));
+  if (r.servings != null) parts.add(l10n.printLabelServes(r.servings!));
   return parts.isEmpty ? null : parts.join(', ');
 }
 

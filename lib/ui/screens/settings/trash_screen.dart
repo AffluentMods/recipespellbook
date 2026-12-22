@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../utils/native_file_image.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
@@ -127,7 +128,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       ),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: deletedRecipesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('${l10n.errorGeneric}: $e')),
+        error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
         data: (recipes) {
           if (recipes.isEmpty && cookbooks.isEmpty) {
             return Center(

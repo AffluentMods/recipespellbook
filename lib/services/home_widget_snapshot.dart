@@ -130,7 +130,8 @@ abstract final class HomeWidgetSnapshot {
       'shopping': {
         'link': WidgetLinks.shopping.toString(),
         'listId': list?.id,
-        'name': list?.name.trim(),
+        // The built-in list, unless it was renamed.
+        'name': list?.id == _builtInListId && list?.name == 'Shopping List' ? labels.shoppingTitle : list?.name.trim(),
         'unchecked': list == null ? 0 : unchecked.length,
         'items': [
           if (list != null)

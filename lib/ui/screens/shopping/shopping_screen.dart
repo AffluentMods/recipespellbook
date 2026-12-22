@@ -58,6 +58,8 @@ import '../../widgets/keycap.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../utils/app_text.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -138,7 +140,7 @@ class _SelectionHeader extends StatelessWidget {
 
 class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   String _currentListId = 'list_default';
-  String _currentListName = 'Shopping List';
+  String _currentListName = AppText.current.defaultShoppingListName;
   ShoppingGroupMode _groupMode = ShoppingGroupMode.section;
   Map<String, String> _userMappings = {};
   // Wide-viewport (nav-rail) slide-in add panel; compact keeps the full-screen
@@ -276,7 +278,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     if (!mounted) return;
     setState(() {
       _currentListId = list.id;
-      _currentListName = list.name;
+      _currentListName = shownListName(AppLocalizations.of(context)!, list.id, list.name);
     });
   }
 
@@ -294,9 +296,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     for (final l in await dao.getAllLists()) {
       if (usable(l)) return l;
     }
-    final name = mounted
-        ? AppLocalizations.of(context)!.defaultShoppingListName
-        : 'Shopping List';
+    final name = AppText.current.defaultShoppingListName;
     final id = 'list_${DateTime.now().millisecondsSinceEpoch}';
     await dao.insertList(ShoppingListsCompanion.insert(
       id: id,
@@ -352,7 +352,9 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         _sharedListCounts = counts;
         _sharedListMembers = members;
       });
-    } catch (_) {}
+    } catch (e) {
+      logError('Shopping', e);
+    }
   }
 
   Future<void> _loadUserMappings() async {
@@ -671,7 +673,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
             ),
             ...lists.map((l) => ListTile(
                   leading: const Icon(Icons.list_alt),
-                  title: Text(l.name),
+                  title: Text(shownListName(AppLocalizations.of(context)!, l.id, l.name)),
                   onTap: () => Navigator.pop(pickCtx, l),
                 )),
           ],
@@ -858,7 +860,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     } catch (e) {
       if (context.mounted) {
         AppSnackbar.dismiss(context);
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.failedToCreateLink));
       }
     }
   }
@@ -912,7 +914,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                   onPressed: () {
                     SharePlus.instance.share(ShareParams(
                       text: link.url,
-                      subject: 'Shared from Recipe Spellbook',
+                      subject: l10n.shareFromApp,
                       sharePositionOrigin: shareOrigin(ctx),
                     ));
                   },
@@ -989,7 +991,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                           ].join('  ·  ');
                           return InkWell(
                             onTap: () {
-                              _setCurrentList(list.id, list.name);
+                              _setCurrentList(list.id, shownListName(AppLocalizations.of(context)!, list.id, list.name));
                               Navigator.pop(ctx);
                             },
                             child: Padding(
@@ -1030,7 +1032,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                                           _setDefaultList(list);
                                         case 'share':
                                           Navigator.pop(ctx);
-                                          _showShareSheet(context, listId: list.id, listName: list.name);
+                                          _showShareSheet(context, listId: list.id, listName: shownListName(AppLocalizations.of(context)!, list.id, list.name));
                                         case 'rename':
                                           _renameList(context, list);
                                         case 'delete':
@@ -1167,7 +1169,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   }
 
   void _renameList(BuildContext context, ShoppingList list) {
-    final controller = TextEditingController(text: list.name);
+    final controller = TextEditingController(text: shownListName(AppLocalizations.of(context)!, list.id, list.name));
     final l10n = AppLocalizations.of(context)!;
     final shoppingDao = ref.read(shoppingDaoProvider);
 
@@ -1203,7 +1205,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
 
     final message = isShared
         ? l10n.shoppingDeleteSharedListConfirm(shareCount)
-        : l10n.shoppingDeleteListConfirm(list.name);
+        : l10n.shoppingDeleteListConfirm(shownListName(l10n, list.id, list.name));
 
     showDialog(
       context: context,
@@ -1536,7 +1538,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        AppSnackbar.info(context, l10n.shoppingExportFailed(e.toString()));
+        AppSnackbar.error(context, l10n.shoppingExportFailed(friendlyReason(l10n, e)));
       }
     }
   }
@@ -1660,7 +1662,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
             ? l10n.shoppingImportedItems(importResult.itemCount)
             : importResult.wrongFile
                 ? l10n.shoppingImportWrongFile
-                : l10n.importFailed(importResult.error ?? importResult.message);
+                : l10n.importFailed(friendlyReason(l10n, importResult.error));
         if (importResult.success && importResult.listId != null) {
           setState(() {
             _currentListId = importResult.listId!;
@@ -1672,7 +1674,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        AppSnackbar.info(context, l10n.importFailed(e.toString()));
+        AppSnackbar.error(context, l10n.importFailed(friendlyReason(l10n, e)));
       }
     }
   }
@@ -2465,7 +2467,7 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
     final result = await GroceryService.sendToStore(
       provider: widget.provider,
       ingredientNames: widget.itemNames,
-      listTitle: 'Recipe Spellbook Shopping List',
+      listTitle: AppText.current.storeListTitle,
       onProgress: (current, total, item) {
         debugPrint('[SendToStore] Progress $current/$total: "$item"');
         if (mounted) {
@@ -3319,7 +3321,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
       if (spinner != null && spinner.isActive) spinner.navigator?.removeRoute(spinner);
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        AppSnackbar.info(context, l10n.shoppingErrorReadingImage(e.toString()));
+        AppSnackbar.error(context, l10n.shoppingErrorReadingImage(friendlyReason(l10n, e)));
       }
     }
   }
@@ -4222,7 +4224,7 @@ void _showShoppingItemEditor(
                         ),
                         ...lists.map((l) => ListTile(
                               leading: const Icon(Icons.list_alt),
-                              title: Text(l.name),
+                              title: Text(shownListName(AppLocalizations.of(context)!, l.id, l.name)),
                               onTap: () => Navigator.pop(pickCtx, l),
                             )),
                       ],

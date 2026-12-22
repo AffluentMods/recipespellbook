@@ -149,4 +149,9 @@ void main() {
       expect(result.uncertainCount, 1);
     });
   });
+
+  test('Chinese corn is corn, not rice', () {
+    expect(translateIngredientToEnglish('玉米', 'zh'), 'corn');
+    expect(translateIngredientToEnglish('米', 'zh'), 'rice');
+  });
 }

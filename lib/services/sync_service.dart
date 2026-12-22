@@ -1343,6 +1343,17 @@ class SyncService {
     // kept server-side when their target already exists).
     _topologicalSortRecipes(recipeMaps);
 
+    // A new install names its starter cookbook in the app's language. While it
+    // is empty it must not rename the one the user has on other devices.
+    final emptyStarters = <String>{};
+    for (final c in cookbooks.where(SeededDefaults.untouchedStarter)) {
+      final any = await (db.select(db.recipes)
+            ..where((r) => r.cookbookId.equals(c.id))
+            ..limit(1))
+          .getSingleOrNull();
+      if (any == null) emptyStarters.add(c.id);
+    }
+
     // ── Small tables: no local updatedAt, so edits are tracked in the journal ──
     Future<List<T>> small<T extends DataClass>(
       TableInfo<Table, T> table,
@@ -1398,7 +1409,10 @@ class SyncService {
         .toList();
 
     return {
-      'cookbooks': cookbooks.where((c) => !foreignCookbooks.contains(c.id)).map(_serializeCookbook).toList(),
+      'cookbooks': [
+        for (final c in cookbooks)
+          if (!foreignCookbooks.contains(c.id)) _serializeCookbook(c, asSeeded: emptyStarters.contains(c.id)),
+      ],
       'recipes': recipeMaps,
       'categories': [for (final c in categories) _serializeCategory(c, touchedCategories[c.id])],
       'customCategories': [
@@ -1963,13 +1977,14 @@ class SyncService {
     return safeIncomingPhoto(path);
   }
 
-  Map<String, dynamic> _serializeCookbook(Cookbook cb) => {
+  /// [asSeeded]: nobody changed it since the install made it, see [_smallStamps].
+  Map<String, dynamic> _serializeCookbook(Cookbook cb, {bool asSeeded = false}) => {
     'id': cb.id,
     'name': cb.name,
     'description': cb.description,
     'imagePath': _sharedCover(cb),
-    'createdAt': _iso(cb.createdAt),
-    'updatedAt': _iso(cb.updatedAt ?? cb.createdAt),
+    'createdAt': _iso(asSeeded ? SeededDefaults.epoch : cb.createdAt),
+    'updatedAt': _iso(asSeeded ? SeededDefaults.epoch : cb.updatedAt ?? cb.createdAt),
     'deletedAt': _iso(cb.deletedAt),
   };
 

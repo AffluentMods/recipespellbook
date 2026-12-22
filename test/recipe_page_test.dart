@@ -270,7 +270,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1100)));
     await tester.pump(const Duration(seconds: 1));
     await _settle(tester);
-    expect(find.textContaining('Timer Done!'), findsOneWidget);
+    expect(find.textContaining('Timer done!'), findsOneWidget);
     expect(find.textContaining('Pie, 1 sec'), findsOneWidget);
     await tester.tap(find.text('OK'));
     await _settle(tester);

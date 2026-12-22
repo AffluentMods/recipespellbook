@@ -438,12 +438,12 @@ class _DesktopListsPane extends ConsumerWidget {
                       selectedIcon: sharedListCounts.containsKey(list.id)
                           ? Icons.people_rounded
                           : (list.isDefault ? Icons.star_rounded : Icons.format_list_bulleted_rounded),
-                      label: list.name,
+                      label: shownListName(AppLocalizations.of(context)!, list.id, list.name),
                       selected: list.id == currentListId,
                       trailing: (counts[list.id] ?? 0) > 0
                           ? RowCount(counts[list.id]!, emphasized: list.id == currentListId)
                           : null,
-                      onTap: () => onSelect(list.id, list.name),
+                      onTap: () => onSelect(list.id, shownListName(AppLocalizations.of(context)!, list.id, list.name)),
                       onSecondaryTap: (pos) => showAppContextMenu(context, pos, [
                         ContextMenuItem(
                           icon: Icons.edit_outlined,
@@ -453,7 +453,7 @@ class _DesktopListsPane extends ConsumerWidget {
                         ContextMenuItem(
                           icon: Icons.ios_share_rounded,
                           label: l10n.actionShare,
-                          onTap: () => onShare(list.id, list.name),
+                          onTap: () => onShare(list.id, shownListName(AppLocalizations.of(context)!, list.id, list.name)),
                         ),
                         if (!list.isDefault)
                           ContextMenuItem(

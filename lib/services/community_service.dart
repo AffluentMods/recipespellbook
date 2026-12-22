@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_service.dart';
 import 'community_blocks.dart';
+import '../utils/friendly_error.dart';
+import '../utils/app_text.dart';
 
 // ════════════════════════════════════════════
 //  CONSTANTS
@@ -32,7 +34,7 @@ class CommunityPublisher {
     avatarUrl: json['avatarUrl'] as String?,
   );
 
-  String get displayName => name ?? 'Anonymous Chef';
+  String get displayName => name ?? AppText.current.communityAnonymousChef;
 }
 
 class CommunityListItem {
@@ -153,7 +155,7 @@ class CommunityDetail {
 
   /// Human-readable download size.
   String get downloadSizeLabel {
-    if (totalImageBytes <= 0) return 'Text only';
+    if (totalImageBytes <= 0) return AppText.current.communityDownloadTextOnly;
     if (totalImageBytes < 1024 * 1024) {
       return '~${(totalImageBytes / 1024).toStringAsFixed(0)} KB';
     }
@@ -215,7 +217,7 @@ class CommunityRecipe {
 
   factory CommunityRecipe.fromJson(Map<String, dynamic> json) => CommunityRecipe(
     id: json['id'] as String?,
-    title: json['title'] as String? ?? 'Untitled',
+    title: json['title'] as String? ?? AppText.current.untitled,
     description: json['description'] as String?,
     servings: json['servings'] as String?,
     prepTimeMinutes: json['prepTimeMinutes'] as int?,
@@ -341,7 +343,7 @@ class CommunityRecipeFeedItem {
     final pub = cb['publisher'] as Map<String, dynamic>? ?? {};
     return CommunityRecipeFeedItem(
       id: json['id'] as String?,
-      title: json['title'] as String? ?? 'Untitled',
+      title: json['title'] as String? ?? AppText.current.untitled,
       description: json['description'] as String?,
       imagePath: json['imagePath'] as String?,
       servings: json['servings']?.toString(),
@@ -362,7 +364,7 @@ class CommunityRecipeFeedItem {
         id: cb['id'] as String? ?? '',
         title: cb['title'] as String? ?? '',
         publisherId: pub['id'] as String?,
-        publisherName: pub['name'] as String? ?? 'Unknown',
+        publisherName: pub['name'] as String? ?? AppText.current.communityAnonymousChef,
         publisherAvatarUrl: pub['avatarUrl'] as String?,
         kind: cb['kind'] as String? ?? 'cookbook',
       ),
@@ -476,7 +478,7 @@ class FollowedCreator {
 
   factory FollowedCreator.fromJson(Map<String, dynamic> json) => FollowedCreator(
     id: json['id'] as String,
-    name: (json['name'] as String?) ?? 'Unknown',
+    name: (json['name'] as String?) ?? AppText.current.communityAnonymousChef,
     avatarUrl: json['avatarUrl'] as String?,
     followedAt: DateTime.tryParse(json['followedAt'] as String? ?? '') ?? DateTime.now(),
     latestPublication: json['latestPublication'] is Map<String, dynamic>
@@ -623,7 +625,7 @@ class CreatorProfile {
 
     return CreatorProfile(
       id: user['id'] as String,
-      name: user['name'] as String? ?? 'Anonymous',
+      name: user['name'] as String? ?? AppText.current.communityAnonymousChef,
       avatarUrl: user['avatarUrl'] as String?,
       memberSince: DateTime.parse(user['memberSince'] as String),
       totalRecipes: stats['totalRecipes'] as int? ?? 0,
@@ -1018,7 +1020,7 @@ class CommunityService {
           'recipeCount': (data['recipes'] as List?)?.length ?? 0,
           'downloadCount': 0, // not returned from download endpoint
           'createdAt': DateTime.now().toIso8601String(),
-          'publisher': data['publisher'] ?? {'id': data['publisherId'] ?? '', 'name': 'Unknown'},
+          'publisher': data['publisher'] ?? {'id': data['publisherId'] ?? '', 'name': AppText.current.communityAnonymousChef},
         });
       }
     } catch (e) {
@@ -1611,7 +1613,9 @@ class CommunityService {
     try {
       final r = await _auth.delete('/v1/community/${Uri.encodeComponent(publicationId)}');
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Community', e);
+    }
     return false;
   }
 
@@ -1649,7 +1653,9 @@ class CommunityService {
         if (note != null) ...{'note': note, 'details': note},
       });
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Community', e);
+    }
     return false;
   }
 

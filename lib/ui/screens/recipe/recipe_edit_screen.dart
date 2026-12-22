@@ -41,6 +41,8 @@ import '../../../services/auth_service.dart';
 import '../../../services/collab_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../utils/duration_format.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/navigation_guard_provider.dart';
 import '../../shell/shell_navigation.dart';
@@ -1247,7 +1249,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         AppSnackbar.info(context, l10n.nutritionCalculated);
       }
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, '${l10n.nutritionCalculationFailed}: $e');
+      if (mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.nutritionCalculationFailed));
     } finally {
       if (mounted) setState(() => _isCalculatingNutrition = false);
     }
@@ -1321,7 +1323,9 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       setState(() {
         _ingredientLinksMap = linksMap;
       });
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
+    }
   }
 
   Future<void> _unlinkRecipeFromIngredient(String ingredientId, String linkedId) async {
@@ -1660,7 +1664,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         // }
       }
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, '${l10n.errorSavingRecipe}: $e');
+      if (mounted) AppSnackbar.error(context, l10n.errorSavingRecipe(friendlyReason(l10n, e)));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -3371,7 +3375,7 @@ class _AvailableRecipeCard extends StatelessWidget {
                           Icon(Icons.schedule, size: 12, color: theme.colorScheme.outline),
                           const SizedBox(width: 4),
                           Text(
-                            _formatTime(totalTime),
+                            formatDurationMinutes(AppLocalizations.of(context)!, totalTime)!,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.outline,
                               fontSize: 11,
@@ -3400,13 +3404,5 @@ class _AvailableRecipeCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _formatTime(int minutes) {
-    if (minutes < 60) return '$minutes min';
-    final hours = minutes ~/ 60;
-    final mins = minutes % 60;
-    if (mins == 0) return '$hours hr';
-    return '$hours hr $mins min';
   }
 }

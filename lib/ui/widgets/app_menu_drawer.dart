@@ -7,6 +7,7 @@ import '../../theme/tokens.dart';
 import '../../ui/screens/import/faq_screen.dart';
 import '../../ui/screens/import/import_guides_screen.dart';
 import '../../utils/responsive_utils.dart';
+import '../../utils/friendly_error.dart';
 import 'app_controls.dart';
 import 'app_snackbar.dart';
 
@@ -22,8 +23,9 @@ Future<void> _launchExternalUrl(BuildContext context, String url) async {
       AppSnackbar.error(context, AppLocalizations.of(context)!.menuDrawerCouldNotOpenUrl(url));
     }
   } catch (e) {
+    logError('Link', e);
     if (context.mounted) {
-      AppSnackbar.error(context, AppLocalizations.of(context)!.menuDrawerCouldNotOpenLink('$e'));
+      AppSnackbar.error(context, AppLocalizations.of(context)!.menuDrawerCouldNotOpenUrl(url));
     }
   }
 }
@@ -35,8 +37,9 @@ Future<void> _launchMailto(BuildContext context, Uri uri) async {
       AppSnackbar.error(context, AppLocalizations.of(context)!.menuDrawerCouldNotOpenEmail);
     }
   } catch (e) {
+    logError('Link', e);
     if (context.mounted) {
-      AppSnackbar.error(context, AppLocalizations.of(context)!.menuDrawerCouldNotOpenEmailError('$e'));
+      AppSnackbar.error(context, AppLocalizations.of(context)!.menuDrawerCouldNotOpenEmail);
     }
   }
 }

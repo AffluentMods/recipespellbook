@@ -6,38 +6,23 @@
   "sectionLabel": "Sectie",
   "stepsSectionsCount": "{steps, plural, =1{1 stap} other{{steps} stappen}}, {sections, plural, =1{1 sectie} other{{sections} secties}}",
   "@@locale": "nl",
-  "@@last_modified": "2026-01-28",
   "appTitle": "Recipe Spellbook",
   "navHome": "Startpagina",
   "navCookbooks": "Kookboeken",
   "navPlanner": "Planner",
   "navShopping": "Boodschappen",
-  "navSettings": "Instellingen",
-  "homeGreeting": "Welkom terug!",
-  "homeQuickAccess": "Snelle toegang",
-  "homeMealPlan": "Maaltijden van vandaag",
-  "homePinnedRecipes": "Vastgezette recepten",
   "homeRecentRecipes": "Recent bekeken",
-  "homeNoMealsPlanned": "Geen maaltijden gepland voor vandaag",
-  "homeNoPinnedRecipes": "Nog geen vastgezette recepten",
-  "homeNoRecentRecipes": "Geen recente recepten",
   "recipesTitle": "Recepten",
   "recipesEmpty": "Nog geen recepten",
   "recipesEmptySubtitle": "Voeg je eerste recept toe om te beginnen",
   "recipeAdd": "Recept toevoegen",
   "recipeEdit": "Recept bewerken",
-  "recipeDelete": "Recept verwijderen",
-  "recipeDeleteConfirm": "Weet je zeker dat je dit recept wilt verwijderen?",
   "recipeFavorite": "Toevoegen aan favorieten",
   "recipeUnfavorite": "Verwijderen uit favorieten",
   "recipePin": "Recept vastzetten",
   "recipeUnpin": "Recept losmaken",
-  "recipeShare": "Recept delen",
-  "recipePrint": "Recept afdrukken",
   "recipeDuplicate": "Recept dupliceren",
-  "recipeAddToMealPlan": "Toevoegen aan maaltijdplan",
   "recipeAddToShoppingList": "Toevoegen aan boodschappenlijst",
-  "recipeStartCooking": "Beginnen met koken",
   "recipeFieldTitle": "Titel",
   "recipeFieldDescription": "Beschrijving",
   "recipeFieldIngredients": "Ingrediënten",
@@ -45,31 +30,18 @@
   "recipeFieldNotes": "Notities",
   "notesTitle": "Notities",
   "recipeFieldServings": "Porties",
-  "recipeFieldPrepTime": "Voorbereidingstijd",
-  "recipeFieldCookTime": "Kooktijd",
-  "recipeFieldTotalTime": "Totale tijd",
   "recipeFieldSource": "Bron",
   "recipeFieldCourse": "Gang",
   "recipeFieldCategory": "Categorie",
   "recipeFieldTags": "Labels",
-  "recipeFieldRating": "Beoordeling",
-  "ratingCommon": "Gewoon",
-  "ratingUncommon": "Ongewoon",
-  "ratingRare": "Zeldzaam",
-  "ratingEpic": "Episch",
-  "ratingLegendary": "Legendarisch",
-  "ratingUnrated": "Niet beoordeeld",
   "minutesAbbrev": "min",
   "hoursAbbrev": "u",
   "servingsUnit": "porties",
   "ingredientsTitle": "Ingrediënten",
   "ingredientsEmpty": "Geen ingrediënten toegevoegd",
-  "ingredientAdd": "Ingrediënt toevoegen",
   "ingredientPlaceholder": "bijv. 2 kopjes bloem",
   "instructionsTitle": "Instructies",
   "instructionsEmpty": "Geen instructies toegevoegd",
-  "instructionAdd": "Stap toevoegen",
-  "instructionPlaceholder": "Beschrijf deze stap...",
   "stepNumber": "Stap {number}",
   "@stepNumber": {
     "placeholders": {
@@ -81,17 +53,8 @@
   "cookbooksTitle": "Kookboeken",
   "cookbooksEmpty": "Nog geen kookboeken",
   "cookbookAdd": "Nieuw kookboek",
-  "cookbookEdit": "Kookboek bewerken",
   "cookbookDelete": "Kookboek verwijderen",
   "cookbookDeleteConfirm": "Dit kookboek en alle recepten verwijderen?",
-  "cookbookRecipeCount": "{count, plural, =0{Geen recepten} =1{1 recept} other{{count} recepten}}",
-  "@cookbookRecipeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "shoppingDeli": "Delicatessen",
   "shoppingCannedGoods": "Blikvoer & Soepen",
   "shoppingCondiments": "Condimenten & Sauzen",
@@ -104,27 +67,13 @@
   "shoppingHousehold": "Huishouden",
   "shoppingPersonalCare": "Persoonlijke verzorging",
   "plannerTitle": "Maaltijdplanner",
-  "plannerEmpty": "Geen maaltijden gepland",
-  "plannerEmptySubtitle": "Tik op + om een maaltijd toe te voegen",
   "plannerAddMeal": "Maaltijd toevoegen",
-  "plannerToday": "Vandaag",
-  "plannerThisWeek": "Deze week",
-  "plannerBreakfast": "Ontbijt",
-  "plannerLunch": "Lunch",
-  "plannerDinner": "Diner",
-  "plannerSnack": "Snack",
-  "shoppingTitle": "Boodschappenlijst",
   "addFirstItem": "Voeg je eerste item toe",
-  "addAMeal": "Maaltijd toevoegen",
   "clearFilters": "Filters wissen",
   "shoppingEmpty": "Je lijst is leeg",
   "shoppingEmptySubtitle": "Voeg items toe of importeer vanuit recepten",
   "shoppingAddItem": "Item toevoegen...",
-  "shoppingCheckedItems": "Aangevinkte items",
   "shoppingClearChecked": "Aangevinkte items verwijderen",
-  "shoppingClearAll": "Alles verwijderen",
-  "shoppingCategories": "Boodschappencategorieën",
-  "shoppingUncategorized": "Ongecategoriseerd",
   "shoppingItemCount": "{count, plural, =0{Geen items} =1{1 item} other{{count} items}}",
   "@shoppingItemCount": {
     "placeholders": {
@@ -137,26 +86,20 @@
   "settingsAppearance": "Uiterlijk",
   "settingsTheme": "Thema",
   "settingsThemeMode": "Theemmodus",
-  "settingsThemeModeSystem": "Systeem",
   "settingsThemeModeLight": "Licht",
   "settingsThemeModeDark": "Donker",
   "settingsLanguage": "Taal",
   "settingsMeasurements": "Maten",
   "settingsMeasurementsUS": "VS (kopjes, oz)",
   "settingsMeasurementsMetric": "Metrisch (ml, g)",
-  "settingsKitchenBuddy": "RPG-modus",
-  "settingsKitchenBuddySubtitle": "Fantasy-stijl tekst en afbeeldingen inschakelen",
   "settingsRecipes": "Recepten",
   "settingsManageCourses": "Gangen beheren",
   "settingsManageCategories": "Categorieën beheren",
   "settingsManageTags": "Labels beheren",
-  "settingsData": "Gegevens",
   "settingsExport": "Gegevens exporteren",
   "settingsExportSubtitle": "Back-up van je recepten",
   "settingsImport": "Gegevens importeren",
   "settingsImportSubtitle": "Herstellen van back-up",
-  "settingsImportFromApps": "Importeren vanuit andere apps",
-  "settingsImportFromAppsSubtitle": "Paprika, Crouton, Mela en meer",
   "settingsAbout": "Over",
   "settingsVersion": "Versie {version}",
   "@settingsVersion": {
@@ -166,33 +109,11 @@
       }
     }
   },
-  "settingsPrivacy": "Privacybeleid",
-  "settingsTerms": "Servicevoorwaarden",
-  "settingsFeedback": "Feedback sturen",
   "importTitle": "Importeren",
-  "importCreate": "Aanmaken",
-  "importCreateSubtitle": "Schrijf je eigen recept",
-  "importSubtitle": "Van URL, afbeelding of bestand",
-  "importChooseMethod": "Hoe wil je je recept toevoegen?",
   "importProgress": "Recept importeren...",
-  "importFromURL": "Van URL",
-  "importFromImage": "Van afbeelding",
   "importFromFile": "Van bestand",
   "importFromText": "Importeren van tekst",
   "importProcessing": "Verwerken...",
-  "importSuccess": "Recept succesvol geïmporteerd",
-  "importError": "Importeren mislukt",
-  "importBulkTitle": "Recepten importeren",
-  "importBulkFound": "{count} recepten gevonden",
-  "@importBulkFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importBulkImportAll": "Alles importeren",
-  "importBulkImportFirst": "Eerste importeren",
   "searchTitle": "Zoeken",
   "searchHint": "Recepten zoeken...",
   "searchNoResults": "Geen recepten gevonden",
@@ -204,7 +125,6 @@
   "actionAdd": "Toevoegen",
   "actionDone": "Klaar",
   "actionClose": "Sluiten",
-  "actionConfirm": "Bevestigen",
   "actionUndo": "Ongedaan maken",
   "actionRetry": "Opnieuw proberen",
   "actionCopy": "Kopiëren",
@@ -214,56 +134,22 @@
   "actionClear": "Wissen",
   "errorGeneric": "Er is iets misgegaan",
   "errorNetwork": "Netwerkfout. Controleer je verbinding.",
-  "errorNotFound": "Niet gevonden",
-  "errorInvalidURL": "Ongeldige URL",
   "successSaved": "Succesvol opgeslagen",
   "successDeleted": "Succesvol verwijderd",
   "successCopied": "Gekopieerd naar klembord",
-  "confirmDeleteTitle": "Verwijdering bevestigen",
   "confirmDeleteMessage": "Deze actie kan niet ongedaan worden gemaakt.",
   "emptyStateTitle": "Hier is nog niets",
-  "emptyStateSubtitle": "Begin door je eerste item toe te voegen",
-  "dateToday": "Vandaag",
-  "dateYesterday": "Gisteren",
   "dateTomorrow": "Morgen",
-  "timeMinutes": "{count} {count, plural, =1{minuut} other{minuten}}",
-  "@timeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHours": "{count} {count, plural, =1{uur} other{uur}}",
-  "@timeHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trashTitle": "Prullenbak",
   "trashEmpty": "Prullenbak is leeg",
   "trashEmptySubtitle": "Verwijderde recepten verschijnen hier 30 dagen lang",
   "trashRestore": "Herstellen",
-  "trashRestored": "hersteld",
   "trashDeletePermanently": "Definitief verwijderen",
   "trashEmptyTrash": "Prullenbak legen",
   "trashEmptyConfirm": "Dit verwijdert alle recepten in de prullenbak definitief. Deze actie kan niet ongedaan worden gemaakt.",
   "trashEmptied": "Prullenbak geleegd",
-  "trashDeleted": "Verwijderd",
-  "trashDeletedToday": "Vandaag verwijderd",
-  "trashDeletedYesterday": "Gisteren verwijderd",
-  "trashDeletedDaysAgo": "{days} dagen geleden verwijderd",
-  "@trashDeletedDaysAgo": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "trashExpiresToday": "Verloopt vandaag",
-  "trashDaysLeft": "Nog {days} dagen",
+  "trashDaysLeft": "Nog {days} {days, plural, one{dag} other{dagen}}",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -271,13 +157,9 @@
       }
     }
   },
-  "cookingModeTitle": "Kookmodus",
   "cookingSetTimer": "Timer instellen",
   "cookingTimerDone": "Timer klaar!",
   "cookingTimerFinished": "Je timer is afgelopen.",
-  "cookingExitTitle": "Kookmodus verlaten?",
-  "cookingExitMessage": "Je voortgang gaat verloren.",
-  "cookingExit": "Verlaten",
   "cookingFinish": "Voltooien",
   "taxonomyAddCourse": "Gang toevoegen",
   "taxonomyEditCourse": "Gang bewerken",
@@ -311,19 +193,8 @@
     }
   },
   "settingsQuickAccess": "Snelle toegang",
-  "settingsPlaceholders": "Standaardafbeeldingen",
   "actionView": "Weergeven",
   "browseViewAll": "Alle recepten bekijken",
-  "browseRecipesTotal": "{count} recepten in totaal",
-  "@browseRecipesTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "browseCourses": "Gangen",
-  "browseCategories": "Categorieën",
   "browseNoCourse": "Zonder gang",
   "browseUncategorized": "Ongecategoriseerd",
   "favoritesTitle": "Favorieten",
@@ -333,66 +204,12 @@
   "recentTitle": "Recent bekeken",
   "recentEmpty": "Geen recente recepten",
   "recentEmptySubtitle": "Recepten die je bekijkt verschijnen hier",
-  "recentJustNow": "Zojuist",
-  "recentMinutesAgo": "{count} min geleden",
-  "@recentMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentHoursAgo": "{count} uur geleden",
-  "@recentHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentYesterday": "Gisteren",
-  "recentDaysAgo": "{count} dagen geleden",
-  "@recentDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importFromUrl": "Importeren van URL",
-  "importUrlHint": "Recept-URL",
-  "importUrlPlaceholder": "https://voorbeeld.nl/recept",
-  "importFetch": "Recept ophalen",
-  "importFetching": "Ophalen...",
   "importPreview": "Voorbeeld",
-  "importRecipeFound": "Recept gevonden!",
-  "importReviewSave": "Bekijken en opslaan",
-  "importEditBeforeSave": "Je kunt het recept bewerken voor het opslaan",
-  "importSupportedSites": "Ondersteunde sites",
-  "importSupportedSitesInfo": "Werkt met de meeste receptsites!",
-  "importFromScan": "Recept scannen",
-  "importFromPdf": "Importeren van PDF",
   "cookbookNew": "Nieuw kookboek",
   "cookbookNameLabel": "Naam kookboek",
   "cookbookNameHint": "bijv. Familierecepten",
-  "cookbookDescLabel": "Beschrijving",
-  "cookbookDescHint": "Een verzameling recepten...",
-  "cookbookAddCover": "Omslag toevoegen",
-  "cookbookTapToAdd": "Tik om omslagafbeelding toe te voegen",
-  "cookbookDeleteTitle": "Kookboek verwijderen?",
-  "cookbookDeleteMessage": "Dit kookboek bevat {count} recepten. Ze worden naar de prullenbak verplaatst.",
-  "@cookbookDeleteMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cookbookCannotDelete": "Je kunt je enige kookboek niet verwijderen",
   "fontSizeTitle": "Tekstgrootte",
-  "fontSizeReset": "Standaard herstellen",
-  "fontSizeSmaller": "Kleinere tekst",
-  "fontSizeLarger": "Grotere tekst",
   "defaultCookbookName": "Mijn recepten",
   "defaultCookbookDescription": "Je persoonlijke receptenverzameling",
   "defaultShoppingListName": "Boodschappenlijst",
@@ -487,82 +304,6 @@
   "convertImperialToMetric": "Imperiaal → Metrisch",
   "convertImperialToMetricDesc": "kopjes → ml, oz → g, tl → ml",
   "convertResetToOriginal": "Herstellen naar origineel",
-  "settingsRecipeLayout": "Receptindeling",
-  "settingsRecipeLayoutDescription": "Kies hoe ingrediënten en instructies worden weergegeven",
-  "settingsRecipeDisplay": "Receptweergave",
-  "layoutStacked": "Gestapeld",
-  "layoutStackedDescription": "Alle inhoud in een scrollbare lijst",
-  "layoutTabbed": "Tabbladen",
-  "layoutTabbedDescription": "Veeg tussen ingrediënten en instructies",
-  "recipeSwipeHint": "Veeg om van sectie te wisselen",
-  "recipeIngredients": "Ingrediënten",
-  "recipeInstructions": "Instructies",
-  "dateNextWeek": "Volgende week",
-  "timeJustNow": "Zojuist",
-  "timeMinutesAgo": "{count, plural, =1{1 minuut geleden} other{{count} minuten geleden}}",
-  "@timeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHoursAgo": "{count, plural, =1{1 uur geleden} other{{count} uur geleden}}",
-  "@timeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeDaysAgo": "{count, plural, =1{1 dag geleden} other{{count} dagen geleden}}",
-  "@timeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeWeeksAgo": "{count, plural, =1{1 week geleden} other{{count} weken geleden}}",
-  "@timeWeeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMonthsAgo": "{count, plural, =1{1 maand geleden} other{{count} maanden geleden}}",
-  "@timeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeYearsAgo": "{count, plural, =1{1 jaar geleden} other{{count} jaar geleden}}",
-  "@timeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInMinutes": "over {count, plural, =1{1 minuut} other{{count} minuten}}",
-  "@timeInMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInHours": "over {count, plural, =1{1 uur} other{{count} uur}}",
-  "@timeInHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "durationMinutes": "{count} min",
   "@durationMinutes": {
     "placeholders": {
@@ -614,14 +355,6 @@
       }
     }
   },
-  "countItems": "{count, plural, =0{Geen items} =1{1 item} other{{count} items}}",
-  "@countItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "countSelected": "{count} geselecteerd",
   "@countSelected": {
     "placeholders": {
@@ -630,83 +363,17 @@
       }
     }
   },
-  "errorGenericTitle": "Fout",
   "errorGenericMessage": "Er is iets misgegaan. Probeer opnieuw.",
-  "errorNetworkTitle": "Verbindingsfout",
   "errorNetworkMessage": "Controleer je verbinding en probeer opnieuw.",
-  "errorNotFoundTitle": "Niet gevonden",
-  "errorNotFoundMessage": "De gevraagde inhoud is niet gevonden.",
-  "errorInvalidUrlTitle": "Ongeldige URL",
-  "errorInvalidUrlMessage": "Voer een geldige URL in die begint met http:// of https://",
-  "errorPermissionDenied": "Toestemming geweigerd",
-  "errorStorageFull": "Opslag vol",
-  "errorFileNotFound": "Bestand niet gevonden",
-  "errorUnsupportedFormat": "Bestandsformaat niet ondersteund",
-  "errorParsingFailed": "Verwerken van inhoud mislukt",
   "errorSaveFailed": "Opslaan mislukt",
   "errorLoadFailed": "Laden mislukt",
-  "errorDeleteFailed": "Verwijderen mislukt",
-  "errorImportFailed": "Importeren mislukt",
   "errorExportFailed": "Exporteren mislukt",
-  "errorCameraAccess": "Kan geen toegang krijgen tot camera",
-  "errorGalleryAccess": "Kan geen toegang krijgen tot galerij",
   "errorTimeout": "Tijdslimiet overschreden",
   "errorServerError": "Serverfout. Probeer later opnieuw.",
-  "errorNoRecipeFound": "Geen recept gevonden op deze pagina",
-  "errorInvalidRecipe": "Ongeldige receptgegevens",
-  "errorDuplicateRecipe": "Dit recept bestaat al",
-  "validationRequired": "Dit veld is verplicht",
-  "validationTooShort": "Moet minimaal {min} tekens bevatten",
-  "@validationTooShort": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationTooLong": "Moet minder dan {max} tekens bevatten",
-  "@validationTooLong": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "validationInvalidEmail": "Voer een geldig e-mailadres in",
-  "validationInvalidUrl": "Voer een geldige URL in",
-  "validationInvalidNumber": "Voer een geldig getal in",
-  "validationMinValue": "Moet minimaal {min} zijn",
-  "@validationMinValue": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationMaxValue": "Moet maximaal {max} zijn",
-  "@validationMaxValue": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "photoTakePhoto": "Foto maken",
   "photoChooseFromGallery": "Kiezen uit galerij",
-  "photoRemoveImage": "Afbeelding verwijderen",
   "shareAsText": "Tekst",
-  "shareAsImage": "Afbeelding",
   "shareAsFile": "Delen als bestand",
-  "shareQrCode": "QR-code recept",
-  "languageSystem": "Systeemstandaard",
-  "languageEnglish": "English",
-  "languageSpanish": "Español",
-  "languageGerman": "Deutsch",
-  "scalingOriginal": "Origineel",
-  "scalingHalf": "Half",
-  "scalingDouble": "Dubbel",
-  "scalingTriple": "Drievoudig",
-  "scalingCustom": "Aangepast",
   "scalingServings": "{count, plural, =1{1 portie} other{{count} porties}}",
   "@scalingServings": {
     "placeholders": {
@@ -716,23 +383,12 @@
     }
   },
   "importRecipe": "Recept importeren",
-  "importFile": "Bestand",
-  "importImage": "Afbeelding",
-  "importPaste": "Plakken",
-  "importPasteUrl": "Recept-URL plakken",
-  "importOr": "OR",
-  "importSupportsFormats": "Ondersteunt exports van Paprika, Mela, JSON en ZIP",
-  "importFromSocialMedia": "Importeer je recepten van elk sociaal medium of elke website.",
   "tagsTitle": "Labels",
   "tagsSelect": "Labels selecteren",
   "tagsNoTags": "Geen labels",
   "tagsCreate": "Label aanmaken",
   "tagsCreateNew": "Nieuw label aanmaken",
   "tagsEnterName": "Labelnaam",
-  "tagsSearch": "Labels zoeken...",
-  "tagsSuggested": "Aanbevolen labels",
-  "tagsRecent": "Recent gebruikt",
-  "tagsAll": "Alle labels",
   "tagVegetarian": "Vegetarisch",
   "tagVegan": "Veganistisch",
   "tagGlutenFree": "Glutenvrij",
@@ -767,15 +423,9 @@
   "tagWinter": "Winter",
   "tagFall": "Herfst",
   "tagSpring": "Lente",
-  "settingsImagePlaceholders": "Standaardafbeeldingen",
-  "settingsImagePlaceholdersSubtitle": "Kies wat er wordt weergegeven als afbeeldingen ontbreken",
-  "settingsQuickAccessSubtitle": "Snelle toegang configureren",
-  "settingsManageCoursesSubtitle": "Gangen toevoegen, bewerken of verwijderen",
-  "settingsManageCategoriesSubtitle": "Categorieën toevoegen, bewerken of verwijderen",
   "settingsShoppingCategories": "Boodschappencategorieën",
   "settingsShoppingCategoriesSubtitle": "Items per afdeling organiseren",
   "shoppingIngredientMappings": "Ingrediëntmappings",
-  "shoppingPriority": "Prioriteit: {priority}",
   "shoppingAddCategory": "Categorie toevoegen",
   "shoppingEditCategory": "Categorie bewerken",
   "shoppingDeleteCategory": "Categorie verwijderen?",
@@ -789,7 +439,7 @@
   },
   "shoppingCategoryName": "Naam",
   "shoppingSearchIngredients": "Ingrediënten zoeken...",
-  "shoppingMappingsInfo": "Tik op categorie om locatie te wijzigen. ({count} mappings)",
+  "shoppingMappingsInfo": "Tik op categorie om locatie te wijzigen. ({count} {count, plural, one{toewijzing} other{toewijzingen}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -805,56 +455,10 @@
       }
     }
   },
-  "shoppingMovedTo": "\"{ingredient}\" verplaatst naar {category}",
-  "@shoppingMovedTo": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingResetToDefault": "\"{ingredient}\" hersteld naar standaard",
-  "@shoppingResetToDefault": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "actionReset": "Herstellen",
-  "@shoppingPriority": {
-    "placeholders": {
-      "priority": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingMappingMoved": "\"{ingredient}\" verplaatst naar {category}",
-  "@shoppingMappingMoved": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingMappingReset": "\"{ingredient}\" hersteld naar standaard",
-  "@shoppingMappingReset": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "addPhoto": "Foto toevoegen",
-  "addPhotoSubtitle": "Tik om te selecteren uit galerij of camera",
   "viewAllRecipes": "Alle recepten bekijken",
-  "recipesTotal": "{count} recepten in totaal",
+  "recipesTotal": "{count} {count, plural, one{recept} other{recepten}} in totaal",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -885,26 +489,15 @@
   "categorySeafood": "Zeevruchten",
   "categorySoup": "Soep",
   "categoryVegetable": "Groente",
-  "or": "of",
-  "and": "en",
-  "wordOf": "van",
-  "items": "items",
   "more": "meer",
   "moreLabel": "Meer",
-  "less": "minder",
   "all": "Alles",
   "none": "Geen",
   "other": "Overig",
   "custom": "Aangepast",
-  "defaultValue": "Standaard",
-  "required": "Verplicht",
-  "optional": "Optioneel",
   "photoChooseGallery": "Kiezen uit galerij",
-  "importFirstRecipe": "Eerste importeren",
-  "importAllRecipes": "Alles importeren",
   "parseRecipe": "Recept verwerken",
   "shareRecipe": "Recept delen",
-  "shareExport": "Exporteren",
   "shareServings": "Porties: {count}",
   "@shareServings": {
     "placeholders": {
@@ -930,34 +523,11 @@
     }
   },
   "shareFromApp": "Gedeeld vanuit Recipe Spellbook ✨",
-  "shareCreatingCard": "Receptkaart aanmaken...",
-  "shareCheckRecipe": "Bekijk dit recept: {title}",
-  "@shareCheckRecipe": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "shareErrorImage": "Fout bij aanmaken afbeelding: {error}",
-  "@shareErrorImage": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "editItem": "Item bewerken",
   "selectAll": "Alles selecteren",
-  "selectNone": "Niets selecteren",
-  "viewPlanner": "Planner bekijken",
-  "planNow": "Nu plannen",
   "loadingText": "Laden...",
-  "errorText": "Fout",
   "errorLoadingMeals": "Fout bij laden maaltijden",
   "readingImage": "Afbeelding lezen...",
   "parsingRecipe": "Recept verwerken...",
-  "noTextInImage": "Geen tekst gevonden in afbeelding",
   "failedProcessImage": "Fout bij verwerken afbeelding: {error}",
   "@failedProcessImage": {
     "placeholders": {
@@ -966,33 +536,9 @@
       }
     }
   },
-  "cookingModeExit": "Kookmodus verlaten",
-  "cookingModeStep": "Stap {current} van {total}",
-  "@cookingModeStep": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "cookingModePrevious": "Vorige",
   "cookingModeNext": "Volgende",
-  "cookingModeFinish": "Voltooien",
-  "cookingModeCompleted": "Recept voltooid!",
-  "cookingModeGreatJob": "Goed gedaan! Eet smakelijk.",
-  "mealPlanBreakfast": "Ontbijt",
-  "mealPlanLunch": "Lunch",
-  "mealPlanDinner": "Diner",
-  "mealPlanSnack": "Snack",
-  "mealPlanAddMeal": "Maaltijd toevoegen",
-  "mealPlanRemove": "Verwijderen uit plan",
-  "mealPlanNoMeals": "Geen maaltijden gepland",
-  "mealPlanTapToAdd": "Tik op + om een maaltijd toe te voegen",
   "thisWeek": "Deze week",
-  "itemName": "Itemnaam",
   "addToShoppingList": "Toevoegen aan boodschappenlijst",
   "addToList": "Toevoegen aan lijst",
   "addedItemsToList": "{count, plural, =1{1 item toegevoegd aan je boodschappenlijst} other{{count} items toegevoegd aan je boodschappenlijst}}",
@@ -1003,36 +549,7 @@
       }
     }
   },
-  "scanToImport": "Scannen om recept te importeren",
-  "xOfY": "{current} van {total}",
-  "@xOfY": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "addItems": "{count} items toevoegen",
-  "@addItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToParse": "Verwerken mislukt: {error}",
-  "@failedToParse": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToImport": "Importeren mislukt: {error}",
-  "groupBy": "Groeperen op",
   "@failedToImport": {
     "placeholders": {
       "error": {
@@ -1042,93 +559,22 @@
   },
   "cookbookHint": "Tik om te selecteren • Lang tikken om te bewerken",
   "rename": "Hernoemen",
-  "renameCookbook": "Kookboek hernoemen",
   "seeAll": "Alles bekijken",
-  "imagePlaceholders": "Vervangende afbeeldingen",
-  "imagePlaceholdersSubtitle": "Kies wat er wordt getoond als een afbeelding ontbreekt",
-  "homeScreenSection": "Startscherm",
-  "quickAccessSubtitle": "Stel in wat er in Snelle toegang verschijnt",
-  "manageCoursesSubtitle": "Gangen toevoegen, bewerken of verwijderen",
-  "manageCategoriesSubtitle": "Categorieën toevoegen, bewerken of verwijderen",
-  "shoppingCategoriesSubtitle": "Items ordenen per gangpad",
-  "syncSection": "Synchronisatie",
   "cloudSync": "Cloudsynchronisatie",
-  "comingSoon": "Binnenkort",
   "resetApp": "App resetten",
-  "resetAppSubtitle": "Alle gegevens permanent verwijderen",
   "trashSubtitle": "Verwijderde recepten (30 dagen bewaard)",
-  "importRecipeTitle": "Recept importeren",
-  "importSocialMedia": "Importeer je recepten van sociale media of elke website.",
-  "pasteRecipeUrl": "Recept-URL plakken",
   "orDivider": "OF",
-  "fileOption": "Bestand",
-  "imageOption": "Afbeelding",
-  "pasteOption": "Plakken",
-  "supportedFormats": "Ondersteunt Paprika, Mela, JSON, ZIP",
   "pasteRecipeTitle": "Recept plakken",
   "pasteRecipeHint": "Plak je recept hier...",
-  "quickAccessHelpIntro": "Deze badges geven aan waarom recepten hier verschijnen:",
-  "quickAccessHelpMealPlan": "Gepland voor vandaag",
-  "quickAccessHelpPinned": "Je hebt dit recept vastgezet",
-  "quickAccessHelpRecent": "Recent bekeken",
-  "openCalendar": "Kalender openen",
-  "editNotes": "Notities bewerken",
-  "addNotesHint": "Notities toevoegen...",
-  "moveToAnotherDay": "Naar andere dag verplaatsen",
-  "addToPlan": "Toevoegen aan plan",
-  "importBulkQuestion": "Wil je alle {count} recepten importeren of individueel selecteren?",
-  "@importBulkQuestion": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importingRecipes": "Recepten importeren...",
-  "importedRecipesCount": "{count} recepten geïmporteerd",
-  "@importedRecipesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "extractingArchive": "Archief uitpakken...",
   "themeSpellbook": "Spellbook",
   "themeForest": "Bos",
   "themeOcean": "Oceaan",
   "themeSunset": "Zonsondergang",
   "themeMidnight": "Middernacht",
   "themeRose": "Roos",
-  "colorTheme": "Kleurthema",
-  "colorThemeSubtitle": "Kies het kleurpalet",
-  "preview": "Voorbeeld",
-  "previewPrimary": "Primair",
-  "previewSecondary": "Secundair",
-  "previewTertiary": "Tertiair",
-  "previewError": "Fout",
-  "placeholderDescription": "Kies wat er wordt weergegeven wanneer recepten of kookboeken geen afbeeldingen hebben.",
-  "recipePlaceholders": "Receptafbeeldingen",
-  "cookbookPlaceholders": "Kookboekafbeeldingen",
-  "defaultImages": "Standaardafbeeldingen",
-  "defaultImagesDescription": "Standaardafbeeldingen van de app voor recepten en kookboeken",
-  "themeBased": "Op thema gebaseerd",
-  "themeBasedDescription": "Verloop met logo op basis van je thema",
-  "groupBySection": "Op afdeling",
-  "groupByRecipe": "Op recept",
-  "groupByUngrouped": "Niet gegroepeerd",
-  "copyAsText": "Kopiëren als tekst",
-  "printList": "Lijst afdrukken",
-  "manageLists": "Lijsten beheren",
   "newList": "Nieuw",
-  "newShoppingList": "Nieuwe boodschappenlijst",
-  "listNameHint": "Lijstnaam",
-  "recipeLayoutSetting": "Indeling",
-  "recipeLayoutSettingSubtitle": "Kies hoe recepten worden weergegeven",
-  "layoutTabbedOption": "Tabbladweergave",
-  "layoutStackedOption": "Gestapelde weergave",
   "nutrientsTitle": "Voedingswaarden",
-  "nutrientsSubtitle": "Voedingsinformatie per portie",
   "addNutrients": "Voedingsinformatie toevoegen",
   "calculateNutrients": "Berekenen van ingrediënten",
   "nutrientsDisclaimer": "Voedingswaarden zijn schattingen.",
@@ -1144,87 +590,40 @@
   "transFat": "Transvet",
   "servingSize": "Portiegrootte",
   "perServing": "Per portie",
-  "calculatingNutrients": "Voedingswaarden berekenen...",
   "nutrientsCalculated": "Voedingswaarden berekend",
-  "nutrientsFailed": "Kan voedingswaarden niet berekenen: {error}",
-  "@nutrientsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumFeature": "Premium functie",
   "exportCurrentCookbook": "Huidig kookboek exporteren",
   "exporting": "Exporteren...",
-  "exportAllCookbooks": "Alle kookboeken exporteren",
   "importing": "Importeren...",
-  "importFromJson": "Importeren van JSON",
-  "importFromJsonSubtitle": "Back-upbestand selecteren",
-  "aboutDescription": "Je magische metgezel voor het organiseren, plannen en koken van heerlijke maaltijden.",
-  "madeWithLove": "Gemaakt met ❤️ voor koks over de hele wereld",
   "resetAppWarning": "Dit verwijdert al je recepten, maaltijdplannen, boodschappenlijsten en instellingen permanent.",
   "actionContinue": "Doorgaan",
   "finalConfirmation": "Definitieve bevestiging",
   "typeDeleteToConfirm": "Typ VERWIJDER ter bevestiging",
   "typeDeleteHint": "VERWIJDER",
   "resetScopeLocal": "lokale gegevens",
-  "resetScopeCloud": "cloudgegevens",
   "resetScopeAll": "alle gegevens en instellingen",
-  "resetEverything": "Alles resetten",
-  "resettingApp": "Resetten...",
-  "appResetSuccess": "App gereset",
-  "resetFailed": "Resetten mislukt",
-  "successAdded": "Succesvol toegevoegd",
-  "selectToday": "Vandaag selecteren",
-  "selectTomorrow": "Morgen selecteren",
-  "addedManually": "Handmatig toegevoegd",
-  "unknownRecipe": "Onbekend recept",
-  "shoppingListEmpty": "Je boodschappenlijst is leeg",
-  "shoppingListEmptyHint": "Voeg items toe of importeer vanuit recepten",
-  "settingsKitchenBuddyActive": "Magische tekst oproepen...",
   "shoppingCheckAll": "Alles aanvinken",
   "shoppingUncheckAll": "Alles uitvinken",
-  "shoppingManageLists": "Lijsten beheren",
   "shoppingNewList": "Nieuwe boodschappenlijst",
   "shoppingListName": "Lijstnaam",
   "shoppingLists": "Boodschappenlijsten",
   "shoppingRenameList": "Lijst hernoemen",
   "shoppingDeleteList": "Lijst verwijderen?",
-  "categoryProduce": "Groente & Fruit",
-  "categoryDairy": "Zuivel",
-  "categoryMeat": "Vlees",
-  "categoryBakery": "Bakkerij",
-  "categoryFrozen": "Diepvries",
-  "categoryBeverages": "Dranken",
-  "categoryPantry": "Voorraadkast",
-  "categorySpices": "Kruiden",
-  "categoryInternational": "Internationaal",
-  "categorySnacks": "Snacks",
-  "categoryOther": "Overig",
-  "from": "van",
-  "deleted": "verwijderd",
-  "currently": "Momenteel in",
-  "autoDetect": "Automatisch detecteren",
   "category": "Categorie",
   "actionNew": "Nieuw",
   "actionCreate": "Aanmaken",
   "tagsAdd": "Label toevoegen",
   "tagsSearchOrCreate": "Label zoeken of aanmaken...",
-  "tagsNoResults": "Geen labels gevonden",
   "color": "Kleur",
   "icon": "Icoon",
   "nutritionTitle": "Voeding",
   "nutritionEmpty": "Geen voedingsgegevens",
-  "nutritionEmptyHint": "Bewerk dit recept en bereken voeding vanuit de ingrediënten",
-  "scaled": "geschaald",
   "nutritionCalculate": "Voeding berekenen",
   "nutritionCalculating": "Berekenen...",
   "nutritionMatchingIngredients": "Ingrediënten koppelen aan USDA-database",
   "nutritionCalculationFailed": "Kan voeding niet berekenen",
   "nutritionDisclaimer": "Voedingswaarden zijn schattingen op basis van USDA-gegevens.",
   "nutritionPerServing": "Per portie",
-  "nutritionServings": "{count} porties",
+  "nutritionServings": "{count} {count, plural, one{portie} other{porties}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -1233,7 +632,6 @@
     }
   },
   "nutritionIngredientBreakdown": "Uitsplitsing per ingrediënt",
-  "nutritionIngredientsMatched": "Gekoppelde ingrediënten",
   "nutritionMatchedCount": "{matched} van {total} gekoppeld",
   "@nutritionMatchedCount": {
     "placeholders": {
@@ -1245,22 +643,11 @@
       }
     }
   },
-  "nutritionUncertainCount": "{count} te controleren",
-  "@nutritionUncertainCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nutritionUncertain": "koppeling controleren",
   "nutritionNotFound": "Geen koppeling gevonden, tik om te zoeken",
   "nutritionRecalculate": "Herberekenen",
-  "nutritionOverwriteTitle": "Voedingsgegevens overschrijven?",
-  "nutritionOverwriteMessage": "Dit recept heeft al voedingsgegevens. Wil je herberekenen?",
   "nutritionCalculated": "Voeding succesvol berekend",
   "nutritionSave": "Voeding opslaan",
-  "nutritionSelectFood": "USDA-voedingsmiddel selecteren",
   "nutritionSearchFood": "Voedingsmiddelen zoeken...",
   "nutritionNoResults": "Geen resultaten",
   "nutritionCalories": "Calorieën",
@@ -1279,8 +666,6 @@
   "nutritionVitaminA": "Vitamine A",
   "nutritionVitaminC": "Vitamine C",
   "nutritionVitaminD": "Vitamine D",
-  "layoutInfoText": "Voedingsgegevens verschijnen in beide indelingen.",
-  "settingsManageTagsSubtitle": "Labels maken en organiseren",
   "nutritionTotal": "Totaal",
   "nutritionAutoCalculate": "Automatisch berekenen",
   "nutritionManualEntry": "Handmatige invoer",
@@ -1298,30 +683,10 @@
   "nutritionApplyManual": "Handmatige waarden toepassen",
   "nutritionTotalRecipe": "Totale voeding recept",
   "nutritionMatchRate": "Koppelingspercentage",
-  "allergySettingsTitle": "Allergieënstellingen",
-  "allergyInfoText": "Selecteer je allergenen. Recipe Spellbook waarschuwt je wanneer recepten deze bevatten.",
-  "allergySelectedCount": "{count} allergenen geselecteerd",
-  "@allergySelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "allergySelectAll": "Alles selecteren",
   "allergyClearAll": "Alles wissen",
-  "allergyMajorTitle": "Belangrijkste allergenen",
-  "allergyMajorSubtitle": "Door de FDA erkende voedselallergenen",
   "allergyAdditionalTitle": "Aanvullende allergenen",
-  "allergyAdditionalSubtitle": "Andere veelvoorkomende voedselgevoeligheden",
-  "allergyWillWarn": "Je wordt gewaarschuwd voor dit allergeen",
   "allergyWarningTitle": "⚠️ Allergiewaarschuwing",
-  "allergyWarningTitlePossible": "⚠️ Mogelijke allergenen",
-  "allergyContains": "Bevat:",
-  "allergyMayContain": "Kan bevatten:",
-  "allergyContainsAllergens": "Bevat allergenen",
   "allergyManageSettings": "Allergieënstellingen beheren",
-  "allergyDetailsTitle": "Allergenendetails",
   "settingsAllergies": "Allergieën",
   "settingsAllergiesSubtitle": "Allergeenwaarschuwingen configureren",
   "allergenMilk": "Melk/Zuivel",
@@ -1341,10 +706,8 @@
   "allergenCorn": "Maïs",
   "allergenNightshades": "Nachtschaden",
   "nutritionCopyFromAuto": "Kopiëren van automatische berekening",
-  "nutritionEstimatedDisclaimer": "Waarden zijn geschat op basis van USDA-gegevens",
   "actionDiscard": "Verwijderen",
   "unsavedChangesTitle": "Niet-opgeslagen wijzigingen",
-  "unsavedChangesMessage": "Je hebt niet-opgeslagen wijzigingen. Wil je ze opslaan?",
   "tagsEmptyTitle": "Geen labels",
   "tagsEmptySubtitle": "Maak labels aan om je recepten te organiseren.",
   "tagsLoadDefaults": "Standaardlabels laden",
@@ -1362,66 +725,19 @@
   "tagsNameLabel": "Labelnaam",
   "tagsIconLabel": "Icoon (emoji)",
   "tagsColorLabel": "Kleur",
-  "settingsRecipeLayoutSubtitle": "Receptweergave aanpassen",
   "shareLink": "Link",
   "shareDocument": "PDF",
   "sharePrint": "Afdrukken",
-  "shareLinkDescription": "Deel een link zodat anderen dit recept kunnen bekijken.",
-  "shareLinkNote": "Ontvangers hebben Recipe Spellbook nodig of kunnen het op het web bekijken.",
   "shareCreatingDocument": "Document aanmaken...",
-  "editLayoutTitle": "Bewerkingsindeling",
-  "editLayoutStacked": "Gestapeld",
-  "editLayoutTabbed": "Tabbladen",
-  "editLayoutStackedDesc": "Alle secties in een scrollbare weergave",
-  "editLayoutTabbedDesc": "Aparte tabbladen voor details, ingrediënten, instructies",
   "tabDetails": "Details",
   "tabIngredients": "Ingrediënten",
   "tabInstructions": "Instructies",
-  "stepImageAdd": "Afbeelding toevoegen",
-  "stepImageChange": "Afbeelding wijzigen",
-  "stepImageRemove": "Afbeelding verwijderen",
-  "stepTimer": "Timer",
-  "stepTimerMinutes": "{minutes} min",
-  "@stepTimerMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeAddToCookbook": "Toevoegen aan kookboek",
-  "recipeMoveToTrash": "Naar prullenbak verplaatsen",
-  "tagsEmpty": "Geen labels",
   "nutritionPerServingLabel": "Per portie",
   "nutritionTotalLabel": "Volledig recept",
-  "trendingRecipes": "Populaire recepten",
-  "addShortcut": "Recipe Spellbook-snelkoppeling toevoegen",
-  "addShortcutSubtitle": "Importeer recepten met één gebaar",
   "importGuides": "Lees onze importgidsen",
-  "useOnDesktop": "Recipe Spellbook gebruiken op desktop",
   "inviteFriends": "Vrienden uitnodigen",
-  "inviteFriendsTitle": "Recipe Spellbook delen",
-  "inviteFriendsSubtitle": "Nodig vrienden en familie uit om samen te koken!",
-  "shareApp": "App delen",
-  "maybeLater": "Misschien later",
-  "createAccount": "Account aanmaken",
-  "upgradeToPremium": "Upgraden naar Premium",
-  "premiumSubtitle": "Ontgrendel synchronisatie, onbeperkte recepten en meer",
-  "leaderboards": "Ranglijsten",
-  "achievements": "Prestaties",
-  "cookingStats": "Kookstatistieken",
-  "stepByStepGuides": "Stap-voor-stap gidsen",
-  "importGuidesSubtitle": "Leer importeren vanuit je favoriete apps en sites",
-  "importFromOtherApps": "Importeren vanuit andere apps",
-  "orderOnline": "Online bestellen",
   "helpTitle": "Help",
-  "navMenu": "Menu",
-  "mealPlanTitle": "Mijn maaltijdplan",
   "noRecipesYet": "Nog geen recepten",
-  "breakfast": "Ontbijt",
-  "lunch": "Lunch",
-  "dinner": "Diner",
-  "snack": "Snack",
   "allergenGluten": "Gluten",
   "allergenChocolate": "Chocolade & Cacao",
   "allergenCaffeine": "Cafeïne",
@@ -1443,21 +759,11 @@
   "allergenRedMeat": "Rood vlees (Alpha-gal)",
   "allergenGelatin": "Gelatine",
   "allergyWarningContains": "Bevat",
-  "allergyDismissForRecipe": "Negeren voor dit recept",
-  "allergyDismissUndo": "Ongedaan maken",
-  "allergyWarningDismissed": "Waarschuwing genegeerd voor dit recept",
   "scaleCustom": "Aangepast",
-  "scaleCustomTitle": "Aangepaste schaal",
-  "scaleCustomHint": "Voer een getal in (bijv. 0,75 voor ¾, 2,5 voor 2½)",
-  "scaleApply": "Toepassen",
   "addStep": "Stap toevoegen",
-  "noInstructionsYet": "Nog geen instructies",
   "addFirstStep": "Eerste stap toevoegen",
   "enterInstruction": "Voer instructie in...",
-  "addStepImage": "Afbeelding toevoegen aan stap",
-  "removeStep": "Stap verwijderen",
   "plannerNoMeals": "Geen maaltijden gepland",
-  "plannerAddMealHint": "Tik op + om een maaltijd toe te voegen",
   "plannerMealAdded": "{recipe} toegevoegd aan {mealType}",
   "@plannerMealAdded": {
     "placeholders": {
@@ -1469,14 +775,8 @@
       }
     }
   },
-  "plannerShareMealPlan": "Maaltijdplan delen",
-  "plannerAddWeekToShopping": "Week toevoegen aan boodschappenlijst",
-  "plannerClearWeek": "Deze week wissen",
-  "plannerClearWeekConfirm": "Dit verwijdert alle geplande maaltijden van deze week.",
   "plannerWeekCleared": "Week gewist",
-  "plannerGoToToday": "Naar vandaag gaan",
   "plannerAddAnother": "Nog een maaltijd toevoegen",
-  "plannerSearchRecipes": "Recepten zoeken...",
   "mealTypeBreakfast": "Ontbijt",
   "mealTypeLunch": "Lunch",
   "mealTypeDinner": "Diner",
@@ -1491,58 +791,15 @@
   },
   "shoppingBySection": "Op afdeling",
   "shoppingByRecipe": "Op recept",
-  "shoppingUngrouped": "Niet gegroepeerd",
   "shoppingOrderOnline": "Online bestellen",
   "shoppingEditItem": "Item bewerken",
   "shoppingItemName": "Itemnaam",
   "shoppingSelectCategory": "Categorie selecteren",
   "shoppingAddedManually": "Handmatig toegevoegd",
-  "shoppingEmptyList": "Je lijst is leeg",
-  "shoppingEmptyHint": "Tik op + om items toe te voegen",
   "shoppingAddHint": "Druk op Enter om toe te voegen, typ dan het volgende",
-  "categoryDeli": "Delicatessen",
-  "categoryBreakfast": "Ontbijt & granen",
-  "categoryCanned": "Conserven & soepen",
-  "categoryCondiments": "Sauzen, smaakmakers & kruiden",
-  "categoryAlcohol": "Bier, wijn & sterke drank",
-  "categoryBaby": "Baby",
-  "categoryBeauty": "Verzorging & beauty",
-  "categoryHousehold": "Huishoudartikelen",
-  "categoryPet": "Huisdieren",
-  "importFromPlatform": "Importeren van {platform}",
-  "@importFromPlatform": {
-    "placeholders": {
-      "platform": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromApp": "Importeren van {app}",
-  "@importFromApp": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "helpAddingRecipes": "Recepten toevoegen",
-  "helpAddingRecipesDesc": "Tik op + in een kookboek om een recept toe te voegen.",
-  "helpImporting": "Importeren vanuit apps",
-  "helpImportingDesc": "Deel een recept vanuit Instagram, TikTok of een website.",
-  "helpMealPlanning": "Maaltijdplanning",
-  "helpMealPlanningDesc": "Tik op het tabblad Planner om je maaltijden voor de week te plannen.",
-  "helpShopping": "Boodschappenlijsten",
-  "helpShoppingDesc": "Voeg ingrediënten toe aan je lijst. Items zijn georganiseerd per afdeling.",
-  "helpSyncing": "Synchronisatie",
-  "helpSyncingDesc": "Met Premium worden je recepten, kookboeken en foto's automatisch gesynchroniseerd op al je apparaten.",
-  "helpContactUs": "Neem contact op",
-  "helpContactUsDesc": "Vragen? Schrijf ons op support@recipespellbook.app",
   "navCommunity": "Community",
-  "navComingSoon": "Binnenkort",
   "mealPlanButton": "Maaltijdplan",
   "groceriesButton": "Boodschappen",
-  "shareButton": "Delen",
-  "scaleRecipeButton": "Schalen",
   "convertUnitsButton": "Omrekenen",
   "allergyDismissTooltip": "Waarschuwing negeren",
   "allergyDisablePrompt": "Deze waarschuwing permanent uitschakelen voor dit recept?",
@@ -1552,55 +809,18 @@
   "recipeDeleted": "Recept naar prullenbak verplaatst",
   "deleteRecipeTitle": "Recept verwijderen",
   "deleteRecipeConfirm": "Weet je zeker dat je dit recept wilt verwijderen? Het wordt naar de prullenbak verplaatst.",
-  "addToShoppingListTitle": "Toevoegen aan boodschappenlijst",
   "viewList": "Lijst bekijken",
-  "selectItems": "Items selecteren",
-  "addToListCount": "{count} items toevoegen",
-  "@addToListCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "yes": "Ja",
   "no": "Nee",
   "cancel": "Annuleren",
   "delete": "Verwijderen",
-  "save": "Opslaan",
   "restore": "Herstellen",
-  "unselectAll": "Selectie opheffen",
   "deleteStep": "Stap verwijderen",
   "deleteSteps": "Stappen verwijderen",
-  "deleteStepConfirm": "Deze stap verwijderen?",
-  "deleteStepsConfirm": "{count} stappen verwijderen?",
-  "@deleteStepsConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "stepSelected": "{count} geselecteerd",
-  "@stepSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selectAllSteps": "Alles selecteren",
-  "gradientBased": "Op verloop gebaseerd",
-  "gradientBasedDescription": "Kleurverloop van je thema",
   "startCooking": "Beginnen met koken",
-  "fontSizeLabel": "Tekstgrootte",
-  "krogerLoginDenied": "Kroger-aanmelding geweigerd: {error}",
+  "krogerLoginDenied": "Kroger-aanmelding geweigerd.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Geen autorisatiecode ontvangen van Kroger.",
   "krogerConnected": "Kroger verbonden! Je kunt items rechtstreeks naar je winkelwagen sturen.",
@@ -1634,14 +854,6 @@
     }
   },
   "productNotFound": "Product niet gevonden",
-  "barcodeNotFound": "Geen product gevonden voor barcode:\n{barcode}",
-  "@barcodeNotFound": {
-    "placeholders": {
-      "barcode": {
-        "type": "String"
-      }
-    }
-  },
   "manualEntryHint": "Je kunt de productnaam handmatig invoeren.",
   "scanAgain": "Opnieuw scannen",
   "enterManually": "Handmatig invoeren",
@@ -1654,19 +866,12 @@
   "nutritionPer100g": "Voeding (per 100g)",
   "findRecipesWithThis": "Recepten vinden met dit product",
   "scanAnother": "Nog een scannen",
-  "exportFormat": "Exportformaat",
   "gotIt": "Begrepen",
   "calendar": "Kalender",
   "today": "Vandaag",
-  "shareMealPlan": "Maaltijdplan delen",
   "addWeekToShoppingList": "Week toevoegen aan lijst",
   "clearThisWeek": "Deze week wissen?",
-  "clearWeekWarning": "Dit verwijdert alle geplande maaltijden van deze week.",
-  "goToToday": "Naar vandaag",
-  "addAnotherMeal": "Nog een maaltijd toevoegen",
   "meal": "Maaltijd",
-  "noMealsPlanned": "Geen maaltijden gepland",
-  "tapToAddMeal": "Tik op + om toe te voegen",
   "addMeal": "Maaltijd toevoegen",
   "addToDay": "Toevoegen aan {dayName}",
   "@addToDay": {
@@ -1681,30 +886,6 @@
   "exitShoppingListGenerator": "Lijstgenerator verlaten?",
   "actionExit": "Verlaten",
   "shoppingListGenerator": "Boodschappenlijstgenerator",
-  "reviewAndAdd": "Bekijken en toevoegen ({count} items)",
-  "@reviewAndAdd": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addItemsToList": "{count} items toevoegen aan lijst",
-  "@addItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addedItemsToShoppingList": "{count} items toegevoegd aan boodschappenlijst",
-  "@addedItemsToShoppingList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "createNewList": "Nieuwe lijst aanmaken",
   "listName": "Lijstnaam",
   "manage": "Beheren",
@@ -1713,19 +894,8 @@
   "whatToDelete": "Wat wil je verwijderen?",
   "localData": "Lokale gegevens",
   "localDataDesc": "Recepten, kookboeken, maaltijdplannen, boodschappenlijsten op dit apparaat",
-  "cloudData": "Cloudgegevens",
-  "cloudDataDesc": "Binnenkort: Cloud sync nog niet beschikbaar",
   "allData": "Alle gegevens",
   "allDataDesc": "Verwijdert ALLES permanent: lokale gegevens, cloudgegevens en je account. Een volledig nieuwe start.",
-  "permanentDeleteWarning": "Dit verwijdert {scope} permanent. Deze actie kan niet ongedaan worden gemaakt.",
-  "@permanentDeleteWarning": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "dataResetComplete": "Gegevens reset voltooid",
   "noThanks": "Nee bedankt",
   "importFailed": "Importeren mislukt: {error}",
   "@importFailed": {
@@ -1735,24 +905,15 @@
       }
     }
   },
-  "yesAddThem": "Ja, toevoegen",
   "nutritionDisplay": "Voedingsweergave",
   "nutritionDisplaySubtitle": "Grafiekstijl, zichtbare voedingsstoffen",
-  "storeIntegrations": "Wintelintegraties",
-  "instacart": "Instacart",
   "kroger": "Kroger",
   "connected": "Verbonden",
-  "setCustomApiKey": "Aangepaste API-sleutel instellen",
-  "useOwnInstacartKey": "Je eigen Instacart Connect-sleutel gebruiken",
-  "instacartApiKey": "Instacart API-sleutel",
-  "resetToDefaultKey": "Herstellen naar standaardsleutel",
-  "removeCustomKey": "Aangepaste sleutel verwijderen",
   "signInToKroger": "Inloggen bij Kroger",
   "connectToAddItems": "Verbind om items aan je winkelwagen toe te voegen",
   "setPreferredStore": "Voorkeurwinkel instellen",
   "searchByZipCode": "Zoeken op postcode",
   "disconnect": "Verbinding verbreken",
-  "apiKeySaved": "API-sleutel opgeslagen",
   "findYourKrogerStore": "Je Kroger-winkel vinden",
   "enterZipCode": "Postcode invoeren",
   "storeSet": "Winkel ingesteld: {name}",
@@ -1763,80 +924,25 @@
       }
     }
   },
-  "menuImportSubtitle": "Instagram, TikTok, websites...",
-  "menuSyncToMobile": "Synchroniseren naar mobiel",
-  "menuSyncToDesktop": "Synchroniseren naar desktop",
-  "menuTransferToPhone": "Gegevens overzetten naar je telefoon",
-  "menuTransferToDevice": "Gegevens overzetten naar ander apparaat",
-  "menuProfile": "Profiel",
-  "menuProfileSubtitle": "Je statistieken en voortgang bekijken",
-  "menuAchievementsSubtitle": "Beloningen ontgrendelen",
-  "menuCosmetics": "Cosmetica",
-  "menuCosmeticsSubtitle": "Je uiterlijk aanpassen",
-  "menuLeaderboardsSubtitle": "Concurreren met anderen",
-  "menuBossBattles": "Bosggevechten",
-  "menuBossBattlesSubtitle": "Epische kookuitdagingen",
-  "menuImportRecipes": "Recepten importeren",
   "menuHelpSupport": "Help & Ondersteuning",
-  "menuAppVersion": "Recipe Spellbook v{version}",
-  "@menuAppVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "menuShareApp": "Recipe Spellbook delen",
-  "menuShareSubtitle": "Nodig vrienden en familie uit om samen te koken!",
   "menuShareMessage": "Bekijk Recipe Spellbook - de beste recepten-app! https://recipespellbook.app/get",
   "signIn": "Inloggen",
-  "helpFromWebsite": "Van een website",
-  "helpFromWebsiteDesc": "Tik op + in een kookboek en plak een recept-URL.",
-  "helpFromSocial": "Van Instagram of TikTok",
-  "helpFromSocialDesc": "Kopieer de link van een receptpost, tik op + en plak.",
-  "helpFromPhoto": "Van een foto",
-  "helpFromPhotoDesc": "Maak een foto van een recept in een boek. Tik op + en kies Afbeelding.",
-  "helpFromPdf": "Van een PDF",
-  "helpFromPdfDesc": "Tik op + en kies Bestand om een PDF te importeren.",
-  "helpFromText": "Van tekst",
-  "helpFromTextDesc": "Kopieer recepttekst, tik op + en dan Plakken.",
-  "helpFromPaprika": "Van Paprika",
-  "helpFromPaprikaDesc": "Ga in Paprika naar Exporteren en kies HTML-formaat.",
-  "helpFromOtherApps": "Van andere apps",
-  "helpFromOtherAppsDesc": "De meeste recepten-apps kunnen exporteren als HTML of tekst.",
-  "helpCloudSync": "Cloudsynchronisatie",
   "accountTitle": "Account",
   "accountCloudSync": "Cloudsynchronisatie",
   "accountSyncNow": "Nu synchroniseren",
-  "accountIntegrations": "Integraties",
-  "accountDangerZone": "Gevarenzone",
   "purchasesRestored": "Aankopen succesvol hersteld!",
   "noPurchasesFound": "Geen eerdere aankopen gevonden.",
   "restoreFailed": "Herstel mislukt. Probeer het opnieuw.",
-  "restorePurchasesLong": "Aankopen herstellen",
   "cancelled": "Geannuleerd",
   "accessUntil": "toegang tot",
   "renews": "Verlenging",
-  "plan": "Plan",
-  "upgradeDescription": "Ontgrendel cloudsynchronisatie, slim importeren en meer.",
   "syncDescription": "Houd je recepten gesynchroniseerd tussen apparaten.",
-  "sync": "Synchroniseren",
   "signInToSync": "Inloggen om te synchroniseren",
-  "signInSyncDesc": "Maak back-up van je recepten, synchroniseer op meerdere apparaten en ontgrendel premium functies.",
   "continueWithGoogle": "Doorgaan met Google",
   "continueWithApple": "Doorgaan met Apple",
   "signOut": "Uitloggen",
-  "signOutQuestion": "Uitloggen?",
-  "signOutDesc": "Je recepten blijven op dit apparaat.",
   "deleteAccount": "Account verwijderen",
-  "deleteAccountQuestion": "Account verwijderen?",
-  "deleteAccountDesc": "Dit verwijdert je account en alle gesynchroniseerde gegevens permanent.\n\nLokaal opgeslagen recepten worden NIET verwijderd.",
-  "deletePermanently": "Permanent verwijderen",
   "deleteAccountFailed": "Account verwijderen mislukt.",
-  "signInToApp": "Inloggen bij Recipe Spellbook",
-  "signInSyncLong": "Synchroniseer je recepten, ontgrendel cloud-back-up en toegang tot Pro-functies.",
-  "recipesStayOnDevice": "Je recepten blijven op dit apparaat, ook zonder account.",
-  "upgradeToPro": "Upgraden naar Pro",
   "affluentLabsPro": "Affluent Labs Pro",
   "cancelledAccessUntil": "Geannuleerd: toegang tot {date}",
   "@cancelledAccessUntil": {
@@ -1856,20 +962,6 @@
     }
   },
   "manageSubscription": "Abonnement beheren",
-  "tierPremium": "Premium",
-  "tierStandard": "Standaard",
-  "tierBasic": "Basis",
-  "tierFree": "Gratis",
-  "tierPlan": "Plan {tier}",
-  "@tierPlan": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeArrow": "Upgraden →",
-  "syncNow": "Nu synchroniseren",
   "syncing": "Synchroniseren...",
   "lastSynced": "Laatste sync {time}",
   "@lastSynced": {
@@ -1879,28 +971,12 @@
       }
     }
   },
-  "notYetSynced": "Nog niet gesynchroniseerd",
-  "cloudSyncSection": "CLOUD SYNC",
   "noRecipesPlannedThisWeek": "Geen recepten gepland deze week",
-  "todayBadge": "VANDAAG",
   "noCourseAssigned": "Geen gang",
   "uncategorized": "Ongecategoriseerd",
   "allRecipesHaveCourse": "Alle recepten hebben een gang!",
   "allRecipesCategorized": "Alle recepten zijn gecategoriseerd!",
   "greatJobOrganizing": "Goed georganiseerd!",
-  "countOfTotal": "{count} van {total}",
-  "@countOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "tapToAssignCourse": "Tik om gang toe te wijzen",
-  "tapToAssignCategory": "Tik om categorie toe te wijzen",
   "deleteCountRecipes": "{count} {count, plural, =1{recept} other{recepten}} verwijderen?",
   "@deleteCountRecipes": {
     "placeholders": {
@@ -1919,14 +995,6 @@
   },
   "setCourse": "Gang instellen",
   "setCategory": "Categorie instellen",
-  "courseSetForCount": "Gang ingesteld voor {count} {count, plural, =1{recept} other{recepten}}",
-  "@courseSetForCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "categorySetForCount": "Categorie ingesteld voor {count} {count, plural, =1{recept} other{recepten}}",
   "@categorySetForCount": {
     "placeholders": {
@@ -1946,41 +1014,18 @@
   "bulkCourse": "Gang",
   "bulkCategory": "Categorie",
   "bulkFavorite": "Favoriet",
-  "aiImportTitle": "Importeren via AI",
   "aiCopyPrompt": "Prompt kopiëren",
-  "aiCopyPromptSubtitle": "Plak dit in ChatGPT, Claude, Gemini of een AI naar keuze met je recept.",
   "aiCopied": "Gekopieerd!",
-  "aiCopyToClipboard": "Prompt kopiëren",
-  "aiPreviewPrompt": "Prompt bekijken",
-  "aiPasteOutput": "AI-uitvoer plakken",
-  "aiPasteSubtitle": "Plak de JSON van de AI of importeer een .json-bestand.",
-  "aiPasteFirst": "Plak of laad eerst de JSON.",
-  "aiFailedReadFile": "Fout bij lezen bestand: {error}",
-  "@aiFailedReadFile": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "aiUntitledRecipe": "Recept zonder titel",
   "aiImporting": "Importeren...",
   "aiImportToCookbook": "Importeren naar kookboek",
-  "aiImportSuccess": "Recept succesvol geïmporteerd!",
-  "aiPreviewImport": "Bekijken en importeren",
-  "aiPromptCopied": "Prompt gekopieerd! Plak het in een AI met je recept.",
   "aiLoadJsonFile": ".json-bestand laden",
-  "aiPaste": "Plakken",
   "aiTipsTitle": "Tips",
-  "aiTip1": "Werkt met ChatGPT, Claude, Gemini, Copilot of elke AI",
-  "aiTip2": "Je kunt ook een foto van een recept maken en met de prompt plakken",
-  "aiTip3": "AI zet handgeschreven, gedrukte of webrecepten om",
-  "aiTip4": "Als de JSON fouten bevat, vraag de AI dit te corrigeren",
-  "aiServingsLabel": "{count} porties",
+  "aiServingsLabel": "{count} {count, plural, one{portie} other{porties}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2021,31 +1066,9 @@
   "restoreAllWarningsQuestion": "Alle waarschuwingen herstellen?",
   "restoreAll": "Alles herstellen",
   "allWarningsRestored": "Alle waarschuwingen hersteld",
-  "dismissedWarnings": "{count} genegeerd",
-  "@dismissedWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoringPurchases": "Aankopen herstellen...",
-  "restorePurchases": "Herstellen",
-  "compareAllPlans": "Alle plannen vergelijken",
-  "oneTimeTab": "Eenmalig",
-  "payOnceKeepForever": "Eén keer betalen, voor altijd behouden",
-  "cloudSyncFeature": "Cloud Sync",
-  "cloudSyncFamilyFeature": "Cloud Sync+",
   "unableToLoadProducts": "Kan producten niet laden.",
   "noOfferingsAvailable": "Geen aanbiedingen beschikbaar.",
-  "purchaseFailed": "Aankoop mislukt: {error}",
-  "@purchaseFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "hintProductExample": "bijv. Biologische tomatensaus",
   "previewPhoto": "Foto bekijken",
   "retake": "Opnieuw maken",
@@ -2053,13 +1076,9 @@
   "takePhoto": "Foto maken",
   "chooseFromGallery": "Kiezen uit galerij",
   "removeImage": "Afbeelding verwijderen",
-  "tipsPlaceholder": "Tips, variaties, bewaarinstructies...",
   "totalCalories": "Totaal calorieën",
   "caloriesPerServing": "Cal./portie",
-  "totalNutrition": "Totaal",
   "linkRecipe": "Recept koppelen",
-  "addIngredient": "Ingrediënt toevoegen",
-  "searchRecipesToLink": "Recepten zoeken om te koppelen...",
   "linkToIngredient": "Koppelen aan \"{name}\"",
   "@linkToIngredient": {
     "placeholders": {
@@ -2076,47 +1095,10 @@
       }
     }
   },
-  "deleteSelectedCount": "{count} verwijderen",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "takeAPhoto": "Een foto maken",
   "defaultLabel": "Standaard",
   "scaleRecipe": "Recept schalen",
   "scaleHint": "bijv. 2,5",
   "badgePinned": "Vastgezet",
-  "badgeRecentlyViewed": "Recent bekeken",
-  "displayOptions": "Weergaveopties",
-  "showMealPlan": "Maaltijdplan weergeven",
-  "showMealPlanSubtitle": "Geplande recepten voor vandaag weergeven",
-  "showPinnedRecipes": "Vastgezette recepten weergeven",
-  "showPinnedSubtitle": "Vastgezette recepten weergeven",
-  "showRecentHistory": "Recente geschiedenis weergeven",
-  "showRecentSubtitle": "Recent bekeken recepten weergeven",
-  "versionLabel": "Versie {version}",
-  "@versionLabel": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "measurementsUS": "kopjes, lepels, ons, °F",
-  "measurementsMetric": "milliliters, gram, °C",
-  "defaultRecipesImported": "{count} standaardrecepten geïmporteerd!",
-  "@defaultRecipesImported": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingListGeneratorTitle": "Boodschappenlijstgenerator",
-  "exitShoppingListGeneratorQuestion": "Generator verlaten?",
   "reviewAndAddItems": "{count, plural, =1{Bekijken en toevoegen (1 item)} other{Bekijken en toevoegen ({count} items)}}",
   "@reviewAndAddItems": {
     "placeholders": {
@@ -2125,65 +1107,9 @@
       }
     }
   },
-  "addedTotalItemsToList": "{count} items toegevoegd aan lijst",
-  "@addedTotalItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scaleMultiplier": "{scale}x",
-  "@scaleMultiplier": {
-    "placeholders": {
-      "scale": {
-        "type": "String"
-      }
-    }
-  },
-  "printIngredients": "Ingrediënten",
-  "printInstructions": "Instructies",
-  "printNotes": "Notities",
-  "printPrep": "Voorbereiding: {minutes} min",
-  "@printPrep": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printCook": "Kooktijd: {minutes} min",
-  "@printCook": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printFooter": "Afgedrukt vanuit Recipe Spellbook",
-  "printPage": "Pagina {current} van {total}",
-  "@printPage": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "menuNavigation": "NAVIGATIE",
-  "menuImport": "IMPORTEREN",
-  "menuKitchenBuddyMode": "RPG-MODUS",
-  "menuSocial": "SOCIAAL",
-  "menuApp": "APP",
-  "historyCount": "Geschiedenisaantal",
-  "historyCountSubtitle": "Maximum aantal recente recepten om weer te geven",
   "restoreAllWarningsDesc": "Dit heractiveer allergiewaarschuwingen voor alle recepten.",
   "signInToContinue": "Inloggen om door te gaan",
   "signInForPurchaseDesc": "Een account is vereist voor aankoop.",
-  "menuAchievements": "Prestaties",
-  "menuLeaderboards": "Ranglijsten",
   "requiresPremium": "Premium vereist",
   "deleteCount": "{count} verwijderen",
   "@deleteCount": {
@@ -2205,7 +1131,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "{count} recept(en) verwijderen?",
+  "deleteRecipesConfirm": "{count} {count, plural, one{recept} other{recepten}} verwijderen?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2213,7 +1139,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Gang ingesteld voor {count} recept(en)",
+  "courseSetForRecipes": "Gang ingesteld voor {count} {count, plural, one{recept} other{recepten}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2234,10 +1160,6 @@
   "paste": "Plakken",
   "previewAndImport": "Bekijken en importeren",
   "signInDescription": "Sla je recepten op, synchroniseer op meerdere apparaten.",
-  "signOutConfirmTitle": "Uitloggen?",
-  "signOutConfirmMessage": "Je recepten blijven op dit apparaat.",
-  "deleteAccountConfirmTitle": "Account verwijderen?",
-  "deleteAccountConfirmMessage": "Dit verwijdert je account permanent.\n\nLokale recepten worden NIET verwijderd.",
   "planLabel": "Plan {label}",
   "@planLabel": {
     "placeholders": {
@@ -2254,53 +1176,14 @@
       }
     }
   },
-  "recipesMovedToTrash": "{count} recept(en) naar prullenbak verplaatst",
-  "@recipesMovedToTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recipesFavorited": "{count} recept(en) toegevoegd aan favorieten",
-  "upgradeRecipeSpellbook": "Recipe Spellbook upgraden",
-  "choosePlanSubtitle": "Kies het juiste plan voor jouw keuken",
-  "bestValue": "BESTE WAARDE",
-  "save16Badge": "BESPAAR 16%",
-  "monthly": "Maandelijks",
+  "recipesFavorited": "{count} {count, plural, one{recept} other{recepten}} toegevoegd aan favorieten",
   "signInRequiredBeforePurchase": "Inloggen vereist voor aankoop",
-  "terms": "Voorwaarden",
-  "privacy": "Privacy",
-  "comparePlans": "Plannen vergelijken",
-  "featureCloudSyncPersonal": "Cloud sync (persoonlijk)",
-  "featurePhotosOnSteps": "Foto's bij stappen",
-  "featureCloudStorageLimited": "Cloudopslag: beperkt",
-  "featureCloudStorage": "Cloudopslag",
-  "featureAutoBackups": "Automatische back-ups",
-  "featureFamilySharing5": "Gezinsdeling (30 leden)",
-  "featureSharedLists": "Gedeelde boodschappenlijsten",
-  "featureSharedCookbooks": "Gedeelde kookboeken",
-  "featureSharedMealPlan": "Gedeeld maaltijdplan",
-  "featureFamilySharing10": "Gezinsdeling (10 leden)",
-  "featurePrioritySync": "Prioriteitssynchronisatie",
-  "featureFutureAdvanced": "Toekomstige geavanceerde functies inbegrepen",
-  "tierCloudSync": "Cloud\nSync",
-  "tierCloudSyncPlus": "Cloud\nSync+",
-  "comparePrice": "Prijs",
-  "compareDeviceTransfer": "Apparaatoverdracht",
-  "qrCode": "QR-code",
-  "cloud": "Cloud",
-  "comparePhotoStorage": "Fotoopslag",
   "compareStepPhotos": "Stap-foto's",
-  "compareFamilySharing": "Gezinsdeling",
   "compareSharedLists": "Gedeelde lijsten",
   "compareSharedCookbooks": "Gedeelde kookboeken",
   "compareSharedMealPlan": "Gedeeld maaltijdplan",
   "compareBackups": "Back-ups",
-  "printOf": "van",
   "printRecipe": "Afdrukken",
-  "stackedLayout": "Gestapelde indeling",
-  "tabbedLayout": "Tabbladindeling",
   "printLabelIngredients": "Ingrediënten",
   "printLabelInstructions": "Instructies",
   "printLabelNotes": "Notities",
@@ -2315,23 +1198,11 @@
   "ingredientPreview": "Ingrediëntenvoorbeeld",
   "resetToDefault": "Standaard herstellen",
   "learnMore": "Meer informatie",
-  "retry": "Opnieuw proberen",
   "upgrade": "Upgraden",
   "cookingMode": "Kookmodus",
   "mealTypeDessert": "Dessert",
-  "noContentToSave": "Geen inhoud om op te slaan",
-  "recipeSaved": "Recept opgeslagen!",
   "qrScanningMobileOnly": "QR-scannen is alleen beschikbaar op mobiel.",
-  "communityComingSoon": "Communityfuncties komen binnenkort!",
-  "somethingWentWrong": "Er is iets misgegaan: {error}",
-  "@somethingWentWrong": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "starterRecipesAdded": "{count} startersrecepten toegevoegd! 🎉",
+  "starterRecipesAdded": "{count} {count, plural, one{startersrecept} other{startersrecepten}} toegevoegd! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -2354,7 +1225,6 @@
   "noItemsFoundInText": "Geen items gevonden in tekst",
   "noTextFoundInImage": "Geen tekst gevonden in afbeelding",
   "addDayToShoppingList": "Dag toevoegen aan lijst",
-  "sendDayToShoppingList": "Dag sturen naar lijst",
   "sectionSchedule": "Planning",
   "sectionMeal": "Maaltijd",
   "changeTime": "Tijd wijzigen",
@@ -2372,7 +1242,6 @@
   },
   "actionRemove": "Verwijderen",
   "plannerMealRemoved": "Maaltijd verwijderd",
-  "weekStartsOn": "Week begint op",
   "monday": "Maandag",
   "saturday": "Zaterdag",
   "sunday": "Zondag",
@@ -2380,16 +1249,8 @@
   "ingredientHeaderHint": "bijv. Voor de saus",
   "settingsWeekStartDay": "Week begint op",
   "settingsSurpriseMe": "'Verras me'-kaart tonen",
-  "settingsSurpriseMeSubtitle": "Receptsuggestiekaart op het startscherm tonen",
   "settingsNotifications": "Meldingen",
-  "settingsNotifCooking": "Kookherinneringen",
-  "settingsNotifCookingSubtitle": "Maaltijdplan-meldingen en kookherinneringen",
   "settingsNotifCommunity": "Community-updates",
-  "settingsNotifCommunitySubtitle": "Downloads, beoordelingen en reacties op je recepten",
-  "settingsNotifAchievements": "Prestaties",
-  "settingsNotifAchievementsSubtitle": "Ontgrendelde prestaties en mijlpaalmeldingen",
-  "settingsNotifBuddy": "Questherinneringen",
-  "settingsNotifBuddySubtitle": "Dagelijkse quest-resets en XP-herinneringen",
   "tuesday": "Dinsdag",
   "wednesday": "Woensdag",
   "thursday": "Donderdag",
@@ -2430,17 +1291,8 @@
       }
     }
   },
-  "shoppingAddError": "Fout: {message}",
-  "@shoppingAddError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "editCookbook": "Kookboek bewerken",
   "newCookbook": "Nieuw kookboek",
-  "tapToAddCoverImage": "Tik om omslagafbeelding toe te voegen",
   "cookbookDescriptionLabel": "Beschrijving",
   "cookbookDescriptionHint": "Een verzameling recepten...",
   "cookbookNameRequired": "Voer een naam in",
@@ -2453,7 +1305,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "Dit kookboek bevat {count} {count, plural, =1{recept} other{recepten}}. Ze worden naar de prullenbak verplaatst.\n\nWeet je zeker dat je \"{name}\" wilt verwijderen?",
+  "cookbookDeleteWithRecipes": "Dit kookboek bevat {count} {count, plural, one{recept} other{recepten}}. {count, plural, one{Het wordt} other{Ze worden}} naar de prullenbak verplaatst.\n\nWeet je zeker dat je \"{name}\" wilt verwijderen?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -2476,14 +1328,7 @@
   "cookbookLeaveConfirm": "\"{name}\" verlaten? Het verdwijnt van dit apparaat en de eigenaar houdt alle recepten. Vraag om een nieuwe uitnodiging om het terug te krijgen.",
   "cookbookLeaveFailed": "Kon het kookboek niet verlaten. Controleer je verbinding en probeer het opnieuw.",
   "shareCookbook": "Kookboek delen",
-  "cookbookEmpty": "Dit kookboek heeft geen recepten om te delen",
-  "recipes": "recepten",
-  "sendSuggestion": "Suggestie sturen",
-  "sendSuggestionSubtitle": "Help ons Recipe Spellbook te verbeteren",
-  "reportBug": "Bug rapporteren",
-  "reportBugSubtitle": "Werkt iets niet goed?",
   "joinDiscord": "Ons Discord-server joinen",
-  "joinDiscordSubtitle": "Krijg hulp en deel recepten",
   "mealTypeAppetizer": "Voorgerecht",
   "allergenContains": "Bevat",
   "settingsIngredientLayout": "Ingrediëntenindeling",
@@ -2496,19 +1341,12 @@
   "searchCookbooks": "Kookboeken zoeken...",
   "aboutWebsite": "Website",
   "aboutPrivacyPolicy": "Privacybeleid",
-  "aboutPrivacyPolicySub": "Hoe we je gegevens behandelen",
   "aboutTermsOfService": "Servicevoorwaarden",
-  "aboutTermsOfServiceSub": "Gebruiksvoorwaarden",
-  "aboutCommunity": "Community",
   "aboutCommunitySub": "Ons Discord-server joinen",
   "aboutReportBug": "Bug rapporteren",
-  "aboutReportBugSub": "Help ons de app te verbeteren",
   "aboutRateApp": "App beoordelen",
-  "aboutRateAppSub": "Een recensie achterlaten in de store",
   "aboutLicenses": "Open-source licenties",
-  "aboutLicensesSub": "Gebruikte software van derden",
   "sortOrder": "Sorteervolgorde",
-  "ingredientAddHeader": "Koptekst toevoegen",
   "saveAsRecipe": "Opslaan als recept",
   "exportFullBackup": "Volledige back-up",
   "exportCookbooksRecipes": "Kookboeken en recepten",
@@ -2517,19 +1355,13 @@
   "exportTags": "Labels",
   "exportCategories": "Aangepaste categorieën",
   "exportCourses": "Aangepaste gangen",
-  "createRecipeManually": "Of maak een recept handmatig",
-  "transferYourRecipes": "Je recepten overzetten",
-  "transferUpgradeBanner": "Automatische synchronisatie gewenst? Upgrade naar Premium voor cloud-sync op al je apparaten.",
   "transferCodeLength": "Code moet 6 tekens zijn",
   "transferItemRecipes": "Alle recepten",
   "transferItemCookbooks": "Kookboeken & categorieën",
   "transferItemMealPlans": "Maaltijdplannen",
   "transferItemShoppingLists": "Boodschappenlijsten",
-  "transferItemSettings": "App-instellingen",
-  "transferItemAccount": "Accountaanmelding (als afzender is ingelogd)",
   "codeCopied": "Code gekopieerd!",
   "transferTitle": "Gegevens overzetten",
-  "transferReceiveSubtitle": "Voer een code in of scan de QR van het verzendende apparaat",
   "transferPreparing": "Je gegevens worden voorbereid...",
   "transferFailed": "Overdracht mislukt",
   "transferScanDesc": "Scan deze QR op je andere apparaat, of voer de code hieronder in.",
@@ -2543,35 +1375,21 @@
   "transferWhatMoves": "Wat wordt overgezet:",
   "transferMergeNote": "Bestaande gegevens op dit apparaat worden samengevoegd. Duplicaten worden overgeslagen.",
   "transferPointCamera": "Richt op de QR-code van het verzendende apparaat",
-  "labelPrepMin": "Voorb. (min)",
-  "labelCookMin": "Koken (min)",
-  "labelTotalCal": "Totaal cal",
-  "labelCalPerServing": "Cal/portie",
   "tooltipViewSize": "Weergavegrootte",
-  "pantryClearTitle": "Voorraadkast legen?",
   "pantryAddHint": "Item toevoegen aan voorraadkast...",
-  "pantryAddStaples": "Alle basisproducten toevoegen",
   "pantrySearchHint": "Voorraadkast doorzoeken...",
-  "settingsRecipesShopping": "Recepten & Boodschappen",
-  "settingsAdvanced": "Geavanceerde instellingen",
-  "settingsAdvancedSubtitle": "Labels, gangen, categorieën & meer",
   "settingsDeleteData": "Gegevens verwijderen",
   "settingsDeleteDataSubtitle": "App- of cloudgegevens wissen",
-  "settingsUpgradeSubtitle": "Cloud-sync, foto's & meer",
   "settingsTextSizeSubtitle": "Tekstgrootte in de hele app aanpassen",
-  "settingsGoogleOrApple": "Google of Apple",
   "alwaysVisible": "Altijd zichtbaar",
-  "chartNumbers": "Getallen",
   "chartDonut": "Donut",
   "chartBars": "Staafdiagram",
   "unitKcal": "kcal",
   "nutritionCustomScale": "Aangepaste schaal",
-  "nutritionScaleLabel": "Schaalmultiplicator",
   "nutritionScaleHint": "bijv. 0,5, 1,5, 3,0",
   "nutritionSet": "Instellen",
   "nutritionApplyRecalculate": "Toepassen & Herberekenen",
   "calAbbrev": "Cal",
-  "nutritionServingSizeHint": "bijv. 1 kopje, 100g",
   "shoppingExportList": "Lijst exporteren",
   "shoppingExportListSubtitle": "Delen als tekstbestand of back-up",
   "shoppingImportList": "Lijst importeren",
@@ -2598,32 +1416,15 @@
   "importNoItemsDetected": "Geen items gedetecteerd",
   "mealPlanDate": "Datum",
   "mealPlanThisWeekend": "Dit weekend",
-  "menuKitchenBuddy": "RPG-profiel",
-  "menuTools": "Hulpmiddelen",
-  "menuSupport": "Ondersteuning",
-  "menuHowCanWeHelp": "Hoe kunnen we helpen?",
-  "menuGetInTouch": "Neem contact op of bekijk onze gidsen.",
   "menuVisitWebsite": "Bezoek onze website",
-  "feedbackTitleLabel": "Titel",
-  "feedbackDetailsLabel": "Details",
-  "feedbackDescriptionLabel": "Beschrijving",
   "menuSigningIn": "Bezig met inloggen…",
   "menuSignInSync": "Inloggen om te synchroniseren & back-uppen",
   "tagsSave": "Labels opslaan",
-  "recipeFieldCategories": "Categorieën",
   "selectCategories": "Categorieën selecteren",
   "searchOrCreateNew": "Zoeken of nieuwe aanmaken...",
   "noMatchesFound": "Geen overeenkomsten gevonden",
-  "taxonomyAddCategoryNew": "Toevoegen als nieuwe categorie",
-  "ingredientSubstitutionsTitle": "Ingrediëntvervangers",
   "ingredientSubstitutionsSearch": "Zoek een ingrediënt...",
   "ingredientSubstitutionsSearchAll": "Alle vervangers doorzoeken",
-  "ingredientName": "Ingrediëntnaam",
-  "ingredientNameHint": "bijv. kurkuma, tahini, miso",
-  "ingredientBulkHint": "Voer één ingrediënt per regel in:\n\n2 kopjes bloem\n1 tl zout\n3 eieren",
-  "viewPlans": "Plannen bekijken",
-  "renewsLabel": "Verlengt op",
-  "upgradeToProUnlock": "Upgrade naar Pro om te ontgrendelen",
   "settingsNoMatchingSettings": "Geen overeenkomende instellingen",
   "settingsSearchHint": "Instellingen zoeken...",
   "textSizeSmall": "Klein",
@@ -2631,24 +1432,12 @@
   "textSizeMedium": "Gemiddeld",
   "textSizeLarge": "Groot",
   "textSizeExtraLarge": "Extra groot",
-  "resetDataClearedDesc": "Alle gegevens zijn succesvol gewist.\n\nWil je de 10 standaard startersrecepten importeren?",
-  "yesImport": "Ja, importeren",
-  "importingDefaultRecipes": "Standaardrecepten importeren...",
-  "checking": "Controleren...",
-  "connectedTapToManage": "Verbonden • Tik om te beheren",
-  "notConnected": "Niet verbonden",
-  "tapToSignIn": "Tik om in te loggen",
-  "noneSelected": "Geen selectie",
-  "partialBackup": "Gedeeltelijke back-up",
-  "settingsShopping": "Boodschappen & Planning",
-  "settingsManage": "Beheren",
   "manageTags": "Labels beheren",
-  "tagsApplied": "{count} labels toegepast",
+  "tagsApplied": "{count} {count, plural, one{label} other{labels}} toegepast",
   "tagsEditTitle": "\"{name}\" bewerken",
   "tagsEditComingSoon": "Labels bewerken binnenkort beschikbaar!",
-  "tagsRecipeCount": "{count} recepten",
+  "tagsRecipeCount": "{count} {count, plural, one{recept} other{recepten}}",
   "communityMyPublications": "Mijn publicaties",
-  "communitySearchCookbooks": "Kookboeken zoeken...",
   "communitySortRecent": "Recent",
   "communitySortPopular": "Populair",
   "communitySortMostDownloaded": "Meest gedownload",
@@ -2656,30 +1445,18 @@
   "communityNoCookbooksYet": "Nog geen kookboeken",
   "communityClearSearch": "Zoekopdracht wissen",
   "communityPublish": "Publiceren",
-  "communityByPublisher": "door {name}",
-  "communityRecipeCount": "{count} recepten",
   "communityPublishCookbook": "Kookboek publiceren",
   "communitySignInToPublish": "Inloggen om te publiceren",
   "communitySignInToPublishMessage": "Je hebt een account nodig om kookboeken te delen met de community.",
   "communityGoToSettings": "Naar instellingen",
   "communityNoCookbooksToPublish": "Geen kookboeken om te publiceren",
-  "communityPublishInfo": "Kookboeken moeten minimaal 5 recepten bevatten om te publiceren. Je recepten worden gedeeld als momentopname, wijzigingen worden niet gesynchroniseerd.",
-  "communitySelectCookbook": "Selecteer een kookboek om te publiceren",
   "communityNeedMinRecipes": "Minimaal 5 recepten nodig (heeft {count})",
-  "communityPublishConfirmTitle": "Publiceren naar Community?",
-  "communityPublishConfirmMessage": "\"{name}\" ({count} recepten) wordt openbaar gedeeld. Iedereen kan het bekijken en downloaden.\n\nJe kunt het op elk moment ongedaan maken.",
-  "communityPublishSuccess": "\"{name}\" gepubliceerd naar de community!",
   "communityPublishFailed": "Publiceren mislukt",
-  "communityRecipeCountNeedMore": "{count} recepten (5+ nodig)",
   "communityNoPublicationsYet": "Nog geen publicaties",
   "communityNoPublicationsMessage": "Publiceer een kookboek om het te delen met de community.",
   "communityUnpublish": "Publicatie ongedaan maken",
-  "communityUnpublishConfirmTitle": "Publicatie ongedaan maken?",
-  "communityUnpublishConfirmMessage": "\"{title}\" verwijderen uit de community? Mensen die het al gedownload hebben behouden hun kopie.",
   "communityUnpublishSuccess": "\"{title}\" publicatie ongedaan gemaakt",
   "communityUnpublishFailed": "Publicatie ongedaan maken mislukt",
-  "communityRemovedByModeration": "Verwijderd door moderatie",
-  "communityPublicationStats": "{recipeCount} recepten, {downloadCount} downloads, {timeAgo}",
   "communityPublicationNotFound": "Publicatie niet gevonden",
   "communityReport": "Rapporteren",
   "communityReportTitle": "Dit kookboek rapporteren",
@@ -2687,18 +1464,13 @@
   "communityReportInappropriate": "Ongepaste inhoud",
   "communityReportStolen": "Gestolen / gekopieerde recepten",
   "communityReportOther": "Anders",
-  "communityReportSuccess": "Melding ingediend. Bedankt!",
   "communitySignInToReport": "Inloggen om inhoud te rapporteren",
   "communityDownloadFailed": "Downloaden mislukt",
-  "communityDownloadSuccess": "\"{title}\" gedownload, {count} recepten toegevoegd!",
-  "communityDownloadFailedError": "Downloaden mislukt: {error}",
-  "communityDownloadCount": "{count} downloads",
-  "communityDownloading": "Downloaden...",
-  "communityDownloadToMyCookbooks": "Downloaden naar Mijn kookboeken",
+  "communityDownloadSuccess": "\"{title}\" gedownload, {count} {count, plural, one{recept} other{recepten}} toegevoegd!",
   "communityPrepTime": "{minutes} min voorb.",
   "communityCookTime": "{minutes}m koken",
-  "communityServingsCount": "{count} porties",
-  "communityIngredientCount": "{count} ingrediënten",
+  "communityServingsCount": "{count} {count, plural, one{portie} other{porties}}",
+  "communityIngredientCount": "{count} {count, plural, one{ingrediënt} other{ingrediënten}}",
   "deleteRecipesTrashMessage": "Recepten worden naar de prullenbak verplaatst. Je kunt ze later herstellen.",
   "hintTitleExample": "bijv. Oma's appeltaart",
   "hintDescription": "Een korte beschrijving van het recept",
@@ -2709,8 +1481,6 @@
   "pinchToZoomCropped": "Knijp om te zoomen. Bijgesneden gebied wordt opgeslagen",
   "pinchToZoomOrUseAsIs": "Knijp om te zoomen en bij te snijden. Of gebruik zoals het is",
   "savingLabel": "Opslaan...",
-  "emptyHeader": "(lege koptekst)",
-  "emptyIngredient": "(leeg ingrediënt)",
   "recipeUpdated": "Recept bijgewerkt!",
   "nutritionLessInfo": "Minder info",
   "nutritionMoreInfo": "Meer info",
@@ -2718,16 +1488,13 @@
   "scaleAdjustQuantities": "Ingrediënthoeveelheden aanpassen",
   "scaleOriginalLabel": "1x (Origineel)",
   "stepWillBeRemoved": "Deze stap wordt permanent verwijderd.",
-  "stepsWillBeRemoved": "Deze {count} stappen worden permanent verwijderd.",
+  "stepsWillBeRemoved": "{count, plural, one{Deze stap wordt} other{Deze {count} stappen worden}} permanent verwijderd.",
   "stepCount": "{count, plural, =1{1 stap} other{{count} stappen}}",
   "instructionsNoSteps": "Nog geen instructies",
   "instructionsAddStepsGuide": "Voeg stappen toe om door het recept te leiden",
-  "pinchToZoomPreview": "Knijp om te zoomen. Zo ziet je foto eruit",
   "ingredientCount": "{count, plural, =1{1 ingrediënt} other{{count} ingrediënten}}",
   "ingredientPerLineHint": "Voer één ingrediënt per regel in:\n\n2 kopjes bloem\n1 tl zout\n3 eieren",
   "ingredientTip": "Tip: Voer één ingrediënt per regel in. Druk na elk ingrediënt op Enter.",
-  "cookbookEditSubtitle": "Hernoemen, omslagfoto",
-  "shareCookbookSubtitle": "Link, familie of community",
   "shareNamedCookbook": "\"{name}\" delen",
   "shareNamedList": "\"{name}\" delen",
   "@shareNamedList": {
@@ -2753,10 +1520,6 @@
   "unlockFeature": "{feature} ontgrendelen",
   "notNow": "Niet nu",
   "upgradeButton": "Upgraden",
-  "publishMinRecipes": "Minimaal 10 recepten nodig (heeft {count})",
-  "publishConfirmTitle": "Publiceren naar Community?",
-  "publishConfirmMessage": "\"{name}\" ({count} recepten) wordt openbaar zichtbaar. Iedereen kan het bekijken en downloaden.\n\nJe kunt het altijd verwijderen via Community → Mijn publicaties.",
-  "publishButton": "Publiceren",
   "selectCourse": "Gang selecteren",
   "selectCategory": "Categorie selecteren",
   "taxonomyNone": "Geen",
@@ -2769,41 +1532,31 @@
   "quickAccessEmptyPinned": "Geen vastgezette recepten",
   "quickAccessEmptyRecent": "Geen recente recepten",
   "importingRecipe": "Recept importeren…",
-  "errorWithMessage": "Fout: {message}",
   "minutesPrepSuffix": " min voorb.",
   "minutesCookSuffix": "m koken",
   "couldNotOpenUrl": "Kan {url} niet openen",
   "familyCodeCopied": "Uitnodigingscode gekopieerd!",
   "familyCopyLink": "Link kopiëren",
-  "familyCreate": "Gezin aanmaken",
   "familyCreateFailed": "Gezin aanmaken mislukt",
   "familyCreateTitle": "Gezin aanmaken",
   "familyCreated": "Gezin aangemaakt!",
   "familyDelete": "Gezin verwijderen",
-  "familyDeleteConfirm": "Weet je zeker dat je dit gezin wilt verwijderen? Alle leden worden verwijderd.",
   "familyDeleted": "Gezin verwijderd",
-  "familyEnterInviteCode": "Uitnodigingscode invoeren",
   "familyInvite": "Leden uitnodigen",
-  "familyJoinAction": "Deelnemen",
   "familyJoinFailed": "Deelnemen aan gezin mislukt",
-  "familyJoinTitle": "Gezin bijtreden",
-  "familyJoinWithCode": "Met code deelnemen",
   "familyJoined": "Aangesloten bij {familyName}!",
   "familyLeave": "Gezin verlaten",
   "familyLeaveAction": "Verlaten",
-  "familyLeaveConfirm": "Weet je zeker dat je dit gezin wilt verlaten?",
   "familyLeft": "Gezin verlaten",
   "familyLinkCopied": "Uitnodigingslink gekopieerd!",
   "familyManage": "Je gezin beheren",
   "familyMemberRemoved": "{displayName} verwijderd",
   "familyMembers": "Leden",
-  "familyMembersCount": "{current} van {max} leden",
+  "familyMembersCount": "{current} van {max} {max, plural, one{lid} other{leden}}",
   "familyNameHint": "Gezinsnaam",
   "familyNewCodeGenerated": "Nieuwe uitnodigingscode gegenereerd",
-  "familyOwner": "EIGENAAR",
   "familyRegenerateCode": "Code opnieuw genereren",
   "familyRemoveMember": "Lid verwijderen",
-  "familyRemoveMemberConfirm": "{displayName} uit het gezin verwijderen?",
   "familyRename": "Gezin hernoemen",
   "familyShareMessage": "Doe mee met mijn gezin op Recipe Spellbook! Code: {inviteCode} of gebruik deze link: {shareLink}",
   "familyShareSubject": "Doe mee met mijn Recipe Spellbook-gezin",
@@ -2817,32 +1570,15 @@
   "ingredientSubstitutionsTryDifferent": "Probeer een ander ingrediënt",
   "integrationsChecking": "Controleren...",
   "integrationsConnectedManage": "Verbonden: tik om te beheren",
-  "integrationsNotConnected": "Niet verbonden",
   "integrationsTapToSignIn": "Tik om in te loggen",
   "nutritionCalculateFromEdit": "Berekenen vanuit het bewerkingsscherm",
-  "nutritionCaloriesAlwaysShow": "Calorieën altijd tonen",
-  "nutritionChartStyle": "Grafiekstijl",
   "nutritionResetDefaults": "Standaardwaarden herstellen",
   "nutritionSettingsLink": "Voedingsinstellingen",
   "nutritionTapToCalculate": "Tik om voeding te berekenen",
-  "nutritionVisibleNutrients": "Zichtbare voedingsstoffen",
-  "pantryAddedStaples": "{count} basisproducten toegevoegd aan voorraadkast",
-  "pantryClearAll": "Alles wissen",
-  "pantryClearMessage": "Alle items uit je voorraadkast verwijderen?",
-  "pantryCommonStaples": "Veel voorkomende basisproducten",
-  "pantryEmpty": "Je voorraadkast is leeg",
-  "pantryEmptySubtitle": "Voeg items toe die je altijd in huis hebt",
   "pantryInfoMessage": "Items in je voorraadkast worden uitgesloten van boodschappenlijsten wanneer je receptingrediënten toevoegt.",
-  "pantryItemCount": "{count} items",
-  "settingsBrowseCommunity": "Community verkennen",
-  "settingsBrowseCommunitySubtitle": "Openbare kookboeken ontdekken",
-  "settingsCommunity": "Community",
   "settingsFamily": "Gezin",
-  "settingsIntegrations": "Integraties",
-  "settingsMyPublications": "Mijn publicaties",
-  "settingsMyPublicationsSubtitle": "Gepubliceerde kookboeken beheren",
   "settingsShoppingPlanning": "Boodschappen & Planning",
-  "shoppingAddCountItems": "{count} items toevoegen",
+  "shoppingAddCountItems": "{count} {count, plural, one{item} other{items}} toevoegen",
   "shoppingAddIngredient": "Ingrediënt toevoegen",
   "shoppingAddedItemName": "\"{name}\" toegevoegd",
   "shoppingAddedNotFound": "{added} toegevoegd, {failed} niet gevonden",
@@ -2852,13 +1588,11 @@
   "shoppingCouldNotAccessSource": "Kan geen toegang krijgen tot {source}",
   "shoppingCountAdded": "{count} toegevoegd",
   "shoppingCreatingListOn": "Lijst aanmaken op {provider}…",
-  "shoppingCurrentOfTotal": "{current} van {total} items",
+  "shoppingCurrentOfTotal": "{current} van {total} {total, plural, one{item} other{items}}",
   "shoppingDeleteListConfirm": "Weet je zeker dat je \"{name}\" wilt verwijderen?",
   "shoppingErrorReadingImage": "Fout bij lezen afbeelding: {error}",
   "shoppingExportFailed": "Exporteren mislukt: {error}",
   "shoppingExportTitle": "\"{name}\" exporteren",
-  "shoppingFamilyShare": "Gezinsdeling",
-  "shoppingFamilyShareSubtitle": "Lijst delen met gezin of eenmalige link",
   "shoppingFromPhoto": "Van foto",
   "shoppingFromText": "Van tekst",
   "shoppingGallery": "galerij",
@@ -2868,12 +1602,12 @@
   "shoppingImportedList": "Geïmporteerde lijst",
   "shoppingIngredientHint": "bijv. kipfilet, olijfolie",
   "shoppingIngredientName": "Ingrediëntnaam",
-  "shoppingIngredientsAvailable": "{count} ingrediënten beschikbaar",
-  "shoppingItemsAddedCount": "{count} items toegevoegd",
+  "shoppingIngredientsAvailable": "{count} {count, plural, one{ingrediënt} other{ingrediënten}} beschikbaar",
+  "shoppingItemsAddedCount": "{count} {count, plural, one{item} other{items}} toegevoegd",
   "shoppingItemsAddedSuccess": "Items toegevoegd!",
-  "shoppingItemsCopiedToClipboard": "{count} items gekopieerd naar klembord",
-  "shoppingItemsInCart": "{count} items in je {provider}-winkelwagen",
-  "shoppingItemsOnInstacartList": "{count} items op je Instacart-lijst",
+  "shoppingItemsCopiedToClipboard": "{count} {count, plural, one{item} other{items}} gekopieerd naar klembord",
+  "shoppingItemsInCart": "{count} {count, plural, one{item} other{items}} in je {provider}-winkelwagen",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, one{item} other{items}} op je Instacart-lijst",
   "shoppingJustAdded": "Zojuist toegevoegd",
   "shoppingListCopiedOpening": "Lijst gekopieerd! {name} openen...",
   "shoppingListReady": "Boodschappenlijst klaar!",
@@ -2885,7 +1619,6 @@
   "shoppingStartTyping": "Begin te typen voor suggesties",
   "shoppingTapToAddToCart": "Tik om items direct aan je winkelwagen toe te voegen",
   "shoppingTapToCreateShoppableList": "Tik om een boodschappenlijst te maken",
-  "swipeToSwitch": "Veeg om van sectie te wisselen",
   "syncFailed": "Synchronisatie mislukt",
   "syncPhotosStuck": "Foto's worden niet geüpload",
   "syncPhotosStuckDetail": "Je recepten zijn gesynchroniseerd, maar sommige foto's kunnen nu niet worden geüpload. Ze worden automatisch opnieuw geprobeerd.",
@@ -2894,39 +1627,13 @@
   "syncHealthPantry": "De voorraadkast is niet gesynchroniseerd. De volgende synchronisatie probeert het opnieuw.",
   "syncSuccess": "Gesynchroniseerd: {pushed} verzonden, {pulled} ontvangen",
   "textSizePreview": "Voorbeeld",
-  "transferDeviceDesktop": "desktop",
-  "transferDeviceMobileApp": "mobiele app",
-  "transferDeviceThisDevice": "dit apparaat",
-  "transferExplanation": "Verplaats al je recepten, kookboeken en maaltijdplannen van {currentDevice} naar je {targetDevice}. Dit is een eenmalige kopie, geen synchronisatie.",
   "transferImportedSuccess": "{count, plural, =0{Er is niets nieuws geïmporteerd.} =1{1 item succesvol geïmporteerd.} other{{count} items succesvol geïmporteerd.}}",
   "transferOr": "OF",
-  "transferReceiveOn": "Ontvangen op {device}",
-  "transferSendFrom": "Verzenden vanaf {device}",
-  "transferSendSubtitle": "Genereer een code die je {device} kan ontvangen",
   "importGuidesTitle": "Importgidsen",
   "importGuidesOpenInBrowser": "Gidsen openen in browser",
-  "importGuideHeroTitle": "Breng je recepten van overal",
-  "importGuideHeroSubtitle": "Tik op een gids hieronder voor stap-voor-stap instructies met schermafbeeldingen.",
-  "importGuideQuickTipLabel": "Snelle tip",
-  "importGuideQuickTipText": "De snelste manier? Kopieer een receptlink en deel die met Recipe Spellbook. Het werkt vanuit bijna elke app.",
-  "importGuideWebButton": "Web",
   "importGuideFollowInBrowser": "Volg in browser",
-  "importGuideTagPopular": "Populair",
-  "importGuideTagEasiest": "Makkelijkst",
-  "importGuideDifficultyEasy": "Makkelijk",
-  "importGuideDifficultyMedium": "Gemiddeld",
-  "importGuideTime15Sec": "15 sec",
-  "importGuideTime30Sec": "30 sec",
-  "importGuideTime1Min": "1 min",
-  "importGuideTime2To5Min": "2-5 min",
-  "importGuideStepsCount": "{count} stappen",
-  "importGuideCategorySocial": "Sociale media",
-  "importGuideCategoryWebsites": "Websites",
-  "importGuideCategoryPhotos": "Foto's & Bestanden",
+  "importGuideStepsCount": "{count} {count, plural, one{stap} other{stappen}}",
   "importGuideCategoryOtherApps": "Andere recepten-apps",
-  "importGuideScreenshotNeeded": "Schermafbeelding nodig",
-  "importGuideGifNeeded": "GIF nodig",
-  "importGuideVideoNeeded": "Video nodig",
   "importGuideInstagramTitle": "Instagram",
   "importGuideInstagramSubtitle": "Importeren vanuit Reels, berichten en stories",
   "importGuideInstagramStep1Title": "Zoek een receptbericht of Reel",
@@ -3021,17 +1728,8 @@
   "importGuideTextStep3Tip": "Dit werkt ook zonder opmaak. Kopjes zoals Ingrediënten en Bereiding maken het nauwkeuriger.",
   "importGuideTextStep4Title": "Bekijken & opslaan",
   "importGuideTextStep4Desc": "Controleer het verwerkte recept, pas aan en sla op.",
-  "importGuidePaprikaTitle": "Paprika Recipe Manager",
   "importGuidePaprikaSubtitle": "Importeer alle recepten uit Paprika 3 met foto's",
-  "importGuidePaprikaStep1Title": "Exporteren vanuit Paprika",
-  "importGuidePaprikaStep1Desc": "Ga in Paprika naar Instellingen (tandwielpictogram) > Exporteren. Kies \"Alle recepten exporteren\" en sla op als .paprikarecipes-bestand.",
   "importGuidePaprikaStep2Title": "Alle recepten exporteren",
-  "importGuidePaprikaStep2Desc": "Mail het bestand naar jezelf, sla op in iCloud/Google Drive of gebruik AirDrop om het over te zetten.",
-  "importGuidePaprikaStep3Title": "Importeren in Recipe Spellbook",
-  "importGuidePaprikaStep3Desc": "Open Recipe Spellbook, ga naar Instellingen > Gegevens > Importeren en selecteer het .paprikarecipes-bestand.",
-  "importGuidePaprikaStep4Title": "Wachten op import",
-  "importGuidePaprikaStep4Desc": "Al je Paprika-recepten worden geïmporteerd met ingrediënten, stappen, notities, foto's en categorieën.",
-  "importGuidePaprikaStep4Tip": "Grote bibliotheken (100+ recepten) kunnen een minuut duren. De app blijft responsief tijdens het importeren.",
   "importGuideOtherAppsTitle": "Andere recepten-apps",
   "importGuideOtherAppsSubtitle": "Elke app die recepten kan exporteren",
   "importGuideOtherAppsStep1Title": "Exporteren vanuit je huidige app",
@@ -3111,23 +1809,18 @@
   "bylineByAuthor": "door {author}",
   "countServings": "{count, plural, one{1 portie} other{{count} porties}}",
   "countSaves": "{count, plural, one{1 keer opgeslagen} other{{count} keer opgeslagen}}",
-  "countPhotos": "{count, plural, one{1 foto} other{{count} foto’s}}",
   "durationPrep": "{duration} voorbereiding",
   "durationCook": "{duration} kooktijd",
   "filterHasPhotosOnly": "Alleen met foto’s",
   "filterHasPhotosOnlySub": "Verberg recepten zonder afbeelding",
-  "filterApply": "Toon {count} resultaten",
+  "filterApply": "Toon {count} {count, plural, one{resultaat} other{resultaten}}",
   "filterNoMatches": "Geen resultaten",
   "previewSavedRecipe": "Opgeslagen",
-  "cookbookDownloadAll": "Alle {count} recepten downloaden",
-  "cookbookChooseRecipes": "Recepten kiezen",
-  "cookbookInside": "IN DIT KOOKBOEK",
   "cookbookSize": "{size} MB",
   "publicationStateLive": "Live",
   "publicationStatePending": "In beoordeling",
   "publicationUpdatedAgo": "Bijgewerkt {relativeTime}",
   "publicationPushUpdate": "Update publiceren",
-  "publicationChanged": "Gewijzigd",
   "publicationsChangedCount": "{count, plural, =1{1 kookboek gewijzigd sinds het is gepubliceerd} other{{count} kookboeken gewijzigd sinds ze zijn gepubliceerd}}",
   "publicationsUpdateAllChanged": "Alle gewijzigde bijwerken",
   "publicationsUpdateAllConfirmTitle": "{count, plural, =1{1 kookboek bijwerken?} other{{count} kookboeken bijwerken?}}",
@@ -3147,11 +1840,6 @@
   "publicationsUpdateAllNameNotSaved": "De recepten zijn bijgewerkt, maar de nieuwe naam is niet opgeslagen.",
   "publicationsUpdateAllNothing": "Er hoefde niets te worden bijgewerkt.",
   "publicationNotRated": "Niet beoordeeld",
-  "publicationStatRecipes": "recepten",
-  "publicationStatSaves": "opgeslagen",
-  "publicationStatRating": "beoordeling",
-  "unpublishConfirmTitle": "{name} intrekken?",
-  "unpublishCancel": "Gepubliceerd laten",
   "communityKindRecipe": "Recept",
   "communityKindCookbook": "Kookboek",
   "preparationTitle": "Bereiding",
@@ -3168,7 +1856,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} afbeeldingen inbegrepen",
+  "communityDownloadImagesIncluded": "{count} {count, plural, one{foto} other{foto's}} inbegrepen",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -3178,15 +1866,6 @@
   },
   "communityDownloadTextOnly": "Alleen tekst",
   "communityDownloadTextOnlySubtitle": "Snellere download, geen afbeeldingen",
-  "communityTapToPreview": "Tik op een recept voor een voorbeeld",
-  "communityImageCountLabel": "{count} afbeeldingen",
-  "@communityImageCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityYourRating": "Jouw beoordeling:",
   "communityRateThis": "Beoordeel dit kookboek:",
   "communityDownloadingImages": "Afbeeldingen downloaden... {current}/{total}",
@@ -3218,10 +1897,6 @@
     }
   },
   "communityNotes": "Notities",
-  "communityStatPrep": "Voorbereiding",
-  "communityStatCook": "Koken",
-  "communityStatTotal": "Totaal",
-  "communityStatServings": "Porties",
   "communityStepDuration": "{minutes} min",
   "@communityStepDuration": {
     "placeholders": {
@@ -3236,8 +1911,6 @@
   "communityEditTags": "Tags",
   "communityEditSuccess": "Publicatie bijgewerkt!",
   "communityEditFailed": "Bijwerken van publicatie mislukt",
-  "communityNoRatingsYet": "Nog geen beoordelingen",
-  "communityStatusPublished": "Gepubliceerd",
   "communityStatusUnderReview": "Wordt beoordeeld",
   "communityStatusRemoved": "Verwijderd",
   "communityUnderReview": "Dit kookboek wordt beoordeeld door ons moderatieteam.",
@@ -3256,15 +1929,7 @@
   "communityPublishPublishing": "Publiceren naar community...",
   "communityPublishBackground": "Je kunt verder kijken terwijl het publiceren doorgaat.\nHoud de app open: als je van app wisselt, kunnen uploads mislukken.",
   "communityPublishDone": "Gepubliceerd!",
-  "communityPublishImagesSkipped": "{count} afbeeldingen zijn overgeslagen (afgewezen door moderatie)",
-  "@communityPublishImagesSkipped": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishRejected": "{count} afgewezen door moderatie",
+  "communityPublishRejected": "{count} {count, plural, one{afbeelding kon} other{afbeeldingen konden}} niet worden geüpload",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -3272,7 +1937,6 @@
       }
     }
   },
-  "communityConfigurePublication": "Publicatie configureren",
   "communityPublishTitle": "Titel",
   "communityPublishTitleHint": "Kookboektitel",
   "communityPublishDescription": "Beschrijving",
@@ -3280,17 +1944,6 @@
   "communityPublishTags": "Tags",
   "communityPublishIncludeImages": "Afbeeldingen toevoegen",
   "communityPublishIncludeImagesSubtitle": "Upload receptafbeeldingen bij dit kookboek. Afbeeldingen worden gecontroleerd op veiligheid.",
-  "communityPublishSummary": "Samenvatting",
-  "communityPublishRecipesSummary": "{count} recepten",
-  "@communityPublishRecipesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishImagesWillUpload": "Afbeeldingen worden geüpload",
-  "communityPublishTextOnlyNoImages": "Alleen tekst (geen afbeeldingen)",
   "communityPublishTryAgain": "Opnieuw proberen",
   "communityPublishUploadInProgress": "Publicatie bezig... ({current}/{total} afbeeldingen)",
   "@communityPublishUploadInProgress": {
@@ -3303,7 +1956,6 @@
       }
     }
   },
-  "settingsKitchenBuddyEnabled": "Verdien munten en kleed je buddy aan!",
   "kitchenBuddyTitle": "Kitchen Buddy",
   "kitchenBuddyCloset": "Kledingkast",
   "kitchenBuddyShop": "Winkel",
@@ -3324,15 +1976,12 @@
   "kitchenBuddyNameLabel": "Naam van je buddy",
   "kitchenBuddyNameHint": "Voer een naam in...",
   "kitchenBuddyCreate": "Buddy maken",
-  "cloudSyncFreeTrial": "1 week gratis proberen",
   "settingsRestoreDefaults": "Standaardrecepten herstellen",
   "settingsRestoreDefaultsSubtitle": "De 10 startrecepten opnieuw toevoegen",
   "settingsRestoreDefaultsConfirm": "10 startrecepten aan je kookboek toevoegen? Bestaande recepten blijven ongewijzigd.",
   "onboardingBlankConfirmTitle": "Leeg beginnen?",
   "onboardingBlankConfirmBody": "Je kunt de startrecepten later altijd toevoegen via Instellingen.",
   "onboardingBlankConfirmYes": "Ja, leeg beginnen",
-  "surpriseMeTitle": "Verras me!",
-  "surpriseMeSubtitle": "Wat zal ik koken?",
   "hintNutritionCalculator": "Wist je dat? Tik op het voedingsicoon om automatisch de voedingswaarden van elk recept te berekenen.",
   "hintCookingScreen": "Probeer de kookmodus! Tik op 'Koken' bij een recept voor handsfree stap-voor-stap instructies.",
   "hintIngredientHeaders": "Tip: Typ een regel die eindigt met ':' bij de ingrediënten om een sectiekop te maken.",
@@ -3413,12 +2062,11 @@
   },
   "faqAddHeadersStep1Desc": "Open een recept en tik op het bewerkicoon.",
   "faqAddHeadersStep1Title": "Open de recepteditor",
-  "faqAddHeadersStep2Desc": "Tik op de knop 'Kop toevoegen' om een sectiekop in te voegen.",
+  "faqAddHeadersStep2Desc": "Tik op Sectie onder de ingrediënten, of op Sectie toevoegen onder de stappen.",
   "faqAddHeadersStep2Title": "Voeg een kop toe",
   "faqAddHeadersStep3Desc": "Tik op de drie puntjes (⋮) naast de kop voor meer opties.",
   "faqAddHeadersStep3Title": "Open het kopmenu",
-  "faqAddHeadersStep4Desc": "Tik op Sorteervolgorde om te herschikken. Sleep het ≡-handvat om koppen omhoog of omlaag te verplaatsen.",
-  "faqAddHeadersStep4Tip": "Je kunt koppen slepen door het ≡ (twee lijnen) handvat aan de linkerkant ingedrukt te houden.",
+  "faqAddHeadersStep4Desc": "Sleep het ≡-handvat om een kop te verplaatsen.",
   "faqAddHeadersStep4Title": "Herorden je koppen",
   "faqAddHeadersStep5Desc": "Tik op de opslaanknop om je nieuwe koppen te bewaren.",
   "faqAddHeadersStep5Title": "Sla je wijzigingen op",
@@ -3444,14 +2092,12 @@
   "faqDeviceTransferAnswer": "Ja! Gebruik de functie Apparaatoverdracht in Instellingen > Gegevens > Apparaatoverdracht. Genereer een code op je oude apparaat en voer deze in op je nieuwe. Al je recepten, kookboeken en afbeeldingen worden overgedragen.",
   "faqDeviceTransferSubtitle": "Draag recepten over tussen telefoons en tablets",
   "faqDeviceTransferTitle": "Kan ik importeren vanaf andere apparaten?",
-  "faqHeroSubtitle": "Vind antwoorden en stapsgewijze handleidingen voor veelgebruikte functies.",
-  "faqHeroTitle": "Veelgestelde vragen",
   "faqHowToGuides": "Handleidingen",
   "faqImportFailedAnswer": "Imports kunnen om verschillende redenen mislukken:\n\n• De website blokkeert mogelijk geautomatiseerde toegang. Kopieer de recepttekst en gebruik in plaats daarvan Tekstimport.\n• De link is mogelijk verlopen of privé. Zorg ervoor dat het een openbare link is.\n• Sommige sites gebruiken formaten die moeilijker te verwerken zijn. Probeer als alternatief de AI-import.\n• Controleer je internetverbinding en probeer het opnieuw.",
   "faqImportFailedSubtitle": "Veelvoorkomende oorzaken en oplossingen",
   "faqImportFailedTitle": "Waarom is mijn import mislukt?",
   "faqSeeHowTo": "Bekijk de handleiding",
-  "faqStepsCount": "{count} stappen",
+  "faqStepsCount": "{count} {count, plural, one{stap} other{stappen}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -3478,27 +2124,14 @@
   "importGuideAiStep5Title": "Voorbeeld bekijken & importeren",
   "importGuideAiSubtitle": "Genereer recepten met AI en importeer ze direct",
   "importGuideAiTitle": "AI (ChatGPT, Claude, enz.)",
-  "importGuideCategoryAi": "AI-import",
-  "importGuideTagNew": "Nieuw",
-  "settingsNotifManagePreferences": "Meldingsvoorkeuren beheren",
   "settingsNotifNewDownloads": "Nieuwe downloads",
   "settingsNotifNewDownloadsSubtitle": "Wanneer iemand je gepubliceerde recept downloadt",
-  "settingsNotifRatingUpdates": "Beoordelingsupdates",
-  "settingsNotifRatingUpdatesSubtitle": "Wanneer je gepubliceerde recept een nieuwe beoordeling krijgt",
-  "settingsNotifComments": "Reacties",
-  "settingsNotifCommentsSubtitle": "Wanneer iemand een reactie plaatst op je recept",
-  "settingsNotifSyncNote": "Meldingsvoorkeuren worden gesynchroniseerd met je account.",
   "accountStoreFallback": "Winkel",
-  "appearanceCustomThemeRequiresPremium": "Aangepast thema vereist Premium",
   "appearancePremiumBadge": "Premium",
   "colorPickerHex": "Hex",
   "colorPickerSelect": "Selecteer",
   "colorPickerTitle": "Kies een kleur",
   "communityTagHint": "Aangepaste tag toevoegen...",
-  "compareCloudStorage": "Cloudopslag",
-  "compareCloudStorageBasic": "Basis",
-  "compareCloudStorageExtended": "Uitgebreid",
-  "compareCloudStorageStandard": "Standaard",
   "customThemeAccent": "Accent",
   "customThemeAccentDesc": "FAB, schakelaars, secundaire accenten",
   "customThemeBackground": "Achtergrond",
@@ -3508,14 +2141,6 @@
   "customThemePrimaryDesc": "Knoppen, accenten, app-balk",
   "customThemeStartFromPreset": "Begin vanuit een preset",
   "customThemeTitle": "Aangepast thema",
-  "drawerProTier": "Pro, {tier}",
-  "@drawerProTier": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
   "nutrientCal": "Cal",
   "nutrientSugar": "Suiker",
   "nutritionEstimated": "Geschatte waarden",
@@ -3534,7 +2159,7 @@
   "nutritionTipMatch": "Tik op een ingrediënt om de USDA-match te wijzigen",
   "nutritionTipSaved": "Je correcties worden opgeslagen voor toekomstige recepten",
   "nutritionTipSpecific": "Kies specifieke types (bijv. \"tarwebloem\" in plaats van alleen \"bloem\")",
-  "scanLittleTextImage": "Heel weinig tekst gedetecteerd ({count} tekens). Probeer een duidelijkere foto met betere verlichting, of gebruik de optie Tekst plakken.",
+  "scanLittleTextImage": "Heel weinig tekst gedetecteerd ({count} {count, plural, one{teken} other{tekens}}). Probeer een duidelijkere foto met betere verlichting, of gebruik de optie Tekst plakken.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -3542,7 +2167,7 @@
       }
     }
   },
-  "scanLittleTextPdf": "Heel weinig tekst gedetecteerd in PDF ({count} tekens). De scan is mogelijk te wazig. Probeer een PDF van betere kwaliteit of gebruik de optie Tekst plakken.",
+  "scanLittleTextPdf": "Heel weinig tekst gedetecteerd in PDF ({count} {count, plural, one{teken} other{tekens}}). De scan is mogelijk te wazig. Probeer een PDF van betere kwaliteit of gebruik de optie Tekst plakken.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -3566,107 +2191,19 @@
   "scanSelectPages": "Meerdere pagina's selecteren",
   "settingsExportNone": "Niets geselecteerd",
   "settingsExportPartial": "Gedeeltelijke back-up",
-  "settingsManageSection": "Beheren",
   "settingsSystemLanguage": "Systeem",
-  "settingsUserFallback": "Gebruiker",
-  "shareAddFamilyMembers": "Gezinsleden toevoegen",
   "shareCreateFailed": "Link aanmaken mislukt",
-  "shareFamilyCreateJoin": "Maak een gezin aan of sluit je aan om te delen",
-  "shareFamilySetupInSettings": "Maak een gezin aan of sluit je aan in Instellingen → Gezinsdeling",
-  "shareFamilyShare": "Gezinsdeling",
   "shareFamilySignIn": "Log in om gezinsdeling te gebruiken",
-  "shareFamilySyncSubtitle": "Realtime synchronisatie, Rechten per lid",
-  "shareFamilyUpgradeMessage": "Upgrade naar Cloud Sync om kookboeken en lijsten in realtime met je gezin te delen.",
   "shareGenerateLink": "Link genereren",
   "shareLinkCopied": "Link gekopieerd!",
-  "shareLinkExpiresIn": "Verloopt over {hours} uur",
-  "@shareLinkExpiresIn": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "shareNoFamilyMembers": "Geen andere gezinsleden om mee te delen",
-  "shareOneTimeLink": "Eenmalige link",
-  "shareOneTimeLinkSubtitle": "Gratis • 24 uur geldig • Alleen bekijken/downloaden",
-  "sharePermAddItems": "Kan items toevoegen, eigen items bewerken",
-  "sharePermAddOnly": "Alleen toevoegen",
-  "sharePermAddRecipes": "Kan nieuwe recepten toevoegen",
-  "sharePermEditItems": "Kan items bewerken en verwijderen",
-  "sharePermEditRecipes": "Kan elk recept bewerken",
-  "sharePermFullAccess": "Volledige toegang",
-  "sharePermFullEdit": "Volledig bewerken",
-  "sharePermReadOnly": "Alleen lezen",
-  "sharePermViewItems": "Kan items bekijken",
-  "sharePermViewRecipes": "Kan recepten bekijken",
-  "shareRevoke": "Intrekken",
-  "shareRevoked": "Deling ingetrokken",
-  "shareShareFailed": "Delen mislukt",
-  "shareSharedWith": "Gedeeld met",
-  "shareSharedWithMember": "Gedeeld met {name}",
-  "@shareSharedWithMember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "shareShoppingList": "Boodschappenlijst delen",
   "shareSignInRequired": "Log in om deellinks te maken",
   "shareUnknownMember": "Onbekend",
   "shareUpgrade": "Upgraden",
-  "shareWith": "Delen met",
-  "subscriptionCancelledUntil": "Geannuleerd: toegang tot {date}",
-  "@subscriptionCancelledUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionLifetime": "Levenslang: verloopt nooit",
-  "subscriptionManage": "Abonnement beheren",
-  "subscriptionNoPurchases": "Geen eerdere aankopen gevonden.",
-  "subscriptionPlan": "Abonnement",
-  "subscriptionProBadge": "PRO",
-  "subscriptionRenews": "Verlengt op",
-  "subscriptionRestoreFailed": "Herstel mislukt: {error}",
-  "@subscriptionRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRestorePurchases": "Aankopen herstellen",
-  "subscriptionRestored": "Aankopen succesvol hersteld!",
-  "subscriptionTitle": "Abonnement",
-  "subscriptionUnknownDate": "Onbekend",
-  "subscriptionUnlockFeatures": "Ontgrendel cloudsynchronisatie, slim importeren en meer.",
-  "subscriptionUpgradeToPro": "Upgraden naar Pro",
-  "subscriptionUpgradeToUnlock": "Upgrade naar Pro om te ontgrendelen",
-  "subscriptionViewPlans": "Abonnementen bekijken",
   "substitutionsAll": "Alle",
-  "substitutionsCount": "{count} vervangers • {category}",
-  "@substitutionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
   "tagPickerExampleHint": "bijv. Date Night",
   "tagPickerLoadDefaults": "Standaardtags laden",
   "tagPickerOrganize": "Tags helpen je om je recepten te organiseren",
-  "tierCloudSyncFamilyName": "Cloud Sync Gezin",
-  "tierCloudSyncName": "Cloud Sync",
-  "tierCreator": "CREATOR",
-  "tierCreatorName": "Creator",
-  "tierFamily": "FAMILY",
   "tierFreeName": "Gratis",
   "tierPremiumName": "Premium",
   "customThemeLightMode": "Licht",
@@ -3689,17 +2226,15 @@
       }
     }
   },
-  "accountDisplayNameHint": "Weergavenaam",
   "accountFailedToUploadImage": "Afbeelding uploaden mislukt",
   "accountProfilePictureUpdateFailed": "Profielfoto bijwerken mislukt",
   "accountProfilePictureUpdated": "Profielfoto bijgewerkt",
   "accountProfileUpdateFailed": "Profiel bijwerken mislukt",
   "accountProfileUpdated": "Profiel bijgewerkt",
   "accountReportDismissed": "Accountmelding afgewezen",
-  "accountReportsResolved": "Accountmelding opgelost",
   "adminAllClear": "Alles in orde!",
   "adminApprove": "Goedkeuren",
-  "adminByPublisher": "Door {name}, {count} recepten",
+  "adminByPublisher": "Door {name}, {count} {count, plural, one{recept} other{recepten}}",
   "adminContentRemovedResolved": "Inhoud verwijderd & melding opgelost",
   "adminDismissFlag": "Markering afwijzen",
   "adminDismissReport": "Melding afwijzen",
@@ -3732,8 +2267,6 @@
   "bulkCopyLabel": "Kopieer",
   "bulkDeleteLabel": "Verwijder",
   "bulkMoveLabel": "Verplaats",
-  "bulkPinned": "Vastgepind",
-  "cannotFollowSelf": "Je kunt jezelf niet volgen",
   "cannotReportSelf": "Je kunt jezelf niet melden",
   "chooseFromLibrary": "Kies uit bibliotheek",
   "cloudSyncEnabled": "Cloudsynchronisatie ingeschakeld",
@@ -3743,16 +2276,13 @@
   "communityBrowseCookbooks": "Kookboeken",
   "communityBrowseRecipes": "Recepten",
   "communityCancelUpload": "Upload annuleren",
-  "communityCancelling": "Annuleren...",
   "communityCannotRateOwnCookbook": "Je kunt je eigen kookboek niet beoordelen",
   "communityCannotReportOwn": "Je kunt je eigen publicatie niet melden",
   "communityChooseCookbook": "Kies kookboek",
-  "communityConfirm": "Bevestigen",
   "communityCookbookUpdated": "Kookboek bijgewerkt",
   "communityCreateCookbookFirst": "Maak eerst een kookboek",
   "communityCreateCookbookFirstToSave": "Maak eerst een kookboek om recepten op te slaan",
   "communityDeselectAllRecipes": "Alles deselecteren",
-  "communityDownloadRecipes": "{count} recepten downloaden",
   "communityDownloadingCookbook": "Kookboek downloaden...",
   "communityEditCookbook": "Kookboek bewerken",
   "communityEditDescriptionLabel": "Beschrijving",
@@ -3760,20 +2290,14 @@
   "communityEditTitle": "Titel",
   "communityEditTooltip": "Bewerken",
   "communityExistingCookbook": "Bestaand kookboek",
-  "communityFailedToSave": "Opslaan mislukt: {error}",
   "communityFailedToSaveRating": "Beoordeling opslaan mislukt. Probeer het opnieuw.",
   "communityFailedToUpdate": "Bijwerken mislukt",
-  "communityFromCookbook": "uit {name}",
-  "communityIngredientsCount": "{count} ingrediënten",
   "communityNewCookbook": "Nieuw kookboek",
   "communityNoCookbooksYetCreate": "Nog geen kookboeken",
   "communityNoCookbooksYetSaveNew": "Nog geen kookboeken. Recepten worden opgeslagen in een nieuw kookboek.",
   "communityNoRecipesYet": "Nog geen communityrecepten",
   "communityNoTagsFound": "Geen tags gevonden voor \"{query}\"",
-  "communityNotCurrentlyRated": "Nog niet beoordeeld",
-  "communityPartialDownloadSuccess": "{count} recepten opgeslagen uit \"{title}\"",
-  "communityPublishAnotherCookbook": "+ Nog een kookboek publiceren",
-  "communityPublishInProgress": "Publicatie bezig, annuleer eerst de upload",
+  "communityPartialDownloadSuccess": "{count} {count, plural, one{recept} other{recepten}} opgeslagen uit \"{title}\"",
   "communityPublishToShare": "Publiceer een kookboek om je recepten met iedereen te delen!",
   "communityPublishingFailed": "Publiceren mislukt",
   "communityRecipeSaved": "\"{title}\" opgeslagen!",
@@ -3783,21 +2307,12 @@
   "communitySaveRecipeCount": "{count} recepten opslaan",
   "communitySaveRecipeTo": "\"{title}\" opslaan naar...",
   "communitySaveTo": "Opslaan naar:",
-  "communitySaveToMyCookbooks": "Opslaan in mijn kookboeken",
   "communitySavingRecipe": "Recept opslaan...",
   "communitySavingRecipes": "Recepten opslaan...",
   "communitySearchTags": "Tags zoeken...",
   "communitySection": "Community",
   "communitySelectAllRecipes": "Alles selecteren",
-  "communitySelectIndividualRecipes": "Individuele recepten selecteren",
-  "communitySelectedOfTotal": "{selected} van {total} geselecteerd",
-  "communityShareMoreWithCommunity": "Deel meer met de community",
-  "communityStatDownloads": "downloads",
-  "communityStatRating": "beoordeling",
-  "communityStatRecipes": "recepten",
   "communitySubRecipe": "Subrecept",
-  "communityTagsSummary": "{count} tags",
-  "communityTrending": "TRENDING",
   "communityTryDifferentSearch": "Probeer een andere zoekterm of wis je filters",
   "communityUnknownError": "Onbekende fout",
   "communityUnpublishDialogMessage": "Het wordt verwijderd uit de community. Je recepten worden niet beïnvloed.",
@@ -3805,9 +2320,6 @@
   "communityUploadCancelled": "Upload geannuleerd",
   "communityUploading": "Uploaden...",
   "communityViewCookbook": "Kookboek bekijken",
-  "communityWithImages": "{size} met afbeeldingen",
-  "cookbooksError": "Fout: {error}",
-  "cookbooksPublishFailed": "Publiceren mislukt",
   "cookbooksShareFromApp": "Gedeeld vanuit Recipe Spellbook",
   "copyToCookbook": "Kopieer naar kookboek",
   "cravingAdjustFilters": "Filters aanpassen",
@@ -3840,7 +2352,7 @@
   "cravingCookThis": "Dit recept koken",
   "cravingCountSelected": "{count} geselecteerd",
   "cravingFindRecipes": "Recepten zoeken",
-  "cravingFoundRecipes": "{count} recepten gevonden die bij je passen",
+  "cravingFoundRecipes": "{count} {count, plural, one{recept} other{recepten}} gevonden {count, plural, one{dat bij je past} other{die bij je passen}}",
   "cravingMoodFilling": "Stevig",
   "cravingMoodHint": "We vinden iets dat je lekker vindt",
   "cravingMoodLight": "Licht",
@@ -3868,13 +2380,6 @@
   "creatorMemberSince": "Lid sinds {date}",
   "creatorNoCookbooksYet": "Nog geen gepubliceerde kookboeken",
   "creatorNotFound": "Maker niet gevonden",
-  "creatorPublishedCookbooks": "Gepubliceerde kookboeken",
-  "creatorRecipesCount": "{count} recepten",
-  "creatorStatAvgRating": "Gem. beoordeling",
-  "creatorStatCookbooks": "Kookboeken",
-  "creatorStatDownloads": "Downloads",
-  "creatorStatRecipes": "Recepten",
-  "dangerZoneSection": "GEVARENZONE",
   "deleteAccountTitle": "Account permanent verwijderen?",
   "deleteAccountWarning": "Dit verwijdert:\n· Al je opgeslagen recepten\n· Al je kookboeken\n· Je communitypublicaties\n· Alle accountgegevens\n\nDit kan niet ongedaan worden gemaakt.",
   "deleteForever": "Permanent verwijderen",
@@ -3883,19 +2388,13 @@
   "editDisplayName": "Weergavenaam bewerken",
   "exportAdvanced": "Geavanceerde opties",
   "exportCurrentCookbookSubtitle": "JSON-bestand van alleen het huidige kookboek",
-  "exportFullZip": "Volledige back-up (ZIP)",
-  "exportFullZipSubtitle": "Alle gegevens + afbeeldingen in een draagbaar archief",
   "exportJsonCustom": "Aangepaste JSON-export",
-  "familyActive": "Familie: actief",
   "follow": "Volgen",
   "followers": "Volgers",
   "following": "Volgend",
   "followingLabel": "Volgend",
   "hintCookbookSwitcher": "Tik op de kookboeknaam bovenaan om te wisselen tussen je kookboeken!",
-  "homeScreenNewCookbook": "Nieuw kookboek",
-  "homeScreenSwitchCookbook": "Wissel van kookboek",
   "importFromFileSubtitle": "Ondersteunt .json en .zip back-upbestanden",
-  "importIssues": "Importproblemen",
   "integrationsSection": "INTEGRATIES",
   "linkAvailable": "{count} beschikbaar",
   "linkCopyToCookbookNote": "Recepten uit andere kookboeken worden gekopieerd naar dit kookboek wanneer gekoppeld.",
@@ -3906,29 +2405,17 @@
   "linkSearchRecipes": "Recepten zoeken...",
   "linkWillBeCopied": "Wordt gekopieerd naar dit kookboek",
   "localNoCloudWarning": "Je hebt geen Cloud Sync, dus er is geen back-up om van te herstellen",
-  "menuDrawerApp": "App",
-  "menuDrawerCommunity": "COMMUNITY",
   "menuDrawerCouldNotOpenEmail": "Kan e-mailclient niet openen",
-  "menuDrawerCouldNotOpenEmailError": "Kan e-mail niet openen: {error}",
-  "menuDrawerCouldNotOpenLink": "Kan link niet openen: {error}",
   "menuDrawerCouldNotOpenUrl": "Kan {url} niet openen",
   "menuDrawerDownloads": "downloads",
   "menuDrawerGuest": "Gast",
-  "menuDrawerImportSubtitle": "Van elke URL, foto of bestand",
-  "menuDrawerOrganize": "Organiseer je receptenverzamelingen",
-  "menuDrawerPublishToBuildStats": "Publiceer een kookboek om hier je statistieken op te bouwen",
-  "menuDrawerRating": "beoordeling",
-  "menuDrawerRecipesUploaded": "recepten\ngeüpload",
-  "menuDrawerSettingsSubtitle": "Thema, taal & voorkeuren",
-  "menuDrawerTransferSubtitle": "Verplaats recepten tussen apparaten",
-  "menuDrawerYourStuff": "Jouw spullen",
-  "mergeCookbooksButton": "{count} kookboeken samenvoegen",
+  "mergeCookbooksButton": "{count} {count, plural, one{kookboek} other{kookboeken}} samenvoegen",
   "mergeCookbooksCancel": "Annuleren",
-  "mergeCookbooksCreated": "\"{name}\" aangemaakt met {count} recepten",
+  "mergeCookbooksCreated": "\"{name}\" aangemaakt met {count} {count, plural, one{recept} other{recepten}}",
   "mergeCookbooksDefaultName": "Samengevoegd kookboek",
   "mergeCookbooksFailed": "Samenvoegen mislukt: {error}",
   "mergeCookbooksMenu": "Kookboeken samenvoegen",
-  "mergeCookbooksMerging": "{count} recepten samenvoegen...",
+  "mergeCookbooksMerging": "{count} {count, plural, one{recept} other{recepten}} samenvoegen...",
   "mergeCookbooksNameLabel": "Nieuwe kookboeknaam",
   "mergeCookbooksNeedTwo": "Je hebt minstens 2 kookboeken nodig om samen te voegen",
   "mergeCookbooksNoRecipes": "Geen recepten om samen te voegen",
@@ -3937,78 +2424,32 @@
   "nameContainsUnsupported": "Naam bevat niet-ondersteunde tekens",
   "nameCooldownMessage": "Je kunt je naam weer wijzigen op {date}",
   "nameTooShort": "Naam moet minstens 2 tekens lang zijn",
-  "oneTimePurchaseDesc": "Eenmalige aankoop, voor altijd van jou, geen abonnement",
   "paywallCheckoutOpened": "Voltooi je aankoop in het browservenster dat zojuist is geopend.",
-  "paywallCloudSync": "Cloudsynchronisatie",
-  "paywallCompareCloudSync": "Cloudsynchronisatie",
-  "paywallCompareFamilySharing": "Delen met familie",
-  "paywallCompareFree": "Gratis",
-  "paywallCompareUnlimitedRecipes": "Onbeperkt recepten",
-  "paywallCompleteMessage": "Tik na het voltooien van je aankoop hieronder op \"Vernieuwen\" om te activeren.",
   "paywallCompleteYourPurchase": "Voltooi je aankoop",
-  "paywallFamilyFeature1": "Alles in Premium",
-  "paywallFamilyFeature2": "Tot 30 gezinsleden samen synchroniseren",
-  "paywallFamilyFeature3": "Gedeelde kookboeken & boodschappenlijsten",
-  "paywallFamilyLabel": "Familie",
-  "paywallFamilySharing": "Delen met familie",
-  "paywallFamilyTitle": "Familie",
   "paywallFeatureAutoBackups": "Automatische back-ups",
   "paywallFeatureCloudSync": "Cloudsynchronisatie tussen apparaten",
-  "paywallFeatureEverythingPremium": "Alles in Premium",
   "paywallFeatureFamilySync": "Tot 30 gezinsleden samen synchroniseren",
-  "paywallFeatureSharedCookbooks": "Gedeelde kookboeken & boodschappenlijsten",
-  "paywallFeatureStepPhotos": "Stap-voor-stap foto's",
-  "paywallFreeLabel": "Gratis",
   "paywallGetPlan": "{planName} kiezen: {planPrice}",
   "paywallPlanFamily": "Familie",
   "paywallPlanPremium": "Premium",
-  "paywallPremiumFeature1": "Cloudsynchronisatie op al je apparaten",
-  "paywallPremiumFeature2": "Stap-voor-stap foto's",
-  "paywallPremiumFeature3": "Automatische back-ups",
-  "paywallPremiumLabel": "Premium",
-  "paywallPremiumTitle": "Premium",
-  "paywallPriceAnchor": "De meeste receptenapps kosten $5-10/maand. Dit is anders.",
-  "paywallPricePremium": "$6.99",
   "paywallPrivacyPolicy": "Privacybeleid",
   "paywallPurchaseNotDetected": "Aankoop nog niet gedetecteerd. Probeer opnieuw te vernieuwen.",
   "paywallPurchaseSuccess": "Aankoop geslaagd!",
   "paywallRefresh": "Vernieuwen",
-  "paywallRestorePurchases": "Aankopen herstellen",
-  "paywallSublineFamily": "eenmalig, delen met 30 personen",
-  "paywallSublinePremium": "eenmalig, voor altijd van jou",
-  "paywallSubtitle": "Je recepten op elk apparaat.\nVoor altijd.",
   "paywallTerms": "Voorwaarden",
-  "paywallTrustLine": "Eenmaal betalen, voor altijd van jou.",
-  "paywallUnlimitedRecipes": "Onbeperkt recepten",
-  "paywallUpgradeTitle": "Recipe Spellbook upgraden",
   "paywallWebComingSoon": "Webaankopen binnenkort beschikbaar",
   "paywallWebComingSoonDesc": "In-app aankopen voor web komen binnenkort. Gebruik de mobiele app om te abonneren.",
-  "paywallWebMessage": "Upgrade in de tussentijd op Android of iOS en het synchroniseert overal.",
-  "paywallYoureAllSet": "Je bent helemaal klaar!",
   "pendingAccountReports": "Accountmeldingen",
   "plannerMoreOptions": "Meer opties",
   "plannerNextWeek": "Volgende week",
-  "plannerPreviousWeek": "Vorige week",
-  "premiumActive": "Premium: actief",
-  "publishCookbookToStart": "Publiceer een kookboek om hier je statistieken op te bouwen",
   "recipeListCopyToCookbook": "Kopieer naar kookboek",
-  "recipeListCopyingRecipes": "{count} recepten kopiëren...",
-  "recipeListCreateAnotherFirst": "Maak eerst een ander kookboek",
+  "recipeListCopyingRecipes": "{count} {count, plural, one{recept} other{recepten}} kopiëren...",
   "recipeListCreateCookbookFirst": "Maak eerst een ander kookboek",
-  "recipeListDeselectAll": "Alles deselecteren",
   "recipeListMoveToCookbook": "Verplaats naar kookboek",
-  "recipeListMovingRecipes": "{count} recepten verplaatsen...",
+  "recipeListMovingRecipes": "{count} {count, plural, one{recept} other{recepten}} verplaatsen...",
   "recipeListPinned": "Vastgepind",
-  "recipeListRecipesCopied": "{count} recepten gekopieerd",
-  "recipeListRecipesMoved": "{count} recepten verplaatst",
-  "recipeListSelectAll": "Alles selecteren",
-  "recipeListSizeLarge": "Groot",
-  "recipeListSizeMedium": "Middel",
-  "recipeListSizeSmall": "Klein",
-  "recipeListSortNewest": "Nieuwste",
-  "recipeListSortOldest": "Oudste",
-  "recipeListSortQuickest": "Snelste",
-  "recipeListSortRating": "Beoordeling",
+  "recipeListRecipesCopied": "{count} {count, plural, one{recept} other{recepten}} gekopieerd",
+  "recipeListRecipesMoved": "{count} {count, plural, one{recept} other{recepten}} verplaatst",
   "removePhoto": "Foto verwijderen",
   "reportAccount": "Dit account melden",
   "reportAccountTitle": "Waarom meld je dit account?",
@@ -4023,12 +2464,11 @@
   "shareViewerExpired": "Deze deellink is verlopen",
   "shareViewerExpiredLabel": "Verlopen",
   "shareViewerExpires": "Verloopt: {date}",
-  "shareViewerFailed": "Gedeelde recepten laden mislukt",
   "shareViewerGoHome": "Naar startpagina",
   "shareViewerHoursRemaining": "{hours}u resterend",
   "shareViewerMinutesRemaining": "{minutes}m resterend",
   "shareViewerNoConnection": "Geen internetverbinding",
-  "shareViewerRecipeCount": "{count} recepten",
+  "shareViewerRecipeCount": "{count} {count, plural, one{recept} other{recepten}}",
   "shareViewerSharedBy": "Gedeeld door {name}",
   "shareViewerSharedRecipe": "Gedeeld recept",
   "shareViewerUntitled": "Naamloos recept",
@@ -4040,24 +2480,16 @@
   "sortQuickest": "Snelste",
   "sortRating": "Beoordeling",
   "sortZToA": "Z tot A",
-  "submitReport": "Melding indienen",
-  "subscriptionSection": "Abonnement",
-  "trashBulkDeleteConfirm": "{count} recepten permanent verwijderen? Dit kan niet ongedaan worden gemaakt.",
-  "trashBulkDeleted": "{count} recepten verwijderd",
-  "trashBulkRestored": "{count} recepten hersteld",
+  "trashBulkDeleteConfirm": "{count} {count, plural, one{recept} other{recepten}} permanent verwijderen? Dit kan niet ongedaan worden gemaakt.",
+  "trashBulkDeleted": "{count} {count, plural, one{recept} other{recepten}} verwijderd",
+  "trashBulkRestored": "{count} {count, plural, one{recept} other{recepten}} hersteld",
   "trashDeletingAllRecipes": "Recepten verwijderen...",
-  "trashDeletingCount": "{count} recepten verwijderen...",
-  "trashDeletingRecipes": "{count} recepten verwijderen...",
-  "trashPermanentlyDeleteConfirm": "{count} {count, plural, =1{recept} other{recepten}} permanent verwijderen? Dit kan niet ongedaan worden gemaakt.",
+  "trashDeletingCount": "{count} {count, plural, one{recept} other{recepten}} verwijderen...",
   "trashSelectedCount": "{count} geselecteerd",
-  "typeDeleteToConfirmAccount": "Typ DELETE om te bevestigen:",
-  "unfollow": "Ontvolgen",
-  "unlockPremium": "Premium ontgrendelen",
-  "viewPlansPrice": "Plannen bekijken: $ 6,99",
+  "typeDeleteToConfirmAccount": "Typ VERWIJDER om te bevestigen:",
   "viewSizeLarge": "Groot",
   "viewSizeMedium": "Middel",
   "viewSizeSmall": "Klein",
-  "yourForever": "voor altijd van jou",
   "subRecipeSheetCopyTitle": "Kopiëren met subrecepten?",
   "subRecipeSheetMoveTitle": "Verplaatsen met subrecepten?",
   "subRecipeSheetDeleteTitle": "Recept en subrecepten verwijderen?",
@@ -4080,17 +2512,11 @@
   "communityDownloadSkipSubRecipes": "Overslaan",
   "actionMove": "Verplaatsen",
   "communityDownload": "Downloaden",
-  "editAsText": "Als tekst bewerken",
   "editAsList": "Als lijst bewerken",
   "stepsBulkEditHint": "Scheid elke stap met een lege regel",
-  "stepsBulkEditImagesWarning": "Sommige stapfoto's kunnen verloren gaan als je het aantal stappen wijzigt.",
   "publishToCommunity": "Publiceren naar community",
   "publishSingleRecipeTitle": "Recept publiceren",
-  "publishSingleRecipeBody": "Deel dit recept in de communityfeed. Updates worden niet gesynchroniseerd, dus publiceer opnieuw om wijzigingen door te voeren.",
-  "publishSingleRecipeAction": "Publiceren",
-  "publishSingleRecipeSuccess": "Gepubliceerd!",
   "creatorsYouFollow": "Makers die je volgt",
-  "noCreatorsYouFollow": "Volg makers om hier hun nieuwste publicaties te zien.",
   "shoppingAlsoAddToMealPlan": "Ook aan maaltijdplan toevoegen",
   "shoppingMealPlanAddedCount": "{count, plural, =1{1 recept aan maaltijdplan toegevoegd} other{{count} recepten aan maaltijdplan toegevoegd}}",
   "communityICookedThis": "Ik heb dit gekookt",
@@ -4102,9 +2528,7 @@
   "communityRepublishSuccess": "Gepubliceerde versie bijgewerkt",
   "shoppingItemRemoved": "Item verwijderd",
   "shoppingItemsRemoved": "{count, plural, =1{1 item verwijderd} other{{count} items verwijderd}}",
-  "publicationUnpublished": "Niet gepubliceerd",
   "cookModeVoiceTitle": "Spraakbesturing",
-  "cookModeVoiceListening": "Aan het luisteren… zeg \"next\", \"back\", \"pause\" of \"set timer\"",
   "cookModeVoiceUnavailable": "Spraakbesturing niet beschikbaar op dit apparaat",
   "communityRepublishSourceMissing": "Het originele recept is niet gevonden op dit apparaat. Publiceer het opnieuw vanuit het recept om een bijgewerkte versie te delen.",
   "importNothingSaved": "Importeren mislukt: er is niets opgeslagen. Probeer het opnieuw.",
@@ -4129,8 +2553,6 @@
   "communityPublishSingleRecipeOptionSub": "Deel één recept, geen kookboek nodig",
   "communityPickRecipeToPublish": "Kies een recept om te publiceren",
   "communitySearchYourRecipes": "Zoek in je recepten…",
-  "chartCompactDonut": "Compact",
-  "nutritionPaletteTitle": "Kleurenpalet",
   "paletteClassic": "Klassiek",
   "paletteWarm": "Warm",
   "paletteCool": "Koel",
@@ -4155,7 +2577,7 @@
   "importNeedsReview": "Mogelijk is niet alles goed gelezen. Controleer na het importeren de ingrediënten en stappen.",
   "importingCount": "{current} van {total} importeren...",
   "importStopping": "Stoppen...",
-  "importStoppedCount": "{imported} van {total} recepten geïmporteerd",
+  "importStoppedCount": "{imported} van {total} {total, plural, one{recept} other{recepten}} geïmporteerd",
   "importSomeFailed": "{imported} geïmporteerd, {failed} mislukt",
   "importImagesNotSaved": "{count} {count, plural, =1{afbeelding kon} other{afbeeldingen konden}} niet worden opgeslagen",
   "importEntriesLeftOut": "{count} {count, plural, =1{item zonder ingrediënten of stappen is} other{items zonder ingrediënten of stappen zijn}} weggelaten",
@@ -4164,14 +2586,13 @@
   "importNoRecipeInText": "We konden geen recept vinden in die tekst. Er zijn ingrediënten of stappen nodig.",
   "importNoRecipeInFile": "Geen recept gevonden in dat bestand.",
   "importFileUnreadable": "Dat bestand kon niet worden gelezen.",
-  "importPdfMobileOnly": "PDF's kunnen alleen in de mobiele app worden gelezen. Kopieer op dit apparaat de recepttekst en plak die als tekst.",
   "importPdfScanMobileOnly": "Deze pdf is een scan (afbeeldingen van pagina's) die alleen de mobiele app kan lezen. Kopieer op dit apparaat de recepttekst en gebruik Tekst plakken.",
   "importPhotoMobileOnly": "Foto's kunnen alleen in de mobiele app worden gelezen.",
   "scanProductNoRecipe": "Dit product heeft geen ingrediënten of voedingswaarden om als recept op te slaan.",
   "scanNoRecipePdf": "Geen recept gevonden in de PDF. Controleer of de pagina's de ingrediënten of de stappen tonen, of plak in plaats daarvan de tekst.",
   "scanNoRecipeImage": "Geen recept gevonden in de afbeelding. Controleer of de foto de ingrediënten of de stappen toont, of plak in plaats daarvan de tekst.",
   "importLinksNotSaved": "koppelingen tussen recepten konden niet worden opgeslagen",
-  "importStoppedSomeFailed": "{imported} van {total} recepten geïmporteerd, {failed} mislukt",
+  "importStoppedSomeFailed": "{imported} van {total} {total, plural, one{recept} other{recepten}} geïmporteerd, {failed} mislukt",
   "importDuplicateCheckFailed": "duplicaten konden niet worden gecontroleerd",
   "scanProductFrom": "Gescand product van {brand}",
   "scanProductNoName": "Dit product heeft geen naam om aan de boodschappenlijst toe te voegen.",
@@ -4204,10 +2625,8 @@
   "isbnAddFromBarcodeSubtitle": "Voeg een gedrukt kookboek toe via het ISBN",
   "isbnCreateBlank": "Nieuw kookboek maken",
   "isbnCreateBlankSubtitle": "Begin met een lege verzameling",
-  "isbnPointCamera": "Richt je camera op de barcode op de achterkant",
   "isbnTypeLabel": "ISBN",
   "isbnTypeHint": "978-0-00-000000-0",
-  "isbnTypeHelp": "Of typ het ISBN dat boven de barcode staat",
   "isbnLookUp": "Opzoeken",
   "isbnInvalid": "Dat lijkt geen geldig ISBN. Controleer de 10 of 13 cijfers en probeer het opnieuw.",
   "isbnLookingUp": "Boek opzoeken…",
@@ -4221,7 +2640,7 @@
   "isbnAddedTitle": "Toegevoegd aan je kookboeken",
   "isbnAddedBody": "Voeg nu de recepten toe die je eruit kookt.",
   "isbnAddRecipes": "Recepten uit dit boek toevoegen",
-  "isbnPages": "{count} pagina's",
+  "isbnPages": "{count} {count, plural, one{pagina} other{pagina's}}",
   "isbnScanBookDetected": "Dat is een boekbarcode. De kookboekscanner wordt geopend.",
   "isbnCameraUnavailable": "Camera niet beschikbaar. Je kunt het ISBN hieronder nog steeds typen.",
   "bookScanAction": "Pagina's scannen",
@@ -4377,7 +2796,6 @@
   "homeToBuy": "{count, plural, =1{1 item te kopen} other{{count} items te kopen}}",
   "homeAndMore": "+{count} meer",
   "homeNothingPlanned": "Niets gepland",
-  "homePlanAMeal": "Plan een maaltijd",
   "homeJumpBackIn": "Ga verder",
   "shoppingAddNamed": "‘{name}’ toevoegen",
   "shoppingUncheck": "Terugzetten op de lijst",
@@ -4408,8 +2826,6 @@
   "transferErrorSyncRunning": "Er loopt een synchronisatie. Probeer het zo meteen opnieuw.",
   "transferErrorUnreadable": "Deze overdracht kon niet worden gelezen. Maak een nieuwe code aan op het verzendende apparaat.",
   "transferErrorNotSaved": "De overdracht is aangekomen, maar kon niet worden opgeslagen. Er is niets op dit apparaat gewijzigd. Probeer het opnieuw met dezelfde code.",
-  "moreAddRecipes": "Recepten toevoegen",
-  "moreSharing": "Delen & gezin",
   "moreScanProduct": "Productbarcode scannen",
   "moreScanProductSubtitle": "Een verpakt product opzoeken",
   "importErrorNoPicker": "De bestandskiezer kon niet worden geopend. Probeer het opnieuw.",
@@ -4458,7 +2874,6 @@
   "shareViewerOwnerLapsed": "Het abonnement van de eigenaar is niet meer actief, dus dit kookboek kan nu niet worden gedeeld.",
   "shareViewerNotCollab": "Deze link is een eenmalige kopie, geen live uitnodiging.",
   "shareViewerJoinFailed": "Deelnemen mislukt. Probeer het opnieuw.",
-  "familyJoinWithCodeOrLink": "Deelnemen met code of link",
   "familySignInToUse": "Log in om een gezin aan te maken of eraan deel te nemen.",
   "familyInviteMember": "Gezinslid uitnodigen",
   "familyInviteSheetTitle": "Uitnodigen voor {familyName}",
@@ -4482,7 +2897,6 @@
   "familyErrorSubscription": "Je hebt een Premium-abonnement nodig om een gezin aan te maken.",
   "familyErrorFull": "Dit gezin is vol.",
   "familyErrorAlreadyInFamily": "Je zit al in een gezin. Verlaat het eerst om aan een ander deel te nemen.",
-  "familyErrorInvalidCode": "Die uitnodigingscode is niet geldig. Controleer hem of vraag om een nieuwe link.",
   "familyJoinScreenTitle": "Gezinsuitnodiging",
   "familyJoinPrompt": "Deelnemen aan {familyName}?",
   "familyJoinInvitedBy": "{name} heeft je uitgenodigd om kookboeken, boodschappenlijsten en maaltijdplannen te delen.",
@@ -4496,20 +2910,11 @@
   "familyJoinInvalid": "Deze gezinsuitnodiging is niet meer geldig",
   "familyJoinInvalidHint": "De uitnodigingscode is misschien gewijzigd. Vraag om een nieuwe link of plak een andere.",
   "addRecipeSheetTitle": "Recept toevoegen",
-  "addRecipeSheetSubtitle": "Plak een link van Instagram, TikTok, een website of waar dan ook.",
-  "addRecipeSheetPlatformLink": "{platform}-link",
   "addRecipeSheetLinkHint": "Plak een receptlink…",
   "addRecipeSheetPasteFromClipboard": "Link plakken vanaf klembord",
-  "addRecipeSheetImportFromLink": "Recept importeren via link",
   "addRecipeSheetImportFrom": "Importeren van {platform}",
   "addRecipeSheetImportRecipe": "Recept importeren",
-  "addRecipeSheetOtherWay": "of op een andere manier",
-  "addRecipeSheetPhoto": "Foto",
-  "addRecipeSheetPasteText": "Tekst plakken",
-  "addRecipeSheetAi": "AI",
-  "addRecipeSheetScan": "Scannen",
   "addRecipeSheetHowToImport": "Zo importeer je",
-  "addRecipeSheetTypeItIn": "Zelf intypen",
   "addRecipeSheetGrabbing": "Recept ophalen van {platform}…",
   "addRecipeNothingToPaste": "Niets om te plakken. Kopieer eerst een receptlink.",
   "addRecipePasteLinkFirst": "Plak eerst een receptlink.",
@@ -4523,7 +2928,6 @@
   "addRecipeLinkUnreadable": "We konden geen recept uit die link lezen. Probeer een andere link, of plak de recepttekst hieronder.",
   "addRecipeAddedToShopping": "Toegevoegd aan boodschappenlijst: {item}",
   "addRecipeAddToShoppingFailed": "Toevoegen aan boodschappenlijst mislukt: {error}",
-  "paywallHeadline": "Synchroniseer recepten, kookboeken\nen meer met je gezin",
   "recipeEnhanceWithAi": "Verbeteren met AI",
   "featureGateRequiresTier": "Vereist {tier} of hoger",
   "featureGateUpgradeBody": "Deze functie vereist {tier} of hoger. Upgrade om {feature} en meer te gebruiken.",
@@ -4547,7 +2951,6 @@
   "familySheetInviteWithLink": "Uitnodigen met een link",
   "familySheetCreateInviteLink": "Uitnodigingslink maken",
   "familySheetSendCopy": "Een kopie sturen",
-  "familySheetSendCopySubtitle": "Een eenmalige momentopname die ze kunnen importeren (verloopt na 24 uur)",
   "familySheetInviteCopied": "Uitnodigingslink gekopieerd. Stuur hem naar wie je maar wilt.",
   "familySheetAnyoneCanJoin": "Iedereen met deze link kan meedoen",
   "enhanceCopied": "Gekopieerd! Plak het in ChatGPT, Claude of een andere AI.",
@@ -4607,7 +3010,7 @@
   "listGenReviewAdd": "Controleren & toevoegen",
   "listGenInRecipe": "in {recipe}",
   "listGenLinksTo": "{count, plural, =1{Gekoppeld aan 1 recept. Kies wat je wilt opnemen:} other{Gekoppeld aan {count} recepten. Kies wat je wilt opnemen:}}",
-  "listGenSelectedOf": "{selected}/{total} ingrediënten",
+  "listGenSelectedOf": "{selected}/{total} {total, plural, one{ingrediënt} other{ingrediënten}}",
   "listGenLinkedBadge": "gekoppeld",
   "listGenPantryBadge": "voorraad",
   "listGenSeeBelow": "Zie ‘{title}’ hieronder",
@@ -4630,10 +3033,8 @@
   "cravingMoreSteps": "{count, plural, =1{+ nog 1 stap} other{+ nog {count} stappen}}",
   "authSignedInAs": "Ingelogd als {name}",
   "authSignedOut": "Uitgelogd",
-  "accountStatFollowers": "volgers",
-  "accountStatFollowing": "volgend",
   "settingsSwitchedToImported": "Overgeschakeld naar geïmporteerd kookboek",
-  "resetFailedNothingDeleted": "Resetten mislukt: er zijn geen gegevens verwijderd. ({error})",
+  "resetFailedNothingDeleted": "Resetten mislukt: er zijn geen gegevens verwijderd.",
   "selectedOfTotal": "{selected} van {total}",
   "platformStripSemantics": "Werkt met Instagram, TikTok, YouTube, Pinterest en elke receptwebsite",
   "previewRecipeTitle": "Oma's beroemde chocoladetaart",
@@ -4742,9 +3143,6 @@
   "pantryCookNoResultsHint": "Voeg nog een paar dingen toe die je hebt om hier recepten te zien.",
   "pantryCookNoFilterResults": "Geen recepten voor deze filters",
   "pantryCookCovered": "{covered} van {total} in je voorraadkast",
-  "pantryCookMissingLabel": "Mist:",
-  "pantryCookHaveIt": "Heb je {item}? Tik om het aan je voorraadkast toe te voegen",
-  "pantryCookMoreMissing": "+{count} meer",
   "pantryCookAddMissing": "Ontbrekende toevoegen",
   "pantryCookAddMissingTooltip": "Ontbrekende op de boodschappenlijst zetten",
   "pantryCookAddedToPantry": "{item} toegevoegd aan je voorraadkast",
@@ -4806,8 +3204,6 @@
   "pantryPackFridge": "Koelkastbasis",
   "pantryPackFresh": "Verse basis",
   "pantryMoveToNow": "Naar Nu in huis",
-  "moreKitchen": "Keuken",
-  "moreMyPantrySubtitle": "Wat je nu hebt en altijd in huis hebt",
   "faqPantryTitle": "Zo gebruik je je voorraadkast",
   "faqPantrySubtitle": "Houd bij wat je hebt en zie wat je kunt koken",
   "faqPantryStep1Title": "Open je voorraadkast",
@@ -4834,7 +3230,6 @@
   "shoppingPutAwayClear": "Van de lijst halen",
   "shoppingPutAwayNothing": "Niets afgevinkts hoort in de voorraadkast",
   "guidesTipTitle": "Nieuw hier?",
-  "guidesTipBody": "Korte handleidingen met afbeeldingen laten zien hoe alles werkt.",
   "guidesTipOpen": "Bekijk de handleidingen",
   "faqPlanTitle": "Zo plan je je week en doe je boodschappen",
   "faqPlanSubtitle": "Maaltijden plannen, boodschappenlijst maken, boodschappen opbergen",
@@ -4858,7 +3253,7 @@
   "faqCommStep1Title": "Open Community",
   "faqCommStep1Desc": "Tik onderaan op Community en dan op Kookboeken om hele kookboeken te zien in plaats van losse recepten.",
   "faqCommStep2Title": "Download een kookboek",
-  "faqCommStep2Desc": "Open een kookboek en tik op Alle recepten downloaden. Tik op Individuele recepten selecteren als je er maar een paar wilt.",
+  "faqCommStep2Desc": "Open een kookboek en sla alle recepten op met de knop onderaan. Tik op Kies er een paar als je er maar een paar wilt.",
   "faqCommStep2Tip": "Verbetert de maker een kookboek dat je hebt gedownload, dan biedt de app de nieuwe versie aan en houdt je eigen wijzigingen.",
   "faqCommStep3Title": "Kies waar het heen gaat",
   "faqCommStep3Desc": "Tik op het pijltje naast de download om het als Nieuw kookboek op te slaan of aan een Bestaand kookboek toe te voegen.",
@@ -4869,8 +3264,6 @@
   "bulkNutritionAction": "Voedingswaarden berekenen",
   "bulkNutritionCookbookSubtitle": "Vul de voedingswaarden aan voor de recepten in dit kookboek",
   "bulkNutritionAllCookbooks": "Al je kookboeken",
-  "bulkNutritionLibraryTitle": "Voedingswaarden voor alle recepten berekenen",
-  "bulkNutritionLibrarySubtitle": "Vul de voedingswaarden aan in al je kookboeken",
   "bulkNutritionMissing": "{count, plural, =1{1 recept heeft nog geen voedingswaarden} other{{count} recepten hebben nog geen voedingswaarden}}",
   "bulkNutritionExisting": "{count, plural, =1{1 recept heeft al voedingswaarden} other{{count} recepten hebben al voedingswaarden}}",
   "bulkNutritionEntered": "{count, plural, =1{Daarvan is er 1 met de hand ingevoerd of met het recept meegekomen} other{Daarvan zijn er {count} met de hand ingevoerd of met het recept meegekomen}}",
@@ -4897,7 +3290,6 @@
   "clearWeekRangeWarning": "Dit verwijdert alle maaltijden die van {start} tot en met {end} gepland zijn. Dit kan niet ongedaan worden gemaakt.",
   "shoppingDeleteSharedListConfirm": "{count, plural, =1{Deze lijst is gedeeld met 1 persoon. Als je hem verwijdert, stopt de synchronisatie voor iedereen.} other{Deze lijst is gedeeld met {count} personen. Als je hem verwijdert, stopt de synchronisatie voor iedereen.}}",
   "pantryCookFromPantry": "Uit je voorraadkast: {items}",
-  "pantryCookLineFrom": "{ingredient}: {items}",
   "cookingStopTimer": "Timer stoppen",
   "cookingStartTimerFor": "Timer van {duration} starten",
   "durationSeconds": "{count} sec",
@@ -4954,7 +3346,6 @@
   "barcodeDataSource": "Gegevens van Open Food Facts (door de community aangeleverd)",
   "barcodeDataUpdated": "bijgewerkt {date}",
   "barcodeRecordIncomplete": "Dit item lijkt onvolledig. Sommige gegevens kunnen ontbreken of verouderd zijn.",
-  "importGuidePopularTag": "POPULAIR",
   "importGuideOpenInApp": "Openen in Recipe Spellbook",
   "importGuideReviewImport": "Controleren en importeren",
   "importGuideExportRecipes": "Recepten exporteren",
@@ -5073,28 +3464,14 @@
   "pantryCookRecipesInCookbookUsing": "{count, plural, =0{Nog geen recepten in {cookbook} gebruiken ze} =1{1 recept in {cookbook} gebruikt ze} other{{count} recepten in {cookbook} gebruiken ze}}",
   "settingsHomeScreen": "Startscherm",
   "settingsHomeScreenSubtitle": "Kies wat er op de startpagina staat",
-  "homeSettingsIntro": "Zet uit wat je niet gebruikt, zodat de startpagina overzichtelijk blijft. De begroeting, de zoekbalk en de knop om toe te voegen blijven altijd staan.",
   "homeSettingsGroupPlanning": "Planning",
   "homeSettingsGroupTips": "Tips en herinneringen",
   "homeSectionLibraryChips": "Snelkoppelingen naar je verzameling",
-  "homeSectionLibraryChipsDesc": "Alle recepten, Favorieten en Kookboeken onder de zoekbalk",
-  "homeSectionNextSevenDaysDesc": "De maaltijden die je voor de komende week hebt gepland",
   "homeSectionShoppingList": "Boodschappenlijst",
-  "homeSectionShoppingListDesc": "Hoeveel je nog moet kopen",
-  "homeSectionWhatCanIMakeDesc": "Hoeveel recepten je voorraadkast dekt",
-  "homeSectionDinnerDesc": "Een paar ideeën voor het avondeten, elk met een reden",
-  "homeSectionJumpBackInDesc": "Maaltijden van vandaag, vastgepinde en recent bekeken recepten",
-  "homeSectionFavoritesDesc": "Je favoriete recepten op een rij",
   "homeSectionBrowse": "Gangen en categorieën",
-  "homeSectionBrowseDesc": "Blader door het kookboek per gang en categorie",
-  "homeSectionCookbooksDesc": "Je kookboekenplank, om met één tik te wisselen",
-  "homeSectionCravingDesc": "Stelt een recept voor waar je zin in hebt",
   "homeSectionGuides": "Tip over de handleidingen",
-  "homeSectionGuidesDesc": "Nieuw hier? Een kaart met de handleidingen, tot je hem sluit",
   "homeSectionBackup": "Back-upherinnering",
-  "homeSectionBackupDesc": "Een herinnering als cloudsynchronisatie uit staat en recepten geen back-up hebben",
   "homeSectionCookbookUpdates": "Kookboekupdates",
-  "homeSectionCookbookUpdatesDesc": "Een melding als een kookboek uit de Community een update heeft",
   "homeJumpBackInMeals": "Vandaag geplande maaltijden",
   "homeJumpBackInPinned": "Vastgepinde recepten",
   "homeJumpBackInRecent": "Recent bekeken recepten",
@@ -5515,5 +3892,52 @@
   "accountSwitchOtherAdd": "Aan dit account toevoegen",
   "accountSwitchOtherAddDetail": "Ze worden van jou en synchroniseren met je andere apparaten.",
   "accountSwitchOtherSeparate": "Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere dingen komen terug als dat account weer inlogt.",
-  "sharedOnlyFirstFile": "Alleen het eerste bestand wordt geïmporteerd. Deel de andere een voor een."
+  "sharedOnlyFirstFile": "Alleen het eerste bestand wordt geïmporteerd. Deel de andere een voor een.",
+  "errorTryAgainHint": "Probeer het opnieuw.",
+  "errorDeviceFull": "Er is niet genoeg ruimte op dit apparaat. Maak ruimte vrij en probeer het opnieuw.",
+  "communityPublishTooLarge": "Dit kookboek heeft te veel foto's om te publiceren. Laat er een paar weg en probeer het opnieuw.",
+  "importRecipesUnreadable": "{count, plural, =1{1 recept in dit bestand kon niet worden gelezen en staat niet in de lijst.} other{{count} recepten in dit bestand konden niet worden gelezen en staan niet in de lijst.}}",
+  "aiUntickHint": "Haal het vinkje weg bij recepten die je niet wilt importeren.",
+  "aiKeepCount": "{count} van {total} worden geïmporteerd.",
+  "aiNothingSelected": "Niets geselecteerd",
+  "aiHidePrompt": "Prompt verbergen",
+  "aiViewPrompt": "Prompt bekijken",
+  "aiIncludeRecipe": "{title} importeren",
+  "aiLeaveOutRecipe": "{title} weglaten",
+  "unitsDefaultIs": "Standaard: {system}",
+  "unitsDefaultOriginal": "Standaard: altijd zoals geschreven",
+  "unitsChangeDefault": "Standaard wijzigen in instellingen",
+  "recipesMovedTo": "{count, plural, one{Verplaatst naar \"{name}\"} other{{count} recepten verplaatst naar \"{name}\"}}",
+  "recipesCopiedTo": "{count, plural, one{Gekopieerd naar \"{name}\"} other{{count} recepten gekopieerd naar \"{name}\"}}",
+  "quickAccessSortPriority": "Prioriteit",
+  "listGenPickAll": "Kies een recept voor elk ingrediënt",
+  "listGenTooManyRecipes": "Alleen de eerste {count} recepten worden gebruikt. Sommige gekoppelde recepten kunnen ontbreken.",
+  "listGenLinksTooDeep": "Deze recepten zijn over veel niveaus gekoppeld. Sommige kunnen ontbreken.",
+  "storeListTitle": "Boodschappenlijst van Recipe Spellbook",
+  "storeCreatingList": "Lijst maken op {store}...",
+  "nutriWarnFiber": "Vezels ({grams} g) lijken erg hoog. De meeste recepten hebben in totaal 5 tot 30 g.",
+  "nutriWarnSugar": "Suiker ({sugar} g) is meer dan alle koolhydraten ({carbs} g). Controleer de gekoppelde ingrediënten.",
+  "nutriWarnProtein": "Eiwit ({grams} g) is ongewoon hoog. Controleer de gekoppelde ingrediënten.",
+  "nutriWarnCalories": "De calorieën passen niet bij eiwit, koolhydraten en vet. Verwacht: ongeveer {calories} kcal.",
+  "nutriWarnFat": "Vet ({grams} g) lijkt hoog. Controleer de hoeveelheden boter en olie.",
+  "importedFromSource": "Geïmporteerd van {source}",
+  "importedFromWeb": "Geïmporteerd van het web",
+  "backupCollecting": "Gegevens verzamelen...",
+  "backupDownloadingPhotos": "{count, plural, one{{count} foto downloaden...} other{{count} foto's downloaden...}}",
+  "backupWriting": "Gegevens schrijven...",
+  "backupCompressing": "Comprimeren...",
+  "backupWritingPhotos": "{count, plural, one{Back-up met {count} foto schrijven...} other{Back-up met {count} foto's schrijven...}}",
+  "exportSaveRecipes": "Recepten opslaan",
+  "exportSaveBackup": "Volledige back-up opslaan",
+  "exportSubject": "Export van Recipe Spellbook",
+  "backupSubject": "Volledige back-up van Recipe Spellbook",
+  "importedCookbookName": "Geïmporteerd kookboek",
+  "nameImported": "{name} (geïmporteerd)",
+  "nameCopy": "{name} (kopie)",
+  "communityAnonymousChef": "Anonieme chef",
+  "untitled": "Naamloos",
+  "recipeRestingNote": "Rusten of koelen: {time}",
+  "shareSomeone": "Iemand",
+  "cookbookMember": "Lid",
+  "guidePictureLabel": "Schermafbeelding: {title}"
 }

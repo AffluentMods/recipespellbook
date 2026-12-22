@@ -5,6 +5,7 @@ import '../../providers/database_provider.dart';
 import '../../services/onboarding_service.dart';
 import 'app_snackbar.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/friendly_error.dart';
 
 /// Shows a first-launch onboarding screen asking if the user wants starter recipes.
 /// Call this from HomeScreen's initState or after first frame.
@@ -213,7 +214,7 @@ class _OnboardingScreenState extends State<_OnboardingScreen> {
     } catch (e) {
       if (mounted) {
         Navigator.of(context).pop();
-        AppSnackbar.error(context, AppLocalizations.of(context)!.somethingWentWrong(e.toString()));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }

@@ -273,7 +273,7 @@ void main() {
       await item('list_default', 'Bread');
       final shop = shopping(await snapshot());
       expect(shop['listId'], 'list_default');
-      expect(shop['name'], 'Shopping List');
+      expect(shop['name'], 'Shopping list');
       expect(shop['unchecked'], 2);
       expect(shop['items'], [
         {'name': 'Milk', 'detail': '2 l'},
@@ -332,7 +332,7 @@ void main() {
       final shop = shopping(await snapshot());
       expect(shop['unchecked'], 0);
       expect(shop['items'], isEmpty);
-      expect(shop['name'], 'Shopping List');
+      expect(shop['name'], 'Shopping list');
     });
 
     test('no list at all', () async {

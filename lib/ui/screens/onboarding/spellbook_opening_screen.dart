@@ -16,6 +16,7 @@ import '../../../providers/database_provider.dart';
 import '../../../services/onboarding_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/rpg/candle_flame_painter.dart';
+import '../../../utils/friendly_error.dart';
 
 // ============ SPELLBOOK OPENING SCREEN ============
 
@@ -165,7 +166,7 @@ class _SpellbookOpeningScreenState
     } catch (e) {
       if (mounted) {
         Navigator.of(context).pop();
-        AppSnackbar.error(context, AppLocalizations.of(context)!.somethingWentWrong(e.toString()));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }

@@ -278,7 +278,6 @@ class _FaqScreenState extends State<FaqScreen> {
             title: l10n.faqAddHeadersStep4Title,
             description: l10n.faqAddHeadersStep4Desc,
             asset: const _FaqAsset(filename: 'add_headers_4.jpg', description: 'Sort order with drag handle'),
-            tip: l10n.faqAddHeadersStep4Tip,
           ),
           _FaqStep(
             title: l10n.faqAddHeadersStep5Title,
@@ -536,7 +535,7 @@ class _FaqDetailScreen extends StatelessWidget {
                       description: step.description,
                       tip: step.tip,
                       picture: step.asset == null ? null : 'assets/images/faqs/${step.asset!.filename}',
-                      pictureLabel: step.asset?.description,
+                      pictureLabel: l10n.guidePictureLabel(step.title),
                     ),
                 ],
               ),

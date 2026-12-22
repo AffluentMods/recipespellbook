@@ -8,6 +8,7 @@ import '../imported_nutrition.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
 import 'loose_xml.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Living Cookbook (.fdx, .fdxz) files.
 ///
@@ -105,7 +106,9 @@ class LivingCookbookImporter {
           ImportPhotos.release(recipe);
           recipes.add(recipe);
         }
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
 
     return recipes;

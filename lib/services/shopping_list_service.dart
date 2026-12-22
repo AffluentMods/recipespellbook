@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' show Rect;
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
+import '../utils/app_text.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
@@ -195,7 +196,7 @@ class ShoppingListService {
 
       await db.into(db.shoppingLists).insert(ShoppingListsCompanion.insert(
         id: newListId,
-        name: '${listData['name']} (imported)',
+        name: AppText.current.nameImported('${listData['name']}'),
       ));
 
       for (var i = 0; i < items.length; i++) {
@@ -216,7 +217,7 @@ class ShoppingListService {
         success: true,
         message: 'Imported ${items.length} items',
         listId: newListId,
-        listName: '${listData['name']} (imported)',
+        listName: AppText.current.nameImported('${listData['name']}'),
         itemCount: items.length,
       );
     } catch (e) {

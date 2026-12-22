@@ -563,7 +563,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
       case InviteErrorKind.network:
         AppSnackbar.error(context, l10n.inviteErrorNetwork);
       default:
-        AppSnackbar.error(context, result.message ?? l10n.familyCreateFailed);
+        AppSnackbar.error(context, l10n.familyCreateFailed);
     }
   }
 

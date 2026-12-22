@@ -14,6 +14,7 @@ import '../../../services/revenuecat_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/app_text.dart';
 import '../../widgets/sync_health_tile.dart';
 import 'sync_status_screen.dart';
 import '../../widgets/auth_error_message.dart';
@@ -1060,7 +1061,7 @@ class _SignOutRows extends ConsumerWidget {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
-            final canDelete = controller.text.trim() == 'DELETE';
+            final canDelete = isDeleteWord(l10n, controller.text);
             return AlertDialog(
               icon: Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error, size: 32),
               title: Text(l10n.deleteAccountTitle),
@@ -1075,7 +1076,7 @@ class _SignOutRows extends ConsumerWidget {
                   TextField(
                     controller: controller,
                     decoration: InputDecoration(
-                      hintText: 'DELETE',
+                      hintText: l10n.typeDeleteHint,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     onChanged: (_) => setDialogState(() {}),

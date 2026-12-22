@@ -40,6 +40,7 @@ import '../../../ui/widgets/cooking_mode_screen.dart';
 import '../../../utils/default_recipe_images.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/recipe_view_timer.dart';
+import '../../../utils/friendly_error.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/add_to_meal_plan_dialogue.dart';
 import '../../widgets/allergy_banner.dart';
@@ -163,9 +164,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   }
 
   String _defaultUnitSummary(AppSettings settings) {
-    return settings.autoConvertUnits
-        ? 'Default: ${settings.measurementSystem.displayName}'
-        : 'Default: Always original';
+    final l10n = AppLocalizations.of(context)!;
+    if (!settings.autoConvertUnits) return l10n.unitsDefaultOriginal;
+    return l10n.unitsDefaultIs(switch (settings.measurementSystem) {
+      MeasurementSystem.us => l10n.settingsMeasurementsUS,
+      MeasurementSystem.metric => l10n.settingsMeasurementsMetric,
+    });
   }
 
   @override
@@ -950,12 +954,6 @@ class _RecipeMetaLine extends StatelessWidget {
   final Recipe recipe;
   const _RecipeMetaLine({required this.recipe});
 
-  String _time(int minutes) {
-    if (minutes < 60) return '$minutes min';
-    final h = minutes ~/ 60, m = minutes % 60;
-    return m == 0 ? '${h}h' : '${h}h ${m}m';
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
@@ -964,8 +962,8 @@ class _RecipeMetaLine extends StatelessWidget {
     final cook = recipe.cookTimeMinutes ?? 0;
     final rating = recipe.rating ?? 0;
     final times = [
-      if (prep > 0) l10n.recipeTimePrep(_time(prep)),
-      if (cook > 0) l10n.recipeTimeCook(_time(cook)),
+      if (prep > 0) l10n.recipeTimePrep(formatDurationMinutes(l10n, prep)!),
+      if (cook > 0) l10n.recipeTimeCook(formatDurationMinutes(l10n, cook)!),
     ].join(', ');
     if (times.isEmpty && rating <= 0) return const SizedBox.shrink();
     return Padding(
@@ -1217,7 +1215,7 @@ class _AmountsBar extends StatelessWidget {
             const Divider(height: 24),
             ListTile(
               leading: Icon(Icons.settings_outlined, color: theme.colorScheme.onSurfaceVariant),
-              title: const Text('Change default in Settings'),
+              title: Text(AppLocalizations.of(context)!.unitsChangeDefault),
               subtitle: Text(defaultUnitSummary),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
@@ -1294,7 +1292,7 @@ class _ScaleSheetState extends State<_ScaleSheet> {
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(text: _trim(_scale));
     double? parse(String v) {
-      final s = double.tryParse(v.trim());
+      final s = double.tryParse(v.trim().replaceAll(',', '.'));
       return (s != null && s > 0 && s <= 100) ? s : null;
     }
 
@@ -1308,7 +1306,7 @@ class _ScaleSheetState extends State<_ScaleSheet> {
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            hintText: 'e.g. 2.5',
+            hintText: l10n.scaleHint,
             suffixText: '×',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -2309,7 +2307,7 @@ class _RecipeAppBar extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.info(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.info(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }
@@ -2433,23 +2431,19 @@ class _RecipeAppBar extends StatelessWidget {
         }
         onReload();
         if (context.mounted) {
-          AppSnackbar.success(context, count == 1
-              ? 'Moved to "${targetCookbook.name}"'
-              : 'Moved $count recipes to "${targetCookbook.name}"');
+          AppSnackbar.success(context, AppLocalizations.of(context)!.recipesMovedTo(count, targetCookbook.name));
         }
       } else {
         for (final id in ids) {
           await recipeDao.duplicateRecipe(id, targetCookbookId: targetCookbook.id);
         }
         if (context.mounted) {
-          AppSnackbar.success(context, count == 1
-              ? 'Copied to "${targetCookbook.name}"'
-              : 'Copied $count recipes to "${targetCookbook.name}"');
+          AppSnackbar.success(context, AppLocalizations.of(context)!.recipesCopiedTo(count, targetCookbook.name));
         }
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }
@@ -2471,7 +2465,7 @@ class _RecipeAppBar extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }
@@ -2555,7 +2549,7 @@ class _RecipeAppBar extends StatelessWidget {
         context,
         deletedIds.length == 1
             ? l10n.recipeDeleted
-            : '${deletedIds.length} recipes moved to trash',
+            : l10n.countRecipesMovedToTrash(deletedIds.length),
         actionLabel: l10n.actionUndo,
         onAction: () async {
           for (final id in deletedIds) {
