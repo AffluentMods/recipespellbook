@@ -1594,13 +1594,9 @@
   "gradientBasedDescription": "Gradiente de cor do seu tema",
   "startCooking": "Começar a cozinhar",
   "fontSizeLabel": "Tamanho do texto",
-  "krogerLoginDenied": "Login Kroger negado: {error}",
+  "krogerLoginDenied": "Login Kroger negado.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Nenhum código de autorização recebido do Kroger.",
   "krogerConnected": "Kroger conectado! Você pode enviar itens diretamente ao seu carrinho.",
@@ -4633,7 +4629,7 @@
   "accountStatFollowers": "seguidores",
   "accountStatFollowing": "seguindo",
   "settingsSwitchedToImported": "Agora usando o livro de receitas importado",
-  "resetFailedNothingDeleted": "Falha ao redefinir: nenhum dado foi excluído. ({error})",
+  "resetFailedNothingDeleted": "Falha ao redefinir: nenhum dado foi excluído.",
   "selectedOfTotal": "{selected} de {total}",
   "platformStripSemantics": "Funciona com Instagram, TikTok, YouTube, Pinterest e qualquer site de receitas",
   "previewRecipeTitle": "Bolo de chocolate famoso da vovó",
@@ -5506,5 +5502,9 @@
   "resetNotSaved": "Nem tudo pôde ser salvo na nuvem. O que está só neste aparelho seria perdido.",
   "restorePhotosFailed": "{count, plural, =1{Não foi possível restaurar 1 foto.} other{Não foi possível restaurar {count} fotos.}}",
   "restoreDiskFull": "Não há espaço suficiente neste aparelho, então nada foi importado. Libere espaço e tente de novo.",
-  "restoreAlreadyHere": "Tudo o que está neste backup já está aqui."
+  "restoreAlreadyHere": "Tudo o que está neste backup já está aqui.",
+  "errorTryAgainHint": "Tente novamente.",
+  "errorDeviceFull": "Não há espaço suficiente neste dispositivo. Libere espaço e tente novamente.",
+  "communityPublishTooLarge": "Este livro de receitas tem fotos demais para ser publicado. Retire algumas e tente novamente.",
+  "importRecipesUnreadable": "{count, plural, =1{1 receita deste arquivo não pôde ser lida e não está na lista.} other{{count} receitas deste arquivo não puderam ser lidas e não estão na lista.}}"
 }

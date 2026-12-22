@@ -5,6 +5,7 @@ import '../../models/imported_recipe.dart';
 import '../recipe_import_engine.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Mela (.melarecipe / .melarecipes) files.
 ///
@@ -59,6 +60,7 @@ class MelaImporter {
       } catch (_) {
         // Skip malformed files
         unreadable++;
+        SkippedRecipes.add();
       }
     }
 

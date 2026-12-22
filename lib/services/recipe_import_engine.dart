@@ -12,6 +12,7 @@ import '../models/imported_recipe.dart';
 import '../utils/clip_request.dart' show isLocalOrPrivateHost;
 import '../utils/ingredient_utils.dart' show mealMasterIngredient;
 import 'recipe_file_importers/mastercook_importer.dart';
+import 'recipe_file_importers/skipped_recipes.dart';
 
 /// Consolidated recipe import engine.
 /// Replaces both RecipeParser and RecipeScraperService.
@@ -3667,7 +3668,7 @@ class RecipeImportEngine {
           ));
         }
       } catch (_) {
-        // Skip malformed recipe blocks
+        SkippedRecipes.add();
       }
     }
 
@@ -3745,7 +3746,9 @@ class RecipeImportEngine {
             sourceApp: 'copymeThat',
           ));
         }
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
 
     return recipes;
@@ -3835,6 +3838,7 @@ class RecipeImportEngine {
           if (_hasContent(recipe)) recipes.add(recipe!);
         } catch (_) {
           // One malformed entry must not cost the file its other recipes.
+          SkippedRecipes.add();
         }
       }
     }

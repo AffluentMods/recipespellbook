@@ -17,6 +17,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/avatar_url.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/new_recipe_dialog.dart';
@@ -456,7 +457,9 @@ class _CommunityStatsState extends State<_CommunityStats> {
         downloads: downloads,
       );
       if (mounted) setState(() {});
-    } catch (_) {}
+    } catch (e) {
+      logError('More', e);
+    }
   }
 
   @override

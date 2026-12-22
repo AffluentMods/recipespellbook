@@ -421,7 +421,7 @@ class CookbookPdfBuilder {
 
     for (final e in printed.expand((s) => s.entries)) {
       if (e.page != e.drawnOnPage) {
-        debugPrint('[CookbookPdf] "${e.recipe.title}" listed on page ${e.page}, starts on ${e.drawnOnPage}');
+        debugPrint('[CookbookPdf] A recipe listed on page ${e.page}, starts on ${e.drawnOnPage}');
       }
     }
     return CookbookPdf(
@@ -463,7 +463,7 @@ class CookbookPdfBuilder {
         entry._anchor = anchor;
         return (page: page, withPhoto: usePhoto);
       } catch (e) {
-        debugPrint('[CookbookPdf] Could not lay out "${entry.recipe.title}"${usePhoto ? ' with its photo' : ''}: $e');
+        debugPrint('[CookbookPdf] Could not lay out a recipe${usePhoto ? ' with its photo' : ''}: $e');
         _dropPages(pages, before);
       }
     }

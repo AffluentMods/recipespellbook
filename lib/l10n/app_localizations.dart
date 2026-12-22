@@ -7555,11 +7555,11 @@ abstract class AppLocalizations {
   /// **'Font Size'**
   String get fontSizeLabel;
 
-  /// No description provided for @krogerLoginDenied.
+  /// Shown when Kroger did not let the person sign in
   ///
   /// In en, this message translates to:
-  /// **'Kroger login was denied: {error}'**
-  String krogerLoginDenied(String error);
+  /// **'Kroger login was denied.'**
+  String get krogerLoginDenied;
 
   /// No description provided for @krogerNoAuthCode.
   ///
@@ -20623,11 +20623,11 @@ abstract class AppLocalizations {
   /// **'Switched to imported cookbook'**
   String get settingsSwitchedToImported;
 
-  /// No description provided for @resetFailedNothingDeleted.
+  /// Shown when a reset did not go through
   ///
   /// In en, this message translates to:
-  /// **'Reset failed: no data was deleted. ({error})'**
-  String resetFailedNothingDeleted(String error);
+  /// **'Reset failed: no data was deleted.'**
+  String get resetFailedNothingDeleted;
 
   /// No description provided for @selectedOfTotal.
   ///
@@ -25878,6 +25878,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything in this backup is already here.'**
   String get restoreAlreadyHere;
+
+  /// What to do after an action failed for no known reason. Follows the name of what failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get errorTryAgainHint;
+
+  /// Shown when something could not be saved because the device has no space left
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough space on this device. Free some up and try again.'**
+  String get errorDeviceFull;
+
+  /// Shown when a cookbook has too many megabytes of photos to be published
+  ///
+  /// In en, this message translates to:
+  /// **'This cookbook has too many photos to publish. Leave some out and try again.'**
+  String get communityPublishTooLarge;
+
+  /// Warning over the import preview: some recipes of the picked file are damaged and are missing from the list
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recipe in this file could not be read and is not in the list.} other{{count} recipes in this file could not be read and are not in the list.}}'**
+  String importRecipesUnreadable(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

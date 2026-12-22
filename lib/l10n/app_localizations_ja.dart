@@ -4129,9 +4129,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fontSizeLabel => '文字サイズ';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Krogerログインが拒否されました：$error';
-  }
+  String get krogerLoginDenied => 'Krogerログインが拒否されました。';
 
   @override
   String get krogerNoAuthCode => 'Krogerから認証コードが受信されませんでした。';
@@ -11588,9 +11586,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSwitchedToImported => 'インポートしたレシピ本に切り替えました';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'リセットに失敗しました。データは削除されていません。（$error）';
-  }
+  String get resetFailedNothingDeleted => 'リセットに失敗しました。データは削除されていません。';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -14915,4 +14911,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'このバックアップの内容はすべて取り込み済みです。';
+
+  @override
+  String get errorTryAgainHint => 'もう一度お試しください。';
+
+  @override
+  String get errorDeviceFull => 'このデバイスの空き容量が足りません。空きを増やしてからもう一度お試しください。';
+
+  @override
+  String get communityPublishTooLarge => 'このレシピ本は写真が多すぎるため公開できません。写真を減らしてもう一度お試しください。';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このファイルの$count件のレシピを読み取れなかったため、一覧にありません。',
+    );
+    return '$_temp0';
+  }
 }

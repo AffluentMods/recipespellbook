@@ -19,6 +19,7 @@ import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/share_origin.dart';
 import '../../../utils/week_start.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 import 'planner_screen.dart' show mealTypeLabel, plannerWeekRange;
@@ -134,6 +135,6 @@ Future<void> sendPlanToCalendar(
       AppSnackbar.success(context, l10n.plannerCalendarSaved);
     }
   } catch (e) {
-    if (context.mounted) AppSnackbar.error(context, l10n.errorWithMessage('$e'));
+    if (context.mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.errorExportFailed));
   }
 }

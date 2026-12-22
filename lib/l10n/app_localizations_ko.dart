@@ -4139,9 +4139,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fontSizeLabel => '글자 크기';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Kroger 로그인 거부됨: $error';
-  }
+  String get krogerLoginDenied => 'Kroger 로그인 거부됨.';
 
   @override
   String get krogerNoAuthCode => 'Kroger에서 인증 코드를 받지 못했습니다.';
@@ -11616,9 +11614,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSwitchedToImported => '가져온 요리책으로 전환했습니다';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return '초기화 실패: 아무 데이터도 삭제되지 않았습니다. ($error)';
-  }
+  String get resetFailedNothingDeleted => '초기화 실패: 아무 데이터도 삭제되지 않았습니다.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -14943,4 +14939,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => '이 백업의 모든 내용이 이미 있습니다.';
+
+  @override
+  String get errorTryAgainHint => '다시 시도해 주세요.';
+
+  @override
+  String get errorDeviceFull => '이 기기에 저장 공간이 부족합니다. 공간을 확보한 후 다시 시도해 주세요.';
+
+  @override
+  String get communityPublishTooLarge => '이 요리책은 사진이 너무 많아 게시할 수 없습니다. 일부를 빼고 다시 시도해 주세요.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 파일의 레시피 $count개를 읽을 수 없어 목록에 없습니다.',
+    );
+    return '$_temp0';
+  }
 }

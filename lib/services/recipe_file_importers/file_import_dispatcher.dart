@@ -16,6 +16,7 @@ import 'document_text.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
 import '../recipe_import_engine.dart';
+import 'skipped_recipes.dart';
 
 /// Top-level function for compute() isolate.
 /// Must be top-level (not a method) for Dart isolate serialization.
@@ -23,7 +24,7 @@ import '../recipe_import_engine.dart';
 /// The file is read here, from its path, so it is not copied over from the
 /// screen's isolate. The photos it carries as text are written to the photo
 /// folder here too, so they do not travel back as text either.
-Future<List<ImportedRecipe>> _parseInIsolate(_ImportTask task) async {
+Future<(List<ImportedRecipe>, int)> _parseInIsolate(_ImportTask task) async {
   var bytes = task.bytes;
   if (bytes == null) {
     try {
@@ -33,12 +34,15 @@ Future<List<ImportedRecipe>> _parseInIsolate(_ImportTask task) async {
     }
   }
   final file = bytes;
-  return ImportPhotos.inFolder(task.photoFolder, () async {
-    final recipes = await FileImportDispatcher._import(file, task.filename);
-    // The importers hand theirs over one by one. This is for the rest.
-    recipes.forEach(ImportPhotos.release);
-    return recipes;
-  });
+  return ImportPhotos.inFolder(
+    task.photoFolder,
+    () => SkippedRecipes.count(() async {
+      final recipes = await FileImportDispatcher._import(file, task.filename);
+      // The importers hand theirs over one by one. This is for the rest.
+      recipes.forEach(ImportPhotos.release);
+      return recipes;
+    }),
+  );
 }
 
 /// Serializable task for passing to compute(): the file's [bytes], or the
@@ -154,7 +158,7 @@ class FileImportDispatcher {
     Uint8List bytes,
     String filename,
   ) {
-    return compute(_parseInIsolate, _ImportTask(filename, bytes: bytes));
+    return importFile(filename, bytes: bytes);
   }
 
   /// Import the file at [path], or in [bytes] where there is no path (in the
@@ -165,14 +169,20 @@ class FileImportDispatcher {
   /// there and the recipe points at it ([ImportedRecipe.imagePath]) instead
   /// of holding it as text. The folder is the caller's to delete once the
   /// recipes are saved; saving copies the photos it keeps.
+  ///
+  /// [onSkipped] hears how many recipes of the file could not be read.
   static Future<List<ImportedRecipe>> importFile(
     String filename, {
     String? path,
     Uint8List? bytes,
     String? photoFolder,
-  }) {
+    void Function(int skipped)? onSkipped,
+  }) async {
     assert(path != null || bytes != null);
-    return compute(_parseInIsolate, _ImportTask(filename, bytes: bytes, path: path, photoFolder: photoFolder));
+    final (recipes, skipped) = await compute(
+        _parseInIsolate, _ImportTask(filename, bytes: bytes, path: path, photoFolder: photoFolder));
+    if (skipped > 0) onSkipped?.call(skipped);
+    return recipes;
   }
 
   // Why a file cannot be imported. The screen says it in the user's
@@ -511,13 +521,17 @@ class FileImportDispatcher {
     for (final (canHandle, import_) in _zipImporters) {
       try {
         if (!canHandle(bytes)) continue;
+        SkippedRecipes.reset();
         final recipes = await import_(bytes, filename);
         if (recipes.isNotEmpty) return recipes;
       } on ZipTooLargeException {
         rethrow;
-      } catch (_) {}
+      } catch (_) {
+        // The next one, or the reader of any zip below, has a go.
+      }
     }
 
+    SkippedRecipes.reset();
     // Fallback: extract and parse individual files from the ZIP
     return _importGenericZip(archive, depth, BoundedUnzip.forArchive(bytes.length));
   }

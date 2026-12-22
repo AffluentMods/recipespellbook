@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_service.dart';
 import 'community_blocks.dart';
+import '../utils/friendly_error.dart';
 
 // ════════════════════════════════════════════
 //  CONSTANTS
@@ -1611,7 +1612,9 @@ class CommunityService {
     try {
       final r = await _auth.delete('/v1/community/${Uri.encodeComponent(publicationId)}');
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Community', e);
+    }
     return false;
   }
 
@@ -1649,7 +1652,9 @@ class CommunityService {
         if (note != null) ...{'note': note, 'details': note},
       });
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Community', e);
+    }
     return false;
   }
 

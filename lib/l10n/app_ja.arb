@@ -1594,13 +1594,9 @@
   "gradientBasedDescription": "テーマのカラーグラデーション",
   "startCooking": "調理を始める",
   "fontSizeLabel": "文字サイズ",
-  "krogerLoginDenied": "Krogerログインが拒否されました：{error}",
+  "krogerLoginDenied": "Krogerログインが拒否されました。",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Krogerから認証コードが受信されませんでした。",
   "krogerConnected": "Krogerに接続しました！カートに直接商品を送れます。",
@@ -4633,7 +4629,7 @@
   "accountStatFollowers": "フォロワー",
   "accountStatFollowing": "フォロー中",
   "settingsSwitchedToImported": "インポートしたレシピ本に切り替えました",
-  "resetFailedNothingDeleted": "リセットに失敗しました。データは削除されていません。（{error}）",
+  "resetFailedNothingDeleted": "リセットに失敗しました。データは削除されていません。",
   "selectedOfTotal": "{total}件中{selected}件",
   "platformStripSemantics": "Instagram、TikTok、YouTube、Pinterest、あらゆるレシピサイトに対応",
   "previewRecipeTitle": "おばあちゃん自慢のチョコレートケーキ",
@@ -5506,5 +5502,9 @@
   "resetNotSaved": "すべてをクラウドに保存できませんでした。この端末にだけあるものは失われます。",
   "restorePhotosFailed": "{count, plural, other{写真 {count} 枚を復元できませんでした。}}",
   "restoreDiskFull": "この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。",
-  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。"
+  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。",
+  "errorTryAgainHint": "もう一度お試しください。",
+  "errorDeviceFull": "このデバイスの空き容量が足りません。空きを増やしてからもう一度お試しください。",
+  "communityPublishTooLarge": "このレシピ本は写真が多すぎるため公開できません。写真を減らしてもう一度お試しください。",
+  "importRecipesUnreadable": "{count, plural, other{このファイルの{count}件のレシピを読み取れなかったため、一覧にありません。}}"
 }

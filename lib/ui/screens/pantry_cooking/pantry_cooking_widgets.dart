@@ -11,6 +11,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/text_scale.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
@@ -52,7 +53,7 @@ Future<void> addMissingToShoppingList(
       onAction: () => router.go('/shopping'),
     );
   } catch (e) {
-    if (context.mounted) AppSnackbar.error(context, l10n.shoppingAddError(e.toString()));
+    if (context.mounted) AppSnackbar.error(context, friendlyError(l10n, e));
   }
 }
 

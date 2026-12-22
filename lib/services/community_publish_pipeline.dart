@@ -9,6 +9,7 @@ import '../database/daos/tags_dao.dart';
 import '../database/database.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/platform_utils.dart' show supportsLocalFileSystem;
+import '../utils/friendly_error.dart';
 import 'auth_service.dart';
 import 'community_photo_uploader.dart';
 import 'community_service.dart';
@@ -112,6 +113,17 @@ class PreparedPublish {
     }
     return titles.toList();
   }
+}
+
+/// Why the server turned a publish down, in the user's language. Its own
+/// text is English and goes to the log.
+String publishErrorMessage(AppLocalizations l10n, String? serverText) {
+  final text = (serverText ?? '').toLowerCase();
+  if (text.isNotEmpty) logError('Publish', serverText);
+  if (text.contains('already in progress')) return l10n.communityPublishServerBusy;
+  if (text.contains('too large')) return l10n.communityPublishTooLarge;
+  if (text.contains('limit')) return l10n.communityPublishDailyLimitReached;
+  return l10n.communityPublishingFailed;
 }
 
 /// How a [CommunityPublishPipeline.run] ended.
@@ -958,15 +970,13 @@ class CommunityPublishPipeline {
         );
       }
 
-      final error = result.error ?? l10n.communityPublishingFailed;
+      final error = publishErrorMessage(l10n, result.error);
       report(PublishProgress(status: 'error', errorMessage: error));
       return PublishRunResult._(error: error, rateLimited: result.retryAfter != null);
     } catch (e) {
-      report(PublishProgress(
-        status: 'error',
-        errorMessage: e.toString(),
-      ));
-      return PublishRunResult._(error: e.toString());
+      final error = friendlyError(l10n, e, what: l10n.communityPublishingFailed);
+      report(PublishProgress(status: 'error', errorMessage: error));
+      return PublishRunResult._(error: error);
     }
   }
 

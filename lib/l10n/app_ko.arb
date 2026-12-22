@@ -1594,13 +1594,9 @@
   "gradientBasedDescription": "테마의 색상 그라데이션",
   "startCooking": "요리 시작",
   "fontSizeLabel": "글자 크기",
-  "krogerLoginDenied": "Kroger 로그인 거부됨: {error}",
+  "krogerLoginDenied": "Kroger 로그인 거부됨.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Kroger에서 인증 코드를 받지 못했습니다.",
   "krogerConnected": "Kroger에 연결되었습니다! 장바구니에 직접 항목을 보낼 수 있습니다.",
@@ -4633,7 +4629,7 @@
   "accountStatFollowers": "팔로워",
   "accountStatFollowing": "팔로잉",
   "settingsSwitchedToImported": "가져온 요리책으로 전환했습니다",
-  "resetFailedNothingDeleted": "초기화 실패: 아무 데이터도 삭제되지 않았습니다. ({error})",
+  "resetFailedNothingDeleted": "초기화 실패: 아무 데이터도 삭제되지 않았습니다.",
   "selectedOfTotal": "{total}개 중 {selected}개",
   "platformStripSemantics": "Instagram, TikTok, YouTube, Pinterest 및 모든 레시피 웹사이트에서 사용할 수 있습니다",
   "previewRecipeTitle": "할머니의 유명한 초콜릿 케이크",
@@ -5506,5 +5502,9 @@
   "resetNotSaved": "일부 항목을 클라우드에 저장하지 못했습니다. 이 기기에만 있는 내용은 사라집니다.",
   "restorePhotosFailed": "{count, plural, other{사진 {count}장을 복원하지 못했습니다.}}",
   "restoreDiskFull": "이 기기에 공간이 부족하여 아무것도 가져오지 않았습니다. 공간을 확보한 후 다시 시도하세요.",
-  "restoreAlreadyHere": "이 백업의 모든 내용이 이미 있습니다."
+  "restoreAlreadyHere": "이 백업의 모든 내용이 이미 있습니다.",
+  "errorTryAgainHint": "다시 시도해 주세요.",
+  "errorDeviceFull": "이 기기에 저장 공간이 부족합니다. 공간을 확보한 후 다시 시도해 주세요.",
+  "communityPublishTooLarge": "이 요리책은 사진이 너무 많아 게시할 수 없습니다. 일부를 빼고 다시 시도해 주세요.",
+  "importRecipesUnreadable": "{count, plural, other{이 파일의 레시피 {count}개를 읽을 수 없어 목록에 없습니다.}}"
 }

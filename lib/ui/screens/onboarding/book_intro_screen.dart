@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../utils/platform_utils.dart' show isMobile;
+import '../../../utils/friendly_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
@@ -256,7 +257,7 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
     } catch (e) {
       if (mounted) {
         Navigator.of(context).pop();
-        AppSnackbar.error(context, AppLocalizations.of(context)!.somethingWentWrong(e.toString()));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }

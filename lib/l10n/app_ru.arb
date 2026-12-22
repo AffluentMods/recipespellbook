@@ -1594,13 +1594,9 @@
   "gradientBasedDescription": "Цветовой градиент вашей темы",
   "startCooking": "Начать готовить",
   "fontSizeLabel": "Размер текста",
-  "krogerLoginDenied": "Вход в Kroger отклонён: {error}",
+  "krogerLoginDenied": "Вход в Kroger отклонён.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Не получен код авторизации от Kroger.",
   "krogerConnected": "Kroger подключён! Вы можете отправлять товары прямо в корзину.",
@@ -4633,7 +4629,7 @@
   "accountStatFollowers": "подписчики",
   "accountStatFollowing": "подписки",
   "settingsSwitchedToImported": "Открыта импортированная книга",
-  "resetFailedNothingDeleted": "Сброс не удался: данные не удалены. ({error})",
+  "resetFailedNothingDeleted": "Сброс не удался: данные не удалены.",
   "selectedOfTotal": "{selected} из {total}",
   "platformStripSemantics": "Работает с Instagram, TikTok, YouTube, Pinterest и любым сайтом с рецептами",
   "previewRecipeTitle": "Бабушкин знаменитый шоколадный торт",
@@ -5506,5 +5502,9 @@
   "resetNotSaved": "Не всё удалось сохранить в облаке. То, что есть только на этом устройстве, пропадёт.",
   "restorePhotosFailed": "{count, plural, other{Не удалось восстановить {count} фото.}}",
   "restoreDiskFull": "На устройстве недостаточно места, поэтому ничего не импортировано. Освободите место и попробуйте ещё раз.",
-  "restoreAlreadyHere": "Всё из этой резервной копии уже есть здесь."
+  "restoreAlreadyHere": "Всё из этой резервной копии уже есть здесь.",
+  "errorTryAgainHint": "Попробуйте ещё раз.",
+  "errorDeviceFull": "На этом устройстве недостаточно места. Освободите место и попробуйте ещё раз.",
+  "communityPublishTooLarge": "В этой кулинарной книге слишком много фотографий для публикации. Уберите часть и попробуйте ещё раз.",
+  "importRecipesUnreadable": "{count, plural, one{Не удалось прочитать {count} рецепт из этого файла, его нет в списке.} few{Не удалось прочитать {count} рецепта из этого файла, их нет в списке.} other{Не удалось прочитать {count} рецептов из этого файла, их нет в списке.}}"
 }

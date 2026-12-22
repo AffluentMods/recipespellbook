@@ -1394,7 +1394,7 @@
   "noTextFoundInImage": "Aucun texte trouvé dans l'image",
   "unsavedChangesTitle": "Modifications non enregistrées",
   "unsavedChangesMessage": "Vous avez des modifications non enregistrées. Voulez-vous les enregistrer ?",
-  "krogerLoginDenied": "Connexion Kroger refusée : {error}",
+  "krogerLoginDenied": "Connexion Kroger refusée.",
   "krogerNoAuthCode": "Aucun code d'autorisation reçu de Kroger.",
   "krogerConnected": "Kroger connecté ! Vous pouvez envoyer des articles directement à votre panier.",
   "krogerConnectFailed": "Échec de la connexion à Kroger.",
@@ -3658,7 +3658,7 @@
   "accountStatFollowers": "abonnés",
   "accountStatFollowing": "abonnements",
   "settingsSwitchedToImported": "Livre importé sélectionné",
-  "resetFailedNothingDeleted": "Échec de la réinitialisation : aucune donnée n'a été supprimée. ({error})",
+  "resetFailedNothingDeleted": "Échec de la réinitialisation : aucune donnée n'a été supprimée.",
   "selectedOfTotal": "{selected} sur {total}",
   "platformStripSemantics": "Fonctionne avec Instagram, TikTok, YouTube, Pinterest et tous les sites de recettes",
   "previewRecipeTitle": "Le célèbre gâteau au chocolat de mamie",
@@ -4531,5 +4531,9 @@
   "resetNotSaved": "Tout n'a pas pu être enregistré dans le cloud. Ce qui n'est que sur cet appareil serait perdu.",
   "restorePhotosFailed": "{count, plural, =1{1 photo n'a pas pu être restaurée.} other{{count} photos n'ont pas pu être restaurées.}}",
   "restoreDiskFull": "Il n'y a pas assez d'espace sur cet appareil, rien n'a donc été importé. Libérez-en et réessayez.",
-  "restoreAlreadyHere": "Tout le contenu de cette sauvegarde est déjà ici."
+  "restoreAlreadyHere": "Tout le contenu de cette sauvegarde est déjà ici.",
+  "errorTryAgainHint": "Veuillez réessayer.",
+  "errorDeviceFull": "Il n'y a pas assez d'espace sur cet appareil. Libérez de la place et réessayez.",
+  "communityPublishTooLarge": "Ce livre contient trop de photos pour être publié. Retirez-en quelques-unes et réessayez.",
+  "importRecipesUnreadable": "{count, plural, =1{1 recette de ce fichier n'a pas pu être lue et ne figure pas dans la liste.} other{{count} recettes de ce fichier n'ont pas pu être lues et ne figurent pas dans la liste.}}"
 }

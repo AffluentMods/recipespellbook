@@ -20,6 +20,7 @@ import '../../widgets/sub_recipe_selection_sheet.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart' show FileExistsCache;
@@ -270,7 +271,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
 
     return cookbooksAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text(l10n.errorWithMessage(e.toString()))),
+      error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
       data: (cookbooks) {
         if (cookbooks.isEmpty) {
           return Center(
@@ -660,6 +661,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
 
+    final l10n = AppLocalizations.of(context)!;
     publishProgressNotifier.value = const PublishProgress(status: 'preparing');
 
     final recipeDao = ref.read(recipeDaoProvider);
@@ -743,7 +745,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
       // An update keeps the publication's own tags in the form.
       if (!_isRepublish) _selectedTags = job.tagList;
     } catch (e) {
-      publishProgressNotifier.value = PublishProgress(status: 'error', errorMessage: e.toString());
+      publishProgressNotifier.value = PublishProgress(status: 'error', errorMessage: friendlyError(l10n, e));
       return;
     }
 

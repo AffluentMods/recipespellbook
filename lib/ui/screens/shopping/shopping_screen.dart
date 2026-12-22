@@ -58,6 +58,7 @@ import '../../widgets/keycap.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/friendly_error.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -352,7 +353,9 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         _sharedListCounts = counts;
         _sharedListMembers = members;
       });
-    } catch (_) {}
+    } catch (e) {
+      logError('Shopping', e);
+    }
   }
 
   Future<void> _loadUserMappings() async {
@@ -858,7 +861,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     } catch (e) {
       if (context.mounted) {
         AppSnackbar.dismiss(context);
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.failedToCreateLink));
       }
     }
   }
@@ -1536,7 +1539,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        AppSnackbar.info(context, l10n.shoppingExportFailed(e.toString()));
+        AppSnackbar.error(context, l10n.shoppingExportFailed(friendlyReason(l10n, e)));
       }
     }
   }
@@ -1660,7 +1663,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
             ? l10n.shoppingImportedItems(importResult.itemCount)
             : importResult.wrongFile
                 ? l10n.shoppingImportWrongFile
-                : l10n.importFailed(importResult.error ?? importResult.message);
+                : l10n.importFailed(friendlyReason(l10n, importResult.error));
         if (importResult.success && importResult.listId != null) {
           setState(() {
             _currentListId = importResult.listId!;
@@ -1672,7 +1675,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        AppSnackbar.info(context, l10n.importFailed(e.toString()));
+        AppSnackbar.error(context, l10n.importFailed(friendlyReason(l10n, e)));
       }
     }
   }
@@ -3319,7 +3322,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
       if (spinner != null && spinner.isActive) spinner.navigator?.removeRoute(spinner);
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        AppSnackbar.info(context, l10n.shoppingErrorReadingImage(e.toString()));
+        AppSnackbar.error(context, l10n.shoppingErrorReadingImage(friendlyReason(l10n, e)));
       }
     }
   }

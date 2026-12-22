@@ -21,6 +21,7 @@ import '../../../services/sync_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
@@ -1128,7 +1129,7 @@ class _BookScanScreenState extends ConsumerState<BookScanScreen> {
           item.saved = saved = true;
         }
       } catch (e) {
-        debugPrint('[BookScan] could not save "${item.draft.recipe.title}": $e');
+        logError('BookScan', e);
       }
       if (!saved) {
         // The picture was written first, for a recipe that is not there.

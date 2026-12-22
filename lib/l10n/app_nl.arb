@@ -1594,13 +1594,9 @@
   "gradientBasedDescription": "Kleurverloop van je thema",
   "startCooking": "Beginnen met koken",
   "fontSizeLabel": "Tekstgrootte",
-  "krogerLoginDenied": "Kroger-aanmelding geweigerd: {error}",
+  "krogerLoginDenied": "Kroger-aanmelding geweigerd.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Geen autorisatiecode ontvangen van Kroger.",
   "krogerConnected": "Kroger verbonden! Je kunt items rechtstreeks naar je winkelwagen sturen.",
@@ -4633,7 +4629,7 @@
   "accountStatFollowers": "volgers",
   "accountStatFollowing": "volgend",
   "settingsSwitchedToImported": "Overgeschakeld naar geïmporteerd kookboek",
-  "resetFailedNothingDeleted": "Resetten mislukt: er zijn geen gegevens verwijderd. ({error})",
+  "resetFailedNothingDeleted": "Resetten mislukt: er zijn geen gegevens verwijderd.",
   "selectedOfTotal": "{selected} van {total}",
   "platformStripSemantics": "Werkt met Instagram, TikTok, YouTube, Pinterest en elke receptwebsite",
   "previewRecipeTitle": "Oma's beroemde chocoladetaart",
@@ -5506,5 +5502,9 @@
   "resetNotSaved": "Niet alles kon in de cloud worden opgeslagen. Wat alleen op dit apparaat staat, zou verloren gaan.",
   "restorePhotosFailed": "{count, plural, =1{1 foto kon niet worden teruggezet.} other{{count} foto's konden niet worden teruggezet.}}",
   "restoreDiskFull": "Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw.",
-  "restoreAlreadyHere": "Alles uit deze back-up staat hier al."
+  "restoreAlreadyHere": "Alles uit deze back-up staat hier al.",
+  "errorTryAgainHint": "Probeer het opnieuw.",
+  "errorDeviceFull": "Er is niet genoeg ruimte op dit apparaat. Maak ruimte vrij en probeer het opnieuw.",
+  "communityPublishTooLarge": "Dit kookboek heeft te veel foto's om te publiceren. Laat er een paar weg en probeer het opnieuw.",
+  "importRecipesUnreadable": "{count, plural, =1{1 recept in dit bestand kon niet worden gelezen en staat niet in de lijst.} other{{count} recepten in dit bestand konden niet worden gelezen en staan niet in de lijst.}}"
 }

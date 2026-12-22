@@ -7,6 +7,7 @@ import 'auth_service.dart';
 import 'sync_refusals.dart';
 import 'collab_service.dart';
 import 'sync_service.dart';
+import '../utils/friendly_error.dart';
 
 const _apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
 
@@ -427,7 +428,9 @@ class FamilyService {
     try {
       final r = await _auth.post('/v1/family/regenerate-code', {});
       if (r.statusCode == 200) { await getFamily(); return jsonDecode(r.body)['inviteCode']; }
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return null;
   }
 
@@ -435,7 +438,9 @@ class FamilyService {
     try {
       final r = await _auth.patch('/v1/family', {'name': name});
       if (r.statusCode == 200) { await getFamily(); return true; }
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -443,7 +448,9 @@ class FamilyService {
     try {
       final r = await _auth.delete('/v1/family');
       if (r.statusCode == 200) { _cachedFamily = null; return true; }
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -513,7 +520,9 @@ class FamilyService {
     try {
       final r = await _auth.patch('/v1/family/shares/${Uri.encodeComponent(shareId)}', {'permission': permission});
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -522,7 +531,9 @@ class FamilyService {
     try {
       final r = await _auth.delete('/v1/family/shares/${Uri.encodeComponent(shareId)}');
       return r.statusCode == 200 || r.statusCode == 404;
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -808,7 +819,9 @@ class FamilyService {
     try {
       final r = await _auth.delete('/v1/share/${Uri.encodeComponent(code)}');
       return r.statusCode == 200 || r.statusCode == 404;
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 

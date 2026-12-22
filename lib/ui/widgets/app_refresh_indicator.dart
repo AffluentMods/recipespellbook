@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/subscription_provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/sync_service.dart';
+import '../../utils/friendly_error.dart';
+import 'app_snackbar.dart';
 
 /// Standard pull-to-refresh wrapper for list screens.
 ///
@@ -33,9 +36,18 @@ class AppRefreshIndicator extends ConsumerWidget {
         }
         // Plus default sync behavior
         if (AuthService.instance.isSignedIn && ref.read(subscriptionProvider).tier.hasCloudSync) {
+          SyncResult result;
           try {
-            await SyncService.instance.sync();
-          } catch (_) {}
+            result = await SyncService.instance.sync();
+          } catch (e) {
+            logError('Sync', e);
+            result = const SyncResult.failure('Sync failed');
+          }
+          // Pulled down to have it synced: say so when that did not work.
+          if (!result.success && !result.notEntitled && context.mounted) {
+            final l10n = AppLocalizations.of(context)!;
+            AppSnackbar.error(context, result.offline ? l10n.errorNetwork : l10n.syncFailed);
+          }
         } else if (onRefresh == null) {
           // Local-only — show some indicator time so the user gets feedback
           await Future.delayed(const Duration(milliseconds: 400));

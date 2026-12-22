@@ -4171,9 +4171,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fontSizeLabel => 'Schriftgröße';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Kroger-Anmeldung abgelehnt: $error';
-  }
+  String get krogerLoginDenied => 'Kroger-Anmeldung abgelehnt.';
 
   @override
   String get krogerNoAuthCode => 'Kein Autorisierungscode von Kroger erhalten.';
@@ -11715,9 +11713,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSwitchedToImported => 'Zum importierten Kochbuch gewechselt';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'Zurücksetzen fehlgeschlagen: Es wurden keine Daten gelöscht. ($error)';
-  }
+  String get resetFailedNothingDeleted => 'Zurücksetzen fehlgeschlagen: Es wurden keine Daten gelöscht.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -15102,4 +15098,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Alles aus diesem Backup ist bereits vorhanden.';
+
+  @override
+  String get errorTryAgainHint => 'Bitte versuche es erneut.';
+
+  @override
+  String get errorDeviceFull => 'Auf diesem Gerät ist nicht genug Speicherplatz. Schaffe Platz und versuche es erneut.';
+
+  @override
+  String get communityPublishTooLarge => 'Dieses Kochbuch hat zu viele Fotos zum Veröffentlichen. Lass einige weg und versuche es erneut.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte in dieser Datei konnten nicht gelesen werden und fehlen in der Liste.',
+      one: '1 Rezept in dieser Datei konnte nicht gelesen werden und fehlt in der Liste.',
+    );
+    return '$_temp0';
+  }
 }

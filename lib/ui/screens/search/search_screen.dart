@@ -17,6 +17,7 @@ import '../../../utils/recipe_similarity.dart';
 import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/allergy_banner.dart' show AllergyMark;
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/empty_state.dart';
@@ -190,7 +191,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ? const _RecentlyViewed()
           : resultsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('${l10n.errorGeneric}: $e')),
+        error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
         data: (results) => results.isEmpty
             ? _NoResultsState(onClearFilters: filter.isEmpty ? null : _clearFilters)
             : _SearchResults(results: results),
@@ -258,7 +259,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ? _EmptySearchState()
         : resultsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('${l10n.errorGeneric}: $e')),
+            error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
             data: (list) => list.isEmpty
                 ? _NoResultsState(onClearFilters: filter.isEmpty ? null : _clearFilters)
                 : _SearchResults(
@@ -1199,7 +1200,7 @@ class _SearchResultCard extends ConsumerWidget {
         if (context.mounted) AppSnackbar.success(context, '${l10n.copyToCookbook}: "${target.name}"');
       }
     } catch (e) {
-      if (context.mounted) AppSnackbar.error(context, '${l10n.errorGeneric}: $e');
+      if (context.mounted) AppSnackbar.error(context, friendlyError(l10n, e));
     }
   }
 }

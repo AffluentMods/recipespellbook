@@ -22,6 +22,7 @@ import '../../../utils/share_origin.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/avatar_url.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import 'account_screen.dart';
 
@@ -750,7 +751,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             }
           }
         } catch (e) {
-          if (context.mounted) AppSnackbar.error(context, l10n.somethingWentWrong(e.toString()));
+          if (context.mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.errorExportFailed));
         }
       },
       // Linux cannot share files: "Save to device" is the way out there.
@@ -768,7 +769,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             sharePositionOrigin: origin,
           );
         } catch (e) {
-          if (context.mounted) AppSnackbar.error(context, l10n.somethingWentWrong(e.toString()));
+          if (context.mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.errorExportFailed));
           return;
         }
         if (context.mounted) {
@@ -816,7 +817,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             FileShareOutcome.saved;
       }
     } catch (e) {
-      if (context.mounted) AppSnackbar.error(context, l10n.somethingWentWrong(e.toString()));
+      if (context.mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.errorExportFailed));
       return;
     }
     if (context.mounted) {
@@ -895,7 +896,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.error(context, l10n.somethingWentWrong(e.toString()));
+        AppSnackbar.error(context, friendlyError(l10n, e));
       }
     }
   }
@@ -1123,10 +1124,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       // The wipe runs in a transaction — an exception means it ROLLED
       // BACK and nothing was deleted. Don't force-close as if it
       // succeeded; tell the user and bail so they can retry/report.
-      debugPrint('Reset error: $e');
+      logError('Reset', e);
       if (progress != null && progress.isActive) progress.navigator?.removeRoute(progress); // drop progress dialog
       if (context.mounted) {
-        AppSnackbar.error(context, AppLocalizations.of(context)!.resetFailedNothingDeleted('$e'));
+        AppSnackbar.error(context, AppLocalizations.of(context)!.resetFailedNothingDeleted);
       }
       return;
     }

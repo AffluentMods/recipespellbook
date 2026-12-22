@@ -4180,9 +4180,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fontSizeLabel => 'Font Size';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Kroger login was denied: $error';
-  }
+  String get krogerLoginDenied => 'Kroger login was denied.';
 
   @override
   String get krogerNoAuthCode => 'No authorization code received from Kroger.';
@@ -11730,9 +11728,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSwitchedToImported => 'Switched to imported cookbook';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'Reset failed: no data was deleted. ($error)';
-  }
+  String get resetFailedNothingDeleted => 'Reset failed: no data was deleted.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -15118,4 +15114,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Everything in this backup is already here.';
+
+  @override
+  String get errorTryAgainHint => 'Please try again.';
+
+  @override
+  String get errorDeviceFull => 'There is not enough space on this device. Free some up and try again.';
+
+  @override
+  String get communityPublishTooLarge => 'This cookbook has too many photos to publish. Leave some out and try again.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recipes in this file could not be read and are not in the list.',
+      one: '1 recipe in this file could not be read and is not in the list.',
+    );
+    return '$_temp0';
+  }
 }

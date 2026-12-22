@@ -1395,7 +1395,7 @@
   "noTextFoundInImage": "Nessun testo trovato nell'immagine",
   "unsavedChangesTitle": "Modifiche non salvate",
   "unsavedChangesMessage": "Hai modifiche non salvate. Vuoi salvarle?",
-  "krogerLoginDenied": "Accesso Kroger negato: {error}",
+  "krogerLoginDenied": "Accesso Kroger negato.",
   "krogerNoAuthCode": "Nessun codice di autorizzazione ricevuto da Kroger.",
   "krogerConnected": "Kroger connesso! Puoi inviare articoli direttamente al tuo carrello.",
   "krogerConnectFailed": "Connessione a Kroger fallita.",
@@ -3657,7 +3657,7 @@
   "accountStatFollowers": "follower",
   "accountStatFollowing": "seguiti",
   "settingsSwitchedToImported": "Passato al ricettario importato",
-  "resetFailedNothingDeleted": "Ripristino non riuscito: nessun dato è stato eliminato. ({error})",
+  "resetFailedNothingDeleted": "Ripristino non riuscito: nessun dato è stato eliminato.",
   "selectedOfTotal": "{selected} di {total}",
   "platformStripSemantics": "Funziona con Instagram, TikTok, YouTube, Pinterest e qualsiasi sito di ricette",
   "previewRecipeTitle": "La famosa torta al cioccolato della nonna",
@@ -4530,5 +4530,9 @@
   "resetNotSaved": "Non è stato possibile salvare tutto nel cloud. Ciò che è solo su questo dispositivo andrebbe perso.",
   "restorePhotosFailed": "{count, plural, =1{Non è stato possibile ripristinare 1 foto.} other{Non è stato possibile ripristinare {count} foto.}}",
   "restoreDiskFull": "Non c'è spazio sufficiente su questo dispositivo, quindi non è stato importato nulla. Liberane un po' e riprova.",
-  "restoreAlreadyHere": "Tutto il contenuto di questo backup è già presente."
+  "restoreAlreadyHere": "Tutto il contenuto di questo backup è già presente.",
+  "errorTryAgainHint": "Riprova.",
+  "errorDeviceFull": "Non c'è abbastanza spazio su questo dispositivo. Libera spazio e riprova.",
+  "communityPublishTooLarge": "Questo ricettario ha troppe foto per essere pubblicato. Togline alcune e riprova.",
+  "importRecipesUnreadable": "{count, plural, =1{1 ricetta di questo file non è leggibile e non è nell'elenco.} other{{count} ricette di questo file non sono leggibili e non sono nell'elenco.}}"
 }

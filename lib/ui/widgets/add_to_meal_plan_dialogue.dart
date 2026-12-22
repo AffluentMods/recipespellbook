@@ -9,6 +9,7 @@ import '../../providers/settings_provider.dart';
 import '../../utils/meal_plan_quick_dates.dart';
 import '../../utils/planned_servings.dart';
 import '../../utils/responsive_utils.dart';
+import '../../utils/friendly_error.dart';
 import 'app_snackbar.dart';
 import 'planned_servings_stepper.dart';
 import 'recipe_cards.dart' show servingsLabel;
@@ -459,7 +460,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
       }
     } catch (e) {
       if (mounted) {
-        AppSnackbar.info(context, AppLocalizations.of(context)!.errorWithMessage(e.toString()));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     } finally {
       if (mounted) {

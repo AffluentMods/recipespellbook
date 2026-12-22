@@ -149,6 +149,14 @@ class AiImportService {
     }
   }
 
+  /// What is wrong with a pasted answer that [parseSingleEnhancedRecipe]
+  /// refused. There is only one recipe, so it is not numbered.
+  static AiImportError checkEnhanced(String jsonString) {
+    final problem = check(jsonString);
+    if (problem == null) return const AiImportError(AiImportProblem.invalidJson, '');
+    return AiImportError(problem.problem, problem.message, item: problem.item, count: problem.count, field: problem.field);
+  }
+
   /// Validate a single recipe map. [recipeIndex] is used for error messages in bulk mode.
   static String? _validateSingleRecipe(Map<String, dynamic> recipe, {int? recipeIndex}) =>
       _checkSingleRecipe(recipe, recipeIndex: recipeIndex)?.message;

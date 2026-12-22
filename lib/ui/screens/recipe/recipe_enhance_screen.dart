@@ -8,6 +8,8 @@ import '../../../providers/database_provider.dart';
 import '../../../services/ai_import_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../ui/screens/import/ai_import_screen.dart';
 
 /// "Enhance with AI" — the zero-server "Use Your Own AI" path. The user copies
 /// a prompt+recipe blob into any AI, pastes the returned JSON back, previews the
@@ -84,7 +86,8 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
       });
       FocusScope.of(context).unfocus();
     } catch (e) {
-      setState(() => _error = e is FormatException ? e.message : e.toString());
+      logError('Enhance', e);
+      setState(() => _error = aiImportErrorMessage(AiImportService.checkEnhanced(text), _l10n));
     }
   }
 
@@ -104,7 +107,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _applying = false);
-        AppSnackbar.error(context, _l10n.enhanceUpdateFailed('$e'));
+        AppSnackbar.error(context, _l10n.enhanceUpdateFailed(friendlyReason(_l10n, e)));
       }
     }
   }

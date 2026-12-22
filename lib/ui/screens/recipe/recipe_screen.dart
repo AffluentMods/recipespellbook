@@ -40,6 +40,7 @@ import '../../../ui/widgets/cooking_mode_screen.dart';
 import '../../../utils/default_recipe_images.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/recipe_view_timer.dart';
+import '../../../utils/friendly_error.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/add_to_meal_plan_dialogue.dart';
 import '../../widgets/allergy_banner.dart';
@@ -2309,7 +2310,7 @@ class _RecipeAppBar extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.info(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.info(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }
@@ -2449,7 +2450,7 @@ class _RecipeAppBar extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }
@@ -2471,7 +2472,7 @@ class _RecipeAppBar extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
       }
     }
   }

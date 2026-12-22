@@ -8,6 +8,7 @@ import '../imported_nutrition.dart';
 import 'import_photos.dart';
 import 'import_support.dart';
 import 'loose_xml.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from MasterCook (.mxp, .mx2, .mz2) files.
 ///
@@ -103,7 +104,9 @@ class MasterCookImporter {
           ImportPhotos.release(recipe);
           recipes.add(recipe);
         }
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
     return recipes;
   }
@@ -131,7 +134,9 @@ class MasterCookImporter {
           ImportPhotos.release(recipe);
           recipes.add(recipe);
         }
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
     return recipes;
   }

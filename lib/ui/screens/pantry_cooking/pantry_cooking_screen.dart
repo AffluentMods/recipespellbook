@@ -13,6 +13,7 @@ import '../../../theme/tokens.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/cookbook_cover_thumb.dart';
 import '../../widgets/recipe_image.dart';
@@ -94,7 +95,7 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
     if (pantry == null || (ranked == null && !matchesAsync.hasError)) {
       results = const Center(child: CircularProgressIndicator());
     } else if (matchesAsync.hasError && ranked == null) {
-      results = Center(child: Text('${l10n.errorGeneric}: ${matchesAsync.error}'));
+      results = Center(child: Text(friendlyError(l10n, matchesAsync.error, what: l10n.errorLoadFailed)));
     } else if (pantry.isEmpty) {
       results = _EmptyPantry(showQuickAdd: !desktop);
     } else {

@@ -18,6 +18,7 @@ import '../../../services/community_recipe_saver.dart';
 import '../../../services/family_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/macro_ring.dart';
@@ -202,7 +203,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
       case InviteErrorKind.network:
         AppSnackbar.error(context, l10n.inviteErrorNetwork);
       default:
-        AppSnackbar.error(context, res.message ?? l10n.shareViewerJoinFailed);
+        AppSnackbar.error(context, l10n.shareViewerJoinFailed);
     }
     return null;
   }
@@ -480,7 +481,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
         context.go('/shopping');
       }
     } catch (e) {
-      if (mounted) AppSnackbar.error(context, AppLocalizations.of(context)!.importFailed('$e'));
+      if (mounted) AppSnackbar.error(context, AppLocalizations.of(context)!.importFailed(friendlyReason(AppLocalizations.of(context)!, e)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

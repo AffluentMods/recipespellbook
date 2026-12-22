@@ -4174,9 +4174,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get fontSizeLabel => 'Tekstgrootte';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Kroger-aanmelding geweigerd: $error';
-  }
+  String get krogerLoginDenied => 'Kroger-aanmelding geweigerd.';
 
   @override
   String get krogerNoAuthCode => 'Geen autorisatiecode ontvangen van Kroger.';
@@ -11724,9 +11722,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsSwitchedToImported => 'Overgeschakeld naar geïmporteerd kookboek';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'Resetten mislukt: er zijn geen gegevens verwijderd. ($error)';
-  }
+  String get resetFailedNothingDeleted => 'Resetten mislukt: er zijn geen gegevens verwijderd.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -15111,4 +15107,24 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Alles uit deze back-up staat hier al.';
+
+  @override
+  String get errorTryAgainHint => 'Probeer het opnieuw.';
+
+  @override
+  String get errorDeviceFull => 'Er is niet genoeg ruimte op dit apparaat. Maak ruimte vrij en probeer het opnieuw.';
+
+  @override
+  String get communityPublishTooLarge => 'Dit kookboek heeft te veel foto\'s om te publiceren. Laat er een paar weg en probeer het opnieuw.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recepten in dit bestand konden niet worden gelezen en staan niet in de lijst.',
+      one: '1 recept in dit bestand kon niet worden gelezen en staat niet in de lijst.',
+    );
+    return '$_temp0';
+  }
 }

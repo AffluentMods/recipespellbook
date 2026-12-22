@@ -17,6 +17,7 @@ import 'app_snackbar.dart';
 import 'nutrition_facts.dart';
 import 'recipe_image.dart';
 import '../../utils/responsive_utils.dart';
+import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
 
 /// Shows the nutrition calculation process and results
@@ -202,7 +203,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = friendlyReason(AppLocalizations.of(context)!, e);
           _isCalculating = false;
         });
       }

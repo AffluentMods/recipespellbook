@@ -15,6 +15,7 @@ import '../../../utils/recipe_similarity.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/platform_brand.dart';
 import '../../../theme/app_colors.dart';
@@ -37,6 +38,9 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
   /// still reading from it.
   final String? temporaryFolder;
 
+  /// How many recipes of the file could not be read and are missing here.
+  final int unreadable;
+
   const ImportPreviewScreen({
     super.key,
     required this.recipes,
@@ -45,6 +49,7 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
     this.sourceUrl,
     this.videoTextSource,
     this.temporaryFolder,
+    this.unreadable = 0,
   });
 
   /// Deletes [folder] and what is in it. Never throws.
@@ -118,6 +123,12 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     _dupStatus = List.filled(_recipes.length, DuplicateStatus.none);
     _checkForDuplicates();
     _loadLibrary();
+    if (widget.unreadable > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppSnackbar.warning(context, AppLocalizations.of(context)!.importRecipesUnreadable(widget.unreadable));
+      });
+    }
   }
 
   Future<void> _loadLibrary() async {
@@ -352,8 +363,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
             if (images[i] == null && _hasImage(recipe)) result.imagesMissing++;
             result.imagesMissing += _stepPhotoCount(recipe) - stepImages.whereType<String>().length;
           } catch (e) {
-            result.errors.add('${recipe.title}: ${_sanitizeError(e)}');
-            debugPrint('[Import] Failed to import "${recipe.title}": $e');
+            result.errors.add('${recipe.title}: ${friendlyReason(l10n, e)}');
             // The pictures stored for it belong to no recipe now.
             if (documentsDir != null) {
               await ImportedRecipeSaver.discardImages(
@@ -382,7 +392,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
         debugPrint('[Import] Failed to link the imported recipes: $e');
       }
     } catch (e) {
-      result.errors.add(_sanitizeError(e));
+      result.errors.add(friendlyReason(l10n, e));
     } finally {
       client.close();
     }
@@ -470,30 +480,6 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     } catch (_) {
       return null;
     }
-  }
-
-  /// Extracts a user-friendly message from a raw exception.
-  static String _sanitizeError(Object e) {
-    var msg = e.toString();
-    // Strip Dart exception class prefixes
-    for (final prefix in [
-      'SqliteException',
-      'DriftRemoteException',
-      'FormatException',
-      'Exception: ',
-      'StateError: ',
-    ]) {
-      final idx = msg.indexOf(prefix);
-      if (idx >= 0) {
-        msg = msg.substring(idx);
-        break;
-      }
-    }
-    // Truncate overly long messages
-    if (msg.length > 120) {
-      msg = '${msg.substring(0, 117)}...';
-    }
-    return msg;
   }
 
   @override

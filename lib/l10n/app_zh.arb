@@ -1594,13 +1594,9 @@
   "gradientBasedDescription": "主题的颜色渐变",
   "startCooking": "开始烹饪",
   "fontSizeLabel": "字体大小",
-  "krogerLoginDenied": "Kroger登录被拒绝：{error}",
+  "krogerLoginDenied": "Kroger登录被拒绝。",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "未从Kroger收到授权码。",
   "krogerConnected": "Kroger已连接！您可以直接将商品发送到购物车。",
@@ -4633,7 +4629,7 @@
   "accountStatFollowers": "粉丝",
   "accountStatFollowing": "关注",
   "settingsSwitchedToImported": "已切换到导入的食谱书",
-  "resetFailedNothingDeleted": "重置失败，未删除任何数据。（{error}）",
+  "resetFailedNothingDeleted": "重置失败，未删除任何数据。",
   "selectedOfTotal": "{selected}/{total}",
   "platformStripSemantics": "支持 Instagram、TikTok、YouTube、Pinterest 及任何食谱网站",
   "previewRecipeTitle": "奶奶的招牌巧克力蛋糕",
@@ -5506,5 +5502,9 @@
   "resetNotSaved": "未能将所有内容保存到云端。仅存于本设备的内容将会丢失。",
   "restorePhotosFailed": "{count, plural, other{有 {count} 张照片无法恢复。}}",
   "restoreDiskFull": "本设备空间不足，因此未导入任何内容。请释放空间后重试。",
-  "restoreAlreadyHere": "此备份中的所有内容均已存在。"
+  "restoreAlreadyHere": "此备份中的所有内容均已存在。",
+  "errorTryAgainHint": "请重试。",
+  "errorDeviceFull": "此设备空间不足。请清理空间后重试。",
+  "communityPublishTooLarge": "这本食谱的照片太多，无法发布。请去掉一些后重试。",
+  "importRecipesUnreadable": "{count, plural, other{此文件中有 {count} 个食谱无法读取，未列出。}}"
 }

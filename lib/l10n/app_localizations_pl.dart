@@ -4240,9 +4240,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fontSizeLabel => 'Rozmiar tekstu';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Logowanie do Kroger odmówione: $error';
-  }
+  String get krogerLoginDenied => 'Logowanie do Kroger odmówione.';
 
   @override
   String get krogerNoAuthCode => 'Nie otrzymano kodu autoryzacyjnego od Kroger.';
@@ -11878,9 +11876,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsSwitchedToImported => 'Przełączono na zaimportowaną książkę kucharską';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return 'Reset nie powiódł się: nie usunięto żadnych danych. ($error)';
-  }
+  String get resetFailedNothingDeleted => 'Reset nie powiódł się: nie usunięto żadnych danych.';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -15370,4 +15366,24 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Wszystko z tej kopii zapasowej już tu jest.';
+
+  @override
+  String get errorTryAgainHint => 'Spróbuj ponownie.';
+
+  @override
+  String get errorDeviceFull => 'Na tym urządzeniu brakuje miejsca. Zwolnij miejsce i spróbuj ponownie.';
+
+  @override
+  String get communityPublishTooLarge => 'Ta książka kucharska ma za dużo zdjęć, aby ją opublikować. Pomiń część z nich i spróbuj ponownie.';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nie udało się odczytać $count przepisów z tego pliku i nie ma ich na liście.',
+      one: 'Nie udało się odczytać 1 przepisu z tego pliku i nie ma go na liście.',
+    );
+    return '$_temp0';
+  }
 }

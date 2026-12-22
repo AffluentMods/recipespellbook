@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/cookbook_provider.dart';
 import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
+import '../../utils/friendly_error.dart';
 import 'app_snackbar.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
@@ -120,7 +121,9 @@ class _CoursePickerState extends ConsumerState<CoursePicker> {
         if (mounted) setState(() => _resolvedItem = TaxonomyItem(id: custom.id, name: custom.name, emoji: custom.emoji, isCustom: true));
         return;
       }
-    } catch (_) {}
+    } catch (e) {
+      logError('Taxonomy', e);
+    }
 
     // Fallback: show the ID as name
     if (mounted) setState(() => _resolvedItem = TaxonomyItem(id: id, name: id, emoji: '🍽️', isCustom: true));
@@ -334,14 +337,18 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
         final customDao = ref.read(customTaxonomyDaoProvider);
         final custom = await customDao.getCustomCourses(cookbookId);
         customItems = custom.map((c) => TaxonomyItem(id: c.id, name: c.name, emoji: c.emoji, isCustom: true)).toList();
-      } catch (_) {}
+      } catch (e) {
+        logError('Taxonomy', e);
+      }
     } else {
       builtIn = CategoryData.categories.map((c) => TaxonomyItem(id: c.id, name: c.name, emoji: c.emoji, isBuiltIn: true)).toList();
       try {
         final customDao = ref.read(customTaxonomyDaoProvider);
         final custom = await customDao.getCustomCategories(cookbookId);
         customItems = custom.map((c) => TaxonomyItem(id: c.id, name: c.name, emoji: c.emoji, isCustom: true)).toList();
-      } catch (_) {}
+      } catch (e) {
+        logError('Taxonomy', e);
+      }
     }
 
     setState(() {
@@ -382,7 +389,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
       }
       if (mounted) Navigator.of(context).pop(id);
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, AppLocalizations.of(context)!.taxonomyCreateError('$e'));
+      if (mounted) AppSnackbar.error(context, AppLocalizations.of(context)!.taxonomyCreateError(friendlyReason(AppLocalizations.of(context)!, e)));
     }
   }
 
@@ -532,7 +539,9 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
       final customDao = ref.read(customTaxonomyDaoProvider);
       final custom = await customDao.getCustomCategories(cookbookId);
       customItems = custom.map((c) => TaxonomyItem(id: c.id, name: c.name, emoji: c.emoji, isCustom: true)).toList();
-    } catch (_) {}
+    } catch (e) {
+      logError('Taxonomy', e);
+    }
 
     setState(() {
       _allItems = [...builtIn, ...customItems];
@@ -574,7 +583,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
       _searchController.clear();
       await _loadItems();
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, AppLocalizations.of(context)!.taxonomyCreateError('$e'));
+      if (mounted) AppSnackbar.error(context, AppLocalizations.of(context)!.taxonomyCreateError(friendlyReason(AppLocalizations.of(context)!, e)));
     }
   }
 

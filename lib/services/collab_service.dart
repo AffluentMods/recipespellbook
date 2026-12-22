@@ -9,6 +9,7 @@ import '../database/sync_journal.dart';
 import 'auth_service.dart';
 import 'family_service.dart';
 import 'sync_service.dart';
+import '../utils/friendly_error.dart';
 
 /// Live collaboration sync for shared shopping lists.
 ///
@@ -154,21 +155,27 @@ class CollabService {
     if (permsRaw != null) {
       try {
         _permissions = (jsonDecode(permsRaw) as Map).map((k, v) => MapEntry(k as String, v as String));
-      } catch (_) {}
+      } catch (e) {
+        logError('Collab', e);
+      }
     }
     // Cookbook collaboration state
     final cbPermsRaw = prefs.getString(_cookbookPermsKey);
     if (cbPermsRaw != null) {
       try {
         _cookbookPermissions = (jsonDecode(cbPermsRaw) as Map).map((k, v) => MapEntry(k as String, v as String));
-      } catch (_) {}
+      } catch (e) {
+        logError('Collab', e);
+      }
     }
     final cbOwnersRaw = prefs.getString(_cookbookOwnersKey);
     if (cbOwnersRaw != null) {
       try {
         _cookbookOwners = (jsonDecode(cbOwnersRaw) as Map).map((k, v) =>
             MapEntry(k as String, (v as Map).map(( k2, v2) => MapEntry(k2 as String, v2 as String?))));
-      } catch (_) {}
+      } catch (e) {
+        logError('Collab', e);
+      }
     }
     _dirtyCookbookRecipeIds = (prefs.getStringList(_dirtyRecipesKey) ?? const []).toSet();
     revision.value++;

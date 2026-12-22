@@ -4129,9 +4129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fontSizeLabel => '字体大小';
 
   @override
-  String krogerLoginDenied(String error) {
-    return 'Kroger登录被拒绝：$error';
-  }
+  String get krogerLoginDenied => 'Kroger登录被拒绝。';
 
   @override
   String get krogerNoAuthCode => '未从Kroger收到授权码。';
@@ -11584,9 +11582,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSwitchedToImported => '已切换到导入的食谱书';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return '重置失败，未删除任何数据。（$error）';
-  }
+  String get resetFailedNothingDeleted => '重置失败，未删除任何数据。';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -14911,4 +14907,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => '此备份中的所有内容均已存在。';
+
+  @override
+  String get errorTryAgainHint => '请重试。';
+
+  @override
+  String get errorDeviceFull => '此设备空间不足。请清理空间后重试。';
+
+  @override
+  String get communityPublishTooLarge => '这本食谱的照片太多，无法发布。请去掉一些后重试。';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此文件中有 $count 个食谱无法读取，未列出。',
+    );
+    return '$_temp0';
+  }
 }

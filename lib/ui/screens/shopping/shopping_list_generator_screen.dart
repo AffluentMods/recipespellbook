@@ -16,6 +16,7 @@ import '../../../theme/app_colors.dart';
 import '../../../utils/ingredient_utils.dart';
 import '../../../utils/shopping_amounts.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 
@@ -994,7 +995,7 @@ class _ShoppingListGeneratorScreenState
       }
     } catch (e) {
       if (mounted) {
-        AppSnackbar.info(context, '${l10n.errorGeneric}: $e');
+        AppSnackbar.error(context, friendlyError(l10n, e));
       }
     } finally {
       if (mounted) setState(() => _isAdding = false);

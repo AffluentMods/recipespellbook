@@ -2039,13 +2039,9 @@
   "gradientBasedDescription": "Color gradient based on your theme",
   "startCooking": "Start Cooking",
   "fontSizeLabel": "Font Size",
-  "krogerLoginDenied": "Kroger login was denied: {error}",
+  "krogerLoginDenied": "Kroger login was denied.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "No authorization code received from Kroger.",
   "krogerConnected": "Kroger connected! You can now send items directly to your cart.",
@@ -6648,13 +6644,9 @@
   "accountStatFollowers": "followers",
   "accountStatFollowing": "following",
   "settingsSwitchedToImported": "Switched to imported cookbook",
-  "resetFailedNothingDeleted": "Reset failed: no data was deleted. ({error})",
+  "resetFailedNothingDeleted": "Reset failed: no data was deleted.",
   "@resetFailedNothingDeleted": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when a reset did not go through"
   },
   "selectedOfTotal": "{selected} of {total}",
   "@selectedOfTotal": {
@@ -10209,5 +10201,26 @@
   "restoreAlreadyHere": "Everything in this backup is already here.",
   "@restoreAlreadyHere": {
     "description": "After a restore that found nothing new in the backup"
+  },
+  "errorTryAgainHint": "Please try again.",
+  "@errorTryAgainHint": {
+    "description": "What to do after an action failed for no known reason. Follows the name of what failed."
+  },
+  "errorDeviceFull": "There is not enough space on this device. Free some up and try again.",
+  "@errorDeviceFull": {
+    "description": "Shown when something could not be saved because the device has no space left"
+  },
+  "communityPublishTooLarge": "This cookbook has too many photos to publish. Leave some out and try again.",
+  "@communityPublishTooLarge": {
+    "description": "Shown when a cookbook has too many megabytes of photos to be published"
+  },
+  "importRecipesUnreadable": "{count, plural, =1{1 recipe in this file could not be read and is not in the list.} other{{count} recipes in this file could not be read and are not in the list.}}",
+  "@importRecipesUnreadable": {
+    "description": "Warning over the import preview: some recipes of the picked file are damaged and are missing from the list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

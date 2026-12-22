@@ -1516,13 +1516,9 @@
   "gradientBasedDescription": "Farbverlauf basierend auf deinem Theme",
   "startCooking": "Kochen starten",
   "fontSizeLabel": "Schriftgröße",
-  "krogerLoginDenied": "Kroger-Anmeldung abgelehnt: {error}",
+  "krogerLoginDenied": "Kroger-Anmeldung abgelehnt.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Kein Autorisierungscode von Kroger erhalten.",
   "krogerConnected": "Kroger verbunden! Du kannst jetzt Artikel direkt in deinen Warenkorb legen.",
@@ -4195,7 +4191,7 @@
   "accountStatFollowers": "Follower",
   "accountStatFollowing": "Folge ich",
   "settingsSwitchedToImported": "Zum importierten Kochbuch gewechselt",
-  "resetFailedNothingDeleted": "Zurücksetzen fehlgeschlagen: Es wurden keine Daten gelöscht. ({error})",
+  "resetFailedNothingDeleted": "Zurücksetzen fehlgeschlagen: Es wurden keine Daten gelöscht.",
   "selectedOfTotal": "{selected} von {total}",
   "platformStripSemantics": "Funktioniert mit Instagram, TikTok, YouTube, Pinterest und jeder Rezept-Website",
   "previewRecipeTitle": "Omas berühmter Schokoladenkuchen",
@@ -5068,5 +5064,9 @@
   "resetNotSaved": "Nicht alles konnte in der Cloud gespeichert werden. Was nur auf diesem Gerät ist, ginge verloren.",
   "restorePhotosFailed": "{count, plural, =1{1 Foto konnte nicht wiederhergestellt werden.} other{{count} Fotos konnten nicht wiederhergestellt werden.}}",
   "restoreDiskFull": "Auf diesem Gerät ist nicht genug Platz, deshalb wurde nichts importiert. Gib Speicher frei und versuche es noch einmal.",
-  "restoreAlreadyHere": "Alles aus diesem Backup ist bereits vorhanden."
+  "restoreAlreadyHere": "Alles aus diesem Backup ist bereits vorhanden.",
+  "errorTryAgainHint": "Bitte versuche es erneut.",
+  "errorDeviceFull": "Auf diesem Gerät ist nicht genug Speicherplatz. Schaffe Platz und versuche es erneut.",
+  "communityPublishTooLarge": "Dieses Kochbuch hat zu viele Fotos zum Veröffentlichen. Lass einige weg und versuche es erneut.",
+  "importRecipesUnreadable": "{count, plural, =1{1 Rezept in dieser Datei konnte nicht gelesen werden und fehlt in der Liste.} other{{count} Rezepte in dieser Datei konnten nicht gelesen werden und fehlen in der Liste.}}"
 }

@@ -1481,13 +1481,9 @@
   "gradientBasedDescription": "Degradado de color basado en tu tema",
   "startCooking": "Empezar a cocinar",
   "fontSizeLabel": "Tamaño de fuente",
-  "krogerLoginDenied": "Inicio de sesión en Kroger denegado: {error}",
+  "krogerLoginDenied": "Inicio de sesión en Kroger denegado.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "No se recibió código de autorización de Kroger.",
   "krogerConnected": "¡Kroger conectado! Ahora puedes enviar artículos directamente a tu carrito.",
@@ -4160,7 +4156,7 @@
   "accountStatFollowers": "seguidores",
   "accountStatFollowing": "siguiendo",
   "settingsSwitchedToImported": "Se cambió al recetario importado",
-  "resetFailedNothingDeleted": "El restablecimiento falló: no se eliminó ningún dato. ({error})",
+  "resetFailedNothingDeleted": "El restablecimiento falló: no se eliminó ningún dato.",
   "selectedOfTotal": "{selected} de {total}",
   "platformStripSemantics": "Funciona con Instagram, TikTok, YouTube, Pinterest y cualquier sitio web de recetas",
   "previewRecipeTitle": "El famoso pastel de chocolate de la abuela",
@@ -5033,5 +5029,9 @@
   "resetNotSaved": "No se pudo guardar todo en la nube. Lo que solo está en este dispositivo se perdería.",
   "restorePhotosFailed": "{count, plural, =1{No se pudo restaurar 1 foto.} other{No se pudieron restaurar {count} fotos.}}",
   "restoreDiskFull": "No hay espacio suficiente en este dispositivo, así que no se importó nada. Libera espacio e inténtalo de nuevo.",
-  "restoreAlreadyHere": "Todo lo de esta copia de seguridad ya está aquí."
+  "restoreAlreadyHere": "Todo lo de esta copia de seguridad ya está aquí.",
+  "errorTryAgainHint": "Inténtalo de nuevo.",
+  "errorDeviceFull": "No hay suficiente espacio en este dispositivo. Libera espacio e inténtalo de nuevo.",
+  "communityPublishTooLarge": "Este recetario tiene demasiadas fotos para publicarlo. Quita algunas e inténtalo de nuevo.",
+  "importRecipesUnreadable": "{count, plural, =1{No se pudo leer 1 receta de este archivo y no está en la lista.} other{No se pudieron leer {count} recetas de este archivo y no están en la lista.}}"
 }

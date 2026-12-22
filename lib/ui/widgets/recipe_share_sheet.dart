@@ -21,6 +21,7 @@ import 'app_snackbar.dart';
 import 'share_link_dialogs.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/share_origin.dart';
+import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
 
 /// Strip emoji characters that even Unicode fonts struggle with in PDFs.
@@ -426,7 +427,7 @@ class _RecipeShareSheet extends StatelessWidget {
       }
     } catch (e) {
       if (pageContext.mounted) {
-        AppSnackbar.info(pageContext, '${l10n.errorGeneric}: $e');
+        AppSnackbar.error(pageContext, friendlyError(l10n, e));
       }
     }
   }
@@ -457,7 +458,7 @@ class _RecipeShareSheet extends StatelessWidget {
       );
     } catch (e) {
       if (pageContext.mounted) {
-        AppSnackbar.info(pageContext, '${l10n.errorGeneric}: $e');
+        AppSnackbar.error(pageContext, friendlyError(l10n, e));
       }
     }
   }

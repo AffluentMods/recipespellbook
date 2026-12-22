@@ -1,6 +1,7 @@
 import '../../models/imported_recipe.dart';
 import '../imported_nutrition.dart';
 import 'import_fields.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Plan to Eat exports: the CSV and the text file.
 ///
@@ -66,7 +67,9 @@ class PlanToEatImporter {
             (linksAreRecipes || recipe.ingredients.isNotEmpty || recipe.instructions.isNotEmpty)) {
           recipes.add(recipe);
         }
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
 
     return recipes;
@@ -140,7 +143,9 @@ class PlanToEatImporter {
           filename,
         );
         if (recipe != null) recipes.add(recipe);
-      } catch (_) {}
+      } catch (_) {
+        SkippedRecipes.add();
+      }
       fields = {};
       open = null;
       inList = false;
