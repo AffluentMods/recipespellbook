@@ -691,6 +691,10 @@ class _CommunityRowsState extends State<_CommunityRows> {
               value: MaterialLocalizations.of(context).formatDecimal(_followers!),
               onTap: () => context.push('/community/creator/${widget.userId}'),
             ),
+          TouchRow(
+            title: l10n.blockedPeople,
+            onTap: () => context.push('/settings/account/blocked'),
+          ),
         ]),
       ],
     );

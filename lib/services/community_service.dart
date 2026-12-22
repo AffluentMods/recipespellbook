@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'auth_service.dart';
+import 'community_blocks.dart';
 
 // ════════════════════════════════════════════
 //  CONSTANTS
@@ -740,6 +741,10 @@ class CommunityService {
   static final instance = CommunityService._();
 
   final _auth = AuthService.instance;
+
+  /// People you blocked are left out of everything below, also when the
+  /// server does not know about the block.
+  final _blocks = CommunityBlocks.instance;
   static const _deviceIdKey = 'community_device_id';
 
   String? _deviceId;
@@ -856,9 +861,11 @@ class CommunityService {
 
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
+        await _blocks.ensureLoaded();
         return CommunityFeedResult(
           publications: (data['publications'] as List)
               .map((p) => CommunityListItem.fromJson(p as Map<String, dynamic>))
+              .where((p) => !_blocks.isBlocked(p.publisher.id))
               .toList(),
           page: data['page'] as int? ?? 1,
           total: data['total'] as int? ?? 0,
@@ -896,9 +903,11 @@ class CommunityService {
 
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
+        await _blocks.ensureLoaded();
         return CommunityRecipeFeedResult(
           recipes: (data['recipes'] as List)
               .map((p) => CommunityRecipeFeedItem.fromJson(p as Map<String, dynamic>))
+              .where((r) => !_blocks.isBlocked(r.cookbook.publisherId))
               .toList(),
           page: data['page'] as int? ?? 1,
           total: data['total'] as int? ?? 0,
@@ -1533,8 +1542,10 @@ class CommunityService {
       final r = await _auth.get('/v1/community/me/follows?limit=$limit');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
+        await _blocks.ensureLoaded();
         return (data['creators'] as List)
             .map((c) => FollowedCreator.fromJson(c as Map<String, dynamic>))
+            .where((c) => !_blocks.isBlocked(c.id))
             .toList();
       }
     } catch (e) {
@@ -1576,11 +1587,14 @@ class CommunityService {
   //  Report
   // ────────────────────────────────────
 
-  /// Report an account/creator.
+  /// Report an account/creator, with an optional [note] in their own words.
   /// Returns a record with success and optional error string.
-  Future<({bool success, String? error})> reportAccount(String userId, String reason) async {
+  Future<({bool success, String? error})> reportAccount(String userId, String reason, {String? note}) async {
     try {
-      final r = await _auth.post('/v1/community/creator/${Uri.encodeComponent(userId)}/report', {'reason': reason});
+      final r = await _auth.post('/v1/community/creator/${Uri.encodeComponent(userId)}/report', {
+        'reason': reason,
+        if (note != null) 'note': note,
+      });
       if (r.statusCode == 200) return (success: true, error: null);
       // Parse error
       try {
@@ -1594,12 +1608,13 @@ class CommunityService {
     }
   }
 
-  /// Report a publication.
-  Future<bool> report(String publicationId, String reason, {String? details}) async {
+  /// Report a publication, with an optional [note] in their own words.
+  Future<bool> report(String publicationId, String reason, {String? note}) async {
     try {
       final r = await _auth.post('/v1/community/${Uri.encodeComponent(publicationId)}/report', {
         'reason': reason,
-        if (details != null) 'details': details,
+        // An older server calls the note "details".
+        if (note != null) ...{'note': note, 'details': note},
       });
       return r.statusCode == 200;
     } catch (_) {}

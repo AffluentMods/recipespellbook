@@ -21,8 +21,9 @@ class CommunityFeedCard extends StatelessWidget {
   final VoidCallback onOpen;
 
   /// Null for single-recipe publications: the byline then names the publisher
-  /// only and is not tappable.
+  /// only and opens their page ([onOpenAuthor]).
   final VoidCallback? onOpenCookbook;
+  final VoidCallback? onOpenAuthor;
   final VoidCallback onSave;
 
   /// Grid cells are tighter: the title and who shared it.
@@ -34,6 +35,7 @@ class CommunityFeedCard extends StatelessWidget {
     required this.onOpen,
     required this.onSave,
     this.onOpenCookbook,
+    this.onOpenAuthor,
     this.saved = false,
     this.dense = false,
   });
@@ -99,7 +101,7 @@ class CommunityFeedCard extends StatelessWidget {
                   ),
                 if (!dense) ...[
                   const SizedBox(height: 9),
-                  _Byline(recipe: recipe, onTap: onOpenCookbook),
+                  _Byline(recipe: recipe, onTap: onOpenCookbook ?? onOpenAuthor),
                 ],
                 if (dense)
                   Padding(

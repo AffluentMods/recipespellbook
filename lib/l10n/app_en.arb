@@ -8969,5 +8969,128 @@
   "settingsLightOrDark": "Light or dark",
   "@settingsLightOrDark": {
     "description": "Desktop settings: row label in front of the switch between the device setting, light and dark."
+  },
+  "communitySignInToBlock": "Sign in to block someone",
+  "@communitySignInToBlock": {
+    "description": "Community: shown when a signed-out person tries to block someone."
+  },
+  "communityBlock": "Block",
+  "@communityBlock": {
+    "description": "Button that blocks a person in the Community."
+  },
+  "communityBlockPerson": "Block {name}",
+  "@communityBlockPerson": {
+    "description": "Menu item: block this person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBlockTitle": "Block {name}?",
+  "@communityBlockTitle": {
+    "description": "Title of the question before blocking a person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBlockBody": "Their cookbooks and recipes disappear from your Community, and you stop following each other. Recipes you already saved stay in your library. You can unblock them any time in your account.",
+  "@communityBlockBody": {
+    "description": "Question before blocking a person: what it does."
+  },
+  "communityBlocked": "{name} is blocked",
+  "@communityBlocked": {
+    "description": "Message after blocking a person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBlockedHereOnly": "{name} is hidden on this device. We could not save it to your account yet, so your other devices may still show what they share.",
+  "@communityBlockedHereOnly": {
+    "description": "Message after blocking a person when the server could not save it, so it only counts on this device. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityUnblock": "Unblock",
+  "@communityUnblock": {
+    "description": "Button that unblocks a person in the Community."
+  },
+  "communityUnblocked": "{name} is no longer blocked",
+  "@communityUnblocked": {
+    "description": "Message after unblocking a person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityUnblockFailed": "Could not unblock. Check your connection and try again.",
+  "@communityUnblockFailed": {
+    "description": "Error when unblocking a person did not go through."
+  },
+  "communityYouBlocked": "You blocked {name}",
+  "@communityYouBlocked": {
+    "description": "Title in place of the page of a person you blocked. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityYouBlockedBody": "Unblock them to see what they share again.",
+  "@communityYouBlockedBody": {
+    "description": "Below the title in place of the page of a person you blocked."
+  },
+  "communityReportRecipeTitle": "Report this recipe",
+  "@communityReportRecipeTitle": {
+    "description": "Title of the report sheet for a recipe published on its own."
+  },
+  "communityReportSentTitle": "Report sent",
+  "@communityReportSentTitle": {
+    "description": "Title after a report was sent."
+  },
+  "communityReportSentBody": "Thank you. We will look at it soon. You can also block {name}, so you no longer see what they share.",
+  "@communityReportSentBody": {
+    "description": "After a report was sent: thanks, and the offer to block. name: the author.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityReportNote": "Note (optional)",
+  "@communityReportNote": {
+    "description": "Label of the optional text field in the report sheet."
+  },
+  "communityReportNoteHint": "Tell us what is wrong, so we find it faster.",
+  "@communityReportNoteHint": {
+    "description": "Help below the optional text field in the report sheet."
+  },
+  "communityReportSend": "Send report",
+  "@communityReportSend": {
+    "description": "Button that sends the report."
+  },
+  "blockedPeople": "Blocked people",
+  "@blockedPeople": {
+    "description": "Account page and page title: the people you blocked in the Community."
+  },
+  "blockedPeopleIntro": "You do not see what these people share in the Community.",
+  "@blockedPeopleIntro": {
+    "description": "Above the list of blocked people."
+  },
+  "blockedPeopleEmpty": "You have not blocked anyone. You can block someone from their page or from the menu of anything they shared in the Community.",
+  "@blockedPeopleEmpty": {
+    "description": "The page of blocked people when there are none."
+  },
+  "blockedOnThisDevice": "On this device only for now",
+  "@blockedOnThisDevice": {
+    "description": "Below a blocked person: the block is not saved to the account yet."
   }
 }

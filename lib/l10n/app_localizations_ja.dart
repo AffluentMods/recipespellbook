@@ -14002,4 +14002,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'ライト / ダーク';
+
+  @override
+  String get communitySignInToBlock => 'ブロックするにはサインインしてください';
+
+  @override
+  String get communityBlock => 'ブロック';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '$nameさんをブロック';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '$nameさんをブロックしますか？';
+  }
+
+  @override
+  String get communityBlockBody => 'この人のレシピ本とレシピはコミュニティに表示されなくなり、お互いのフォローも解除されます。保存済みのレシピはライブラリに残ります。ブロックはアカウント画面でいつでも解除できます。';
+
+  @override
+  String communityBlocked(String name) {
+    return '$nameさんをブロックしました';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$nameさんをこの端末で非表示にしました。アカウントにはまだ保存できていないため、ほかの端末では引き続き表示されることがあります。';
+  }
+
+  @override
+  String get communityUnblock => 'ブロックを解除';
+
+  @override
+  String communityUnblocked(String name) {
+    return '$nameさんのブロックを解除しました';
+  }
+
+  @override
+  String get communityUnblockFailed => 'ブロックを解除できませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String communityYouBlocked(String name) {
+    return '$nameさんをブロックしています';
+  }
+
+  @override
+  String get communityYouBlockedBody => '共有内容をもう一度見るには、ブロックを解除してください。';
+
+  @override
+  String get communityReportRecipeTitle => 'このレシピを報告';
+
+  @override
+  String get communityReportSentTitle => '報告を送信しました';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'ありがとうございます。まもなく確認します。$nameさんをブロックして、共有内容を表示しないようにすることもできます。';
+  }
+
+  @override
+  String get communityReportNote => 'メモ（任意）';
+
+  @override
+  String get communityReportNoteHint => '問題の内容を書いていただくと、早く確認できます。';
+
+  @override
+  String get communityReportSend => '報告を送信';
+
+  @override
+  String get blockedPeople => 'ブロックした人';
+
+  @override
+  String get blockedPeopleIntro => 'これらの人がコミュニティで共有した内容は表示されません。';
+
+  @override
+  String get blockedPeopleEmpty => 'ブロックした人はいません。相手のページ、またはコミュニティで共有された内容のメニューからブロックできます。';
+
+  @override
+  String get blockedOnThisDevice => '今のところこの端末のみ';
 }

@@ -247,7 +247,7 @@ class _ProfileHeader extends ConsumerWidget {
       color: c.textPrimary,
     );
 
-    final picture = signedIn ? avatarImage(user?.avatarUrl) : null;
+    final picture = signedIn ? avatarImage(user.avatarUrl) : null;
     final hasAvatar = picture != null;
     final avatar = CircleAvatar(
       radius: 24,

@@ -13998,4 +13998,84 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get communitySignInToBlock => '登录后才能屏蔽他人';
+
+  @override
+  String get communityBlock => '屏蔽';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '屏蔽 $name';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '要屏蔽 $name 吗？';
+  }
+
+  @override
+  String get communityBlockBody => '对方的食谱书和食谱将从你的社区中消失，你们也不再互相关注。已保存的食谱会留在你的食谱库中。你可以随时在账户中取消屏蔽。';
+
+  @override
+  String communityBlocked(String name) {
+    return '已屏蔽 $name';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '已在此设备上隐藏 $name。暂时无法保存到你的账户，因此你的其他设备可能仍会显示对方分享的内容。';
+  }
+
+  @override
+  String get communityUnblock => '取消屏蔽';
+
+  @override
+  String communityUnblocked(String name) {
+    return '已取消屏蔽 $name';
+  }
+
+  @override
+  String get communityUnblockFailed => '无法取消屏蔽。请检查网络连接后重试。';
+
+  @override
+  String communityYouBlocked(String name) {
+    return '你已屏蔽 $name';
+  }
+
+  @override
+  String get communityYouBlockedBody => '取消屏蔽后即可再次看到对方分享的内容。';
+
+  @override
+  String get communityReportRecipeTitle => '举报此食谱';
+
+  @override
+  String get communityReportSentTitle => '举报已发送';
+
+  @override
+  String communityReportSentBody(String name) {
+    return '谢谢，我们会尽快查看。你也可以屏蔽 $name，这样就不会再看到对方分享的内容。';
+  }
+
+  @override
+  String get communityReportNote => '备注（可选）';
+
+  @override
+  String get communityReportNoteHint => '告诉我们哪里有问题，以便更快找到。';
+
+  @override
+  String get communityReportSend => '发送举报';
+
+  @override
+  String get blockedPeople => '已屏蔽的人';
+
+  @override
+  String get blockedPeopleIntro => '你不会看到这些人在社区中分享的内容。';
+
+  @override
+  String get blockedPeopleEmpty => '你还没有屏蔽任何人。可以在对方的主页，或在其社区分享内容的菜单中屏蔽。';
+
+  @override
+  String get blockedOnThisDevice => '目前仅在此设备上';
 }

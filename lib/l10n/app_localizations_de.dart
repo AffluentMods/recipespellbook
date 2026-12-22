@@ -14176,4 +14176,84 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Hell oder dunkel';
+
+  @override
+  String get communitySignInToBlock => 'Melde dich an, um jemanden zu blockieren';
+
+  @override
+  String get communityBlock => 'Blockieren';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '$name blockieren';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '$name blockieren?';
+  }
+
+  @override
+  String get communityBlockBody => 'Die Kochbücher und Rezepte dieser Person verschwinden aus deiner Community, und ihr folgt einander nicht mehr. Bereits gespeicherte Rezepte bleiben in deiner Bibliothek. Du kannst die Blockierung jederzeit in deinem Konto aufheben.';
+
+  @override
+  String communityBlocked(String name) {
+    return '$name ist blockiert';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$name ist auf diesem Gerät ausgeblendet. In deinem Konto konnte das noch nicht gespeichert werden, deshalb zeigen deine anderen Geräte die Inhalte vielleicht weiter an.';
+  }
+
+  @override
+  String get communityUnblock => 'Freigeben';
+
+  @override
+  String communityUnblocked(String name) {
+    return '$name ist nicht mehr blockiert';
+  }
+
+  @override
+  String get communityUnblockFailed => 'Die Blockierung konnte nicht aufgehoben werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String communityYouBlocked(String name) {
+    return 'Du hast $name blockiert';
+  }
+
+  @override
+  String get communityYouBlockedBody => 'Hebe die Blockierung auf, um die Inhalte wieder zu sehen.';
+
+  @override
+  String get communityReportRecipeTitle => 'Dieses Rezept melden';
+
+  @override
+  String get communityReportSentTitle => 'Meldung gesendet';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'Danke. Wir sehen es uns bald an. Du kannst $name auch blockieren, dann siehst du die Inhalte nicht mehr.';
+  }
+
+  @override
+  String get communityReportNote => 'Notiz (optional)';
+
+  @override
+  String get communityReportNoteHint => 'Sag uns, was nicht stimmt, dann finden wir es schneller.';
+
+  @override
+  String get communityReportSend => 'Meldung senden';
+
+  @override
+  String get blockedPeople => 'Blockierte Personen';
+
+  @override
+  String get blockedPeopleIntro => 'Du siehst nicht, was diese Personen in der Community teilen.';
+
+  @override
+  String get blockedPeopleEmpty => 'Du hast niemanden blockiert. Du kannst jemanden auf der Profilseite oder über das Menü eines geteilten Inhalts in der Community blockieren.';
+
+  @override
+  String get blockedOnThisDevice => 'Vorerst nur auf diesem Gerät';
 }

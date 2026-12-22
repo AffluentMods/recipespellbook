@@ -14030,4 +14030,84 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '밝게 또는 어둡게';
+
+  @override
+  String get communitySignInToBlock => '차단하려면 로그인하세요';
+
+  @override
+  String get communityBlock => '차단';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '$name 님 차단';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '$name 님을 차단할까요?';
+  }
+
+  @override
+  String get communityBlockBody => '이 사람의 요리책과 레시피가 커뮤니티에서 사라지고 서로의 팔로우가 해제됩니다. 이미 저장한 레시피는 내 보관함에 남습니다. 차단은 계정에서 언제든지 해제할 수 있습니다.';
+
+  @override
+  String communityBlocked(String name) {
+    return '$name 님을 차단했습니다';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$name 님을 이 기기에서 숨겼습니다. 아직 계정에 저장하지 못해 다른 기기에는 계속 보일 수 있습니다.';
+  }
+
+  @override
+  String get communityUnblock => '차단 해제';
+
+  @override
+  String communityUnblocked(String name) {
+    return '$name 님의 차단을 해제했습니다';
+  }
+
+  @override
+  String get communityUnblockFailed => '차단을 해제하지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String communityYouBlocked(String name) {
+    return '$name 님을 차단했습니다';
+  }
+
+  @override
+  String get communityYouBlockedBody => '공유한 내용을 다시 보려면 차단을 해제하세요.';
+
+  @override
+  String get communityReportRecipeTitle => '이 레시피 신고';
+
+  @override
+  String get communityReportSentTitle => '신고를 보냈습니다';
+
+  @override
+  String communityReportSentBody(String name) {
+    return '감사합니다. 곧 확인하겠습니다. $name 님을 차단하면 공유한 내용이 더 이상 보이지 않습니다.';
+  }
+
+  @override
+  String get communityReportNote => '메모(선택 사항)';
+
+  @override
+  String get communityReportNoteHint => '무엇이 문제인지 알려 주시면 더 빨리 찾을 수 있습니다.';
+
+  @override
+  String get communityReportSend => '신고 보내기';
+
+  @override
+  String get blockedPeople => '차단한 사람';
+
+  @override
+  String get blockedPeopleIntro => '이 사람들이 커뮤니티에 공유한 내용은 보이지 않습니다.';
+
+  @override
+  String get blockedPeopleEmpty => '차단한 사람이 없습니다. 상대의 페이지나 커뮤니티에 공유된 항목의 메뉴에서 차단할 수 있습니다.';
+
+  @override
+  String get blockedOnThisDevice => '지금은 이 기기에서만';
 }

@@ -14192,4 +14192,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Light or dark';
+
+  @override
+  String get communitySignInToBlock => 'Sign in to block someone';
+
+  @override
+  String get communityBlock => 'Block';
+
+  @override
+  String communityBlockPerson(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get communityBlockBody => 'Their cookbooks and recipes disappear from your Community, and you stop following each other. Recipes you already saved stay in your library. You can unblock them any time in your account.';
+
+  @override
+  String communityBlocked(String name) {
+    return '$name is blocked';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$name is hidden on this device. We could not save it to your account yet, so your other devices may still show what they share.';
+  }
+
+  @override
+  String get communityUnblock => 'Unblock';
+
+  @override
+  String communityUnblocked(String name) {
+    return '$name is no longer blocked';
+  }
+
+  @override
+  String get communityUnblockFailed => 'Could not unblock. Check your connection and try again.';
+
+  @override
+  String communityYouBlocked(String name) {
+    return 'You blocked $name';
+  }
+
+  @override
+  String get communityYouBlockedBody => 'Unblock them to see what they share again.';
+
+  @override
+  String get communityReportRecipeTitle => 'Report this recipe';
+
+  @override
+  String get communityReportSentTitle => 'Report sent';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'Thank you. We will look at it soon. You can also block $name, so you no longer see what they share.';
+  }
+
+  @override
+  String get communityReportNote => 'Note (optional)';
+
+  @override
+  String get communityReportNoteHint => 'Tell us what is wrong, so we find it faster.';
+
+  @override
+  String get communityReportSend => 'Send report';
+
+  @override
+  String get blockedPeople => 'Blocked people';
+
+  @override
+  String get blockedPeopleIntro => 'You do not see what these people share in the Community.';
+
+  @override
+  String get blockedPeopleEmpty => 'You have not blocked anyone. You can block someone from their page or from the menu of anything they shared in the Community.';
+
+  @override
+  String get blockedOnThisDevice => 'On this device only for now';
 }

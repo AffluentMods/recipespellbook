@@ -24396,6 +24396,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light or dark'**
   String get settingsLightOrDark;
+
+  /// Community: shown when a signed-out person tries to block someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to block someone'**
+  String get communitySignInToBlock;
+
+  /// Button that blocks a person in the Community.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get communityBlock;
+
+  /// Menu item: block this person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String communityBlockPerson(String name);
+
+  /// Title of the question before blocking a person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String communityBlockTitle(String name);
+
+  /// Question before blocking a person: what it does.
+  ///
+  /// In en, this message translates to:
+  /// **'Their cookbooks and recipes disappear from your Community, and you stop following each other. Recipes you already saved stay in your library. You can unblock them any time in your account.'**
+  String get communityBlockBody;
+
+  /// Message after blocking a person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is blocked'**
+  String communityBlocked(String name);
+
+  /// Message after blocking a person when the server could not save it, so it only counts on this device. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is hidden on this device. We could not save it to your account yet, so your other devices may still show what they share.'**
+  String communityBlockedHereOnly(String name);
+
+  /// Button that unblocks a person in the Community.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get communityUnblock;
+
+  /// Message after unblocking a person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer blocked'**
+  String communityUnblocked(String name);
+
+  /// Error when unblocking a person did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unblock. Check your connection and try again.'**
+  String get communityUnblockFailed;
+
+  /// Title in place of the page of a person you blocked. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked {name}'**
+  String communityYouBlocked(String name);
+
+  /// Below the title in place of the page of a person you blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock them to see what they share again.'**
+  String get communityYouBlockedBody;
+
+  /// Title of the report sheet for a recipe published on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this recipe'**
+  String get communityReportRecipeTitle;
+
+  /// Title after a report was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get communityReportSentTitle;
+
+  /// After a report was sent: thanks, and the offer to block. name: the author.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We will look at it soon. You can also block {name}, so you no longer see what they share.'**
+  String communityReportSentBody(String name);
+
+  /// Label of the optional text field in the report sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get communityReportNote;
+
+  /// Help below the optional text field in the report sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what is wrong, so we find it faster.'**
+  String get communityReportNoteHint;
+
+  /// Button that sends the report.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get communityReportSend;
+
+  /// Account page and page title: the people you blocked in the Community.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get blockedPeople;
+
+  /// Above the list of blocked people.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not see what these people share in the Community.'**
+  String get blockedPeopleIntro;
+
+  /// The page of blocked people when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone. You can block someone from their page or from the menu of anything they shared in the Community.'**
+  String get blockedPeopleEmpty;
+
+  /// Below a blocked person: the block is not saved to the account yet.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device only for now'**
+  String get blockedOnThisDevice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -14419,4 +14419,84 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Светлая или тёмная';
+
+  @override
+  String get communitySignInToBlock => 'Войдите, чтобы заблокировать пользователя';
+
+  @override
+  String get communityBlock => 'Заблокировать';
+
+  @override
+  String communityBlockPerson(String name) {
+    return 'Заблокировать: $name';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return 'Заблокировать: $name?';
+  }
+
+  @override
+  String get communityBlockBody => 'Книги и рецепты этого человека исчезнут из вашего Сообщества, и вы перестанете быть подписаны друг на друга. Уже сохранённые рецепты останутся в вашей библиотеке. Разблокировать можно в любое время в аккаунте.';
+
+  @override
+  String communityBlocked(String name) {
+    return 'Заблокировано: $name';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$name: скрыто на этом устройстве. Сохранить это в аккаунте пока не удалось, поэтому на других ваших устройствах публикации могут ещё показываться.';
+  }
+
+  @override
+  String get communityUnblock => 'Разблокировать';
+
+  @override
+  String communityUnblocked(String name) {
+    return 'Разблокировано: $name';
+  }
+
+  @override
+  String get communityUnblockFailed => 'Не удалось разблокировать. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String communityYouBlocked(String name) {
+    return 'Вы заблокировали: $name';
+  }
+
+  @override
+  String get communityYouBlockedBody => 'Разблокируйте, чтобы снова видеть публикации этого человека.';
+
+  @override
+  String get communityReportRecipeTitle => 'Пожаловаться на этот рецепт';
+
+  @override
+  String get communityReportSentTitle => 'Жалоба отправлена';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'Спасибо. Мы скоро всё проверим. Вы также можете заблокировать автора ($name), чтобы больше не видеть его публикации.';
+  }
+
+  @override
+  String get communityReportNote => 'Комментарий (необязательно)';
+
+  @override
+  String get communityReportNoteHint => 'Напишите, что не так, чтобы мы быстрее это нашли.';
+
+  @override
+  String get communityReportSend => 'Отправить жалобу';
+
+  @override
+  String get blockedPeople => 'Заблокированные';
+
+  @override
+  String get blockedPeopleIntro => 'Вы не видите, чем эти люди делятся в Сообществе.';
+
+  @override
+  String get blockedPeopleEmpty => 'Вы никого не заблокировали. Это можно сделать на странице автора или в меню любой его публикации в Сообществе.';
+
+  @override
+  String get blockedOnThisDevice => 'Пока только на этом устройстве';
 }
