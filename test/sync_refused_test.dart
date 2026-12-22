@@ -94,6 +94,29 @@ void main() {
     expect(await SyncService.instance.refusals(), isEmpty);
   });
 
+  test('a planned meal waits for its recipe and goes once that is accepted', () async {
+    await addRecipe('long', description: 'mine');
+    await db.into(db.mealPlans).insert(
+        MealPlansCompanion.insert(id: 'meal', date: DateTime(2026, 11, 1), recipeId: const Value('long')));
+    server.pushAnswer = (_) => {
+          'rejected': [
+            {'entity': 'recipes', 'id': 'long', 'reason': 'too_long:notes'},
+            {'entity': 'mealPlans', 'id': 'meal', 'reason': 'missing_recipe'},
+          ],
+        };
+    await server.run(syncOk);
+    // Dated back, so that neither goes by its date.
+    await db.customStatement('UPDATE meal_plans SET updated_at = 1767225600');
+    expect((await SyncService.instance.refusals()).map((r) => r.id), ['long'], reason: 'the recipe says it all');
+    server.pushAnswer = (_) => {};
+
+    await server.run(SyncService.instance.syncNow); // the recipe is through
+    await server.run(syncOk);
+
+    expect(rowsOf(server.pushes.last, 'mealPlans').keys, contains('meal'));
+    expect(await SyncService.instance.refusals(), isEmpty);
+  });
+
   test('a request that is too large is halved until it fits', () async {
     for (var i = 0; i < 5; i++) {
       await addRecipe('r$i');

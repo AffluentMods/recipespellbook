@@ -715,6 +715,7 @@ class SyncService {
       await _applyDeletions(deletedElsewhere);
     }
     if (rejected.isNotEmpty) await _retryRejected(rejected);
+    await _resendWaitingMeals(refusals.all, pushed[SyncJournal.recipes] ?? const {});
 
     if (_auth.currentUser?.id != userId) {
       debugPrint('[Sync] Account switched during sync — discarding cursors');
@@ -1527,6 +1528,22 @@ class SyncService {
       }
     }
     return n;
+  }
+
+  /// A planned meal is refused as long as its recipe is. It goes again once
+  /// that recipe, one of [sentRecipes], is through.
+  Future<void> _resendWaitingMeals(List<SyncRefusal> refused, Set<String> sentRecipes) async {
+    final db = _db!;
+    final meals = {for (final r in refused) if (r.reason == 'missing_recipe') r.id};
+    final accepted = sentRecipes.difference({
+      for (final r in refused) if (r.entity == SyncJournal.recipes) r.id,
+    });
+    if (meals.isEmpty || accepted.isEmpty) return;
+    for (final meal in await (db.select(db.mealPlans)..where((t) => t.id.isIn(meals))).get()) {
+      if (!accepted.contains(meal.recipeId)) continue;
+      await (db.update(db.mealPlans)..where((t) => t.id.equals(meal.id)))
+          .write(MealPlansCompanion(updatedAt: Value(DateTime.now().add(const Duration(seconds: 1)))));
+    }
   }
 
   /// The server couldn't place these rows (their parent isn't there yet).
