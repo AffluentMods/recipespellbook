@@ -563,12 +563,12 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
 
   Widget _buildValidationWarnings(ThemeData theme, List<String> warnings) {
     final isDark = theme.brightness == Brightness.dark;
-    final warningColor = isDark ? theme.colorScheme.tertiary : Colors.orange;
+    final warningColor = theme.readable(Colors.orange);
     final warningBg = isDark
         ? theme.colorScheme.surfaceContainerHigh
         : Colors.orange.withValues(alpha: 0.1);
     final warningBorder = isDark
-        ? theme.colorScheme.tertiary.withValues(alpha: 0.4)
+        ? warningColor.withValues(alpha: 0.4)
         : Colors.orange.withValues(alpha: 0.3);
 
     return Container(
@@ -620,12 +620,11 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
   Widget _buildMatchSummary(ThemeData theme, AppLocalizations l10n, NutritionCalculationResult result) {
     final c = context.appColors;
     final matchPercent = result.matchPercentage.round();
-    final isDark = theme.brightness == Brightness.dark;
     final color = matchPercent >= 80
-        ? (isDark ? const Color(0xFF66BB6A) : Colors.green)
+        ? theme.readable(Colors.green)
         : matchPercent >= 50
-        ? (isDark ? theme.colorScheme.tertiary : Colors.orange)
-        : (isDark ? const Color(0xFFEF5350) : Colors.red);
+        ? theme.readable(Colors.orange)
+        : theme.readable(Colors.red);
 
     return NutritionPanel(
       child: Row(
@@ -812,10 +811,9 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
     final Color color;
     final String statusText;
 
-    final isDark = theme.brightness == Brightness.dark;
-    final greenColor = isDark ? const Color(0xFF66BB6A) : Colors.green;
-    final orangeColor = isDark ? theme.colorScheme.tertiary : Colors.orange;
-    final redColor = isDark ? const Color(0xFFEF5350) : Colors.red;
+    final greenColor = theme.readable(Colors.green);
+    final orangeColor = theme.readable(Colors.orange);
+    final redColor = theme.readable(Colors.red);
 
     if (isEdited) {
       icon = Icons.edit;
@@ -1435,6 +1433,7 @@ class _IngredientEditDialogState extends State<_IngredientEditDialog>
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -1492,6 +1491,7 @@ class _IngredientEditDialogState extends State<_IngredientEditDialog>
             )
                 : IconButton(
               icon: const Icon(Icons.clear),
+                    tooltip: AppLocalizations.of(context)!.communityClearSearch,
               onPressed: () {
                 _searchController.clear();
                 setState(() => _results = []);
@@ -1860,6 +1860,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -2124,6 +2125,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
                         label: Text(l10n.nutritionOpenRecipe(selectedRecipe.title)),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 44),
+                          maximumSize: Size.infinite,
                         ),
                       ),
                     ),

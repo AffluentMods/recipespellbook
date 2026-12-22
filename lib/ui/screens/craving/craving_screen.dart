@@ -17,6 +17,7 @@ import '../../../utils/duration_format.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/community_image.dart';
 import '../community/community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
+import '../../widgets/app_controls.dart';
 
 // ═══════════════════════════════════════════════════════════════
 // "WHAT ARE YOU CRAVING?" — FULL-SCREEN DISCOVERY FLOW
@@ -208,8 +209,8 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
       appBar: AppBar(
         title: Text(titles[_currentStep]),
         leading: _currentStep == 0
-            ? IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))
-            : IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => _goToStep(_currentStep - 1)),
+            ? IconButton(icon: const Icon(Icons.close), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.pop(context))
+            : IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => _goToStep(_currentStep - 1)),
         bottom: _currentStep < 3
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(4),
@@ -630,9 +631,11 @@ class _MoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedScale(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedScale(
         scale: isSelected ? 1.02 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedContainer(
@@ -712,9 +715,11 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -768,9 +773,11 @@ class _SourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedScale(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedScale(
         scale: isSelected ? 1.02 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedContainer(
@@ -1023,7 +1030,10 @@ class _ResultCard extends StatelessWidget {
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.outline, size: 24),
+                      child: Semantics(
+                        expanded: isExpanded,
+                        child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.outline, size: 24),
+                      ),
                     ),
                   ],
                 ),

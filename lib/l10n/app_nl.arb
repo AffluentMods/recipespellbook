@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "Rusten of koelen: {time}",
   "shareSomeone": "Iemand",
   "cookbookMember": "Lid",
-  "guidePictureLabel": "Schermafbeelding: {title}"
+  "guidePictureLabel": "Schermafbeelding: {title}",
+  "viewPhoto": "Foto bekijken",
+  "ratingOutOfFive": "{stars} van 5 sterren",
+  "colorPosition": "Kleur {current} van {total}",
+  "iconPosition": "Pictogram {current} van {total}",
+  "plannerClearTime": "Tijd wissen",
+  "colorHue": "Tint",
+  "colorShade": "Helderheid"
 }

@@ -1374,7 +1374,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
             fillColor: c.fill,
             border: border(null),
             enabledBorder: border(null),
-            focusedBorder: border(c.accent),
+            focusedBorder: border(c.focusBorder),
             contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 17),
           ),
         ),

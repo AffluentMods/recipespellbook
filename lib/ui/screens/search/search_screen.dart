@@ -780,7 +780,8 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.close),
-                        onPressed: _exitSelection,
+                        tooltip: AppLocalizations.of(context)!.selectionClear,
+                onPressed: _exitSelection,
                       ),
                       Expanded(
                         child: Text(
@@ -1161,6 +1162,7 @@ class _SearchResultCard extends ConsumerWidget {
                         const SizedBox(width: 8),
                         IconButton.filled(
                           icon: const Icon(Icons.add),
+                          tooltip: l10n.newCookbook,
                           onPressed: () { final n = newNameCtrl.text.trim(); if (n.isNotEmpty) createAndAction(n); },
                         ),
                       ],

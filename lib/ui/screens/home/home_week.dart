@@ -190,7 +190,12 @@ class NextMealCard extends StatelessWidget {
             Positioned.fill(
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(onTap: open),
+                // The words above it are read as this button's name.
+                child: Semantics(
+                  button: true,
+                  label: [normalizeTitle(recipe.title).title, when].join(', '),
+                  child: InkWell(onTap: open),
+                ),
               ),
             ),
             // The words set the height, so large text never gets cut off.
@@ -200,7 +205,7 @@ class NextMealCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   IgnorePointer(
-                    child: Text(
+                    child: ExcludeSemantics(child: Text(
                       when,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -209,11 +214,11 @@ class NextMealCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
                       ),
-                    ),
+                    )),
                   ),
                   const SizedBox(height: 2),
                   IgnorePointer(
-                    child: Text(
+                    child: ExcludeSemantics(child: Text(
                       normalizeTitle(recipe.title).title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -224,7 +229,7 @@ class NextMealCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
-                    ),
+                    )),
                   ),
                   const SizedBox(height: Space.md),
                   Wrap(
@@ -305,6 +310,7 @@ class HomeDayTile extends StatelessWidget {
         if (names.isEmpty) l10n.homeNothingPlanned else ...names,
       ].join(', '),
       excludeSemantics: true,
+      onTap: () => week.openPlanner(date),
       child: Column(
         children: [
           Text(

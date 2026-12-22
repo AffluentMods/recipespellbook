@@ -12193,4 +12193,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String guidePictureLabel(String title) {
     return 'Captura de tela: $title';
   }
+
+  @override
+  String get viewPhoto => 'Ver foto';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars de 5 estrelas';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return 'Cor $current de $total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return 'Ícone $current de $total';
+  }
+
+  @override
+  String get plannerClearTime => 'Remover o horário';
+
+  @override
+  String get colorHue => 'Matiz';
+
+  @override
+  String get colorShade => 'Brilho';
 }

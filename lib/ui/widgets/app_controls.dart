@@ -7,6 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
 import '../../utils/text_scale.dart';
 import 'keycap.dart';
+import 'tap_area.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // Shared controls of the app's design language. Built pointer-first for the
@@ -66,7 +67,6 @@ class NavRow extends StatelessWidget {
         hoverColor: c.hoverFill,
         highlightColor: c.pressedFill,
         splashFactory: NoSplash.splashFactory,
-        focusColor: c.accent.withValues(alpha: 0.12),
         onSecondaryTapUp: onSecondaryTap == null
             ? null
             : (d) => onSecondaryTap!(d.globalPosition),
@@ -229,27 +229,30 @@ class ToolbarIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return Tooltip(
-      message: withShortcut(tooltip, shortcut),
-      waitDuration: const Duration(milliseconds: 500),
-      child: Material(
-        color: selected ? c.selectedFill : Colors.transparent,
-        borderRadius: Radii.mdAll,
-        child: InkWell(
-          onTap: onPressed,
+    return Semantics(
+      container: true,
+      child: Tooltip(
+        message: withShortcut(tooltip, shortcut),
+        waitDuration: const Duration(milliseconds: 500),
+        child: Material(
+          color: selected ? c.selectedFill : Colors.transparent,
           borderRadius: Radii.mdAll,
-          hoverColor: c.hoverFill,
-          highlightColor: c.pressedFill,
-          splashFactory: NoSplash.splashFactory,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(
-              icon,
-              size: iconSize,
-              color: onPressed == null
-                  ? c.textTertiary.withValues(alpha: 0.5)
-                  : (color ?? (selected ? c.accentText : c.textSecondary)),
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: Radii.mdAll,
+            hoverColor: c.hoverFill,
+            highlightColor: c.pressedFill,
+            splashFactory: NoSplash.splashFactory,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(
+                icon,
+                size: iconSize,
+                color: onPressed == null
+                    ? c.textTertiary.withValues(alpha: 0.5)
+                    : (color ?? (selected ? c.accentText : c.textSecondary)),
+              ),
             ),
           ),
         ),
@@ -329,49 +332,68 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: scaledHeight(context, 36 + (subtitle != null ? 18 : 0)),
-              child: Row(
-                children: [
-                  if (leading != null) ...[
-                    leading!,
-                    const SizedBox(width: Space.sm),
-                  ],
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+            // As an app bar the height is fixed before the text size is known,
+            // so the title grows only as far as there is room.
+            Flexible(
+              child: LayoutBuilder(
+                builder: (context, room) => MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: math.max(1, room.maxHeight / (subtitle != null ? 50 : 28)),
+                  child: SizedBox(
+                    height: math.min(room.maxHeight, scaledHeight(context, 36 + (subtitle != null ? 18 : 0))),
+                    child: Row(
                       children: [
-                        DefaultTextStyle.merge(
-                          style: titleStyle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          child: titleWidget ?? Text(title!),
-                        ),
-                        if (subtitle != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              subtitle!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.textTheme.bodySmall?.copyWith(
-                                color: c.textTertiary,
+                        if (leading != null) ...[
+                          leading!,
+                          const SizedBox(width: Space.sm),
+                        ],
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              DefaultTextStyle.merge(
+                                style: titleStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                child: titleWidget ?? Text(title!),
                               ),
+                              if (subtitle != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    subtitle!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.textTheme.bodySmall?.copyWith(
+                                      color: c.textTertiary,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        // Shrinks when wider than the header, in large text.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: math.max(0, room.maxWidth - (textGrowth(context) > 1 ? 220 : 96))),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var i = 0; i < actions.length; i++)
+                                  Padding(
+                                    padding: EdgeInsets.only(left: i == 0 ? Space.md : Space.xs + 2),
+                                    child: actions[i],
+                                  ),
+                              ],
                             ),
                           ),
+                        ),
                       ],
                     ),
                   ),
-                  for (var i = 0; i < actions.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: i == 0 ? Space.md : Space.xs + 2,
-                      ),
-                      child: actions[i],
-                    ),
-                ],
+                ),
               ),
             ),
             if (bottom != null) ...[
@@ -551,7 +573,7 @@ class _ToolbarSearchFieldState extends State<ToolbarSearchField> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: Radii.mdAll,
-            borderSide: BorderSide(color: c.accent, width: 1.5),
+            borderSide: BorderSide(color: c.focusBorder, width: 1.5),
           ),
         ),
       ),
@@ -1013,7 +1035,7 @@ class _TouchSearchFieldState extends State<TouchSearchField> {
           enabledBorder: border,
           focusedBorder: OutlineInputBorder(
             borderRadius: radius,
-            borderSide: BorderSide(color: c.accent, width: 2),
+            borderSide: BorderSide(color: c.focusBorder, width: 2),
           ),
         ),
       ),
@@ -1052,52 +1074,51 @@ class TouchSegmented<T> extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     Widget segment(TouchSegment<T> s) {
       final on = s.value == selected;
-      final child = Semantics(
-        selected: on,
-        button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+      final child = TapArea(
+        child: Clickable(
+          selected: on,
+          focusRadius: BorderRadius.circular(8),
           onTap: () {
             if (!on) {
               HapticFeedback.selectionClick();
               onChanged(s.value);
             }
           },
-          child: AnimatedContainer(
-            duration: Motion.fast,
-            height: scaledHeight(context, 36),
-            padding: const EdgeInsets.symmetric(horizontal: Space.md),
-            decoration: BoxDecoration(
-              color: on ? (dark ? c.surfaceHigh : c.surface) : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              border: on ? Border.all(color: c.hairline) : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (s.icon != null) ...[
-                  Icon(s.icon, size: 16, color: on ? c.accentText : c.textTertiary),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  // Shrinks before it is cut off: every choice stays readable.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      s.label,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                        color: on ? c.textPrimary : c.textSecondary,
+          builder: (context, _) => AnimatedContainer(
+              duration: Motion.fast,
+              height: scaledHeight(context, 36),
+              padding: const EdgeInsets.symmetric(horizontal: Space.md),
+              decoration: BoxDecoration(
+                color: on ? (dark ? c.surfaceHigh : c.surface) : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                border: on ? Border.all(color: c.hairline) : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (s.icon != null) ...[
+                    Icon(s.icon, size: 16, color: on ? c.accentText : c.textTertiary),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    // Shrinks before it is cut off: every choice stays readable.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        s.label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                          color: on ? c.textPrimary : c.textSecondary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ),
       );
       return expand ? Expanded(child: child) : Flexible(child: child);
@@ -1325,12 +1346,24 @@ class Clickable extends StatefulWidget {
   final VoidCallback? onLongPress;
   final String? semanticLabel;
 
+  /// Shown on hover and read out, for a surface with no words of its own.
+  final String? tooltip;
+
+  /// Whether this one is chosen, for one of several.
+  final bool? selected;
+
+  /// Corners of the ring drawn around the surface under keyboard focus.
+  final BorderRadius focusRadius;
+
   const Clickable({
     super.key,
     required this.builder,
     this.onTap,
     this.onLongPress,
     this.semanticLabel,
+    this.tooltip,
+    this.selected,
+    this.focusRadius = Radii.mdAll,
   });
 
   @override
@@ -1344,8 +1377,14 @@ class _ClickableState extends State<Clickable> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
+    final tooltip = widget.tooltip;
+    Widget child = widget.builder(context, _hovered || _focused);
+    if (tooltip != null) child = Tooltip(message: tooltip, child: child);
     return Semantics(
-      button: true,
+      // A control of its own: a small one inside a larger one keeps its name.
+      container: true,
+      button: enabled || widget.selected != null,
+      selected: widget.selected,
       label: widget.semanticLabel,
       child: FocusableActionDetector(
         enabled: enabled,
@@ -1364,7 +1403,16 @@ class _ClickableState extends State<Clickable> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           onLongPress: widget.onLongPress,
-          child: widget.builder(context, _hovered || _focused),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: _focused
+                ? BoxDecoration(
+                    borderRadius: widget.focusRadius,
+                    border: Border.all(color: context.appColors.accentText, width: 2),
+                  )
+                : const BoxDecoration(),
+            child: child,
+          ),
         ),
       ),
     );

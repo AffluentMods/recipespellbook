@@ -12,6 +12,8 @@ import '../../../services/onboarding_service.dart';
 import '../../../theme/recipe_tile_generator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../import/bring_recipes_screen.dart';
+import '../../../theme/calm_page_transitions.dart';
+import '../../widgets/app_controls.dart';
 
 // ════════════════════════════════════════════
 //  FIXED PARCHMENT PALETTE
@@ -52,7 +54,7 @@ class BookIntroScreen extends ConsumerStatefulWidget {
 class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
     with TickerProviderStateMixin {
   // ── Video ──
-  late VideoPlayerController _videoController;
+  VideoPlayerController? _videoController;
   bool _videoReady = false;
   bool _videoComplete = false;
   bool _showSkip = false;
@@ -63,7 +65,6 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
 
   // ── Recipe viewer ──
   late PageController _pageController;
-  late AnimationController _autoFlipController;
   Timer? _autoFlipTimer;
   int _currentPage = 0;
   bool _loading = false;
@@ -156,12 +157,6 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
 
     _pageController = PageController();
 
-    _autoFlipController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-
-    _initVideo();
 
     // Show skip button after 1.5 seconds
     Future.delayed(const Duration(milliseconds: 1500), () {
@@ -169,23 +164,48 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
     });
   }
 
+  bool _started = false;
+
+  /// The pages turn themselves only while nobody has touched them, and never
+  /// where less movement is asked for or a screen reader is reading them.
+  bool _touched = false;
+  bool _mayTurn = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _mayTurn = !calmMotion(context) && !MediaQuery.accessibleNavigationOf(context);
+    if (!_mayTurn) _autoFlipTimer?.cancel();
+    if (!_started) {
+      _started = true;
+      _initVideo();
+    }
+  }
+
+  void _pause() {
+    _touched = true;
+    _autoFlipTimer?.cancel();
+  }
+
   Future<void> _initVideo() async {
-    // Only play video on mobile — skip on web and desktop
-    if (!isMobile) {
-      if (mounted) _skipToViewer();
+    // Only play video on mobile, and not where less movement is asked for.
+    if (!isMobile || calmMotion(context)) {
+      _videoComplete = true;
+      _startViewer();
       return;
     }
 
-    _videoController = VideoPlayerController.asset('assets/animations/book_intro.mp4');
+    final video = VideoPlayerController.asset('assets/animations/book_intro.mp4');
+    _videoController = video;
 
     try {
-      await _videoController.initialize();
+      await video.initialize();
       if (!mounted) return;
       setState(() => _videoReady = true);
-      _videoController.play();
+      video.play();
 
       // Listen for video completion
-      _videoController.addListener(_onVideoUpdate);
+      video.addListener(_onVideoUpdate);
     } catch (e) {
       // If video fails to load, skip directly to recipe viewer
       debugPrint('[BookIntro] Video failed: $e');
@@ -194,9 +214,10 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
   }
 
   void _onVideoUpdate() {
-    if (!mounted) return;
-    final pos = _videoController.value.position;
-    final dur = _videoController.value.duration;
+    final video = _videoController;
+    if (!mounted || video == null) return;
+    final pos = video.value.position;
+    final dur = video.value.duration;
 
     if (dur.inMilliseconds > 0 && pos >= dur && !_videoComplete) {
       _skipToViewer();
@@ -206,13 +227,22 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
   void _skipToViewer() {
     if (_videoComplete) return;
     setState(() => _videoComplete = true);
-    // Only pause video on mobile — controller was never initialized elsewhere
-    if (isMobile) {
-      _videoController.pause();
-    }
-    _crossfadeController.forward();
+    _videoController?.pause();
+    _startViewer();
+  }
 
-    // Start auto-flip after a short delay
+  void _startViewer() {
+    if (calmMotion(context)) {
+      _crossfadeController.value = 1;
+    } else {
+      _crossfadeController.forward();
+    }
+    _startTurning();
+  }
+
+  void _startTurning() {
+    _autoFlipTimer?.cancel();
+    if (!_mayTurn || _touched) return;
     _autoFlipTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!mounted) return;
       _nextPage();
@@ -230,13 +260,10 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
 
   @override
   void dispose() {
-    if (isMobile) {
-      _videoController.removeListener(_onVideoUpdate);
-      _videoController.dispose();
-    }
+    _videoController?.removeListener(_onVideoUpdate);
+    _videoController?.dispose();
     _crossfadeController.dispose();
     _pageController.dispose();
-    _autoFlipController.dispose();
     _autoFlipTimer?.cancel();
     super.dispose();
   }
@@ -299,8 +326,8 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
                 opacity: 1.0 - _crossfade.value,
                 child: Center(
                   child: AspectRatio(
-                    aspectRatio: _videoController.value.aspectRatio,
-                    child: VideoPlayer(_videoController),
+                    aspectRatio: _videoController!.value.aspectRatio,
+                    child: VideoPlayer(_videoController!),
                   ),
                 ),
               ),
@@ -313,6 +340,7 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
               builder: (_, __) => Opacity(
                 opacity: _crossfade.value,
                 child: _RecipeBookViewer(
+                  onTouched: _pause,
                   recipes: _recipes,
                   pageController: _pageController,
                   currentPage: _currentPage,
@@ -322,12 +350,7 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
                   onBringRecipes: _bringRecipes,
                   onPageChanged: (page) {
                     setState(() => _currentPage = page % _recipes.length);
-                    // Reset auto-flip timer on manual interaction
-                    _autoFlipTimer?.cancel();
-                    _autoFlipTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-                      if (!mounted) return;
-                      _nextPage();
-                    });
+                    _startTurning();
                   },
                 ),
               ),
@@ -383,8 +406,10 @@ class _RecipeBookViewer extends StatelessWidget {
   final VoidCallback onStartEmpty;
   final VoidCallback onBringRecipes;
   final ValueChanged<int> onPageChanged;
+  final VoidCallback onTouched;
 
   const _RecipeBookViewer({
+    required this.onTouched,
     required this.recipes,
     required this.pageController,
     required this.currentPage,
@@ -394,6 +419,30 @@ class _RecipeBookViewer extends StatelessWidget {
     required this.onBringRecipes,
     required this.onPageChanged,
   });
+
+  /// The faint arrow at the edge of the page. It turns the page too, for a
+  /// keyboard or a switch.
+  Widget _turnButton(BuildContext context, int by) {
+    final labels = MaterialLocalizations.of(context);
+    return Clickable(
+      semanticLabel: by < 0 ? labels.previousPageTooltip : labels.nextPageTooltip,
+      onTap: () {
+        onTouched();
+        final to = currentPage + by;
+        if (to < 0) return;
+        if (calmMotion(context)) {
+          pageController.jumpToPage(to);
+        } else {
+          pageController.animateToPage(to, duration: const Duration(milliseconds: 600), curve: Curves.easeInOut);
+        }
+      },
+      builder: (context, _) => Icon(
+        by < 0 ? Icons.chevron_left : Icons.chevron_right,
+        size: 28,
+        color: const Color(0xFF8B6914).withValues(alpha: 0.25),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -467,7 +516,10 @@ class _RecipeBookViewer extends StatelessWidget {
 
                     // Recipe pages
                     Expanded(
-                      child: Stack(
+                      child: Listener(
+                        onPointerDown: (_) => onTouched(),
+                        onPointerSignal: (_) => onTouched(),
+                        child: Stack(
                         children: [
                           PageView.builder(
                             controller: pageController,
@@ -485,27 +537,15 @@ class _RecipeBookViewer extends StatelessWidget {
                           Positioned(
                             left: 0,
                             top: 0, bottom: 0,
-                            child: Center(
-                              child: Icon(
-                                Icons.chevron_left,
-                                size: 28,
-                                color: const Color(0xFF8B6914).withValues(alpha: 0.25),
-                              ),
-                            ),
+                            child: Center(child: _turnButton(context, -1)),
                           ),
                           Positioned(
                             right: 0,
                             top: 0, bottom: 0,
-                            child: Center(
-                              child: Icon(
-                                Icons.chevron_right,
-                                size: 28,
-                                color: const Color(0xFF8B6914).withValues(alpha: 0.25),
-                              ),
-                            ),
+                            child: Center(child: _turnButton(context, 1)),
                           ),
                         ],
-                      ),
+                      )),
                     ),
 
                     // Footer band: slightly darker paper seats the actions on

@@ -11735,4 +11735,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String guidePictureLabel(String title) {
     return '스크린샷: $title';
   }
+
+  @override
+  String get viewPhoto => '사진 보기';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '별 5개 중 $stars개';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return '색상 $current/$total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return '아이콘 $current/$total';
+  }
+
+  @override
+  String get plannerClearTime => '시간 지우기';
+
+  @override
+  String get colorHue => '색조';
+
+  @override
+  String get colorShade => '밝기';
 }

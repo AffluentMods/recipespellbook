@@ -356,14 +356,21 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                   Expanded(
                     child: Text(l10n.familyInviteCode, style: TextStyle(fontSize: 15, color: c.textSecondary)),
                   ),
-                  Text(
-                    info.inviteCode,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                      fontFamily: 'monospace',
-                      color: c.textPrimary,
+                  // Never cut off: with large text it shrinks to fit.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        info.inviteCode,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 2,
+                          fontFamily: 'monospace',
+                          color: c.textPrimary,
+                        ),
+                      ),
                     ),
                   ),
                   IconButton(

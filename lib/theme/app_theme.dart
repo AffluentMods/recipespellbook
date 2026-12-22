@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/app_enums.dart';
 import '../utils/platform_utils.dart';
 import 'app_colors.dart';
+import 'calm_page_transitions.dart';
 import 'contrast.dart';
 
 /// Builds ThemeData for any AppColorTheme in light or dark mode
@@ -36,6 +37,10 @@ class AppTheme {
   static ThemeData darkTheme(AppColorTheme appTheme, {ThemePalette? customPalette}) {
     return _build(appTheme, Brightness.dark, customPalette: customPalette);
   }
+
+  static bool _keyboardFocus(Set<WidgetState> states) =>
+      states.contains(WidgetState.focused) &&
+      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
 
   static ThemeData _build(AppColorTheme appTheme, Brightness brightness, {ThemePalette? customPalette}) {
     // Midnight is always dark-themed
@@ -98,6 +103,15 @@ class AppTheme {
         isDark ? const Color(0xFFF2857E) : const Color(0xFFB3261E),
         [palette.background, elevatedSurface],
       ),
+    );
+    // Where the keyboard is: a tint on rows, a ring on buttons. Only drawn
+    // while keys are used, never after a touch.
+    final focusTint = roles.accentText.withValues(alpha: 0.24);
+    final focusRing = WidgetStateProperty.resolveWith<BorderSide?>(
+      (states) => _keyboardFocus(states) ? BorderSide(color: roles.textPrimary, width: 2) : null,
+    );
+    final focusOverlay = WidgetStateProperty.resolveWith<Color?>(
+      (states) => _keyboardFocus(states) ? focusTint : null,
     );
     final buttonText = (isDark ? ThemeData.dark() : ThemeData.light())
         .textTheme
@@ -177,6 +191,8 @@ class AppTheme {
       brightness: effectiveBrightness,
       colorScheme: colorScheme,
       visualDensity: density,
+      focusColor: focusTint,
+      pageTransitionsTheme: CalmPageTransitionsBuilder.theme,
       scaffoldBackgroundColor: palette.background,
 
       // Semantic roles beyond Material's ColorScheme: accent (= the one action
@@ -281,7 +297,7 @@ class AppTheme {
           elevation: 0,
           textStyle: buttonText,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
+        ).copyWith(side: focusRing),
       ),
 
       // ── Filled button ──
@@ -293,23 +309,30 @@ class AppTheme {
           textStyle: buttonText,
           maximumSize: const Size(400, double.infinity),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
+        ).copyWith(side: focusRing),
       ),
 
       // ── Text button ──
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: roles.accentText,
-        ),
+        ).copyWith(side: focusRing),
       ),
+
+      // ── Icon button ──
+      iconButtonTheme: IconButtonThemeData(style: ButtonStyle(side: focusRing)),
 
       // ── Outlined button ──
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: roles.accentText,
-          side: BorderSide(color: roles.accentText.withValues(alpha: 0.6)),
           maximumSize: const Size(400, double.infinity),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ).copyWith(
+          side: WidgetStateProperty.resolveWith(
+            (states) =>
+                focusRing.resolve(states) ?? BorderSide(color: roles.accentText.withValues(alpha: 0.6)),
+          ),
         ),
       ),
 
@@ -329,7 +352,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: palette.primary, width: 2),
+          borderSide: BorderSide(color: roles.focusBorder, width: 2),
         ),
       ),
 
@@ -358,7 +381,10 @@ class AppTheme {
       ),
 
       // ── Switch ──
+      checkboxTheme: CheckboxThemeData(overlayColor: focusOverlay),
+      radioTheme: RadioThemeData(overlayColor: focusOverlay),
       switchTheme: SwitchThemeData(
+        overlayColor: focusOverlay,
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return elevatedSurface;
           return roles.textTertiary;

@@ -323,8 +323,8 @@ void main() {
     server.ratingFails = true;
     await _open(tester, server, '/community/pub-ann', (_) async {
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
-      await tester.ensureVisible(find.byTooltip('1/5'));
-      await tester.tap(find.byTooltip('1/5'));
+      await tester.ensureVisible(find.byTooltip('1 out of 5 stars'));
+      await tester.tap(find.byTooltip('1 out of 5 stars'));
       await _settle(tester);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
     });

@@ -12199,4 +12199,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String guidePictureLabel(String title) {
     return 'Captura de pantalla: $title';
   }
+
+  @override
+  String get viewPhoto => 'Ver foto';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars de 5 estrellas';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return 'Color $current de $total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return 'Icono $current de $total';
+  }
+
+  @override
+  String get plannerClearTime => 'Quitar la hora';
+
+  @override
+  String get colorHue => 'Tono';
+
+  @override
+  String get colorShade => 'Brillo';
 }

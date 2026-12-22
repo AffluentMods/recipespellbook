@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "Descanso ou refrigeração: {time}",
   "shareSomeone": "Alguém",
   "cookbookMember": "Membro",
-  "guidePictureLabel": "Captura de tela: {title}"
+  "guidePictureLabel": "Captura de tela: {title}",
+  "viewPhoto": "Ver foto",
+  "ratingOutOfFive": "{stars} de 5 estrelas",
+  "colorPosition": "Cor {current} de {total}",
+  "iconPosition": "Ícone {current} de {total}",
+  "plannerClearTime": "Remover o horário",
+  "colorHue": "Matiz",
+  "colorShade": "Brilho"
 }

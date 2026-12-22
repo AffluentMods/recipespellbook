@@ -3453,5 +3453,12 @@
   "recipeRestingNote": "Repos ou réfrigération : {time}",
   "shareSomeone": "Quelqu'un",
   "cookbookMember": "Membre",
-  "guidePictureLabel": "Capture d'écran : {title}"
+  "guidePictureLabel": "Capture d'écran : {title}",
+  "viewPhoto": "Voir la photo",
+  "ratingOutOfFive": "{stars} étoiles sur 5",
+  "colorPosition": "Couleur {current} sur {total}",
+  "iconPosition": "Icône {current} sur {total}",
+  "plannerClearTime": "Effacer l’heure",
+  "colorHue": "Teinte",
+  "colorShade": "Luminosité"
 }

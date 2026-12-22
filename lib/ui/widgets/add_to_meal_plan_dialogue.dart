@@ -227,6 +227,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

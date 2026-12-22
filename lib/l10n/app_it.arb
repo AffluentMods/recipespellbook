@@ -3453,5 +3453,12 @@
   "recipeRestingNote": "Riposo o raffreddamento: {time}",
   "shareSomeone": "Qualcuno",
   "cookbookMember": "Membro",
-  "guidePictureLabel": "Schermata: {title}"
+  "guidePictureLabel": "Schermata: {title}",
+  "viewPhoto": "Guarda la foto",
+  "ratingOutOfFive": "{stars} stelle su 5",
+  "colorPosition": "Colore {current} di {total}",
+  "iconPosition": "Icona {current} di {total}",
+  "plannerClearTime": "Rimuovi l'ora",
+  "colorHue": "Tonalità",
+  "colorShade": "Luminosità"
 }

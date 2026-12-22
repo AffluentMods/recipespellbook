@@ -170,7 +170,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                 padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
                 child: FilledButton(
                   onPressed: syncing ? null : _syncNow,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), maximumSize: Size.infinite),
                   child: Text(syncing ? l10n.syncing : l10n.accountSyncNow),
                 ),
               ),

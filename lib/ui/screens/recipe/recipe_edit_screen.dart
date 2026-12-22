@@ -197,92 +197,104 @@ class _ImageCropDialogState extends State<_ImageCropDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(l10n.previewPhoto),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context, null),
-        ),
-      ),
-      body: Column(
-        children: [
-          // Crop area constrained to 4:3 (close to recipe-card display
-          // aspect). User pinch-zooms within this frame; everything
-          // outside is the dimmed scaffold background, making the crop
-          // area visually obvious.
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: ClipRect(
-                  key: _viewportKey,
-                  child: InteractiveViewer(
-                    transformationController: _transformController,
-                    minScale: 0.5,
-                    maxScale: 4.0,
-                    child: Center(
-                      child: buildFileImage(
-                        widget.imagePath,
-                        fit: BoxFit.contain,
+    // Escape says no here as well, unless the crop is being written.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (!_isSaving) Navigator.pop(context, null);
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            title: Text(l10n.previewPhoto),
+            leading: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.actionClose,
+              onPressed: () => Navigator.pop(context, null),
+            ),
+          ),
+          body: Column(
+            children: [
+              // Crop area constrained to 4:3 (close to recipe-card display
+              // aspect). User pinch-zooms within this frame; everything
+              // outside is the dimmed scaffold background, making the crop
+              // area visually obvious.
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: ClipRect(
+                      key: _viewportKey,
+                      child: InteractiveViewer(
+                        transformationController: _transformController,
+                        minScale: 0.5,
+                        maxScale: 4.0,
+                        child: Center(
+                          child: buildFileImage(
+                            widget.imagePath,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              _hasZoomed
-                  ? l10n.pinchToZoomCropped
-                  : l10n.pinchToZoomOrUseAsIs,
-              style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _isSaving ? null : () => Navigator.pop(context, null),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(l10n.retake),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white54),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _isSaving ? null : () async {
-                        final cropped = await _captureAndCrop();
-                        if (mounted) Navigator.pop(context, cropped);
-                      },
-                      icon: _isSaving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.check),
-                      label: Text(_isSaving ? l10n.savingLabel : l10n.usePhoto),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(
+                  _hasZoomed
+                      ? l10n.pinchToZoomCropped
+                      : l10n.pinchToZoomOrUseAsIs,
+                  style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _isSaving ? null : () => Navigator.pop(context, null),
+                          icon: const Icon(Icons.refresh),
+                          label: Text(l10n.retake),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: _isSaving ? null : () async {
+                            final cropped = await _captureAndCrop();
+                            if (mounted) Navigator.pop(context, cropped);
+                          },
+                          icon: _isSaving
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.check),
+                          label: Text(_isSaving ? l10n.savingLabel : l10n.usePhoto),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1099,9 +1111,10 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _ingredientsTabBody(l10n, capped: false)),
+              // Tab goes down one column, then the other.
+              Expanded(child: FocusTraversalGroup(child: _ingredientsTabBody(l10n, capped: false))),
               VerticalDivider(width: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-              Expanded(child: _instructionsTabBody(l10n, capped: false)),
+              Expanded(child: FocusTraversalGroup(child: _instructionsTabBody(l10n, capped: false))),
             ],
           ),
         ],
@@ -2143,9 +2156,11 @@ class _ToggleOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         decoration: BoxDecoration(
@@ -2406,14 +2421,14 @@ class _MacroChip extends StatelessWidget {
             '$displayValue$unit',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
+              color: theme.readable(color),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.outline,
+              color: context.appColors.textSecondary,
             ),
           ),
         ],
@@ -2609,9 +2624,10 @@ class _PhotoPicker extends StatelessWidget {
       decorationImage = DecorationImage(image: AssetImage(defaultAssetPath!), fit: BoxFit.cover);
     }
 
-    return GestureDetector(
+    return Clickable(
       onTap: () => _showImageOptions(context),
-      child: Container(
+      focusRadius: Radii.cardAll,
+      builder: (context, _) => Container(
         height: 200, width: double.infinity,
         decoration: BoxDecoration(color: context.appColors.fill, borderRadius: Radii.cardAll, image: decorationImage),
         child: !showImage
@@ -2645,7 +2661,7 @@ class _PhotoPicker extends StatelessWidget {
           Positioned(
             top: Space.sm,
             right: Space.sm,
-            child: _ImageActionButton(icon: Icons.close, onTap: () => onImageSelected(null)),
+            child: _ImageActionButton(icon: Icons.close, tooltip: l10n.removePhoto, onTap: () => onImageSelected(null)),
           ),
           PositionedDirectional(
             start: Space.md,
@@ -2678,9 +2694,9 @@ class _PhotoPicker extends StatelessWidget {
 }
 
 class _ImageActionButton extends StatelessWidget {
-  final IconData icon; final VoidCallback onTap;
-  const _ImageActionButton({required this.icon, required this.onTap});
-  @override Widget build(BuildContext context) => Material(color: Colors.black54, shape: const CircleBorder(), child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, color: Colors.white, size: 20))));
+  final IconData icon; final String tooltip; final VoidCallback onTap;
+  const _ImageActionButton({required this.icon, required this.tooltip, required this.onTap});
+  @override Widget build(BuildContext context) => Tooltip(message: tooltip, child: Material(color: Colors.black54, shape: const CircleBorder(), child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, color: Colors.white, size: 20)))));
 }
 
 class _RatingSelector extends StatelessWidget {
@@ -2695,7 +2711,7 @@ class _RatingSelector extends StatelessWidget {
       Row(children: List.generate(5, (index) {
         final starIndex = index + 1;
         final isSelected = starIndex <= rating;
-        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
+        return Clickable(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), tooltip: l10n.ratingOutOfFive(starIndex), selected: starIndex == rating, builder: (context, _) => Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
       })),
     ]);
   }
@@ -2893,11 +2909,12 @@ class _NutritionSection extends StatelessWidget {
             children: [
               Icon(Icons.local_fire_department, color: theme.accentText),
               const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context)!.nutritionCalCount(nutrition!.calories?.toInt() ?? 0),
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.nutritionCalCount(nutrition!.calories?.toInt() ?? 0),
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
               ),
-              const Spacer(),
               IconButton(
                 icon: const Icon(Icons.refresh, size: 20),
                 onPressed: isCalculating ? null : onCalculate,
@@ -3040,6 +3057,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
         title: Text(l10n.linkToIngredient(widget.ingredientName)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context, true),
         ),
       ),
@@ -3094,6 +3112,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                 suffixIcon: _search.isNotEmpty
                     ? IconButton(
                   icon: const Icon(Icons.clear),
+                  tooltip: l10n.communityClearSearch,
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _search = '');
@@ -3177,9 +3196,12 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                             ),
                           ),
-                          Icon(
-                            _showOtherCookbooks ? Icons.expand_less : Icons.expand_more,
-                            color: theme.colorScheme.outline,
+                          Semantics(
+                            expanded: _showOtherCookbooks,
+                            child: Icon(
+                              _showOtherCookbooks ? Icons.expand_less : Icons.expand_more,
+                              color: theme.colorScheme.outline,
+                            ),
                           ),
                         ],
                       ),
@@ -3271,9 +3293,11 @@ class _LinkedRecipeCard extends StatelessWidget {
           Positioned(
             top: 4,
             right: 4,
-            child: GestureDetector(
+            child: Clickable(
               onTap: onUnlink,
-              child: Container(
+              tooltip: '${AppLocalizations.of(context)!.actionRemove}, ${recipe.title}',
+              focusRadius: BorderRadius.circular(20),
+              builder: (context, _) => Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.error,

@@ -19932,6 +19932,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Screenshot: {title}'**
   String guidePictureLabel(String title);
+
+  /// Screen reader name of a photo that opens full screen
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get viewPhoto;
+
+  /// Screen reader name of a star rating or of one star in it
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} out of 5 stars'**
+  String ratingOutOfFive(int stars);
+
+  /// Screen reader name of a colour dot in a row of colours
+  ///
+  /// In en, this message translates to:
+  /// **'Color {current} of {total}'**
+  String colorPosition(int current, int total);
+
+  /// Screen reader name of an icon in a grid of icons
+  ///
+  /// In en, this message translates to:
+  /// **'Icon {current} of {total}'**
+  String iconPosition(int current, int total);
+
+  /// Button that takes the time off a planned meal
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the time'**
+  String get plannerClearTime;
+
+  /// Screen reader name of the slider that picks a hue
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colorHue;
+
+  /// Screen reader name of the field that picks how strong and how bright a colour is
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get colorShade;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

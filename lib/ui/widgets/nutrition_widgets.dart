@@ -177,6 +177,7 @@ class _MacroChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ink = theme.readable(color);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2),
@@ -191,13 +192,13 @@ class _MacroChip extends StatelessWidget {
             value,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
+              color: ink,
             ),
           ),
           Text(
             unit,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: color.withValues(alpha: 0.7),
+              color: ink,
             ),
           ),
           const SizedBox(height: 2),
@@ -408,6 +409,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                     const Spacer(),
                     IconButton(
                       icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -424,7 +426,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: theme.colorScheme.tertiary),
+                    Icon(Icons.info_outline, size: 16, color: theme.accentText),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -454,6 +456,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                         label: Text(l10n.calculateNutrients),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
+                          maximumSize: Size.infinite,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -557,6 +560,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                   label: Text(l10n.actionSave),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
+                    maximumSize: Size.infinite,
                   ),
                 ),
               ),

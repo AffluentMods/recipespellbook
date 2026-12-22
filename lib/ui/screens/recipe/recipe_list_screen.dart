@@ -719,13 +719,15 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     final newButton = !canEditHere
         ? null
         : Responsive.contentWidth(context) < 900
-            ? Tooltip(
-                message: withShortcut(l10n.shortcutNewRecipe, shortcutLabel(context, 'N')),
-                child: IconButton.filled(
-                  onPressed: () => _showAddRecipeDialog(context),
-                  icon: const Icon(Icons.add_rounded, size: 20),
+            ? MergeSemantics(
+              child: Tooltip(
+                  message: withShortcut(l10n.shortcutNewRecipe, shortcutLabel(context, 'N')),
+                  child: IconButton.filled(
+                    onPressed: () => _showAddRecipeDialog(context),
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                  ),
                 ),
-              )
+            )
             : FilledButton.icon(
                 onPressed: () => _showAddRecipeDialog(context),
                 icon: const Icon(Icons.add_rounded, size: 18),

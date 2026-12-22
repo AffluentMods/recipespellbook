@@ -12,6 +12,7 @@ import '../../widgets/app_controls.dart';
 import '../../widgets/bulk_nutrition_sheet.dart';
 import '../../widgets/nutrition_facts.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../widgets/tap_area.dart';
 
 // ============================================================
 // NUTRIENT REGISTRY — single source of truth for all nutrients
@@ -483,16 +484,18 @@ class _NutritionWidgetState extends State<NutritionWidget> {
           if (widget.showSettingsLink)
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const _NutritionSettingsRoute()),
-                ),
-                icon: const Icon(Icons.tune_rounded, size: 16),
-                label: Text(l10n.nutritionSettingsLink),
-                style: TextButton.styleFrom(
-                  foregroundColor: c.textSecondary,
-                  textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-                  visualDensity: VisualDensity.compact,
+              child: TapArea(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const _NutritionSettingsRoute()),
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 16),
+                  label: Text(l10n.nutritionSettingsLink),
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.textSecondary,
+                    textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               ),
             )
@@ -703,6 +706,30 @@ class _NutritionWidgetState extends State<NutritionWidget> {
   Widget _macroLegendRow(ThemeData theme, Color color, String label, double grams, double share) {
     final c = context.appColors;
     const tabular = [FontFeature.tabularFigures()];
+    // Large text: the figures go under the name, where both have room.
+    if (textGrowth(context) > 1.3) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary)),
+                  Text(
+                    '${formatNutrientAmount(grams)} g · ${(share * 100).round()}%',
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: c.textPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -883,13 +910,11 @@ class _ServingToggle extends StatelessWidget {
     final theme = Theme.of(context);
     Widget segment(String label, bool selected, bool value) {
       return Flexible(
-        child: Semantics(
-          button: true,
-          selected: selected,
-          child: GestureDetector(
+        child: TapArea(
+          child: Clickable(
             onTap: selected ? null : () => onChanged(value),
-            behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
+            selected: selected,
+            builder: (context, _) => AnimatedContainer(
               duration: Motion.fast,
               curve: Motion.standard,
               padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),

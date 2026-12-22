@@ -80,9 +80,9 @@ class _SignedOutBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Padding(
+      child: SingleChildScrollView(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -943,6 +943,7 @@ class _IntegrationsCardState extends ConsumerState<_IntegrationsCard> {
                     icon: searching
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.search),
+                    tooltip: l10n.searchTitle,
                     onPressed: () async {
                       final zip = controller.text.trim();
                       if (zip.isEmpty) return;

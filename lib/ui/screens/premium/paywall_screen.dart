@@ -13,6 +13,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../theme/calm_page_transitions.dart';
 
 /// Premium: what it does, what it costs and that it is paid once. A single
 /// lifetime unlock for cloud sync and family sharing. The price is the
@@ -113,7 +114,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
         child: FadeTransition(
           opacity: _fadeIn,
           child: SlideTransition(
-            position: _slideUp,
+            position: calmMotion(context) ? const AlwaysStoppedAnimation(Offset.zero) : _slideUp,
             child: Column(
               children: [
                 Align(

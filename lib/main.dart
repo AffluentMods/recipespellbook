@@ -154,6 +154,8 @@ class RecipeSpellbookApp extends ConsumerWidget {
           Widget result = MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: AppTextScaler(MediaQuery.textScalerOf(context), textScale),
+              // Apple's "Reduce Motion" is a setting of its own.
+              disableAnimations: MediaQuery.disableAnimationsOf(context) || MediaQuery.of(context).reduceMotion,
             ),
             child: TodayKeeper(child: AppShortcuts(child: child!)),
           );

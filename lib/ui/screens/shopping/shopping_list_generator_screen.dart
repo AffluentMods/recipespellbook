@@ -20,6 +20,7 @@ import '../../../utils/friendly_error.dart';
 import '../../../utils/app_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../widgets/app_controls.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // SHOPPING LIST GENERATOR SCREEN
@@ -285,6 +286,7 @@ class _ShoppingListGeneratorScreenState
           title: Text(l10n.shoppingListGenerator),
           leading: IconButton(
             icon: const Icon(Icons.close),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: () async {
               final shouldPop = await _onWillPop();
               if (shouldPop && context.mounted) Navigator.of(context).pop();
@@ -349,7 +351,7 @@ class _ShoppingListGeneratorScreenState
             children: [
               Row(
                 children: [
-                  Icon(Icons.call_split, color: theme.colorScheme.tertiary),
+                  Icon(Icons.call_split, color: theme.accentText),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -1295,7 +1297,7 @@ class _RecipeCard extends StatelessWidget {
                               Text(
                                 '${_scaleText(recipe.scale)}x',
                                 style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.tertiary,
+                                  color: theme.accentText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1332,8 +1334,11 @@ class _RecipeCard extends StatelessWidget {
                   AnimatedRotation(
                     turns: isExpanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 200),
-                    child: Icon(Icons.expand_more,
-                        color: theme.colorScheme.outline),
+                    child: Semantics(
+                      expanded: isExpanded,
+                      child: Icon(Icons.expand_more,
+                          color: theme.colorScheme.outline),
+                    ),
                   ),
                 ],
               ),
@@ -1677,9 +1682,9 @@ class _LinkedIngredientRow extends StatelessWidget {
                     fontStyle: FontStyle.italic,
                   ),
                 ),
-                GestureDetector(
+                Clickable(
                   onTap: () => onScrollToRecipe(linkedId),
-                  child: Padding(
+                  builder: (context, _) => Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1835,23 +1840,24 @@ class _AnimatedCheckbox extends StatelessWidget {
         ? theme.colorScheme.primary
         : color;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: isSelected ? activeColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: isSelected
-              ? activeColor
-              : theme.colorScheme.outline.withValues(alpha: 0.5),
-          width: 2,
+    return Semantics(
+      checked: isSelected,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: isSelected ? activeColor : context.appColors.outline,
+            width: 2,
+          ),
         ),
+        child: isSelected
+            ? Icon(Icons.check, size: 14, color: context.appColors.onAccent)
+            : null,
       ),
-      child: isSelected
-          ? const Icon(Icons.check, size: 14, color: Colors.white)
-          : null,
     );
   }
 }

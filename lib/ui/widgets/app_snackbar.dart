@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/calm_page_transitions.dart';
 
 /// Modern snackbar helper — shows at the TOP of the screen.
 ///
@@ -251,7 +252,7 @@ class _TopSnackbarWidget extends StatelessWidget {
       left: 0,
       right: 0,
       child: SlideTransition(
-        position: slideAnimation,
+        position: calmMotion(context) ? const AlwaysStoppedAnimation(Offset.zero) : slideAnimation,
         child: FadeTransition(
           opacity: controller,
           child: GestureDetector(
@@ -293,7 +294,7 @@ class _TopSnackbarWidget extends StatelessWidget {
                     children: [
                       _buildLeading(effectiveAccent),
                       const SizedBox(width: 12),
-                      Flexible(child: _buildMessage()),
+                      Flexible(child: Semantics(liveRegion: true, child: _buildMessage())),
                       if (actionLabel != null && onAction != null) ...[
                         const SizedBox(width: 10),
                         _buildAction(effectiveAccent),

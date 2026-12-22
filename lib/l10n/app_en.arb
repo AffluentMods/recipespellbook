@@ -8625,5 +8625,54 @@
         "type": "String"
       }
     }
+  },
+  "viewPhoto": "View photo",
+  "@viewPhoto": {
+    "description": "Screen reader name of a photo that opens full screen"
+  },
+  "ratingOutOfFive": "{stars} out of 5 stars",
+  "@ratingOutOfFive": {
+    "description": "Screen reader name of a star rating or of one star in it",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "colorPosition": "Color {current} of {total}",
+  "@colorPosition": {
+    "description": "Screen reader name of a colour dot in a row of colours",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "iconPosition": "Icon {current} of {total}",
+  "@iconPosition": {
+    "description": "Screen reader name of an icon in a grid of icons",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerClearTime": "Clear the time",
+  "@plannerClearTime": {
+    "description": "Button that takes the time off a planned meal"
+  },
+  "colorHue": "Hue",
+  "@colorHue": {
+    "description": "Screen reader name of the slider that picks a hue"
+  },
+  "colorShade": "Brightness",
+  "@colorShade": {
+    "description": "Screen reader name of the field that picks how strong and how bright a colour is"
   }
 }

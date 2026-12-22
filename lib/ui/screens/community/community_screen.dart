@@ -29,6 +29,7 @@ import 'community_publish_screen.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/app_controls.dart';
 import '../../../theme/tokens.dart';
+import '../../widgets/tap_area.dart';
 
 // ════════════════════════════════════════════
 //  COMMUNITY SCREEN — Browse & Search
@@ -362,11 +363,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final c = context.appColors;
     return PageHeader(
       titleWidget: GestureDetector(
+        excludeFromSemantics: true,
         onTap: _handleAdminTap,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.navCommunity),
+            Flexible(child: Text(l10n.navCommunity)),
             if (_pendingAdminCount > 0 && AdminService.instance.isAdmin) ...[
               const SizedBox(width: Space.sm),
               RowCount(_pendingAdminCount, emphasized: true),
@@ -447,15 +449,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             selected: _browseMode,
             onChanged: _showMode,
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
             children: [
               _SortChip(label: l10n.communitySortRecent, value: 'recent', selected: _sort, onSelected: _onSortChanged),
-              const SizedBox(width: Space.sm),
               _SortChip(label: l10n.communitySortPopular, value: 'popular', selected: _sort, onSelected: _onSortChanged),
-              const SizedBox(width: Space.sm),
               _SortChip(label: l10n.communitySortMostDownloaded, value: 'downloads', selected: _sort, onSelected: _onSortChanged),
-              const SizedBox(width: Space.sm),
               _SortChip(label: l10n.communitySortTopRated, value: 'top_rated', selected: _sort, onSelected: _onSortChanged),
             ],
           ),
@@ -477,6 +477,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         centerTitle: false,
         titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
         title: GestureDetector(
+          excludeFromSemantics: true,
           onTap: _handleAdminTap,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1360,6 +1361,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                         suffixIcon: searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear, size: 18),
+                                tooltip: l10n.communityClearSearch,
                                 onPressed: () {
                                   tagSearchController.clear();
                                   onSearchChanged('');
@@ -1574,21 +1576,24 @@ class _FilterCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        color: checked ? colors.accent : Colors.transparent,
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(
-          color: checked ? colors.accent : colors.outline,
-          width: 2,
+    return Semantics(
+      checked: checked,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: checked ? colors.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(
+            color: checked ? colors.accent : colors.outline,
+            width: 2,
+          ),
         ),
+        child: checked
+            ? Icon(Icons.check, size: 18, color: colors.onAccent)
+            : null,
       ),
-      child: checked
-          ? Icon(Icons.check, size: 18, color: colors.onAccent)
-          : null,
     );
   }
 }
@@ -1621,12 +1626,17 @@ class _ActiveFilterChip extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(label, style: TextStyle(fontSize: 11, color: theme.accentText, fontWeight: FontWeight.w500)),
-          InkWell(
-            onTap: onRemove,
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Icon(Icons.close, size: 12, color: theme.accentText),
+          TapArea(
+            child: Tooltip(
+              message: AppLocalizations.of(context)!.actionRemove,
+              child: InkWell(
+                onTap: onRemove,
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(Icons.close, size: 12, color: theme.accentText),
+                ),
+              ),
             ),
           ),
         ],
@@ -1668,23 +1678,26 @@ class StarRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ...List.generate(5, (i) {
-          final starValue = i + 1;
-          if (rating >= starValue) {
-            return Icon(Icons.star, size: size, color: Theme.of(context).accentText);
-          } else if (rating >= starValue - 0.5) {
-            return Icon(Icons.star_half, size: size, color: Theme.of(context).accentText);
-          }
-          return Icon(Icons.star_border, size: size, color: theme.colorScheme.outline.withValues(alpha: 0.3));
-        }),
-        if (showCount && count > 0) ...[
-          const SizedBox(width: 4),
-          Text('(${MaterialLocalizations.of(context).formatDecimal(count)})', style: TextStyle(fontSize: size - 2, color: theme.colorScheme.outline)),
+    return Semantics(
+      label: AppLocalizations.of(context)!.ratingOutOfFive(rating.round()),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...List.generate(5, (i) {
+            final starValue = i + 1;
+            if (rating >= starValue) {
+              return Icon(Icons.star, size: size, color: Theme.of(context).accentText);
+            } else if (rating >= starValue - 0.5) {
+              return Icon(Icons.star_half, size: size, color: Theme.of(context).accentText);
+            }
+            return Icon(Icons.star_border, size: size, color: theme.colorScheme.outline.withValues(alpha: 0.3));
+          }),
+          if (showCount && count > 0) ...[
+            const SizedBox(width: 4),
+            Text('(${MaterialLocalizations.of(context).formatDecimal(count)})', style: TextStyle(fontSize: size - 2, color: theme.colorScheme.outline)),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

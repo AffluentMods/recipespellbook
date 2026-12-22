@@ -36,7 +36,7 @@ import '../pantry_cooking/pantry_cooking_widgets.dart';
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
 import 'home_week.dart';
-
+import '../../../utils/text_scale.dart';
 /// The desktop home: a dashboard that uses the width instead of stretching the
 /// phone stack. The next meal beside the shopping list, the seven days ahead
 /// in photos, then recipe rows (jump back in, favourites), quick browse chips and
@@ -268,19 +268,21 @@ class AddRecipeSplitButton extends StatelessWidget {
               child: Text(l10n.importGuides),
             ),
           ],
-          builder: (context, controller, _) => Tooltip(
-            message: l10n.moreLabel,
-            waitDuration: const Duration(milliseconds: 600),
-            child: FilledButton(
-              onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-              style: ButtonStyle(
-                shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
-                  borderRadius: BorderRadius.horizontal(right: Radius.circular(Radii.md)),
-                )),
-                padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                minimumSize: const WidgetStatePropertyAll(Size(34, 36)),
+          builder: (context, controller, _) => MergeSemantics(
+            child: Tooltip(
+              message: l10n.moreLabel,
+              waitDuration: const Duration(milliseconds: 600),
+              child: FilledButton(
+                onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+                style: ButtonStyle(
+                  shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+                    borderRadius: BorderRadius.horizontal(right: Radius.circular(Radii.md)),
+                  )),
+                  padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                  minimumSize: const WidgetStatePropertyAll(Size(34, 36)),
+                ),
+                child: const Icon(Icons.expand_more_rounded, size: 18),
               ),
-              child: const Icon(Icons.expand_more_rounded, size: 18),
             ),
           ),
         ),
@@ -469,14 +471,18 @@ class _ShoppingGlanceCardState extends ConsumerState<_ShoppingGlanceCard> {
                             ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => goToDestination(ref, ShellDestination.shopping),
-                      style: TextButton.styleFrom(
-                        foregroundColor: c.accentText,
-                        visualDensity: VisualDensity.compact,
-                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    Flexible(
+                      // Gives way only in large text.
+                      flex: textGrowth(context) > 1.3 ? 1 : 0,
+                      child: TextButton(
+                        onPressed: () => goToDestination(ref, ShellDestination.shopping),
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.accentText,
+                          visualDensity: VisualDensity.compact,
+                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                        child: Text(l10n.homeOpenList),
                       ),
-                      child: Text(l10n.homeOpenList),
                     ),
                   ],
                 ),

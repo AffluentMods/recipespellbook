@@ -12622,4 +12622,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String guidePictureLabel(String title) {
     return 'Снимок экрана: $title';
   }
+
+  @override
+  String get viewPhoto => 'Посмотреть фото';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars из 5 звёзд';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return 'Цвет $current из $total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return 'Значок $current из $total';
+  }
+
+  @override
+  String get plannerClearTime => 'Убрать время';
+
+  @override
+  String get colorHue => 'Оттенок';
+
+  @override
+  String get colorShade => 'Яркость';
 }

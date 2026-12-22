@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "Odpoczynek lub chłodzenie: {time}",
   "shareSomeone": "Ktoś",
   "cookbookMember": "Członek",
-  "guidePictureLabel": "Zrzut ekranu: {title}"
+  "guidePictureLabel": "Zrzut ekranu: {title}",
+  "viewPhoto": "Zobacz zdjęcie",
+  "ratingOutOfFive": "{stars} z 5 gwiazdek",
+  "colorPosition": "Kolor {current} z {total}",
+  "iconPosition": "Ikona {current} z {total}",
+  "plannerClearTime": "Usuń godzinę",
+  "colorHue": "Odcień",
+  "colorShade": "Jasność"
 }

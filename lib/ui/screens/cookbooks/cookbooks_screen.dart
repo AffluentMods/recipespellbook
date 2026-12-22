@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SliverConstraints, SliverGridLayout, SliverGridRegularTileLayout;
 import '../../../utils/avatar_url.dart';
 import '../../../utils/native_file_image.dart';
 import 'package:flutter/services.dart';
@@ -39,7 +40,7 @@ import '../../widgets/sheet_chrome.dart';
 import '../../widgets/app_controls.dart';
 import '../../../theme/tokens.dart';
 import '../../shell/shell_navigation.dart';
-
+import '../../../utils/text_scale.dart';
 /// One person with access to a shared cookbook (owner or shared-with member).
 class _CookbookMember {
   final String? name;
@@ -431,13 +432,15 @@ class _CookbookGrid extends ConsumerWidget {
                 // 3:4 covers with a two-line caption, on every size.
                 sliver: SliverGrid.builder(
                   gridDelegate: desktop
-                      ? const SliverGridDelegateWithMaxCrossAxisExtent(
+                      ? _CoverGrid(
+                          captionGrowth: scaledHeight(context, 42) - 42,
                           maxCrossAxisExtent: 220,
                           mainAxisSpacing: Space.xxl,
                           crossAxisSpacing: Space.xl,
                           childAspectRatio: 0.62,
                         )
-                      : const SliverGridDelegateWithMaxCrossAxisExtent(
+                      : _CoverGrid(
+                          captionGrowth: scaledHeight(context, 48) - 48,
                           maxCrossAxisExtent: 200,
                           mainAxisSpacing: Space.xl,
                           crossAxisSpacing: Space.lg,
@@ -922,7 +925,7 @@ class _CookbookGrid extends ConsumerWidget {
               // the selected one.
               await deleteCookbookAndMoveOn(ref.read, cookbook.id);
             },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError),
             child: Text(l10n.actionDelete),
           ),
         ],
@@ -964,6 +967,35 @@ void _showCookbookMembers(BuildContext context, Cookbook cookbook, List<_Cookboo
   );
 }
 
+/// The grid of covers, with room under each for a caption in larger text.
+class _CoverGrid extends SliverGridDelegateWithMaxCrossAxisExtent {
+  final double captionGrowth;
+  const _CoverGrid({
+    required this.captionGrowth,
+    required super.maxCrossAxisExtent,
+    super.mainAxisSpacing,
+    super.crossAxisSpacing,
+    super.childAspectRatio,
+  });
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final layout = super.getLayout(constraints) as SliverGridRegularTileLayout;
+    return SliverGridRegularTileLayout(
+      crossAxisCount: layout.crossAxisCount,
+      mainAxisStride: layout.mainAxisStride + captionGrowth,
+      crossAxisStride: layout.crossAxisStride,
+      childMainAxisExtent: layout.childMainAxisExtent + captionGrowth,
+      childCrossAxisExtent: layout.childCrossAxisExtent,
+      reverseCrossAxis: layout.reverseCrossAxis,
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _CoverGrid oldDelegate) =>
+      captionGrowth != oldDelegate.captionGrowth || super.shouldRelayout(oldDelegate);
+}
+
 /// Desktop cookbook tile: the cover as an object (3:4, rounded, hairline),
 /// name and recipe count underneath. Hover lifts it, shows the pointer and
 /// reveals a "⋯" menu button with the same actions as right-click.
@@ -991,7 +1023,6 @@ class _DesktopCookbookTile extends ConsumerStatefulWidget {
 }
 
 class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
-  bool _hovered = false;
   final _menuKey = GlobalKey();
 
   void _openMenu() {
@@ -1011,20 +1042,18 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
         cookbook.imagePath!.isNotEmpty &&
         FileExistsCache.exists(cookbook.imagePath!);
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: Column(
+    return Clickable(
+      onTap: widget.onTap,
+      selected: widget.isSelected,
+      focusRadius: Radii.photoAll,
+      builder: (context, hovered) {
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AnimatedContainer(
               duration: Motion.fast,
               curve: Motion.standard,
-              transform: Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
+              transform: Matrix4.translationValues(0, hovered ? -3 : 0, 0),
               decoration: BoxDecoration(
                 borderRadius: Radii.photoAll,
                 border: widget.touch && !widget.isSelected
@@ -1035,9 +1064,9 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                       ),
                 boxShadow: widget.touch ? null : [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.shadow.withValues(alpha: _hovered ? 0.16 : 0.06),
-                    blurRadius: _hovered ? 22 : 8,
-                    offset: Offset(0, _hovered ? 10 : 3),
+                    color: Theme.of(context).colorScheme.shadow.withValues(alpha: hovered ? 0.16 : 0.06),
+                    blurRadius: hovered ? 22 : 8,
+                    offset: Offset(0, hovered ? 10 : 3),
                   ),
                 ],
               ),
@@ -1064,9 +1093,11 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                         Positioned(
                           left: Space.sm,
                           bottom: Space.sm,
-                          child: GestureDetector(
+                          child: Clickable(
                             onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                            child: _AvatarStack(members: widget.members),
+                            tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                            focusRadius: BorderRadius.circular(20),
+                            builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
                           ),
                         ),
                       if (widget.isSelected)
@@ -1085,7 +1116,7 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                           right: Space.sm,
                           child: AnimatedOpacity(
                             duration: Motion.fast,
-                            opacity: _hovered ? 1 : 0,
+                            opacity: hovered ? 1 : 0,
                             child: Material(
                               key: _menuKey,
                               color: c.surface.withValues(alpha: 0.9),
@@ -1145,8 +1176,8 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
               ],
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1255,9 +1286,11 @@ class _OpenCookbookCardState extends ConsumerState<_OpenCookbookCard> {
                     if (widget.members.length > 1)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: GestureDetector(
+                        child: Clickable(
                           onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                          child: _AvatarStack(members: widget.members),
+                          tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                          focusRadius: BorderRadius.circular(20),
+                          builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
                         ),
                       ),
                     IconButton(

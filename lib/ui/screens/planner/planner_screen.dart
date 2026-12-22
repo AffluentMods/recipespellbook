@@ -41,6 +41,7 @@ import '../pantry_cooking/pantry_cooking_widgets.dart' show DinnerSuggestionsSec
 import 'planner_calendar_sheet.dart';
 import 'planner_nutrition_sheet.dart';
 import 'planner_tools.dart';
+import '../../widgets/tap_area.dart';
 
 // ============ PROVIDERS ============
 
@@ -1130,7 +1131,7 @@ class _AddMealRowState extends State<_AddMealRow> {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final fg = _hover ? c.accent : c.textTertiary;
+    final fg = _hover ? c.accentText : c.textTertiary;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: MouseRegion(
@@ -1267,6 +1268,7 @@ class _CompactMealCard extends ConsumerWidget {
       ],
     ];
     final edit = Semantics(
+      container: true,
       label: l10n.actionEdit,
       button: true,
       child: InkWell(
@@ -1410,89 +1412,99 @@ class _PlannerHeader extends ConsumerWidget {
     // Wide layouts (tablet + desktop): editorial title + subtitle, the
     // Month/Week/Day switcher, and zoom-aware prev/next.
     if (Responsive.useNavRail(context)) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-        child: Row(
-          children: [
-            // The month title keeps its natural width; the range label is
-            // dropped first when the pane gets narrow.
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final showSubtitle = subtitle.isNotEmpty && box.maxWidth >= 380;
-                  return Row(
-                    children: [
-                      Flexible(
-                        child: InkWell(
-                          onTap: onPickDate,
-                          borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.headlineSmall?.copyWith(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.3,
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Icon(Icons.keyboard_arrow_down_rounded,
-                                    size: 22, color: colors.textSecondary),
-                              ],
+      // The month title keeps its natural width; the range label is
+      // dropped first when the pane gets narrow.
+      final heading = LayoutBuilder(
+        builder: (context, box) {
+          final showSubtitle = subtitle.isNotEmpty && box.maxWidth >= 380;
+          return Row(
+            children: [
+              Flexible(
+                child: InkWell(
+                  onTap: onPickDate,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3,
+                              color: colors.textPrimary,
                             ),
                           ),
                         ),
-                      ),
-                      if (showSubtitle) ...[
-                        const SizedBox(width: 10),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.keyboard_arrow_down_rounded,
+                            size: 22, color: colors.textSecondary),
                       ],
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            if (showViewSwitcher) ...[
-              _PlannerViewSwitcher(mode: viewMode, onChanged: onViewModeChanged),
-              const SizedBox(width: 8),
+              if (showSubtitle) ...[
+                const SizedBox(width: 10),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
             ],
-            IconButton(
-              icon: const Icon(Icons.chevron_left_rounded),
-              tooltip: prevTip,
-              onPressed: onPrev,
-            ),
-            TextButton(
-              onPressed: onToday,
-              child: Text(l10n.today),
-            ),
-            IconButton(
-              icon: const Icon(Icons.chevron_right_rounded),
-              tooltip: nextTip,
-              onPressed: onNext,
-            ),
-            IconButton(
-              icon: const Icon(Icons.more_horiz_rounded),
-              tooltip: l10n.plannerMoreOptions,
-              onPressed: onMoreOptions,
-            ),
-          ],
+          );
+        },
+      );
+      final controls = [
+        if (showViewSwitcher) ...[
+          _PlannerViewSwitcher(mode: viewMode, onChanged: onViewModeChanged),
+          const SizedBox(width: 8),
+        ],
+        IconButton(
+          icon: const Icon(Icons.chevron_left_rounded),
+          tooltip: prevTip,
+          onPressed: onPrev,
         ),
+        TextButton(
+          onPressed: onToday,
+          child: Text(l10n.today),
+        ),
+        IconButton(
+          icon: const Icon(Icons.chevron_right_rounded),
+          tooltip: nextTip,
+          onPressed: onNext,
+        ),
+        IconButton(
+          icon: const Icon(Icons.more_horiz_rounded),
+          tooltip: l10n.plannerMoreOptions,
+          onPressed: onMoreOptions,
+        ),
+      ];
+      // Large text: the controls get a line of their own.
+      final stacked = textGrowth(context) > 1.2 && MediaQuery.sizeOf(context).width < 1100;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+        child: stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  heading,
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: controls,
+                  ),
+                ],
+              )
+            : Row(children: [Expanded(child: heading), const SizedBox(width: 12), ...controls]),
       );
     }
 
@@ -1514,38 +1526,40 @@ class _PlannerHeader extends ConsumerWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: InkWell(
-                onTap: onPickDate,
-                borderRadius: Radii.mdAll,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
-                  // Shrinks on a narrow phone: the month is never cut off.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          compactLabel,
-                          maxLines: 1,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontSize: 28,
-                            height: 1.15,
-                            letterSpacing: -0.4,
-                            fontWeight: FontWeight.w600,
-                            color: colors.textPrimary,
+              child: TapArea(
+                child: InkWell(
+                  onTap: onPickDate,
+                  borderRadius: Radii.mdAll,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
+                    // Shrinks on a narrow phone: the month is never cut off.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            compactLabel,
+                            maxLines: 1,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontSize: 28,
+                              height: 1.15,
+                              letterSpacing: -0.4,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textPrimary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: Space.sm),
-                        Text(
-                          '${date.year}',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
-                        ),
-                        Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
-                      ],
+                          const SizedBox(width: Space.sm),
+                          Text(
+                            '${date.year}',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
+                          ),
+                          Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -1606,7 +1620,7 @@ class _PlannerViewSwitcher extends StatelessWidget {
         backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? c.accent.withValues(alpha: 0.14) : Colors.transparent),
         foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? c.accent : c.textSecondary),
+            (s) => s.contains(WidgetState.selected) ? c.accentText : c.textSecondary),
       ),
       segments: [
         for (final (m, label) in items) ButtonSegment(value: m, label: Text(label)),
@@ -2429,38 +2443,40 @@ class _FoldedHours extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onOpen,
-        borderRadius: Radii.mdAll,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: SizedBox(
-            height: 44,
-            child: LayoutBuilder(
-              builder: (context, constraints) => Row(
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: (constraints.maxWidth - 60).clamp(0, double.infinity)),
-                  child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: c.textTertiary,
-                    fontWeight: FontWeight.w500,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+    return TapArea(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onOpen,
+          borderRadius: Radii.mdAll,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: SizedBox(
+              height: 44,
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: (constraints.maxWidth - 60).clamp(0, double.infinity)),
+                    child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: c.textTertiary,
+                      fontWeight: FontWeight.w500,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-                ),
-                const SizedBox(width: Space.md),
-                Expanded(child: Divider(color: c.hairline, height: 1)),
-                const SizedBox(width: 6),
-                Icon(Icons.unfold_more_rounded, size: 18, color: c.textTertiary),
-              ],
-            ),
+                  ),
+                  const SizedBox(width: Space.md),
+                  Expanded(child: Divider(color: c.hairline, height: 1)),
+                  const SizedBox(width: 6),
+                  Icon(Icons.unfold_more_rounded, size: 18, color: c.textTertiary),
+                ],
+              ),
+              ),
             ),
           ),
         ),
@@ -2503,29 +2519,31 @@ class _HourRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     if (Responsive.isDesktopLayout(context)) return _desktop(context);
-    return InkWell(
-      onTap: onAdd,
-      borderRadius: Radii.mdAll,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 72,
-              child: Text(
-                _clock(base, hour * 60),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: c.textTertiary,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+    return TapArea(
+      child: InkWell(
+        onTap: onAdd,
+        borderRadius: Radii.mdAll,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 72,
+                child: Text(
+                  _clock(base, hour * 60),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: c.textTertiary,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
-            ),
-            Expanded(child: Divider(color: c.hairline, height: 34)),
-            const SizedBox(width: 6),
-            Icon(Icons.add_rounded, size: 18, color: c.textTertiary),
-          ],
+              Expanded(child: Divider(color: c.hairline, height: 34)),
+              const SizedBox(width: 6),
+              Icon(Icons.add_rounded, size: 18, color: c.textTertiary),
+            ],
+          ),
         ),
       ),
     );
@@ -2813,10 +2831,13 @@ class _MealBlock extends ConsumerWidget {
                     right: 8,
                     child: Container(
                       decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black26),
-                      child: Icon(
-                        isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                        color: Colors.white,
-                        size: 24,
+                      child: Semantics(
+                        selected: isSelected,
+                        child: Icon(
+                          isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                       ),
                     ),
                   ),
@@ -2834,8 +2855,10 @@ class _MealBlock extends ConsumerWidget {
                     right: 0,
                     // image (58) + card right padding (12).
                     width: 70,
+                    // The corner button does the same and has a name.
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
                       onTap: () {
                         if (selecting) {
                           sel.toggle(plan.mealPlan.id);
@@ -2857,15 +2880,17 @@ class _MealBlock extends ConsumerWidget {
                   Positioned(
                     top: 6,
                     right: 6,
-                    child: Material(
-                      color: Colors.black.withValues(alpha: 0.22),
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => context.push(plannedRecipeLocation(r.id, plan.mealPlan)),
-                        child: const Padding(
-                          padding: EdgeInsets.all(5),
-                          child: Icon(Icons.open_in_new, color: onColor, size: 16),
+                    child: TapArea(
+                      child: Material(
+                        color: Colors.black.withValues(alpha: 0.22),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => context.push(plannedRecipeLocation(r.id, plan.mealPlan)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Icon(Icons.open_in_new, color: onColor, size: 16, semanticLabel: l10n.shortcutOpenRecipe),
+                          ),
                         ),
                       ),
                     ),
@@ -3258,10 +3283,13 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
       dao.updateMealPlanCardColor(mealId, key);
     }
 
-    Widget dot({required Color? fill, required bool selected, Widget? child, VoidCallback? onTap}) {
-      return GestureDetector(
+    Widget dot({required Color? fill, required bool selected, required String label, Widget? child, VoidCallback? onTap}) {
+      return Clickable(
         onTap: onTap,
-        child: Container(
+        semanticLabel: label,
+        selected: selected,
+        focusRadius: BorderRadius.circular(14),
+        builder: (context, _) => Container(
           width: 28,
           height: 28,
           alignment: Alignment.center,
@@ -3288,6 +3316,7 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
           Tooltip(
             message: l10n.mealColorAuto,
             child: dot(
+              label: l10n.mealColorAuto,
               fill: autoColor,
               selected: selKey == null || selKey == 'auto',
               // Auto shows the meal-type colour with a reset glyph. White reads
@@ -3298,12 +3327,14 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
           )
         else
           dot(
+            label: l10n.colorPosition(presets.indexOf(s) + 1, presets.length),
             fill: s.color,
             selected: selKey == s.key,
             onTap: () => apply(s.key),
           ),
       // "+" custom picker (shows the picked colour once chosen).
       dot(
+        label: l10n.colorPickerTitle,
         fill: isCustom ? customColor : null,
         selected: isCustom,
         child: isCustom
@@ -3568,18 +3599,21 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                         children: [
                           Icon(Icons.schedule, size: 16, color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface),
                           const SizedBox(width: 6),
-                          Text(
-                            _selectedTime != null ? _selectedTime!.format(context) : AppLocalizations.of(context)!.plannerSetTime,
-                            style: TextStyle(
-                              color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface,
-                              fontWeight: _selectedTime != null ? FontWeight.bold : FontWeight.normal,
+                          Flexible(
+                            child: Text(
+                              _selectedTime != null ? _selectedTime!.format(context) : AppLocalizations.of(context)!.plannerSetTime,
+                              style: TextStyle(
+                                color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface,
+                                fontWeight: _selectedTime != null ? FontWeight.bold : FontWeight.normal,
+                              ),
                             ),
                           ),
                           if (_selectedTime != null) ...[
                             const SizedBox(width: 8),
-                            GestureDetector(
+                            Clickable(
                               onTap: () => setState(() => _selectedTime = null),
-                              child: Icon(Icons.close, size: 15, color: context.appColors.onAccent),
+                              tooltip: AppLocalizations.of(context)!.plannerClearTime,
+                              builder: (context, _) => Icon(Icons.close, size: 15, color: context.appColors.onAccent),
                             ),
                           ],
                         ],
@@ -3738,9 +3772,11 @@ class _MealTypeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(

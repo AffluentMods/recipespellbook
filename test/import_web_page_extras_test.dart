@@ -164,7 +164,7 @@ void main() {
         url, jsonLdPage(recipeJson({'prepTime': 'PT15M', 'cookTime': 'PT30M', 'totalTime': 'PT2H50M'})));
     expect(recipe.prepTimeMinutes, 15);
     expect(recipe.cookTimeMinutes, 30);
-    expect(recipe.notes, 'Resting or chilling: 2 h 5 min');
+    expect(recipe.notes, 'Resting or chilling: 2 hr 5 min');
     final exact = await importPage(
         url, jsonLdPage(recipeJson({'prepTime': 'PT15M', 'cookTime': 'PT30M', 'totalTime': 'PT45M'})));
     expect(exact.notes, isNull);

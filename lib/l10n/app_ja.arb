@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "休ませる・冷やす時間: {time}",
   "shareSomeone": "だれか",
   "cookbookMember": "メンバー",
-  "guidePictureLabel": "スクリーンショット: {title}"
+  "guidePictureLabel": "スクリーンショット: {title}",
+  "viewPhoto": "写真を見る",
+  "ratingOutOfFive": "5つ星中{stars}",
+  "colorPosition": "色 {current}/{total}",
+  "iconPosition": "アイコン {current}/{total}",
+  "plannerClearTime": "時刻を消去",
+  "colorHue": "色相",
+  "colorShade": "明るさ"
 }

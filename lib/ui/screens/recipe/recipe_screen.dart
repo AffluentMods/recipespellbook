@@ -61,6 +61,8 @@ import '../settings/nutrition_settings_screen.dart';
 import '../community/community_publish_screen.dart';
 import 'recipe_enhance_screen.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/calm_page_transitions.dart';
+import '../../widgets/tap_area.dart';
 
 
 // ============ MAIN SCREEN ============
@@ -1182,20 +1184,20 @@ class _AmountsBar extends StatelessWidget {
             Text(units.convertUnitsTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             ListTile(
-              leading: Icon(Icons.straighten, color: unitConversion == UnitConversion.toImperial ? theme.colorScheme.tertiary : null),
+              leading: Icon(Icons.straighten, color: unitConversion == UnitConversion.toImperial ? theme.accentText : null),
               title: Text(units.convertMetricToImperial),
               subtitle: Text(units.convertMetricToImperialDesc),
-              trailing: unitConversion == UnitConversion.toImperial ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
+              trailing: unitConversion == UnitConversion.toImperial ? Icon(Icons.check_circle, color: theme.accentText) : null,
               onTap: () {
                 Navigator.pop(ctx);
                 onConversionChanged(unitConversion == UnitConversion.toImperial ? UnitConversion.none : UnitConversion.toImperial);
               },
             ),
             ListTile(
-              leading: Icon(Icons.square_foot, color: unitConversion == UnitConversion.toMetric ? theme.colorScheme.tertiary : null),
+              leading: Icon(Icons.square_foot, color: unitConversion == UnitConversion.toMetric ? theme.accentText : null),
               title: Text(units.convertImperialToMetric),
               subtitle: Text(units.convertImperialToMetricDesc),
-              trailing: unitConversion == UnitConversion.toMetric ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
+              trailing: unitConversion == UnitConversion.toMetric ? Icon(Icons.check_circle, color: theme.accentText) : null,
               onTap: () {
                 Navigator.pop(ctx);
                 onConversionChanged(unitConversion == UnitConversion.toMetric ? UnitConversion.none : UnitConversion.toMetric);
@@ -1442,9 +1444,11 @@ class _ScaleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
@@ -2369,6 +2373,7 @@ class _RecipeAppBar extends StatelessWidget {
                           const SizedBox(width: 8),
                           IconButton.filled(
                             icon: const Icon(Icons.add),
+                            tooltip: AppLocalizations.of(context)!.newCookbook,
                             onPressed: () async {
                               final name = newNameCtrl.text.trim();
                               if (name.isEmpty) return;
@@ -2631,7 +2636,10 @@ class _TouchSection extends StatelessWidget {
                     AnimatedRotation(
                       turns: collapsed ? -0.25 : 0,
                       duration: Motion.fast,
-                      child: Icon(Icons.keyboard_arrow_down_rounded, color: c.textTertiary),
+                      child: Semantics(
+                        expanded: !collapsed,
+                        child: Icon(Icons.keyboard_arrow_down_rounded, color: c.textTertiary),
+                      ),
                     ),
                   ],
                 ),
@@ -2670,7 +2678,7 @@ class _CookBar extends StatelessWidget {
                 onPressed: onCook,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(double.infinity, 52),
-                  maximumSize: const Size(double.infinity, 52),
+                  maximumSize: Size.infinite,
                   textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 child: Text(AppLocalizations.of(context)!.startCooking),
@@ -2705,12 +2713,14 @@ class _HeroButton extends StatelessWidget {
       child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: fg)),
     );
     if (onPressed == null) return button;
-    return Tooltip(
-      message: tooltip ?? '',
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const CircleBorder(),
-        child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: button),
+    return TapArea(
+      child: Tooltip(
+        message: tooltip ?? '',
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: button),
+        ),
       ),
     );
   }
@@ -2720,14 +2730,14 @@ class _FavoriteButton extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onToggle;
   const _FavoriteButton({required this.isFavorite, required this.onToggle});
-  @override Widget build(BuildContext context) => IconButton(icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? context.appColors.favorite : null), tooltip: AppLocalizations.of(context)!.bulkFavorite, onPressed: onToggle);
+  @override Widget build(BuildContext context) => IconButton(icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? context.appColors.favorite : null), tooltip: isFavorite ? AppLocalizations.of(context)!.recipeUnfavorite : AppLocalizations.of(context)!.recipeFavorite, onPressed: onToggle);
 }
 
 class RecipeRating extends StatelessWidget {
   final int rating;
   const RecipeRating({super.key, required this.rating});
   @override Widget build(BuildContext context) {
-    return Row(mainAxisSize: MainAxisSize.min, children: List.generate(5, (index) => ExcludeSemantics(child: Icon(index < rating ? Icons.star_rounded : Icons.star_outline_rounded, color: context.appColors.accent, size: 18))));
+    return Semantics(label: AppLocalizations.of(context)!.ratingOutOfFive(rating), child: Row(mainAxisSize: MainAxisSize.min, children: List.generate(5, (index) => ExcludeSemantics(child: Icon(index < rating ? Icons.star_rounded : Icons.star_outline_rounded, color: context.appColors.accent, size: 18)))));
   }
 }
 
@@ -2821,7 +2831,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
     // The whole line ticks the ingredient off; held, it offers substitutes.
     final row = Material(
       type: MaterialType.transparency,
-      child: MergeSemantics(
+      child: TapArea(
         child: Semantics(
           checked: isChecked,
           child: InkWell(
@@ -2916,9 +2926,9 @@ class _CheckableIngredientRow extends ConsumerWidget {
           ...linkedRecipes.map((linkedRecipe) {
             return Padding(
               padding: const EdgeInsets.only(left: 42, top: 4),
-              child: GestureDetector(
+              child: Clickable(
                 onTap: () => context.push('/recipe/${linkedRecipe.id}'),
-                child: Row(
+                builder: (context, _) => Row(
                   children: [
                     Icon(Icons.subdirectory_arrow_right,
                         size: 14, color: theme.accentText),
@@ -3188,13 +3198,14 @@ class _InstructionStep extends ConsumerWidget {
                         memCacheHeight: 600,
                       ),
                     )
-                  : GestureDetector(
+                  : Clickable(
+                      semanticLabel: AppLocalizations.of(context)!.viewPhoto,
                       onTap: () => _FullScreenImageViewer.show(
                         context,
                         imageProvider: buildFileImageProvider(step.imagePath!),
                         heroTag: 'step_image_${step.imagePath}',
                       ),
-                      child: Hero(
+                      builder: (context, _) => Hero(
                         tag: 'step_image_${step.imagePath}',
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(10),
@@ -3247,6 +3258,8 @@ class _FullScreenImageViewer extends StatelessWidget {
   const _FullScreenImageViewer({required this.imageProvider, this.heroTag});
 
   static void show(BuildContext context, {required ImageProvider imageProvider, String? heroTag}) {
+    // No photo flying across the screen where less movement is asked for.
+    if (calmMotion(context)) heroTag = null;
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
@@ -3337,13 +3350,15 @@ class _RecipePhoto extends StatelessWidget {
       // inside _ServerImage so the full-screen viewer gets that URL (the path
       // itself is a storage path like "userId/hash.jpg").
       if (ImageService.isServerPath(path)) return _ServerImage(path: path, heroTag: heroTag);
-      return GestureDetector(
+      return Clickable(
+        semanticLabel: AppLocalizations.of(context)!.viewPhoto,
+        focusRadius: BorderRadius.zero,
         onTap: () => _FullScreenImageViewer.show(
           context,
           imageProvider: buildFileImageProvider(path),
           heroTag: heroTag,
         ),
-        child: Hero(
+        builder: (context, _) => Hero(
           tag: heroTag,
           child: buildFileImage(path, fit: BoxFit.cover,
               cacheHeight: (800 * MediaQuery.of(context).devicePixelRatio).toInt()),
@@ -3409,20 +3424,22 @@ class _ServerImageState extends State<_ServerImage> {
     }
     // buildFileImage routes http URLs through CachedNetworkImage, so the hero
     // survives offline once it has loaded at least once.
-    Widget image = buildFileImage(
+    final image = buildFileImage(
       url,
       fit: BoxFit.cover,
       errorWidget: const Center(child: Icon(Icons.broken_image)),
     );
     final heroTag = widget.heroTag;
     if (heroTag != null) {
-      image = GestureDetector(
+      return Clickable(
+        semanticLabel: AppLocalizations.of(context)!.viewPhoto,
+        focusRadius: BorderRadius.zero,
         onTap: () => _FullScreenImageViewer.show(
           context,
           imageProvider: buildFileImageProvider(url),
           heroTag: heroTag,
         ),
-        child: Hero(tag: heroTag, child: image),
+        builder: (context, _) => Hero(tag: heroTag, child: image),
       );
     }
     return image;

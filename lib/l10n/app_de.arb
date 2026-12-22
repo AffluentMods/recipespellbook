@@ -3690,5 +3690,12 @@
   "recipeRestingNote": "Ruhen oder Kühlen: {time}",
   "shareSomeone": "Jemand",
   "cookbookMember": "Mitglied",
-  "guidePictureLabel": "Screenshot: {title}"
+  "guidePictureLabel": "Screenshot: {title}",
+  "viewPhoto": "Foto ansehen",
+  "ratingOutOfFive": "{stars} von 5 Sternen",
+  "colorPosition": "Farbe {current} von {total}",
+  "iconPosition": "Symbol {current} von {total}",
+  "plannerClearTime": "Uhrzeit entfernen",
+  "colorHue": "Farbton",
+  "colorShade": "Helligkeit"
 }

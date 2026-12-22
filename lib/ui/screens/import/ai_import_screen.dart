@@ -20,6 +20,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 /// What is wrong with a pasted AI answer, in the user's language.
 String aiImportErrorMessage(AiImportError e, AppLocalizations l10n) {
@@ -514,9 +515,9 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  GestureDetector(
+                  Clickable(
                     onTap: () => setState(() => _showPromptPreview = !_showPromptPreview),
-                    child: Row(
+                    builder: (context, _) => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
@@ -618,6 +619,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                 suffixIcon: hasInput
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 18),
+                          tooltip: AppLocalizations.of(context)!.actionClear,
                         onPressed: () => setState(() {
                           _jsonController.clear();
                           _fileName = null;
@@ -853,10 +855,13 @@ class _AiRecipePreviewCardState extends State<_AiRecipePreviewCard> {
                     AnimatedRotation(
                       turns: _expanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(
-                        Icons.expand_more,
-                        color: theme.colorScheme.outline,
-                        size: 20,
+                      child: Semantics(
+                        expanded: _expanded,
+                        child: Icon(
+                          Icons.expand_more,
+                          color: theme.colorScheme.outline,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],

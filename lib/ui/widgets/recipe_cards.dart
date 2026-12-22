@@ -11,6 +11,7 @@ import 'allergy_banner.dart' show AllergyMark;
 import 'app_context_menu.dart';
 import 'app_controls.dart' show Clickable;
 import 'recipe_image.dart';
+import 'tap_area.dart';
 
 /// "4 servings" for a bare count or range; "8 slices" keeps its own unit.
 /// Null when the recipe doesn't say.
@@ -84,6 +85,7 @@ class RecipeGridCard extends StatelessWidget {
         child: Clickable(
           onTap: onTap,
           onLongPress: onLongPress,
+          focusRadius: Radii.photoAll,
           builder: _card,
         ),
       );
@@ -114,12 +116,13 @@ class RecipeGridCard extends StatelessWidget {
               onToggleFavorite != null &&
               (recipe.isFavorite || hovered))
             Positioned(
-              top: Space.sm,
-              right: Space.sm,
+              // One more than the badges, so a finger's worth fits on the card.
+              top: Space.sm + 1,
+              right: Space.sm + 1,
               child: _ImageIconButton(
                 icon: recipe.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: recipe.isFavorite ? c.favorite : null,
-                tooltip: l10n.bulkFavorite,
+                tooltip: recipe.isFavorite ? l10n.recipeUnfavorite : l10n.recipeFavorite,
                 onTap: onToggleFavorite!,
               ),
             ),
@@ -493,16 +496,19 @@ class _SelectionDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return AnimatedContainer(
-      duration: Motion.fast,
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected ? c.accent : c.surface.withValues(alpha: 0.85),
-        border: Border.all(color: selected ? c.accent : c.textPrimary.withValues(alpha: 0.35), width: 1.5),
+    return Semantics(
+      selected: selected,
+      child: AnimatedContainer(
+        duration: Motion.fast,
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? c.accent : c.surface.withValues(alpha: 0.85),
+          border: Border.all(color: selected ? c.accent : c.textPrimary.withValues(alpha: 0.35), width: 1.5),
+        ),
+        child: selected ? Icon(Icons.check_rounded, size: size * 0.7, color: c.onAccent) : null,
       ),
-      child: selected ? Icon(Icons.check_rounded, size: size * 0.7, color: c.onAccent) : null,
     );
   }
 }
@@ -517,18 +523,20 @@ class _ImageIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: c.surface.withValues(alpha: 0.88),
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 30,
-            height: 30,
-            child: Icon(icon, size: 16, color: color ?? c.textSecondary),
+    return TapArea(
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: c.surface.withValues(alpha: 0.88),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 30,
+              height: 30,
+              child: Icon(icon, size: 16, color: color ?? c.textSecondary),
+            ),
           ),
         ),
       ),

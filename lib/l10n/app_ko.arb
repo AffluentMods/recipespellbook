@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "휴지 또는 냉장: {time}",
   "shareSomeone": "누군가",
   "cookbookMember": "멤버",
-  "guidePictureLabel": "스크린샷: {title}"
+  "guidePictureLabel": "스크린샷: {title}",
+  "viewPhoto": "사진 보기",
+  "ratingOutOfFive": "별 5개 중 {stars}개",
+  "colorPosition": "색상 {current}/{total}",
+  "iconPosition": "아이콘 {current}/{total}",
+  "plannerClearTime": "시간 지우기",
+  "colorHue": "색조",
+  "colorShade": "밝기"
 }

@@ -625,11 +625,11 @@ class GuideStep extends StatelessWidget {
                   // Tap for the full-size picture.
                   Semantics(
                     image: true,
-                    button: true,
-                    label: pictureLabel,
-                    child: GestureDetector(
+                    child: Clickable(
                       onTap: () => showGuideScreenshot(context, picture),
-                      child: ClipRRect(
+                      semanticLabel: pictureLabel,
+                      focusRadius: Radii.photoAll,
+                      builder: (context, _) => ClipRRect(
                         borderRadius: Radii.photoAll,
                         child: Container(
                           width: double.infinity,
@@ -670,12 +670,27 @@ void showGuideScreenshot(BuildContext context, String assetPath) {
     barrierColor: Colors.black87,
     builder: (ctx) => GestureDetector(
       onTap: () => Navigator.of(ctx).pop(),
+      excludeFromSemantics: true,
       child: Dialog.fullscreen(
         backgroundColor: Colors.transparent,
         child: SafeArea(
-          child: InteractiveViewer(
-            maxScale: 4,
-            child: Center(child: Image.asset(assetPath, fit: BoxFit.contain)),
+          child: Stack(
+            children: [
+              InteractiveViewer(
+                maxScale: 4,
+                child: Center(child: Image.asset(assetPath, fit: BoxFit.contain)),
+              ),
+              PositionedDirectional(
+                top: Space.sm,
+                end: Space.sm,
+                child: IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
+                  style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
+              ),
+            ],
           ),
         ),
       ),

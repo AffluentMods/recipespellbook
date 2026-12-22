@@ -23,6 +23,7 @@ import '../../utils/responsive_utils.dart';
 import '../../utils/share_origin.dart';
 import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
+import 'app_controls.dart';
 
 /// Strip emoji characters that even Unicode fonts struggle with in PDFs.
 String _stripEmojiForPdf(String text) {
@@ -86,6 +87,7 @@ class _RecipeShareSheet extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -872,9 +874,9 @@ class _ShareOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: Column(
+      builder: (context, _) => Column(
         children: [
           Container(
             width: 56,

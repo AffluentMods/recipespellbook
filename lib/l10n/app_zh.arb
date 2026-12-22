@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "静置或冷藏：{time}",
   "shareSomeone": "某人",
   "cookbookMember": "成员",
-  "guidePictureLabel": "截图：{title}"
+  "guidePictureLabel": "截图：{title}",
+  "viewPhoto": "查看照片",
+  "ratingOutOfFive": "{stars} 星（共 5 星）",
+  "colorPosition": "颜色 {current}/{total}",
+  "iconPosition": "图标 {current}/{total}",
+  "plannerClearTime": "清除时间",
+  "colorHue": "色相",
+  "colorShade": "亮度"
 }

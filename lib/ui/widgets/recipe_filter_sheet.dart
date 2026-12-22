@@ -19,6 +19,7 @@ import 'app_snackbar.dart';
 import 'name_dialog.dart';
 import 'sheet_chrome.dart';
 import 'taxonomy_picker_sheet.dart';
+import 'tap_area.dart';
 
 /// The user's tags, for the filter sheet.
 final _filterTagsProvider =
@@ -442,14 +443,16 @@ class _RemovableChip extends StatelessWidget {
                 ),
               ),
             ),
-            Tooltip(
-              message: AppLocalizations.of(context)!.actionDelete,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onRemove,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 10, 12, 10),
-                  child: Icon(Icons.close_rounded, size: 17, color: ink),
+            TapArea(
+              child: Tooltip(
+                message: AppLocalizations.of(context)!.actionDelete,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onRemove,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 10, 12, 10),
+                    child: Icon(Icons.close_rounded, size: 17, color: ink),
+                  ),
                 ),
               ),
             ),

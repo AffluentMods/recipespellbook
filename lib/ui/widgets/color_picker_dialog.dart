@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_colors.dart';
 
 /// A modern HSV color picker dialog.
 /// Returns the selected [Color] or null if cancelled.
@@ -203,6 +204,70 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
   }
 }
 
+/// Lets the arrow keys and a screen reader move a painted slider.
+class _KeySlider extends StatefulWidget {
+  final String label;
+
+  /// Where it stands, 0 to 1.
+  final double value;
+
+  /// Steps to the right and up, each -1, 0 or 1.
+  final void Function(int dx, int dy) onStep;
+  final Widget child;
+
+  const _KeySlider({required this.label, required this.value, required this.onStep, required this.child});
+
+  @override
+  State<_KeySlider> createState() => _KeySliderState();
+}
+
+class _KeySliderState extends State<_KeySlider> {
+  bool _focused = false;
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final (int, int)? step = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => (-1, 0),
+      LogicalKeyboardKey.arrowRight => (1, 0),
+      LogicalKeyboardKey.arrowDown => (0, -1),
+      LogicalKeyboardKey.arrowUp => (0, 1),
+      _ => null,
+    };
+    if (step == null) return KeyEventResult.ignored;
+    widget.onStep(step.$1, step.$2);
+    return KeyEventResult.handled;
+  }
+
+  String _percent(double value) => '${(value.clamp(0.0, 1.0) * 100).round()}%';
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        slider: true,
+        label: widget.label,
+        value: _percent(widget.value),
+        increasedValue: _percent(widget.value + 0.05),
+        decreasedValue: _percent(widget.value - 0.05),
+        onIncrease: () => widget.onStep(0, 1),
+        onDecrease: () => widget.onStep(0, -1),
+        child: ExcludeSemantics(
+          child: Focus(
+            onKeyEvent: _onKey,
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: _focused && FocusManager.instance.highlightMode == FocusHighlightMode.traditional
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: context.appColors.textPrimary, width: 2),
+                    )
+                  : const BoxDecoration(),
+              child: widget.child,
+            ),
+          ),
+        ),
+      );
+}
+
 // ════════════════════════════════════════════
 //  SATURATION / BRIGHTNESS PICKER
 // ════════════════════════════════════════════
@@ -231,7 +296,14 @@ class _SatBrightnessPicker extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
-        return GestureDetector(
+        return _KeySlider(
+          label: AppLocalizations.of(context)!.colorShade,
+          value: value,
+          onStep: (dx, dy) => onChanged(
+            (saturation + dx * 0.05).clamp(0.0, 1.0),
+            (value + dy * 0.05).clamp(0.0, 1.0),
+          ),
+          child: GestureDetector(
           onPanStart: (d) => _handleInteraction(d.localPosition, size),
           onPanUpdate: (d) => _handleInteraction(d.localPosition, size),
           onTapDown: (d) => _handleInteraction(d.localPosition, size),
@@ -264,7 +336,7 @@ class _SatBrightnessPicker extends StatelessWidget {
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }
@@ -324,7 +396,11 @@ class _HueSlider extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        return GestureDetector(
+        return _KeySlider(
+          label: AppLocalizations.of(context)!.colorHue,
+          value: hue / 360,
+          onStep: (dx, dy) => onChanged((hue + (dx + dy) * 10).clamp(0.0, 359.99)),
+          child: GestureDetector(
           onPanStart: (d) => _handleInteraction(d.localPosition, width),
           onPanUpdate: (d) => _handleInteraction(d.localPosition, width),
           onTapDown: (d) => _handleInteraction(d.localPosition, width),
@@ -358,7 +434,7 @@ class _HueSlider extends StatelessWidget {
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }

@@ -3939,5 +3939,12 @@
   "recipeRestingNote": "Отдых или охлаждение: {time}",
   "shareSomeone": "Кто-то",
   "cookbookMember": "Участник",
-  "guidePictureLabel": "Снимок экрана: {title}"
+  "guidePictureLabel": "Снимок экрана: {title}",
+  "viewPhoto": "Посмотреть фото",
+  "ratingOutOfFive": "{stars} из 5 звёзд",
+  "colorPosition": "Цвет {current} из {total}",
+  "iconPosition": "Значок {current} из {total}",
+  "plannerClearTime": "Убрать время",
+  "colorHue": "Оттенок",
+  "colorShade": "Яркость"
 }

@@ -175,9 +175,12 @@ class _ManageTagsScreenState extends ConsumerState<ManageTagsScreen> {
                   children: colors.map((color) {
                     final c = Color(int.parse(color.replaceFirst('#', '0xFF')));
                     final isSelected = color == selectedColor;
-                    return GestureDetector(
+                    return Clickable(
                       onTap: () => setDialogState(() => selectedColor = color),
-                      child: Container(
+                      semanticLabel: l10n.colorPosition(colors.indexOf(color) + 1, colors.length),
+                      selected: isSelected,
+                      focusRadius: BorderRadius.circular(18),
+                      builder: (context, _) => Container(
                         width: 36, height: 36,
                         decoration: BoxDecoration(
                           color: c, shape: BoxShape.circle,

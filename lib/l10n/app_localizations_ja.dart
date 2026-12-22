@@ -11707,4 +11707,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String guidePictureLabel(String title) {
     return 'スクリーンショット: $title';
   }
+
+  @override
+  String get viewPhoto => '写真を見る';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '5つ星中$stars';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return '色 $current/$total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return 'アイコン $current/$total';
+  }
+
+  @override
+  String get plannerClearTime => '時刻を消去';
+
+  @override
+  String get colorHue => '色相';
+
+  @override
+  String get colorShade => '明るさ';
 }

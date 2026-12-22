@@ -11,7 +11,8 @@ import '../../../utils/recipe_title.dart';
 import '../community_image.dart';
 import 'community_media.dart';
 import 'meta_line.dart';
-
+import '../app_controls.dart';
+import '../tap_area.dart';
 /// The single Community recipe card: photo-forward, cookbook as a byline.
 /// Serves both the one-column feed and the two-column grid toggle — there is
 /// deliberately no second card class (community handoff, recipes feed).
@@ -49,10 +50,10 @@ class CommunityFeedCard extends StatelessWidget {
         l10n, recipe.prepTimeMinutes, recipe.cookTimeMinutes);
     final servingsInt = int.tryParse(recipe.servings ?? '');
 
-    return GestureDetector(
+    return Clickable(
       onTap: onOpen,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
+      focusRadius: Radii.cardAll,
+      builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CommunityMedia.hero(
@@ -169,66 +170,64 @@ class CommunityLeadCard extends StatelessWidget {
       countOrNull(recipe.downloadCount, l10n.countSaves),
     ].whereType<String>().join(', ');
 
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: onOpen,
-        child: ClipRRect(
-          borderRadius: Radii.cardAll,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 200),
-            child: Stack(
-              alignment: Alignment.bottomLeft,
-              children: [
-                Positioned.fill(
-                  child: CommunityImage(
-                    publicationId: recipe.cookbook.id,
-                    imagePath: recipe.imagePath,
-                    fit: BoxFit.cover,
-                    flatPlaceholder: true,
-                    memCacheWidth: 1200,
-                  ),
+    return Clickable(
+      onTap: onOpen,
+      focusRadius: Radii.cardAll,
+      builder: (context, _) => ClipRRect(
+        borderRadius: Radii.cardAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 200),
+          child: Stack(
+            alignment: Alignment.bottomLeft,
+            children: [
+              Positioned.fill(
+                child: CommunityImage(
+                  publicationId: recipe.cookbook.id,
+                  imagePath: recipe.imagePath,
+                  fit: BoxFit.cover,
+                  flatPlaceholder: true,
+                  memCacheWidth: 1200,
                 ),
-                const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(gradient: CommunityMedia.scrimGradient),
-                  ),
+              ),
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: CommunityMedia.scrimGradient),
                 ),
-                // Fixed white: this text sits on a photo under a dark scrim.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, 72, Space.lg, Space.lg),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        display.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 23,
-                              height: 1.2,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                      ),
-                      const SizedBox(height: Space.xs),
-                      Text(
-                        meta,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, height: 1.3, color: Colors.white),
-                      ),
-                    ],
-                  ),
+              ),
+              // Fixed white: this text sits on a photo under a dark scrim.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.lg, 72, Space.lg, Space.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      display.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 23,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      meta,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14, height: 1.3, color: Colors.white),
+                    ),
+                  ],
                 ),
-                Positioned(
-                  right: 10,
-                  top: 10,
-                  child: _SaveButton(saved: saved, onSave: onSave),
-                ),
-              ],
-            ),
+              ),
+              Positioned(
+                right: 10,
+                top: 10,
+                child: _SaveButton(saved: saved, onSave: onSave),
+              ),
+            ],
           ),
         ),
       ),
@@ -279,23 +278,25 @@ class _SaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: BackdropFilter(
-        filter: _blur,
-        child: Material(
-          color: const Color(0xA80B0B0C),
-          child: InkWell(
-            onTap: onSave,
-            child: Tooltip(
-              message: l10n.communitySaveRecipe,
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: Icon(
-                  saved ? Icons.bookmark : Icons.bookmark_outline,
-                  size: 20,
-                  color: Colors.white,
+    return TapArea(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: _blur,
+          child: Material(
+            color: const Color(0xA80B0B0C),
+            child: InkWell(
+              onTap: onSave,
+              child: Tooltip(
+                message: l10n.communitySaveRecipe,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(
+                    saved ? Icons.bookmark : Icons.bookmark_outline,
+                    size: 20,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -347,11 +348,7 @@ class _Byline extends StatelessWidget {
     );
 
     if (onTap == null) return row;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: row,
-    );
+    return Clickable(onTap: onTap, focusRadius: Radii.smAll, builder: (_, _) => row);
   }
 }
 

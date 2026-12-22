@@ -79,7 +79,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: _canGoBack
-            ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))
+            ? IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.pop(context))
             : const SizedBox.shrink(),
         title: Text(l10n.adminModerationPanel),
         actions: [
@@ -373,9 +373,9 @@ class _StatChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('$count', style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 18)),
+        Text('$count', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).readable(color), fontSize: 18)),
         const SizedBox(width: 6),
-        Text(label, style: TextStyle(color: color, fontSize: 12)),
+        Text(label, style: TextStyle(color: Theme.of(context).readable(color), fontSize: 12)),
       ]),
     );
   }
