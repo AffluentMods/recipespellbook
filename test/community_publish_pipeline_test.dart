@@ -40,6 +40,9 @@ class _Server {
   /// Photo paths the server leaves out of the next publish or update.
   var dropNext = <String>[];
 
+  /// The status an update answers with.
+  var status = 'published';
+
   List<String> _takeDropped() {
     final dropped = dropNext;
     dropNext = [];
@@ -62,7 +65,7 @@ class _Server {
           if (putFails) return http.Response('{"error":"boom"}', 500);
           puts.putIfAbsent(put.group(1)!, () => []).add(jsonDecode(request.body) as Map<String, dynamic>);
           final dropped = _takeDropped();
-          return _json({'ok': true, 'status': 'published', if (dropped.isNotEmpty) 'droppedImagePaths': dropped});
+          return _json({'ok': true, 'status': status, if (dropped.isNotEmpty) 'droppedImagePaths': dropped});
         }
         if (request.method == 'POST' && path.endsWith('/v1/community')) {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -202,6 +205,43 @@ void main() {
             details: details,
             publishedTitle: publishedTitle,
           ));
+
+  group('the public cover on an update', () {
+    Map<String, dynamic> sent() => server.puts['pub9']!.single;
+
+    test('goes away when photos are off', () async {
+      await addCookbook(coverPath: photo());
+      await run(await prepare(includeImages: false), republish: 'pub9');
+      expect(sent()['clearCover'], isTrue);
+      expect(sent().containsKey('imagePath'), isFalse);
+    });
+
+    test('goes away when the cookbook has none any more', () async {
+      await addCookbook();
+      await run(await prepare(), republish: 'pub9');
+      expect(sent()['clearCover'], isTrue);
+    });
+
+    test('is replaced, not cleared, by a new one', () async {
+      await addCookbook(coverPath: photo());
+      await run(await prepare(), republish: 'pub9');
+      expect(sent()['imagePath'], isNotNull);
+      expect(sent().containsKey('clearCover'), isFalse);
+    });
+
+    test('stays when the file is only missing on this device', () async {
+      await addCookbook(coverPath: '${dir.path}${Platform.pathSeparator}gone.jpg');
+      final job = await prepare();
+      expect(job.clearsCover, isFalse);
+    });
+
+    test('an update held by the server says it is under review', () async {
+      await addCookbook();
+      server.status = 'pending_review';
+      final result = await run(await prepare(), republish: 'pub9');
+      expect(result.status, 'pending_review');
+    });
+  });
 
   group('photos only in the cloud', () {
     test('are fetched, then go through the Community upload and count', () async {

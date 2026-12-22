@@ -569,14 +569,12 @@ class _AccountRow extends ConsumerWidget {
       sub.tier.localizedName(l10n),
     );
 
-    final avatarUrl = user?.avatarUrl;
-    final hasAvatar = signedIn && avatarUrl != null && avatarUrl.isNotEmpty;
+    final picture = signedIn ? avatarImage(user?.avatarUrl) : null;
+    final hasAvatar = picture != null;
     final avatar = CircleAvatar(
       radius: 14,
       backgroundColor: c.accent.withValues(alpha: 0.16),
-      backgroundImage: hasAvatar
-          ? NetworkImage(resolveAvatarUrl(avatarUrl))
-          : null,
+      backgroundImage: picture,
       onBackgroundImageError: hasAvatar ? (_, _) {} : null,
       child: hasAvatar
           ? null

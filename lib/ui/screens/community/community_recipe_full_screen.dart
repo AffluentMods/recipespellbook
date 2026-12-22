@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
 import '../../../services/community_recipe_saver.dart';
 import '../../../services/recipe_translation_service.dart';
@@ -14,7 +16,10 @@ import '../../../utils/responsive_utils.dart';
 import '../../../utils/native_file_image.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/community/author_row.dart';
+import '../../widgets/community/block_person.dart';
 import '../../widgets/community/community_recipe_save.dart';
+import '../../widgets/community/report_sheet.dart';
 import '../../widgets/community_image.dart';
 import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
@@ -72,7 +77,8 @@ class CommunityRecipeLoaderScreen extends StatefulWidget {
 
 class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScreen> {
   CommunityRecipe? _recipe;
-  String? _publisherName;
+  CommunityPublisher? _publisher;
+  bool _single = false;
   bool _loading = true;
   bool _notFound = false;
 
@@ -85,6 +91,7 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
 
   Future<void> _load() async {
     if (!_loading) setState(() => _loading = true);
+    await CommunityBlocks.instance.ensureLoaded();
     final fetched = await CommunityService.instance.fetchPublication(widget.publicationId);
     if (!mounted) return;
     final recipes = fetched.detail?.recipes;
@@ -99,7 +106,8 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
       _loading = false;
       // A preview stays on screen when the rest does not load.
       if (found != null) _recipe = found;
-      _publisherName = fetched.detail?.publisher.displayName ?? _publisherName;
+      _publisher = fetched.detail?.publisher ?? _publisher;
+      _single = fetched.detail?.isSingleRecipe ?? _single;
       _notFound = found == null && (fetched.notFound || recipes != null);
     });
   }
@@ -107,11 +115,23 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
   @override
   Widget build(BuildContext context) {
     final recipe = _recipe;
+    final publisher = _publisher;
+    if (publisher != null && CommunityBlocks.instance.isBlocked(publisher.id)) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: BlockedPersonPanel(
+          userId: publisher.id,
+          name: publisher.displayName,
+          onUnblocked: () => setState(() {}),
+        ),
+      );
+    }
     if (recipe != null) {
       return CommunityRecipeFullScreen(
         publicationId: widget.publicationId,
         recipe: recipe,
-        publisherName: _publisherName,
+        publisher: publisher,
+        singleRecipe: _single,
       );
     }
     if (_loading) {
@@ -156,13 +176,17 @@ class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
   final String publicationId;
 
   /// Who shared it; known once the publication has loaded.
-  final String? publisherName;
+  final CommunityPublisher? publisher;
+
+  /// Published on its own, not as part of a cookbook.
+  final bool singleRecipe;
 
   const CommunityRecipeFullScreen({
     super.key,
     required this.recipe,
     required this.publicationId,
-    this.publisherName,
+    this.publisher,
+    this.singleRecipe = false,
   });
 
   @override
@@ -250,6 +274,31 @@ class _CommunityRecipeFullScreenState
       setState(() => _isTranslating = false);
       AppSnackbar.info(context, l10n.translationFailed);
     }
+  }
+
+  Future<void> _onMenu(String value) async {
+    if (value == 'translate') {
+      _showTranslateLanguageSheet();
+      return;
+    }
+    final publisher = widget.publisher;
+    if (publisher == null) return;
+    final blocked = value == 'report'
+        ? await reportPublication(
+            context,
+            publicationId: widget.publicationId,
+            publisherId: publisher.id,
+            publisherName: publisher.displayName,
+            publisherAvatarUrl: publisher.avatarUrl,
+            singleRecipe: widget.singleRecipe,
+          )
+        : await confirmBlockPerson(
+            context,
+            userId: publisher.id,
+            name: publisher.displayName,
+            avatarUrl: publisher.avatarUrl,
+          );
+    if (blocked && mounted && context.canPop()) context.pop();
   }
 
   void _showOriginal() {
@@ -374,10 +423,11 @@ class _CommunityRecipeFullScreenState
     final both = recipe.ingredients.isNotEmpty && recipe.steps.isNotEmpty;
     final twoColumns = desktop && both;
     final servings = int.tryParse(recipe.servings ?? '') ?? 0;
+    final publisher = widget.publisher;
+    final own = publisher != null && AuthService.instance.currentUser?.id == publisher.id;
     final meta = [
       formatTotalDuration(l10n, recipe.prepTimeMinutes, recipe.cookTimeMinutes),
       if (servings > 0) l10n.countServings(servings),
-      if (widget.publisherName != null) l10n.bylineByAuthor(widget.publisherName!),
     ].whereType<String>().join(', ');
 
     return Scaffold(
@@ -388,9 +438,13 @@ class _CommunityRecipeFullScreenState
           PopupMenuButton<String>(
             tooltip: l10n.moreLabel,
             icon: const Icon(Icons.more_horiz_rounded),
-            onSelected: (_) => _showTranslateLanguageSheet(),
+            onSelected: _onMenu,
             itemBuilder: (_) => [
               PopupMenuItem(value: 'translate', enabled: !_isTranslating, child: Text(l10n.translateRecipe)),
+              if (publisher != null && !own) ...[
+                PopupMenuItem(value: 'report', child: Text(l10n.communityReport)),
+                PopupMenuItem(value: 'block', child: Text(l10n.communityBlockPerson(publisher.displayName))),
+              ],
             ],
           ),
           const SizedBox(width: Space.sm),
@@ -429,6 +483,10 @@ class _CommunityRecipeFullScreenState
                 color: c.textPrimary,
               ),
             ),
+            if (publisher != null) ...[
+              const SizedBox(height: Space.xs),
+              CommunityAuthorRow(publisher: publisher),
+            ],
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(meta, style: TextStyle(fontSize: 15, height: 1.4, color: c.textTertiary)),
@@ -864,7 +922,7 @@ class _CookedToggleState extends ConsumerState<_CookedToggle> {
                 ),
                 if (_count > 0) ...[
                   const SizedBox(width: Space.sm),
-                  Text('$_count', style: TextStyle(fontSize: 14, color: c.textTertiary)),
+                  Text(MaterialLocalizations.of(context).formatDecimal(_count), style: TextStyle(fontSize: 14, color: c.textTertiary)),
                 ],
               ],
             ),

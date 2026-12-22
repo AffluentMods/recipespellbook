@@ -31,14 +31,18 @@ class AdminService {
     return {'pendingReview': 0, 'pendingFlags': 0, 'pendingReports': 0, 'pendingAccountReports': 0};
   }
 
-  /// Get pending review count (legacy convenience method)
+  /// Everything that waits for a decision: publications, flags, reports and
+  /// reported accounts.
   Future<int> getPendingCount() async {
     final counts = await getPendingCounts();
-    return counts['pendingReview'] ?? 0;
+    return counts.values.fold<int>(0, (sum, n) => sum + n);
   }
 
+  // The lists below are null when they could not be loaded, so a failure
+  // never looks like "nothing to do".
+
   /// Get pending publications
-  Future<List<Map<String, dynamic>>> getPendingPublications() async {
+  Future<List<Map<String, dynamic>>?> getPendingPublications() async {
     try {
       final r = await _auth.get('/v1/admin/publications?status=pending_review&limit=50');
       if (r.statusCode == 200) {
@@ -48,11 +52,11 @@ class AdminService {
     } catch (e) {
       debugPrint('[Admin] getPendingPublications: $e');
     }
-    return [];
+    return null;
   }
 
   /// Get pending flags
-  Future<List<Map<String, dynamic>>> getPendingFlags() async {
+  Future<List<Map<String, dynamic>>?> getPendingFlags() async {
     try {
       final r = await _auth.get('/v1/admin/flags?status=pending&limit=50');
       if (r.statusCode == 200) {
@@ -62,7 +66,7 @@ class AdminService {
     } catch (e) {
       debugPrint('[Admin] getPendingFlags: $e');
     }
-    return [];
+    return null;
   }
 
   /// Approve a flag (removes the publication)
@@ -106,7 +110,7 @@ class AdminService {
   }
 
   /// Get pending reports
-  Future<List<Map<String, dynamic>>> getPendingReports() async {
+  Future<List<Map<String, dynamic>>?> getPendingReports() async {
     try {
       final r = await _auth.get('/v1/admin/reports?status=pending&limit=50');
       if (r.statusCode == 200) {
@@ -116,7 +120,7 @@ class AdminService {
     } catch (e) {
       debugPrint('[Admin] getPendingReports: $e');
     }
-    return [];
+    return null;
   }
 
   /// Resolve a report ('remove' or 'dismiss')
@@ -130,7 +134,7 @@ class AdminService {
   }
 
   /// Get pending account reports
-  Future<List<Map<String, dynamic>>> getPendingAccountReports() async {
+  Future<List<Map<String, dynamic>>?> getPendingAccountReports() async {
     try {
       final r = await _auth.get('/v1/admin/account-reports?status=pending&limit=50');
       if (r.statusCode == 200) {
@@ -140,7 +144,43 @@ class AdminService {
     } catch (e) {
       debugPrint('[Admin] getPendingAccountReports: $e');
     }
-    return [];
+    return null;
+  }
+
+  /// Account reports that were handled (banned or warned), to undo a ban.
+  Future<List<Map<String, dynamic>>?> getHandledAccountReports() async {
+    try {
+      final r = await _auth.get('/v1/admin/account-reports?status=resolved&limit=50');
+      if (r.statusCode == 200) {
+        return (jsonDecode(r.body)['reports'] as List).cast<Map<String, dynamic>>();
+      }
+    } catch (e) {
+      debugPrint('[Admin] getHandledAccountReports: $e');
+    }
+    return null;
+  }
+
+  /// A publication as it is now, whatever its state, with its recipes,
+  /// flags and reports. Null when it could not be loaded.
+  Future<Map<String, dynamic>?> getPublication(String pubId) async {
+    try {
+      final r = await _auth.get('/v1/admin/publications/${Uri.encodeComponent(pubId)}');
+      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
+    } catch (e) {
+      debugPrint('[Admin] getPublication: $e');
+    }
+    return null;
+  }
+
+  /// Lets a banned person back in and brings back what the ban hid. False
+  /// when it did not go through (an older server cannot do this).
+  Future<bool> unban(String userId) async {
+    try {
+      final r = await _auth.post('/v1/admin/users/${Uri.encodeComponent(userId)}/unban', {});
+      return r.statusCode == 200 || r.statusCode == 204;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Resolve an account report ('ban', 'warn', 'dismiss')

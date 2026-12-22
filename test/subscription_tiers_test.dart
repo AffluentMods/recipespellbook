@@ -3,6 +3,7 @@
 // a Stripe-bought or server-granted Premium back to Free; an offline Restore
 // must say it could not check; and a purchase the server confirms must reach
 // the signed-in account (the Account page's plan badge) without a restart.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -27,6 +28,29 @@ Map<String, dynamic> _info({bool owns = false}) => {
       'allExpirationDates': {},
       'requestDate': '',
     };
+
+/// The lifetime product with its entitlement, active or refunded.
+Map<String, dynamic> _entitled({required bool active, String product = RCConfig.premiumLifetimeId}) {
+  final entitlement = {
+    'identifier': 'premium',
+    'isActive': active,
+    'willRenew': false,
+    'latestPurchaseDate': '2026-01-01T00:00:00Z',
+    'originalPurchaseDate': '2026-01-01T00:00:00Z',
+    'productIdentifier': product,
+    'isSandbox': false,
+    'ownershipType': 'PURCHASED',
+    'store': 'PLAY_STORE',
+    'periodType': 'NORMAL',
+    'verification': 'NOT_REQUESTED',
+  };
+  return _info(owns: true)
+    ..['entitlements'] = {
+      'all': {'premium': entitlement},
+      'active': {if (active) 'premium': entitlement},
+      'verification': 'NOT_REQUESTED',
+    };
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +106,94 @@ void main() {
       expect(rc.currentTier, SubscriptionTier.premium);
       expect(rc.storeTier, SubscriptionTier.premium);
     });
+  });
+
+  group('refunds', () {
+    test('a refunded purchase no longer counts, though it is still listed', () {
+      rc.debugSyncFromCustomerInfo(_entitled(active: true));
+      expect(rc.storeTier, SubscriptionTier.premium);
+      rc.debugSyncFromCustomerInfo(_entitled(active: false));
+      expect(rc.storeTier, SubscriptionTier.free);
+    });
+
+    test('a base plan of the refunded product does not count either', () {
+      final info = _entitled(active: false)
+        ..['allPurchasedProductIdentifiers'] = ['${RCConfig.premiumLifetimeId}:base-plan'];
+      rc.debugSyncFromCustomerInfo(info);
+      expect(rc.storeTier, SubscriptionTier.free);
+    });
+
+    test('an owner whose product no entitlement knows keeps the plan', () {
+      rc.debugSyncFromCustomerInfo(_entitled(active: false, product: 'something_else'));
+      expect(rc.storeTier, SubscriptionTier.premium);
+    });
+  });
+
+  group('the account changes while the store answers', () {
+    void store(Future<Object?> Function(MethodCall) handler) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_purchases, handler);
+    Map<String, dynamic> loggedIn({required bool owns}) => {'customerInfo': _info(owns: owns), 'created': false};
+
+    // Without a store key the service starts but does not set the SDK up;
+    // the calls after that go to the mock.
+    setUp(() => rc.initialize());
+    tearDown(() async {
+      store((call) async => call.method == 'logOut' ? _info() : null);
+      await rc.logout();
+    });
+
+    test('the purchases of the person before never reach the next', () async {
+      final slow = Completer<Object?>();
+      store((call) async {
+        if (call.method != 'logIn') return null;
+        return (call.arguments as Map)['appUserID'] == 'u1' ? slow.future : loggedIn(owns: false);
+      });
+      final first = rc.login('u1');
+      await rc.login('u2');
+      slow.complete(loggedIn(owns: true));
+      await first;
+      expect(rc.storeTier, SubscriptionTier.free);
+    });
+
+    test('a restore that ends after signing out is left out', () async {
+      final slow = Completer<Object?>();
+      store((call) async => switch (call.method) {
+            'logIn' => loggedIn(owns: false),
+            'logOut' => _info(),
+            'restorePurchases' => slow.future,
+            _ => null,
+          });
+      await rc.login('u1');
+      final restore = rc.restorePurchases();
+      await rc.logout();
+      slow.complete(_info(owns: true));
+      await restore;
+      expect(rc.storeTier, SubscriptionTier.free);
+    });
+
+    test('the plan the server confirms goes only to the account that asked', () async {
+      final answer = Completer<http.Response>();
+      await http.runWithClient(() async {
+        final asked = AuthService.instance.verifySubscription();
+        AuthService.instance.debugSetSession(const AuthUser(id: 'u2', email: 'b@example.com'), 'jwt2');
+        answer.complete(http.Response(jsonEncode({'tier': 'premium'}), 200));
+        expect(await asked, isNull);
+      }, () => MockClient((_) => answer.future));
+      expect(AuthService.instance.currentUser?.tier, isNot('premium'));
+    });
+  });
+
+  test('store errors are told apart', () {
+    StoreError kind(int code) => RevenueCatService.errorKind(PlatformException(code: '$code'));
+    expect(kind(20), StoreError.pending);
+    expect(kind(3), StoreError.notAllowed);
+    expect(kind(5), StoreError.unavailable);
+    expect(kind(7), StoreError.otherAccount);
+    expect(kind(10), StoreError.network);
+    expect(kind(35), StoreError.network);
+    expect(kind(15), StoreError.busy);
+    expect(kind(2), StoreError.other);
+    expect(RevenueCatService.errorKind(StateError('x')), StoreError.other);
   });
 
   group('Restore on a phone', () {

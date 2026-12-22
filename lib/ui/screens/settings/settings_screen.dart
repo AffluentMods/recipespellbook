@@ -577,8 +577,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
 
     final user = auth.user;
-    final avatarUrl = user?.avatarUrl;
-    final hasAvatar = auth.isSignedIn && avatarUrl != null && avatarUrl.isNotEmpty;
+    final picture = auth.isSignedIn ? avatarImage(user?.avatarUrl) : null;
+    final hasAvatar = picture != null;
 
     return Scaffold(
       backgroundColor: c.surface,
@@ -627,7 +627,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             CircleAvatar(
                               radius: 18,
                               backgroundColor: c.accent.withValues(alpha: 0.16),
-                              backgroundImage: hasAvatar ? NetworkImage(resolveAvatarUrl(avatarUrl)) : null,
+                              backgroundImage: picture,
                               onBackgroundImageError: hasAvatar ? (_, _) {} : null,
                               child: hasAvatar
                                   ? null

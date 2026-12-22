@@ -176,8 +176,10 @@ class AuthService {
   /// Returns the server's tier, or null when it couldn't be checked.
   Future<String?> verifySubscription() async {
     if (!isSignedIn) return null;
+    final askedFor = _currentUser?.id;
     try {
       final r = await post('/v1/subscription/verify', const {});
+      if (_currentUser?.id != askedFor) return null; // someone else signed in meanwhile
       if (r.statusCode != 200) return null;
       final tier = (jsonDecode(r.body) as Map<String, dynamic>)['tier'] as String?;
       final u = _currentUser;
@@ -208,9 +210,10 @@ class AuthService {
   Future<AuthUser?> refreshCurrentUser() async {
     final jwt = _currentJwt;
     if (jwt == null || _currentUser == null) return null;
-    final result = await _refreshUser(jwt);
+    final result = await _refreshUser(jwt, knownRole: _currentUser?.role);
     final user = result.user;
     if (user == null) return null;
+    if (_currentUser?.id != user.id) return null; // signed out or someone else meanwhile
     if (result.renewedToken != null) {
       _currentJwt = result.renewedToken;
       await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: result.renewedToken!));
@@ -267,7 +270,7 @@ class AuthService {
     }
 
     // Validate the JWT is still good by calling the API
-    final result = await _refreshUser(jwt);
+    final result = await _refreshUser(jwt, knownRole: savedUser?.role);
     final user = result.user;
     if (user != null) {
       // Server confirmed the JWT is valid: use the refreshed user data (and any renewed token).
@@ -628,7 +631,10 @@ class AuthService {
   /// longer valid (HTTP 401 with a JSON API response): then the session is
   /// over. A 403 (e.g. Cloudflare WAF / proxy), offline, a timeout, a 5xx,
   /// a 429, or an HTML error page keeps the saved session intact.
-  Future<({AuthUser? user, String? renewedToken, bool rejected, AuthError? error})> _refreshUser(String jwt) async {
+  ///
+  /// [knownRole] is the role this account had so far, kept when the server
+  /// does not send one (older API), so an admin stays one after a restart.
+  Future<({AuthUser? user, String? renewedToken, bool rejected, AuthError? error})> _refreshUser(String jwt, {String? knownRole}) async {
     try {
       final uri = Uri.parse('$_apiBaseUrl/v1/auth/me');
       final response = await http.get(
@@ -663,7 +669,11 @@ class AuthService {
       final renewed = data['token'] is String && (data['token'] as String).isNotEmpty
           ? data['token'] as String
           : null;
-      return (user: AuthUser.fromJson(userJson), renewedToken: renewed, rejected: false, error: null);
+      final user = AuthUser.fromJson({
+        if (knownRole != null) 'role': knownRole,
+        ...userJson,
+      });
+      return (user: user, renewedToken: renewed, rejected: false, error: null);
     } catch (e) {
       // Offline, a timeout, or a 200 whose body is not the account (an
       // error page from a proxy): the server did not confirm the token.

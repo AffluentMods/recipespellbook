@@ -136,6 +136,7 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
       _verifiedFor = null; // not checked: try again on the next change
       return;
     }
+    if (auth.currentUser?.id != user.id) return; // the account changed meanwhile
     RevenueCatService.instance.setTierFromBackend(serverTier);
     final refreshed = auth.currentUser;
     if (refreshed != null && refreshed.id == user.id) onAccountRefreshed?.call(refreshed);
@@ -197,7 +198,7 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
       debugPrint('[Sub] Init error: $e');
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to load subscription: $e',
+        error: 'Failed to load subscription',
       );
     }
   }
@@ -241,7 +242,7 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Refresh failed: $e',
+        error: 'Refresh failed',
       );
       return false;
     }
@@ -324,36 +325,6 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionStatus> {
       // Offline is not "no purchases found": say the check failed.
       if (RevenueCatService.isNetworkError(e)) throw const PurchaseCheckFailed();
       rethrow;
-    }
-  }
-
-  /// Purchase a specific package.
-  Future<bool> purchase(Package package) async {
-    state = state.copyWith(isLoading: true, error: null);
-
-    try {
-      var newTier = await RevenueCatService.instance.purchasePackage(package);
-      if (newTier == SubscriptionTier.free) {
-        // Store purchase succeeded but CustomerInfo didn't reflect it yet:
-        // force a restore so entitlements/receipts settle immediately.
-        try {
-          newTier = await RevenueCatService.instance.restorePurchases();
-        } catch (e) {
-          debugPrint('[Sub] Post-purchase restore fallback failed: $e');
-        }
-      }
-      if (newTier != null && newTier != SubscriptionTier.free) {
-        await _verifyWithServer();
-      }
-      _syncState();
-      state = state.copyWith(isLoading: false);
-      return newTier != null && newTier != SubscriptionTier.free;
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Purchase failed: $e',
-      );
-      return false;
     }
   }
 

@@ -24546,6 +24546,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listening. Say next, back, stop, or timer 5 minutes'**
   String get cookModeVoiceHint;
+
+  /// Community: shown when a signed-out person tries to block someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to block someone'**
+  String get communitySignInToBlock;
+
+  /// Button that blocks a person in the Community.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get communityBlock;
+
+  /// Menu item: block this person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String communityBlockPerson(String name);
+
+  /// Title of the question before blocking a person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String communityBlockTitle(String name);
+
+  /// Question before blocking a person: what it does.
+  ///
+  /// In en, this message translates to:
+  /// **'Their cookbooks and recipes disappear from your Community, and you stop following each other. Recipes you already saved stay in your library. You can unblock them any time in your account.'**
+  String get communityBlockBody;
+
+  /// Message after blocking a person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is blocked'**
+  String communityBlocked(String name);
+
+  /// Message after blocking a person when the server could not save it, so it only counts on this device. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is hidden on this device. We could not save it to your account yet, so your other devices may still show what they share.'**
+  String communityBlockedHereOnly(String name);
+
+  /// Button that unblocks a person in the Community.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get communityUnblock;
+
+  /// Message after unblocking a person. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer blocked'**
+  String communityUnblocked(String name);
+
+  /// Error when unblocking a person did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unblock. Check your connection and try again.'**
+  String get communityUnblockFailed;
+
+  /// Title in place of the page of a person you blocked. name: who.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked {name}'**
+  String communityYouBlocked(String name);
+
+  /// Below the title in place of the page of a person you blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock them to see what they share again.'**
+  String get communityYouBlockedBody;
+
+  /// Title of the report sheet for a recipe published on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this recipe'**
+  String get communityReportRecipeTitle;
+
+  /// Title after a report was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get communityReportSentTitle;
+
+  /// After a report was sent: thanks, and the offer to block. name: the author.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We will look at it soon. You can also block {name}, so you no longer see what they share.'**
+  String communityReportSentBody(String name);
+
+  /// Label of the optional text field in the report sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get communityReportNote;
+
+  /// Help below the optional text field in the report sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what is wrong, so we find it faster.'**
+  String get communityReportNoteHint;
+
+  /// Button that sends the report.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get communityReportSend;
+
+  /// Account page and page title: the people you blocked in the Community.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get blockedPeople;
+
+  /// Above the list of blocked people.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not see what these people share in the Community.'**
+  String get blockedPeopleIntro;
+
+  /// The page of blocked people when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone. You can block someone from their page or from the menu of anything they shared in the Community.'**
+  String get blockedPeopleEmpty;
+
+  /// Below a blocked person: the block is not saved to the account yet.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device only for now'**
+  String get blockedOnThisDevice;
+
+  /// Moderation: button that opens what was published or the person's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open and review'**
+  String get adminOpenAndReview;
+
+  /// Moderation: button that bans an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban'**
+  String get adminBan;
+
+  /// Moderation: button that records a warning for an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn'**
+  String get adminWarn;
+
+  /// Moderation: question before banning. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban {name}?'**
+  String adminBanTitle(String name);
+
+  /// Moderation: what a ban does.
+  ///
+  /// In en, this message translates to:
+  /// **'They are signed out everywhere and cannot sign in again. What they published is hidden from the Community. You can undo this under Handled account reports.'**
+  String get adminBanBody;
+
+  /// Moderation: question before recording a warning. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn {name}?'**
+  String adminWarnTitle(String name);
+
+  /// Moderation: what a warning does.
+  ///
+  /// In en, this message translates to:
+  /// **'The report is closed with a warning on record. Their account and what they published stay as they are.'**
+  String get adminWarnBody;
+
+  /// Moderation: message after a ban. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is banned'**
+  String adminBanned(String name);
+
+  /// Moderation: message after a warning. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning recorded for {name}'**
+  String adminWarned(String name);
+
+  /// Moderation: button that lifts a ban.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift ban'**
+  String get adminUnban;
+
+  /// Moderation: message after a ban was lifted. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can sign in again'**
+  String adminUnbanned(String name);
+
+  /// Moderation: lifting a ban did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not lift the ban. The server may not support this yet.'**
+  String get adminUnbanFailed;
+
+  /// Moderation: heading of the account reports that were closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Handled account reports'**
+  String get adminHandledReports;
+
+  /// Moderation: question before removing a publication. title: its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\"?'**
+  String adminRemoveTitle(String title);
+
+  /// Moderation: what removing a publication does.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the Community for everyone. Copies people already saved stay with them.'**
+  String get adminRemoveBody;
+
+  /// Moderation: message after approving. title: the publication.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is published'**
+  String adminApprovedItem(String title);
+
+  /// Moderation: message after removing. title: the publication.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" was removed'**
+  String adminRemovedItem(String title);
+
+  /// Moderation: some of the lists did not load.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of this could not be loaded. Refresh to try again.'**
+  String get adminLoadPartFailed;
+
+  /// Moderation: a report without a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason given'**
+  String get adminReasonNone;
+
+  /// Moderation: why something was flagged: its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Words that may not be allowed'**
+  String get adminReasonBadText;
+
+  /// Moderation: why something was flagged: a person reported it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by someone'**
+  String get adminReasonUserReport;
+
+  /// Moderation: why something was flagged: the photo check did not run.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos were not checked automatically. Look at them before you decide.'**
+  String get adminReasonUnscanned;
+
+  /// After changing something you published, when the change is held until someone looked at it.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Your change is under review and shows once it is approved.'**
+  String get communityUpdateUnderReview;
+
+  /// Summary after updating all publications: how many are held for review, and their titles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 is under review: {titles}} other{{count} are under review: {titles}}}'**
+  String publicationsUpdateAllUnderReview(int count, String titles);
+
+  /// What a live share link is.
+  ///
+  /// In en, this message translates to:
+  /// **'People who join see your changes as you make them. The link works until you turn it off.'**
+  String get shareLiveExplained;
+
+  /// What a one-time share link is.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy as it is right now. Anyone with the link can open and save it for 24 hours. Later changes are not in it.'**
+  String get shareCopyExplained;
+
+  /// Under the switch to include own notes in a one-time link.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: your own notes stay with you. Your rating is never shared.'**
+  String get shareNotesHint;
+
+  /// Button that makes a share link stop working.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get shareTurnOff;
+
+  /// After turning a live link off.
+  ///
+  /// In en, this message translates to:
+  /// **'The link is off. People who already joined stay.'**
+  String get shareLiveLinkOff;
+
+  /// After turning a one-time link off.
+  ///
+  /// In en, this message translates to:
+  /// **'The link no longer works'**
+  String get shareCopyLinkOff;
+
+  /// Turning a link off did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not turn the link off. It still works. Check your connection and try again.'**
+  String get shareTurnOffFailed;
+
+  /// Button that ends all sharing of a cookbook or list.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get shareStop;
+
+  /// Question before ending all sharing. name: the cookbook or list.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing \"{name}\"?'**
+  String shareStopTitle(String name);
+
+  /// What ending all sharing does.
+  ///
+  /// In en, this message translates to:
+  /// **'The invite link stops working and everyone else loses access. Nothing is deleted from your own devices.'**
+  String get shareStopBody;
+
+  /// Ending all sharing did not fully go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not stop sharing completely. Someone may still have access. Check your connection and try again.'**
+  String get shareStopFailed;
+
+  /// Question before taking a person off something shared. name: the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String shareRemovePersonTitle(String name);
+
+  /// What taking a person off something shared does.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access. The invite link stops working too, so they cannot come back with it. Create a new link to invite others.'**
+  String get shareRemovePersonBody;
+
+  /// After taking a person off something shared. name: the person.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer has access'**
+  String sharePersonRemoved(String name);
+
+  /// Taking a person off something shared did not fully go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove them completely. Check your connection and try again.'**
+  String get shareRemoveFailed;
+
+  /// Changing what a person may do did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the permission. Try again.'**
+  String get sharePermissionFailed;
+
+  /// The people and links of something shared did not load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load who has access. Check your connection.'**
+  String get shareLoadFailed;
+
+  /// Time a one-time link still works.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Works for 1 more hour} other{Works for {count} more hours}}'**
+  String shareHoursLeft(int count);
+
+  /// Page with every share link that works now.
+  ///
+  /// In en, this message translates to:
+  /// **'My shared links'**
+  String get myShareLinks;
+
+  /// No share links work now.
+  ///
+  /// In en, this message translates to:
+  /// **'No links are out right now. Links you share show here, so you can turn them off.'**
+  String get myShareLinksEmpty;
+
+  /// Heading above live share links.
+  ///
+  /// In en, this message translates to:
+  /// **'Live links'**
+  String get myShareLinksLive;
+
+  /// Heading above one-time share links.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time links'**
+  String get myShareLinksCopies;
+
+  /// The family page could not find out whether there is a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your family. Check your connection and try again.'**
+  String get familyLoadFailed;
+
+  /// Renaming, removing, leaving, deleting or a new code did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work and nothing changed. Check your connection and try again.'**
+  String get familyActionFailed;
+
+  /// What removing a person from the family ends. name: the person.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} loses the cookbooks and lists the family shares with them, and the family loses theirs. They leave the family pantry too. The family code changes, so they need a new invite to come back.'**
+  String familyRemoveEnds(String name);
+
+  /// What leaving the family ends.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose the cookbooks and lists the family shares with you, and they lose yours. You also leave the family pantry. Your own recipes stay with you. To come back you need an invite.'**
+  String get familyLeaveEnds;
+
+  /// What deleting the family ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.'**
+  String get familyDeleteEnds;
+
+  /// Button that buys Premium when the price is not known here.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get premiumGet;
+
+  /// Shown instead of the price when it is not known here.
+  ///
+  /// In en, this message translates to:
+  /// **'You see the price before you pay.'**
+  String get priceBeforePay;
+
+  /// Button that asks the store for the price again.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the price again'**
+  String get priceLoadAgain;
+
+  /// Purchases are turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are turned off on this device or for this store account. Check the store settings.'**
+  String get purchaseNotAllowed;
+
+  /// The store does not sell it now.
+  ///
+  /// In en, this message translates to:
+  /// **'The store cannot sell Premium right now. Try again later.'**
+  String get purchaseUnavailable;
+
+  /// The purchase was made with another account of this app.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another Recipe Spellbook account. Sign in with that one to use it.'**
+  String get purchaseOtherAccount;
+
+  /// Another purchase is under way.
+  ///
+  /// In en, this message translates to:
+  /// **'Another purchase is still going on. Give it a moment.'**
+  String get purchaseBusy;
+
+  /// The purchase failed for a reason the store did not explain.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase did not go through. Try again in a moment.'**
+  String get purchaseDidNotGoThrough;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

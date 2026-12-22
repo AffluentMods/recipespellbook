@@ -4,13 +4,16 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/community/block_person.dart';
 import '../../widgets/community/community_cookbook_card.dart';
-import '../../widgets/sheet_chrome.dart';
+import '../../widgets/community/report_sheet.dart';
+import '../../widgets/person_avatar.dart';
 
 class CreatorProfileScreen extends StatefulWidget {
   final String userId;
@@ -34,6 +37,7 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
   }
 
   Future<void> _load() async {
+    await CommunityBlocks.instance.ensureLoaded();
     final profile = await CommunityService.instance.getCreatorProfile(widget.userId);
     if (mounted) {
       setState(() {
@@ -77,62 +81,15 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
     }
   }
 
-  static String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) return avatarUrl;
-    final apiUrl = AuthService.instance.apiBaseUrl;
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
-  }
+  String get _name => _profile?.name ?? CommunityBlocks.instance.personFor(widget.userId)?.name ?? '';
 
-  void _showReportSheet() {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    final reasons = [
-      ('spam', l10n.reportSpam),
-      ('inappropriate', l10n.reportInappropriate),
-      ('stolen', l10n.reportStolen),
-      ('harassment', l10n.reportHarassment),
-      ('other', l10n.reportOther),
-    ];
-
-    Responsive.showAdaptiveSheet(
-      context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(l10n.reportAccountTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
-            const SizedBox(height: 12),
-            ...reasons.map((r) => ListTile(
-              title: Text(r.$2),
-              onTap: () async {
-                Navigator.pop(ctx);
-                final result = await CommunityService.instance.reportAccount(widget.userId, r.$1);
-                if (mounted) {
-                  if (result.success) {
-                    AppSnackbar.success(context, l10n.reportSubmitted);
-                  } else if (result.error == 'Already reported recently') {
-                    AppSnackbar.info(context, l10n.alreadyReportedRecently);
-                  } else if (result.error == 'Cannot report yourself') {
-                    AppSnackbar.info(context, l10n.cannotReportSelf);
-                  } else {
-                    // The server's own text is English: say it in the user's language.
-                    AppSnackbar.error(context, l10n.communityReportFailed);
-                  }
-                }
-              },
-            )),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-    );
+  Future<void> _onMenu(String value) async {
+    if (value == 'report') {
+      await reportPerson(context, userId: widget.userId, name: _name, avatarUrl: _profile?.avatarUrl);
+    } else {
+      await confirmBlockPerson(context, userId: widget.userId, name: _name, avatarUrl: _profile?.avatarUrl);
+    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -146,6 +103,22 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
       );
     }
 
+    // Before "not found": the server hides someone you blocked.
+    if (CommunityBlocks.instance.isBlocked(widget.userId)) {
+      final name = _name.isEmpty ? AppLocalizations.of(context)!.shareUnknownMember : _name;
+      return Scaffold(
+        appBar: AppBar(),
+        body: BlockedPersonPanel(
+          userId: widget.userId,
+          name: name,
+          onUnblocked: () {
+            setState(() => _loading = true);
+            _load();
+          },
+        ),
+      );
+    }
+
     if (_profile == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -155,7 +128,6 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
 
     final l10n = AppLocalizations.of(context)!;
     final p = _profile!;
-    final hasAvatar = p.avatarUrl != null && p.avatarUrl!.isNotEmpty;
 
     final c = context.appColors;
     final signedIn = AuthService.instance.currentUser != null;
@@ -168,15 +140,14 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
       appBar: AppBar(
         backgroundColor: c.surface,
         actions: [
-          if (!_isOwnProfile && signedIn)
+          if (!_isOwnProfile)
             PopupMenuButton<String>(
               tooltip: l10n.moreLabel,
               icon: const Icon(Icons.more_horiz_rounded),
-              onSelected: (value) {
-                if (value == 'report') _showReportSheet();
-              },
+              onSelected: _onMenu,
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'report', child: Text(l10n.reportAccount)),
+                PopupMenuItem(value: 'block', child: Text(l10n.communityBlockPerson(p.name))),
               ],
             ),
           const SizedBox(width: Space.sm),
@@ -187,18 +158,7 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundColor: c.fill,
-                backgroundImage: hasAvatar ? NetworkImage(_resolveAvatarUrl(p.avatarUrl!)) : null,
-                onBackgroundImageError: hasAvatar ? (_, __) {} : null,
-                child: hasAvatar
-                    ? null
-                    : Text(
-                        p.name.isNotEmpty ? p.name[0].toUpperCase() : '?',
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: c.textSecondary),
-                      ),
-              ),
+              PersonAvatar(avatarUrl: p.avatarUrl, name: p.name, radius: 34),
               const SizedBox(width: Space.lg),
               Expanded(
                 child: Column(

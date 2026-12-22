@@ -7213,10 +7213,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count件の保存',
+      other: '$countString件の保存',
     );
     return '$_temp0';
   }
@@ -13666,20 +13669,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'フォロワー$count人',
+      other: 'フォロワー$countString人',
     );
     return '$_temp0';
   }
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '評価 $rating（$count人）',
+      other: '評価 $rating（$countString人）',
     );
     return '$_temp0';
   }
@@ -13691,10 +13700,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '公開中 $count件、合計 $saves',
+      other: '公開中 $countString件、合計 $saves',
     );
     return '$_temp0';
   }
@@ -14082,4 +14094,305 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cookModeVoiceHint => '聞いています。「次」「戻る」「停止」「タイマー5分」と話してください';
+
+  @override
+  String get communitySignInToBlock => 'ブロックするにはサインインしてください';
+
+  @override
+  String get communityBlock => 'ブロック';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '$nameさんをブロック';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '$nameさんをブロックしますか？';
+  }
+
+  @override
+  String get communityBlockBody => 'この人のレシピ本とレシピはコミュニティに表示されなくなり、お互いのフォローも解除されます。保存済みのレシピはライブラリに残ります。ブロックはアカウント画面でいつでも解除できます。';
+
+  @override
+  String communityBlocked(String name) {
+    return '$nameさんをブロックしました';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$nameさんをこの端末で非表示にしました。アカウントにはまだ保存できていないため、ほかの端末では引き続き表示されることがあります。';
+  }
+
+  @override
+  String get communityUnblock => 'ブロックを解除';
+
+  @override
+  String communityUnblocked(String name) {
+    return '$nameさんのブロックを解除しました';
+  }
+
+  @override
+  String get communityUnblockFailed => 'ブロックを解除できませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String communityYouBlocked(String name) {
+    return '$nameさんをブロックしています';
+  }
+
+  @override
+  String get communityYouBlockedBody => '共有内容をもう一度見るには、ブロックを解除してください。';
+
+  @override
+  String get communityReportRecipeTitle => 'このレシピを報告';
+
+  @override
+  String get communityReportSentTitle => '報告を送信しました';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'ありがとうございます。まもなく確認します。$nameさんをブロックして、共有内容を表示しないようにすることもできます。';
+  }
+
+  @override
+  String get communityReportNote => 'メモ（任意）';
+
+  @override
+  String get communityReportNoteHint => '問題の内容を書いていただくと、早く確認できます。';
+
+  @override
+  String get communityReportSend => '報告を送信';
+
+  @override
+  String get blockedPeople => 'ブロックした人';
+
+  @override
+  String get blockedPeopleIntro => 'これらの人がコミュニティで共有した内容は表示されません。';
+
+  @override
+  String get blockedPeopleEmpty => 'ブロックした人はいません。相手のページ、またはコミュニティで共有された内容のメニューからブロックできます。';
+
+  @override
+  String get blockedOnThisDevice => '今のところこの端末のみ';
+
+  @override
+  String get adminOpenAndReview => '開いて確認';
+
+  @override
+  String get adminBan => '利用停止';
+
+  @override
+  String get adminWarn => '警告';
+
+  @override
+  String adminBanTitle(String name) {
+    return '$nameさんを利用停止にしますか？';
+  }
+
+  @override
+  String get adminBanBody => 'すべての端末からサインアウトされ、再びサインインできなくなります。公開した内容はコミュニティで非表示になります。「対応済みのアカウント報告」から元に戻せます。';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '$nameさんに警告しますか？';
+  }
+
+  @override
+  String get adminWarnBody => '警告を記録して報告を完了します。アカウントと公開した内容はそのままです。';
+
+  @override
+  String adminBanned(String name) {
+    return '$nameさんを利用停止にしました';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return '$nameさんへの警告を記録しました';
+  }
+
+  @override
+  String get adminUnban => '利用停止を解除';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$nameさんは再びサインインできます';
+  }
+
+  @override
+  String get adminUnbanFailed => '利用停止を解除できませんでした。サーバーがまだ対応していない可能性があります。';
+
+  @override
+  String get adminHandledReports => '対応済みのアカウント報告';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '「$title」を削除しますか？';
+  }
+
+  @override
+  String get adminRemoveBody => 'コミュニティで誰にも表示されなくなります。すでに保存されたコピーは残ります。';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '「$title」を公開しました';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '「$title」を削除しました';
+  }
+
+  @override
+  String get adminLoadPartFailed => '一部を読み込めませんでした。更新してもう一度お試しください。';
+
+  @override
+  String get adminReasonNone => '理由の記載なし';
+
+  @override
+  String get adminReasonBadText => '許可されていない可能性のある言葉';
+
+  @override
+  String get adminReasonUserReport => 'ユーザーからの報告';
+
+  @override
+  String get adminReasonUnscanned => '写真は自動チェックされていません。判断する前に確認してください。';
+
+  @override
+  String get communityUpdateUnderReview => '保存しました。変更は審査中で、承認されると表示されます。';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件が審査中です：$titles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLiveExplained => '参加した人には変更がすぐに反映されます。リンクはオフにするまで使えます。';
+
+  @override
+  String get shareCopyExplained => '今の状態のコピーです。リンクを知っている人は24時間、開いて保存できます。後からの変更は含まれません。';
+
+  @override
+  String get shareNotesHint => 'オフの場合、自分のメモは共有されません。評価が共有されることはありません。';
+
+  @override
+  String get shareTurnOff => 'オフにする';
+
+  @override
+  String get shareLiveLinkOff => 'リンクをオフにしました。すでに参加している人はそのままです。';
+
+  @override
+  String get shareCopyLinkOff => 'リンクは使えなくなりました';
+
+  @override
+  String get shareTurnOffFailed => 'リンクをオフにできませんでした。まだ使える状態です。接続を確認してもう一度お試しください。';
+
+  @override
+  String get shareStop => '共有を停止';
+
+  @override
+  String shareStopTitle(String name) {
+    return '「$name」の共有を停止しますか？';
+  }
+
+  @override
+  String get shareStopBody => '招待リンクが使えなくなり、ほかの人はアクセスできなくなります。自分の端末からは何も削除されません。';
+
+  @override
+  String get shareStopFailed => '共有を完全には停止できませんでした。まだアクセスできる人がいる可能性があります。接続を確認してもう一度お試しください。';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '$nameさんを外しますか？';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'この人はアクセスできなくなります。戻ってこられないよう、招待リンクも使えなくなります。ほかの人を招待するには新しいリンクを作成してください。';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$nameさんはアクセスできなくなりました';
+  }
+
+  @override
+  String get shareRemoveFailed => '完全には外せませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get sharePermissionFailed => '権限を変更できませんでした。もう一度お試しください。';
+
+  @override
+  String get shareLoadFailed => 'アクセスできる人を読み込めませんでした。接続を確認してください。';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$countString時間使えます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => '共有中のリンク';
+
+  @override
+  String get myShareLinksEmpty => '今有効なリンクはありません。共有したリンクはここに表示され、オフにできます。';
+
+  @override
+  String get myShareLinksLive => 'ライブリンク';
+
+  @override
+  String get myShareLinksCopies => '一時リンク';
+
+  @override
+  String get familyLoadFailed => 'ファミリーを読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get familyActionFailed => 'うまくいかず、何も変更されていません。接続を確認してもう一度お試しください。';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$nameさんはファミリーが共有しているレシピ本とリストを使えなくなり、ファミリーも$nameさんのものを使えなくなります。家族のパントリーからも外れます。ファミリーコードが変わるため、戻るには新しい招待が必要です。';
+  }
+
+  @override
+  String get familyLeaveEnds => 'ファミリーが共有しているレシピ本とリストを使えなくなり、ファミリーもあなたのものを使えなくなります。家族のパントリーからも外れます。自分のレシピは残ります。戻るには招待が必要です。';
+
+  @override
+  String get familyDeleteEnds => '全員が外れます。互いに共有しているレシピ本とリスト、家族のパントリーは共有されなくなり、ファミリーコードも使えなくなります。各自のレシピは残ります。この操作は取り消せません。';
+
+  @override
+  String get premiumGet => 'プレミアムを購入';
+
+  @override
+  String get priceBeforePay => 'お支払いの前に価格が表示されます。';
+
+  @override
+  String get priceLoadAgain => '価格を再読み込み';
+
+  @override
+  String get purchaseNotAllowed => 'この端末またはストアアカウントでは購入がオフになっています。ストアの設定を確認してください。';
+
+  @override
+  String get purchaseUnavailable => '現在ストアでプレミアムを購入できません。後でもう一度お試しください。';
+
+  @override
+  String get purchaseOtherAccount => 'この購入は別のRecipe Spellbookアカウントのものです。使うにはそのアカウントでサインインしてください。';
+
+  @override
+  String get purchaseBusy => '別の購入を処理中です。少しお待ちください。';
+
+  @override
+  String get purchaseDidNotGoThrough => '購入が完了しませんでした。少し待ってもう一度お試しください。';
 }

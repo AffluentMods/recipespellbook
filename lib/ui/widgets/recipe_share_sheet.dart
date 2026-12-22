@@ -18,6 +18,7 @@ import '../../services/share_file.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import 'app_snackbar.dart';
+import 'share_link_dialogs.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/share_origin.dart';
 import 'sheet_chrome.dart';
@@ -152,13 +153,20 @@ class _RecipeShareSheet extends StatelessWidget {
 
     final origin = shareOrigin(context);
     Navigator.pop(context);
-    await _createAndShareLink(l10n, origin);
+    final linked = await ref.read(recipeDaoProvider).getLinkedRecipes(recipe.id);
+    if (!pageContext.mounted) return;
+    final includeNotes = await askOneTimeLink(
+      pageContext,
+      hasNotes: [recipe, ...linked].any((r) => r.notes?.trim().isNotEmpty ?? false),
+    );
+    if (includeNotes == null) return;
+    await _createAndShareLink(l10n, origin, includeNotes);
   }
 
   /// Makes the link and opens the share sheet with it. When it cannot be
   /// made, says so and offers to try again or to share the recipe as text,
   /// instead of quietly sharing only its title.
-  Future<void> _createAndShareLink(AppLocalizations l10n, Rect? origin) async {
+  Future<void> _createAndShareLink(AppLocalizations l10n, Rect? origin, bool includeNotes) async {
     // Loading shows on the ROOT overlay and dismiss() is context-independent
     // (static), so it is shown from the page and never guarded on mounted.
     AppSnackbar.loading(pageContext, l10n.generatingLink);
@@ -168,7 +176,7 @@ class _RecipeShareSheet extends StatelessWidget {
     try {
       // Photos go up a few at a time; ones not up in time are left out, so
       // a slow connection costs photos, not the link.
-      final snapshot = await ShareSnapshotBuilder(ref.read(databaseProvider)).recipe(recipe);
+      final snapshot = await ShareSnapshotBuilder(ref.read(databaseProvider), includeNotes: includeNotes).recipe(recipe);
       photosLeftOut = snapshot.photosLeftOut;
       link = await FamilyService.instance
           .createShareLink('recipe', recipe.id, snapshot: snapshot.data)
@@ -221,7 +229,7 @@ class _RecipeShareSheet extends StatelessWidget {
     );
     switch (choice) {
       case _LinkFailedChoice.retry:
-        await _createAndShareLink(l10n, origin);
+        await _createAndShareLink(l10n, origin, includeNotes);
       case _LinkFailedChoice.text:
         await _shareText(l10n, origin);
       case null:

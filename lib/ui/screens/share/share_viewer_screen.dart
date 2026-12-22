@@ -21,6 +21,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/macro_ring.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
 import '../../../theme/app_colors.dart';
 
@@ -489,13 +490,13 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
-        CircleAvatar(
+        PersonAvatar(
+          avatarUrl: avatarUrl,
+          name: sharedBy,
           radius: 16,
+          icon: Icons.person,
           backgroundColor: theme.colorScheme.primaryContainer,
-          backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty) ? NetworkImage(avatarUrl) : null,
-          child: (avatarUrl == null || avatarUrl.isEmpty)
-              ? Icon(Icons.person, size: 18, color: theme.colorScheme.onPrimaryContainer)
-              : null,
+          foregroundColor: theme.colorScheme.onPrimaryContainer,
         ),
         const SizedBox(width: 10),
         Expanded(

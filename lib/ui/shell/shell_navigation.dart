@@ -192,7 +192,7 @@ ShellDestination? destinationForLocation(String location) {
   if (path.startsWith('/planner')) return ShellDestination.planner;
   if (path.startsWith('/shopping')) return ShellDestination.shopping;
   if (path.startsWith('/community')) return ShellDestination.community;
-  if (path == '/settings/account') return ShellDestination.account;
+  if (path.startsWith('/settings/account')) return ShellDestination.account;
   if (path.startsWith('/settings') || path == '/about') {
     return ShellDestination.settings;
   }

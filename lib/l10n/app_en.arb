@@ -396,7 +396,8 @@
   "@cookbookRecipeCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -903,7 +904,8 @@
   "@countRecipes": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3909,7 +3911,8 @@
   "@countSaves": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -8524,7 +8527,8 @@
     "description": "Followers of a Community creator",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -8536,7 +8540,8 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -8554,7 +8559,8 @@
     "description": "Summary above your publications: how many, and all their saves (already formatted, for example 2,140 saves)",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "saves": {
         "type": "String"
@@ -9102,5 +9108,439 @@
   "cookModeVoiceHint": "Listening. Say next, back, stop, or timer 5 minutes",
   "@cookModeVoiceHint": {
     "description": "Cooking mode while listening: the words a cook can say, in the language of the app. They must be words the app understands (lib/utils/voice_commands.dart)."
+  },
+  "communitySignInToBlock": "Sign in to block someone",
+  "@communitySignInToBlock": {
+    "description": "Community: shown when a signed-out person tries to block someone."
+  },
+  "communityBlock": "Block",
+  "@communityBlock": {
+    "description": "Button that blocks a person in the Community."
+  },
+  "communityBlockPerson": "Block {name}",
+  "@communityBlockPerson": {
+    "description": "Menu item: block this person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBlockTitle": "Block {name}?",
+  "@communityBlockTitle": {
+    "description": "Title of the question before blocking a person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBlockBody": "Their cookbooks and recipes disappear from your Community, and you stop following each other. Recipes you already saved stay in your library. You can unblock them any time in your account.",
+  "@communityBlockBody": {
+    "description": "Question before blocking a person: what it does."
+  },
+  "communityBlocked": "{name} is blocked",
+  "@communityBlocked": {
+    "description": "Message after blocking a person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBlockedHereOnly": "{name} is hidden on this device. We could not save it to your account yet, so your other devices may still show what they share.",
+  "@communityBlockedHereOnly": {
+    "description": "Message after blocking a person when the server could not save it, so it only counts on this device. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityUnblock": "Unblock",
+  "@communityUnblock": {
+    "description": "Button that unblocks a person in the Community."
+  },
+  "communityUnblocked": "{name} is no longer blocked",
+  "@communityUnblocked": {
+    "description": "Message after unblocking a person. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityUnblockFailed": "Could not unblock. Check your connection and try again.",
+  "@communityUnblockFailed": {
+    "description": "Error when unblocking a person did not go through."
+  },
+  "communityYouBlocked": "You blocked {name}",
+  "@communityYouBlocked": {
+    "description": "Title in place of the page of a person you blocked. name: who.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityYouBlockedBody": "Unblock them to see what they share again.",
+  "@communityYouBlockedBody": {
+    "description": "Below the title in place of the page of a person you blocked."
+  },
+  "communityReportRecipeTitle": "Report this recipe",
+  "@communityReportRecipeTitle": {
+    "description": "Title of the report sheet for a recipe published on its own."
+  },
+  "communityReportSentTitle": "Report sent",
+  "@communityReportSentTitle": {
+    "description": "Title after a report was sent."
+  },
+  "communityReportSentBody": "Thank you. We will look at it soon. You can also block {name}, so you no longer see what they share.",
+  "@communityReportSentBody": {
+    "description": "After a report was sent: thanks, and the offer to block. name: the author.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityReportNote": "Note (optional)",
+  "@communityReportNote": {
+    "description": "Label of the optional text field in the report sheet."
+  },
+  "communityReportNoteHint": "Tell us what is wrong, so we find it faster.",
+  "@communityReportNoteHint": {
+    "description": "Help below the optional text field in the report sheet."
+  },
+  "communityReportSend": "Send report",
+  "@communityReportSend": {
+    "description": "Button that sends the report."
+  },
+  "blockedPeople": "Blocked people",
+  "@blockedPeople": {
+    "description": "Account page and page title: the people you blocked in the Community."
+  },
+  "blockedPeopleIntro": "You do not see what these people share in the Community.",
+  "@blockedPeopleIntro": {
+    "description": "Above the list of blocked people."
+  },
+  "blockedPeopleEmpty": "You have not blocked anyone. You can block someone from their page or from the menu of anything they shared in the Community.",
+  "@blockedPeopleEmpty": {
+    "description": "The page of blocked people when there are none."
+  },
+  "blockedOnThisDevice": "On this device only for now",
+  "@blockedOnThisDevice": {
+    "description": "Below a blocked person: the block is not saved to the account yet."
+  },
+  "adminOpenAndReview": "Open and review",
+  "@adminOpenAndReview": {
+    "description": "Moderation: button that opens what was published or the person's page."
+  },
+  "adminBan": "Ban",
+  "@adminBan": {
+    "description": "Moderation: button that bans an account."
+  },
+  "adminWarn": "Warn",
+  "@adminWarn": {
+    "description": "Moderation: button that records a warning for an account."
+  },
+  "adminBanTitle": "Ban {name}?",
+  "@adminBanTitle": {
+    "description": "Moderation: question before banning. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminBanBody": "They are signed out everywhere and cannot sign in again. What they published is hidden from the Community. You can undo this under Handled account reports.",
+  "@adminBanBody": {
+    "description": "Moderation: what a ban does."
+  },
+  "adminWarnTitle": "Warn {name}?",
+  "@adminWarnTitle": {
+    "description": "Moderation: question before recording a warning. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminWarnBody": "The report is closed with a warning on record. Their account and what they published stay as they are.",
+  "@adminWarnBody": {
+    "description": "Moderation: what a warning does."
+  },
+  "adminBanned": "{name} is banned",
+  "@adminBanned": {
+    "description": "Moderation: message after a ban. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminWarned": "Warning recorded for {name}",
+  "@adminWarned": {
+    "description": "Moderation: message after a warning. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUnban": "Lift ban",
+  "@adminUnban": {
+    "description": "Moderation: button that lifts a ban."
+  },
+  "adminUnbanned": "{name} can sign in again",
+  "@adminUnbanned": {
+    "description": "Moderation: message after a ban was lifted. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUnbanFailed": "Could not lift the ban. The server may not support this yet.",
+  "@adminUnbanFailed": {
+    "description": "Moderation: lifting a ban did not go through."
+  },
+  "adminHandledReports": "Handled account reports",
+  "@adminHandledReports": {
+    "description": "Moderation: heading of the account reports that were closed."
+  },
+  "adminRemoveTitle": "Remove \"{title}\"?",
+  "@adminRemoveTitle": {
+    "description": "Moderation: question before removing a publication. title: its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRemoveBody": "It disappears from the Community for everyone. Copies people already saved stay with them.",
+  "@adminRemoveBody": {
+    "description": "Moderation: what removing a publication does."
+  },
+  "adminApprovedItem": "\"{title}\" is published",
+  "@adminApprovedItem": {
+    "description": "Moderation: message after approving. title: the publication.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRemovedItem": "\"{title}\" was removed",
+  "@adminRemovedItem": {
+    "description": "Moderation: message after removing. title: the publication.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLoadPartFailed": "Some of this could not be loaded. Refresh to try again.",
+  "@adminLoadPartFailed": {
+    "description": "Moderation: some of the lists did not load."
+  },
+  "adminReasonNone": "No reason given",
+  "@adminReasonNone": {
+    "description": "Moderation: a report without a reason."
+  },
+  "adminReasonBadText": "Words that may not be allowed",
+  "@adminReasonBadText": {
+    "description": "Moderation: why something was flagged: its words."
+  },
+  "adminReasonUserReport": "Reported by someone",
+  "@adminReasonUserReport": {
+    "description": "Moderation: why something was flagged: a person reported it."
+  },
+  "adminReasonUnscanned": "The photos were not checked automatically. Look at them before you decide.",
+  "@adminReasonUnscanned": {
+    "description": "Moderation: why something was flagged: the photo check did not run."
+  },
+  "communityUpdateUnderReview": "Saved. Your change is under review and shows once it is approved.",
+  "@communityUpdateUnderReview": {
+    "description": "After changing something you published, when the change is held until someone looked at it."
+  },
+  "publicationsUpdateAllUnderReview": "{count, plural, =1{1 is under review: {titles}} other{{count} are under review: {titles}}}",
+  "@publicationsUpdateAllUnderReview": {
+    "description": "Summary after updating all publications: how many are held for review, and their titles.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLiveExplained": "People who join see your changes as you make them. The link works until you turn it off.",
+  "@shareLiveExplained": {
+    "description": "What a live share link is."
+  },
+  "shareCopyExplained": "A copy as it is right now. Anyone with the link can open and save it for 24 hours. Later changes are not in it.",
+  "@shareCopyExplained": {
+    "description": "What a one-time share link is."
+  },
+  "shareNotesHint": "Off: your own notes stay with you. Your rating is never shared.",
+  "@shareNotesHint": {
+    "description": "Under the switch to include own notes in a one-time link."
+  },
+  "shareTurnOff": "Turn off",
+  "@shareTurnOff": {
+    "description": "Button that makes a share link stop working."
+  },
+  "shareLiveLinkOff": "The link is off. People who already joined stay.",
+  "@shareLiveLinkOff": {
+    "description": "After turning a live link off."
+  },
+  "shareCopyLinkOff": "The link no longer works",
+  "@shareCopyLinkOff": {
+    "description": "After turning a one-time link off."
+  },
+  "shareTurnOffFailed": "Could not turn the link off. It still works. Check your connection and try again.",
+  "@shareTurnOffFailed": {
+    "description": "Turning a link off did not go through."
+  },
+  "shareStop": "Stop sharing",
+  "@shareStop": {
+    "description": "Button that ends all sharing of a cookbook or list."
+  },
+  "shareStopTitle": "Stop sharing \"{name}\"?",
+  "@shareStopTitle": {
+    "description": "Question before ending all sharing. name: the cookbook or list.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareStopBody": "The invite link stops working and everyone else loses access. Nothing is deleted from your own devices.",
+  "@shareStopBody": {
+    "description": "What ending all sharing does."
+  },
+  "shareStopFailed": "Could not stop sharing completely. Someone may still have access. Check your connection and try again.",
+  "@shareStopFailed": {
+    "description": "Ending all sharing did not fully go through."
+  },
+  "shareRemovePersonTitle": "Remove {name}?",
+  "@shareRemovePersonTitle": {
+    "description": "Question before taking a person off something shared. name: the person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRemovePersonBody": "They lose access. The invite link stops working too, so they cannot come back with it. Create a new link to invite others.",
+  "@shareRemovePersonBody": {
+    "description": "What taking a person off something shared does."
+  },
+  "sharePersonRemoved": "{name} no longer has access",
+  "@sharePersonRemoved": {
+    "description": "After taking a person off something shared. name: the person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRemoveFailed": "Could not remove them completely. Check your connection and try again.",
+  "@shareRemoveFailed": {
+    "description": "Taking a person off something shared did not fully go through."
+  },
+  "sharePermissionFailed": "Could not change the permission. Try again.",
+  "@sharePermissionFailed": {
+    "description": "Changing what a person may do did not go through."
+  },
+  "shareLoadFailed": "Could not load who has access. Check your connection.",
+  "@shareLoadFailed": {
+    "description": "The people and links of something shared did not load."
+  },
+  "shareHoursLeft": "{count, plural, =1{Works for 1 more hour} other{Works for {count} more hours}}",
+  "@shareHoursLeft": {
+    "description": "Time a one-time link still works.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "myShareLinks": "My shared links",
+  "@myShareLinks": {
+    "description": "Page with every share link that works now."
+  },
+  "myShareLinksEmpty": "No links are out right now. Links you share show here, so you can turn them off.",
+  "@myShareLinksEmpty": {
+    "description": "No share links work now."
+  },
+  "myShareLinksLive": "Live links",
+  "@myShareLinksLive": {
+    "description": "Heading above live share links."
+  },
+  "myShareLinksCopies": "One-time links",
+  "@myShareLinksCopies": {
+    "description": "Heading above one-time share links."
+  },
+  "familyLoadFailed": "Could not load your family. Check your connection and try again.",
+  "@familyLoadFailed": {
+    "description": "The family page could not find out whether there is a family."
+  },
+  "familyActionFailed": "That did not work and nothing changed. Check your connection and try again.",
+  "@familyActionFailed": {
+    "description": "Renaming, removing, leaving, deleting or a new code did not go through."
+  },
+  "familyRemoveEnds": "{name} loses the cookbooks and lists the family shares with them, and the family loses theirs. They leave the family pantry too. The family code changes, so they need a new invite to come back.",
+  "@familyRemoveEnds": {
+    "description": "What removing a person from the family ends. name: the person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyLeaveEnds": "You lose the cookbooks and lists the family shares with you, and they lose yours. You also leave the family pantry. Your own recipes stay with you. To come back you need an invite.",
+  "@familyLeaveEnds": {
+    "description": "What leaving the family ends."
+  },
+  "familyDeleteEnds": "Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.",
+  "@familyDeleteEnds": {
+    "description": "What deleting the family ends."
+  },
+  "premiumGet": "Get Premium",
+  "@premiumGet": {
+    "description": "Button that buys Premium when the price is not known here."
+  },
+  "priceBeforePay": "You see the price before you pay.",
+  "@priceBeforePay": {
+    "description": "Shown instead of the price when it is not known here."
+  },
+  "priceLoadAgain": "Load the price again",
+  "@priceLoadAgain": {
+    "description": "Button that asks the store for the price again."
+  },
+  "purchaseNotAllowed": "Purchases are turned off on this device or for this store account. Check the store settings.",
+  "@purchaseNotAllowed": {
+    "description": "Purchases are turned off."
+  },
+  "purchaseUnavailable": "The store cannot sell Premium right now. Try again later.",
+  "@purchaseUnavailable": {
+    "description": "The store does not sell it now."
+  },
+  "purchaseOtherAccount": "This purchase belongs to another Recipe Spellbook account. Sign in with that one to use it.",
+  "@purchaseOtherAccount": {
+    "description": "The purchase was made with another account of this app."
+  },
+  "purchaseBusy": "Another purchase is still going on. Give it a moment.",
+  "@purchaseBusy": {
+    "description": "Another purchase is under way."
+  },
+  "purchaseDidNotGoThrough": "The purchase did not go through. Try again in a moment.",
+  "@purchaseDidNotGoThrough": {
+    "description": "The purchase failed for a reason the store did not explain."
   }
 }

@@ -267,11 +267,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // Identify user in RevenueCat first, THEN set backend tier.
       // login() may reset tier to free if RC can't verify purchases,
       // so setTierFromBackend() must come after to override.
-      RevenueCatService.instance.login(user.id).then((_) {
-        RevenueCatService.instance.setTierFromBackend(user.tier);
-      }).catchError((Object e) {
+      void setTier() {
+        final now = _service.currentUser;
+        if (now?.id != user.id) return; // signed out or someone else by now
+        RevenueCatService.instance.setTierFromBackend(now!.tier);
+      }
+
+      RevenueCatService.instance.login(user.id).then((_) => setTier()).catchError((Object e) {
         debugPrint('[Auth] RevenueCat login failed: $e');
-        RevenueCatService.instance.setTierFromBackend(user.tier);
+        setTier();
       });
     }
   }

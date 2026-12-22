@@ -13,6 +13,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/family_invite_sheet.dart';
 import '../../widgets/join_with_link_dialog.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
@@ -31,6 +32,9 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
   final _family = FamilyService.instance;
   FamilyInfo? _info;
   bool _loading = true;
+
+  /// It is not known whether there is a family.
+  bool _loadFailed = false;
   bool _pantryBusy = false;
 
   @override
@@ -41,8 +45,26 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final info = await _family.getFamily();
-    if (mounted) setState(() { _info = info; _loading = false; });
+    final result = await _family.loadFamily();
+    if (!mounted) return;
+    setState(() {
+      _info = result.family;
+      _loadFailed = result.failed && AuthService.instance.isSignedIn;
+      _loading = false;
+    });
+  }
+
+  /// Shows how the family stands after [action], and how it went.
+  Future<void> _finish(Future<bool> action, {String? success, required String failure}) async {
+    final ok = await action;
+    if (!mounted) return;
+    await _load();
+    if (!mounted) return;
+    if (!ok) {
+      AppSnackbar.error(context, failure);
+    } else if (success != null) {
+      AppSnackbar.success(context, success);
+    }
   }
 
   @override
@@ -52,12 +74,33 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     return Scaffold(
       backgroundColor: context.appColors.surface,
       appBar: touchAppBar(context, l10n.familySharing),
-      bottomNavigationBar: _loading || _info != null ? null : _noFamilyBar(l10n),
+      bottomNavigationBar: _loading || _loadFailed || _info != null ? null : _noFamilyBar(l10n),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _info == null
-          ? _buildNoFamily(theme)
+          ? (_loadFailed ? _buildLoadFailed() : _buildNoFamily(theme))
           : _buildFamilyView(theme),
+    );
+  }
+
+  Widget _buildLoadFailed() {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Space.xxl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.familyLoadFailed,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, height: 1.4, color: context.appColors.textSecondary),
+            ),
+            const SizedBox(height: Space.lg),
+            FilledButton.tonal(onPressed: _load, child: Text(l10n.actionRetry)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -344,12 +387,11 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                   ),
                   if (info.isOwner)
                     TextButton(
-                      onPressed: () async {
-                        final code = await _family.regenerateInviteCode();
-                        if (code == null) return;
-                        await _load();
-                        if (mounted) AppSnackbar.success(context, l10n.familyNewCodeGenerated);
-                      },
+                      onPressed: () => _finish(
+                        _family.regenerateInviteCode().then((code) => code != null),
+                        success: l10n.familyNewCodeGenerated,
+                        failure: l10n.familyActionFailed,
+                      ),
                       child: Text(l10n.familyRegenerateCode),
                     ),
                 ],
@@ -413,13 +455,12 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm + 2, Space.sm, Space.sm + 2),
       child: Row(
         children: [
-          CircleAvatar(
+          PersonAvatar(
+            avatarUrl: member.avatarUrl,
+            name: member.displayName,
+            radius: 20,
             backgroundColor: c.selectedFill,
             foregroundColor: c.accentText,
-            backgroundImage: member.avatarUrl != null ? NetworkImage(member.avatarUrl!) : null,
-            child: member.avatarUrl == null && member.displayName.isNotEmpty
-                ? Text(member.displayName.characters.first.toUpperCase())
-                : null,
           ),
           const SizedBox(width: Space.md),
           Expanded(
@@ -551,8 +592,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
           final name = controller.text.trim();
           if (name.isEmpty) return;
           Navigator.pop(ctx);
-          await _family.updateName(name);
-          await _load();
+          await _finish(_family.updateName(name), failure: l10n.familyActionFailed);
         }, child: Text(l10n.actionSave)),
       ],
     ));
@@ -562,14 +602,14 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     final l10n = AppLocalizations.of(context)!;
     showDialog(context: context, builder: (ctx) => AlertDialog(
       title: Text(l10n.familyRemoveMember),
-      content: Text(l10n.familyRemoveMemberConfirm(member.displayName)),
+      content: SingleChildScrollView(child: Text(l10n.familyRemoveEnds(member.displayName))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
         FilledButton(
           onPressed: () async {
             Navigator.pop(ctx);
-            final ok = await _family.removeMember(member.userId);
-            if (ok) { await _load(); if (mounted) AppSnackbar.success(context, l10n.familyMemberRemoved(member.displayName)); }
+            await _finish(_family.removeMember(member.userId),
+                success: l10n.familyMemberRemoved(member.displayName), failure: l10n.familyActionFailed);
           },
           style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
           child: Text(l10n.actionRemove),
@@ -582,14 +622,13 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     final l10n = AppLocalizations.of(context)!;
     showDialog(context: context, builder: (ctx) => AlertDialog(
       title: Text(l10n.familyLeave),
-      content: Text(l10n.familyLeaveConfirm),
+      content: SingleChildScrollView(child: Text(l10n.familyLeaveEnds)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
         FilledButton(
           onPressed: () async {
             Navigator.pop(ctx);
-            final ok = await _family.leaveFamily();
-            if (ok) { await _load(); if (mounted) AppSnackbar.success(context, l10n.familyLeft); }
+            await _finish(_family.leaveFamily(), success: l10n.familyLeft, failure: l10n.familyActionFailed);
           },
           style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
           child: Text(l10n.familyLeaveAction),
@@ -602,14 +641,13 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     final l10n = AppLocalizations.of(context)!;
     showDialog(context: context, builder: (ctx) => AlertDialog(
       title: Text(l10n.familyDelete),
-      content: Text(l10n.familyDeleteConfirm),
+      content: SingleChildScrollView(child: Text(l10n.familyDeleteEnds)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
         FilledButton(
           onPressed: () async {
             Navigator.pop(ctx);
-            final ok = await _family.deleteFamily();
-            if (ok) { await _load(); if (mounted) AppSnackbar.success(context, l10n.familyDeleted); }
+            await _finish(_family.deleteFamily(), success: l10n.familyDeleted, failure: l10n.familyActionFailed);
           },
           style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
           child: Text(l10n.actionDelete),

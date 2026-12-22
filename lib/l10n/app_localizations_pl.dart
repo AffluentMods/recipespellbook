@@ -7411,12 +7411,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count zapisu',
-      many: '$count zapisów',
-      few: '$count zapisy',
+      other: '$countString zapisu',
+      many: '$countString zapisów',
+      few: '$countString zapisy',
       one: '1 zapis',
     );
     return '$_temp0';
@@ -14087,10 +14090,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count obserwujących',
+      other: '$countString obserwujących',
       one: '1 obserwujący',
     );
     return '$_temp0';
@@ -14098,10 +14104,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ocena $rating od $count osób',
+      other: 'ocena $rating od $countString osób',
       one: 'ocena $rating od 1 osoby',
     );
     return '$_temp0';
@@ -14114,10 +14123,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Opublikowano: $count, łącznie $saves',
+      other: 'Opublikowano: $countString, łącznie $saves',
     );
     return '$_temp0';
   }
@@ -14510,4 +14522,308 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get cookModeVoiceHint => 'Słucham. Powiedz dalej, wstecz, stop lub minutnik 5 minut';
+
+  @override
+  String get communitySignInToBlock => 'Zaloguj się, aby kogoś zablokować';
+
+  @override
+  String get communityBlock => 'Zablokuj';
+
+  @override
+  String communityBlockPerson(String name) {
+    return 'Zablokuj: $name';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return 'Zablokować: $name?';
+  }
+
+  @override
+  String get communityBlockBody => 'Książki kucharskie i przepisy tej osoby znikną z Twojej Społeczności, a wy przestaniecie się obserwować. Zapisane już przepisy zostaną w Twojej bibliotece. Możesz odblokować tę osobę w dowolnej chwili na swoim koncie.';
+
+  @override
+  String communityBlocked(String name) {
+    return 'Zablokowano: $name';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$name: ukryto na tym urządzeniu. Nie udało się jeszcze zapisać tego na Twoim koncie, więc inne urządzenia mogą nadal pokazywać publikacje tej osoby.';
+  }
+
+  @override
+  String get communityUnblock => 'Odblokuj';
+
+  @override
+  String communityUnblocked(String name) {
+    return 'Odblokowano: $name';
+  }
+
+  @override
+  String get communityUnblockFailed => 'Nie udało się odblokować. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String communityYouBlocked(String name) {
+    return 'Zablokowano: $name';
+  }
+
+  @override
+  String get communityYouBlockedBody => 'Odblokuj tę osobę, aby znów widzieć jej publikacje.';
+
+  @override
+  String get communityReportRecipeTitle => 'Zgłoś ten przepis';
+
+  @override
+  String get communityReportSentTitle => 'Zgłoszenie wysłane';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'Dziękujemy. Wkrótce to sprawdzimy. Możesz też zablokować tę osobę ($name), aby nie widzieć jej publikacji.';
+  }
+
+  @override
+  String get communityReportNote => 'Uwaga (opcjonalnie)';
+
+  @override
+  String get communityReportNoteHint => 'Napisz, co jest nie tak, a szybciej to znajdziemy.';
+
+  @override
+  String get communityReportSend => 'Wyślij zgłoszenie';
+
+  @override
+  String get blockedPeople => 'Zablokowane osoby';
+
+  @override
+  String get blockedPeopleIntro => 'Nie widzisz tego, co te osoby udostępniają w Społeczności.';
+
+  @override
+  String get blockedPeopleEmpty => 'Nikogo nie zablokowano. Możesz zablokować osobę na jej stronie lub w menu tego, co udostępniła w Społeczności.';
+
+  @override
+  String get blockedOnThisDevice => 'Na razie tylko na tym urządzeniu';
+
+  @override
+  String get adminOpenAndReview => 'Otwórz i sprawdź';
+
+  @override
+  String get adminBan => 'Zbanuj';
+
+  @override
+  String get adminWarn => 'Ostrzeż';
+
+  @override
+  String adminBanTitle(String name) {
+    return 'Zbanować: $name?';
+  }
+
+  @override
+  String get adminBanBody => 'Ta osoba zostanie wszędzie wylogowana i nie zaloguje się ponownie. Jej publikacje zostaną ukryte w Społeczności. Możesz to cofnąć w sekcji Rozpatrzone zgłoszenia kont.';
+
+  @override
+  String adminWarnTitle(String name) {
+    return 'Ostrzec: $name?';
+  }
+
+  @override
+  String get adminWarnBody => 'Zgłoszenie zostanie zamknięte z odnotowanym ostrzeżeniem. Konto i publikacje pozostaną bez zmian.';
+
+  @override
+  String adminBanned(String name) {
+    return 'Zbanowano: $name';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return 'Odnotowano ostrzeżenie: $name';
+  }
+
+  @override
+  String get adminUnban => 'Zdejmij bana';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name: logowanie znów możliwe';
+  }
+
+  @override
+  String get adminUnbanFailed => 'Nie udało się zdjąć bana. Serwer może jeszcze tego nie obsługiwać.';
+
+  @override
+  String get adminHandledReports => 'Rozpatrzone zgłoszenia kont';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return 'Usunąć „$title”?';
+  }
+
+  @override
+  String get adminRemoveBody => 'Zniknie ze Społeczności dla wszystkich. Zapisane już kopie pozostaną.';
+
+  @override
+  String adminApprovedItem(String title) {
+    return 'Opublikowano „$title”';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return 'Usunięto „$title”';
+  }
+
+  @override
+  String get adminLoadPartFailed => 'Części nie udało się wczytać. Odśwież, aby spróbować ponownie.';
+
+  @override
+  String get adminReasonNone => 'Nie podano powodu';
+
+  @override
+  String get adminReasonBadText => 'Słowa, które mogą być niedozwolone';
+
+  @override
+  String get adminReasonUserReport => 'Zgłoszone przez użytkownika';
+
+  @override
+  String get adminReasonUnscanned => 'Zdjęcia nie zostały sprawdzone automatycznie. Obejrzyj je przed podjęciem decyzji.';
+
+  @override
+  String get communityUpdateUnderReview => 'Zapisano. Zmiana czeka na sprawdzenie i pojawi się po zatwierdzeniu.';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString w trakcie sprawdzania: $titles',
+      one: '1 w trakcie sprawdzania: $titles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLiveExplained => 'Kto dołączy, widzi twoje zmiany na bieżąco. Link działa, dopóki go nie wyłączysz.';
+
+  @override
+  String get shareCopyExplained => 'Kopia w obecnym stanie. Każdy, kto ma link, może ją otworzyć i zapisać przez 24 godziny. Późniejsze zmiany do niej nie trafią.';
+
+  @override
+  String get shareNotesHint => 'Wyłączone: twoje notatki zostają u ciebie. Twoja ocena nigdy nie jest udostępniana.';
+
+  @override
+  String get shareTurnOff => 'Wyłącz';
+
+  @override
+  String get shareLiveLinkOff => 'Link jest wyłączony. Osoby, które już dołączyły, zostają.';
+
+  @override
+  String get shareCopyLinkOff => 'Link już nie działa';
+
+  @override
+  String get shareTurnOffFailed => 'Nie udało się wyłączyć linku, nadal działa. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get shareStop => 'Zakończ udostępnianie';
+
+  @override
+  String shareStopTitle(String name) {
+    return 'Zakończyć udostępnianie „$name”?';
+  }
+
+  @override
+  String get shareStopBody => 'Link z zaproszeniem przestanie działać, a pozostałe osoby stracą dostęp. Z twoich urządzeń nic nie zniknie.';
+
+  @override
+  String get shareStopFailed => 'Nie udało się w pełni zakończyć udostępniania. Ktoś może nadal mieć dostęp. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return 'Usunąć: $name?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'Ta osoba straci dostęp. Link z zaproszeniem też przestanie działać, żeby nie mogła przez niego wrócić. Aby zaprosić innych, utwórz nowy link.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name nie ma już dostępu';
+  }
+
+  @override
+  String get shareRemoveFailed => 'Nie udało się w pełni usunąć tej osoby. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get sharePermissionFailed => 'Nie udało się zmienić uprawnień. Spróbuj ponownie.';
+
+  @override
+  String get shareLoadFailed => 'Nie udało się wczytać, kto ma dostęp. Sprawdź połączenie.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Działa jeszcze $countString godzin',
+      few: 'Działa jeszcze $countString godziny',
+      one: 'Działa jeszcze 1 godzinę',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'Moje udostępnione linki';
+
+  @override
+  String get myShareLinksEmpty => 'Teraz nie ma aktywnych linków. Udostępnione linki pojawią się tutaj i możesz je wyłączyć.';
+
+  @override
+  String get myShareLinksLive => 'Linki na żywo';
+
+  @override
+  String get myShareLinksCopies => 'Linki jednorazowe';
+
+  @override
+  String get familyLoadFailed => 'Nie udało się wczytać rodziny. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get familyActionFailed => 'Nie udało się i nic się nie zmieniło. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name straci książki kucharskie i listy udostępniane przez rodzinę, a rodzina straci te od tej osoby. Skończy się też wspólna spiżarnia. Kod rodziny się zmieni, więc do powrotu potrzebne będzie nowe zaproszenie.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Stracisz książki kucharskie i listy, które udostępnia ci rodzina, a ona straci twoje. Opuścisz też wspólną spiżarnię. Własne przepisy zostaną u ciebie. Aby wrócić, potrzebujesz zaproszenia.';
+
+  @override
+  String get familyDeleteEnds => 'Wszyscy zostaną usunięci. Wspólne książki kucharskie, listy i spiżarnia przestaną być udostępniane, a kod rodziny przestanie działać. Każdy zachowa własne przepisy. Tego nie można cofnąć.';
+
+  @override
+  String get premiumGet => 'Kup Premium';
+
+  @override
+  String get priceBeforePay => 'Cenę zobaczysz przed zapłatą.';
+
+  @override
+  String get priceLoadAgain => 'Wczytaj cenę ponownie';
+
+  @override
+  String get purchaseNotAllowed => 'Zakupy są wyłączone na tym urządzeniu lub koncie sklepu. Sprawdź ustawienia sklepu.';
+
+  @override
+  String get purchaseUnavailable => 'Sklep nie może teraz sprzedać Premium. Spróbuj później.';
+
+  @override
+  String get purchaseOtherAccount => 'Ten zakup należy do innego konta Recipe Spellbook. Zaloguj się na nie, aby z niego skorzystać.';
+
+  @override
+  String get purchaseBusy => 'Trwa inny zakup. Poczekaj chwilę.';
+
+  @override
+  String get purchaseDidNotGoThrough => 'Zakup nie doszedł do skutku. Spróbuj ponownie za chwilę.';
 }

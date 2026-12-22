@@ -7301,10 +7301,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count keer opgeslagen',
+      other: '$countString keer opgeslagen',
       one: '1 keer opgeslagen',
     );
     return '$_temp0';
@@ -13845,10 +13848,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count volgers',
+      other: '$countString volgers',
       one: '1 volger',
     );
     return '$_temp0';
@@ -13856,10 +13862,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'beoordeeld met $rating door $count mensen',
+      other: 'beoordeeld met $rating door $countString mensen',
       one: 'beoordeeld met $rating door 1 persoon',
     );
     return '$_temp0';
@@ -13872,10 +13881,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count gepubliceerd, $saves in totaal',
+      other: '$countString gepubliceerd, $saves in totaal',
     );
     return '$_temp0';
   }
@@ -14266,4 +14278,307 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cookModeVoiceHint => 'Ik luister. Zeg volgende, terug, stop of timer 5 minuten';
+
+  @override
+  String get communitySignInToBlock => 'Log in om iemand te blokkeren';
+
+  @override
+  String get communityBlock => 'Blokkeren';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '$name blokkeren';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '$name blokkeren?';
+  }
+
+  @override
+  String get communityBlockBody => 'De kookboeken en recepten van deze persoon verdwijnen uit je Community en jullie volgen elkaar niet meer. Recepten die je al hebt opgeslagen blijven in je bibliotheek. Je kunt de blokkering altijd opheffen in je account.';
+
+  @override
+  String communityBlocked(String name) {
+    return '$name is geblokkeerd';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '$name is op dit apparaat verborgen. We konden dit nog niet in je account opslaan, dus je andere apparaten tonen misschien nog wat deze persoon deelt.';
+  }
+
+  @override
+  String get communityUnblock => 'Deblokkeren';
+
+  @override
+  String communityUnblocked(String name) {
+    return '$name is niet meer geblokkeerd';
+  }
+
+  @override
+  String get communityUnblockFailed => 'Deblokkeren is niet gelukt. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String communityYouBlocked(String name) {
+    return 'Je hebt $name geblokkeerd';
+  }
+
+  @override
+  String get communityYouBlockedBody => 'Hef de blokkering op om weer te zien wat deze persoon deelt.';
+
+  @override
+  String get communityReportRecipeTitle => 'Dit recept melden';
+
+  @override
+  String get communityReportSentTitle => 'Melding verstuurd';
+
+  @override
+  String communityReportSentBody(String name) {
+    return 'Bedankt. We bekijken het snel. Je kunt $name ook blokkeren, dan zie je niet meer wat deze persoon deelt.';
+  }
+
+  @override
+  String get communityReportNote => 'Notitie (optioneel)';
+
+  @override
+  String get communityReportNoteHint => 'Vertel ons wat er mis is, dan vinden we het sneller.';
+
+  @override
+  String get communityReportSend => 'Melding versturen';
+
+  @override
+  String get blockedPeople => 'Geblokkeerde personen';
+
+  @override
+  String get blockedPeopleIntro => 'Je ziet niet wat deze personen in de Community delen.';
+
+  @override
+  String get blockedPeopleEmpty => 'Je hebt niemand geblokkeerd. Je kunt iemand blokkeren op de profielpagina of via het menu van iets dat in de Community is gedeeld.';
+
+  @override
+  String get blockedOnThisDevice => 'Voorlopig alleen op dit apparaat';
+
+  @override
+  String get adminOpenAndReview => 'Openen en bekijken';
+
+  @override
+  String get adminBan => 'Verbannen';
+
+  @override
+  String get adminWarn => 'Waarschuwen';
+
+  @override
+  String adminBanTitle(String name) {
+    return '$name verbannen?';
+  }
+
+  @override
+  String get adminBanBody => 'Deze persoon wordt overal uitgelogd en kan niet meer inloggen. Wat is gepubliceerd wordt verborgen in de Community. Je kunt dit ongedaan maken bij Afgehandelde accountmeldingen.';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '$name waarschuwen?';
+  }
+
+  @override
+  String get adminWarnBody => 'De melding wordt gesloten met een genoteerde waarschuwing. Het account en de publicaties blijven zoals ze zijn.';
+
+  @override
+  String adminBanned(String name) {
+    return '$name is verbannen';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return 'Waarschuwing genoteerd voor $name';
+  }
+
+  @override
+  String get adminUnban => 'Ban opheffen';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name kan weer inloggen';
+  }
+
+  @override
+  String get adminUnbanFailed => 'De ban kon niet worden opgeheven. Misschien ondersteunt de server dit nog niet.';
+
+  @override
+  String get adminHandledReports => 'Afgehandelde accountmeldingen';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '\"$title\" verwijderen?';
+  }
+
+  @override
+  String get adminRemoveBody => 'Het verdwijnt voor iedereen uit de Community. Al opgeslagen kopieën blijven bestaan.';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '\"$title\" is gepubliceerd';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '\"$title\" is verwijderd';
+  }
+
+  @override
+  String get adminLoadPartFailed => 'Een deel kon niet worden geladen. Vernieuw om het opnieuw te proberen.';
+
+  @override
+  String get adminReasonNone => 'Geen reden opgegeven';
+
+  @override
+  String get adminReasonBadText => 'Woorden die misschien niet mogen';
+
+  @override
+  String get adminReasonUserReport => 'Door iemand gemeld';
+
+  @override
+  String get adminReasonUnscanned => 'De foto\'s zijn niet automatisch gecontroleerd. Bekijk ze voordat je beslist.';
+
+  @override
+  String get communityUpdateUnderReview => 'Opgeslagen. Je wijziging wordt bekeken en verschijnt na goedkeuring.';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString worden bekeken: $titles',
+      one: '1 wordt bekeken: $titles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLiveExplained => 'Wie meedoet, ziet je wijzigingen meteen. De link werkt tot je hem uitzet.';
+
+  @override
+  String get shareCopyExplained => 'Een kopie zoals het nu is. Iedereen met de link kan die 24 uur openen en bewaren. Latere wijzigingen zitten er niet in.';
+
+  @override
+  String get shareNotesHint => 'Uit: je eigen notities blijven bij jou. Je beoordeling wordt nooit gedeeld.';
+
+  @override
+  String get shareTurnOff => 'Uitzetten';
+
+  @override
+  String get shareLiveLinkOff => 'De link staat uit. Wie al meedoet, blijft.';
+
+  @override
+  String get shareCopyLinkOff => 'De link werkt niet meer';
+
+  @override
+  String get shareTurnOffFailed => 'De link kon niet worden uitgezet en werkt nog. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get shareStop => 'Stoppen met delen';
+
+  @override
+  String shareStopTitle(String name) {
+    return 'Stoppen met delen van \"$name\"?';
+  }
+
+  @override
+  String get shareStopBody => 'De uitnodigingslink werkt niet meer en alle anderen verliezen toegang. Van je eigen apparaten wordt niets verwijderd.';
+
+  @override
+  String get shareStopFailed => 'Delen kon niet helemaal worden gestopt. Misschien heeft iemand nog toegang. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '$name verwijderen?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'Deze persoon verliest toegang. De uitnodigingslink werkt ook niet meer, zodat die er niet mee terug kan. Maak een nieuwe link om anderen uit te nodigen.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name heeft geen toegang meer';
+  }
+
+  @override
+  String get shareRemoveFailed => 'Deze persoon kon niet helemaal worden verwijderd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get sharePermissionFailed => 'De toestemming kon niet worden gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get shareLoadFailed => 'Kan niet laden wie toegang heeft. Controleer je verbinding.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Werkt nog $countString uur',
+      one: 'Werkt nog 1 uur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'Mijn gedeelde links';
+
+  @override
+  String get myShareLinksEmpty => 'Er zijn nu geen links actief. Links die je deelt staan hier, zodat je ze kunt uitzetten.';
+
+  @override
+  String get myShareLinksLive => 'Live links';
+
+  @override
+  String get myShareLinksCopies => 'Eenmalige links';
+
+  @override
+  String get familyLoadFailed => 'Je gezin kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get familyActionFailed => 'Dat is niet gelukt en er is niets veranderd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name verliest de kookboeken en lijsten die het gezin deelt, en het gezin verliest die van $name. Ook de gedeelde voorraadkast stopt. De gezinscode verandert, dus voor terugkeer is een nieuwe uitnodiging nodig.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Je verliest de kookboeken en lijsten die het gezin met je deelt, en zij verliezen die van jou. Ook de gedeelde voorraadkast stopt voor je. Je eigen recepten houd je. Om terug te komen heb je een uitnodiging nodig.';
+
+  @override
+  String get familyDeleteEnds => 'Iedereen wordt verwijderd. De kookboeken en lijsten die jullie met elkaar delen en de gedeelde voorraadkast worden niet meer gedeeld, en de gezinscode werkt niet meer. Iedereen houdt de eigen recepten. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get premiumGet => 'Premium kopen';
+
+  @override
+  String get priceBeforePay => 'Je ziet de prijs voordat je betaalt.';
+
+  @override
+  String get priceLoadAgain => 'Prijs opnieuw laden';
+
+  @override
+  String get purchaseNotAllowed => 'Aankopen staan uit op dit apparaat of voor dit winkelaccount. Controleer de winkelinstellingen.';
+
+  @override
+  String get purchaseUnavailable => 'De winkel kan Premium nu niet verkopen. Probeer het later opnieuw.';
+
+  @override
+  String get purchaseOtherAccount => 'Deze aankoop hoort bij een ander Recipe Spellbook account. Log daarmee in om die te gebruiken.';
+
+  @override
+  String get purchaseBusy => 'Er loopt nog een andere aankoop. Wacht even.';
+
+  @override
+  String get purchaseDidNotGoThrough => 'De aankoop is niet gelukt. Probeer het zo nog eens.';
 }

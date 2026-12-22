@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../utils/avatar_url.dart';
 import '../../../utils/native_file_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +33,7 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/share_link_dialogs.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/app_controls.dart';
 import '../../../theme/tokens.dart';
@@ -606,7 +608,7 @@ class _CookbookGrid extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.link),
               title: Text(l10n.oneTimeLink),
-              subtitle: Text(l10n.oneTimeLinkDescription),
+              subtitle: Text(l10n.shareCopyExplained),
               onTap: () {
                 Navigator.pop(ctx);
                 _createOneTimeLink(context, ref, cookbook);
@@ -616,8 +618,8 @@ class _CookbookGrid extends ConsumerWidget {
             // ── Family Share ──
             ListTile(
               leading: const Icon(Icons.family_restroom),
-              title: Text(l10n.familyShare),
-              subtitle: Text(l10n.familyShareDescription),
+              title: Text(l10n.familySheetCollaborateLive),
+              subtitle: Text(l10n.shareLiveExplained),
               trailing: _isFamilyTierUnlocked(ref)
                   ? null
                   : Icon(Icons.star, size: 16, color: Theme.of(context).accentText),
@@ -667,12 +669,18 @@ class _CookbookGrid extends ConsumerWidget {
       return;
     }
 
+    final recipes = await ref.read(recipeDaoProvider).getRecipesForCookbook(cookbook.id);
+    if (!context.mounted) return;
+    final includeNotes =
+        await askOneTimeLink(context, hasNotes: recipes.any((r) => r.notes?.trim().isNotEmpty ?? false));
+    if (includeNotes == null || !context.mounted) return;
+
     AppSnackbar.loading(context, AppLocalizations.of(context)!.generatingLink);
 
     try {
       // The link carries a copy of the cookbook (recipes and photos), so it
       // works without cloud sync and shows the cookbook as it is now.
-      final result = await createCookbookShareLink(ref.read(databaseProvider), cookbook);
+      final result = await createCookbookShareLink(ref.read(databaseProvider), cookbook, includeNotes: includeNotes);
       if (!context.mounted) return;
       AppSnackbar.dismiss(context);
 
@@ -1434,7 +1442,8 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasImg = member.avatarUrl != null && member.avatarUrl!.isNotEmpty;
+    final picture = avatarImage(member.avatarUrl);
+    final hasImg = picture != null;
     return Container(
       width: size,
       height: size,
@@ -1443,7 +1452,7 @@ class _Avatar extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         border: Border.all(color: borderColor ?? theme.colorScheme.surface, width: 2),
         image: hasImg
-            ? DecorationImage(image: NetworkImage(member.avatarUrl!), fit: BoxFit.cover)
+            ? DecorationImage(image: picture, fit: BoxFit.cover)
             : null,
       ),
       alignment: Alignment.center,

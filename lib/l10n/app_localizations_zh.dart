@@ -7208,10 +7208,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 次收藏',
+      other: '$countString 次收藏',
     );
     return '$_temp0';
   }
@@ -13662,20 +13665,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 位粉丝',
+      other: '$countString 位粉丝',
     );
     return '$_temp0';
   }
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 人评分，平均 $rating',
+      other: '$countString 人评分，平均 $rating',
     );
     return '$_temp0';
   }
@@ -13687,10 +13696,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已发布 $count 个，共 $saves',
+      other: '已发布 $countString 个，共 $saves',
     );
     return '$_temp0';
   }
@@ -14078,4 +14090,305 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cookModeVoiceHint => '正在聆听。请说“下一步”“返回”“停止”或“计时5分钟”';
+
+  @override
+  String get communitySignInToBlock => '登录后才能屏蔽他人';
+
+  @override
+  String get communityBlock => '屏蔽';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '屏蔽 $name';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '要屏蔽 $name 吗？';
+  }
+
+  @override
+  String get communityBlockBody => '对方的食谱书和食谱将从你的社区中消失，你们也不再互相关注。已保存的食谱会留在你的食谱库中。你可以随时在账户中取消屏蔽。';
+
+  @override
+  String communityBlocked(String name) {
+    return '已屏蔽 $name';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '已在此设备上隐藏 $name。暂时无法保存到你的账户，因此你的其他设备可能仍会显示对方分享的内容。';
+  }
+
+  @override
+  String get communityUnblock => '取消屏蔽';
+
+  @override
+  String communityUnblocked(String name) {
+    return '已取消屏蔽 $name';
+  }
+
+  @override
+  String get communityUnblockFailed => '无法取消屏蔽。请检查网络连接后重试。';
+
+  @override
+  String communityYouBlocked(String name) {
+    return '你已屏蔽 $name';
+  }
+
+  @override
+  String get communityYouBlockedBody => '取消屏蔽后即可再次看到对方分享的内容。';
+
+  @override
+  String get communityReportRecipeTitle => '举报此食谱';
+
+  @override
+  String get communityReportSentTitle => '举报已发送';
+
+  @override
+  String communityReportSentBody(String name) {
+    return '谢谢，我们会尽快查看。你也可以屏蔽 $name，这样就不会再看到对方分享的内容。';
+  }
+
+  @override
+  String get communityReportNote => '备注（可选）';
+
+  @override
+  String get communityReportNoteHint => '告诉我们哪里有问题，以便更快找到。';
+
+  @override
+  String get communityReportSend => '发送举报';
+
+  @override
+  String get blockedPeople => '已屏蔽的人';
+
+  @override
+  String get blockedPeopleIntro => '你不会看到这些人在社区中分享的内容。';
+
+  @override
+  String get blockedPeopleEmpty => '你还没有屏蔽任何人。可以在对方的主页，或在其社区分享内容的菜单中屏蔽。';
+
+  @override
+  String get blockedOnThisDevice => '目前仅在此设备上';
+
+  @override
+  String get adminOpenAndReview => '打开并查看';
+
+  @override
+  String get adminBan => '封禁';
+
+  @override
+  String get adminWarn => '警告';
+
+  @override
+  String adminBanTitle(String name) {
+    return '要封禁 $name 吗？';
+  }
+
+  @override
+  String get adminBanBody => '对方将在所有设备上退出登录且无法再次登录，其发布的内容会在社区中隐藏。你可以在“已处理的账户举报”中撤销。';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '要警告 $name 吗？';
+  }
+
+  @override
+  String get adminWarnBody => '举报将以记录警告的方式结束。对方的账户和已发布内容保持不变。';
+
+  @override
+  String adminBanned(String name) {
+    return '已封禁 $name';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return '已记录对 $name 的警告';
+  }
+
+  @override
+  String get adminUnban => '解除封禁';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name 可以重新登录了';
+  }
+
+  @override
+  String get adminUnbanFailed => '无法解除封禁。服务器可能尚不支持此操作。';
+
+  @override
+  String get adminHandledReports => '已处理的账户举报';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '要移除“$title”吗？';
+  }
+
+  @override
+  String get adminRemoveBody => '它将对所有人从社区中消失。他人已保存的副本不受影响。';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '“$title”已发布';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '已移除“$title”';
+  }
+
+  @override
+  String get adminLoadPartFailed => '部分内容无法加载。请刷新重试。';
+
+  @override
+  String get adminReasonNone => '未说明原因';
+
+  @override
+  String get adminReasonBadText => '可能包含不允许的词语';
+
+  @override
+  String get adminReasonUserReport => '有人举报';
+
+  @override
+  String get adminReasonUnscanned => '照片未经自动检查。请先查看再做决定。';
+
+  @override
+  String get communityUpdateUnderReview => '已保存。你的更改正在审核，通过后即会显示。';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个正在审核：$titles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLiveExplained => '加入的人会实时看到你的更改。链接在你关闭之前一直有效。';
+
+  @override
+  String get shareCopyExplained => '当前内容的副本。任何拿到链接的人都可以在 24 小时内打开并保存。之后的更改不会包含在内。';
+
+  @override
+  String get shareNotesHint => '关闭时，你的笔记不会分享。你的评分永远不会分享。';
+
+  @override
+  String get shareTurnOff => '关闭';
+
+  @override
+  String get shareLiveLinkOff => '链接已关闭。已加入的人不受影响。';
+
+  @override
+  String get shareCopyLinkOff => '链接已失效';
+
+  @override
+  String get shareTurnOffFailed => '无法关闭链接，它仍然有效。请检查网络连接后重试。';
+
+  @override
+  String get shareStop => '停止分享';
+
+  @override
+  String shareStopTitle(String name) {
+    return '要停止分享“$name”吗？';
+  }
+
+  @override
+  String get shareStopBody => '邀请链接将失效，其他人都会失去访问权限。你自己的设备上不会删除任何内容。';
+
+  @override
+  String get shareStopFailed => '未能完全停止分享，可能仍有人可以访问。请检查网络连接后重试。';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '要移除 $name 吗？';
+  }
+
+  @override
+  String get shareRemovePersonBody => '对方将失去访问权限。邀请链接也会失效，以免对方再次加入。要邀请其他人，请创建新链接。';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name 已无法访问';
+  }
+
+  @override
+  String get shareRemoveFailed => '未能完全移除对方。请检查网络连接后重试。';
+
+  @override
+  String get sharePermissionFailed => '无法更改权限。请重试。';
+
+  @override
+  String get shareLoadFailed => '无法加载谁有访问权限。请检查网络连接。';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还可使用 $countString 小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => '我分享的链接';
+
+  @override
+  String get myShareLinksEmpty => '目前没有有效的链接。你分享的链接会显示在这里，方便你关闭。';
+
+  @override
+  String get myShareLinksLive => '实时链接';
+
+  @override
+  String get myShareLinksCopies => '一次性链接';
+
+  @override
+  String get familyLoadFailed => '无法加载你的家庭。请检查网络连接后重试。';
+
+  @override
+  String get familyActionFailed => '操作未成功，没有任何更改。请检查网络连接后重试。';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name 将失去家庭共享的食谱书和清单，家人也会失去对方共享的内容。对方还会退出家庭储藏室。家庭代码会更改，重新加入需要新的邀请。';
+  }
+
+  @override
+  String get familyLeaveEnds => '你将失去家庭与你共享的食谱书和清单，家人也会失去你共享的内容。你还会退出家庭储藏室。你自己的食谱会保留。重新加入需要邀请。';
+
+  @override
+  String get familyDeleteEnds => '所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。';
+
+  @override
+  String get premiumGet => '获取高级版';
+
+  @override
+  String get priceBeforePay => '付款前会显示价格。';
+
+  @override
+  String get priceLoadAgain => '重新加载价格';
+
+  @override
+  String get purchaseNotAllowed => '此设备或商店账户已关闭购买功能。请检查商店设置。';
+
+  @override
+  String get purchaseUnavailable => '商店目前无法出售高级版。请稍后再试。';
+
+  @override
+  String get purchaseOtherAccount => '此购买属于另一个 Recipe Spellbook 账户。请登录该账户使用。';
+
+  @override
+  String get purchaseBusy => '另一笔购买仍在进行中。请稍等。';
+
+  @override
+  String get purchaseDidNotGoThrough => '购买未完成。请稍后重试。';
 }

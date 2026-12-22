@@ -247,14 +247,12 @@ class _ProfileHeader extends ConsumerWidget {
       color: c.textPrimary,
     );
 
-    final avatarUrl = user?.avatarUrl;
-    final hasAvatar = signedIn && avatarUrl != null && avatarUrl.isNotEmpty;
+    final picture = signedIn ? avatarImage(user.avatarUrl) : null;
+    final hasAvatar = picture != null;
     final avatar = CircleAvatar(
       radius: 24,
       backgroundColor: c.selectedFill,
-      backgroundImage: hasAvatar
-          ? NetworkImage(resolveAvatarUrl(avatarUrl))
-          : null,
+      backgroundImage: picture,
       onBackgroundImageError: hasAvatar ? (_, _) {} : null,
       child: hasAvatar
           ? null
@@ -471,7 +469,7 @@ class _CommunityStatsState extends State<_CommunityStats> {
       child: Column(
         children: [
           Text(
-            '$value',
+            MaterialLocalizations.of(context).formatDecimal(value),
             style: TextStyle(
               fontFamily: 'Fraunces',
               fontSize: 20,
