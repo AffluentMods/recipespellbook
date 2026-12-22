@@ -10,6 +10,8 @@ import '../../../services/feature_gate.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../theme/app_colors.dart';
 import 'recipe_image.dart';
+import '../../theme/tokens.dart';
+import 'app_controls.dart';
 
 /// Step data model for editing
 class EditableStep {
@@ -39,18 +41,27 @@ class InstructionsEditor extends ConsumerStatefulWidget {
   final ValueChanged<List<EditableStep>> onStepsChanged;
   final bool isPremium;
 
+  /// Off where the page has its own buttons, which call
+  /// [InstructionsEditorState.addStep] and [InstructionsEditorState.addSection].
+  final bool showAddButtons;
+
+  /// Told whether a step can be added: not while selecting or in one text.
+  final ValueChanged<bool>? onCanAddChanged;
+
   const InstructionsEditor({
     super.key,
+    this.showAddButtons = true,
+    this.onCanAddChanged,
     required this.steps,
     required this.onStepsChanged,
     this.isPremium = false,
   });
 
   @override
-  ConsumerState<InstructionsEditor> createState() => _InstructionsEditorState();
+  ConsumerState<InstructionsEditor> createState() => InstructionsEditorState();
 }
 
-class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
+class InstructionsEditorState extends ConsumerState<InstructionsEditor> {
   late List<EditableStep> _steps;
   final _focusNodes = <String, FocusNode>{};
   final Set<String> _selectedStepIds = {};
@@ -171,6 +182,7 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
       _selectedStepIds.clear();
       _isSelectionMode = false;
     });
+    widget.onCanAddChanged?.call(false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bulkFocusNode.requestFocus();
     });
@@ -189,6 +201,7 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
         _focusNodes.remove(id)?.dispose();
       }
     });
+    widget.onCanAddChanged?.call(true);
     widget.onStepsChanged(_steps);
   }
 
@@ -196,7 +209,7 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
     return _focusNodes.putIfAbsent(id, () => FocusNode());
   }
 
-  void _addStep() {
+  void addStep() {
     final newStep = EditableStep(
       id: 'step_${DateTime.now().millisecondsSinceEpoch}',
       instruction: '',
@@ -211,7 +224,7 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
     });
   }
 
-  void _addSectionHeader() {
+  void addSection() {
     final header = EditableStep(
       id: 'shdr_${DateTime.now().millisecondsSinceEpoch}',
       instruction: '',
@@ -382,9 +395,10 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header with selection / bulk-edit controls
-        _buildHeader(theme, l10n),
-        const SizedBox(height: 12),
+        if (_isSelectionMode || _bulkEditMode) ...[
+          _buildHeader(theme, l10n),
+          const SizedBox(height: Space.md),
+        ],
 
         // ── Bulk text-edit mode ──────────────────────────────────
         if (_bulkEditMode)
@@ -395,7 +409,7 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
           )
         // Steps list
         else if (_steps.isEmpty)
-          _EmptyStepsState(onAdd: _addStep)
+          _EmptyStepsState(onAdd: addStep)
         else
           ReorderableListView.builder(
             shrinkWrap: true,
@@ -419,26 +433,11 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
               final step = _steps[index];
               final isSelected = _selectedStepIds.contains(step.id);
 
-              // Section metadata (mirrors the view screen): a step belongs to a
-              // section if a header precedes it; numbering restarts per section.
-              var grouped = step.isHeader;
+              // Numbers start again under each section, as on the recipe.
               var stepNumber = 0;
-              if (!step.isHeader) {
-                var start = 0;
-                for (var k = index; k >= 0; k--) {
-                  if (_steps[k].isHeader) {
-                    start = k + 1;
-                    grouped = true;
-                    break;
-                  }
-                }
-                for (var k = start; k <= index; k++) {
-                  if (!_steps[k].isHeader) stepNumber++;
-                }
+              for (var k = index; k >= 0 && !_steps[k].isHeader; k--) {
+                stepNumber++;
               }
-              final sectionFirst = step.isHeader;
-              final sectionLast = grouped &&
-                  (index == _steps.length - 1 || _steps[index + 1].isHeader);
 
               return _StepCard(
                 key: ValueKey(step.id),
@@ -448,9 +447,6 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
                 focusNode: _getFocusNode(step.id),
                 isSelected: isSelected,
                 isSelectionMode: _isSelectionMode,
-                grouped: grouped,
-                sectionFirst: sectionFirst,
-                sectionLast: sectionLast,
                 onTextChanged: (text) => _updateStep(index, text),
                 onImageChanged: (path) {
                   setState(() {
@@ -472,29 +468,24 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
             },
           ),
 
-        const SizedBox(height: 12),
-
-        // Add step / add section (hidden during selection mode and bulk edit)
-        if (!_isSelectionMode && !_bulkEditMode)
-          Row(
-            children: [
-              Expanded(
-                child: _DashedAddButton(
-                  icon: Icons.add,
-                  label: l10n.addStep,
-                  onTap: _addStep,
-                ),
+        if (!_isSelectionMode && !_bulkEditMode) ...[
+          if (widget.showAddButtons)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.lg),
+              child: Row(
+                spacing: Space.md - 2,
+                children: [
+                  Expanded(child: QuietPill(icon: Icons.add_rounded, label: l10n.addStep, onPressed: addStep)),
+                  Expanded(child: QuietPill(icon: Icons.title_rounded, label: l10n.addSection, onPressed: addSection)),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _DashedAddButton(
-                  icon: Icons.segment,
-                  label: l10n.addSection,
-                  onTap: _addSectionHeader,
-                ),
-              ),
-            ],
-          ),
+            ),
+          if (_steps.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.md),
+              child: TextButton(onPressed: _enterBulkEditMode, child: Text(l10n.editAllAsText)),
+            ),
+        ],
 
         // Selection action bar
         if (_isSelectionMode)
@@ -539,71 +530,26 @@ class _InstructionsEditorState extends ConsumerState<InstructionsEditor> {
       );
     }
 
-    // Count steps and sections live. In bulk mode parse the text so the
-    // header updates as the user types / splits / merges.
-    int stepTally;
-    int sectionTally;
-    if (_bulkEditMode) {
-      final blocks = (_bulkController?.text ?? '')
-          .split(RegExp(r'\n\s*\n'))
-          .map((s) => s.trim())
-          .where((s) => s.isNotEmpty)
-          .toList();
-      sectionTally = blocks.where((b) => b.startsWith('# ')).length;
-      stepTally = blocks.length - sectionTally;
-    } else {
-      sectionTally = _steps.where((s) => s.isHeader).length;
-      stepTally = _steps.length - sectionTally;
-    }
-    final counterText = sectionTally > 0
-        ? l10n.stepsSectionsCount(stepTally, sectionTally)
-        : l10n.stepCount(stepTally);
-
-    // Single Premium indicator for the whole section, instead of an
-    // amber star plastered on every step's camera icon.
-    final hasStepPhotoAccess = GatedFeature.stepPhotos
-        .isUnlockedFor(ref.watch(subscriptionProvider).tier);
+    // Counted from the text, so it follows splitting and merging.
+    final blocks = (_bulkController?.text ?? '')
+        .split(RegExp(r'\n\s*\n'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    final sections = blocks.where((b) => b.startsWith('# ')).length;
+    final steps = blocks.length - sections;
 
     return Row(
       children: [
-        Text(
-          l10n.instructionsTitle,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        if (!hasStepPhotoAccess) ...[
-          const SizedBox(width: 6),
-          Tooltip(
-            message: l10n.requiresPremium,
-            child: Icon(
-              Icons.workspace_premium_outlined,
-              size: 16,
-              color: theme.colorScheme.outline,
-            ),
-          ),
-        ],
-        const SizedBox(width: 6),
-        // Toggle: structured cards ↔ single text field
-        TextButton.icon(
-          onPressed: _bulkEditMode ? _exitBulkEditMode : _enterBulkEditMode,
-          icon: Icon(
-            _bulkEditMode ? Icons.format_list_numbered : Icons.notes,
-            size: 18,
-          ),
-          label: Text(_bulkEditMode ? l10n.editAsList : l10n.editAsText),
-          style: TextButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          ),
-        ),
         Expanded(
           child: Text(
-            counterText,
-            textAlign: TextAlign.end,
+            sections > 0 ? l10n.stepsSectionsCount(steps, sections) : l10n.stepCount(steps),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            style: TextStyle(fontSize: 14.5, color: context.appColors.textTertiary),
           ),
         ),
+        TextButton(onPressed: _exitBulkEditMode, child: Text(l10n.editAsList)),
       ],
     );
   }
@@ -627,13 +573,11 @@ class _BulkStepsEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.2)),
+        color: context.appColors.card,
+        borderRadius: Radii.cardAll,
       ),
       child: TextField(
         controller: controller,
@@ -643,7 +587,10 @@ class _BulkStepsEditor extends StatelessWidget {
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
           hintText: hint,
+          filled: false,
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
           contentPadding: const EdgeInsets.all(16),
           hintStyle: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.outline.withValues(alpha: 0.5),
@@ -667,10 +614,6 @@ class _StepCard extends StatefulWidget {
   final bool isSelected;
   final bool isSelectionMode;
 
-  /// Section grouping (computed by the parent from the flat list).
-  final bool grouped; // header, or a step under a header
-  final bool sectionFirst; // the section's header row
-  final bool sectionLast; // last row of the section
   final ValueChanged<String> onTextChanged;
   final ValueChanged<String?> onImageChanged;
   final VoidCallback onLongPress;
@@ -690,9 +633,6 @@ class _StepCard extends StatefulWidget {
     required this.focusNode,
     required this.isSelected,
     required this.isSelectionMode,
-    required this.grouped,
-    required this.sectionFirst,
-    required this.sectionLast,
     required this.onTextChanged,
     required this.onImageChanged,
     required this.onLongPress,
@@ -759,105 +699,42 @@ class _StepCardState extends State<_StepCard> {
       );
     }
 
-    final content = step.isHeader
-        ? _headerContent(context, theme, c)
-        : _stepContent(context, theme, c);
+    return step.isHeader ? _headerContent(context, theme, c) : _stepContent(context, c);
+  }
 
-    final Widget row;
-    if (widget.grouped) {
-      // The list gives rows no height limit, so the rail takes its height from
-      // the content beside it. A stretched Row would ask for infinite height
-      // and break the layout of the whole tab.
-      row = Stack(
-        children: [
-          // Steps sit further under the rail than their header.
-          Padding(
-            padding: EdgeInsetsDirectional.only(start: step.isHeader ? 11 : 21),
-            child: content,
-          ),
-          // Left accent rail spanning the whole section (rounded at its ends).
-          PositionedDirectional(
-            start: 0,
-            top: 0,
-            bottom: 0,
-            width: 3,
-            child: DecoratedBox(
-              key: const Key('sectionRail'),
-              decoration: BoxDecoration(
-                color: c.accent,
-                borderRadius: BorderRadius.vertical(
-                  top: widget.sectionFirst ? const Radius.circular(3) : Radius.zero,
-                  bottom: widget.sectionLast ? const Radius.circular(3) : Radius.zero,
-                ),
-              ),
-            ),
-          ),
-        ],
+  InputDecoration _bare(String hint, TextStyle style, AppColors c, double vertical) => InputDecoration(
+        hintText: hint,
+        hintStyle: style.copyWith(color: c.textTertiary, fontWeight: FontWeight.w400),
+        filled: false,
+        isDense: true,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(vertical: vertical),
       );
-    } else {
-      row = content;
-    }
 
-    // No gap between rows within a section so the rail reads as continuous.
-    final bottom = (widget.grouped && !widget.sectionLast) ? 0.0 : 10.0;
-    return Padding(padding: EdgeInsets.only(bottom: bottom), child: row);
-  }
-
-  BorderRadius _groupedRadius() {
-    if (!widget.grouped) return BorderRadius.circular(12);
-    return BorderRadius.vertical(
-      top: widget.sectionFirst ? const Radius.circular(12) : Radius.zero,
-      bottom: widget.sectionLast ? const Radius.circular(12) : Radius.zero,
-    );
-  }
-
-  // ── Section header row: eyebrow + name on a raised pill ──
+  // ── Section: a heading, edited where it stands ──
   Widget _headerContent(BuildContext context, ThemeData theme, AppColors c) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(color: c.surfaceHigh, borderRadius: _groupedRadius()),
-      padding: const EdgeInsets.fromLTRB(12, 8, 2, 8),
+    final style = theme.textTheme.titleMedium!.copyWith(
+      fontSize: 19,
+      fontWeight: FontWeight.w600,
+      color: c.textPrimary,
+    );
+    return Padding(
+      padding: EdgeInsets.only(top: index == 0 ? 0 : Space.lg),
       child: Row(
         children: [
-          Icon(Icons.segment, size: 18, color: c.textTertiary),
-          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.sectionLabel.toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: c.textTertiary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    fontSize: 10,
-                  ),
-                ),
-                TextField(
-                  focusNode: focusNode,
-                  controller: _controller,
-                  maxLines: null,
-                  minLines: 1,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    hintText: l10n.ingredientHeader,
-                    hintStyle: theme.textTheme.titleSmall?.copyWith(
-                      color: c.accent.withValues(alpha: 0.4),
-                      fontWeight: FontWeight.w700,
-                    ),
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                  ),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.accentText,
-                  ),
-                  onChanged: onTextChanged,
-                ),
-              ],
+            child: TextField(
+              focusNode: focusNode,
+              controller: _controller,
+              maxLines: null,
+              minLines: 1,
+              textCapitalization: TextCapitalization.words,
+              decoration: _bare(l10n.ingredientHeader, style, c, 12),
+              style: style,
+              onChanged: onTextChanged,
             ),
           ),
           _overflowMenu(context, c),
@@ -867,81 +744,109 @@ class _StepCardState extends State<_StepCard> {
     );
   }
 
-  // ── Step row: read-only number + roomy text + small right affordances ──
-  Widget _stepContent(BuildContext context, ThemeData theme, AppColors c) {
+  // ── Step: its number and text at full width. The one being edited is a
+  // card with what can be done to it underneath. ──
+  Widget _stepContent(BuildContext context, AppColors c) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: _groupedRadius()),
-      padding: const EdgeInsets.fromLTRB(10, 8, 2, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Read-only number label — auto-renumbers, not an input.
-          Container(
-            width: 26,
-            height: 26,
-            margin: const EdgeInsets.only(top: 2),
-            decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(8)),
-            alignment: Alignment.center,
-            child: Text(
-              '${widget.stepNumber}',
-              style: TextStyle(color: c.onAccent, fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: TextField(
-                focusNode: focusNode,
-                controller: _controller,
-                maxLines: null,
-                minLines: 1,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  hintText: l10n.enterInstruction,
-                  hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                    color: c.textTertiary.withValues(alpha: 0.8),
-                  ),
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                ),
-                style: theme.textTheme.bodyMedium?.copyWith(color: c.textPrimary, height: 1.35),
-                onChanged: onTextChanged,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          _photoAffordance(context, c),
-          _overflowMenu(context, c),
-          _dragHandle(c),
-        ],
-      ),
-    );
-  }
-
-  // Small right-column photo affordance: a camera-plus glyph, or a ~28px
-  // thumbnail once a photo is set. Both open the picker.
-  Widget _photoAffordance(BuildContext context, AppColors c) {
+    final style = TextStyle(fontSize: 16, height: 1.45, color: c.textPrimary);
     final hasImage = step.imagePath != null &&
         step.imagePath!.isNotEmpty &&
         FileExistsCache.exists(step.imagePath!);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _showImagePicker(context),
-      child: SizedBox(
-        width: 32,
-        height: 32,
-        child: hasImage
-            ? Padding(
-                padding: const EdgeInsets.all(2),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: buildFileImage(step.imagePath!, fit: BoxFit.cover, cacheHeight: 64),
+    // A tap on the actions belongs to the field, so it keeps the cursor and
+    // they do not vanish from under the pointer.
+    return TextFieldTapRegion(
+      child: ListenableBuilder(
+        listenable: focusNode,
+        builder: (context, field) {
+          final active = focusNode.hasFocus;
+          return Container(
+            margin: const EdgeInsets.only(bottom: Space.sm),
+            padding: const EdgeInsetsDirectional.only(start: Space.md),
+            decoration: BoxDecoration(
+              color: active ? c.card : c.card.withValues(alpha: 0),
+              borderRadius: Radii.cardAll,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                field!,
+                if (active)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _StepAction(
+                          icon: Icons.add_a_photo_outlined,
+                          label: l10n.stepPhoto,
+                          onTap: () => _showImagePicker(context),
+                        ),
+                        _StepAction(
+                          icon: Icons.content_copy_rounded,
+                          label: l10n.duplicate,
+                          onTap: widget.onDuplicate,
+                        ),
+                        _StepAction(
+                          icon: Icons.delete_outline_rounded,
+                          label: l10n.delete,
+                          color: c.destructive,
+                          onTap: widget.onDelete,
+                        ),
+                        _overflowMenu(context, c),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 28,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 11),
+                child: Text(
+                  '${widget.stepNumber}',
+                  style: TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w700, color: c.accentText),
                 ),
-              )
-            : Icon(Icons.add_a_photo_outlined, size: 19, color: c.textTertiary),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    focusNode: focusNode,
+                    controller: _controller,
+                    maxLines: null,
+                    minLines: 1,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _bare(l10n.enterInstruction, style, c, 11),
+                    style: style,
+                    onChanged: onTextChanged,
+                  ),
+                  if (hasImage)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.md),
+                      child: GestureDetector(
+                        onTap: () => _showImagePicker(context),
+                        child: ClipRRect(
+                          borderRadius: Radii.lgAll,
+                          child: SizedBox(
+                            height: 120,
+                            width: 180,
+                            child: buildFileImage(step.imagePath!, fit: BoxFit.cover, cacheHeight: 360),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            _dragHandle(c),
+          ],
+        ),
       ),
     );
   }
@@ -949,9 +854,10 @@ class _StepCardState extends State<_StepCard> {
   Widget _dragHandle(AppColors c) {
     return ReorderableDragStartListener(
       index: index,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Icon(Icons.drag_indicator, size: 20, color: c.textTertiary),
+      child: SizedBox(
+        width: 36,
+        height: 46,
+        child: Icon(Icons.drag_handle_rounded, color: c.textTertiary),
       ),
     );
   }
@@ -969,9 +875,6 @@ class _StepCardState extends State<_StepCard> {
             break;
           case 'toStep':
             widget.onConvertToStep();
-            break;
-          case 'photo':
-            _showImagePicker(context);
             break;
           case 'duplicate':
             widget.onDuplicate();
@@ -998,14 +901,6 @@ class _StepCardState extends State<_StepCard> {
         return [
           PopupMenuItem<String>(
               value: 'toSection', child: _menuRow(c, Icons.segment, l10n.convertToSection)),
-          PopupMenuItem<String>(
-              value: 'photo', child: _menuRow(c, Icons.add_a_photo_outlined, l10n.addPhoto)),
-          PopupMenuItem<String>(
-              value: 'duplicate', child: _menuRow(c, Icons.copy_outlined, l10n.duplicate)),
-          const PopupMenuDivider(),
-          PopupMenuItem<String>(
-              value: 'delete',
-              child: _menuRow(c, Icons.delete_outline, l10n.delete, destructive: true)),
         ];
       },
     );
@@ -1088,7 +983,7 @@ class _StepCardState extends State<_StepCard> {
           children: [
             if (step.imagePath != null && step.imagePath!.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.red),
+                leading: Icon(Icons.delete_outline, color: ctx.appColors.destructive),
                 title: Text(l10n.removeImage),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -1155,89 +1050,28 @@ class _StepCardState extends State<_StepCard> {
   }
 }
 
-// ============ DASHED ADD BUTTON ============
-
-/// Dashed-outline button used for "Add step" / "Add section".
-class _DashedAddButton extends StatelessWidget {
+/// Something to do with the step being edited, in words.
+class _StepAction extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color? color;
   final VoidCallback onTap;
-
-  const _DashedAddButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const _StepAction({required this.icon, required this.label, required this.onTap, this.color});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = context.appColors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: CustomPaint(
-        painter: _DashedRRectPainter(
-          color: c.outline.withValues(alpha: 0.7),
-          radius: 12,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: c.accentText),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: c.accentText,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return TextButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 20),
+      label: Text(label),
+      style: TextButton.styleFrom(
+        foregroundColor: color ?? context.appColors.textPrimary,
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
       ),
     );
   }
-}
-
-class _DashedRRectPainter extends CustomPainter {
-  final Color color;
-  final double radius;
-
-  const _DashedRRectPainter({required this.color, required this.radius});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    final path = Path()..addRRect(rrect);
-    const dash = 5.0;
-    const gap = 4.0;
-    for (final metric in path.computeMetrics()) {
-      var dist = 0.0;
-      while (dist < metric.length) {
-        final end = dist + dash > metric.length ? metric.length : dist + dash;
-        canvas.drawPath(metric.extractPath(dist, end), paint);
-        dist += dash + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
 }
 
 // ============ SELECTION ACTION BAR ============

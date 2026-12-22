@@ -5161,5 +5161,11 @@
   "addSheetFile": "ファイルを読み込む",
   "addSheetFileSub": "別のレシピアプリやバックアップから",
   "addSheetWrite": "自分で書く",
-  "addSheetPaste": "貼り付け"
+  "addSheetPaste": "貼り付け",
+  "editChangePhoto": "写真を変更",
+  "editChangeCover": "表紙を変更",
+  "addBarIngredient": "材料",
+  "addBarStep": "手順",
+  "stepPhoto": "写真",
+  "editAllAsText": "すべてをテキストで編集"
 }

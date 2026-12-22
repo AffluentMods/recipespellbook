@@ -13799,4 +13799,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get addSheetPaste => 'Colar';
+
+  @override
+  String get editChangePhoto => 'Trocar foto';
+
+  @override
+  String get editChangeCover => 'Trocar capa';
+
+  @override
+  String get addBarIngredient => 'Ingrediente';
+
+  @override
+  String get addBarStep => 'Passo';
+
+  @override
+  String get stepPhoto => 'Foto';
+
+  @override
+  String get editAllAsText => 'Editar tudo como texto';
 }

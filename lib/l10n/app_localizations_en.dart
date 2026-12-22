@@ -13824,4 +13824,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addSheetPaste => 'Paste';
+
+  @override
+  String get editChangePhoto => 'Change photo';
+
+  @override
+  String get editChangeCover => 'Change cover';
+
+  @override
+  String get addBarIngredient => 'Ingredient';
+
+  @override
+  String get addBarStep => 'Step';
+
+  @override
+  String get stepPhoto => 'Photo';
+
+  @override
+  String get editAllAsText => 'Edit everything as text';
 }

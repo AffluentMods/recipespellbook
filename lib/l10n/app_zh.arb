@@ -5161,5 +5161,11 @@
   "addSheetFile": "导入文件",
   "addSheetFileSub": "来自其他食谱应用或备份",
   "addSheetWrite": "自己写",
-  "addSheetPaste": "粘贴"
+  "addSheetPaste": "粘贴",
+  "editChangePhoto": "更换照片",
+  "editChangeCover": "更换封面",
+  "addBarIngredient": "食材",
+  "addBarStep": "步骤",
+  "stepPhoto": "照片",
+  "editAllAsText": "以文本编辑全部"
 }

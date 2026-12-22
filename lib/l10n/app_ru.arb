@@ -5161,5 +5161,11 @@
   "addSheetFile": "Импортировать файл",
   "addSheetFileSub": "Из другого приложения или резервной копии",
   "addSheetWrite": "Написать самому",
-  "addSheetPaste": "Вставить"
+  "addSheetPaste": "Вставить",
+  "editChangePhoto": "Сменить фото",
+  "editChangeCover": "Сменить обложку",
+  "addBarIngredient": "Ингредиент",
+  "addBarStep": "Шаг",
+  "stepPhoto": "Фото",
+  "editAllAsText": "Редактировать всё текстом"
 }

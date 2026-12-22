@@ -13645,4 +13645,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addSheetPaste => '貼り付け';
+
+  @override
+  String get editChangePhoto => '写真を変更';
+
+  @override
+  String get editChangeCover => '表紙を変更';
+
+  @override
+  String get addBarIngredient => '材料';
+
+  @override
+  String get addBarStep => '手順';
+
+  @override
+  String get stepPhoto => '写真';
+
+  @override
+  String get editAllAsText => 'すべてをテキストで編集';
 }

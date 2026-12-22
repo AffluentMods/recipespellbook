@@ -5161,5 +5161,11 @@
   "addSheetFile": "파일 가져오기",
   "addSheetFileSub": "다른 레시피 앱이나 백업에서",
   "addSheetWrite": "직접 작성",
-  "addSheetPaste": "붙여넣기"
+  "addSheetPaste": "붙여넣기",
+  "editChangePhoto": "사진 변경",
+  "editChangeCover": "표지 변경",
+  "addBarIngredient": "재료",
+  "addBarStep": "단계",
+  "stepPhoto": "사진",
+  "editAllAsText": "전체를 텍스트로 편집"
 }

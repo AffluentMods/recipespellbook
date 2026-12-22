@@ -4185,5 +4185,11 @@
   "addSheetFile": "Importa un file",
   "addSheetFileSub": "Da un'altra app di ricette o da un backup",
   "addSheetWrite": "Scrivila tu",
-  "addSheetPaste": "Incolla"
+  "addSheetPaste": "Incolla",
+  "editChangePhoto": "Cambia foto",
+  "editChangeCover": "Cambia copertina",
+  "addBarIngredient": "Ingrediente",
+  "addBarStep": "Passaggio",
+  "stepPhoto": "Foto",
+  "editAllAsText": "Modifica tutto come testo"
 }

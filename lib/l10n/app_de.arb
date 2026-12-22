@@ -4723,5 +4723,11 @@
   "addSheetFile": "Datei importieren",
   "addSheetFileSub": "Aus einer anderen Rezept-App oder einem Backup",
   "addSheetWrite": "Selbst schreiben",
-  "addSheetPaste": "Einfügen"
+  "addSheetPaste": "Einfügen",
+  "editChangePhoto": "Foto ändern",
+  "editChangeCover": "Cover ändern",
+  "addBarIngredient": "Zutat",
+  "addBarStep": "Schritt",
+  "stepPhoto": "Foto",
+  "editAllAsText": "Alles als Text bearbeiten"
 }

@@ -4688,5 +4688,11 @@
   "addSheetFile": "Importar un archivo",
   "addSheetFileSub": "De otra app de recetas o una copia",
   "addSheetWrite": "Escribirla tú mismo",
-  "addSheetPaste": "Pegar"
+  "addSheetPaste": "Pegar",
+  "editChangePhoto": "Cambiar foto",
+  "editChangeCover": "Cambiar portada",
+  "addBarIngredient": "Ingrediente",
+  "addBarStep": "Paso",
+  "stepPhoto": "Foto",
+  "editAllAsText": "Editar todo como texto"
 }

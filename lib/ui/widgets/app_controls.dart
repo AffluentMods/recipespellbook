@@ -1208,3 +1208,62 @@ class _ClickableState extends State<Clickable> {
     );
   }
 }
+
+/// A form field with its name above it, where it stays readable while typing.
+class LabeledField extends StatelessWidget {
+  final String label;
+  final Widget child;
+  const LabeledField({super.key, required this.label, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.xs + 2),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: context.appColors.textSecondary,
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// A quiet pill with an icon, for adding a line under a list.
+class QuietPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  const QuietPill({super.key, required this.icon, required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 20),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        shape: const StadiumBorder(),
+        elevation: 0,
+        backgroundColor: c.fill,
+        foregroundColor: c.textPrimary,
+        textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}

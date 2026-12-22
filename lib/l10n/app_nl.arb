@@ -5161,5 +5161,11 @@
   "addSheetFile": "Bestand importeren",
   "addSheetFileSub": "Uit een andere receptenapp of een back-up",
   "addSheetWrite": "Zelf schrijven",
-  "addSheetPaste": "Plakken"
+  "addSheetPaste": "Plakken",
+  "editChangePhoto": "Foto wijzigen",
+  "editChangeCover": "Omslag wijzigen",
+  "addBarIngredient": "Ingrediënt",
+  "addBarStep": "Stap",
+  "stepPhoto": "Foto",
+  "editAllAsText": "Alles als tekst bewerken"
 }

@@ -14066,4 +14066,22 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get addSheetPaste => 'Wklej';
+
+  @override
+  String get editChangePhoto => 'Zmień zdjęcie';
+
+  @override
+  String get editChangeCover => 'Zmień okładkę';
+
+  @override
+  String get addBarIngredient => 'Składnik';
+
+  @override
+  String get addBarStep => 'Krok';
+
+  @override
+  String get stepPhoto => 'Zdjęcie';
+
+  @override
+  String get editAllAsText => 'Edytuj wszystko jako tekst';
 }

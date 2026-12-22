@@ -13812,4 +13812,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addSheetPaste => 'Einfügen';
+
+  @override
+  String get editChangePhoto => 'Foto ändern';
+
+  @override
+  String get editChangeCover => 'Cover ändern';
+
+  @override
+  String get addBarIngredient => 'Zutat';
+
+  @override
+  String get addBarStep => 'Schritt';
+
+  @override
+  String get stepPhoto => 'Foto';
+
+  @override
+  String get editAllAsText => 'Alles als Text bearbeiten';
 }

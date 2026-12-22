@@ -23808,6 +23808,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste'**
   String get addSheetPaste;
+
+  /// Button on the recipe photo in the editor
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get editChangePhoto;
+
+  /// Button on the cookbook cover in the editor
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get editChangeCover;
+
+  /// Short button with a plus: adds an ingredient line
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient'**
+  String get addBarIngredient;
+
+  /// Short button with a plus: adds a step
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get addBarStep;
+
+  /// Action under the step being edited: add or change its photo
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get stepPhoto;
+
+  /// Button under the steps: edit all of them in one text box
+  ///
+  /// In en, this message translates to:
+  /// **'Edit everything as text'**
+  String get editAllAsText;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

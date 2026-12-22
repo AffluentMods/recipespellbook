@@ -14058,4 +14058,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get addSheetPaste => 'Вставить';
+
+  @override
+  String get editChangePhoto => 'Сменить фото';
+
+  @override
+  String get editChangeCover => 'Сменить обложку';
+
+  @override
+  String get addBarIngredient => 'Ингредиент';
+
+  @override
+  String get addBarStep => 'Шаг';
+
+  @override
+  String get stepPhoto => 'Фото';
+
+  @override
+  String get editAllAsText => 'Редактировать всё текстом';
 }

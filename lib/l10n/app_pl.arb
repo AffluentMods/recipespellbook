@@ -5161,5 +5161,11 @@
   "addSheetFile": "Importuj plik",
   "addSheetFileSub": "Z innej aplikacji lub kopii zapasowej",
   "addSheetWrite": "Napisz samodzielnie",
-  "addSheetPaste": "Wklej"
+  "addSheetPaste": "Wklej",
+  "editChangePhoto": "Zmień zdjęcie",
+  "editChangeCover": "Zmień okładkę",
+  "addBarIngredient": "Składnik",
+  "addBarStep": "Krok",
+  "stepPhoto": "Zdjęcie",
+  "editAllAsText": "Edytuj wszystko jako tekst"
 }

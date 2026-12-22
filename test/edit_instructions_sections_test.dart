@@ -98,22 +98,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the section rail is as tall as its step, on the leading side', (tester) async {
-    for (final direction in TextDirection.values) {
-      await _pump(tester, direction: direction);
-      expect(tester.takeException(), isNull);
-      final card = tester.getRect(find.byKey(const ValueKey('b')));
-      final rail = tester.getRect(
-        find.descendant(of: find.byKey(const ValueKey('b')), matching: find.byKey(const Key('sectionRail'))),
-      );
-      expect(rail.height, card.height);
-      expect(rail.width, 3);
-      if (direction == TextDirection.ltr) {
-        expect(rail.left, card.left);
-      } else {
-        expect(rail.right, card.right);
-      }
-      await tester.pumpWidget(const SizedBox());
-    }
-  });
+  testWidgets('a step shows what can be done to it once it is tapped, and doing it keeps the step open', (tester) async {
+    final steps = await _pump(tester);
+    expect(find.text('Duplicate'), findsNothing);
+
+    await tester.tap(find.widgetWithText(TextField, 'Add salt and knead.'));
+    await tester.pump();
+    expect(find.text('Photo'), findsOneWidget);
+
+    final before = steps.length;
+    await tester.tap(find.text('Duplicate'));
+    await tester.pump();
+    expect(steps.length, before + 1);
+    expect(find.text('Duplicate'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.all());
 }

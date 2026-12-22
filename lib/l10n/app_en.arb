@@ -8494,5 +8494,29 @@
   "addSheetPaste": "Paste",
   "@addSheetPaste": {
     "description": "Button in the link field of the add sheet"
+  },
+  "editChangePhoto": "Change photo",
+  "@editChangePhoto": {
+    "description": "Button on the recipe photo in the editor"
+  },
+  "editChangeCover": "Change cover",
+  "@editChangeCover": {
+    "description": "Button on the cookbook cover in the editor"
+  },
+  "addBarIngredient": "Ingredient",
+  "@addBarIngredient": {
+    "description": "Short button with a plus: adds an ingredient line"
+  },
+  "addBarStep": "Step",
+  "@addBarStep": {
+    "description": "Short button with a plus: adds a step"
+  },
+  "stepPhoto": "Photo",
+  "@stepPhoto": {
+    "description": "Action under the step being edited: add or change its photo"
+  },
+  "editAllAsText": "Edit everything as text",
+  "@editAllAsText": {
+    "description": "Button under the steps: edit all of them in one text box"
   }
 }

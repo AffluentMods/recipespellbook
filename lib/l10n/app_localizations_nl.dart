@@ -13824,4 +13824,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get addSheetPaste => 'Plakken';
+
+  @override
+  String get editChangePhoto => 'Foto wijzigen';
+
+  @override
+  String get editChangeCover => 'Omslag wijzigen';
+
+  @override
+  String get addBarIngredient => 'Ingrediënt';
+
+  @override
+  String get addBarStep => 'Stap';
+
+  @override
+  String get stepPhoto => 'Foto';
+
+  @override
+  String get editAllAsText => 'Alles als tekst bewerken';
 }

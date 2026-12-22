@@ -13673,4 +13673,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get addSheetPaste => '붙여넣기';
+
+  @override
+  String get editChangePhoto => '사진 변경';
+
+  @override
+  String get editChangeCover => '표지 변경';
+
+  @override
+  String get addBarIngredient => '재료';
+
+  @override
+  String get addBarStep => '단계';
+
+  @override
+  String get stepPhoto => '사진';
+
+  @override
+  String get editAllAsText => '전체를 텍스트로 편집';
 }

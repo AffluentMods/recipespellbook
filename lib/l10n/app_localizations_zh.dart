@@ -13641,4 +13641,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get addSheetPaste => '粘贴';
+
+  @override
+  String get editChangePhoto => '更换照片';
+
+  @override
+  String get editChangeCover => '更换封面';
+
+  @override
+  String get addBarIngredient => '食材';
+
+  @override
+  String get addBarStep => '步骤';
+
+  @override
+  String get stepPhoto => '照片';
+
+  @override
+  String get editAllAsText => '以文本编辑全部';
 }
