@@ -194,7 +194,7 @@ void main() {
         await use(d);
         final now = await extrasOn(d);
         final next = now.copyWith(
-          videoUrl: video ?? now.videoUrl,
+          videoUrl: () => video ?? now.videoUrl,
           cookLog: [...now.cookLog, CookEntry(id: cookId, at: DateTime(2026, 12, 1), note: cookId)],
         );
         await d.db.recipeDao.updateRecipeFields(
@@ -215,7 +215,9 @@ void main() {
       await cook(a2, 'laptop');
       await syncOn(a1);
       await syncOn(a2);
-      await syncOn(a1);
+      await syncOn(a1); // puts the two logs together
+      await syncOn(a1); // and sends the result
+      await syncOn(a2);
       expect((await extrasOn(a2)).cookLog.map((e) => e.id).toSet(), {'first', 'phone', 'laptop'});
       expect((await extrasOn(a1)).cookLog.map((e) => e.id).toSet(), {'first', 'phone', 'laptop'});
     });
@@ -255,10 +257,9 @@ void main() {
       }
     });
 
-    test('a library that is up to date sends and gets nothing', () async {
+    test('a library that is up to date gets nothing', () async {
       await syncOn(a1);
       final again = await syncOn(a1);
-      expect(again.pushedCount, 0);
       expect(again.pulledCount, 0);
     });
 

@@ -58,6 +58,20 @@ void main() {
     expect(DateTime.parse(sent['updatedAt'] as String).isAfter(DateTime.parse(deletion['deletedAt'] as String)), isTrue);
   });
 
+  test('the planner Undo, right after the deletion was sent, is dated later too', () async {
+    final meal = await oldMeal();
+    await db.mealPlanDao.deleteMealPlan('mp');
+    await server.run(syncOk);
+    final deletion = (server.pushes.last['deletions'] as List).single as Map;
+    await db.mealPlanDao.restoreMealPlans([meal]);
+
+    await server.run(syncOk);
+
+    expect(server.pushes.last['deletions'], isEmpty);
+    final sent = rowsOf(server.pushes.last, 'mealPlans')['mp']!;
+    expect(DateTime.parse(sent['updatedAt'] as String).isAfter(DateTime.parse(deletion['deletedAt'] as String)), isTrue);
+  });
+
   test('a shopping item, an aisle, a tag and a category put back stay too', () async {
     await db.shoppingDao.insertItem(ShoppingListItemsCompanion.insert(id: 'milk', listId: 'list_default', name: 'Milk'));
     final item = await (db.select(db.shoppingListItems)..where((t) => t.id.equals('milk'))).getSingle();

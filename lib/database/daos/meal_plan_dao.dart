@@ -84,13 +84,13 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
   Future<void> insertMealPlans(Iterable<MealPlansCompanion> meals) =>
       batch((b) => b.insertAll(mealPlans, meals.toList()));
 
-  /// Puts deleted meals back (Undo). Dated now and taken off the list of
-  /// deletions, or the next sync would delete them again.
+  /// Puts deleted meals back (Undo). Dated after their deletion and taken off
+  /// the list of deletions, or the next sync would delete them again.
   Future<void> restoreMealPlans(Iterable<MealPlan> meals) => transaction(() async {
-        final now = DateTime.now();
         for (final m in meals) {
-          await into(mealPlans).insertOnConflictUpdate(m.toCompanion(false).copyWith(updatedAt: Value(now)));
-          await SyncJournal.forgetDeletion(attachedDatabase, SyncJournal.mealPlans, m.id);
+          final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.mealPlans, m.id, again: true);
+          await into(mealPlans)
+              .insertOnConflictUpdate(m.toCompanion(false).copyWith(updatedAt: Value(at ?? DateTime.now())));
         }
       });
 
