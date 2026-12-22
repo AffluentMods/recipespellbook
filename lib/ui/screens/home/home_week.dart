@@ -11,6 +11,7 @@ import '../../../providers/today_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
+import '../../../utils/meal_times.dart';
 import '../../../utils/planned_servings.dart' show plannedRecipeLocation;
 import '../../../utils/recipe_title.dart';
 import '../../../utils/week_start.dart';
@@ -23,14 +24,7 @@ import '../planner/planner_screen.dart' show selectedPlannerDateProvider, mealTy
 int _mealMinutes(MealPlan plan) {
   final time = plan.time;
   if (time != null) return time.hour * 60 + time.minute;
-  return switch (plan.mealType.toLowerCase()) {
-    'breakfast' => 8 * 60,
-    'snack' => 15 * 60,
-    'appetizer' => 17 * 60,
-    'dinner' => 18 * 60,
-    'dessert' => 19 * 60 + 30,
-    _ => 12 * 60,
-  };
+  return usualMealMinutes(plan.mealType);
 }
 
 /// What Home knows about the seven days ahead.
