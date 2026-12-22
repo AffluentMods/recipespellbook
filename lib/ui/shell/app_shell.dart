@@ -82,8 +82,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     // still settles, and the listener below is set up all the same.
     await ref.read(authProvider.notifier).initialize();
     await ref.read(subscriptionProvider.notifier).initialize();
+    if (mounted && AuthService.instance.sessionJustEnded) _askToSignInAgain();
 
     ref.listenManual(authProvider, (prev, next) {
+      if (next.error == AuthError.sessionEnded) {
+        ref.read(subscriptionProvider.notifier).logout();
+        if (mounted) _askToSignInAgain();
+        return;
+      }
       final wasSignedIn = prev?.isSignedIn ?? false;
       final isSignedIn = next.isSignedIn;
       final wasLoading = prev?.isLoading ?? false;
@@ -108,6 +114,16 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     });
   }
+
+  /// The server ended the session. Until now the app was simply signed out,
+  /// and nobody noticed that nothing synced any more.
+  void _askToSignInAgain() => AppSnackbar.errorWithAction(
+        context,
+        AppLocalizations.of(context)!.sessionEndedMessage,
+        actionLabel: AppLocalizations.of(context)!.signIn,
+        onAction: () => promptSignIn(context, ref),
+        duration: const Duration(seconds: 10),
+      );
 
   Future<void> _navigateTo(int index) async {
     // An in-shell recipe editor (desktop / large tablet) publishes a guard so

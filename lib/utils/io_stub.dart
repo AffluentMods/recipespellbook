@@ -20,6 +20,7 @@ class File {
   Future<File> writeAsBytes(List<int> bytes, {bool flush = false}) async => this;
   Future<File> writeAsString(String content, {bool flush = false}) async => this;
   Future<File> copy(String newPath) async => File(newPath);
+  Future<File> rename(String newPath) async => File(newPath);
   Future<void> delete({bool recursive = false}) async {}
   int lengthSync() => 0;
   Future<int> length() async => 0;

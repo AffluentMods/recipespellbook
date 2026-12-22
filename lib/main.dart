@@ -42,6 +42,7 @@ import 'services/prep_reminder_service.dart';
 import 'theme/app_theme.dart';
 import 'ui/screens/import/import_preview_screen.dart';
 import 'ui/screens/import/video_import_ui.dart';
+import 'ui/widgets/account_switch_dialog.dart';
 import 'ui/widgets/app_shortcuts.dart';
 import 'ui/widgets/new_recipe_dialog.dart' show friendlyImportError;
 
@@ -304,6 +305,10 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     _initDeepLinks();
 
     // 1. Wire services to database
+    ref.read(authProvider.notifier).askAboutLibrary = (user, recipes) async {
+      final context = rootNavigatorKey.currentContext;
+      return context == null ? null : askWhoseRecipes(context, user, recipes);
+    };
     final db = ref.read(databaseProvider);
     try {
       SyncService.instance.setDatabase(db);
@@ -352,9 +357,26 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     // 5. Auto-sync on launch if eligible (after subscription is resolved)
     ref.read(syncProvider.notifier).autoSync();
 
-    // 6. Auto-cleanup trashed recipes older than 30 days
-    ref.read(recipeDaoProvider).cleanupOldDeletedRecipes().catchError((e) {
-      debugPrint('[Init] Trash cleanup failed: $e');
+    // 6. Auto-cleanup trashed recipes older than 30 days. With Cloud Sync the
+    //    sync does it, once it has heard from the other devices.
+    if (!(ref.read(authProvider).isSignedIn && ref.read(subscriptionProvider).tier.hasCloudSync)) {
+      ref.read(recipeDaoProvider).cleanupOldDeletedRecipes().catchError((e) {
+        debugPrint('[Init] Trash cleanup failed: $e');
+      });
+    }
+
+    // Another library was opened (LibrarySwitcher wires the sync services).
+    ref.listenManual(databaseProvider, (_, next) {
+      if (HomeWidgetService.isSupported) {
+        HomeWidgetService.instance.start(next, languageCode: () => ref.read(settingsProvider).languageCode);
+      }
+      if (PrepReminderService.isSupported) {
+        PrepReminderService.instance
+            .start(next, languageCode: () => ref.read(settingsProvider).languageCode)
+            .catchError((Object e) => debugPrint('[PrepReminders] start failed: $e'));
+      }
+      // Pages of the old library must not stay open.
+      router.go('/');
     });
 
     // 7. Wire up share intent handling

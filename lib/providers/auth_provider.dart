@@ -9,6 +9,7 @@ import '../services/revenuecat_service.dart';
 import '../services/sync_service.dart';
 import '../ui/widgets/recipe_image.dart';
 import '../utils/platform_utils.dart';
+import 'library_provider.dart';
 
 // ════════════════════════════════════════════
 //  PROVIDERS
@@ -34,9 +35,37 @@ final isSignedInProvider = Provider<bool>((ref) {
 // ════════════════════════════════════════════
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier(Ref ref) : super(const AuthState.initial());
+  AuthNotifier(this._ref) : super(const AuthState.initial()) {
+    _service.onSessionEnded = _onSessionEnded;
+  }
 
+  final Ref _ref;
   final _service = AuthService.instance;
+
+  /// Asks what happens with the recipes of another account on this device.
+  /// Set by the app; null (the question was closed) signs out again.
+  Future<LibraryChoice?> Function(AuthUser user, int recipes)? askAboutLibrary;
+
+  @override
+  void dispose() {
+    if (_service.onSessionEnded == _onSessionEnded) _service.onSessionEnded = null;
+    super.dispose();
+  }
+
+  /// The server ended the session. What is known about shared cookbooks and
+  /// edits still to send stays: the same person signs in again.
+  Future<void> _onSessionEnded() async {
+    if (!mounted) return;
+    state = const AuthState(error: AuthError.sessionEnded);
+    await _clearAuthFromServices(keepShared: true);
+  }
+
+  /// Signs out every other device.
+  Future<bool> signOutEverywhere() async {
+    final done = await _service.signOutEverywhere();
+    if (done) state = state.copyWith(jwt: _service.currentJwt);
+    return done;
+  }
 
   /// The one restore of the session, once it has started.
   Future<void>? _initializing;
@@ -66,6 +95,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = result;
       if (result.isSignedIn) {
         await _service.saveLastBoundUserId(result.user!.id);
+        await _ref.read(libraryProvider).claimFor(result.user!.id);
       }
       _syncAuthToServices();
     } catch (e) {
@@ -143,9 +173,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Core sign-in handler — accounts are local, period.
-  /// Local data stays on device regardless of which account signs in.
-  /// No dialog, no choices, no data deletion.
+  /// Core sign-in handler. Local data stays on the device whichever account
+  /// signs in; the recipes of another account are only added to this one when
+  /// the user says so.
   Future<void> _handleSignInResult(AuthState result) async {
     final newUserId = result.user!.id;
     final lastBoundUserId = await _service.getLastBoundUserId();
@@ -155,8 +185,27 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // account gets a full sync without inheriting the previous account's
       // permissions, family cache, or purchase flags. Local data is NEVER deleted.
       debugPrint('[Auth] Account switch (local data preserved)');
-      await _clearAuthFromServices();
-      await SyncService.instance.clearLastSyncAt();
+      final library = _ref.read(libraryProvider);
+      final own = await library.libraryOf(newUserId);
+      if (own != null) {
+        await _clearAuthFromServices();
+        await library.open(own);
+      } else {
+        final recipes = await library.countOwnRecipes();
+        final choice = recipes == 0 ? LibraryChoice.add : await askAboutLibrary?.call(result.user!, recipes);
+        if (choice == null) {
+          // Not decided: as if they had never signed in.
+          await _service.signOut();
+          state = const AuthState.initial();
+          return;
+        }
+        await _clearAuthFromServices();
+        if (choice == LibraryChoice.separate) {
+          await library.claimFor(lastBoundUserId);
+          await library.openNewFor(newUserId);
+        }
+        await SyncService.instance.clearLastSyncAt();
+      }
     }
 
     await _completeSignIn(result);
@@ -165,6 +214,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Finish sign-in: save bound user ID, update state, sync services.
   Future<void> _completeSignIn(AuthState result) async {
     await _service.saveLastBoundUserId(result.user!.id);
+    await _ref.read(libraryProvider).claimFor(result.user!.id);
     state = result;
     _syncAuthToServices();
   }
@@ -199,6 +249,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
     String? email,
     String? avatarUrl,
   }) async {
+    final lastBound = await _service.getLastBoundUserId();
+    if (lastBound != null &&
+        lastBound != userId &&
+        await _ref.read(libraryProvider).countOwnRecipes() > 0) {
+      // Another person's library is here, and what was transferred is in it
+      // already. Signing in by hand asks what to do with it.
+      return false;
+    }
     state = state.copyWith(isLoading: true, error: null);
     final result = await _service.restoreFromTransfer(
       token: token,
@@ -276,7 +334,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> _clearAuthFromServices() async {
+  Future<void> _clearAuthFromServices({bool keepShared = false}) async {
     if (supportsFirebaseMessaging) {
       NotificationService.instance.clearAuth();
     }
@@ -286,7 +344,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       debugPrint('[Auth] RevenueCat logout failed: $e');
     }
     RevenueCatService.instance.reset();
-    await CollabService.instance.reset();
+    if (!keepShared) await CollabService.instance.reset();
     FamilyService.instance.reset();
     SyncService.instance.reset();
     RecipeImage.clearUrlCache();

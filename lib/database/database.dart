@@ -83,7 +83,9 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => currentSchema;
+
+  static const currentSchema = 15;
 
 
   // Accessors for DAOs
@@ -504,4 +506,4 @@ class AppDatabase extends _$AppDatabase {
   }
 }
 
-QueryExecutor _openConnection() => openConnection();
+QueryExecutor _openConnection() => openConnection(AppDatabase.currentSchema);

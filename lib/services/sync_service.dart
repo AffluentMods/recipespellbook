@@ -235,6 +235,17 @@ class SyncService {
 
   bool get isSyncing => _active != null;
 
+  /// Completes when no sync is running any more.
+  Future<void> idle() async {
+    _photoRun?.cancel();
+    while (_active != null) {
+      try {
+        await _active;
+      } catch (_) {}
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
   /// How the parts of the last syncs that fail on their own went.
   final health = ValueNotifier<SyncHealth>(const SyncHealth());
 
