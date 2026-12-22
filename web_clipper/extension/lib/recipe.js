@@ -10,8 +10,9 @@
  *   recipespellbook://clip?url=<page>&title=<title>&data=<recipe>&z=1
  * where data is a compact schema.org Recipe as JSON, raw DEFLATE compressed
  * (z=1) when the browser can, then base64url without padding. data is only
- * added while the whole link stays under the length the system passes on;
- * without it the app fetches the page itself. The app checks it all again
+ * added while the whole link stays under the length the system passes on. A
+ * longer recipe goes over the clipboard (cb=1 tells the app to ask for it);
+ * without either the app fetches the page itself. The app checks it all again
  * (lib/utils/clip_request.dart).
  */
 (function (root) {
@@ -238,7 +239,10 @@
     const n = recipe.nutrition;
     if (!n || typeof n !== 'object') return null;
     const out = {};
-    for (const key of ['calories', 'proteinContent', 'carbohydrateContent', 'fatContent', 'fiberContent']) {
+    for (const key of [
+      'calories', 'servingSize', 'proteinContent', 'carbohydrateContent', 'fatContent', 'saturatedFatContent',
+      'fiberContent', 'sugarContent', 'sodiumContent', 'cholesterolContent',
+    ]) {
       const value = text(n[key]);
       if (value) out[key] = shorten(value, 40);
     }
@@ -339,6 +343,20 @@
     return link;
   }
 
+  /** Whether the recipe itself is in [link], not only the address of its page. */
+  function carriesData(link) {
+    return /[?&]data=/.test(link);
+  }
+
+  /**
+   * The recipe as the text that goes over the clipboard when no link can hold
+   * it. The app takes it only for the page [url] the link names
+   * (lib/utils/clip_request.dart).
+   */
+  function clipboardText(recipe, url) {
+    return JSON.stringify({ recipeSpellbookClip: 1, url: url.trim(), recipe: compactRecipe(recipe, url, 0) });
+  }
+
   const api = {
     MAX_LINK_WINDOWS,
     MAX_LINK_OTHER,
@@ -349,6 +367,8 @@
     stepsOf,
     compactRecipe,
     buildClipLink,
+    carriesData,
+    clipboardText,
     isWebUrl,
   };
 

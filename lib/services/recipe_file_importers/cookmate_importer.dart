@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import '../../models/imported_recipe.dart';
+import '../imported_nutrition.dart';
 import 'import_fields.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
 import 'loose_xml.dart';
 
@@ -136,7 +138,10 @@ class CookmateImporter {
     for (final element in LooseXml.parse(content).whole('recipe')) {
       try {
         final recipe = _parseRecipe(element, filename, photo);
-        if (recipe != null) recipes.add(recipe);
+        if (recipe != null) {
+          ImportPhotos.release(recipe);
+          recipes.add(recipe);
+        }
       } catch (_) {}
     }
     return recipes;
@@ -183,9 +188,12 @@ class CookmateImporter {
     // address wins, and the named source then goes to the notes.
     final link = _value(recipe, 'url') ?? _value(recipe, 'link');
     final source = _value(recipe, 'source');
+    final facts = _lines(recipe, 'nutrition').join('\n');
+    final nutrition = ImportedNutrition.fromText(facts);
     final notes = <String>[
       [..._lines(recipe, 'comments'), ..._lines(recipe, 'comment')].join('\n'),
       if (link != null && source != null) 'Source: $source',
+      if (facts.isNotEmpty && !(nutrition?.complete ?? false)) 'Nutrition: $facts',
     ].where((n) => n.isNotEmpty).join('\n\n');
 
     // Tags
@@ -200,6 +208,7 @@ class CookmateImporter {
       ingredients: _lines(recipe, 'ingredient'),
       instructions: instructions,
       notes: notes.isEmpty ? null : notes,
+      nutritionJson: nutrition?.json,
       imageData: imageData,
       imageUrl: imageUrl,
       servings: _value(recipe, 'quantity'),

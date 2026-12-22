@@ -5984,7 +5984,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferReady => '准备传输';
 
   @override
-  String get transferCodeExpires => '此代码将在 1 小时后过期';
+  String get transferCodeExpires => '此代码 15 分钟内有效';
 
   @override
   String transferCodeExpiresAt(String time) {
@@ -7789,7 +7789,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideInstagramStep3Desc => '滑动应用行并点击Recipe Spellbook。如果看不到，点击\"更多\"在列表中找到它。';
 
   @override
-  String get importGuideInstagramStep3Tip => '在Android上，你也可以复制链接并在应用中粘贴。';
+  String get importGuideInstagramStep3Tip => '也可以复制链接，在应用中点按 + 并粘贴。';
 
   @override
   String get importGuideInstagramStep4Title => '查看提取的食谱';
@@ -7963,10 +7963,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuidePhotoStep1Tip => '最佳效果：使用良好光线，保持稳定，确保整个食谱在画面内。避免阴影。';
 
   @override
-  String get importGuidePhotoStep2Title => '点击+然后\"从照片\"';
+  String get importGuidePhotoStep2Title => '点按 +，然后选“扫描页面或照片”';
 
   @override
-  String get importGuidePhotoStep2Desc => '打开Recipe Spellbook，点击+，选择\"从照片\"。从相册选择照片或拍摄新照片。';
+  String get importGuidePhotoStep2Desc => '打开 Recipe Spellbook，点按 +，选择“扫描页面或照片”。';
 
   @override
   String get importGuidePhotoStep3Title => 'AI扫描文字';
@@ -7996,16 +7996,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuidePdfStep1Desc => '适用于下载的食谱PDF、电子食谱书、扫描文档或通过邮件分享的PDF。';
 
   @override
-  String get importGuidePdfStep2Title => '点击+然后\"从PDF\"';
+  String get importGuidePdfStep2Title => '点按 +，然后选“导入文件”';
 
   @override
-  String get importGuidePdfStep2Desc => '打开Recipe Spellbook，点击+，选择\"从PDF\"，然后选择你的文件。';
+  String get importGuidePdfStep2Desc => '打开 Recipe Spellbook，点按 +，选择“导入文件”。';
 
   @override
-  String get importGuidePdfStep3Title => '选择食谱页面';
+  String get importGuidePdfStep3Title => '选择食谱';
 
   @override
-  String get importGuidePdfStep3Desc => '如果PDF有多页，选择包含你要导入食谱的页面。';
+  String get importGuidePdfStep3Desc => 'PDF 中找到的所有食谱都会列出。取消勾选不需要的食谱。';
 
   @override
   String get importGuidePdfStep4Title => '查看并保存';
@@ -8026,19 +8026,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideTextStep1Desc => '从短信、邮件、笔记应用、WhatsApp或其他任何地方复制食谱文本。';
 
   @override
-  String get importGuideTextStep2Title => '点击+然后\"从文本\"';
+  String get importGuideTextStep2Title => '点按 +，然后选“粘贴食谱文本”';
 
   @override
-  String get importGuideTextStep2Desc => '打开Recipe Spellbook，点击+，选择\"从文本\"。';
+  String get importGuideTextStep2Desc => '打开 Recipe Spellbook，点按 +，选择“粘贴食谱文本”。';
 
   @override
   String get importGuideTextStep3Title => '粘贴你的食谱';
 
   @override
-  String get importGuideTextStep3Desc => '将复制的文本粘贴到文本框中。AI会自动分离标题、食材和步骤。';
+  String get importGuideTextStep3Desc => '将复制的文字粘贴到输入框。应用会将其分为标题、食材和步骤。';
 
   @override
-  String get importGuideTextStep3Tip => '即使是未格式化的文本也可以。AI 能智能解析食材用量和步骤说明。';
+  String get importGuideTextStep3Tip => '没有格式也可以。有“食材”“做法”等标题时会更准确。';
 
   @override
   String get importGuideTextStep4Title => '查看并保存';
@@ -8056,7 +8056,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideAiStep1Title => '打开AI导入';
 
   @override
-  String get importGuideAiStep1Desc => '前往首页，点击+添加食谱，选择导入，然后点击AI按钮。';
+  String get importGuideAiStep1Desc => '点按 + 添加食谱，然后选择“AI（ChatGPT、Claude等）”。';
 
   @override
   String get importGuideAiStep2Title => '复制提示词';
@@ -8086,7 +8086,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideOtherAppsTitle => '其他食谱应用';
 
   @override
-  String get importGuideOtherAppsSubtitle => 'Mealime、CopyMeThat、AnyList、Cookmate等';
+  String get importGuideOtherAppsSubtitle => '任何可以导出食谱的应用';
 
   @override
   String get importGuideOtherAppsStep1Title => '从你当前的应用导出';
@@ -8095,7 +8095,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideOtherAppsStep1Desc => '大多数食谱应用支持导出为JSON、HTML或文本。查看它们的设置 > 导出或备份部分。';
 
   @override
-  String get importGuideOtherAppsStep1Tip => '常见格式：JSON（最佳）、HTML、PDF或纯文本。JSON保留最多数据。';
+  String get importGuideOtherAppsStep1Tip => 'JSON 保留的信息最多。HTML、PDF、Word 和纯文本也可以。如果应用无法导出，请复制食谱文字并使用“粘贴食谱文本”。';
 
   @override
   String get importGuideOtherAppsStep2Title => '将文件传到你的设备';
@@ -8107,37 +8107,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideOtherAppsStep3Title => '通过设置导入';
 
   @override
-  String get importGuideOtherAppsStep3Desc => '在Recipe Spellbook中，前往设置 > 数据 > 导入，选择导出的文件。应用支持JSON、HTML和常见食谱格式。';
+  String get importGuideOtherAppsStep3Desc => '在 Recipe Spellbook 中点按 +，选择“导入文件”，然后选取导出的文件。';
 
   @override
   String get importGuideOtherAppsStep4Title => '检查你的食谱';
 
   @override
-  String get importGuideOtherAppsStep4Desc => '导入的食谱会出现在默认食谱书中。之后你可以将它们重新整理到不同的食谱书中。';
+  String get importGuideOtherAppsStep4Desc => '食谱会放入当前打开的食谱书，之后可以移到其他食谱书。';
 
   @override
   String get importGuideDeviceTransferTitle => '设备传输';
 
   @override
-  String get importGuideDeviceTransferSubtitle => '无需账户在手机之间移动食谱';
+  String get importGuideDeviceTransferSubtitle => '用代码将食谱复制到新设备';
 
   @override
   String get importGuideDeviceTransferStep1Title => '在旧设备上打开传输';
 
   @override
-  String get importGuideDeviceTransferStep1Desc => '在旧手机上，打开Recipe Spellbook并前往菜单 > 设备传输 > 发送。';
+  String get importGuideDeviceTransferStep1Desc => '在旧设备上登录，打开设置中的“传输数据”，选择“我的食谱在这台设备上”。';
 
   @override
   String get importGuideDeviceTransferStep2Title => '获取传输代码';
 
   @override
-  String get importGuideDeviceTransferStep2Desc => '会生成一个6位字符的代码。此代码在15分钟内有效。';
+  String get importGuideDeviceTransferStep2Desc => '会显示一个 6 位代码，15 分钟内有效。';
 
   @override
   String get importGuideDeviceTransferStep3Title => '在新设备上输入代码';
 
   @override
-  String get importGuideDeviceTransferStep3Desc => '在新手机上，安装Recipe Spellbook并前往菜单 > 设备传输 > 接收。输入代码。';
+  String get importGuideDeviceTransferStep3Desc => '在新设备上打开设置中的“传输数据”，选择“这是新设备”并输入代码。新设备无需账号。';
 
   @override
   String get importGuideDeviceTransferStep4Title => '食谱已传输！';
@@ -12747,7 +12747,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileImportNotText => '此文件已损坏或不是文本文件。';
 
   @override
-  String get fileImportRichText => '不支持富文本文件。请将食谱另存为纯文本后重试。';
+  String get fileImportRichText => '此文档中没有文字。请将食谱另存为纯文本后重试。';
 
   @override
   String get fileImportUnknownXml => '此 XML 文件不是本应用可读取的食谱导出文件。';
@@ -12888,7 +12888,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String importGuidePickFile(String file) {
-    return '打开 Recipe Spellbook，点按 +，选择“文件”，然后选择 $file 文件。';
+    return '打开 Recipe Spellbook，点按 +，选择“导入文件”，然后选取 $file 文件。';
   }
 
   @override
@@ -12956,7 +12956,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideRecipeKeeperStep2Tip => '建议导出为 ZIP。它包含你所有的食谱照片。';
 
   @override
-  String get importGuideRecipeKeeperStep3 => '打开 Recipe Spellbook，点按 +，选择“文件”，然后选择导出的 ZIP 或 HTML 文件。';
+  String get importGuideRecipeKeeperStep3 => '打开 Recipe Spellbook，点按 +，选择“导入文件”，然后选取 ZIP / HTML 文件。';
 
   @override
   String get importGuideRecipeKeeperStep4 => '所有食谱都会被自动识别。检查后连同照片一起导入。';
@@ -13568,7 +13568,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return '这将用$language翻译替换食谱库中的原始食谱文本。';
+    return '食谱库中的食谱将变为$language译文。原文会保留，你可以随时恢复。';
   }
 
   @override
@@ -14553,4 +14553,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerNoMealsInDates => '这些日期没有计划餐食';
+
+  @override
+  String get sharedChooseCookbookMessage => '为你分享的内容选择一本食谱书。';
+
+  @override
+  String get clipPastePrompt => '这份食谱较长，浏览器已将其复制。点按“粘贴食谱”即可导入。';
+
+  @override
+  String get clipPasteAction => '粘贴食谱';
+
+  @override
+  String get clipReadPageInstead => '改为读取网页';
+
+  @override
+  String get clipPasteOther => '剪贴板中现在是其他内容。请从浏览器再次保存食谱，或改为读取网页。';
+
+  @override
+  String get translateSentToGoogle => '食谱文字会发送给 Google 进行翻译。';
+
+  @override
+  String get translateIncludeNotes => '包括我的备注';
+
+  @override
+  String get savedTranslationNote => '此文字是已保存的译文。';
+
+  @override
+  String get backToOriginal => '恢复原文';
+
+  @override
+  String get backToOriginalMessage => '食谱将恢复为翻译前的文字。此后对文字所做的更改将丢失。';
+
+  @override
+  String get backToOriginalDone => '已恢复原文';
+
+  @override
+  String get bringRecipesTitle => '从其他应用导入我的食谱';
+
+  @override
+  String get bringRecipesQuestion => '你的食谱现在在哪里？';
+
+  @override
+  String get bringRecipesHaveFile => '我已有文件';
+
+  @override
+  String get bringRecipesOtherDevice => '另一台设备上的 Recipe Spellbook';
+
+  @override
+  String get bringRecipesChooseFile => '选择文件';
+
+  @override
+  String get guideCopyLinkTitle => '复制链接';
+
+  @override
+  String get guideCopyLinkDesc => '在浏览器中打开食谱，复制网页地址。';
+
+  @override
+  String get guidePasteLinkTitle => '粘贴到这里';
+
+  @override
+  String get guidePasteLinkDesc => '在 Recipe Spellbook 中点击 +，然后点击粘贴。';
+
+  @override
+  String get guidesFastestBodyDesktop => '复制食谱网页的地址，点击 +，然后点击粘贴。';
 }

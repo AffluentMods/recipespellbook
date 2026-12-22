@@ -50,8 +50,12 @@ web_clipper/
    base64url. Browsers on Windows will not hand a link longer than about 2,000
    characters to an app, so on Windows the link is kept under 2,000
    characters, elsewhere under 8,000. When the recipe does not fit even with
-   the extras left out, `data` is not sent and the app fetches the page
-   itself, as it does for a pasted link.
+   the extras left out, the recipe is copied to the clipboard and the link says
+   so (`cb=1`): the app then shows a **Paste recipe** button and takes the
+   clipboard only when the user taps it and it holds the recipe of that same
+   page. Where nothing can be copied the app fetches the page itself, as it
+   does for a pasted link. A recipe that arrives without its photo gets it
+   from the page, in the background.
 5. The app (`lib/utils/clip_request.dart`, `lib/ui/screens/import/clip_import_screen.dart`)
    checks the link again: http and https pages only, no addresses on the
    local network, size limits on everything. It prefers the recipe that came
@@ -231,7 +235,8 @@ guide in the app (Import guides, Websites) shows its steps without the
 * Linux: the app does not register `recipespellbook://` links on Linux yet
   (that needs a .desktop file with `x-scheme-handler/recipespellbook` and the
   app_links Linux setup), so the link has nowhere to go.
-* On Windows, recipes too big for a 2,000 character link are fetched by the
-  app from the page instead; that does not work for pages behind a login.
+* Sending from the right-click menu, a browser may refuse the clipboard. A
+  recipe too big for the link is then fetched by the app from the page, which
+  does not work for pages behind a login. The toolbar button does.
 * Pages without schema.org recipe data are sent as a plain address, and the
   app reads them as it reads a pasted link.

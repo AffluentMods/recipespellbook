@@ -1,0 +1,6 @@
+// Build settings for the ShareExtension target: the plugin's shared code
+// from CocoaPods, and the app's version numbers from Flutter.
+#include? "../Pods/Target Support Files/Pods-ShareExtension/Pods-ShareExtension.release.xcconfig"
+#include "../Flutter/Generated.xcconfig"
+// CocoaPods passes on every framework of the app; the extension needs one.
+OTHER_LDFLAGS = -framework "share_handler_ios_models"

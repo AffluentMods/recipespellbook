@@ -122,6 +122,7 @@ class VideoLink {
   bool get isShortLink => id == null;
 
   static final _youtubeId = RegExp(r'^[A-Za-z0-9_-]{11}$');
+  static final _youtubeOther = RegExp(r'^/(?:live|embed|v)/(?!videoseries)([A-Za-z0-9_-]{11})/?$');
   static final _tiktokVideo = RegExp(r'^/@[^/]+/video/(\d{6,25})/?$');
   static final _tiktokShort = RegExp(r'^/(?:t/)?([A-Za-z0-9_-]{4,30})/?$');
   static final _tiktokShortPath = RegExp(r'^/t/([A-Za-z0-9_-]{4,30})/?$');
@@ -144,7 +145,8 @@ class VideoLink {
 
     bool on(String site) => host == site || host == 'www.$site' || host == 'm.$site';
 
-    // YouTube: youtube.com/watch?v=ID, youtu.be/ID, youtube.com/shorts/ID.
+    // YouTube: youtube.com/watch?v=ID, youtu.be/ID, youtube.com/shorts/ID,
+    // youtube.com/live/ID, and the player other sites embed.
     if (on('youtube.com')) {
       if (path == '/watch' || path == '/watch/') {
         final id = uri.queryParameters['v'];
@@ -153,12 +155,22 @@ class VideoLink {
         }
         return null;
       }
+      // youtube.com/live/ID and youtube.com/embed/ID play the same video.
+      final other = _youtubeOther.firstMatch(path);
+      if (other != null) {
+        final id = other.group(1)!;
+        return VideoLink._(VideoPlatform.youtube, id, 'https://www.youtube.com/watch?v=$id');
+      }
       final shorts = RegExp(r'^/shorts/([A-Za-z0-9_-]{11})/?$').firstMatch(path);
       if (shorts != null) {
         final id = shorts.group(1)!;
         return VideoLink._(VideoPlatform.youtube, id, 'https://www.youtube.com/shorts/$id');
       }
       return null;
+    }
+    if (on('youtube-nocookie.com')) {
+      final id = _youtubeOther.firstMatch(path)?.group(1);
+      return id == null ? null : VideoLink._(VideoPlatform.youtube, id, 'https://www.youtube.com/watch?v=$id');
     }
     if (host == 'youtu.be' || host == 'www.youtu.be') {
       final id = path.length > 1 ? path.substring(1).replaceFirst(RegExp(r'/$'), '') : '';

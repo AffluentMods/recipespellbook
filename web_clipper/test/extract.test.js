@@ -156,6 +156,42 @@ test('a recipe too big for the link is cut down, then left to the app', async ()
   assert.deepEqual(readLink(none), { url: page, title: 'Feast' });
 });
 
+test('a recipe too long for a link goes over the clipboard, and the link says so', async () => {
+  const opened = [];
+  globalThis.chrome = {
+    runtime: { getPlatformInfo: async () => ({ os: 'win' }) },
+    tabs: { update: async (tabId, props) => opened.push(props.url) },
+  };
+  globalThis.RecipeClipper = clipper;
+  const path = require.resolve('../extension/lib/tab.js');
+  delete require.cache[path];
+  require(path);
+  const tabs = globalThis.ClipperTab;
+  delete require.cache[path];
+  const url = 'https://feast.example/recipe';
+  const recipe = {
+    '@type': 'Recipe',
+    name: 'Feast',
+    image: '/feast.jpg',
+    recipeIngredient: Array.from({ length: 400 }, (_, i) => `ingredient ${i} ${'y'.repeat(i % 37)}`),
+  };
+  let copied = null;
+  const sent = await tabs.sendToApp({ id: 1 }, { url, title: 'Feast', recipe }, async (text) => {
+    copied = JSON.parse(text);
+  });
+  assert.equal(sent, 'copied');
+  assert.match(opened[0], /&cb=1$/);
+  assert.ok(opened[0].length <= clipper.MAX_LINK_WINDOWS + 5);
+  assert.equal(copied.recipeSpellbookClip, 1);
+  assert.equal(copied.url, url);
+  assert.equal(copied.recipe.recipeIngredient.length, 400);
+  assert.equal(copied.recipe.image, 'https://feast.example/feast.jpg');
+
+  // A clipboard that stays shut: the plain link, for the app to read the page.
+  assert.equal(await tabs.sendToApp({ id: 1 }, { url, title: 'Feast', recipe }, async () => { throw new Error('no'); }), true);
+  assert.deepEqual(readLink(opened[1]), { url, title: 'Feast' });
+});
+
 test('only web pages get a link', async () => {
   for (const url of ['chrome://extensions', 'about:blank', 'file:///C:/recipe.html', 'javascript:alert(1)', '', undefined]) {
     assert.equal(await clipper.buildClipLink({ url, title: 'x', recipe: null }), null, String(url));

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import '../../models/imported_recipe.dart';
 import '../recipe_import_engine.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
 
 /// Imports recipes from Mela (.melarecipe / .melarecipes) files.
@@ -49,7 +50,10 @@ class MelaImporter {
 
       try {
         final recipe = _parseMelaFile(unzip.bytesOf(file), file.name);
-        if (recipe != null) recipes.add(recipe);
+        if (recipe != null) {
+          ImportPhotos.release(recipe);
+          recipes.add(recipe);
+        }
       } on ZipTooLargeException {
         rethrow;
       } catch (_) {

@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/imported_recipe.dart';
-import '../../../providers/cookbook_provider.dart';
-import '../../../providers/database_provider.dart';
 import '../../../services/clip_importer.dart';
+import '../../../theme/app_colors.dart';
 import '../../../utils/clip_request.dart';
 import '../../widgets/new_recipe_dialog.dart' show friendlyImportError;
-import '../book_scan/book_scan_entry.dart' show canAddRecipesTo;
-import '../book_scan/book_scan_widgets.dart' show showScanCookbookPicker;
+import 'choose_import_cookbook.dart';
 import 'import_preview_screen.dart';
 
 /// The route the browser extension's clip links open (see [ClipRequest]),
@@ -45,6 +43,12 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
   String? _cookbookId;
   String? _error;
 
+  /// Whether the recipe waits on the clipboard for the user to paste it.
+  bool _askPaste = false;
+
+  /// Whether what was on the clipboard was something else.
+  bool _pasteFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +63,27 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
       setState(() => _error = l10n.addRecipeLinkUnreadable);
       return;
     }
+    if (clip.onClipboard && clip.jsonLd == null) {
+      setState(() => _askPaste = true);
+      return;
+    }
+    await _import(clip);
+  }
+
+  Future<void> _paste() async {
+    final copied = await Clipboard.getData(Clipboard.kTextPlain).catchError((_) => null);
+    if (!mounted) return;
+    final clip = widget.clip!.withClipboard(copied?.text);
+    if (clip == null) {
+      setState(() => _pasteFailed = true);
+      return;
+    }
+    await _import(clip);
+  }
+
+  Future<void> _import(ClipRequest clip) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_askPaste) setState(() => _askPaste = false);
 
     final ImportedRecipe recipe;
     try {
@@ -75,12 +100,17 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
 
     final String? cookbookId;
     try {
-      cookbookId = await _chooseCookbook(l10n);
+      final choice = await chooseImportCookbook(context, ref.read, message: l10n.clipChooseCookbookMessage);
+      if (!mounted) return;
+      if (choice.none) {
+        setState(() => _error = l10n.clipNoCookbook);
+        return;
+      }
+      cookbookId = choice.id;
     } catch (e) {
       if (mounted) setState(() => _error = l10n.addRecipeLinkUnreadable);
       return;
     }
-    if (!mounted || _error != null) return;
     if (cookbookId == null) {
       // Backed out of the choice.
       _close();
@@ -90,38 +120,9 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
       _recipe = recipe;
       _cookbookId = cookbookId;
     });
-  }
 
-  /// The cookbook the recipe goes to: the only one recipes can be added to,
-  /// or the one the user picks. Null when the user backs out.
-  Future<String?> _chooseCookbook(AppLocalizations l10n) async {
-    final cookbooks = [
-      for (final cookbook in await ref.read(cookbookDaoProvider).getAllCookbooks())
-        if (canAddRecipesTo(cookbook.id)) cookbook,
-    ];
-    if (!mounted) return null;
-    if (cookbooks.isEmpty) {
-      setState(() => _error = l10n.clipNoCookbook);
-      return null;
-    }
-    if (cookbooks.length == 1) return cookbooks.single.id;
-
-    // The cookbook open in the app comes first.
-    String? current;
-    try {
-      current = ref.read(selectedCookbookIdProvider);
-    } catch (_) {}
-    final ordered = <Cookbook>[
-      ...cookbooks.where((c) => c.id == current),
-      ...cookbooks.where((c) => c.id != current),
-    ];
-    final chosen = await showScanCookbookPicker(
-      context,
-      cookbooks: ordered,
-      title: l10n.clipChooseCookbookTitle,
-      message: l10n.clipChooseCookbookMessage,
-    );
-    return chosen?.id;
+    final photo = await ClipImporter.missingPhoto(clip, recipe);
+    if (photo != null && mounted) setState(() => recipe.imageUrl = photo);
   }
 
   void _close() {
@@ -161,7 +162,15 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (error == null) ...[
+                  if (_askPaste) ...[
+                    Icon(Icons.content_paste_rounded, size: 40, color: theme.accentText),
+                    const SizedBox(height: 16),
+                    Text(
+                      _pasteFailed ? l10n.clipPasteOther : l10n.clipPastePrompt,
+                      style: theme.textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else if (error == null) ...[
                     const CircularProgressIndicator(),
                     const SizedBox(height: 20),
                     Text(l10n.importingRecipe, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
@@ -179,6 +188,12 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
+                  ],
+                  if (_askPaste) ...[
+                    const SizedBox(height: 24),
+                    FilledButton(onPressed: _paste, child: Text(l10n.clipPasteAction)),
+                    const SizedBox(height: 8),
+                    TextButton(onPressed: () => _import(widget.clip!), child: Text(l10n.clipReadPageInstead)),
                   ],
                   if (error != null) ...[
                     const SizedBox(height: 24),

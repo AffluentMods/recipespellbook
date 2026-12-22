@@ -56,7 +56,7 @@ void main() {
       expect(fileImportMessage(paprika, en), paprika.message);
       expect(fileImportMessage(paprika, ru), contains('Paprika'));
 
-      final rtf = await failure('Banana Bread.rtf', r'{\rtf1\ansi Banana Bread}'.codeUnits);
+      final rtf = await failure('Banana Bread.rtf', r'{\rtf1\ansi }'.codeUnits);
       expect(rtf.problem, FileImportProblem.richText);
     });
   });

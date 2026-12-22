@@ -90,16 +90,42 @@ void main() {
       final source = p.join(elsewhere.path, '_full_0001.png');
       File(source).writeAsBytesSync(img.encodePng(page));
       final out = p.join(elsewhere.path, 'page_0001_photo.jpg');
-      final photo = await extractPdfPagePhoto(PdfPhotoJob(
+      final photos = await extractPdfPagePhotos(PdfPhotoJob(
         sourcePath: source,
         outPath: out,
         textBoxes: const [(80.0, 60.0, 1120.0, 600.0)],
       ));
-      expect(photo, isNotNull);
-      expect(photo!.path, out);
+      final photo = photos.single;
+      expect(photo.path, out);
+      expect(photo.middle, greaterThan(0.4));
       expect(photo.score, greaterThan(0));
       final cut = img.decodeJpg(File(out).readAsBytesSync())!;
       expect(cut.height, lessThan(1600));
+    });
+
+    test('a page of two recipes gives both their photos, from the top down', () async {
+      final page = img.Image(width: 1200, height: 1600);
+      img.fill(page, color: img.ColorRgb8(255, 255, 255));
+      for (final top in const [50, 850]) {
+        for (var y = top; y < top + 500; y++) {
+          for (var x = 100; x < 1100; x++) {
+            page.setPixelRgb(x, y, (x * 7) % 256, (y * 3) % 256, (x + y) % 256);
+          }
+        }
+      }
+      final source = p.join(elsewhere.path, '_full_0003.png');
+      File(source).writeAsBytesSync(img.encodePng(page));
+      final photos = await extractPdfPagePhotos(PdfPhotoJob(
+        sourcePath: source,
+        outPath: p.join(elsewhere.path, 'page_0003_photo.jpg'),
+        textBoxes: const [(80.0, 580.0, 1120.0, 800.0), (80.0, 1380.0, 1120.0, 1560.0)],
+      ));
+      expect(photos, hasLength(2));
+      expect(photos.map((photo) => photo.path).toSet(), hasLength(2));
+      expect(photos.map((photo) => File(photo.path).existsSync()), everyElement(isTrue));
+      final middles = [for (final photo in photos) photo.middle]..sort();
+      expect(middles.first, lessThan(0.5));
+      expect(middles.last, greaterThan(0.5));
     });
 
     test('a page with nothing but text has no photo', () async {
@@ -107,12 +133,12 @@ void main() {
       img.fill(page, color: img.ColorRgb8(255, 255, 255));
       final source = p.join(elsewhere.path, '_full_0002.png');
       File(source).writeAsBytesSync(img.encodePng(page));
-      final photo = await extractPdfPagePhoto(PdfPhotoJob(
+      final photos = await extractPdfPagePhotos(PdfPhotoJob(
         sourcePath: source,
         outPath: p.join(elsewhere.path, 'page_0002_photo.jpg'),
         textBoxes: const [],
       ));
-      expect(photo, isNull);
+      expect(photos, isEmpty);
     });
   });
 

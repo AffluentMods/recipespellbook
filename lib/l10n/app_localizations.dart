@@ -10828,7 +10828,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferCodeExpires.
   ///
   /// In en, this message translates to:
-  /// **'This code expires in 1 hour'**
+  /// **'This code works for 15 minutes'**
   String get transferCodeExpires;
 
   /// No description provided for @transferCodeExpiresAt.
@@ -13882,7 +13882,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideInstagramStep3Tip.
   ///
   /// In en, this message translates to:
-  /// **'On Android, you can also copy the link and paste it in the app.'**
+  /// **'You can also copy the link, tap + in the app and paste it.'**
   String get importGuideInstagramStep3Tip;
 
   /// No description provided for @importGuideInstagramStep4Title.
@@ -14230,13 +14230,13 @@ abstract class AppLocalizations {
   /// No description provided for @importGuidePhotoStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Tap + then \"From Photo\"'**
+  /// **'Tap +, then \"Scan a page or photo\"'**
   String get importGuidePhotoStep2Title;
 
   /// No description provided for @importGuidePhotoStep2Desc.
   ///
   /// In en, this message translates to:
-  /// **'Open Recipe Spellbook, tap +, and choose \"From Photo\". Select the photo from your gallery or take a new one.'**
+  /// **'Open Recipe Spellbook, tap + and choose \"Scan a page or photo\".'**
   String get importGuidePhotoStep2Desc;
 
   /// No description provided for @importGuidePhotoStep3Title.
@@ -14296,25 +14296,25 @@ abstract class AppLocalizations {
   /// No description provided for @importGuidePdfStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Tap + then \"From PDF\"'**
+  /// **'Tap +, then \"Import a file\"'**
   String get importGuidePdfStep2Title;
 
   /// No description provided for @importGuidePdfStep2Desc.
   ///
   /// In en, this message translates to:
-  /// **'Open Recipe Spellbook, tap +, choose \"From PDF\", and select your file.'**
+  /// **'Open Recipe Spellbook, tap + and choose \"Import a file\".'**
   String get importGuidePdfStep2Desc;
 
   /// No description provided for @importGuidePdfStep3Title.
   ///
   /// In en, this message translates to:
-  /// **'Select the recipe page'**
+  /// **'Pick the recipes'**
   String get importGuidePdfStep3Title;
 
   /// No description provided for @importGuidePdfStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'If the PDF has multiple pages, choose which page contains the recipe you want to import.'**
+  /// **'Every recipe found in the PDF is listed. Untick the ones you do not want.'**
   String get importGuidePdfStep3Desc;
 
   /// No description provided for @importGuidePdfStep4Title.
@@ -14356,13 +14356,13 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideTextStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Tap + then \"From Text\"'**
+  /// **'Tap +, then \"Paste recipe text\"'**
   String get importGuideTextStep2Title;
 
   /// No description provided for @importGuideTextStep2Desc.
   ///
   /// In en, this message translates to:
-  /// **'Open Recipe Spellbook, tap +, and choose \"From Text\".'**
+  /// **'Open Recipe Spellbook, tap + and choose \"Paste recipe text\".'**
   String get importGuideTextStep2Desc;
 
   /// No description provided for @importGuideTextStep3Title.
@@ -14374,13 +14374,13 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideTextStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'Paste the copied text into the text field. The AI will automatically separate the title, ingredients, and steps.'**
+  /// **'Paste the copied text into the text field. The app sorts it into title, ingredients and steps.'**
   String get importGuideTextStep3Desc;
 
   /// No description provided for @importGuideTextStep3Tip.
   ///
   /// In en, this message translates to:
-  /// **'This works even with unformatted text. The AI is smart about parsing ingredient amounts and step instructions.'**
+  /// **'This works without any formatting. Headings such as Ingredients and Instructions make it more accurate.'**
   String get importGuideTextStep3Tip;
 
   /// No description provided for @importGuideTextStep4Title.
@@ -14416,7 +14416,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideAiStep1Desc.
   ///
   /// In en, this message translates to:
-  /// **'Go to Home, tap + to add a recipe, choose Import, then tap the AI button.'**
+  /// **'Tap + to add a recipe, then choose \"AI (ChatGPT, Claude, etc.)\".'**
   String get importGuideAiStep1Desc;
 
   /// No description provided for @importGuideAiStep2Title.
@@ -14476,7 +14476,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideOtherAppsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Mealime, CopyMeThat, AnyList, Cookmate, etc.'**
+  /// **'Any app that can export its recipes'**
   String get importGuideOtherAppsSubtitle;
 
   /// No description provided for @importGuideOtherAppsStep1Title.
@@ -14494,7 +14494,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideOtherAppsStep1Tip.
   ///
   /// In en, this message translates to:
-  /// **'Common formats: JSON (best), HTML, PDF, or plain text. JSON preserves the most data.'**
+  /// **'JSON keeps the most. HTML, PDF, Word and plain text work too. If your app has no export, copy the text of a recipe and use \"Paste recipe text\".'**
   String get importGuideOtherAppsStep1Tip;
 
   /// No description provided for @importGuideOtherAppsStep2Title.
@@ -14518,7 +14518,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideOtherAppsStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'In Recipe Spellbook, open the main menu and tap Add Recipe → Import → File, then select the exported file. The app handles JSON, HTML, and common recipe formats.'**
+  /// **'In Recipe Spellbook, tap +, choose \"Import a file\" and pick the exported file.'**
   String get importGuideOtherAppsStep3Desc;
 
   /// No description provided for @importGuideOtherAppsStep4Title.
@@ -14530,7 +14530,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideOtherAppsStep4Desc.
   ///
   /// In en, this message translates to:
-  /// **'Imported recipes appear in your default cookbook. You can reorganize them into different cookbooks afterward.'**
+  /// **'The recipes go into the cookbook you have open. You can move them to other cookbooks later.'**
   String get importGuideOtherAppsStep4Desc;
 
   /// No description provided for @importGuideDeviceTransferTitle.
@@ -14542,7 +14542,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideDeviceTransferSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Move recipes between phones without an account'**
+  /// **'Copy your recipes to a new device with a code'**
   String get importGuideDeviceTransferSubtitle;
 
   /// No description provided for @importGuideDeviceTransferStep1Title.
@@ -14554,7 +14554,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideDeviceTransferStep1Desc.
   ///
   /// In en, this message translates to:
-  /// **'On your old phone, open Recipe Spellbook and go to Menu > Device Transfer > Send.'**
+  /// **'On the old device, sign in, then open Settings, Transfer Data, and choose \"This device has my recipes\".'**
   String get importGuideDeviceTransferStep1Desc;
 
   /// No description provided for @importGuideDeviceTransferStep2Title.
@@ -14566,7 +14566,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideDeviceTransferStep2Desc.
   ///
   /// In en, this message translates to:
-  /// **'A 6-character code is generated. This code is valid for 1 hour.'**
+  /// **'A 6-character code appears. It works for 15 minutes.'**
   String get importGuideDeviceTransferStep2Desc;
 
   /// No description provided for @importGuideDeviceTransferStep3Title.
@@ -14578,7 +14578,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideDeviceTransferStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'On your new phone, install Recipe Spellbook and go to Menu > Device Transfer > Receive. Enter the code.'**
+  /// **'On the new device, open Settings, Transfer Data, choose \"This is the new device\" and enter the code. No account is needed there.'**
   String get importGuideDeviceTransferStep3Desc;
 
   /// No description provided for @importGuideDeviceTransferStep4Title.
@@ -22384,7 +22384,7 @@ abstract class AppLocalizations {
   /// Import > File: an RTF document.
   ///
   /// In en, this message translates to:
-  /// **'Rich text files are not supported. Save the recipe as plain text and retry.'**
+  /// **'There is no text in this document. Save the recipe as plain text and retry.'**
   String get fileImportRichText;
 
   /// Import > File: XML that is none of the recipe exports the app reads.
@@ -22594,7 +22594,7 @@ abstract class AppLocalizations {
   /// Import guides: how to pick the exported file in this app. 'File' is the button of the add recipe sheet.
   ///
   /// In en, this message translates to:
-  /// **'Open Recipe Spellbook, tap +, choose \"File\", and select the {file} file.'**
+  /// **'Open Recipe Spellbook, tap +, choose \"Import a file\", and select the {file} file.'**
   String importGuidePickFile(String file);
 
   /// Import guides: first step for an app whose export is in its settings.
@@ -22720,7 +22720,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideRecipeKeeperStep3.
   ///
   /// In en, this message translates to:
-  /// **'Open Recipe Spellbook, tap +, choose \"File\", and select the exported ZIP or HTML file.'**
+  /// **'Open Recipe Spellbook, tap +, choose \"Import a file\", and select the ZIP / HTML file.'**
   String get importGuideRecipeKeeperStep3;
 
   /// No description provided for @importGuideRecipeKeeperStep4.
@@ -23674,7 +23674,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveTranslationConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will replace the original recipe text in your library with the {language} translation.'**
+  /// **'The recipe in your library changes to the {language} translation. The original text is kept, and you can go back to it.'**
   String saveTranslationConfirmMessage(String language);
 
   /// No description provided for @translationSaved.
@@ -25272,6 +25272,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No meals planned on these dates'**
   String get plannerNoMealsInDates;
+
+  /// Cookbook picker when another app shared a recipe to this one
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the cookbook for what you shared.'**
+  String get sharedChooseCookbookMessage;
+
+  /// Recipe sent from the browser that was too long for a link: it is on the clipboard and waits for a tap on Paste recipe
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe is long, so your browser copied it. Tap Paste recipe to bring it in.'**
+  String get clipPastePrompt;
+
+  /// Button that pastes the recipe the browser copied
+  ///
+  /// In en, this message translates to:
+  /// **'Paste recipe'**
+  String get clipPasteAction;
+
+  /// Button next to Paste recipe: fetches the web page instead of pasting
+  ///
+  /// In en, this message translates to:
+  /// **'Read the page instead'**
+  String get clipReadPageInstead;
+
+  /// Shown when the clipboard no longer holds the recipe the browser copied
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard holds something else now. Save the recipe from your browser again, or read the page instead.'**
+  String get clipPasteOther;
+
+  /// Plain line next to the button that translates a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'The text of the recipe is sent to Google to translate it.'**
+  String get translateSentToGoogle;
+
+  /// Checkbox in the list of languages to translate a recipe into: also translate the user's own notes, which are left out otherwise
+  ///
+  /// In en, this message translates to:
+  /// **'Include my notes'**
+  String get translateIncludeNotes;
+
+  /// On a recipe whose text was replaced by a saved translation, next to Back to original
+  ///
+  /// In en, this message translates to:
+  /// **'This text is a saved translation.'**
+  String get savedTranslationNote;
+
+  /// Button: gives a recipe the text it had before a translation was saved over it
+  ///
+  /// In en, this message translates to:
+  /// **'Back to original'**
+  String get backToOriginal;
+
+  /// Asked before a saved translation is replaced by the original text
+  ///
+  /// In en, this message translates to:
+  /// **'The recipe gets back the text it had before the translation. Changes made to the text since then are lost.'**
+  String get backToOriginalMessage;
+
+  /// Shown once the original text is back
+  ///
+  /// In en, this message translates to:
+  /// **'The original text is back'**
+  String get backToOriginalDone;
+
+  /// First-run screen link and title of the page it opens: import from another recipe app
+  ///
+  /// In en, this message translates to:
+  /// **'Bring my recipes from another app'**
+  String get bringRecipesTitle;
+
+  /// Above the list of recipe apps
+  ///
+  /// In en, this message translates to:
+  /// **'Where are your recipes now?'**
+  String get bringRecipesQuestion;
+
+  /// Row that opens the file picker straight away
+  ///
+  /// In en, this message translates to:
+  /// **'I already have the file'**
+  String get bringRecipesHaveFile;
+
+  /// Row that opens Transfer Data
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Spellbook on another device'**
+  String get bringRecipesOtherDevice;
+
+  /// Button under the steps for one app: opens the file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file'**
+  String get bringRecipesChooseFile;
+
+  /// Guide step on a computer
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the link'**
+  String get guideCopyLinkTitle;
+
+  /// Guide step on a computer, for social media and web pages
+  ///
+  /// In en, this message translates to:
+  /// **'Open the recipe in your browser and copy the address of the page.'**
+  String get guideCopyLinkDesc;
+
+  /// Guide step on a computer
+  ///
+  /// In en, this message translates to:
+  /// **'Paste it here'**
+  String get guidePasteLinkTitle;
+
+  /// Guide step on a computer; the last word is the button of that name
+  ///
+  /// In en, this message translates to:
+  /// **'In Recipe Spellbook, click + and then Paste.'**
+  String get guidePasteLinkDesc;
+
+  /// Top of the import guides on a computer
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the address of the recipe page, click +, then Paste.'**
+  String get guidesFastestBodyDesktop;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

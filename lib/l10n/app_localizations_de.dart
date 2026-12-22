@@ -6064,7 +6064,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transferReady => 'Bereit zur Übertragung';
 
   @override
-  String get transferCodeExpires => 'Dieser Code läuft in 1 Stunde ab';
+  String get transferCodeExpires => 'Dieser Code gilt 15 Minuten';
 
   @override
   String transferCodeExpiresAt(String time) {
@@ -7889,7 +7889,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideInstagramStep3Desc => 'Scrolle durch die App-Reihe und tippe auf Recipe Spellbook. Falls nicht sichtbar, tippe auf „Mehr“ und suche sie in der Liste.';
 
   @override
-  String get importGuideInstagramStep3Tip => 'Auf Android kannst du auch den Link kopieren und in der App einfügen.';
+  String get importGuideInstagramStep3Tip => 'Du kannst auch den Link kopieren, in der App auf + tippen und ihn einfügen.';
 
   @override
   String get importGuideInstagramStep4Title => 'Recipe Spellbook finden';
@@ -8063,10 +8063,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuidePhotoStep1Tip => 'Für beste Ergebnisse: gute Beleuchtung, ruhig halten und das gesamte Rezept im Bild haben. Schatten vermeiden.';
 
   @override
-  String get importGuidePhotoStep2Title => 'Tippe auf + dann „Von Foto“';
+  String get importGuidePhotoStep2Title => 'Tippe auf +, dann „Seite oder Foto scannen“';
 
   @override
-  String get importGuidePhotoStep2Desc => 'Öffne Recipe Spellbook, tippe auf + und wähle „Von Foto“. Wähle das Foto aus deiner Galerie oder mache ein neues.';
+  String get importGuidePhotoStep2Desc => 'Öffne Recipe Spellbook, tippe auf + und wähle „Seite oder Foto scannen“.';
 
   @override
   String get importGuidePhotoStep3Title => 'Bild auswählen';
@@ -8096,16 +8096,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuidePdfStep1Desc => 'Funktioniert mit heruntergeladenen Rezept-PDFs, E-Book-Kochbüchern, gescannten Dokumenten oder per E-Mail geteilten PDFs.';
 
   @override
-  String get importGuidePdfStep2Title => 'Tippe auf + dann „Aus PDF“';
+  String get importGuidePdfStep2Title => 'Tippe auf +, dann „Datei importieren“';
 
   @override
-  String get importGuidePdfStep2Desc => 'Öffne Recipe Spellbook, tippe auf +, wähle „Aus PDF“ und wähle deine Datei.';
+  String get importGuidePdfStep2Desc => 'Öffne Recipe Spellbook, tippe auf + und wähle „Datei importieren“.';
 
   @override
-  String get importGuidePdfStep3Title => 'Rezeptseite auswählen';
+  String get importGuidePdfStep3Title => 'Rezepte auswählen';
 
   @override
-  String get importGuidePdfStep3Desc => 'Falls die PDF mehrere Seiten hat, wähle die Seite mit dem Rezept, das du importieren möchtest.';
+  String get importGuidePdfStep3Desc => 'Alle im PDF gefundenen Rezepte werden aufgelistet. Entferne den Haken bei denen, die du nicht möchtest.';
 
   @override
   String get importGuidePdfStep4Title => 'Überprüfen & speichern';
@@ -8126,19 +8126,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideTextStep1Desc => 'Kopiere den Rezepttext aus einer SMS, E-Mail, Notiz-App, WhatsApp oder anderswo.';
 
   @override
-  String get importGuideTextStep2Title => 'Tippe auf + dann „Aus Text“';
+  String get importGuideTextStep2Title => 'Tippe auf +, dann „Rezepttext einfügen“';
 
   @override
-  String get importGuideTextStep2Desc => 'Öffne Recipe Spellbook, tippe auf + und wähle „Aus Text“.';
+  String get importGuideTextStep2Desc => 'Öffne Recipe Spellbook, tippe auf + und wähle „Rezepttext einfügen“.';
 
   @override
   String get importGuideTextStep3Title => 'Dein Rezept einfügen';
 
   @override
-  String get importGuideTextStep3Desc => 'Füge den kopierten Text in das Textfeld ein. Die KI trennt automatisch Titel, Zutaten und Schritte.';
+  String get importGuideTextStep3Desc => 'Füge den kopierten Text in das Textfeld ein. Die App teilt ihn in Titel, Zutaten und Schritte auf.';
 
   @override
-  String get importGuideTextStep3Tip => 'Funktioniert auch mit unformatiertem Text. Die KI erkennt Zutatenmengen und Arbeitsschritte zuverlässig.';
+  String get importGuideTextStep3Tip => 'Das klappt auch ohne Formatierung. Überschriften wie Zutaten und Zubereitung machen es genauer.';
 
   @override
   String get importGuideTextStep4Title => 'Überprüfen & speichern';
@@ -8156,7 +8156,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideAiStep1Title => 'AI-Import öffnen';
 
   @override
-  String get importGuideAiStep1Desc => 'Gehe zur Startseite, tippe auf +, um ein Rezept hinzuzufügen, wähle Import und tippe dann auf die AI-Taste.';
+  String get importGuideAiStep1Desc => 'Tippe auf +, um ein Rezept hinzuzufügen, und wähle „AI (ChatGPT, Claude usw.)“.';
 
   @override
   String get importGuideAiStep2Title => 'Prompt kopieren';
@@ -8186,7 +8186,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideOtherAppsTitle => 'Andere Rezepte-Apps';
 
   @override
-  String get importGuideOtherAppsSubtitle => 'Mealime, CopyMeThat, AnyList, Cookmate usw.';
+  String get importGuideOtherAppsSubtitle => 'Jede App, die ihre Rezepte exportieren kann';
 
   @override
   String get importGuideOtherAppsStep1Title => 'Aus deiner aktuellen App exportieren';
@@ -8195,7 +8195,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideOtherAppsStep1Desc => 'Die meisten Rezepte-Apps unterstützen Export als JSON, HTML oder Text. Prüfe Einstellungen > Exportieren oder Backup.';
 
   @override
-  String get importGuideOtherAppsStep1Tip => 'Gängige Formate: JSON (am besten), HTML, PDF oder Klartext. JSON bewahrt die meisten Daten.';
+  String get importGuideOtherAppsStep1Tip => 'JSON behält am meisten. HTML, PDF, Word und reiner Text gehen auch. Hat deine App keinen Export, kopiere den Text eines Rezepts und nutze „Rezepttext einfügen“.';
 
   @override
   String get importGuideOtherAppsStep2Title => 'Datei auf dein Gerät übertragen';
@@ -8207,37 +8207,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideOtherAppsStep3Title => 'Datei importieren';
 
   @override
-  String get importGuideOtherAppsStep3Desc => 'Öffne in Recipe Spellbook das Hauptmenü und tippe auf Rezept hinzufügen → Importieren → Datei. Wähle dann die exportierte Datei. Die App verarbeitet JSON, HTML und gängige Rezeptformate.';
+  String get importGuideOtherAppsStep3Desc => 'Tippe in Recipe Spellbook auf +, wähle „Datei importieren“ und dann die exportierte Datei.';
 
   @override
   String get importGuideOtherAppsStep4Title => 'Rezepte überprüfen';
 
   @override
-  String get importGuideOtherAppsStep4Desc => 'Importierte Rezepte erscheinen in deinem Standard-Kochbuch. Du kannst sie danach in verschiedene Kochbücher verschieben.';
+  String get importGuideOtherAppsStep4Desc => 'Die Rezepte kommen in das geöffnete Kochbuch. Du kannst sie später in andere Kochbücher verschieben.';
 
   @override
   String get importGuideDeviceTransferTitle => 'Geräteübertragung';
 
   @override
-  String get importGuideDeviceTransferSubtitle => 'Rezepte zwischen Handys übertragen ohne Konto';
+  String get importGuideDeviceTransferSubtitle => 'Kopiere deine Rezepte mit einem Code auf ein neues Gerät';
 
   @override
   String get importGuideDeviceTransferStep1Title => 'Übertragung auf dem ALTEN Gerät öffnen';
 
   @override
-  String get importGuideDeviceTransferStep1Desc => 'Öffne auf deinem alten Handy Recipe Spellbook und gehe zu Menü > Geräteübertragung > Senden.';
+  String get importGuideDeviceTransferStep1Desc => 'Melde dich auf dem alten Gerät an, öffne Einstellungen, Daten übertragen, und wähle „Dieses Gerät hat meine Rezepte“.';
 
   @override
   String get importGuideDeviceTransferStep2Title => 'Übertragungscode erhalten';
 
   @override
-  String get importGuideDeviceTransferStep2Desc => 'Ein 6-stelliger Code wird generiert. Dieser Code ist 1 Stunde gültig.';
+  String get importGuideDeviceTransferStep2Desc => 'Ein Code mit 6 Zeichen erscheint. Er gilt 15 Minuten.';
 
   @override
   String get importGuideDeviceTransferStep3Title => 'Code auf dem NEUEN Gerät eingeben';
 
   @override
-  String get importGuideDeviceTransferStep3Desc => 'Installiere auf deinem neuen Handy Recipe Spellbook und gehe zu Menü > Geräteübertragung > Empfangen. Gib den Code ein.';
+  String get importGuideDeviceTransferStep3Desc => 'Öffne auf dem neuen Gerät Einstellungen, Daten übertragen, wähle „Das ist das neue Gerät“ und gib den Code ein. Dort brauchst du kein Konto.';
 
   @override
   String get importGuideDeviceTransferStep4Title => 'Rezepte übertragen!';
@@ -12908,7 +12908,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fileImportNotText => 'Diese Datei ist beschädigt oder keine Textdatei.';
 
   @override
-  String get fileImportRichText => 'RTF-Dateien werden nicht unterstützt. Speichere das Rezept als reinen Text und versuche es erneut.';
+  String get fileImportRichText => 'In diesem Dokument steht kein Text. Speichere das Rezept als reinen Text und versuche es erneut.';
 
   @override
   String get fileImportUnknownXml => 'Diese XML-Datei ist kein Rezeptexport, den die App lesen kann.';
@@ -13050,7 +13050,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importGuidePickFile(String file) {
-    return 'Öffne Recipe Spellbook, tippe auf +, wähle „Datei“ und wähle die $file-Datei aus.';
+    return 'Öffne Recipe Spellbook, tippe auf +, wähle „Datei importieren“ und dann die Datei ($file).';
   }
 
   @override
@@ -13118,7 +13118,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importGuideRecipeKeeperStep2Tip => 'Der ZIP-Export wird empfohlen. Er enthält alle deine Rezeptfotos.';
 
   @override
-  String get importGuideRecipeKeeperStep3 => 'Öffne Recipe Spellbook, tippe auf +, wähle „Datei“ und wähle die exportierte ZIP- oder HTML-Datei aus.';
+  String get importGuideRecipeKeeperStep3 => 'Öffne Recipe Spellbook, tippe auf +, wähle „Datei importieren“ und dann die Datei (ZIP / HTML).';
 
   @override
   String get importGuideRecipeKeeperStep4 => 'Alle Rezepte werden automatisch erkannt. Prüfe sie und importiere sie mit Fotos.';
@@ -13742,7 +13742,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return 'Dadurch wird der ursprüngliche Rezepttext in deiner Bibliothek durch die Übersetzung in $language ersetzt.';
+    return 'Das Rezept in deiner Bibliothek wird durch die Übersetzung ($language) ersetzt. Der Originaltext bleibt erhalten, du kannst zu ihm zurückkehren.';
   }
 
   @override
@@ -14739,4 +14739,67 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerNoMealsInDates => 'An diesen Tagen ist nichts geplant';
+
+  @override
+  String get sharedChooseCookbookMessage => 'Wähle das Kochbuch für das, was du geteilt hast.';
+
+  @override
+  String get clipPastePrompt => 'Dieses Rezept ist lang, deshalb hat dein Browser es kopiert. Tippe auf „Rezept einfügen“, um es zu übernehmen.';
+
+  @override
+  String get clipPasteAction => 'Rezept einfügen';
+
+  @override
+  String get clipReadPageInstead => 'Stattdessen die Seite lesen';
+
+  @override
+  String get clipPasteOther => 'In der Zwischenablage ist jetzt etwas anderes. Sende das Rezept erneut aus deinem Browser oder lies stattdessen die Seite.';
+
+  @override
+  String get translateSentToGoogle => 'Der Text des Rezepts wird zum Übersetzen an Google gesendet.';
+
+  @override
+  String get translateIncludeNotes => 'Meine Notizen mitübersetzen';
+
+  @override
+  String get savedTranslationNote => 'Dieser Text ist eine gespeicherte Übersetzung.';
+
+  @override
+  String get backToOriginal => 'Zurück zum Original';
+
+  @override
+  String get backToOriginalMessage => 'Das Rezept bekommt den Text zurück, den es vor der Übersetzung hatte. Spätere Änderungen am Text gehen verloren.';
+
+  @override
+  String get backToOriginalDone => 'Der Originaltext ist wieder da';
+
+  @override
+  String get bringRecipesTitle => 'Meine Rezepte aus einer anderen App holen';
+
+  @override
+  String get bringRecipesQuestion => 'Wo sind deine Rezepte jetzt?';
+
+  @override
+  String get bringRecipesHaveFile => 'Ich habe die Datei schon';
+
+  @override
+  String get bringRecipesOtherDevice => 'Recipe Spellbook auf einem anderen Gerät';
+
+  @override
+  String get bringRecipesChooseFile => 'Datei auswählen';
+
+  @override
+  String get guideCopyLinkTitle => 'Link kopieren';
+
+  @override
+  String get guideCopyLinkDesc => 'Öffne das Rezept in deinem Browser und kopiere die Adresse der Seite.';
+
+  @override
+  String get guidePasteLinkTitle => 'Hier einfügen';
+
+  @override
+  String get guidePasteLinkDesc => 'Klicke in Recipe Spellbook auf + und dann auf Einfügen.';
+
+  @override
+  String get guidesFastestBodyDesktop => 'Kopiere die Adresse der Rezeptseite, klicke auf + und dann auf Einfügen.';
 }

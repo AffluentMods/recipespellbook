@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 import '../../models/imported_recipe.dart';
+import '../imported_nutrition.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
 import 'loose_xml.dart';
 
@@ -99,7 +101,10 @@ class LivingCookbookImporter {
         final recipe = element.attribute('Name') != null
             ? _parseRecipe(element, filename, chapters, photo)
             : _parseElementRecipe(element, filename);
-        if (recipe != null) recipes.add(recipe);
+        if (recipe != null) {
+          ImportPhotos.release(recipe);
+          recipes.add(recipe);
+        }
       } catch (_) {}
     }
 
@@ -235,6 +240,12 @@ class LivingCookbookImporter {
 
     return ImportedRecipe(
       title: recipe.attribute('Name')!,
+      nutritionJson: ImportedNutrition.fromValues({
+        'calories': recipe.find('RecipeNutrition')?.attribute('Calories'),
+        'protein': recipe.find('RecipeNutrition')?.attribute('Protein'),
+        'cholesterol': recipe.find('RecipeNutrition')?.attribute('Cholesterol'),
+        'sodium': recipe.find('RecipeNutrition')?.attribute('Sodium'),
+      }, servingSize: recipe.find('RecipeNutrition')?.attribute('ServingSize')),
       description: recipe.attribute('Comments'),
       ingredients: ingredients,
       instructions: instructions,

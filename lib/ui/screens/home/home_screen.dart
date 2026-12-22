@@ -6,6 +6,7 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../services/onboarding_service.dart';
 import '../../widgets/new_recipe_dialog.dart';
 import '../book_scan/book_scan_entry.dart';
+import '../import/bring_recipes_screen.dart';
 import '../onboarding/book_intro_screen.dart';
 import 'home_desktop.dart';
 import 'home_mobile.dart';
@@ -32,7 +33,7 @@ class HomeScreen extends ConsumerWidget {
 
     // Use the ROOT navigator so the onboarding covers the entire screen
     // including the bottom nav bar — prevents accidental dismissal
-    await Navigator.of(context, rootNavigator: true).push(
+    final choice = await Navigator.of(context, rootNavigator: true).push<BringRecipesChoice>(
       PageRouteBuilder(
         opaque: true,
         pageBuilder: (ctx, animation, secondaryAnimation) =>
@@ -45,6 +46,8 @@ class HomeScreen extends ConsumerWidget {
         },
       ),
     );
+    if (choice == null || !context.mounted) return;
+    await followBringRecipesChoice(context, choice, ref.read(selectedCookbookIdProvider) ?? 'starter');
   }
 
   @override

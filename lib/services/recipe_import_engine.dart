@@ -3,10 +3,13 @@ import 'dart:convert';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
+import 'imported_nutrition.dart';
 import 'limited_fetch.dart';
+import 'pdf_recipe_text.dart' show PdfPagePhoto, pdfPageBreak;
 import 'web_import_error.dart';
 import 'web_page_decoder.dart';
 import '../models/imported_recipe.dart';
+import '../utils/clip_request.dart' show isLocalOrPrivateHost;
 import '../utils/ingredient_utils.dart' show mealMasterIngredient;
 import 'recipe_file_importers/mastercook_importer.dart';
 
@@ -16,6 +19,9 @@ import 'recipe_file_importers/mastercook_importer.dart';
 /// Handles: URL scraping (JSON-LD, microdata, CSS selectors, generic HTML),
 /// text parsing (structured, markdown, Obsidian/YAML frontmatter),
 /// OCR text cleanup, file parsing (JSON, MD, TXT), and bulk HTML import.
+/// One step of recipe data in JSON, or the title of a group of them.
+typedef _JsonStep = ({String text, bool isTitle, String? photo});
+
 class RecipeImportEngine {
   // Full Chrome UA — incomplete UAs (e.g. just Mozilla/5.0... AppleWebKit) get
   // flagged by Cloudflare/Akamai as bots and return 4xx/5xx codes.
@@ -340,6 +346,14 @@ class RecipeImportEngine {
       try {
         var currentUrl = url;
         for (var i = 0; i < 10; i++) {
+          // A short link can be made to point anywhere. No hop of it may lead
+          // to this device or the home network, by name or by address.
+          final hop = Uri.parse(currentUrl);
+          if (!(hop.isScheme('http') || hop.isScheme('https')) ||
+              isLocalOrPrivateHost(hop.host) ||
+              await leadsToPrivateNetwork(client, hop.host)) {
+            return null;
+          }
           final request = http.Request('GET', Uri.parse(currentUrl))
             ..followRedirects = false
             ..headers.addAll({
@@ -353,7 +367,7 @@ class RecipeImportEngine {
 
           if (streamed.statusCode >= 300 && streamed.statusCode < 400) {
             final location = streamed.headers['location'];
-            if (location == null) break;
+            if (location == null) return null;
             // Handle relative redirects
             currentUrl = Uri.parse(currentUrl).resolve(location).toString();
           } else {
@@ -361,7 +375,8 @@ class RecipeImportEngine {
             return currentUrl;
           }
         }
-        return currentUrl;
+        // Ten redirects and still no page.
+        return null;
       } finally {
         client.close();
       }
@@ -578,10 +593,28 @@ class RecipeImportEngine {
     );
   }
 
-  static Future<ImportedRecipe> _parseFromUrlInternal(String url, {bool isRecursiveCall = false}) async {
+  /// [parseFromUrl] for a page that may hold several recipes: all of them, the
+  /// one [parseFromUrl] gives first.
+  static Future<List<ImportedRecipe>> parseAllFromUrl(String url) async {
+    final others = <ImportedRecipe>[];
+    final first = await Future(() => _parseFromUrlInternal(url, others: others)).timeout(
+      const Duration(seconds: 30),
+      onTimeout: () => throw const WebImportException(
+        WebImportProblem.timedOut,
+        'Import timed out: the website took too long to respond.',
+      ),
+    );
+    return [first, ...others];
+  }
+
+  static Future<ImportedRecipe> _parseFromUrlInternal(
+    String url, {
+    bool isRecursiveCall = false,
+    List<ImportedRecipe>? others,
+  }) async {
     final (ImportedRecipe?, WebImportException?) result;
     try {
-      result = await _importFromUrl(url, isRecursiveCall);
+      result = await _importFromUrl(url, isRecursiveCall, others);
     } catch (e) {
       throw Exception('Failed to parse recipe: $e');
     }
@@ -595,15 +628,23 @@ class RecipeImportEngine {
 
   static const _noRecipeFound = WebImportException(WebImportProblem.noRecipe, 'No recipe found on that page.');
 
-  /// Does the import. Returns the recipe, or why there is none.
-  static Future<(ImportedRecipe?, WebImportException?)> _importFromUrl(String url, bool isRecursiveCall) async {
+  /// Does the import. Returns the recipe, or why there is none. The other
+  /// whole recipes the page marks up are added to [others].
+  static Future<(ImportedRecipe?, WebImportException?)> _importFromUrl(
+    String url,
+    bool isRecursiveCall,
+    List<ImportedRecipe>? others,
+  ) async {
     var normalized = _normalizeUrl(url);
     var platform = _detectPlatform(normalized);
 
     // 1. Resolve short URLs to their final destination
     if (_isShortUrl(normalized)) {
       final resolved = await _resolveShortUrl(normalized);
-      if (resolved != null && resolved != normalized) {
+      // The page is not asked for by the short link instead: that would
+      // follow the very redirects that were just turned down.
+      if (resolved == null) return (null, _noRecipeFound);
+      if (resolved != normalized) {
         normalized = _normalizeUrl(resolved);
         platform = _detectPlatform(normalized);
       }
@@ -723,8 +764,41 @@ class RecipeImportEngine {
         _absoluteUrl(_findBestImage(document), normalized);
     _detectCourseAndCategory(recipe);
     if (siteCourse != null && identical(recipe, marked)) recipe.suggestedCourse = siteCourse;
+    _absoluteStepPhotos(recipe, normalized);
 
+    if (others != null && identical(recipe, marked)) {
+      final seen = {_recipeKey(recipe)};
+      for (final other in _jsonLdRecipes(document)) {
+        // A related recipe is often marked up by its name alone.
+        if (!_isComplete(other) || !seen.add(_recipeKey(other))) continue;
+        if (unreadable != null && _hasUnreadableText(other)) continue;
+        _addGroupHeadings(other, document);
+        other.sourceUrl = normalized;
+        other.imageUrl = _absoluteUrl(other.imageUrl, normalized);
+        final course = other.suggestedCourse;
+        _detectCourseAndCategory(other);
+        if (course != null) other.suggestedCourse = course;
+        _absoluteStepPhotos(other, normalized);
+        others.add(other);
+        if (others.length >= 49) break;
+      }
+    }
     return (recipe, null);
+  }
+
+  static String _recipeKey(ImportedRecipe recipe) =>
+      '${recipe.title.toLowerCase()}\n${recipe.ingredients.where((line) => !line.endsWith(':')).join('\n')}';
+
+  /// Step photos of a page are named relative to it. A photo that comes to no
+  /// address is dropped.
+  static void _absoluteStepPhotos(ImportedRecipe recipe, String pageUrl) {
+    recipe.stepRows = recipe.stepRows
+        ?.map((row) => ImportedStep(
+              instruction: row.instruction,
+              isHeading: row.isHeading,
+              imageUrl: _absoluteUrl(row.imageUrl, pageUrl),
+            ))
+        .toList();
   }
 
   /// Give the user a clue what went wrong rather than a raw status code.
@@ -1037,26 +1111,16 @@ class RecipeImportEngine {
   /// X cal Yg protein..."). The printed lines of a wrapped step or
   /// ingredient are put back together.
   ///
-  /// Optional [pageImagePaths] and [pageStartLines] map each recipe to a
-  /// cover image extracted from the PDF page where the recipe starts.
-  /// [pageImageScores] (parallel to [pageImagePaths]) lets us pick the best
-  /// photo when a recipe spans multiple pages. Pages with `null` paths had
-  /// no extractable photo — we look at the next 1-2 pages in that case.
+  /// [pagePhotos] are the photos found on each page of a PDF, whose text has
+  /// a [pdfPageBreak] between its pages. Each recipe gets the best photo of
+  /// the pages it is on, see [_photoFor].
   ///
   /// If only one recipe is detected, returns a single-element list.
   static List<ImportedRecipe> parseOcrTextMulti(
     String text, {
-    List<String?>? pageImagePaths,
-    List<int>? pageStartLines,
-    List<double>? pageImageScores,
+    List<List<PdfPagePhoto>>? pagePhotos,
   }) {
-    return _parseMulti(
-      text,
-      scanned: true,
-      pageImagePaths: pageImagePaths,
-      pageStartLines: pageStartLines,
-      pageImageScores: pageImageScores,
-    );
+    return _parseMulti(text, scanned: true, pagePhotos: pagePhotos);
   }
 
   /// Splits [text] where one recipe ends and the next begins, and parses each
@@ -1070,16 +1134,15 @@ class RecipeImportEngine {
   static List<ImportedRecipe> _parseMulti(
     String text, {
     required bool scanned,
-    List<String?>? pageImagePaths,
-    List<int>? pageStartLines,
-    List<double>? pageImageScores,
+    List<List<PdfPagePhoto>>? pagePhotos,
   }) {
     // The whole text as one recipe, when there is no reason to split it.
     ImportedRecipe whole() => scanned ? parseOcrText(text) : parseFromText(text);
 
     // Every line, the blank ones too: each recipe is cut out with its
     // paragraphs intact.
-    final allLines = scanned ? _cleanOcrText(text).split('\n') : _linesOf(text);
+    final cleaned = scanned ? _cleanOcrLines(text) : null;
+    final allLines = cleaned != null ? cleaned.text.split('\n') : _linesOf(text);
     // Where each line with something on it stands in the text.
     final at = [
       for (var i = 0; i < allLines.length; i++)
@@ -1268,34 +1331,9 @@ class RecipeImportEngine {
           }
         }
 
-        // Assign cover image: find the PDF page whose line range contains
-        // the segment's start line. Cookbook recipes often span multiple pages
-        // (text page + photo page), so look across the start page and the
-        // next 2 pages — pick the one with the highest extraction score.
-        if (pageImagePaths != null && pageStartLines != null && pageImagePaths.length == pageStartLines.length) {
-          final startPageIdx = _findPageForLine(seg.startLine, pageStartLines);
-          if (startPageIdx != null) {
-            String? bestPath;
-            double bestScore = -1;
-            // Look at start page + next 2 pages, but stop if we hit the next
-            // recipe's page (otherwise we'd steal its photo)
-            final maxLookahead = (i + 1 < segments.length)
-                ? _findPageForLine(segments[i + 1].startLine, pageStartLines) ?? pageImagePaths.length
-                : pageImagePaths.length;
-            final endPageIdx = (startPageIdx + 3).clamp(0, maxLookahead);
-            for (var p = startPageIdx; p < endPageIdx && p < pageImagePaths.length; p++) {
-              final path = pageImagePaths[p];
-              if (path == null) continue;
-              final score = (pageImageScores != null && p < pageImageScores.length)
-                  ? pageImageScores[p]
-                  : 0.0;
-              if (score > bestScore) {
-                bestScore = score;
-                bestPath = path;
-              }
-            }
-            if (bestPath != null) recipe.imagePath = bestPath;
-          }
+        if (pagePhotos != null && cleaned != null) {
+          final photo = _photoFor(i, segments, cleaned.pages, pagePhotos);
+          if (photo != null) recipe.imagePath = photo.path;
         }
 
         if (scanned) {
@@ -1313,6 +1351,50 @@ class RecipeImportEngine {
     }
 
     return recipes;
+  }
+
+  /// The photo of the recipe that is segment [i]: the best one on the page
+  /// it starts on and the two after that, up to the page the next recipe
+  /// starts on. [pageOfLine] is the page of each line.
+  ///
+  /// Where several recipes start on one page, its photos are shared out: one
+  /// each from top to bottom when there are as many as recipes, else each
+  /// goes to the recipe it stands beside.
+  static PdfPagePhoto? _photoFor(
+      int i, List<_RecipeSegment> segments, List<int> pageOfLine, List<List<PdfPagePhoto>> pagePhotos) {
+    int pageOf(_RecipeSegment segment) => pageOfLine[segment.startLine];
+    final page = pageOf(segments[i]);
+    final candidates = <PdfPagePhoto>[];
+
+    if (page < pagePhotos.length) {
+      final here = [
+        for (var s = 0; s < segments.length; s++)
+          if (pageOf(segments[s]) == page) s,
+      ];
+      final photos = [...pagePhotos[page]]..sort((a, b) => a.middle.compareTo(b.middle));
+      if (here.length == 1) {
+        candidates.addAll(photos);
+      } else if (photos.length == here.length) {
+        candidates.add(photos[here.indexOf(i)]);
+      } else {
+        final first = pageOfLine.indexOf(page);
+        final count = pageOfLine.lastIndexOf(page) - first + 1;
+        for (final photo in photos) {
+          final beside = here.lastWhere(
+            (s) => (segments[s].startLine - first) / count <= photo.middle,
+            orElse: () => here.first,
+          );
+          if (beside == i) candidates.add(photo);
+        }
+      }
+    }
+
+    final nextPage = i + 1 < segments.length ? pageOf(segments[i + 1]) : pagePhotos.length;
+    for (var p = page + 1; p < page + 3 && p < nextPage && p < pagePhotos.length; p++) {
+      candidates.addAll(pagePhotos[p]);
+    }
+    if (candidates.isEmpty) return null;
+    return candidates.reduce((best, photo) => photo.score > best.score ? photo : best);
   }
 
   // A nutrition line: "Macros per serving", "Nutrition facts", "501 calories
@@ -1395,25 +1477,6 @@ class RecipeImportEngine {
     if (RegExp(r'^\d+\s*$').hasMatch(t)) return true;
 
     return false;
-  }
-
-  /// Given a line index and the per-page line offsets, return the index of
-  /// the page that contains that line. Uses simple binary search.
-  static int? _findPageForLine(int lineIdx, List<int> pageStartLines) {
-    if (pageStartLines.isEmpty) return null;
-    // Find the largest pageStartLines[i] <= lineIdx
-    int lo = 0, hi = pageStartLines.length - 1;
-    int result = 0;
-    while (lo <= hi) {
-      final mid = (lo + hi) >> 1;
-      if (pageStartLines[mid] <= lineIdx) {
-        result = mid;
-        lo = mid + 1;
-      } else {
-        hi = mid - 1;
-      }
-    }
-    return result;
   }
 
   /// Try to recover a recipe title from a multi-recipe segment.
@@ -1656,6 +1719,7 @@ class RecipeImportEngine {
       _detectCourseAndCategory(recipe);
       // A course the site names stands. The guess only fills in for none.
       if (siteCourse != null) recipe.suggestedCourse = siteCourse;
+      _absoluteStepPhotos(recipe, normalized);
       return recipe;
     }
     return null;
@@ -1687,8 +1751,62 @@ class RecipeImportEngine {
       recipe = _fillMissing(recipe,
           _tryCommonSelectors(document, pluginsOnly: _hasContent(recipe)));
     }
+    if (recipe != null) _addGroupHeadings(recipe, document);
     return recipe;
   }
+
+  /// Puts the names of the ingredient groups ("For the sauce") back in. The
+  /// recipe data of a page has no place for them, but the recipe card of WP
+  /// Recipe Maker and of Tasty Recipes shows them. They are only used when
+  /// the card lists exactly as many ingredients as the recipe has, so a name
+  /// never lands in front of the wrong one.
+  static void _addGroupHeadings(ImportedRecipe recipe, Document document) {
+    if (recipe.ingredients.isEmpty || recipe.linkedTitles != null || recipe.ingredientRows != null) return;
+    final cards = [
+      for (final card in document.querySelectorAll('.wprm-recipe-ingredients-container').take(20))
+        _cardGroups(card, '.wprm-recipe-ingredient-group-name, .wprm-recipe-group-name', '.wprm-recipe-ingredient'),
+      for (final card in document.querySelectorAll('.tasty-recipes-ingredients, .tasty-recipe-ingredients').take(20))
+        // Some themes put the section heading itself in the box as well.
+        _cardGroups(card, 'h3, h4, h5, h6, p > strong', 'li'),
+    ].where((card) => card.count == recipe.ingredients.length && card.names.isNotEmpty).toList();
+    // On a page of several recipes, the card that opens the way this recipe
+    // does.
+    final first = _letters(recipe.ingredients.first);
+    final card = cards.where((card) => _letters(card.first) == first).firstOrNull ??
+        (cards.length == 1 ? cards.single : null);
+    if (card == null) return;
+    // One name over the whole list ("Ingredients") groups nothing.
+    if (card.names.length == 1 && card.names.keys.single == 0) return;
+    recipe.ingredients = [
+      for (final (index, line) in recipe.ingredients.indexed) ...[
+        if (card.names[index] case final name?) _groupTitle(name),
+        line,
+      ],
+    ];
+  }
+
+  static ({int count, String first, Map<int, String> names}) _cardGroups(
+      Element card, String headings, String items) {
+    final titles = card.querySelectorAll(headings).toSet();
+    final names = <int, String>{};
+    var first = '';
+    var count = 0;
+    for (final element in card.querySelectorAll('$headings, $items')) {
+      final text = _cleanHtmlText(_blockLines(element).join(' ')) ?? '';
+      if (!titles.contains(element)) {
+        if (count++ == 0) first = text;
+      } else if (text.isNotEmpty && text.length <= 80 && !_isIngredientsHeading(text)) {
+        names[count] = text;
+      }
+    }
+    // A name after the last ingredient heads nothing.
+    names.remove(count);
+    return (count: count, first: first, names: names);
+  }
+
+  /// [text] without spaces, signs and capitals, to compare two writings of
+  /// one line.
+  static String _letters(String text) => text.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
 
   /// Completes [recipe] from [other], a second reading of the same page: the
   /// ingredients or steps it lacks, and the details it did not find.
@@ -1696,13 +1814,17 @@ class RecipeImportEngine {
     if (recipe == null) return other;
     if (other == null) return recipe;
     if (recipe.ingredients.isEmpty) recipe.ingredients = other.ingredients;
-    if (recipe.instructions.isEmpty) recipe.instructions = other.instructions;
+    if (recipe.instructions.isEmpty) {
+      recipe.instructions = other.instructions;
+      recipe.stepRows = other.stepRows;
+    }
     if (recipe.title == 'Imported Recipe') recipe.title = other.title;
     recipe.description ??= other.description;
     recipe.imageUrl ??= other.imageUrl;
     recipe.servings ??= other.servings;
     recipe.prepTimeMinutes ??= other.prepTimeMinutes;
     recipe.cookTimeMinutes ??= other.cookTimeMinutes;
+    recipe.nutritionJson ??= other.nutritionJson;
     return recipe;
   }
 
@@ -1860,11 +1982,19 @@ class RecipeImportEngine {
     }
     author = _jsonLdText(author);
 
-    // Build notes from author + nutrition
-    final nutritionNotes = _nutritionLine(json['nutrition']);
-    final notesParts = <String>[];
-    if (author != null && author.isNotEmpty) notesParts.add('By $author');
-    if (nutritionNotes != null) notesParts.add(nutritionNotes);
+    // Build notes from author, times the app has no field for and nutrition
+    // facts that cannot be read as numbers
+    final nutrition = _nutritionOf(json['nutrition']);
+    final restingNote = _restingNote(
+      _parseTimeValue(json['prepTime']),
+      _parseTimeValue(json['cookTime']) ?? _parseTimeValue(json['performTime']),
+      _parseTimeValue(json['totalTime']),
+    );
+    final notesParts = <String>[
+      if (author != null && author.isNotEmpty) 'By $author',
+      ?restingNote,
+      ?nutrition.note,
+    ];
 
     // Extract tags from keywords + recipeCategory
     final categories = _jsonLdNames(json['recipeCategory']);
@@ -1886,6 +2016,7 @@ class RecipeImportEngine {
       _parseTimeValue(json['totalTime']),
     );
     final cuisine = _jsonLdNames(json['recipeCuisine']).join(', ');
+    final steps = _jsonSteps(json['recipeInstructions']);
 
     return ImportedRecipe(
       title: _jsonLdText(json['name']) ?? 'Imported Recipe',
@@ -1893,7 +2024,8 @@ class RecipeImportEngine {
       imageUrl: _extractImage(json['image']),
       ingredients: _filterIngredientProse(
           _jsonLdLines(json['recipeIngredient'] ?? json['ingredients'])),
-      instructions: _extractJsonInstructions(json['recipeInstructions']),
+      instructions: _stepsWithTitles([for (final step in steps) (step.text, step.isTitle)]),
+      stepRows: _photoRows(steps),
       prepTimeMinutes: prepTime,
       cookTimeMinutes: cookTime,
       servings: _jsonLdText(_extractServings(json['recipeYield'])),
@@ -1901,7 +2033,33 @@ class RecipeImportEngine {
       tags: tags.isNotEmpty ? tags.toSet().toList() : null,
       suggestedCourse: siteCourse,
       notes: notesParts.isNotEmpty ? notesParts.join('\n') : null,
+      nutritionJson: nutrition.json,
     );
+  }
+
+  /// Nutrition facts as the app stores them, or as a note where they cannot
+  /// be read as numbers for a serving. Text that says more than its numbers
+  /// is kept as a note as well.
+  static ({String? json, String? note}) _nutritionOf(dynamic value) {
+    if (value is List && value.isNotEmpty) value = value.first;
+    if (value is Map) {
+      final json = ImportedNutrition.fromSchema(value);
+      return (json: json, note: json == null ? _nutritionLine(value) : null);
+    }
+    final text = _jsonString(value);
+    final read = ImportedNutrition.fromText(text);
+    return (json: read?.json, note: read != null && read.complete ? null : _labelledNote('Nutrition', text));
+  }
+
+  /// The time a recipe rests or chills: what is left of its total time after
+  /// preparing and cooking. The app has no field for it, so it goes in the
+  /// notes. A few minutes are only rounding.
+  static String? _restingNote(int? prep, int? cook, int? total) {
+    if (prep == null || cook == null || total == null) return null;
+    final rest = total - prep - cook;
+    if (rest < 5) return null;
+    final hours = rest ~/ 60, minutes = rest % 60;
+    return 'Resting or chilling: ${[if (hours > 0) '$hours h', if (minutes > 0) '$minutes min'].join(' ')}';
   }
 
   /// The nutrition facts of schema.org data as one line for the notes.
@@ -2127,8 +2285,22 @@ class RecipeImportEngine {
       _parseTimeValue(first('totalTime', isTime: true)),
     );
 
+    final facts = item.querySelector('[itemprop~="nutrition"]');
+    final nutrition = facts == null
+        ? null
+        : ImportedNutrition.fromSchema({
+            for (final fact in facts.querySelectorAll('[itemprop]'))
+              fact.attributes['itemprop']!: _microdataText(fact),
+          });
+
     return ImportedRecipe(
       title: _extractBestTitle(document, recipeItem: item),
+      nutritionJson: nutrition,
+      notes: _restingNote(
+        _parseTimeValue(first('prepTime', isTime: true)),
+        _parseTimeValue(first('cookTime', isTime: true)),
+        _parseTimeValue(first('totalTime', isTime: true)),
+      ),
       description: first('description'),
       imageUrl: image,
       ingredients: _filterIngredientProse(ingredients),
@@ -2412,7 +2584,7 @@ class RecipeImportEngine {
     // The text parser takes the first line it is given for the title, which
     // would cost the recipe its first ingredient. It gets a stand-in, and the
     // caller sets the real title.
-    final recipe = _parseStructuredText(['Recipe', ...body].join('\n'));
+    final recipe = _parseStructuredText(['Recipe', ...body].join('\n'), keepUnplaced: false);
     final believable = _readsLikeRecipe(recipe,
         ingredientsHeading: ingredientsHeading, methodHeading: methodHeading);
     if (!believable) return null;
@@ -3900,6 +4072,8 @@ class RecipeImportEngine {
       _jsonString(json['webLink']) ?? _jsonString(json['url']) ?? _jsonString(json['sourceUrl']),
       _jsonString(json['sourceName']),
     );
+    // The key is spelled the way Crouton spells it.
+    final nutrition = _nutritionOf(json['neutritionalInfo']);
     final tags = _jsonNames(json['tags']);
 
     return ImportedRecipe(
@@ -3916,9 +4090,9 @@ class RecipeImportEngine {
       notes: _joinNotes([
         _jsonString(json['notes']),
         sourceNote,
-        // The key is spelled the way Crouton spells it.
-        _labelledNote('Nutrition', _jsonString(json['neutritionalInfo'])),
+        nutrition.note,
       ]),
+      nutritionJson: nutrition.json,
       tags: tags.isEmpty ? null : tags,
       suggestedCourse: _courseAmong(tags),
       sourceApp: 'crouton',
@@ -4064,6 +4238,8 @@ class RecipeImportEngine {
       _jsonTime(json, const ['total_time', 'totalTime']),
     );
 
+    final nutrition = _nutritionOf(json['nutrition']);
+
     return ImportedRecipe(
       title: _jsonString(json['name']) ?? 'Mealie Recipe',
       description: _jsonString(json['description']),
@@ -4076,7 +4252,16 @@ class RecipeImportEngine {
       // an address is worth passing on.
       imageUrl: _absoluteUrl(_jsonString(json['image'])),
       sourceUrl: _jsonString(field('org_url', 'orgURL')) ?? _jsonString(json['url']),
-      notes: _joinNotes([_jsonNotes(json['notes']), _nutritionLine(json['nutrition'])]),
+      notes: _joinNotes([
+        _jsonNotes(json['notes']),
+        _restingNote(
+          _jsonTime(json, const ['prep_time', 'prepTime']),
+          _jsonTime(json, const ['perform_time', 'performTime', 'cook_time', 'cookTime']),
+          _jsonTime(json, const ['total_time', 'totalTime']),
+        ),
+        nutrition.note,
+      ]),
+      nutritionJson: nutrition.json,
       tags: tags.isEmpty ? null : tags.toList(),
       suggestedCourse: _courseAmong([...categories, ...tags]),
       rating: _jsonRating(json['rating']),
@@ -4260,6 +4445,7 @@ class RecipeImportEngine {
 
     final (ingredients, linkedTitles) = _paprikaLinks(_jsonLines(json['ingredients']));
     final (directions, _) = _paprikaLinks(_jsonLines(json['directions']));
+    final nutrition = _nutritionOf(json['nutritional_info']);
     return ImportedRecipe(
       title: _jsonString(json['name']) ?? _jsonString(json['title']) ?? 'Paprika Recipe',
       description: _jsonString(json['description']),
@@ -4274,8 +4460,14 @@ class RecipeImportEngine {
         _jsonString(json['notes']),
         sourceNote,
         _labelledNote('Difficulty', _jsonString(json['difficulty'])),
-        _labelledNote('Nutrition', _jsonString(json['nutritional_info'])),
+        _restingNote(
+          _jsonTime(json, const ['prep_time']),
+          _jsonTime(json, const ['cook_time']),
+          _jsonTime(json, const ['total_time']),
+        ),
+        nutrition.note,
       ]),
+      nutritionJson: nutrition.json,
       imageUrl: _absoluteUrl(_jsonString(json['image_url'])),
       // The main photo is in photo_data. Any others are in photos.
       imageData: _firstImageData([json['photo_data']]) ?? _firstImageData(json['photos']),
@@ -4387,6 +4579,8 @@ class RecipeImportEngine {
       _jsonTime(json, const ['totalTime']),
     );
 
+    final nutrition = _nutritionOf(_melaText(json['nutrition']));
+
     return ImportedRecipe(
       title: _jsonString(json['title']) ?? _jsonString(json['name']) ?? 'Mela Recipe',
       description: description,
@@ -4397,8 +4591,14 @@ class RecipeImportEngine {
       cookTimeMinutes: cookTime,
       notes: _joinNotes([
         _melaText(json['notes']),
-        _labelledNote('Nutrition', _melaText(json['nutrition'])),
+        _restingNote(
+          _jsonTime(json, const ['prepTime']),
+          _jsonTime(json, const ['cookTime']),
+          _jsonTime(json, const ['totalTime']),
+        ),
+        nutrition.note,
       ]),
+      nutritionJson: nutrition.json,
       imageData: _firstImageData(json['images']),
       sourceUrl: _jsonString(json['link']),
       tags: tags.isEmpty ? null : tags,
@@ -4460,6 +4660,8 @@ class RecipeImportEngine {
       String? yield_;
       final ingredients = <String>[];
       final instructions = <String>[];
+      // The last ingredient of the left and of the right column.
+      var lastLeft = -1, lastRight = -1;
 
       final lines = trimmed.split('\n');
       var inIngredients = true; // MealMaster: ingredients come before directions
@@ -4492,6 +4694,7 @@ class RecipeImportEngine {
           final sectionName = section.group(1)!.trim();
           if (sectionName.isNotEmpty) {
             ingredients.add('— $sectionName —');
+            lastLeft = lastRight = -1;
             inIngredients = true;
             hitBlankAfterIngredients = false;
             afterHeader = true;
@@ -4505,6 +4708,8 @@ class RecipeImportEngine {
           if (inIngredients && ingredients.isNotEmpty && !afterHeader) {
             hitBlankAfterIngredients = true;
           }
+          // Between two paragraphs of the method.
+          if (instructions.isNotEmpty) instructions.add('');
           continue;
         }
         afterHeader = false;
@@ -4516,23 +4721,29 @@ class RecipeImportEngine {
           // Check if line looks like an ingredient (starts with number/space, has measurement)
           if (RegExp(r'^\s{0,7}\d').hasMatch(line) ||
               RegExp(r'^\s{7,}').hasMatch(line) && trimmedLine.length > 2) {
-            // MealMaster two-column: ingredient | ingredient
-            // Each column is ~41 chars
-            // Its unit codes ("T", "t", "pn", "ea") are written out.
-            if (line.length > 42 && RegExp(r'\d').hasMatch(line.substring(41))) {
-              // Two-column
-              final col1 = line.substring(0, 41).trim();
-              final col2 = line.substring(41).trim();
-              if (col1.isNotEmpty) ingredients.add(mealMasterIngredient(col1));
-              if (col2.isNotEmpty) ingredients.add(mealMasterIngredient(col2));
-            } else {
-              ingredients.add(mealMasterIngredient(trimmedLine));
+            // A line of dashes and a word goes on with the ingredient above it.
+            // Two columns of about 41 characters may stand side by side, and
+            // each goes on for itself.
+            // The unit codes ("T", "t", "pn", "ea") are written out.
+            final twoColumns = line.length > 42 &&
+                line.substring(39, 41).trim().isEmpty &&
+                _mealMasterRight.hasMatch(line.substring(41));
+            int add(String text, int above) {
+              final more = _mealMasterMore.firstMatch(text);
+              if (more == null) {
+                ingredients.add(mealMasterIngredient(text));
+                return ingredients.length - 1;
+              }
+              if (above >= 0) ingredients[above] += ' ${text.substring(more.end)}';
+              return above;
             }
-          } else if (trimmedLine.startsWith('--') || trimmedLine.startsWith('-')) {
-            // Continuation or note for previous ingredient
-            if (ingredients.isNotEmpty) {
-              ingredients[ingredients.length - 1] += ' ${trimmedLine.replaceFirst(RegExp(r'^-+\s*'), '')}';
-            }
+
+            final left = (twoColumns ? line.substring(0, 41) : line).trim();
+            if (left.isNotEmpty) lastLeft = add(left, lastLeft);
+            if (twoColumns) lastRight = add(line.substring(41).trim(), lastRight);
+            if (!twoColumns) lastRight = -1;
+          } else if (_mealMasterMore.firstMatch(trimmedLine) case final more?) {
+            if (lastLeft >= 0) ingredients[lastLeft] += ' ${trimmedLine.substring(more.end)}';
           } else {
             // Doesn't look like ingredient format — must be instructions now
             hitBlankAfterIngredients = true;
@@ -4541,9 +4752,7 @@ class RecipeImportEngine {
         } else {
           // We're in instructions
           inIngredients = false;
-          if (trimmedLine.length > 3) {
-            instructions.add(trimmedLine);
-          }
+          instructions.add(trimmedLine);
         }
       }
 
@@ -4565,29 +4774,36 @@ class RecipeImportEngine {
     return recipes;
   }
 
-  /// MealMaster wraps instructions at ~80 characters. Merge continuation lines.
+  static final _mealMasterMore = RegExp(r'^-{1,3}\s*(?=\S)');
+  static final _mealMasterRight = RegExp(r'^\s{0,8}[\d-]|^\s{8,12}\S');
+  static final _mealMasterNumber = RegExp(r'^(?:\d{1,2}[.)]|step\s\d)\s?', caseSensitive: false);
+
+  /// Meal-Master wraps the method at about 80 characters. Its lines are put
+  /// back together up to the end of a paragraph (a blank entry of [raw]), a
+  /// line that is well short of full and ends a sentence, or a numbered step.
   static List<String> _mergeMealMasterInstructions(List<String> raw) {
-    if (raw.isEmpty) return raw;
-
     final merged = <String>[];
-    var current = raw.first;
-
-    for (var i = 1; i < raw.length; i++) {
-      final line = raw[i];
-      // If the current line doesn't end with sentence-ending punctuation
-      // and the next line starts lowercase, it's a continuation
-      if (!current.endsWith('.') && !current.endsWith('!') && !current.endsWith('?') &&
-          line.isNotEmpty && line[0] == line[0].toLowerCase() && line[0] != line[0].toUpperCase()) {
-        current += ' $line';
-      } else {
-        if (current.isNotEmpty) merged.add(current);
-        current = line;
+    // A line this long was wrapped where it stands.
+    final longest = raw.fold(0, (longest, line) => line.length > longest ? line.length : longest);
+    final full = longest < 60 ? 60 : longest - 16;
+    var above = '';
+    for (final line in raw) {
+      final ended = above.isEmpty ||
+          _mealMasterNumber.hasMatch(line) ||
+          (above.length < full && _mealMasterSentence.hasMatch(above));
+      if (line.isNotEmpty) {
+        if (ended) {
+          merged.add(line);
+        } else {
+          merged.last = '${merged.last} $line';
+        }
       }
+      above = line;
     }
-    if (current.isNotEmpty) merged.add(current);
-
     return merged;
   }
+
+  static final _mealMasterSentence = RegExp(r'[.!?:;]["\x27)]?$');
 
   // ========== TEXT PARSING ==========
 
@@ -4603,12 +4819,17 @@ class RecipeImportEngine {
   /// is the name of the file the text came from. It names the recipe unless
   /// the text carries a heading, and a first line is only read as the title
   /// where it says the same as the file.
+  ///
+  /// [keepUnplaced] puts the lines that are none of these in the notes. That is
+  /// done for text a person pasted, not for what surrounds a recipe on a page.
   static ImportedRecipe _parseStructuredText(
     String text, {
     bool wrapped = false,
     bool titleKnown = false,
     String? titleIfNone,
+    bool? keepUnplaced,
   }) {
+    keepUnplaced ??= !wrapped;
     final lines = _linesOf(text).toList();
     // The section each line opens, for the lines that are headers.
     final opens = [for (final line in lines) _detectSectionHeader(line)];
@@ -5088,6 +5309,9 @@ class RecipeImportEngine {
             } else {
               notes.add(cleanedLine);
             }
+          } else if (keepUnplaced && _letters(cleanedLine).isNotEmpty) {
+            // It fits nowhere, and a line somebody pasted is not dropped.
+            notes.add(cleanedLine);
           }
           break;
       }
@@ -6066,11 +6290,18 @@ class RecipeImportEngine {
   /// [text] without the screen clutter, one line for each printed line. The
   /// paragraphs of the page stay apart: where the recogniser left a blank
   /// line, or a page ended, one blank line is kept.
-  static String _cleanOcrText(String text) {
+  static String _cleanOcrText(String text) => _cleanOcrLines(text).text;
+
+  /// [_cleanOcrText], with the page of the PDF each of its lines is from
+  /// (blank lines not counted).
+  static ({String text, List<int> pages}) _cleanOcrLines(String text) {
     final lines = _linesOf(text);
     final filtered = <String>[];
-    // The page each kept line came from. Pages are divided by a "---" line.
+    // The page each kept line came from. Pages are divided by a "---" line,
+    // those of a PDF by a [pdfPageBreak].
     final pageOf = <int>[];
+    final pdfPageOf = <int>[];
+    var pdfPage = 0;
     // The kept lines that open a paragraph.
     final opensParagraph = <bool>[];
     var page = 0;
@@ -6079,6 +6310,12 @@ class RecipeImportEngine {
     for (var line in lines) {
       var trimmed = line.trim();
 
+      if (line == pdfPageBreak) {
+        page++;
+        pdfPage++;
+        gap = true;
+        continue;
+      }
       if (trimmed.isEmpty) {
         gap = true;
         continue;
@@ -6108,6 +6345,7 @@ class RecipeImportEngine {
       if (trimmed.isNotEmpty) {
         filtered.add(trimmed);
         pageOf.add(page);
+        pdfPageOf.add(pdfPage);
         opensParagraph.add(gap);
         gap = false;
       }
@@ -6127,15 +6365,17 @@ class RecipeImportEngine {
     }
 
     final cleaned = StringBuffer();
+    final pages = <int>[];
     var apart = false;
     for (var i = 0; i < filtered.length; i++) {
       apart = apart || opensParagraph[i];
       if (repeats.contains(i)) continue;
       if (cleaned.isNotEmpty) cleaned.write(apart ? '\n\n' : '\n');
       cleaned.write(filtered[i]);
+      pages.add(pdfPageOf[i]);
       apart = false;
     }
-    return cleaned.toString();
+    return (text: cleaned.toString(), pages: pages);
   }
 
   // ========== AGGRESSIVE FALLBACK ==========
@@ -7385,6 +7625,7 @@ class RecipeImportEngine {
     // An export may carry its picture inside the file, as a data: address.
     final image = _extractImage(json['image'] ?? json['imageUrl'] ?? json['photo']);
     final embedded = image == null ? null : _dataImage.matchAsPrefix(image);
+    final nutrition = _nutritionOf(json['nutrition']);
 
     return ImportedRecipe(
       title: _jsonLdText(json['title']) ?? _jsonLdText(json['name']) ?? 'Imported Recipe',
@@ -7416,9 +7657,9 @@ class RecipeImportEngine {
         _jsonNotes(json['notes'] ?? json['note'] ?? json['tips']),
         _ownComment(json['comment']),
         sourceNote,
-        _nutritionLine(json['nutrition']) ??
-            _labelledNote('Nutrition', _jsonString(json['nutrition'])),
+        nutrition.note,
       ]),
+      nutritionJson: nutrition.json,
       rating: _jsonRating(json['rating']) ?? _ownRating(json['aggregateRating']),
     );
   }
@@ -7651,16 +7892,20 @@ class RecipeImportEngine {
   /// kept as a line of its own ("For the frosting:"), the form the app turns
   /// into a heading, and a step object in a shape not known here gives the
   /// words it holds.
-  static List<String> _extractJsonInstructions(dynamic data, {bool fromFile = false}) {
-    // Each step's text, and true where the text is the title of a group.
-    final steps = <(String, bool)>[];
+  static List<String> _extractJsonInstructions(dynamic data, {bool fromFile = false}) => _stepsWithTitles(
+      [for (final step in _jsonSteps(data, fromFile: fromFile)) (step.text, step.isTitle)]);
+
+  /// Each step's text and photo, with isTitle set where the text is the title
+  /// of a group.
+  static List<_JsonStep> _jsonSteps(dynamic data, {bool fromFile = false}) {
+    final steps = <_JsonStep>[];
 
     void collect(dynamic item, int depth) {
       if (depth > 8) return;
       if (item is String) {
         // A text on its own holds a step per line.
         for (final line in _htmlToText(item).split('\n')) {
-          if (line.trim().isNotEmpty) steps.add((line, false));
+          if (line.trim().isNotEmpty) steps.add((text: line, isTitle: false, photo: null));
         }
       } else if (item is List) {
         for (final entry in item) {
@@ -7679,27 +7924,67 @@ class RecipeImportEngine {
         // its own (a HowToSection with nothing but a name).
         final isGroup = group != null || (type is String && type.endsWith('Section'));
         if (text != null) {
-          steps.add((_htmlToText(text), false));
+          steps.add((text: _htmlToText(text), isTitle: false, photo: _extractImage(item['image'])));
         } else if (isGroup) {
           // Its name is a label, not a step.
-          final title = fromFile ? _jsonLdText(item['name'] ?? item['title']) : null;
-          if (title != null) steps.add((title, true));
+          final title = _jsonLdText(item['name'] ?? item['title']);
+          if (title != null) steps.add((text: title, isTitle: true, photo: null));
           collect(group, depth + 1);
         } else {
           final label = _jsonString(item['description']) ??
               _jsonString(item['name']) ??
               (fromFile ? _jsonWords(item) : '');
-          if (label.isNotEmpty) steps.add((_htmlToText(label), false));
+          if (label.isNotEmpty) {
+            steps.add((text: _htmlToText(label), isTitle: false, photo: _extractImage(item['image'])));
+          }
         }
       }
     }
 
     collect(data, 0);
-    // One group is no grouping, so its name ("Instructions") is not kept.
-    if (steps.where((step) => step.$2).length == 1 && steps.first.$2) {
-      steps.removeAt(0);
+    // Sites also write each step as a group of its own, named "Step 1" or by
+    // the start of the step. Those are no groups.
+    if (!fromFile) {
+      final kept = <_JsonStep>[];
+      for (final (index, step) in steps.indexed) {
+        if (step.isTitle) {
+          final next = index + 1 < steps.length ? steps[index + 1] : null;
+          if (next == null || next.isTitle || step.text.length > 80 || _stepText(step.text).isEmpty) continue;
+          final name = _letters(step.text);
+          if (name.isEmpty || _letters(next.text).startsWith(name)) continue;
+        }
+        kept.add(step);
+      }
+      steps
+        ..clear()
+        ..addAll(kept);
     }
-    return _stepsWithTitles(steps);
+    // One group is no grouping, so its name ("Instructions") is not kept.
+    if (steps.where((step) => step.isTitle).length == 1 && (steps.first.isTitle || !fromFile)) {
+      steps.removeWhere((step) => step.isTitle);
+    }
+    return steps;
+  }
+
+  /// [steps] as rows with their photos, or null when they have none. Some
+  /// sites give the picture of the dish with every step; a photo that comes
+  /// more than once is that and not one of a step.
+  static List<ImportedStep>? _photoRows(List<_JsonStep> steps) {
+    final uses = <String, int>{};
+    for (final step in steps) {
+      if (step.photo != null) uses.update(step.photo!, (n) => n + 1, ifAbsent: () => 1);
+    }
+    String? own(_JsonStep step) => step.photo != null && uses[step.photo] == 1 ? step.photo : null;
+    if (!steps.any((step) => own(step) != null)) return null;
+    // One step that holds the whole method is taken apart into its lines.
+    if (steps.where((step) => !step.isTitle).length < 2) return null;
+    return [
+      for (final step in steps)
+        if (step.isTitle)
+          ImportedStep(instruction: step.text.replaceFirst(RegExp(r'[:\s]+$'), ''), isHeading: true)
+        else if (_stepText(step.text) case final text when text.isNotEmpty)
+          ImportedStep(instruction: text, imageUrl: own(step)),
+    ];
   }
 
   /// The text of a step that JSON gives as an object, under the names its

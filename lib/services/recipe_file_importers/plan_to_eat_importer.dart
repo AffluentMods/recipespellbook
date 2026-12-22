@@ -1,4 +1,5 @@
 import '../../models/imported_recipe.dart';
+import '../imported_nutrition.dart';
 import 'import_fields.dart';
 
 /// Imports recipes from Plan to Eat exports: the CSV and the text file.
@@ -292,6 +293,17 @@ class PlanToEatImporter {
       imageUrl: ImportFields.isWebLink(photo) ? photo : null,
       sourceUrl: link ?? source,
       notes: notes.isEmpty ? null : notes,
+      nutritionJson: ImportedNutrition.fromValues({
+        'calories': get_('calories'),
+        'fat': get_('fat'),
+        'saturatedFat': get_('saturated fat'),
+        'cholesterol': get_('cholesterol'),
+        'sodium': get_('sodium'),
+        'sugar': get_('sugar'),
+        'carbohydrates': get_('carbohydrate') ?? get_('carbohydrates'),
+        'fiber': get_('fiber'),
+        'protein': get_('protein'),
+      }),
       tags: tags.isEmpty ? null : tags,
       cuisine: get_('cuisine'),
       suggestedCourse: course,

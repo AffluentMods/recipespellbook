@@ -53,6 +53,7 @@ import '../../widgets/recipe_image.dart';
 import '../../widgets/recipe_source_line.dart';
 import '../../widgets/recipe_tags_display.dart';
 import '../../widgets/sub_recipe_selection_sheet.dart';
+import '../../widgets/translate_widgets.dart';
 // ============ DISMISSED ALLERGY WARNINGS ============
 // Canonical provider is in allergy_settings_screen.dart — imported via:
 import '../settings/allergy_settings_screen.dart' show dismissedAllergyWarningsProvider;
@@ -112,6 +113,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   TranslatedRecipe? _translation;
   bool _showTranslated = false;
   bool _isTranslating = false;
+  bool _translateNotes = false;
 
   Recipe get _displayRecipe =>
       (_showTranslated && _translation != null) ? _translation!.applyToRecipe(_recipe!) : _recipe!;
@@ -280,7 +282,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     // If we already hold this exact translation in state, just toggle it on.
     if (_translation != null &&
         _translation!.recipeId == recipe.id &&
-        _translation!.targetLang == normTarget) {
+        _translation!.targetLang == normTarget &&
+        _translation!.notesIncluded == _translateNotes) {
       setState(() => _showTranslated = true);
       return;
     }
@@ -293,6 +296,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         steps: _steps,
         targetLang: normTarget,
         sourceLang: _detectedLanguage,
+        includeNotes: _translateNotes,
       );
       if (!mounted || widget.recipeId != recipe.id || _recipe == null) return;
       final currentFp = RecipeTranslationService.fingerprintFor(_recipe!, _ingredients, _steps);
@@ -410,6 +414,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                     ),
                   ],
                 ),
+              ),
+              TranslateSheetOptions(
+                hasNotes: (_recipe!.notes ?? '').trim().isNotEmpty,
+                includeNotes: _translateNotes,
+                onIncludeNotes: (value) => _translateNotes = value,
               ),
               const SizedBox(height: 8),
               const Divider(height: 1),
@@ -696,7 +705,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onShowOriginal: _showOriginal,
           onSaveTranslation: _confirmSaveTranslation,
         ),
+        if (!_isTranslating && !_showTranslated) const TranslateNotice(),
         ],
+        SavedTranslationBar(recipe: _recipe!, canEdit: !readOnlyShared, onRestored: _loadRecipe),
         const SizedBox(height: 12),
         _ImprovedAllergyWarning(
           recipeId: widget.recipeId,

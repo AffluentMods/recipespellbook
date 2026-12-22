@@ -10,6 +10,7 @@ import '../../../providers/database_provider.dart';
 import '../../../services/onboarding_service.dart';
 import '../../../theme/recipe_tile_generator.dart';
 import '../../widgets/app_snackbar.dart';
+import '../import/bring_recipes_screen.dart';
 
 // ════════════════════════════════════════════
 //  FIXED PARCHMENT PALETTE
@@ -266,6 +267,16 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
     if (mounted) Navigator.of(context).pop();
   }
 
+  /// Import from another app instead: the way back from it leads here, and
+  /// a choice closes the book and goes on over the home page.
+  Future<void> _bringRecipes() async {
+    _autoFlipTimer?.cancel();
+    final choice = await showBringRecipes(context);
+    if (choice == null || !mounted) return;
+    await OnboardingService.declineDefaultRecipes();
+    if (mounted) Navigator.of(context).pop(choice);
+  }
+
   // ════ Build ════
 
   @override
@@ -307,6 +318,7 @@ class _BookIntroScreenState extends ConsumerState<BookIntroScreen>
                   loading: _loading,
                   onAddRecipes: _addRecipes,
                   onStartEmpty: _startEmpty,
+                  onBringRecipes: _bringRecipes,
                   onPageChanged: (page) {
                     setState(() => _currentPage = page % _recipes.length);
                     // Reset auto-flip timer on manual interaction
@@ -368,6 +380,7 @@ class _RecipeBookViewer extends StatelessWidget {
   final bool loading;
   final VoidCallback onAddRecipes;
   final VoidCallback onStartEmpty;
+  final VoidCallback onBringRecipes;
   final ValueChanged<int> onPageChanged;
 
   const _RecipeBookViewer({
@@ -377,6 +390,7 @@ class _RecipeBookViewer extends StatelessWidget {
     required this.loading,
     required this.onAddRecipes,
     required this.onStartEmpty,
+    required this.onBringRecipes,
     required this.onPageChanged,
   });
 
@@ -538,7 +552,21 @@ class _RecipeBookViewer extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          // Secondary: underlined ink text link.
+                          // Secondary: underlined ink text links.
+                          TextButton(
+                            onPressed: loading ? null : onBringRecipes,
+                            style: TextButton.styleFrom(foregroundColor: _inkSoft),
+                            child: Text(
+                              l10n.bringRecipesTitle,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: _inkSoft,
+                                fontSize: 14.5,
+                                decoration: TextDecoration.underline,
+                                decorationColor: Color(0x8C5D4037),
+                              ),
+                            ),
+                          ),
                           TextButton(
                             onPressed: loading ? null : onStartEmpty,
                             style: TextButton.styleFrom(foregroundColor: _inkSoft),

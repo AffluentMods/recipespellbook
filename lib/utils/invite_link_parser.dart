@@ -13,7 +13,7 @@
 /// https://recipespellbook.app/family/join/CODE   → family invite
 /// recipespellbook://family/join/CODE             → family invite
 /// CODE (pasted on its own)                       → bare code (ambiguous)
-/// recipespellbook://clip?url=URL[&title=T][&data=D][&z=1]
+/// recipespellbook://clip?url=URL[&title=T][&data=D][&z=1][&cb=1]
 ///                                                → recipe page from the
 ///                                                  browser extension
 /// ```

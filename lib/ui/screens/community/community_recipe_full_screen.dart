@@ -25,6 +25,7 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../widgets/translate_widgets.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 
@@ -347,6 +348,7 @@ class _CommunityRecipeFullScreenState
                   ],
                 ),
               ),
+              const TranslateSheetOptions(),
               const SizedBox(height: 8),
               const Divider(height: 1),
               Flexible(
@@ -521,6 +523,7 @@ class _CommunityRecipeFullScreenState
                 onChooseLanguage: _showTranslateLanguageSheet,
                 onShowOriginal: _showOriginal,
               ),
+              if (!_isTranslating && !_showTranslated) const TranslateNotice(),
             ],
             const SizedBox(height: Space.lg),
 
