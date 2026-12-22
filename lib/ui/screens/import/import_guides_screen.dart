@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'faq_screen.dart' show showGuideScreenshot;
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../utils/responsive_utils.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../../utils/responsive_utils.dart';
+import '../../widgets/app_controls.dart';
+import 'faq_screen.dart' show GuideIntro, GuideStep;
 
 // ═══════════════════════════════════════════════════════════════════
 // CONSTANTS
@@ -40,1272 +42,1066 @@ class _ImportGuidesScreenState extends State<ImportGuidesScreen> {
     super.dispose();
   }
 
-  bool _guideMatchesQuery(_ImportGuide guide, String q) {
-    if (guide.title.toLowerCase().contains(q)) return true;
-    if (guide.subtitle.toLowerCase().contains(q)) return true;
-    for (final step in guide.steps) {
-      if (step.title.toLowerCase().contains(q)) return true;
-      if (step.description.toLowerCase().contains(q)) return true;
-      if (step.tip != null && step.tip!.toLowerCase().contains(q)) return true;
-    }
-    return false;
-  }
+  void _toggleSearch() => setState(() {
+        _searching = !_searching;
+        _searchController.clear();
+        _query = '';
+      });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
     final categories = _buildCategories(l10n);
     final q = _query.toLowerCase().trim();
+    final all = [for (final cat in categories) ...cat.guides];
+
+    /// Plain rows on the page; two columns where there is room.
+    Widget rows(List<_ImportGuide> guides) => LayoutBuilder(
+          builder: (context, box) {
+            final columns = box.maxWidth >= 640 ? 2 : 1;
+            final width = (box.maxWidth - (columns - 1) * Space.xl) / columns;
+            return Wrap(
+              spacing: Space.xl,
+              children: [
+                for (final g in guides)
+                  SizedBox(
+                    width: width,
+                    child: TouchRow(
+                      icon: g.icon,
+                      iconColor: c.accentText,
+                      title: g.title,
+                      onTap: () => _open(context, g),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+
+    final Widget body;
+    if (q.isNotEmpty) {
+      final matches = [for (final g in all) if (_guideMatches(g, q)) g];
+      body = matches.isEmpty
+          ? Center(child: Text(l10n.searchNoResults, style: TextStyle(fontSize: 16, color: c.textSecondary)))
+          : ListView(padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, Space.xxxl), children: [rows(matches)]);
+    } else {
+      body = ListView(
+        padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.xs, Space.xxxl),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            child: Material(
+              color: c.card,
+              borderRadius: Radii.cardAll,
+              child: Padding(
+                padding: const EdgeInsets.all(Space.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.guidesFastest,
+                      style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600, color: c.textPrimary),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      l10n.guidesFastestBody,
+                      style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Social apps first, the recipe managers last, the rest between.
+          for (final (title, ids) in [
+            (l10n.guidesSocial, {'instagram', 'tiktok', 'youtube', 'pinterest'}),
+            (l10n.guidesElse, {'website', 'web-clipper', 'photo', 'pdf', 'text', 'ai', 'device-transfer'}),
+          ]) ...[
+            _label(title),
+            rows([
+              for (final id in ids)
+                for (final g in all)
+                  if (g.id == id) g,
+            ]),
+          ],
+          _label(l10n.importGuideCategoryOtherApps),
+          rows([
+            for (final g in categories.last.guides)
+              if (g.id != 'device-transfer') g,
+          ]),
+        ],
+      );
+    }
 
     return Scaffold(
-      appBar: _searching
-          ? AppBar(
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => setState(() {
-                  _searching = false;
-                  _searchController.clear();
-                  _query = '';
-                }),
+      backgroundColor: c.surface,
+      appBar: touchAppBar(
+        context,
+        l10n.importGuidesTitle,
+        actions: [
+          IconButton(
+            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
+            tooltip: _searching ? l10n.actionClose : MaterialLocalizations.of(context).searchFieldLabel,
+            onPressed: _toggleSearch,
+          ),
+          IconButton(
+            icon: const Icon(Icons.open_in_browser_rounded),
+            tooltip: l10n.importGuidesOpenInBrowser,
+            onPressed: () => _launchUrl(_kWebGuideBaseUrl),
+          ),
+        ],
+      ),
+      body: Responsive.constrainWidth(
+        context,
+        child: Column(
+          children: [
+            if (_searching)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.sm),
+                child: TouchSearchField(
+                  controller: _searchController,
+                  hintText: MaterialLocalizations.of(context).searchFieldLabel,
+                  autofocus: true,
+                  onChanged: (v) => setState(() => _query = v),
+                ),
               ),
-              title: TextField(
-                controller: _searchController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: '${l10n.importGuidesTitle}...',
-                  border: InputBorder.none,
-                ),
-                onChanged: (v) => setState(() => _query = v),
-              ),
-              actions: [
-                if (_query.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() {
-                      _searchController.clear();
-                      _query = '';
-                    }),
-                  ),
-              ],
-            )
-          : AppBar(
-              title: Text(l10n.importGuidesTitle),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.search, size: 22),
-                  tooltip: MaterialLocalizations.of(context).searchFieldLabel,
-                  onPressed: () => setState(() => _searching = true),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.open_in_browser, size: 22),
-                  tooltip: l10n.importGuidesOpenInBrowser,
-                  onPressed: () => _launchUrl(_kWebGuideBaseUrl),
-                ),
-              ],
-            ),
-      body: Responsive.constrainWidth(context, child: q.isEmpty
-          ? ListView(
-              // Desktop: content lines up with the page title.
-              padding: Responsive.isDesktopLayout(context)
-                  ? const EdgeInsets.fromLTRB(28, 8, 28, 32)
-                  : const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
-                // ── Hero ──
-                _HeroBanner(theme: theme),
-                const SizedBox(height: 24),
-
-                // ── Quick tip ──
-                _QuickTipCard(theme: theme),
-                const SizedBox(height: 12),
-
-                // ── Transfer / Backup ──
-                _TransferCard(theme: theme),
-                const SizedBox(height: 24),
-
-                // ── Guide categories ──
-                for (final cat in categories) ...[
-                  _CategoryHeader(title: cat.title, icon: cat.icon),
-                  const SizedBox(height: 8),
-                  if (Responsive.useNavRail(context) || Responsive.useExpandedSidebar(context))
-                    // Tablet/desktop: 2-column grid
-                    _GuideGrid(guides: cat.guides)
-                  else
-                    // Phone: single column
-                    for (final guide in cat.guides) ...[
-                      _GuideCard(guide: guide),
-                      const SizedBox(height: 10),
-                    ],
-                  const SizedBox(height: 16),
-                ],
-              ],
-            )
-          : Builder(builder: (context) {
-              final matches = <_ImportGuide>[];
-              for (final cat in categories) {
-                for (final guide in cat.guides) {
-                  if (_guideMatchesQuery(guide, q)) matches.add(guide);
-                }
-              }
-              if (matches.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.search_off, size: 48, color: theme.colorScheme.outline.withValues(alpha: 0.4)),
-                      const SizedBox(height: 12),
-                      Text(l10n.searchNoResults, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline)),
-                    ],
-                  ),
-                );
-              }
-              if (Responsive.useNavRail(context) || Responsive.useExpandedSidebar(context)) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                  child: _GuideGrid(guides: matches),
-                );
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                itemCount: matches.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _GuideCard(guide: matches[i]),
-              );
-            }),
+            Expanded(child: body),
+          ],
+        ),
       ),
     );
   }
 
-  List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
-    return [
-      // ── AI IMPORT ──
-      _GuideCategory(
-        title: l10n.importGuideCategoryAi,
-        icon: Icons.auto_awesome,
-        guides: [
-          _ImportGuide(
-            id: 'ai',
-            icon: Icons.auto_awesome,
-            color: const Color(0xFF7C3AED),
-            title: l10n.importGuideAiTitle,
-            subtitle: l10n.importGuideAiSubtitle,
-            tag: l10n.importGuideTagNew,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'ai',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideAiStep1Title,
-                description: l10n.importGuideAiStep1Desc,
-                icon: Icons.add_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Home > Add Recipe > Import > AI button highlighted',
-                  filename: 'ai_import.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideAiStep2Title,
-                description: l10n.importGuideAiStep2Desc,
-                icon: Icons.content_copy,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Copy prompt button highlighted',
-                  filename: 'ai_copy_prompt.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideAiStep3Title,
-                description: l10n.importGuideAiStep3Desc,
-                icon: Icons.smart_toy,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'AI response with JSON recipe, copy button visible',
-                  filename: 'ai_copy_output.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideAiStep4Title,
-                description: l10n.importGuideAiStep4Desc,
-                icon: Icons.paste,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Paste button and preview button in Recipe Spellbook',
-                  filename: 'ai_paste_output.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideAiStep5Title,
-                description: l10n.importGuideAiStep5Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing parsed AI recipe ready to save',
-                  filename: 'ai_import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+  Widget _label(String text) => GroupLabel(
+        text,
+        large: true,
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xxl, Space.lg, Space.xs),
+      );
+}
 
-      // ── SOCIAL MEDIA ──
-      _GuideCategory(
-        title: l10n.importGuideCategorySocial,
-        icon: Icons.share_rounded,
-        guides: [
-          _ImportGuide(
-            id: 'instagram',
-            icon: Icons.camera_alt_rounded,
-            color: const Color(0xFFE1306C),
-            title: l10n.importGuideInstagramTitle,
-            subtitle: l10n.importGuideInstagramSubtitle,
-            tag: l10n.importGuideTagPopular,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'instagram',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideInstagramStep1Title,
-                description: l10n.importGuideInstagramStep1Desc,
-                icon: Icons.search,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Instagram Reel showing a recipe video',
-                  filename: 'ig_recipe_reel.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideInstagramStep2Title,
-                description: l10n.importGuideInstagramStep2Desc,
-                icon: Icons.send,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Instagram share button circled',
-                  filename: 'ig_share_buton.jpg', // actual filename has typo
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideInstagramStep3Title,
-                description: l10n.importGuideInstagramStep3Desc,
-                icon: Icons.apps,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Share sheet with app options',
-                  filename: 'ig_share_sheet.jpg',
-                ),
-                tip: l10n.importGuideInstagramStep3Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideInstagramStep4Title,
-                description: l10n.importGuideInstagramStep4Desc,
-                icon: Icons.more_horiz,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Full app list with Recipe Spellbook circled',
-                  filename: 'final_share.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideInstagramStep5Title,
-                description: l10n.importGuideInstagramStep5Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing recipe ready to import',
-                  filename: 'import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-          _ImportGuide(
-            id: 'tiktok',
-            icon: Icons.music_note_rounded,
-            color: const Color(0xFF000000),
-            title: l10n.importGuideTiktokTitle,
-            subtitle: l10n.importGuideTiktokSubtitle,
-            tag: l10n.importGuideTagPopular,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'tiktok',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideTiktokStep1Title,
-                description: l10n.importGuideTiktokStep1Desc,
-                icon: Icons.search,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'TikTok recipe video with share arrow visible',
-                  filename: 'tt_recipe_video.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideTiktokStep2Title,
-                description: l10n.importGuideTiktokStep2Desc,
-                icon: Icons.arrow_forward,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'TikTok share arrow highlighted',
-                  filename: 'tt_share_arrow.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideTiktokStep3Title,
-                description: l10n.importGuideTiktokStep3Desc,
-                icon: Icons.link,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'TikTok share menu with Copy Link',
-                  filename: 'tt_copy_link.jpg',
-                ),
-                tip: l10n.importGuideTiktokStep3Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideTiktokStep4Title,
-                description: l10n.importGuideTiktokStep4Desc,
-                icon: Icons.more_horiz,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Full app list with Recipe Spellbook circled',
-                  filename: 'final_share.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideTiktokStep5Title,
-                description: l10n.importGuideTiktokStep5Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing recipe ready to import',
-                  filename: 'import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-          _ImportGuide(
-            id: 'youtube',
-            icon: Icons.play_circle_filled,
-            color: const Color(0xFFFF0000),
-            title: l10n.importGuideYoutubeTitle,
-            subtitle: l10n.importGuideYoutubeSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'youtube',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideYoutubeStep1Title,
-                description: l10n.importGuideYoutubeStep1Desc,
-                icon: Icons.ondemand_video,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'YouTube recipe video with share button visible',
-                  filename: 'yt_recipe_video.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideYoutubeStep2Title,
-                description: l10n.importGuideYoutubeStep2Desc,
-                icon: Icons.share,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'YouTube share button highlighted',
-                  filename: 'yt_share_button.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideYoutubeStep3Title,
-                description: l10n.importGuideYoutubeStep3Desc,
-                icon: Icons.content_copy,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'YouTube share options with Copy Link',
-                  filename: 'yt_copy_link.jpg',
-                ),
-                tip: l10n.importGuideYoutubeStep3Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideYoutubeStep4Title,
-                description: l10n.importGuideYoutubeStep4Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing recipe ready to import',
-                  filename: 'import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-          _ImportGuide(
-            id: 'pinterest',
-            icon: Icons.push_pin_rounded,
-            color: const Color(0xFFE60023),
-            title: l10n.importGuidePinterestTitle,
-            subtitle: l10n.importGuidePinterestSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'pinterest',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuidePinterestStep1Title,
-                description: l10n.importGuidePinterestStep1Desc,
-                icon: Icons.open_in_new,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Pinterest pin showing a recipe',
-                  filename: 'pin_recipe_pin.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuidePinterestStep2Title,
-                description: l10n.importGuidePinterestStep2Desc,
-                icon: Icons.link,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Pinterest source link highlighted',
-                  filename: 'pin_source_link.jpg',
-                ),
-                tip: l10n.importGuidePinterestStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuidePinterestStep3Title,
-                description: l10n.importGuidePinterestStep3Desc,
-                icon: Icons.share,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Share via dialog with Recipe Spellbook option',
-                  filename: 'pin_share_via.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuidePinterestStep4Title,
-                description: l10n.importGuidePinterestStep4Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing recipe ready to import',
-                  filename: 'import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+void _open(BuildContext context, _ImportGuide guide) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => _GuideDetailScreen(guide: guide)));
 
-      // ── WEBSITES ──
-      _GuideCategory(
-        title: l10n.importGuideCategoryWebsites,
-        icon: Icons.language_rounded,
-        guides: [
-          _ImportGuide(
-            id: 'website',
-            icon: Icons.link_rounded,
-            color: const Color(0xFF2196F3),
-            title: l10n.importGuideWebsiteTitle,
-            subtitle: l10n.importGuideWebsiteSubtitle,
-            tag: l10n.importGuideTagEasiest,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime15Sec,
-            webSlug: 'website',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideWebsiteStep1Title,
-                description: l10n.importGuideWebsiteStep1Desc,
-                icon: Icons.travel_explore,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Recipe website page',
-                  filename: 'web_recipe_page.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideWebsiteStep2Title,
-                description: l10n.importGuideWebsiteStep2Desc,
-                icon: Icons.content_copy,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Copy URL from browser',
-                  filename: 'web_copy_url.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideWebsiteStep3Title,
-                description: l10n.importGuideWebsiteStep3Desc,
-                icon: Icons.more_horiz,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Browser More button to share',
-                  filename: 'web_more_button.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideWebsiteStep4Title,
-                description: l10n.importGuideWebsiteStep4Desc,
-                icon: Icons.apps,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Full app list with Recipe Spellbook circled',
-                  filename: 'final_share.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideWebsiteStep5Title,
-                description: l10n.importGuideWebsiteStep5Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing recipe ready to import',
-                  filename: 'import_preview.jpg',
-                ),
-                tip: l10n.importGuideWebsiteStep5Tip,
-              ),
-            ],
-          ),
-          // The browser extension (web_clipper/ in this repo). Its README
-          // has the same steps. Hidden until it is published in a store.
-          if (webClipperStoreUrl.isNotEmpty) _ImportGuide(
-            id: 'web-clipper',
-            icon: Icons.extension_outlined,
-            color: const Color(0xFF0F9D58),
-            title: l10n.webClipperGuideTitle,
-            subtitle: l10n.webClipperGuideSubtitle,
-            tag: l10n.importGuideTagNew,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime15Sec,
-            actionUrl: webClipperStoreUrl,
-            actionLabel: l10n.webClipperGetExtension,
-            steps: [
-              _GuideStep(
-                title: l10n.webClipperStep1Title,
-                description: l10n.webClipperStep1Desc,
-                icon: Icons.extension_outlined,
-              ),
-              _GuideStep(
-                title: l10n.webClipperStep2Title,
-                description: l10n.webClipperStep2Desc,
-                icon: Icons.travel_explore,
-              ),
-              _GuideStep(
-                title: l10n.webClipperStep3Title,
-                description: l10n.webClipperStep3Desc,
-                icon: Icons.bookmark_add_outlined,
-              ),
-              _GuideStep(
-                title: l10n.webClipperStep4Title,
-                description: l10n.webClipperStep4Desc,
-                icon: Icons.check_circle_outline,
-                tip: l10n.webClipperTip,
-              ),
-            ],
-          ),
-        ],
-      ),
-
-      // ── PHOTOS & FILES ──
-      _GuideCategory(
-        title: l10n.importGuideCategoryPhotos,
-        icon: Icons.photo_library_rounded,
-        guides: [
-          _ImportGuide(
-            id: 'photo',
-            icon: Icons.camera_alt_outlined,
-            color: const Color(0xFF9C27B0),
-            title: l10n.importGuidePhotoTitle,
-            subtitle: l10n.importGuidePhotoSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'photo',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuidePhotoStep1Title,
-                description: l10n.importGuidePhotoStep1Desc,
-                icon: Icons.camera_alt,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Camera capturing a recipe from a cookbook',
-                  filename: 'photo_capture.jpg',
-                ),
-                tip: l10n.importGuidePhotoStep1Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuidePhotoStep2Title,
-                description: l10n.importGuidePhotoStep2Desc,
-                icon: Icons.add_photo_alternate,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Photo picker showing gallery and camera options',
-                  filename: 'photo_select.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuidePhotoStep3Title,
-                description: l10n.importGuidePhotoStep3Desc,
-                icon: Icons.photo_library,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Selecting an image from gallery',
-                  filename: 'photo_select_image.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuidePhotoStep4Title,
-                description: l10n.importGuidePhotoStep4Desc,
-                icon: Icons.edit_note,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview from photo scan',
-                  filename: 'photo_review.jpg',
-                ),
-                tip: l10n.importGuidePhotoStep4Tip,
-              ),
-            ],
-          ),
-          _ImportGuide(
-            id: 'pdf',
-            icon: Icons.picture_as_pdf_outlined,
-            color: const Color(0xFFFF5722),
-            title: l10n.importGuidePdfTitle,
-            subtitle: l10n.importGuidePdfSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'pdf',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuidePdfStep1Title,
-                description: l10n.importGuidePdfStep1Desc,
-                icon: Icons.description,
-              ),
-              _GuideStep(
-                title: l10n.importGuidePdfStep2Title,
-                description: l10n.importGuidePdfStep2Desc,
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuidePdfStep3Title,
-                description: l10n.importGuidePdfStep3Desc,
-                icon: Icons.checklist,
-              ),
-              _GuideStep(
-                title: l10n.importGuidePdfStep4Title,
-                description: l10n.importGuidePdfStep4Desc,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-          _ImportGuide(
-            id: 'text',
-            icon: Icons.text_snippet_outlined,
-            color: const Color(0xFF607D8B),
-            title: l10n.importGuideTextTitle,
-            subtitle: l10n.importGuideTextSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime30Sec,
-            webSlug: 'text',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideTextStep1Title,
-                description: l10n.importGuideTextStep1Desc,
-                icon: Icons.content_copy,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Copying recipe text from a message or email',
-                  filename: 'text_copy_source.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideTextStep2Title,
-                description: l10n.importGuideTextStep2Desc,
-                icon: Icons.add_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Add recipe menu with From Text option',
-                  filename: 'text_add_menu.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideTextStep3Title,
-                description: l10n.importGuideTextStep3Desc,
-                icon: Icons.paste,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Text paste field with recipe text',
-                  filename: 'text_paste_field.jpg',
-                ),
-                tip: l10n.importGuideTextStep3Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideTextStep4Title,
-                description: l10n.importGuideTextStep4Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview from pasted text',
-                  filename: 'text_import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-
-      // ── OTHER APPS ──
-      _GuideCategory(
-        title: l10n.importGuideCategoryOtherApps,
-        icon: Icons.swap_horiz_rounded,
-        guides: [
-          _ImportGuide(
-            id: 'other-apps',
-            icon: Icons.apps_rounded,
-            color: const Color(0xFF4CAF50),
-            title: l10n.importGuideOtherAppsTitle,
-            subtitle: l10n.importGuideOtherAppsSubtitle,
-            difficulty: l10n.importGuideDifficultyMedium,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'other-apps',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOtherAppsStep1Title,
-                description: l10n.importGuideOtherAppsStep1Desc,
-                icon: Icons.file_download,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Export screen from a recipe app',
-                  filename: 'other_export.jpg',
-                ),
-                tip: l10n.importGuideOtherAppsStep1Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOtherAppsStep2Title,
-                description: l10n.importGuideOtherAppsStep2Desc,
-                icon: Icons.cloud_download,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Downloaded recipe export file',
-                  filename: 'other_file_ready.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideOtherAppsStep3Title,
-                description: l10n.importGuideOtherAppsStep3Desc,
-                icon: Icons.file_open,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Recipe Spellbook import screen',
-                  filename: 'other_import.jpg',
-                ),
-              ),
-              _GuideStep(
-                title: l10n.importGuideOtherAppsStep4Title,
-                description: l10n.importGuideOtherAppsStep4Desc,
-                icon: Icons.check_circle_outline,
-                asset: const _StepAsset(
-                  type: _AssetType.screenshot,
-                  description: 'Import preview showing recipes from another app',
-                  filename: 'other_import_preview.jpg',
-                ),
-              ),
-            ],
-          ),
-
-          // ── App-Specific Guides ──
-
-          _ImportGuide(
-            id: 'paprika',
-            icon: Icons.local_fire_department,
-            color: const Color(0xFFE64A19),
-            title: 'Paprika 3',
-            subtitle: l10n.importGuidePaprikaSubtitle,
-            tag: l10n.importGuidePopularTag,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'paprika',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Paprika'),
-                description: l10n.importGuidePaprikaStep1,
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuidePaprikaStep2Title,
-                description: l10n.importGuidePaprikaStep2,
-                icon: Icons.file_download,
-                tip: l10n.importGuidePaprikaStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.paprikarecipes'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuidePaprikaStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'mela',
-            icon: Icons.restaurant_menu,
-            color: const Color(0xFFFF6F00),
-            title: 'Mela',
-            subtitle: l10n.importGuideMelaSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'mela',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Mela'),
-                description: l10n.importGuideOpenSettings('Mela'),
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportRecipes,
-                description: l10n.importGuideMelaStep2,
-                icon: Icons.file_download,
-                tip: l10n.importGuideMelaStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.melarecipes'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideMelaStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'crouton',
-            icon: Icons.bakery_dining,
-            color: const Color(0xFF8D6E63),
-            title: 'Crouton',
-            subtitle: l10n.importGuideCroutonSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'crouton',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Crouton'),
-                description: l10n.importGuideOpenSettings('Crouton'),
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuideCroutonStep2Title,
-                description: l10n.importGuideCroutonStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.crumb'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideCroutonStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'recipe-keeper',
-            icon: Icons.menu_book,
-            color: const Color(0xFF43A047),
-            title: 'Recipe Keeper',
-            subtitle: l10n.importGuideRecipeKeeperSubtitle,
-            tag: l10n.importGuidePopularTag,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'recipe-keeper',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Recipe Keeper'),
-                description: l10n.importGuideRecipeKeeperStep1,
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportAs('ZIP'),
-                description: l10n.importGuideRecipeKeeperStep2,
-                icon: Icons.file_download,
-                tip: l10n.importGuideRecipeKeeperStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuideRecipeKeeperStep3,
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideRecipeKeeperStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'copy-me-that',
-            icon: Icons.content_copy,
-            color: const Color(0xFF1976D2),
-            title: 'CopyMeThat',
-            subtitle: l10n.importGuideCopyMeThatSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'copy-me-that',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideGoToSite('CopyMeThat.com'),
-                description: l10n.importGuideCopyMeThatStep1,
-                icon: Icons.language,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportRecipes,
-                description: l10n.importGuideCopyMeThatStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.html'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideCopyMeThatStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'mealie',
-            icon: Icons.dinner_dining,
-            color: const Color(0xFF00897B),
-            title: 'Mealie',
-            subtitle: l10n.importGuideMealieSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'mealie',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Mealie'),
-                description: l10n.importGuideLogIn('Mealie'),
-                icon: Icons.language,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportRecipes,
-                description: l10n.importGuideMealieStep2,
-                icon: Icons.file_download,
-                tip: l10n.importGuideMealieStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('JSON'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideMealieStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'tandoor',
-            icon: Icons.outdoor_grill,
-            color: const Color(0xFFD84315),
-            title: 'Tandoor',
-            subtitle: l10n.importGuideTandoorSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'tandoor',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Tandoor'),
-                description: l10n.importGuideLogIn('Tandoor'),
-                icon: Icons.language,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportRecipes,
-                description: l10n.importGuideTandoorStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('JSON'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideTandoorStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'cookmate',
-            icon: Icons.menu_book_rounded,
-            color: const Color(0xFF5C6BC0),
-            title: 'Cookmate (My CookBook)',
-            subtitle: l10n.importGuideCookmateSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'cookmate',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Cookmate'),
-                description: l10n.importGuideCookmateStep1,
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportAs('MCB'),
-                description: l10n.importGuideCookmateStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.mcb'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideCookmateStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'plan-to-eat',
-            icon: Icons.calendar_today,
-            color: const Color(0xFF7CB342),
-            title: 'Plan to Eat',
-            subtitle: l10n.importGuidePlanToEatSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'plan-to-eat',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideGoToSite('plantoeat.com'),
-                description: l10n.importGuidePlanToEatStep1,
-                icon: Icons.language,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportAs('CSV'),
-                description: l10n.importGuidePlanToEatStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.csv'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuidePlanToEatStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'mastercook',
-            icon: Icons.restaurant,
-            color: const Color(0xFF6D4C41),
-            title: 'MasterCook',
-            subtitle: l10n.importGuideMasterCookSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'mastercook',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('MasterCook'),
-                description: l10n.importGuideMasterCookStep1,
-                icon: Icons.checklist,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportAs('MXP'),
-                description: l10n.importGuideMasterCookStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.mxp'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideMasterCookStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'meal-master',
-            icon: Icons.food_bank,
-            color: const Color(0xFF455A64),
-            title: 'Meal-Master',
-            subtitle: l10n.importGuideMealMasterSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'meal-master',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideMealMasterStep1Title,
-                description: l10n.importGuideMealMasterStep1,
-                icon: Icons.folder_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.mmf'),
-                icon: Icons.file_open,
-                tip: l10n.importGuideMealMasterStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideMealMasterStep3,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'cooklang',
-            icon: Icons.code,
-            color: const Color(0xFF78909C),
-            title: 'Cooklang',
-            subtitle: l10n.importGuideCooklangSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'cooklang',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideCooklangStep1Title,
-                description: l10n.importGuideCooklangStep1,
-                icon: Icons.folder_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.cook'),
-                icon: Icons.file_open,
-                tip: l10n.importGuideCooklangStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideCooklangStep3,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'living-cookbook',
-            icon: Icons.book,
-            color: const Color(0xFF8E24AA),
-            title: 'Living Cookbook',
-            subtitle: l10n.importGuideLivingCookbookSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'living-cookbook',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideOpenApp('Living Cookbook'),
-                description: l10n.importGuideLivingCookbookStep1,
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuideExportAs('FDX'),
-                description: l10n.importGuideLivingCookbookStep2,
-                icon: Icons.file_download,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('.fdx'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideLivingCookbookStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'samsung-food',
-            icon: Icons.phone_android_rounded,
-            color: const Color(0xFF1565C0),
-            title: 'Samsung Food / Whisk',
-            subtitle: l10n.importGuideSamsungFoodSubtitle,
-            difficulty: l10n.importGuideDifficultyMedium,
-            timeEstimate: l10n.importGuideTime2To5Min,
-            webSlug: 'samsung-food',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideSamsungFoodStep1Title,
-                description: l10n.importGuideSamsungFoodStep1,
-                icon: Icons.settings,
-              ),
-              _GuideStep(
-                title: l10n.importGuideSamsungFoodStep2Title,
-                description: l10n.importGuideSamsungFoodStep2,
-                icon: Icons.file_download,
-                tip: l10n.importGuideSamsungFoodStep2Tip,
-              ),
-              _GuideStep(
-                title: l10n.importGuideOpenInApp,
-                description: l10n.importGuidePickFile('JSON'),
-                icon: Icons.file_open,
-              ),
-              _GuideStep(
-                title: l10n.importGuideReviewImport,
-                description: l10n.importGuideSamsungFoodStep4,
-                icon: Icons.check_circle_outline,
-              ),
-            ],
-          ),
-
-          _ImportGuide(
-            id: 'device-transfer',
-            icon: Icons.phone_android,
-            color: const Color(0xFF795548),
-            title: l10n.importGuideDeviceTransferTitle,
-            subtitle: l10n.importGuideDeviceTransferSubtitle,
-            difficulty: l10n.importGuideDifficultyEasy,
-            timeEstimate: l10n.importGuideTime1Min,
-            webSlug: 'device-transfer',
-            steps: [
-              _GuideStep(
-                title: l10n.importGuideDeviceTransferStep1Title,
-                description: l10n.importGuideDeviceTransferStep1Desc,
-                icon: Icons.phone_android,
-              ),
-              _GuideStep(
-                title: l10n.importGuideDeviceTransferStep2Title,
-                description: l10n.importGuideDeviceTransferStep2Desc,
-                icon: Icons.pin,
-              ),
-              _GuideStep(
-                title: l10n.importGuideDeviceTransferStep3Title,
-                description: l10n.importGuideDeviceTransferStep3Desc,
-                icon: Icons.input,
-              ),
-              _GuideStep(
-                title: l10n.importGuideDeviceTransferStep4Title,
-                description: l10n.importGuideDeviceTransferStep4Desc,
-                icon: Icons.check_circle,
-                tip: l10n.importGuideDeviceTransferStep4Tip,
-              ),
-            ],
-          ),
-        ],
-      ),
-    ];
+bool _guideMatches(_ImportGuide guide, String q) {
+  if (guide.title.toLowerCase().contains(q)) return true;
+  if (guide.subtitle.toLowerCase().contains(q)) return true;
+  for (final step in guide.steps) {
+    if (step.title.toLowerCase().contains(q)) return true;
+    if (step.description.toLowerCase().contains(q)) return true;
+    if (step.tip != null && step.tip!.toLowerCase().contains(q)) return true;
   }
+  return false;
+}
+
+/// Opens one import guide straight away, for example 'instagram'.
+void openImportGuide(BuildContext context, String id) {
+  final l10n = AppLocalizations.of(context)!;
+  for (final cat in _buildCategories(l10n)) {
+    for (final guide in cat.guides) {
+      if (guide.id == id) return _open(context, guide);
+    }
+  }
+}
+
+/// An import guide as a search result elsewhere; see [openImportGuide].
+typedef ImportGuideLink = ({String id, String title, String subtitle});
+
+/// The import guides that mention [query] (lower case).
+List<ImportGuideLink> findImportGuides(AppLocalizations l10n, String query) => [
+      for (final cat in _buildCategories(l10n))
+        for (final g in cat.guides)
+          if (_guideMatches(g, query)) (id: g.id, title: g.title, subtitle: g.subtitle),
+    ];
+
+List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
+  return [
+    // ── AI IMPORT ──
+    _GuideCategory(
+      guides: [
+        _ImportGuide(
+          id: 'ai',
+          icon: Icons.auto_awesome,
+          title: l10n.importGuideAiTitle,
+          subtitle: l10n.importGuideAiSubtitle,
+          webSlug: 'ai',
+          steps: [
+            _StepText(
+              title: l10n.importGuideAiStep1Title,
+              description: l10n.importGuideAiStep1Desc,
+              asset: const _StepAsset(
+                description: 'Home > Add Recipe > Import > AI button highlighted',
+                filename: 'ai_import.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideAiStep2Title,
+              description: l10n.importGuideAiStep2Desc,
+              asset: const _StepAsset(
+                description: 'Copy prompt button highlighted',
+                filename: 'ai_copy_prompt.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideAiStep3Title,
+              description: l10n.importGuideAiStep3Desc,
+              asset: const _StepAsset(
+                description: 'AI response with JSON recipe, copy button visible',
+                filename: 'ai_copy_output.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideAiStep4Title,
+              description: l10n.importGuideAiStep4Desc,
+              asset: const _StepAsset(
+                description: 'Paste button and preview button in Recipe Spellbook',
+                filename: 'ai_paste_output.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideAiStep5Title,
+              description: l10n.importGuideAiStep5Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing parsed AI recipe ready to save',
+                filename: 'ai_import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+
+    // ── SOCIAL MEDIA ──
+    _GuideCategory(
+      guides: [
+        _ImportGuide(
+          id: 'instagram',
+          icon: Icons.camera_alt_rounded,
+          title: l10n.importGuideInstagramTitle,
+          subtitle: l10n.importGuideInstagramSubtitle,
+          webSlug: 'instagram',
+          steps: [
+            _StepText(
+              title: l10n.importGuideInstagramStep1Title,
+              description: l10n.importGuideInstagramStep1Desc,
+              asset: const _StepAsset(
+                description: 'Instagram Reel showing a recipe video',
+                filename: 'ig_recipe_reel.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideInstagramStep2Title,
+              description: l10n.importGuideInstagramStep2Desc,
+              asset: const _StepAsset(
+                description: 'Instagram share button circled',
+                filename: 'ig_share_buton.jpg', // actual filename has typo
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideInstagramStep3Title,
+              description: l10n.importGuideInstagramStep3Desc,
+              asset: const _StepAsset(
+                description: 'Share sheet with app options',
+                filename: 'ig_share_sheet.jpg',
+              ),
+              tip: l10n.importGuideInstagramStep3Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideInstagramStep4Title,
+              description: l10n.importGuideInstagramStep4Desc,
+              asset: const _StepAsset(
+                description: 'Full app list with Recipe Spellbook circled',
+                filename: 'final_share.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideInstagramStep5Title,
+              description: l10n.importGuideInstagramStep5Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing recipe ready to import',
+                filename: 'import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+        _ImportGuide(
+          id: 'tiktok',
+          icon: Icons.music_note_rounded,
+          title: l10n.importGuideTiktokTitle,
+          subtitle: l10n.importGuideTiktokSubtitle,
+          webSlug: 'tiktok',
+          steps: [
+            _StepText(
+              title: l10n.importGuideTiktokStep1Title,
+              description: l10n.importGuideTiktokStep1Desc,
+              asset: const _StepAsset(
+                description: 'TikTok recipe video with share arrow visible',
+                filename: 'tt_recipe_video.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideTiktokStep2Title,
+              description: l10n.importGuideTiktokStep2Desc,
+              asset: const _StepAsset(
+                description: 'TikTok share arrow highlighted',
+                filename: 'tt_share_arrow.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideTiktokStep3Title,
+              description: l10n.importGuideTiktokStep3Desc,
+              asset: const _StepAsset(
+                description: 'TikTok share menu with Copy Link',
+                filename: 'tt_copy_link.jpg',
+              ),
+              tip: l10n.importGuideTiktokStep3Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideTiktokStep4Title,
+              description: l10n.importGuideTiktokStep4Desc,
+              asset: const _StepAsset(
+                description: 'Full app list with Recipe Spellbook circled',
+                filename: 'final_share.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideTiktokStep5Title,
+              description: l10n.importGuideTiktokStep5Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing recipe ready to import',
+                filename: 'import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+        _ImportGuide(
+          id: 'youtube',
+          icon: Icons.play_circle_filled,
+          title: l10n.importGuideYoutubeTitle,
+          subtitle: l10n.importGuideYoutubeSubtitle,
+          webSlug: 'youtube',
+          steps: [
+            _StepText(
+              title: l10n.importGuideYoutubeStep1Title,
+              description: l10n.importGuideYoutubeStep1Desc,
+              asset: const _StepAsset(
+                description: 'YouTube recipe video with share button visible',
+                filename: 'yt_recipe_video.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideYoutubeStep2Title,
+              description: l10n.importGuideYoutubeStep2Desc,
+              asset: const _StepAsset(
+                description: 'YouTube share button highlighted',
+                filename: 'yt_share_button.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideYoutubeStep3Title,
+              description: l10n.importGuideYoutubeStep3Desc,
+              asset: const _StepAsset(
+                description: 'YouTube share options with Copy Link',
+                filename: 'yt_copy_link.jpg',
+              ),
+              tip: l10n.importGuideYoutubeStep3Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideYoutubeStep4Title,
+              description: l10n.importGuideYoutubeStep4Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing recipe ready to import',
+                filename: 'import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+        _ImportGuide(
+          id: 'pinterest',
+          icon: Icons.push_pin_rounded,
+          title: l10n.importGuidePinterestTitle,
+          subtitle: l10n.importGuidePinterestSubtitle,
+          webSlug: 'pinterest',
+          steps: [
+            _StepText(
+              title: l10n.importGuidePinterestStep1Title,
+              description: l10n.importGuidePinterestStep1Desc,
+              asset: const _StepAsset(
+                description: 'Pinterest pin showing a recipe',
+                filename: 'pin_recipe_pin.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuidePinterestStep2Title,
+              description: l10n.importGuidePinterestStep2Desc,
+              asset: const _StepAsset(
+                description: 'Pinterest source link highlighted',
+                filename: 'pin_source_link.jpg',
+              ),
+              tip: l10n.importGuidePinterestStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuidePinterestStep3Title,
+              description: l10n.importGuidePinterestStep3Desc,
+              asset: const _StepAsset(
+                description: 'Share via dialog with Recipe Spellbook option',
+                filename: 'pin_share_via.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuidePinterestStep4Title,
+              description: l10n.importGuidePinterestStep4Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing recipe ready to import',
+                filename: 'import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+
+    // ── WEBSITES ──
+    _GuideCategory(
+      guides: [
+        _ImportGuide(
+          id: 'website',
+          icon: Icons.link_rounded,
+          title: l10n.importGuideWebsiteTitle,
+          subtitle: l10n.importGuideWebsiteSubtitle,
+          webSlug: 'website',
+          steps: [
+            _StepText(
+              title: l10n.importGuideWebsiteStep1Title,
+              description: l10n.importGuideWebsiteStep1Desc,
+              asset: const _StepAsset(
+                description: 'Recipe website page',
+                filename: 'web_recipe_page.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideWebsiteStep2Title,
+              description: l10n.importGuideWebsiteStep2Desc,
+              asset: const _StepAsset(
+                description: 'Copy URL from browser',
+                filename: 'web_copy_url.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideWebsiteStep3Title,
+              description: l10n.importGuideWebsiteStep3Desc,
+              asset: const _StepAsset(
+                description: 'Browser More button to share',
+                filename: 'web_more_button.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideWebsiteStep4Title,
+              description: l10n.importGuideWebsiteStep4Desc,
+              asset: const _StepAsset(
+                description: 'Full app list with Recipe Spellbook circled',
+                filename: 'final_share.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideWebsiteStep5Title,
+              description: l10n.importGuideWebsiteStep5Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing recipe ready to import',
+                filename: 'import_preview.jpg',
+              ),
+              tip: l10n.importGuideWebsiteStep5Tip,
+            ),
+          ],
+        ),
+        // The browser extension (web_clipper/ in this repo). Its README
+        // has the same steps. Hidden until it is published in a store.
+        if (webClipperStoreUrl.isNotEmpty) _ImportGuide(
+          id: 'web-clipper',
+          icon: Icons.extension_outlined,
+          title: l10n.webClipperGuideTitle,
+          subtitle: l10n.webClipperGuideSubtitle,
+          actionUrl: webClipperStoreUrl,
+          actionLabel: l10n.webClipperGetExtension,
+          steps: [
+            _StepText(
+              title: l10n.webClipperStep1Title,
+              description: l10n.webClipperStep1Desc,
+            ),
+            _StepText(
+              title: l10n.webClipperStep2Title,
+              description: l10n.webClipperStep2Desc,
+            ),
+            _StepText(
+              title: l10n.webClipperStep3Title,
+              description: l10n.webClipperStep3Desc,
+            ),
+            _StepText(
+              title: l10n.webClipperStep4Title,
+              description: l10n.webClipperStep4Desc,
+              tip: l10n.webClipperTip,
+            ),
+          ],
+        ),
+      ],
+    ),
+
+    // ── PHOTOS & FILES ──
+    _GuideCategory(
+      guides: [
+        _ImportGuide(
+          id: 'photo',
+          icon: Icons.camera_alt_outlined,
+          title: l10n.importGuidePhotoTitle,
+          subtitle: l10n.importGuidePhotoSubtitle,
+          webSlug: 'photo',
+          steps: [
+            _StepText(
+              title: l10n.importGuidePhotoStep1Title,
+              description: l10n.importGuidePhotoStep1Desc,
+              asset: const _StepAsset(
+                description: 'Camera capturing a recipe from a cookbook',
+                filename: 'photo_capture.jpg',
+              ),
+              tip: l10n.importGuidePhotoStep1Tip,
+            ),
+            _StepText(
+              title: l10n.importGuidePhotoStep2Title,
+              description: l10n.importGuidePhotoStep2Desc,
+              asset: const _StepAsset(
+                description: 'Photo picker showing gallery and camera options',
+                filename: 'photo_select.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuidePhotoStep3Title,
+              description: l10n.importGuidePhotoStep3Desc,
+              asset: const _StepAsset(
+                description: 'Selecting an image from gallery',
+                filename: 'photo_select_image.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuidePhotoStep4Title,
+              description: l10n.importGuidePhotoStep4Desc,
+              asset: const _StepAsset(
+                description: 'Import preview from photo scan',
+                filename: 'photo_review.jpg',
+              ),
+              tip: l10n.importGuidePhotoStep4Tip,
+            ),
+          ],
+        ),
+        _ImportGuide(
+          id: 'pdf',
+          icon: Icons.picture_as_pdf_outlined,
+          title: l10n.importGuidePdfTitle,
+          subtitle: l10n.importGuidePdfSubtitle,
+          webSlug: 'pdf',
+          steps: [
+            _StepText(
+              title: l10n.importGuidePdfStep1Title,
+              description: l10n.importGuidePdfStep1Desc,
+            ),
+            _StepText(
+              title: l10n.importGuidePdfStep2Title,
+              description: l10n.importGuidePdfStep2Desc,
+            ),
+            _StepText(
+              title: l10n.importGuidePdfStep3Title,
+              description: l10n.importGuidePdfStep3Desc,
+            ),
+            _StepText(
+              title: l10n.importGuidePdfStep4Title,
+              description: l10n.importGuidePdfStep4Desc,
+            ),
+          ],
+        ),
+        _ImportGuide(
+          id: 'text',
+          icon: Icons.text_snippet_outlined,
+          title: l10n.importGuideTextTitle,
+          subtitle: l10n.importGuideTextSubtitle,
+          webSlug: 'text',
+          steps: [
+            _StepText(
+              title: l10n.importGuideTextStep1Title,
+              description: l10n.importGuideTextStep1Desc,
+              asset: const _StepAsset(
+                description: 'Copying recipe text from a message or email',
+                filename: 'text_copy_source.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideTextStep2Title,
+              description: l10n.importGuideTextStep2Desc,
+              asset: const _StepAsset(
+                description: 'Add recipe menu with From Text option',
+                filename: 'text_add_menu.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideTextStep3Title,
+              description: l10n.importGuideTextStep3Desc,
+              asset: const _StepAsset(
+                description: 'Text paste field with recipe text',
+                filename: 'text_paste_field.jpg',
+              ),
+              tip: l10n.importGuideTextStep3Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideTextStep4Title,
+              description: l10n.importGuideTextStep4Desc,
+              asset: const _StepAsset(
+                description: 'Import preview from pasted text',
+                filename: 'text_import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+
+    // ── OTHER APPS ──
+    _GuideCategory(
+      guides: [
+        _ImportGuide(
+          id: 'other-apps',
+          icon: Icons.apps_rounded,
+          title: l10n.importGuideOtherAppsTitle,
+          subtitle: l10n.importGuideOtherAppsSubtitle,
+          webSlug: 'other-apps',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOtherAppsStep1Title,
+              description: l10n.importGuideOtherAppsStep1Desc,
+              asset: const _StepAsset(
+                description: 'Export screen from a recipe app',
+                filename: 'other_export.jpg',
+              ),
+              tip: l10n.importGuideOtherAppsStep1Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideOtherAppsStep2Title,
+              description: l10n.importGuideOtherAppsStep2Desc,
+              asset: const _StepAsset(
+                description: 'Downloaded recipe export file',
+                filename: 'other_file_ready.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideOtherAppsStep3Title,
+              description: l10n.importGuideOtherAppsStep3Desc,
+              asset: const _StepAsset(
+                description: 'Recipe Spellbook import screen',
+                filename: 'other_import.jpg',
+              ),
+            ),
+            _StepText(
+              title: l10n.importGuideOtherAppsStep4Title,
+              description: l10n.importGuideOtherAppsStep4Desc,
+              asset: const _StepAsset(
+                description: 'Import preview showing recipes from another app',
+                filename: 'other_import_preview.jpg',
+              ),
+            ),
+          ],
+        ),
+
+        // ── App-Specific Guides ──
+
+        _ImportGuide(
+          id: 'paprika',
+          icon: Icons.local_fire_department,
+          title: 'Paprika 3',
+          subtitle: l10n.importGuidePaprikaSubtitle,
+          webSlug: 'paprika',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Paprika'),
+              description: l10n.importGuidePaprikaStep1,
+            ),
+            _StepText(
+              title: l10n.importGuidePaprikaStep2Title,
+              description: l10n.importGuidePaprikaStep2,
+              tip: l10n.importGuidePaprikaStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.paprikarecipes'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuidePaprikaStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'mela',
+          icon: Icons.restaurant_menu,
+          title: 'Mela',
+          subtitle: l10n.importGuideMelaSubtitle,
+          webSlug: 'mela',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Mela'),
+              description: l10n.importGuideOpenSettings('Mela'),
+            ),
+            _StepText(
+              title: l10n.importGuideExportRecipes,
+              description: l10n.importGuideMelaStep2,
+              tip: l10n.importGuideMelaStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.melarecipes'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideMelaStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'crouton',
+          icon: Icons.bakery_dining,
+          title: 'Crouton',
+          subtitle: l10n.importGuideCroutonSubtitle,
+          webSlug: 'crouton',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Crouton'),
+              description: l10n.importGuideOpenSettings('Crouton'),
+            ),
+            _StepText(
+              title: l10n.importGuideCroutonStep2Title,
+              description: l10n.importGuideCroutonStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.crumb'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideCroutonStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'recipe-keeper',
+          icon: Icons.menu_book,
+          title: 'Recipe Keeper',
+          subtitle: l10n.importGuideRecipeKeeperSubtitle,
+          webSlug: 'recipe-keeper',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Recipe Keeper'),
+              description: l10n.importGuideRecipeKeeperStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideExportAs('ZIP'),
+              description: l10n.importGuideRecipeKeeperStep2,
+              tip: l10n.importGuideRecipeKeeperStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuideRecipeKeeperStep3,
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideRecipeKeeperStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'copy-me-that',
+          icon: Icons.content_copy,
+          title: 'CopyMeThat',
+          subtitle: l10n.importGuideCopyMeThatSubtitle,
+          webSlug: 'copy-me-that',
+          steps: [
+            _StepText(
+              title: l10n.importGuideGoToSite('CopyMeThat.com'),
+              description: l10n.importGuideCopyMeThatStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideExportRecipes,
+              description: l10n.importGuideCopyMeThatStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.html'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideCopyMeThatStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'mealie',
+          icon: Icons.dinner_dining,
+          title: 'Mealie',
+          subtitle: l10n.importGuideMealieSubtitle,
+          webSlug: 'mealie',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Mealie'),
+              description: l10n.importGuideLogIn('Mealie'),
+            ),
+            _StepText(
+              title: l10n.importGuideExportRecipes,
+              description: l10n.importGuideMealieStep2,
+              tip: l10n.importGuideMealieStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('JSON'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideMealieStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'tandoor',
+          icon: Icons.outdoor_grill,
+          title: 'Tandoor',
+          subtitle: l10n.importGuideTandoorSubtitle,
+          webSlug: 'tandoor',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Tandoor'),
+              description: l10n.importGuideLogIn('Tandoor'),
+            ),
+            _StepText(
+              title: l10n.importGuideExportRecipes,
+              description: l10n.importGuideTandoorStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('JSON'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideTandoorStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'cookmate',
+          icon: Icons.menu_book_rounded,
+          title: 'Cookmate (My CookBook)',
+          subtitle: l10n.importGuideCookmateSubtitle,
+          webSlug: 'cookmate',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Cookmate'),
+              description: l10n.importGuideCookmateStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideExportAs('MCB'),
+              description: l10n.importGuideCookmateStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.mcb'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideCookmateStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'plan-to-eat',
+          icon: Icons.calendar_today,
+          title: 'Plan to Eat',
+          subtitle: l10n.importGuidePlanToEatSubtitle,
+          webSlug: 'plan-to-eat',
+          steps: [
+            _StepText(
+              title: l10n.importGuideGoToSite('plantoeat.com'),
+              description: l10n.importGuidePlanToEatStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideExportAs('CSV'),
+              description: l10n.importGuidePlanToEatStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.csv'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuidePlanToEatStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'mastercook',
+          icon: Icons.restaurant,
+          title: 'MasterCook',
+          subtitle: l10n.importGuideMasterCookSubtitle,
+          webSlug: 'mastercook',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('MasterCook'),
+              description: l10n.importGuideMasterCookStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideExportAs('MXP'),
+              description: l10n.importGuideMasterCookStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.mxp'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideMasterCookStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'meal-master',
+          icon: Icons.food_bank,
+          title: 'Meal-Master',
+          subtitle: l10n.importGuideMealMasterSubtitle,
+          webSlug: 'meal-master',
+          steps: [
+            _StepText(
+              title: l10n.importGuideMealMasterStep1Title,
+              description: l10n.importGuideMealMasterStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.mmf'),
+              tip: l10n.importGuideMealMasterStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideMealMasterStep3,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'cooklang',
+          icon: Icons.code,
+          title: 'Cooklang',
+          subtitle: l10n.importGuideCooklangSubtitle,
+          webSlug: 'cooklang',
+          steps: [
+            _StepText(
+              title: l10n.importGuideCooklangStep1Title,
+              description: l10n.importGuideCooklangStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.cook'),
+              tip: l10n.importGuideCooklangStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideCooklangStep3,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'living-cookbook',
+          icon: Icons.book,
+          title: 'Living Cookbook',
+          subtitle: l10n.importGuideLivingCookbookSubtitle,
+          webSlug: 'living-cookbook',
+          steps: [
+            _StepText(
+              title: l10n.importGuideOpenApp('Living Cookbook'),
+              description: l10n.importGuideLivingCookbookStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideExportAs('FDX'),
+              description: l10n.importGuideLivingCookbookStep2,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('.fdx'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideLivingCookbookStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'samsung-food',
+          icon: Icons.phone_android_rounded,
+          title: 'Samsung Food / Whisk',
+          subtitle: l10n.importGuideSamsungFoodSubtitle,
+          webSlug: 'samsung-food',
+          steps: [
+            _StepText(
+              title: l10n.importGuideSamsungFoodStep1Title,
+              description: l10n.importGuideSamsungFoodStep1,
+            ),
+            _StepText(
+              title: l10n.importGuideSamsungFoodStep2Title,
+              description: l10n.importGuideSamsungFoodStep2,
+              tip: l10n.importGuideSamsungFoodStep2Tip,
+            ),
+            _StepText(
+              title: l10n.importGuideOpenInApp,
+              description: l10n.importGuidePickFile('JSON'),
+            ),
+            _StepText(
+              title: l10n.importGuideReviewImport,
+              description: l10n.importGuideSamsungFoodStep4,
+            ),
+          ],
+        ),
+
+        _ImportGuide(
+          id: 'device-transfer',
+          icon: Icons.phone_android,
+          title: l10n.importGuideDeviceTransferTitle,
+          subtitle: l10n.importGuideDeviceTransferSubtitle,
+          webSlug: 'device-transfer',
+          steps: [
+            _StepText(
+              title: l10n.importGuideDeviceTransferStep1Title,
+              description: l10n.importGuideDeviceTransferStep1Desc,
+            ),
+            _StepText(
+              title: l10n.importGuideDeviceTransferStep2Title,
+              description: l10n.importGuideDeviceTransferStep2Desc,
+            ),
+            _StepText(
+              title: l10n.importGuideDeviceTransferStep3Title,
+              description: l10n.importGuideDeviceTransferStep3Desc,
+            ),
+            _StepText(
+              title: l10n.importGuideDeviceTransferStep4Title,
+              description: l10n.importGuideDeviceTransferStep4Desc,
+              tip: l10n.importGuideDeviceTransferStep4Tip,
+            ),
+          ],
+        ),
+      ],
+    ),
+  ];
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1313,21 +1109,15 @@ class _ImportGuidesScreenState extends State<ImportGuidesScreen> {
 // ═══════════════════════════════════════════════════════════════════
 
 class _GuideCategory {
-  final String title;
-  final IconData icon;
   final List<_ImportGuide> guides;
-  const _GuideCategory({required this.title, required this.icon, required this.guides});
+  const _GuideCategory({required this.guides});
 }
 
 class _ImportGuide {
   final String id;
   final IconData icon;
-  final Color color;
   final String title;
   final String subtitle;
-  final String? tag;
-  final String difficulty;
-  final String timeEstimate;
 
   /// Its page under [_kWebGuideBaseUrl], when the website has one.
   final String? webSlug;
@@ -1335,17 +1125,13 @@ class _ImportGuide {
   /// A page the guide sends people to, with [actionLabel] on its button.
   final String? actionUrl;
   final String? actionLabel;
-  final List<_GuideStep> steps;
+  final List<_StepText> steps;
 
   const _ImportGuide({
     required this.id,
     required this.icon,
-    required this.color,
     required this.title,
     required this.subtitle,
-    this.tag,
-    required this.difficulty,
-    required this.timeEstimate,
     this.webSlug,
     this.actionUrl,
     this.actionLabel,
@@ -1353,366 +1139,29 @@ class _ImportGuide {
   });
 }
 
-class _GuideStep {
+class _StepText {
   final String title;
   final String description;
-  final IconData icon;
   final _StepAsset? asset;
   final String? tip;
 
-  const _GuideStep({
+  const _StepText({
     required this.title,
     required this.description,
-    required this.icon,
     this.asset,
     this.tip,
   });
 }
 
-enum _AssetType { screenshot, gif, video }
-
 class _StepAsset {
-  final _AssetType type;
-  final String description; // What the image should show
-  final String filename;    // Expected asset filename
+  final String description; // What the picture shows, for screen readers
+  final String filename;
 
-  const _StepAsset({
-    required this.type,
-    required this.description,
-    required this.filename,
-  });
+  const _StepAsset({required this.description, required this.filename});
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// HERO BANNER
-// ═══════════════════════════════════════════════════════════════════
-
-class _HeroBanner extends StatelessWidget {
-  final ThemeData theme;
-  const _HeroBanner({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: isDark ? 0.3 : 0.1),
-            theme.colorScheme.tertiary.withValues(alpha: isDark ? 0.15 : 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.12),
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.auto_awesome, size: 36, color: theme.accentText),
-          const SizedBox(height: 12),
-          Text(
-            l10n.importGuideHeroTitle,
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.importGuideHeroSubtitle,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// QUICK TIP CARD
-// ═══════════════════════════════════════════════════════════════════
-
-class _QuickTipCard extends StatelessWidget {
-  final ThemeData theme;
-  const _QuickTipCard({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(Icons.lightbulb_outline, size: 20, color: Theme.of(context).accentText),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.importGuideQuickTipLabel,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600, color: Theme.of(context).accentText)),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.importGuideQuickTipText,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// TRANSFER / BACKUP CARD
-// ═══════════════════════════════════════════════════════════════════
-
-class _TransferCard extends StatelessWidget {
-  final ThemeData theme;
-  const _TransferCard({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: () => context.push('/transfer'),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: theme.colorScheme.primary.withValues(alpha: 0.15),
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(Icons.sync_alt, size: 20, color: theme.accentText),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Transfer / Backup',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.accentText,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Move recipes between devices or create a backup',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.outline, size: 20),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// CATEGORY HEADER
-// ═══════════════════════════════════════════════════════════════════
-
-class _CategoryHeader extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  const _CategoryHeader({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: theme.colorScheme.outline),
-          const SizedBox(width: 8),
-          Text(
-            title.toUpperCase(),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.outline,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// GUIDE GRID — 2-column layout for tablets/desktop
-// ═══════════════════════════════════════════════════════════════════
-
-class _GuideGrid extends StatelessWidget {
-  final List<_ImportGuide> guides;
-  const _GuideGrid({required this.guides});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      // Three columns only once each card can hold its title, badge and time.
-      final cols = constraints.maxWidth >= 1040 ? 3 : 2;
-      final spacing = 10.0;
-      final cardWidth = (constraints.maxWidth - spacing * (cols - 1)) / cols;
-      return Wrap(
-        spacing: spacing,
-        runSpacing: spacing,
-        children: guides.map((guide) => SizedBox(
-          width: cardWidth,
-          child: _GuideCard(guide: guide),
-        )).toList(),
-      );
-    });
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// GUIDE CARD — landing page item
-// ═══════════════════════════════════════════════════════════════════
-
-class _GuideCard extends StatelessWidget {
-  final _ImportGuide guide;
-  const _GuideCard({required this.guide});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Material(
-      color: isDark
-          ? theme.colorScheme.surfaceContainerHigh
-          : theme.colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => _GuideDetailScreen(guide: guide)),
-        ),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark
-                  ? theme.colorScheme.outlineVariant.withValues(alpha: 0.25)
-                  : theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
-              width: 0.5,
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              // Icon
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: guide.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(guide.icon, size: 22, color: guide.color),
-              ),
-              const SizedBox(width: 14),
-
-              // Text
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(guide.title,
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                              maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                        if (guide.tag != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: guide.color.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(guide.tag!,
-                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: guide.color)),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(guide.subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // Meta + chevron
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(guide.timeEstimate,
-                      style: TextStyle(fontSize: 11, color: theme.colorScheme.outline, fontWeight: FontWeight.w500)),
-                  const SizedBox(height: 2),
-                  Icon(Icons.chevron_right, size: 18, color: theme.colorScheme.outline.withValues(alpha: 0.4)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// GUIDE DETAIL SCREEN
+// ONE GUIDE
 // ═══════════════════════════════════════════════════════════════════
 
 class _GuideDetailScreen extends StatelessWidget {
@@ -1721,344 +1170,59 @@ class _GuideDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-
+    final wide = FilledButton.styleFrom(
+      minimumSize: const Size(double.infinity, 52),
+      maximumSize: Size.infinite,
+    );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(guide.title),
-        actions: [
-          if (guide.webSlug != null)
-            TextButton.icon(
-              onPressed: () => _launchUrl('$_kWebGuideBaseUrl/${guide.webSlug}'),
-              icon: const Icon(Icons.open_in_browser, size: 18),
-              label: Text(l10n.importGuideWebButton),
-            ),
-        ],
-      ),
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(context, guide.title),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.huge),
         children: [
-          Responsive.constrainWidth(context, child: Column(
-            children: [
-          // ── Hero header ──
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  guide.color.withValues(alpha: isDark ? 0.25 : 0.1),
-                  guide.color.withValues(alpha: isDark ? 0.08 : 0.03),
+          Responsive.constrainWidth(
+            context,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GuideIntro(text: guide.subtitle, steps: l10n.importGuideStepsCount(guide.steps.length)),
+                for (final (i, step) in guide.steps.indexed)
+                  GuideStep(
+                    number: i + 1,
+                    title: step.title,
+                    description: step.description,
+                    tip: step.tip,
+                    picture: step.asset == null ? null : 'assets/images/guides/${step.asset!.filename}',
+                    pictureLabel: step.asset?.description,
+                  ),
+                // The guide's own page (a store page, say).
+                if (guide.actionUrl != null && guide.actionLabel != null) ...[
+                  FilledButton(
+                    onPressed: () => _launchUrl(guide.actionUrl!),
+                    style: wide,
+                    child: Text(guide.actionLabel!),
+                  ),
+                  const SizedBox(height: Space.sm),
                 ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: guide.color.withValues(alpha: 0.12)),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: guide.color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(16),
+                if (guide.id == 'device-transfer') ...[
+                  FilledButton(
+                    onPressed: () => context.push('/transfer'),
+                    style: wide,
+                    child: Text(l10n.transferMoveTitle),
                   ),
-                  child: Icon(guide.icon, size: 28, color: guide.color),
-                ),
-                const SizedBox(height: 14),
-                Text(guide.title,
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 6),
-                Text(guide.subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _MetaPill(icon: Icons.timer_outlined, label: guide.timeEstimate, color: guide.color),
-                    const SizedBox(width: 8),
-                    _MetaPill(icon: Icons.signal_cellular_alt, label: guide.difficulty, color: guide.color),
-                    const SizedBox(width: 8),
-                    _MetaPill(icon: Icons.format_list_numbered, label: l10n.importGuideStepsCount(guide.steps.length), color: guide.color),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // ── Steps ──
-          for (int i = 0; i < guide.steps.length; i++)
-            _StepCard(
-              step: guide.steps[i],
-              color: guide.color,
-              isLast: i == guide.steps.length - 1,
-            ),
-
-          // ── The guide's own page (a store page, say) ──
-          if (guide.actionUrl != null && guide.actionLabel != null) ...[
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () => _launchUrl(guide.actionUrl!),
-              icon: const Icon(Icons.open_in_new, size: 18),
-              label: Text(guide.actionLabel!),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ],
-
-          // ── Open in browser CTA ──
-          if (guide.webSlug != null) ...[
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => _launchUrl('$_kWebGuideBaseUrl/${guide.webSlug}'),
-              icon: const Icon(Icons.open_in_browser, size: 18),
-              label: Text(l10n.importGuideFollowInBrowser),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ],
-            ],
-          )),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// META PILL (time, difficulty, step count)
-// ═══════════════════════════════════════════════════════════════════
-
-class _MetaPill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  const _MetaPill({required this.icon, required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// STEP CARD — timeline with screenshot placeholder
-// ═══════════════════════════════════════════════════════════════════
-
-class _StepCard extends StatelessWidget {
-  final _GuideStep step;
-  final Color color;
-  final bool isLast;
-
-  const _StepCard({required this.step, required this.color, required this.isLast});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Timeline column ──
-          SizedBox(
-            width: 40,
-            child: Column(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
-                  ),
-                  child: Center(
-                    child: Icon(step.icon, size: 16, color: color),
-                  ),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [color.withValues(alpha: 0.25), color.withValues(alpha: 0.05)],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
+                  const SizedBox(height: Space.sm),
+                ],
+                if (guide.webSlug != null)
+                  Center(
+                    child: QuietPill(
+                      icon: Icons.open_in_browser_rounded,
+                      label: l10n.importGuideFollowInBrowser,
+                      onPressed: () => _launchUrl('$_kWebGuideBaseUrl/${guide.webSlug}'),
                     ),
                   ),
               ],
             ),
-          ),
-
-          const SizedBox(width: 12),
-
-          // ── Content ──
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 5),
-                  Text(step.title,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 6),
-                  Text(step.description,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant, height: 1.5)),
-
-                  // ── Screenshot placeholder ──
-                  if (step.asset != null) ...[
-                    const SizedBox(height: 12),
-                    _AssetPlaceholder(asset: step.asset!, color: color),
-                  ],
-
-                  // ── Tip box ──
-                  if (step.tip != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.lightbulb_outline, size: 16, color: Theme.of(context).accentText),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(step.tip!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant, fontSize: 12, height: 1.4)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ASSET PLACEHOLDER — shows where screenshots go
-// ═══════════════════════════════════════════════════════════════════
-
-class _AssetPlaceholder extends StatelessWidget {
-  final _StepAsset asset;
-  final Color color;
-  const _AssetPlaceholder({required this.asset, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    // Try to load the real asset first
-    final assetPath = 'assets/images/guides/${asset.filename}';
-
-    // Tap for the full-size picture.
-    return GestureDetector(
-      onTap: () => showGuideScreenshot(context, assetPath),
-      child: ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 180, maxHeight: 460),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
-          ),
-        ),
-        child: Image.asset(
-          assetPath,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => _buildPlaceholder(context, theme),
-        ),
-      ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder(BuildContext context, ThemeData theme) {
-    final l10n = AppLocalizations.of(context)!;
-    final typeIcon = switch (asset.type) {
-      _AssetType.screenshot => Icons.phone_android,
-      _AssetType.gif => Icons.gif_box_outlined,
-      _AssetType.video => Icons.play_circle_outline,
-    };
-    final typeLabel = switch (asset.type) {
-      _AssetType.screenshot => l10n.importGuideScreenshotNeeded,
-      _AssetType.gif => l10n.importGuideGifNeeded,
-      _AssetType.video => l10n.importGuideVideoNeeded,
-    };
-
-    return Container(
-      height: 180,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(typeIcon, size: 32, color: color.withValues(alpha: 0.3)),
-          const SizedBox(height: 10),
-          Text(typeLabel,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600,
-                  color: color.withValues(alpha: 0.5))),
-          const SizedBox(height: 6),
-          Text(asset.description,
-              style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.5),
-                  fontSize: 11, height: 1.4),
-              textAlign: TextAlign.center,
-              maxLines: 3, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(asset.filename,
-                style: TextStyle(fontSize: 9, fontFamily: 'monospace',
-                    color: theme.colorScheme.outline.withValues(alpha: 0.4))),
           ),
         ],
       ),

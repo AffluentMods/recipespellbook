@@ -9835,10 +9835,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nameTooShort => 'Le nom doit contenir au moins 2 caractères';
 
   @override
-  String get communitySection => 'COMMUNAUTÉ';
+  String get communitySection => 'Communauté';
 
   @override
-  String get subscriptionSection => 'ABONNEMENT';
+  String get subscriptionSection => 'Abonnement';
 
   @override
   String get integrationsSection => 'INTÉGRATIONS';
@@ -13998,4 +13998,162 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoConvertTitle => 'Convertir les unités pour moi';
+
+  @override
+  String get restoreAPurchase => 'Restaurer un achat';
+
+  @override
+  String get accountFollowersRow => 'Abonnés';
+
+  @override
+  String get premiumHeadline => 'Vos recettes, sur tous vos appareils';
+
+  @override
+  String premiumPayOnce(String price) {
+    return 'Payez $price une seule fois. Sans abonnement.';
+  }
+
+  @override
+  String get premiumFreeStays => 'Les recettes illimitées restent gratuites dans tous les cas.';
+
+  @override
+  String get familyHeadline => 'Une cuisine, le téléphone de chacun';
+
+  @override
+  String get familyPitch => 'Jusqu\'à 30 personnes. Tout reste à jour.';
+
+  @override
+  String get familyPitchCookbooks => 'Livres de recettes partagés';
+
+  @override
+  String get familyPitchList => 'Une seule liste de courses';
+
+  @override
+  String get familyPitchPlan => 'Le même planning de repas';
+
+  @override
+  String get familyHaveCode => 'J\'ai un code';
+
+  @override
+  String get familyStart => 'Créer une famille';
+
+  @override
+  String get familyOwnerWord => 'Propriétaire';
+
+  @override
+  String get helpSearchHint => 'De quoi avez-vous besoin ?';
+
+  @override
+  String get helpGetInTouch => 'Nous contacter';
+
+  @override
+  String get helpEmailUs => 'Nous écrire';
+
+  @override
+  String get helpReportProblem => 'Signaler un problème';
+
+  @override
+  String get helpSuggest => 'Suggérer une idée';
+
+  @override
+  String get helpSeeAll => 'Voir toutes les questions';
+
+  @override
+  String get helpImportSocial => 'Importer depuis Instagram ou TikTok';
+
+  @override
+  String get helpMoveDevice => 'Transférer les recettes vers un nouveau téléphone';
+
+  @override
+  String get transferMoveTitle => 'Passer à un autre appareil';
+
+  @override
+  String get transferOnceNote => 'Copie vos recettes, livres et plannings de repas une seule fois.';
+
+  @override
+  String get transferThisHas => 'Mes recettes sont sur cet appareil';
+
+  @override
+  String get transferThisHasSub => 'Affiche un code pour l\'autre';
+
+  @override
+  String get transferThisNew => 'C\'est le nouvel appareil';
+
+  @override
+  String get transferThisNewSub => 'Saisissez le code ou scannez-le';
+
+  @override
+  String get transferThisNewSubTyped => 'Saisissez le code de l\'autre appareil';
+
+  @override
+  String get transferStepNote => 'Vous voulez qu\'ils restent à jour ? C\'est la synchronisation Premium.';
+
+  @override
+  String get guidesFastest => 'Le plus rapide';
+
+  @override
+  String get guidesFastestBody => 'Ouvrez la recette n\'importe où, touchez Partager, puis choisissez Recipe Spellbook.';
+
+  @override
+  String get guidesSocial => 'Réseaux sociaux';
+
+  @override
+  String get guidesElse => 'Tout le reste';
+
+  @override
+  String get isbnScanBack => 'Scannez la quatrième de couverture';
+
+  @override
+  String get isbnFitFrame => 'Placez le code-barres dans le cadre';
+
+  @override
+  String get isbnTypeInstead => 'Saisir le numéro';
+
+  @override
+  String get flashLabel => 'Flash';
+
+  @override
+  String get nutritionExample => 'Exemple, par portion';
+
+  @override
+  String get nutritionChartRow => 'Graphique';
+
+  @override
+  String get nutritionColorsRow => 'Couleurs';
+
+  @override
+  String get nutritionShownRow => 'Nutriments affichés';
+
+  @override
+  String get nutritionFillTitle => 'Compléter la nutrition manquante';
+
+  @override
+  String get nutritionFillSub => 'Pour toutes les recettes';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres options',
+      one: '1 autre option',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return 'Il manque : $items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items et $count de plus';
+  }
+
+  @override
+  String get pantryCookHaveThis => 'Je l\'ai';
+
+  @override
+  String get pantryCookDetails => 'Voir ce qu\'il manque';
 }

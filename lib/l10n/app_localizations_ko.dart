@@ -13855,4 +13855,161 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoConvertTitle => '단위 자동 변환';
+
+  @override
+  String get restoreAPurchase => '구매 복원';
+
+  @override
+  String get accountFollowersRow => '팔로워';
+
+  @override
+  String get premiumHeadline => '모든 기기에서 내 레시피를';
+
+  @override
+  String premiumPayOnce(String price) {
+    return '$price 한 번만 결제하세요. 구독이 아닙니다.';
+  }
+
+  @override
+  String get premiumFreeStays => '레시피는 어느 쪽이든 무제한 무료입니다.';
+
+  @override
+  String get familyHeadline => '하나의 주방, 모두의 휴대폰';
+
+  @override
+  String get familyPitch => '최대 30명. 모든 것이 늘 똑같이 유지됩니다.';
+
+  @override
+  String get familyPitchCookbooks => '함께 쓰는 요리책';
+
+  @override
+  String get familyPitchList => '하나의 장보기 목록';
+
+  @override
+  String get familyPitchPlan => '같은 식단';
+
+  @override
+  String get familyHaveCode => '코드가 있어요';
+
+  @override
+  String get familyStart => '가족 만들기';
+
+  @override
+  String get familyOwnerWord => '소유자';
+
+  @override
+  String get helpSearchHint => '무엇을 도와드릴까요?';
+
+  @override
+  String get helpGetInTouch => '문의하기';
+
+  @override
+  String get helpEmailUs => '이메일 보내기';
+
+  @override
+  String get helpReportProblem => '문제 신고';
+
+  @override
+  String get helpSuggest => '제안하기';
+
+  @override
+  String get helpSeeAll => '모든 질문 보기';
+
+  @override
+  String get helpImportSocial => 'Instagram 또는 TikTok에서 가져오기';
+
+  @override
+  String get helpMoveDevice => '새 휴대폰으로 레시피 옮기기';
+
+  @override
+  String get transferMoveTitle => '다른 기기로 옮기기';
+
+  @override
+  String get transferOnceNote => '레시피, 요리책, 식단을 한 번 복사합니다.';
+
+  @override
+  String get transferThisHas => '이 기기에 내 레시피가 있어요';
+
+  @override
+  String get transferThisHasSub => '다른 기기에 입력할 코드를 보여줍니다';
+
+  @override
+  String get transferThisNew => '이 기기가 새 기기예요';
+
+  @override
+  String get transferThisNewSub => '코드를 입력하거나 스캔하세요';
+
+  @override
+  String get transferThisNewSubTyped => '다른 기기의 코드를 입력하세요';
+
+  @override
+  String get transferStepNote => '계속 똑같이 유지하고 싶다면 프리미엄 동기화가 있습니다.';
+
+  @override
+  String get guidesFastest => '가장 빠른 방법';
+
+  @override
+  String get guidesFastestBody => '어디서든 레시피를 열고 공유를 누른 다음 Recipe Spellbook을 선택하세요.';
+
+  @override
+  String get guidesSocial => '소셜 앱';
+
+  @override
+  String get guidesElse => '그 밖의 모든 것';
+
+  @override
+  String get isbnScanBack => '뒤표지 스캔';
+
+  @override
+  String get isbnFitFrame => '바코드를 틀 안에 맞추세요';
+
+  @override
+  String get isbnTypeInstead => '번호 직접 입력';
+
+  @override
+  String get flashLabel => '플래시';
+
+  @override
+  String get nutritionExample => '예시, 1인분 기준';
+
+  @override
+  String get nutritionChartRow => '차트';
+
+  @override
+  String get nutritionColorsRow => '색상';
+
+  @override
+  String get nutritionShownRow => '표시할 영양소';
+
+  @override
+  String get nutritionFillTitle => '빠진 영양 정보 채우기';
+
+  @override
+  String get nutritionFillSub => '모든 레시피에 적용';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 더',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return '필요한 재료: $items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items 외 $count개';
+  }
+
+  @override
+  String get pantryCookHaveThis => '있어요';
+
+  @override
+  String get pantryCookDetails => '필요한 재료 보기';
 }

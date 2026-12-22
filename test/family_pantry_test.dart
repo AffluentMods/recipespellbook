@@ -206,7 +206,7 @@ void main() {
         await settle();
         expect(find.text('Share my pantry with the family'), findsOneWidget);
         expect(find.text('Sharing the pantry: Sam'), findsOneWidget);
-        expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isFalse);
+        expect(tester.widget<SwitchListTile>(find.bySubtype<SwitchListTile>()).value, isFalse);
 
         await tester.tap(find.text('Share my pantry with the family'));
         await settle();

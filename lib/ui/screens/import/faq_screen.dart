@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../utils/responsive_utils.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../../utils/responsive_utils.dart';
+import '../../widgets/app_controls.dart';
+import 'import_guides_screen.dart';
 
 // ═══════════════════════════════════════════════════════════════════
-// FAQ SCREEN
+// QUESTIONS AND HOW-TO GUIDES
 // ═══════════════════════════════════════════════════════════════════
 
 /// Opens one how-to guide straight away (for example 'pantry' from the
@@ -18,14 +21,15 @@ void openFaqHowTo(BuildContext context, String id) {
 }
 
 class FaqScreen extends StatefulWidget {
-  const FaqScreen({super.key});
+  /// Opens ready to type (from the search field on the Help page).
+  final bool searching;
+  const FaqScreen({super.key, this.searching = false});
 
   @override
   State<FaqScreen> createState() => _FaqScreenState();
 }
 
 class _FaqScreenState extends State<FaqScreen> {
-  bool _searching = false;
   final _searchController = TextEditingController();
   String _query = '';
 
@@ -55,115 +59,77 @@ class _FaqScreenState extends State<FaqScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final howTos = _buildHowTos(l10n);
-    final questions = _buildQuestions(l10n);
+    final c = context.appColors;
+    final allHowTos = _buildHowTos(l10n);
     final q = _query.toLowerCase().trim();
+    final howTos = [for (final h in allHowTos) if (q.isEmpty || _howToMatchesQuery(h, q)) h];
+    final questions = [for (final f in _buildQuestions(l10n)) if (q.isEmpty || _questionMatchesQuery(f, q)) f];
+    // The import guides answer questions too; they join in while searching.
+    final guides = q.isEmpty ? const <ImportGuideLink>[] : findImportGuides(l10n, q);
 
     return Scaffold(
-      appBar: _searching
-          ? AppBar(
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => setState(() {
-                  _searching = false;
-                  _searchController.clear();
-                  _query = '';
-                }),
-              ),
-              title: TextField(
+      backgroundColor: c.surface,
+      appBar: touchAppBar(context, l10n.faqTitle),
+      body: Responsive.constrainWidth(
+        context,
+        maxWidth: Responsive.isDesktopLayout(context) ? Responsive.kReadingMaxWidth : null,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0),
+              child: TouchSearchField(
                 controller: _searchController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: '${l10n.faqTitle}...',
-                  border: InputBorder.none,
-                ),
+                hintText: l10n.helpSearchHint,
+                autofocus: widget.searching,
                 onChanged: (v) => setState(() => _query = v),
               ),
-              actions: [
-                if (_query.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() {
-                      _searchController.clear();
-                      _query = '';
-                    }),
-                  ),
-              ],
-            )
-          : AppBar(
-              title: Text(l10n.faqTitle),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.search, size: 22),
-                  onPressed: () => setState(() => _searching = true),
-                ),
-              ],
             ),
-      body: SelectionArea(child: Responsive.constrainWidth(context, maxWidth: Responsive.isDesktopLayout(context) ? Responsive.kReadingMaxWidth : null, child: q.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
-                // ── Hero ──
-                _HeroBanner(theme: theme),
-                const SizedBox(height: 24),
-
-                // ── How-to guides ──
-                _SectionHeader(title: l10n.faqHowToGuides, icon: Icons.menu_book_rounded),
-                const SizedBox(height: 8),
-                for (final howTo in howTos) ...[
-                  _HowToCard(howTo: howTo, allHowTos: howTos),
-                  const SizedBox(height: 8),
-                ],
-                const SizedBox(height: 16),
-
-                // ── Common questions ──
-                _SectionHeader(title: l10n.faqCommonQuestions, icon: Icons.help_outline_rounded),
-                const SizedBox(height: 8),
-                for (final faq in questions) ...[
-                  _QuestionCard(question: faq, allHowTos: howTos),
-                ],
-              ],
-            )
-          : Builder(builder: (context) {
-              final matchedHowTos = howTos.where((h) => _howToMatchesQuery(h, q)).toList();
-              final matchedQuestions = questions.where((faq) => _questionMatchesQuery(faq, q)).toList();
-              if (matchedHowTos.isEmpty && matchedQuestions.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.search_off, size: 48, color: theme.colorScheme.outline.withValues(alpha: 0.4)),
-                      const SizedBox(height: 12),
-                      Text(l10n.searchNoResults, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline)),
-                    ],
-                  ),
-                );
-              }
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                children: [
-                  if (matchedHowTos.isNotEmpty) ...[
-                    _SectionHeader(title: l10n.faqHowToGuides, icon: Icons.menu_book_rounded),
-                    const SizedBox(height: 8),
-                    for (final howTo in matchedHowTos) ...[
-                      _HowToCard(howTo: howTo, allHowTos: howTos),
-                      const SizedBox(height: 8),
-                    ],
-                    const SizedBox(height: 16),
-                  ],
-                  if (matchedQuestions.isNotEmpty) ...[
-                    _SectionHeader(title: l10n.faqCommonQuestions, icon: Icons.help_outline_rounded),
-                    const SizedBox(height: 8),
-                    for (final faq in matchedQuestions) ...[
-                      _QuestionCard(question: faq, allHowTos: howTos),
-                    ],
-                  ],
-                ],
-              );
-            }),
-      )),
+            Expanded(
+              child: howTos.isEmpty && questions.isEmpty && guides.isEmpty
+                  ? Center(
+                      child: Text(l10n.searchNoResults, style: TextStyle(fontSize: 16, color: c.textSecondary)),
+                    )
+                  : SelectionArea(
+                      child: ListView(
+                        padding: const EdgeInsets.only(bottom: Space.xxxl),
+                        children: [
+                          if (questions.isNotEmpty) ...[
+                            TouchGroupLabel(l10n.faqCommonQuestions),
+                            TouchGroup(children: [
+                              for (final f in questions) _QuestionRow(question: f, allHowTos: allHowTos),
+                            ]),
+                          ],
+                          if (howTos.isNotEmpty) ...[
+                            TouchGroupLabel(l10n.faqHowToGuides),
+                            TouchGroup(children: [
+                              for (final h in howTos)
+                                TouchRow(
+                                  title: h.title,
+                                  subtitle: h.subtitle,
+                                  onTap: () => Navigator.of(context)
+                                      .push(MaterialPageRoute(builder: (_) => _FaqDetailScreen(howTo: h))),
+                                ),
+                            ]),
+                          ],
+                          if (guides.isNotEmpty) ...[
+                            TouchGroupLabel(l10n.importGuidesTitle),
+                            TouchGroup(children: [
+                              for (final g in guides)
+                                TouchRow(
+                                  title: g.title,
+                                  subtitle: g.subtitle,
+                                  onTap: () => openImportGuide(context, g.id),
+                                ),
+                            ]),
+                          ],
+                        ],
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -171,299 +137,247 @@ class _FaqScreenState extends State<FaqScreen> {
     return [
       _HowTo(
         id: 'pantry',
-        icon: Icons.kitchen_rounded,
-        color: const Color(0xFF7CB342),
         title: l10n.faqPantryTitle,
         subtitle: l10n.faqPantrySubtitle,
         steps: [
           _FaqStep(
             title: l10n.faqPantryStep1Title,
             description: l10n.faqPantryStep1Desc,
-            icon: Icons.more_horiz,
             asset: const _FaqAsset(filename: 'pantry_1.jpg', description: 'More tab with Kitchen circled'),
           ),
           _FaqStep(
             title: l10n.faqPantryStep2Title,
             description: l10n.faqPantryStep2Desc,
-            icon: Icons.add,
             asset: const _FaqAsset(filename: 'pantry_2.jpg', description: 'Pantry add field circled'),
           ),
           _FaqStep(
             title: l10n.faqPantryStep3Title,
             description: l10n.faqPantryStep3Desc,
-            icon: Icons.playlist_add,
             asset: const _FaqAsset(filename: 'pantry_3.jpg', description: 'Common ingredients lists'),
           ),
           _FaqStep(
             title: l10n.faqPantryStep4Title,
             description: l10n.faqPantryStep4Desc,
-            icon: Icons.push_pin_outlined,
             asset: const _FaqAsset(filename: 'pantry_4.jpg', description: 'On hand now list with pin and snowflake circled'),
             tip: l10n.faqPantryStep4Tip,
           ),
           _FaqStep(
             title: l10n.faqPantryStep5Title,
             description: l10n.faqPantryStep5Desc,
-            icon: Icons.delete_sweep_outlined,
             asset: const _FaqAsset(filename: 'pantry_5.jpg', description: 'Clear all with Yes and No'),
           ),
           _FaqStep(
             title: l10n.faqPantryStep6Title,
             description: l10n.faqPantryStep6Desc,
-            icon: Icons.schedule,
             asset: const _FaqAsset(filename: 'pantry_6.jpg', description: 'Still have these? card'),
           ),
           _FaqStep(
             title: l10n.faqPantryStep7Title,
             description: l10n.faqPantryStep7Desc,
-            icon: Icons.restaurant_menu,
             asset: const _FaqAsset(filename: 'pantry_7.jpg', description: 'What can I make? results'),
           ),
         ],
       ),
       _HowTo(
         id: 'plan-and-shop',
-        icon: Icons.calendar_month_rounded,
-        color: const Color(0xFF5C6BC0),
         title: l10n.faqPlanTitle,
         subtitle: l10n.faqPlanSubtitle,
         steps: [
           _FaqStep(
             title: l10n.faqPlanStep1Title,
             description: l10n.faqPlanStep1Desc,
-            icon: Icons.calendar_month,
             asset: const _FaqAsset(filename: 'plan_1.jpg', description: 'Planner with Add meal circled'),
           ),
           _FaqStep(
             title: l10n.faqPlanStep2Title,
             description: l10n.faqPlanStep2Desc,
-            icon: Icons.group,
             asset: const _FaqAsset(filename: 'plan_2.jpg', description: 'Meal type and number of people'),
           ),
           _FaqStep(
             title: l10n.faqPlanStep3Title,
             description: l10n.faqPlanStep3Desc,
-            icon: Icons.view_week,
             asset: const _FaqAsset(filename: 'plan_3.jpg', description: 'Planned dinner with servings'),
           ),
           _FaqStep(
             title: l10n.faqPlanStep4Title,
             description: l10n.faqPlanStep4Desc,
-            icon: Icons.shopping_cart,
             asset: const _FaqAsset(filename: 'plan_4.jpg', description: 'Groceries with pantry items unticked'),
             tip: l10n.faqPlanStep4Tip,
           ),
           _FaqStep(
             title: l10n.faqPlanStep5Title,
             description: l10n.faqPlanStep5Desc,
-            icon: Icons.check_circle_outline,
             asset: const _FaqAsset(filename: 'plan_5.jpg', description: 'Shopping list by aisle'),
           ),
           _FaqStep(
             title: l10n.faqPlanStep6Title,
             description: l10n.faqPlanStep6Desc,
-            icon: Icons.kitchen,
             asset: const _FaqAsset(filename: 'plan_6.jpg', description: 'Put away above the ticked items'),
           ),
           _FaqStep(
             title: l10n.faqPlanStep7Title,
             description: l10n.faqPlanStep7Desc,
-            icon: Icons.playlist_remove,
             asset: const _FaqAsset(filename: 'plan_7.jpg', description: 'Put away message with Remove from list'),
           ),
         ],
       ),
       _HowTo(
         id: 'community-cookbooks',
-        icon: Icons.public_rounded,
-        color: const Color(0xFF26A69A),
         title: l10n.faqCommTitle,
         subtitle: l10n.faqCommSubtitle,
         steps: [
           _FaqStep(
             title: l10n.faqCommStep1Title,
             description: l10n.faqCommStep1Desc,
-            icon: Icons.people_outline,
             asset: const _FaqAsset(filename: 'comm_1.jpg', description: 'Community with Cookbooks circled'),
           ),
           _FaqStep(
             title: l10n.faqCommStep2Title,
             description: l10n.faqCommStep2Desc,
-            icon: Icons.download,
             asset: const _FaqAsset(filename: 'comm_2.jpg', description: 'Cookbook with Download all circled'),
             tip: l10n.faqCommStep2Tip,
           ),
           _FaqStep(
             title: l10n.faqCommStep3Title,
             description: l10n.faqCommStep3Desc,
-            icon: Icons.create_new_folder_outlined,
             asset: const _FaqAsset(filename: 'comm_3.jpg', description: 'New or existing cookbook'),
           ),
           _FaqStep(
             title: l10n.faqCommStep4Title,
             description: l10n.faqCommStep4Desc,
-            icon: Icons.visibility_outlined,
             asset: const _FaqAsset(filename: 'comm_4.jpg', description: 'Recipe preview'),
           ),
           _FaqStep(
             title: l10n.faqCommStep5Title,
             description: l10n.faqCommStep5Desc,
-            icon: Icons.publish,
             asset: const _FaqAsset(filename: 'comm_5.jpg', description: 'Publish circled'),
           ),
         ],
       ),
       _HowTo(
         id: 'add-headers',
-        icon: Icons.view_agenda_outlined,
-        color: const Color(0xFF2196F3),
         title: l10n.faqAddHeadersTitle,
         subtitle: l10n.faqAddHeadersSubtitle,
         steps: [
           _FaqStep(
             title: l10n.faqAddHeadersStep1Title,
             description: l10n.faqAddHeadersStep1Desc,
-            icon: Icons.edit,
             asset: const _FaqAsset(filename: 'add_headers_1.jpg', description: 'Recipe view with edit icon circled'),
           ),
           _FaqStep(
             title: l10n.faqAddHeadersStep2Title,
             description: l10n.faqAddHeadersStep2Desc,
-            icon: Icons.add,
             asset: const _FaqAsset(filename: 'add_headers_2.jpg', description: 'Add header button circled'),
           ),
           _FaqStep(
             title: l10n.faqAddHeadersStep3Title,
             description: l10n.faqAddHeadersStep3Desc,
-            icon: Icons.more_vert,
             asset: const _FaqAsset(filename: 'add_headers_3.jpg', description: 'Three dots menu circled'),
           ),
           _FaqStep(
             title: l10n.faqAddHeadersStep4Title,
             description: l10n.faqAddHeadersStep4Desc,
-            icon: Icons.sort,
             asset: const _FaqAsset(filename: 'add_headers_4.jpg', description: 'Sort order with drag handle'),
             tip: l10n.faqAddHeadersStep4Tip,
           ),
           _FaqStep(
             title: l10n.faqAddHeadersStep5Title,
             description: l10n.faqAddHeadersStep5Desc,
-            icon: Icons.save,
             asset: const _FaqAsset(filename: 'add_headers_5.jpg', description: 'Save button circled'),
           ),
           _FaqStep(
             title: l10n.faqAddHeadersStep6Title,
             description: l10n.faqAddHeadersStep6Desc,
-            icon: Icons.check_circle,
             asset: const _FaqAsset(filename: 'add_headers_6.jpg', description: 'Final result with headers'),
           ),
         ],
       ),
       _HowTo(
         id: 'add-sublinked-recipes',
-        icon: Icons.link,
-        color: const Color(0xFF4CAF50),
         title: l10n.faqAddSublinkedTitle,
         subtitle: l10n.faqAddSublinkedSubtitle,
         steps: [
           _FaqStep(
             title: l10n.faqAddSublinkedStep1Title,
             description: l10n.faqAddSublinkedStep1Desc,
-            icon: Icons.edit,
             asset: const _FaqAsset(filename: 'add_sublinked_recipe_1.jpg', description: 'Edit icon circled'),
           ),
           _FaqStep(
             title: l10n.faqAddSublinkedStep2Title,
             description: l10n.faqAddSublinkedStep2Desc,
-            icon: Icons.more_vert,
             asset: const _FaqAsset(filename: 'add_sublinked_recipe_2.jpg', description: 'Three dots circled'),
           ),
           _FaqStep(
             title: l10n.faqAddSublinkedStep3Title,
             description: l10n.faqAddSublinkedStep3Desc,
-            icon: Icons.link,
             asset: const _FaqAsset(filename: 'add_sublinked_recipe_3.jpg', description: 'Link recipe option circled'),
           ),
           _FaqStep(
             title: l10n.faqAddSublinkedStep4Title,
             description: l10n.faqAddSublinkedStep4Desc,
-            icon: Icons.link,
             asset: const _FaqAsset(filename: 'add_sublinked_recipe_4.jpg', description: 'Link icon next to recipe'),
           ),
           _FaqStep(
             title: l10n.faqAddSublinkedStep5Title,
             description: l10n.faqAddSublinkedStep5Desc,
-            icon: Icons.save,
             asset: const _FaqAsset(filename: 'add_sublinked_recipe_5.jpg', description: 'Save icon circled'),
           ),
           _FaqStep(
             title: l10n.faqAddSublinkedStep6Title,
             description: l10n.faqAddSublinkedStep6Desc,
-            icon: Icons.check_circle,
             asset: const _FaqAsset(filename: 'add_sublinked_recipe_6.jpg', description: 'Final result with linked recipe'),
           ),
         ],
       ),
       _HowTo(
         id: 'macro-calculator',
-        icon: Icons.local_fire_department_outlined,
-        color: const Color(0xFFFF5722),
         title: l10n.faqMacroCalcTitle,
         subtitle: l10n.faqMacroCalcSubtitle,
         steps: [
           _FaqStep(
             title: l10n.faqMacroCalcStep1Title,
             description: l10n.faqMacroCalcStep1Desc,
-            icon: Icons.restaurant_menu,
             asset: const _FaqAsset(filename: 'macro_calc_1.jpg', description: 'Recipe view screen'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep2Title,
             description: l10n.faqMacroCalcStep2Desc,
-            icon: Icons.touch_app,
             asset: const _FaqAsset(filename: 'macro_calc_2.jpg', description: 'Empty nutrition section at bottom of recipe'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep3Title,
             description: l10n.faqMacroCalcStep3Desc,
-            icon: Icons.calculate,
             asset: const _FaqAsset(filename: 'macro_calc_3.jpg', description: 'Calculator showing match rate, calories, and macros'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep4Title,
             description: l10n.faqMacroCalcStep4Desc,
-            icon: Icons.edit_note,
             asset: const _FaqAsset(filename: 'macro_calc_4.jpg', description: 'Enter Manually screen for editing values'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep5Title,
             description: l10n.faqMacroCalcStep5Desc,
-            icon: Icons.list_alt,
             asset: const _FaqAsset(filename: 'macro_calc_5.jpg', description: 'Ingredient matches showing USDA foods and sublinked recipes'),
             tip: l10n.faqMacroCalcStep5Tip,
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep6Title,
             description: l10n.faqMacroCalcStep6Desc,
-            icon: Icons.search,
             asset: const _FaqAsset(filename: 'macro_calc_6.jpg', description: 'USDA food database search screen'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep7Title,
             description: l10n.faqMacroCalcStep7Desc,
-            icon: Icons.link,
             asset: const _FaqAsset(filename: 'macro_calc_7.jpg', description: 'Linked recipe nutrition detail screen'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep8Title,
             description: l10n.faqMacroCalcStep8Desc,
-            icon: Icons.check_circle,
             asset: const _FaqAsset(filename: 'macro_calc_8.jpg', description: 'Nutrition widget showing saved data on recipe'),
           ),
           _FaqStep(
             title: l10n.faqMacroCalcStep9Title,
             description: l10n.faqMacroCalcStep9Desc,
-            icon: Icons.settings,
             asset: const _FaqAsset(filename: 'macro_calc_9.jpg', description: 'Nutrition display settings screen'),
           ),
         ],
@@ -474,47 +388,35 @@ class _FaqScreenState extends State<FaqScreen> {
   List<_TextQuestion> _buildQuestions(AppLocalizations l10n) {
     return [
       _TextQuestion(
-        icon: Icons.kitchen_rounded,
-        color: const Color(0xFF7CB342),
         question: l10n.faqPantryQTitle,
         subtitle: l10n.faqPantryQSubtitle,
         answer: l10n.faqPantryQAnswer,
         linkedHowToId: 'pantry',
       ),
       _TextQuestion(
-        icon: Icons.view_agenda_outlined,
-        color: const Color(0xFF2196F3),
         question: l10n.faqWhatAreHeadersTitle,
         subtitle: l10n.faqWhatAreHeadersSubtitle,
         answer: l10n.faqWhatAreHeadersAnswer,
         linkedHowToId: 'add-headers',
       ),
       _TextQuestion(
-        icon: Icons.link,
-        color: const Color(0xFF4CAF50),
         question: l10n.faqWhatAreSublinkedTitle,
         subtitle: l10n.faqWhatAreSublinkedSubtitle,
         answer: l10n.faqWhatAreSublinkedAnswer,
         linkedHowToId: 'add-sublinked-recipes',
       ),
       _TextQuestion(
-        icon: Icons.local_fire_department_outlined,
-        color: const Color(0xFFFF5722),
         question: l10n.faqWhatIsMacroCalcTitle,
         subtitle: l10n.faqWhatIsMacroCalcSubtitle,
         answer: l10n.faqWhatIsMacroCalcAnswer,
         linkedHowToId: 'macro-calculator',
       ),
       _TextQuestion(
-        icon: Icons.error_outline,
-        color: const Color(0xFFFF9800),
         question: l10n.faqImportFailedTitle,
         subtitle: l10n.faqImportFailedSubtitle,
         answer: l10n.faqImportFailedAnswer,
       ),
       _TextQuestion(
-        icon: Icons.phone_android,
-        color: const Color(0xFF795548),
         question: l10n.faqDeviceTransferTitle,
         subtitle: l10n.faqDeviceTransferSubtitle,
         answer: l10n.faqDeviceTransferAnswer,
@@ -529,21 +431,18 @@ class _FaqScreenState extends State<FaqScreen> {
 
 class _HowTo {
   final String id;
-  final IconData icon;
-  final Color color;
   final String title;
   final String subtitle;
   final List<_FaqStep> steps;
-  const _HowTo({required this.id, required this.icon, required this.color, required this.title, required this.subtitle, required this.steps});
+  const _HowTo({required this.id, required this.title, required this.subtitle, required this.steps});
 }
 
 class _FaqStep {
   final String title;
   final String description;
-  final IconData icon;
   final _FaqAsset? asset;
   final String? tip;
-  const _FaqStep({required this.title, required this.description, required this.icon, this.asset, this.tip});
+  const _FaqStep({required this.title, required this.description, this.asset, this.tip});
 }
 
 class _FaqAsset {
@@ -553,244 +452,61 @@ class _FaqAsset {
 }
 
 class _TextQuestion {
-  final IconData icon;
-  final Color color;
   final String question;
   final String subtitle;
   final String answer;
   final String? linkedHowToId;
-  const _TextQuestion({required this.icon, required this.color, required this.question, required this.subtitle, required this.answer, this.linkedHowToId});
+  const _TextQuestion({required this.question, required this.subtitle, required this.answer, this.linkedHowToId});
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// HERO BANNER
+// QUESTION: opens in place
 // ═══════════════════════════════════════════════════════════════════
 
-class _HeroBanner extends StatelessWidget {
-  final ThemeData theme;
-  const _HeroBanner({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: isDark ? 0.3 : 0.1),
-            theme.colorScheme.tertiary.withValues(alpha: isDark ? 0.15 : 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.help_outline_rounded, size: 36, color: theme.accentText),
-          const SizedBox(height: 12),
-          Text(l10n.faqHeroTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(l10n.faqHeroSubtitle,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// SECTION HEADER
-// ═══════════════════════════════════════════════════════════════════
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  const _SectionHeader({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: theme.colorScheme.outline),
-          const SizedBox(width: 8),
-          Text(title.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.outline, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// HOW-TO CARD — tappable entry on landing page
-// ═══════════════════════════════════════════════════════════════════
-
-class _HowToCard extends StatelessWidget {
-  final _HowTo howTo;
-  final List<_HowTo> allHowTos;
-  const _HowToCard({required this.howTo, required this.allHowTos});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Material(
-      color: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => _FaqDetailScreen(howTo: howTo)),
-        ),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark
-                  ? theme.colorScheme.outlineVariant.withValues(alpha: 0.25)
-                  : theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
-              width: 0.5,
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 42, height: 42,
-                decoration: BoxDecoration(
-                  color: howTo.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(howTo.icon, size: 22, color: howTo.color),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(howTo.title,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 3),
-                    Text(howTo.subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(l10n.faqStepsCount(howTo.steps.length),
-                      style: TextStyle(fontSize: 11, color: theme.colorScheme.outline, fontWeight: FontWeight.w500)),
-                  const SizedBox(height: 2),
-                  Icon(Icons.chevron_right, size: 18, color: theme.colorScheme.outline.withValues(alpha: 0.4)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// QUESTION CARD — expandable text Q&A
-// ═══════════════════════════════════════════════════════════════════
-
-class _QuestionCard extends StatelessWidget {
+class _QuestionRow extends StatelessWidget {
   final _TextQuestion question;
   final List<_HowTo> allHowTos;
-  const _QuestionCard({required this.question, required this.allHowTos});
+  const _QuestionRow({required this.question, required this.allHowTos});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      color: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: isDark
-              ? theme.colorScheme.outlineVariant.withValues(alpha: 0.25)
-              : theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
-          width: 0.5,
-        ),
+    final c = context.appColors;
+    final linked = allHowTos.where((h) => h.id == question.linkedHowToId).firstOrNull;
+    return ExpansionTile(
+      key: PageStorageKey(question.question),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      iconColor: c.textSecondary,
+      collapsedIconColor: c.textTertiary,
+      tilePadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 2),
+      childrenPadding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      title: Text(
+        question.question,
+        style: TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w500, color: c.textPrimary),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        leading: Container(
-          width: 36, height: 36,
-          decoration: BoxDecoration(
-            color: question.color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Icon(question.icon, size: 18, color: question.color),
-        ),
-        title: Text(question.question,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-        subtitle: Text(question.subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(question.answer,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant, height: 1.5)),
-          ),
-          if (question.linkedHowToId != null) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () {
-                  final linked = allHowTos.where((h) => h.id == question.linkedHowToId).firstOrNull;
-                  if (linked != null) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => _FaqDetailScreen(howTo: linked)),
-                    );
-                  }
-                },
-                icon: Icon(Icons.arrow_forward, size: 16, color: question.color),
-                label: Text(l10n.faqSeeHowTo, style: TextStyle(color: question.color)),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  backgroundColor: question.color.withValues(alpha: 0.08),
-                ),
-              ),
+      children: [
+        Text(question.answer, style: TextStyle(fontSize: 15.5, height: 1.5, color: c.textSecondary)),
+        if (linked != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.xs),
+            child: TextButton(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => _FaqDetailScreen(howTo: linked))),
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              child: Text(l10n.faqSeeHowTo),
             ),
-          ],
-        ],
-      ),
+          )
+        else
+          const SizedBox(height: Space.xs),
+      ],
     );
   }
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// FAQ DETAIL SCREEN — step-by-step timeline
+// ONE HOW-TO, STEP BY STEP
 // ═══════════════════════════════════════════════════════════════════
 
 class _FaqDetailScreen extends StatelessWidget {
@@ -799,238 +515,150 @@ class _FaqDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
-      appBar: AppBar(title: Text(howTo.title)),
-      body: SelectionArea(child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-        children: [
-          Responsive.constrainWidth(context, child: Column(
-            children: [
-          // ── Hero header ──
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  howTo.color.withValues(alpha: isDark ? 0.25 : 0.1),
-                  howTo.color.withValues(alpha: isDark ? 0.08 : 0.03),
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(context, howTo.title),
+      body: SelectionArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.huge),
+          children: [
+            Responsive.constrainWidth(
+              context,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  GuideIntro(text: howTo.subtitle, steps: l10n.faqStepsCount(howTo.steps.length)),
+                  for (final (i, step) in howTo.steps.indexed)
+                    GuideStep(
+                      number: i + 1,
+                      title: step.title,
+                      description: step.description,
+                      tip: step.tip,
+                      picture: step.asset == null ? null : 'assets/images/faqs/${step.asset!.filename}',
+                      pictureLabel: step.asset?.description,
+                    ),
                 ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: howTo.color.withValues(alpha: 0.12)),
             ),
-            child: Column(
-              children: [
-                Container(
-                  width: 56, height: 56,
-                  decoration: BoxDecoration(
-                    color: howTo.color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(howTo.icon, size: 28, color: howTo.color),
-                ),
-                const SizedBox(height: 14),
-                Text(howTo.title,
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 6),
-                Text(howTo.subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: howTo.color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.format_list_numbered, size: 13, color: howTo.color),
-                      const SizedBox(width: 4),
-                      Text(l10n.faqStepsCount(howTo.steps.length),
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: howTo.color)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // ── Steps ──
-          for (int i = 0; i < howTo.steps.length; i++)
-            _StepCard(step: howTo.steps[i], color: howTo.color, isLast: i == howTo.steps.length - 1),
-            ],
-          )),
-        ],
-      )),
+          ],
+        ),
+      ),
     );
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// STEP CARD — timeline with screenshot
-// ═══════════════════════════════════════════════════════════════════
-
-class _StepCard extends StatelessWidget {
-  final _FaqStep step;
-  final Color color;
-  final bool isLast;
-  const _StepCard({required this.step, required this.color, required this.isLast});
+/// What a guide is for and how long it is, above its steps.
+class GuideIntro extends StatelessWidget {
+  final String text;
+  final String steps;
+  const GuideIntro({super.key, required this.text, required this.steps});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return IntrinsicHeight(
+    final c = context.appColors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, style: TextStyle(fontSize: 16, height: 1.4, color: c.textPrimary)),
+          const SizedBox(height: Space.xs),
+          Text(steps, style: TextStyle(fontSize: 14.5, color: c.textTertiary)),
+        ],
+      ),
+    );
+  }
+}
+
+/// One numbered step of a guide, with its picture and a tip if it has them.
+class GuideStep extends StatelessWidget {
+  final int number;
+  final String title;
+  final String description;
+  final String? tip;
+  final String? picture;
+  final String? pictureLabel;
+
+  const GuideStep({
+    super.key,
+    required this.number,
+    required this.title,
+    required this.description,
+    this.tip,
+    this.picture,
+    this.pictureLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final picture = this.picture;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.xxl + Space.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Timeline column ──
-          SizedBox(
-            width: 40,
-            child: Column(
-              children: [
-                Container(
-                  width: 32, height: 32,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
-                  ),
-                  child: Center(child: Icon(step.icon, size: 16, color: color)),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [color.withValues(alpha: 0.25), color.withValues(alpha: 0.05)],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                  ),
-              ],
+          Container(
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.fill, shape: BoxShape.circle),
+            width: 32,
+            child: Text(
+              '$number',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.textPrimary),
             ),
           ),
-
-          const SizedBox(width: 12),
-
-          // ── Content ──
+          const SizedBox(width: Space.md + 2),
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 5),
-                  Text(step.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 6),
-                  Text(step.description,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant, height: 1.5)),
-
-                  // ── Screenshot ──
-                  if (step.asset != null) ...[
-                    const SizedBox(height: 12),
-                    _FaqAssetWidget(asset: step.asset!, color: color),
-                  ],
-
-                  // ── Tip box ──
-                  if (step.tip != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.lightbulb_outline, size: 16, color: Theme.of(context).accentText),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(step.tip!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant, fontSize: 12, height: 1.4)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 5),
+                Text(
+                  title,
+                  style: TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600, color: c.textPrimary),
+                ),
+                const SizedBox(height: Space.xs),
+                Text(description, style: TextStyle(fontSize: 15.5, height: 1.5, color: c.textSecondary)),
+                if (picture != null) ...[
+                  const SizedBox(height: Space.md),
+                  // Tap for the full-size picture.
+                  Semantics(
+                    image: true,
+                    button: true,
+                    label: pictureLabel,
+                    child: GestureDetector(
+                      onTap: () => showGuideScreenshot(context, picture),
+                      child: ClipRRect(
+                        borderRadius: Radii.photoAll,
+                        child: Container(
+                          width: double.infinity,
+                          constraints: const BoxConstraints(maxHeight: 460),
+                          color: c.fill,
+                          child: Image.asset(
+                            picture,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+                if (tip != null) ...[
+                  const SizedBox(height: Space.md),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(Space.md + 2),
+                    decoration: BoxDecoration(color: c.card, borderRadius: Radii.lgAll),
+                    child: Text(tip!, style: TextStyle(fontSize: 15, height: 1.45, color: c.textPrimary)),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// FAQ ASSET WIDGET — loads from assets/images/faqs/
-// ═══════════════════════════════════════════════════════════════════
-
-class _FaqAssetWidget extends StatelessWidget {
-  final _FaqAsset asset;
-  final Color color;
-  const _FaqAssetWidget({required this.asset, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final assetPath = 'assets/images/faqs/${asset.filename}';
-
-    // Tap for the full-size picture.
-    return GestureDetector(
-      onTap: () => showGuideScreenshot(context, assetPath),
-      child: ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 180, maxHeight: 460),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
-        ),
-        child: Image.asset(
-          assetPath,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => Container(
-            height: 180,
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.phone_android, size: 32, color: color.withValues(alpha: 0.3)),
-                const SizedBox(height: 10),
-                Text(asset.description,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.outline.withValues(alpha: 0.5), fontSize: 11, height: 1.4),
-                    textAlign: TextAlign.center,
-                    maxLines: 3, overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
-        ),
-      ),
       ),
     );
   }

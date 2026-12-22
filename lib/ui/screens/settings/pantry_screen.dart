@@ -7,6 +7,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../import/faq_screen.dart' show openFaqHowTo;
+import '../../widgets/app_controls.dart';
 import '../pantry_cooking/pantry_cooking_widgets.dart';
 
 /// The pantry: what is on hand now (dated, so the app can ask "Still have
@@ -20,7 +21,6 @@ class PantryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final loading = ref.watch(pantryProvider).valueOrNull == null;
@@ -34,8 +34,10 @@ class PantryScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.myPantry),
+      backgroundColor: c.surface,
+      appBar: touchAppBar(
+        context,
+        l10n.myPantry,
         actions: [
           IconButton(
             tooltip: l10n.pantryHowItWorks,
@@ -50,79 +52,37 @@ class PantryScreen extends ConsumerWidget {
               context,
               maxWidth: Responsive.settingsListMaxWidth,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
                 children: [
-                  // Info card
-                  Card(
-                    margin: EdgeInsets.zero,
-                    color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        children: [
-                          Icon(Icons.info_outline, size: 20, color: theme.accentText),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              l10n.pantryInfoMessage,
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  Text(
+                    l10n.pantryInfoMessage,
+                    style: TextStyle(fontSize: 15.5, height: 1.4, color: c.textSecondary),
                   ),
                   if (ref.watch(familyPantryInUseProvider).valueOrNull ?? false) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(Icons.family_restroom, size: 18, color: theme.accentText),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.pantryFamilyShared,
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: Space.sm),
+                    Text(
+                      l10n.pantryFamilyShared,
+                      style: TextStyle(fontSize: 15.5, height: 1.4, fontWeight: FontWeight.w600, color: c.textPrimary),
                     ),
                   ],
-                  const SizedBox(height: 8),
-
-                  // What can I make with all this?
-                  Material(
-                    color: c.selectedFill,
-                    borderRadius: Radii.lgAll,
-                    child: InkWell(
-                      borderRadius: Radii.lgAll,
-                      onTap: openCooking,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        child: Row(
-                          children: [
-                            Icon(Icons.restaurant_menu_rounded, size: 20, color: c.accentText),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                l10n.pantryCookSeeRecipes,
-                                style: TextStyle(fontWeight: FontWeight.w600, color: c.accentText),
-                              ),
-                            ),
-                            Icon(Icons.chevron_right_rounded, color: c.accentText),
-                          ],
-                        ),
+                  const SizedBox(height: Space.lg),
+                  TouchGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      TouchRow(
+                        icon: Icons.restaurant_menu_rounded,
+                        iconColor: c.accentText,
+                        title: l10n.pantryCookSeeRecipes,
+                        onTap: openCooking,
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: Space.lg),
 
                   // Still have these? / add / common lists / recently bought / on hand
                   const PantryQuickAdd(searchable: true),
 
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Divider(height: 1, color: theme.colorScheme.outline.withValues(alpha: 0.1)),
-                  ),
+                  const SizedBox(height: Space.xxl),
 
                   // Basics that never count as missing in "What can I make?"
                   const PantryBasicsEditor(),

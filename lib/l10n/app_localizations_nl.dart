@@ -9847,10 +9847,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nameTooShort => 'Naam moet minstens 2 tekens lang zijn';
 
   @override
-  String get communitySection => 'COMMUNITY';
+  String get communitySection => 'Community';
 
   @override
-  String get subscriptionSection => 'ABONNEMENT';
+  String get subscriptionSection => 'Abonnement';
 
   @override
   String get integrationsSection => 'INTEGRATIES';
@@ -14009,4 +14009,162 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get autoConvertTitle => 'Eenheden voor mij omrekenen';
+
+  @override
+  String get restoreAPurchase => 'Een aankoop herstellen';
+
+  @override
+  String get accountFollowersRow => 'Volgers';
+
+  @override
+  String get premiumHeadline => 'Je recepten, op elk apparaat';
+
+  @override
+  String premiumPayOnce(String price) {
+    return 'Betaal één keer $price. Geen abonnement.';
+  }
+
+  @override
+  String get premiumFreeStays => 'Onbeperkt recepten bewaren blijft hoe dan ook gratis.';
+
+  @override
+  String get familyHeadline => 'Eén keuken, ieders telefoon';
+
+  @override
+  String get familyPitch => 'Tot 30 mensen. Alles blijft gelijk.';
+
+  @override
+  String get familyPitchCookbooks => 'Gedeelde kookboeken';
+
+  @override
+  String get familyPitchList => 'Eén boodschappenlijst';
+
+  @override
+  String get familyPitchPlan => 'Hetzelfde weekmenu';
+
+  @override
+  String get familyHaveCode => 'Ik heb een code';
+
+  @override
+  String get familyStart => 'Gezin aanmaken';
+
+  @override
+  String get familyOwnerWord => 'Eigenaar';
+
+  @override
+  String get helpSearchHint => 'Waar heb je hulp bij nodig?';
+
+  @override
+  String get helpGetInTouch => 'Contact';
+
+  @override
+  String get helpEmailUs => 'Mail ons';
+
+  @override
+  String get helpReportProblem => 'Een probleem melden';
+
+  @override
+  String get helpSuggest => 'Iets voorstellen';
+
+  @override
+  String get helpSeeAll => 'Alle vragen bekijken';
+
+  @override
+  String get helpImportSocial => 'Importeren uit Instagram of TikTok';
+
+  @override
+  String get helpMoveDevice => 'Recepten naar een nieuwe telefoon verplaatsen';
+
+  @override
+  String get transferMoveTitle => 'Naar een ander apparaat';
+
+  @override
+  String get transferOnceNote => 'Kopieert je recepten, kookboeken en weekmenu\'s één keer.';
+
+  @override
+  String get transferThisHas => 'Mijn recepten staan op dit apparaat';
+
+  @override
+  String get transferThisHasSub => 'Toont een code voor het andere apparaat';
+
+  @override
+  String get transferThisNew => 'Dit is het nieuwe apparaat';
+
+  @override
+  String get transferThisNewSub => 'Voer de code in of scan hem';
+
+  @override
+  String get transferThisNewSubTyped => 'Voer de code van het andere apparaat in';
+
+  @override
+  String get transferStepNote => 'Moeten ze gelijk blijven? Dat is Premium-synchronisatie.';
+
+  @override
+  String get guidesFastest => 'De snelste manier';
+
+  @override
+  String get guidesFastestBody => 'Open het recept waar dan ook, tik op Delen en kies Recipe Spellbook.';
+
+  @override
+  String get guidesSocial => 'Sociale apps';
+
+  @override
+  String get guidesElse => 'Al het andere';
+
+  @override
+  String get isbnScanBack => 'Scan de achterkant';
+
+  @override
+  String get isbnFitFrame => 'Houd de barcode binnen het kader';
+
+  @override
+  String get isbnTypeInstead => 'Nummer intypen';
+
+  @override
+  String get flashLabel => 'Flitser';
+
+  @override
+  String get nutritionExample => 'Voorbeeld, per portie';
+
+  @override
+  String get nutritionChartRow => 'Grafiek';
+
+  @override
+  String get nutritionColorsRow => 'Kleuren';
+
+  @override
+  String get nutritionShownRow => 'Getoonde voedingsstoffen';
+
+  @override
+  String get nutritionFillTitle => 'Ontbrekende voedingswaarden aanvullen';
+
+  @override
+  String get nutritionFillSub => 'Voor elk recept';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nog $count',
+      one: 'nog 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return 'Nog nodig: $items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items en nog $count';
+  }
+
+  @override
+  String get pantryCookHaveThis => 'Heb ik';
+
+  @override
+  String get pantryCookDetails => 'Bekijk wat er nodig is';
 }

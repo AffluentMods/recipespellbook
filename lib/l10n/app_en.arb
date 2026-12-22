@@ -2353,8 +2353,8 @@
   "helpFromOtherAppsDesc": "Most recipe apps can export as HTML or text. Export from your old app, then import the file here using the + button.",
   "helpCloudSync": "Cloud Sync",
   "accountTitle": "Account",
-  "accountCloudSync": "Cloud Sync",
-  "accountSyncNow": "Sync Now",
+  "accountCloudSync": "Cloud sync",
+  "accountSyncNow": "Sync now",
   "accountIntegrations": "Integrations",
   "accountDangerZone": "Danger Zone",
   "purchasesRestored": "Purchases restored successfully!",
@@ -3177,7 +3177,7 @@
     }
   },
   "transferAccountSynced": "Account signed in from sender",
-  "transferScanQr": "Scan QR Code",
+  "transferScanQr": "Scan the code",
   "transferScanQrDesc": "Point your camera at the QR on the other device",
   "transferEnterCode": "Enter transfer code",
   "transferWhatMoves": "What gets transferred:",
@@ -3375,7 +3375,7 @@
       }
     }
   },
-  "communityMyPublications": "My Publications",
+  "communityMyPublications": "My publications",
   "communitySearchCookbooks": "Search cookbooks...",
   "communitySortRecent": "Recent",
   "communitySortPopular": "Popular",
@@ -3663,7 +3663,7 @@
     }
   },
   "publishConfirmTitle": "Post to Community?",
-  "publishConfirmMessage": "\"{name}\" ({count} recipes) will be publicly visible. Anyone can browse and download it.\n\nYou can remove it anytime from Community → My Publications.",
+  "publishConfirmMessage": "\"{name}\" ({count} recipes) will be publicly visible. Anyone can browse and download it.\n\nYou can remove it anytime from Community → My publications.",
   "@publishConfirmMessage": {
     "placeholders": {
       "name": {
@@ -3720,16 +3720,16 @@
     }
   },
   "familyCodeCopied": "Invite code copied!",
-  "familyCopyLink": "Copy Link",
-  "familyCreate": "Create Family",
+  "familyCopyLink": "Copy link",
+  "familyCreate": "Start a family",
   "familyCreateFailed": "Failed to create family",
-  "familyCreateTitle": "Create Family",
+  "familyCreateTitle": "Name your family",
   "familyCreated": "Family created!",
-  "familyDelete": "Delete Family",
+  "familyDelete": "Delete family",
   "familyDeleteConfirm": "Are you sure you want to delete this family? All members will be removed.",
   "familyDeleted": "Family deleted",
   "familyEnterInviteCode": "Enter invite code",
-  "familyInvite": "Invite Members",
+  "familyInvite": "Invite people",
   "familyJoinAction": "Join",
   "familyJoinFailed": "Failed to join family",
   "familyJoinTitle": "Join Family",
@@ -3742,7 +3742,7 @@
       }
     }
   },
-  "familyLeave": "Leave Family",
+  "familyLeave": "Leave family",
   "familyLeaveAction": "Leave",
   "familyLeaveConfirm": "Are you sure you want to leave this family?",
   "familyLeft": "Left family",
@@ -3771,7 +3771,7 @@
   "familyNameHint": "Family name",
   "familyNewCodeGenerated": "New invite code generated",
   "familyOwner": "OWNER",
-  "familyRegenerateCode": "Regenerate Code",
+  "familyRegenerateCode": "New code",
   "familyRemoveMember": "Remove Member",
   "familyRemoveMemberConfirm": "Remove {displayName} from the family?",
   "@familyRemoveMemberConfirm": {
@@ -3781,7 +3781,7 @@
       }
     }
   },
-  "familyRename": "Rename Family",
+  "familyRename": "Rename family",
   "familyShareMessage": "Join my family on Recipe Spellbook! Code: {inviteCode} or use this link: {shareLink}",
   "@familyShareMessage": {
     "placeholders": {
@@ -3795,7 +3795,7 @@
   },
   "familyShareSubject": "Join my Recipe Spellbook family",
   "familyShareUpgradeMessage": "Upgrade to share cookbooks with family members in real-time.",
-  "familySharing": "Family Sharing",
+  "familySharing": "Family",
   "familySharingDescription": "Share cookbooks, shopping lists, and meal plans with your family.",
   "familySharingSubtitle": "Share cookbooks, lists & meal plans",
   "ingredientSubstitutesFor": "Substitutes for {ingredientName}",
@@ -3823,7 +3823,7 @@
   "nutritionCalculateFromEdit": "Calculate from the edit screen",
   "nutritionCaloriesAlwaysShow": "Always show calories",
   "nutritionChartStyle": "Chart Style",
-  "nutritionResetDefaults": "Reset to Defaults",
+  "nutritionResetDefaults": "Reset",
   "nutritionSettingsLink": "Nutrition settings",
   "nutritionTapToCalculate": "Tap to calculate nutrition",
   "nutritionVisibleNutrients": "Visible Nutrients",
@@ -4087,7 +4087,7 @@
   "settingsCommunity": "Community",
   "settingsFamily": "Family",
   "settingsIntegrations": "Integrations",
-  "settingsMyPublications": "My Publications",
+  "settingsMyPublications": "My publications",
   "settingsMyPublicationsSubtitle": "Manage your published cookbooks",
   "settingsShoppingPlanning": "Shopping and planning",
   "shoppingAddCountItems": "Add {count} items",
@@ -4357,7 +4357,7 @@
       }
     }
   },
-  "importGuidesTitle": "Import Guides",
+  "importGuidesTitle": "Import guides",
   "importGuidesOpenInBrowser": "Open guides in browser",
   "importGuideHeroTitle": "Bring your recipes from anywhere",
   "importGuideHeroSubtitle": "Tap any guide below for step-by-step instructions with screenshots.",
@@ -4384,7 +4384,7 @@
   "importGuideCategorySocial": "Social Media",
   "importGuideCategoryWebsites": "Websites",
   "importGuideCategoryPhotos": "Photos & Files",
-  "importGuideCategoryOtherApps": "Other Recipe Apps",
+  "importGuideCategoryOtherApps": "Recipe apps",
   "importGuideCategoryAi": "AI Import",
   "importGuideTagNew": "New",
   "importGuideScreenshotNeeded": "Screenshot needed",
@@ -4438,7 +4438,7 @@
   "importGuidePinterestStep3Desc": "Tap the share button and select Recipe Spellbook from the app list.",
   "importGuidePinterestStep4Title": "Preview & import",
   "importGuidePinterestStep4Desc": "Review the recipe details and tap Import to save it to your cookbook.",
-  "importGuideWebsiteTitle": "Any Recipe Website",
+  "importGuideWebsiteTitle": "Websites",
   "importGuideWebsiteSubtitle": "AllRecipes, Food Network, BBC, blogs & more",
   "importGuideWebsiteStep1Title": "Open the recipe page",
   "importGuideWebsiteStep1Desc": "Navigate to any recipe on sites like AllRecipes, Food Network, BBC Good Food, Serious Eats, NYT Cooking, or any food blog.",
@@ -4451,7 +4451,7 @@
   "importGuideWebsiteStep5Title": "Preview & import",
   "importGuideWebsiteStep5Desc": "Review the extracted recipe and tap Import to save it to your cookbook.",
   "importGuideWebsiteStep5Tip": "Works with 10,000+ recipe sites. If extraction fails, try the \"From Text\" method.",
-  "importGuidePhotoTitle": "Photo / Camera",
+  "importGuidePhotoTitle": "Photos and printed pages",
   "importGuidePhotoSubtitle": "Scan recipes from books, magazines, or handwritten cards",
   "importGuidePhotoStep1Title": "Photograph the recipe",
   "importGuidePhotoStep1Desc": "Take a clear, well-lit photo of a recipe from a cookbook, magazine page, or handwritten recipe card. Make sure all text is readable.",
@@ -4463,7 +4463,7 @@
   "importGuidePhotoStep4Title": "Review & fix any errors",
   "importGuidePhotoStep4Desc": "Check the extracted recipe. OCR occasionally misreads characters: \"1/2\" might become \"1l2\". Fix any errors and save.",
   "importGuidePhotoStep4Tip": "Handwritten recipes work too, but printed text gives the best results.",
-  "importGuidePdfTitle": "PDF Document",
+  "importGuidePdfTitle": "PDF files",
   "importGuidePdfSubtitle": "Import from PDF cookbooks or downloads",
   "importGuidePdfStep1Title": "Have a recipe PDF ready",
   "importGuidePdfStep1Desc": "This works with downloaded recipe PDFs, ebook cookbooks, scanned documents, or PDFs shared via email.",
@@ -4473,7 +4473,7 @@
   "importGuidePdfStep3Desc": "If the PDF has multiple pages, choose which page contains the recipe you want to import.",
   "importGuidePdfStep4Title": "Review & save",
   "importGuidePdfStep4Desc": "The recipe is extracted from the PDF. Review the ingredients and steps, then save to your cookbook.",
-  "importGuideTextTitle": "Text / Paste",
+  "importGuideTextTitle": "Text from anywhere",
   "importGuideTextSubtitle": "Paste a recipe from messages, email, or notes",
   "importGuideTextStep1Title": "Copy recipe text",
   "importGuideTextStep1Desc": "Copy the recipe text from a text message, email, notes app, WhatsApp, or anywhere else.",
@@ -4496,7 +4496,7 @@
   "importGuideAiStep4Desc": "Go back to Recipe Spellbook, tap the paste button, then tap Preview to see the parsed recipe.",
   "importGuideAiStep5Title": "Preview & import",
   "importGuideAiStep5Desc": "Check that everything looks correct, then tap Import to save the recipe to your cookbook.",
-  "importGuideOtherAppsTitle": "Other Recipe Apps",
+  "importGuideOtherAppsTitle": "Another recipe app",
   "importGuideOtherAppsSubtitle": "Mealime, CopyMeThat, AnyList, Cookmate, etc.",
   "importGuideOtherAppsStep1Title": "Export from your current app",
   "importGuideOtherAppsStep1Desc": "Most recipe apps support exporting to JSON, HTML, or text. Check their Settings > Export or Backup section.",
@@ -4507,7 +4507,7 @@
   "importGuideOtherAppsStep3Desc": "In Recipe Spellbook, open the main menu and tap Add Recipe → Import → File, then select the exported file. The app handles JSON, HTML, and common recipe formats.",
   "importGuideOtherAppsStep4Title": "Check your recipes",
   "importGuideOtherAppsStep4Desc": "Imported recipes appear in your default cookbook. You can reorganize them into different cookbooks afterward.",
-  "importGuideDeviceTransferTitle": "Device Transfer",
+  "importGuideDeviceTransferTitle": "Another phone or tablet",
   "importGuideDeviceTransferSubtitle": "Move recipes between phones without an account",
   "importGuideDeviceTransferStep1Title": "Open Transfer on the OLD device",
   "importGuideDeviceTransferStep1Desc": "On your old phone, open Recipe Spellbook and go to Menu > Device Transfer > Send.",
@@ -4521,8 +4521,8 @@
   "faqTitle": "FAQs",
   "faqHeroTitle": "Frequently asked questions",
   "faqHeroSubtitle": "Find answers and step-by-step guides for common features.",
-  "faqHowToGuides": "How-to Guides",
-  "faqCommonQuestions": "Common Questions",
+  "faqHowToGuides": "How-to guides",
+  "faqCommonQuestions": "Common questions",
   "faqSeeHowTo": "See how-to guide",
   "faqStepsCount": "{count} steps",
   "@faqStepsCount": {
@@ -5420,8 +5420,8 @@
   "saveName": "Save Name",
   "nameContainsUnsupported": "Name contains unsupported characters",
   "nameTooShort": "Name must be at least 2 characters",
-  "communitySection": "COMMUNITY",
-  "subscriptionSection": "SUBSCRIPTION",
+  "communitySection": "Community",
+  "subscriptionSection": "Plan",
   "integrationsSection": "INTEGRATIONS",
   "dangerZoneSection": "DANGER ZONE",
   "unlockPremium": "Unlock Premium",
@@ -7432,9 +7432,9 @@
   },
   "publicationsUpdateAllConfirmBody": "Each one gets the recipes from its cookbook on this device. Photos go only to the ones published with photos, and your notes only where you chose to include them. Ratings and downloads are kept.",
   "@publicationsUpdateAllConfirmBody": {
-    "description": "Body of the confirmation before Update all in My Publications. Each publication is updated with the photo and notes choices it was published with."
+    "description": "Body of the confirmation before Update all in My publications. Each publication is updated with the photo and notes choices it was published with."
   },
-  "communityRepublishDetailsNotSaved": "The recipes were updated, but the new title, description or tags were not saved. Try again from My Publications.",
+  "communityRepublishDetailsNotSaved": "The recipes were updated, but the new title, description or tags were not saved. Try again from My publications.",
   "@communityRepublishDetailsNotSaved": {
     "description": "Snackbar after updating a published cookbook from the publish screen: the recipes went in but the edited title, description or tags did not."
   },
@@ -7452,7 +7452,7 @@
   },
   "communityLoadFailed": "Could not load this. Check your connection and try again.",
   "@communityLoadFailed": {
-    "description": "Shown with a Retry button when a Community page (feed, cookbook, recipe, My Publications) could not load."
+    "description": "Shown with a Retry button when a Community page (feed, cookbook, recipe, My publications) could not load."
   },
   "cookbookUpdateSourceGone": "This cookbook is no longer available in the Community, so there is nothing to update from. Your copy stays as it is.",
   "@cookbookUpdateSourceGone": {
@@ -8740,5 +8740,220 @@
   "autoConvertTitle": "Convert units for me",
   "@autoConvertTitle": {
     "description": "Switch: convert ingredient units automatically"
+  },
+  "restoreAPurchase": "Restore a purchase",
+  "@restoreAPurchase": {
+    "description": "Quiet link under the Get Premium button"
+  },
+  "accountFollowersRow": "Followers",
+  "@accountFollowersRow": {
+    "description": "Account page row: how many people follow you"
+  },
+  "premiumHeadline": "Your recipes, on every device",
+  "@premiumHeadline": {
+    "description": "Large title of the Premium page"
+  },
+  "premiumPayOnce": "Pay {price} once. No subscription.",
+  "@premiumPayOnce": {
+    "description": "Under the Premium title. {price} is the store price, for example $6.99",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumFreeStays": "Unlimited recipes stay free either way.",
+  "@premiumFreeStays": {
+    "description": "Note on the Premium page"
+  },
+  "familyHeadline": "One kitchen, everyone's phone",
+  "@familyHeadline": {
+    "description": "Large title of the Family page before joining one"
+  },
+  "familyPitch": "Up to 30 people. Everything stays in step.",
+  "@familyPitch": {
+    "description": "Under the Family title"
+  },
+  "familyPitchCookbooks": "Shared cookbooks",
+  "@familyPitchCookbooks": {
+    "description": "Family page: what is shared"
+  },
+  "familyPitchList": "One shopping list",
+  "@familyPitchList": {
+    "description": "Family page: what is shared"
+  },
+  "familyPitchPlan": "The same meal plan",
+  "@familyPitchPlan": {
+    "description": "Family page: what is shared"
+  },
+  "familyHaveCode": "I have a code",
+  "@familyHaveCode": {
+    "description": "Button on the Family page: join with an invite code or link"
+  },
+  "familyStart": "Start a family",
+  "@familyStart": {
+    "description": "Button on the Family page: create a family"
+  },
+  "familyOwnerWord": "Owner",
+  "@familyOwnerWord": {
+    "description": "Role shown beside a family member"
+  },
+  "helpSearchHint": "What do you need help with?",
+  "@helpSearchHint": {
+    "description": "Search field of the Help page"
+  },
+  "helpGetInTouch": "Get in touch",
+  "@helpGetInTouch": {
+    "description": "Section title on the Help page"
+  },
+  "helpEmailUs": "Email us",
+  "@helpEmailUs": {
+    "description": "Help page row"
+  },
+  "helpReportProblem": "Report a problem",
+  "@helpReportProblem": {
+    "description": "Help page row"
+  },
+  "helpSuggest": "Suggest something",
+  "@helpSuggest": {
+    "description": "Help page row"
+  },
+  "helpSeeAll": "See all questions",
+  "@helpSeeAll": {
+    "description": "Help page row that opens every question"
+  },
+  "helpImportSocial": "Import from Instagram or TikTok",
+  "@helpImportSocial": {
+    "description": "Help page row, opens the import guides"
+  },
+  "helpMoveDevice": "Move recipes to a new phone",
+  "@helpMoveDevice": {
+    "description": "Help page row, opens the guide for moving recipes"
+  },
+  "transferMoveTitle": "Move to another device",
+  "@transferMoveTitle": {
+    "description": "Title of the page that copies the library to another device"
+  },
+  "transferOnceNote": "Copies your recipes, cookbooks and meal plans once.",
+  "@transferOnceNote": {
+    "description": "Under the title of the transfer page"
+  },
+  "transferThisHas": "This device has my recipes",
+  "@transferThisHas": {
+    "description": "Transfer page choice: send from this device"
+  },
+  "transferThisHasSub": "Shows a code for the other one",
+  "@transferThisHasSub": {
+    "description": "Transfer page choice, second line"
+  },
+  "transferThisNew": "This is the new device",
+  "@transferThisNew": {
+    "description": "Transfer page choice: receive on this device"
+  },
+  "transferThisNewSub": "Enter the code or scan it",
+  "@transferThisNewSub": {
+    "description": "Transfer page choice, second line, where there is a camera"
+  },
+  "transferThisNewSubTyped": "Enter the code from the other one",
+  "@transferThisNewSubTyped": {
+    "description": "Transfer page choice, second line, without a camera"
+  },
+  "transferStepNote": "Want them to stay in step? That is Premium sync.",
+  "@transferStepNote": {
+    "description": "Foot of the transfer page"
+  },
+  "guidesFastest": "The fastest way",
+  "@guidesFastest": {
+    "description": "Card at the top of the import guides"
+  },
+  "guidesFastestBody": "Open the recipe anywhere, tap Share, then pick Recipe Spellbook.",
+  "@guidesFastestBody": {
+    "description": "Card at the top of the import guides"
+  },
+  "guidesSocial": "Social apps",
+  "@guidesSocial": {
+    "description": "Section title in the import guides"
+  },
+  "guidesElse": "Everything else",
+  "@guidesElse": {
+    "description": "Section title in the import guides"
+  },
+  "isbnScanBack": "Scan the back cover",
+  "@isbnScanBack": {
+    "description": "Title of the full page barcode scanner"
+  },
+  "isbnFitFrame": "Fit the barcode inside the frame",
+  "@isbnFitFrame": {
+    "description": "Under the frame of the barcode scanner"
+  },
+  "isbnTypeInstead": "Type the number instead",
+  "@isbnTypeInstead": {
+    "description": "Button on the barcode scanner that opens the typed form"
+  },
+  "flashLabel": "Flash",
+  "@flashLabel": {
+    "description": "Tooltip of the camera light button"
+  },
+  "nutritionExample": "Example, per serving",
+  "@nutritionExample": {
+    "description": "Under the example chart in the nutrition settings"
+  },
+  "nutritionChartRow": "Chart",
+  "@nutritionChartRow": {
+    "description": "Row in the nutrition settings: donut or bars"
+  },
+  "nutritionColorsRow": "Colors",
+  "@nutritionColorsRow": {
+    "description": "Row in the nutrition settings: chart colors"
+  },
+  "nutritionShownRow": "Nutrients shown",
+  "@nutritionShownRow": {
+    "description": "Row in the nutrition settings: which nutrients are listed"
+  },
+  "nutritionFillTitle": "Fill in missing nutrition",
+  "@nutritionFillTitle": {
+    "description": "Row that works out nutrition for every recipe without it"
+  },
+  "nutritionFillSub": "For every recipe",
+  "@nutritionFillSub": {
+    "description": "Second line of the row above"
+  },
+  "substitutionsMore": "{count, plural, =1{1 more} other{{count} more}}",
+  "@substitutionsMore": {
+    "description": "Under the best swap for an ingredient: how many other swaps there are",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pantryCookNeed": "Need {items}",
+  "@pantryCookNeed": {
+    "description": "One line under a recipe: what it still needs that is not in the pantry",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryCookNeedMore": "{items} and {count} more",
+  "@pantryCookNeedMore": {
+    "description": "Items still needed, shortened. {items} is a list, {count} how many more there are",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pantryCookHaveThis": "I have this",
+  "@pantryCookHaveThis": {
+    "description": "Button beside an ingredient a recipe needs: adds it to the pantry"
+  },
+  "pantryCookDetails": "See what it needs",
+  "@pantryCookDetails": {
+    "description": "Tooltip on the line that says what a recipe still needs"
   }
 }

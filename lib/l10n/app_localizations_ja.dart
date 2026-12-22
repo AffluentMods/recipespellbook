@@ -13827,4 +13827,161 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoConvertTitle => '単位を自動で変換';
+
+  @override
+  String get restoreAPurchase => '購入を復元';
+
+  @override
+  String get accountFollowersRow => 'フォロワー';
+
+  @override
+  String get premiumHeadline => 'あなたのレシピを、すべてのデバイスで';
+
+  @override
+  String premiumPayOnce(String price) {
+    return '$priceの一回払い。定期購入はありません。';
+  }
+
+  @override
+  String get premiumFreeStays => 'レシピの無制限保存は、どちらでも無料のままです。';
+
+  @override
+  String get familyHeadline => 'ひとつのキッチンを、みんなのスマホで';
+
+  @override
+  String get familyPitch => '最大30人。すべてが常に同じ状態に保たれます。';
+
+  @override
+  String get familyPitchCookbooks => '共有のレシピブック';
+
+  @override
+  String get familyPitchList => 'ひとつの買い物リスト';
+
+  @override
+  String get familyPitchPlan => '同じ献立';
+
+  @override
+  String get familyHaveCode => 'コードがある';
+
+  @override
+  String get familyStart => 'ファミリーを作る';
+
+  @override
+  String get familyOwnerWord => 'オーナー';
+
+  @override
+  String get helpSearchHint => '何にお困りですか？';
+
+  @override
+  String get helpGetInTouch => 'お問い合わせ';
+
+  @override
+  String get helpEmailUs => 'メールを送る';
+
+  @override
+  String get helpReportProblem => '問題を報告';
+
+  @override
+  String get helpSuggest => '提案する';
+
+  @override
+  String get helpSeeAll => 'すべての質問を見る';
+
+  @override
+  String get helpImportSocial => 'InstagramやTikTokから取り込む';
+
+  @override
+  String get helpMoveDevice => '新しいスマホにレシピを移す';
+
+  @override
+  String get transferMoveTitle => '別のデバイスに移す';
+
+  @override
+  String get transferOnceNote => 'レシピ、レシピブック、献立を一度だけコピーします。';
+
+  @override
+  String get transferThisHas => 'このデバイスにレシピがある';
+
+  @override
+  String get transferThisHasSub => 'もう一方のためのコードを表示します';
+
+  @override
+  String get transferThisNew => 'これが新しいデバイス';
+
+  @override
+  String get transferThisNewSub => 'コードを入力またはスキャン';
+
+  @override
+  String get transferThisNewSubTyped => 'もう一方のコードを入力';
+
+  @override
+  String get transferStepNote => '常に同じ状態に保ちたい場合は、プレミアム同期をご利用ください。';
+
+  @override
+  String get guidesFastest => 'いちばん早い方法';
+
+  @override
+  String get guidesFastestBody => 'どこでもレシピを開き、共有をタップしてRecipe Spellbookを選びます。';
+
+  @override
+  String get guidesSocial => 'SNSアプリ';
+
+  @override
+  String get guidesElse => 'その他';
+
+  @override
+  String get isbnScanBack => '裏表紙をスキャン';
+
+  @override
+  String get isbnFitFrame => 'バーコードを枠内に合わせてください';
+
+  @override
+  String get isbnTypeInstead => '番号を入力する';
+
+  @override
+  String get flashLabel => 'ライト';
+
+  @override
+  String get nutritionExample => '例：1人分あたり';
+
+  @override
+  String get nutritionChartRow => 'グラフ';
+
+  @override
+  String get nutritionColorsRow => '色';
+
+  @override
+  String get nutritionShownRow => '表示する栄養素';
+
+  @override
+  String get nutritionFillTitle => '未入力の栄養情報を補う';
+
+  @override
+  String get nutritionFillSub => 'すべてのレシピが対象';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほか$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return '足りないもの：$items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items、ほか$count点';
+  }
+
+  @override
+  String get pantryCookHaveThis => '持っています';
+
+  @override
+  String get pantryCookDetails => '必要なものを見る';
 }

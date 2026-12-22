@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -14,9 +15,11 @@ import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
 import '../../../utils/platform_utils.dart';
 import '../../shell/app_shell.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/new_recipe_dialog.dart';
 import '../../widgets/scan_viewfinder.dart';
+import '../../widgets/scanner_error_view.dart';
 import '../book_scan/book_scan_entry.dart';
 
 enum _Stage { entry, lookingUp, details, added }
@@ -50,6 +53,9 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
   String? _addedCookbookId;
   bool _saving = false;
   bool _torchOn = false;
+
+  /// The number is typed instead: the camera page gives way to the form.
+  bool _typing = false;
 
   @override
   void initState() {
@@ -174,8 +180,10 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
       _existing = null;
       _addedCookbookId = null;
       _isbnError = null;
+      _typing = false;
     });
-    _scanner?.start();
+    // The camera page starts it again as it opens.
+    _torchOn = false;
   }
 
   void _openCookbook(String id) {
@@ -184,25 +192,15 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
     context.go('/');
   }
 
+  bool get _scanning => _scanner != null && _stage == _Stage.entry && !_typing;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (_scanning) return _buildScanner(l10n);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.isbnScreenTitle),
-        actions: [
-          if (_scanner != null && _stage == _Stage.entry)
-            IconButton(
-              icon: Icon(_torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded),
-              isSelected: _torchOn,
-              onPressed: () {
-                _scanner!.toggleTorch();
-                setState(() => _torchOn = !_torchOn);
-              },
-            ),
-          const SizedBox(width: Space.xs),
-        ],
-      ),
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(context, l10n.isbnScreenTitle),
       // Full-width scroll view with the content capped inside it, so the
       // mouse wheel works anywhere in the window on desktop.
       body: SingleChildScrollView(
@@ -211,7 +209,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.base,
               child: KeyedSubtree(
                 key: ValueKey(_stage),
                 child: switch (_stage) {
@@ -228,113 +226,147 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
     );
   }
 
+  /// The camera fills the page; typing the number is one button away.
+  Widget _buildScanner(AppLocalizations l10n) {
+    const onPhoto = Colors.white;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: onPhoto,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        iconTheme: const IconThemeData(color: onPhoto),
+        centerTitle: false,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: Text(
+          l10n.isbnScanBack,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: onPhoto,
+              ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.flashLabel,
+            icon: Icon(_torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: onPhoto),
+            isSelected: _torchOn,
+            onPressed: () {
+              _scanner!.toggleTorch();
+              setState(() => _torchOn = !_torchOn);
+            },
+          ),
+          const SizedBox(width: Space.sm),
+        ],
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(
+            controller: _scanner,
+            onDetect: _onDetect,
+            errorBuilder: (ctx, _) => ColoredBox(
+              color: Colors.black,
+              child: Padding(
+                padding: const EdgeInsets.all(Space.xxxl),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.no_photography_outlined, size: 36, color: Colors.white70),
+                    const SizedBox(height: Space.md),
+                    Text(
+                      l10n.isbnCameraUnavailable,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 16, height: 1.4, color: onPhoto),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          HideOnScannerError(
+            controller: _scanner!,
+            child: ScanViewfinder(
+              hint: l10n.isbnFitFrame,
+              windowAspect: 1.75,
+              widthFactor: 0.8,
+              verticalPosition: 0.42,
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xxl),
+                child: FilledButton(
+                  onPressed: () {
+                    _scanner!.stop();
+                    setState(() => _typing = true);
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    elevation: 0,
+                    backgroundColor: context.appColors.fill,
+                    foregroundColor: context.appColors.textPrimary,
+                  ),
+                  child: Text(l10n.isbnTypeInstead),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEntry(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final c = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_scanner != null) ...[
-          ClipRRect(
-            borderRadius: Radii.xlAll,
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ColoredBox(
-                    color: Colors.black,
-                    child: MobileScanner(
-                      controller: _scanner,
-                      onDetect: _onDetect,
-                      errorBuilder: (ctx, _) => Container(
-                        color: c.textPrimary.withValues(alpha: 0.06),
-                        padding: const EdgeInsets.all(Space.xxl),
-                        alignment: Alignment.center,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.no_photography_outlined, size: 36, color: c.textTertiary),
-                            const SizedBox(height: Space.md),
-                            Text(
-                              l10n.isbnCameraUnavailable,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  ScanViewfinder(
-                    hint: l10n.isbnPointCamera,
-                    windowAspect: 2.4,
-                    widthFactor: 0.78,
-                    verticalPosition: 0.36,
-                  ),
-                ],
-              ),
+        Text(
+          l10n.isbnAddFromBarcodeSubtitle,
+          style: TextStyle(fontSize: 16, height: 1.4, color: c.textSecondary),
+        ),
+        const SizedBox(height: Space.xl),
+        LabeledField(
+          label: l10n.isbnTypeLabel,
+          child: TextField(
+            controller: _isbnController,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.isbnTypeHint,
+              errorText: _isbnError,
+              errorMaxLines: 3,
             ),
-          ),
-          const SizedBox(height: Space.xl),
-        ] else ...[
-          const SizedBox(height: Space.xxl),
-          Center(child: _IconBadge(icon: Icons.menu_book_rounded, size: 72)),
-          const SizedBox(height: Space.lg),
-          Text(
-            l10n.isbnAddFromBarcodeSubtitle,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary),
-          ),
-          const SizedBox(height: Space.xxl),
-        ],
-        _Card(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.keyboard_outlined, size: 18, color: c.accentText),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      l10n.isbnTypeHelp,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: c.textPrimary),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.md),
-              TextField(
-                controller: _isbnController,
-                autofocus: _scanner == null,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  labelText: l10n.isbnTypeLabel,
-                  hintText: l10n.isbnTypeHint,
-                  errorText: _isbnError,
-                  errorMaxLines: 3,
-                  prefixIcon: const Icon(Icons.qr_code_2_rounded),
-                ),
-                onChanged: (_) {
-                  if (_isbnError != null) setState(() => _isbnError = null);
-                },
-                onSubmitted: _lookup,
-              ),
-              const SizedBox(height: Space.md),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  onPressed: () => _lookup(_isbnController.text),
-                  icon: const Icon(Icons.search_rounded, size: 18),
-                  label: Text(l10n.isbnLookUp),
-                ),
-              ),
-            ],
+            onChanged: (_) {
+              if (_isbnError != null) setState(() => _isbnError = null);
+            },
+            onSubmitted: _lookup,
           ),
         ),
+        const SizedBox(height: Space.lg),
+        FilledButton(
+          onPressed: () => _lookup(_isbnController.text),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(double.infinity, 52),
+            maximumSize: Size.infinite,
+          ),
+          child: Text(l10n.isbnLookUp),
+        ),
+        if (_scanner != null) ...[
+          const SizedBox(height: Space.sm),
+          Center(
+            child: TextButton(
+              onPressed: () => setState(() => _typing = false),
+              child: Text(l10n.isbnScanBack),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -547,12 +579,12 @@ class _WideButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SizedBox(width: double.infinity, height: 48, child: child),
+      child: SizedBox(width: double.infinity, height: 52, child: child),
     );
   }
 }
 
-/// The outlined card each step of this screen sits in.
+/// The soft card each step of this screen sits in.
 class _Card extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -565,31 +597,15 @@ class _Card extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: Radii.xlAll,
-        border: Border.all(color: c.hairline),
+        color: c.card,
+        borderRadius: Radii.cardAll,
       ),
       child: child,
     );
   }
 }
 
-class _IconBadge extends StatelessWidget {
-  final IconData icon;
-  final double size;
-  const _IconBadge({required this.icon, this.size = 56});
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: c.accent.withValues(alpha: 0.12), shape: BoxShape.circle),
-      child: Icon(icon, size: size * 0.46, color: c.accentText),
-    );
-  }
-}
 
 class _MetaChip extends StatelessWidget {
   final IconData icon;
@@ -690,9 +706,8 @@ class _Notice extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: Space.md),
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(
-        color: c.accent.withValues(alpha: 0.08),
+        color: c.card,
         borderRadius: Radii.lgAll,
-        border: Border.all(color: c.accent.withValues(alpha: 0.22)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

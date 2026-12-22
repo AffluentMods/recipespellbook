@@ -13823,4 +13823,161 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoConvertTitle => '自动换算单位';
+
+  @override
+  String get restoreAPurchase => '恢复购买';
+
+  @override
+  String get accountFollowersRow => '关注者';
+
+  @override
+  String get premiumHeadline => '你的食谱，每台设备都能看';
+
+  @override
+  String premiumPayOnce(String price) {
+    return '一次性支付 $price，无需订阅。';
+  }
+
+  @override
+  String get premiumFreeStays => '无论如何，食谱数量始终免费不限。';
+
+  @override
+  String get familyHeadline => '一个厨房，全家的手机';
+
+  @override
+  String get familyPitch => '最多 30 人，所有内容保持同步。';
+
+  @override
+  String get familyPitchCookbooks => '共享食谱集';
+
+  @override
+  String get familyPitchList => '同一份购物清单';
+
+  @override
+  String get familyPitchPlan => '同一份膳食计划';
+
+  @override
+  String get familyHaveCode => '我有邀请码';
+
+  @override
+  String get familyStart => '创建家庭';
+
+  @override
+  String get familyOwnerWord => '创建者';
+
+  @override
+  String get helpSearchHint => '需要什么帮助？';
+
+  @override
+  String get helpGetInTouch => '联系我们';
+
+  @override
+  String get helpEmailUs => '发邮件给我们';
+
+  @override
+  String get helpReportProblem => '报告问题';
+
+  @override
+  String get helpSuggest => '提出建议';
+
+  @override
+  String get helpSeeAll => '查看全部问题';
+
+  @override
+  String get helpImportSocial => '从 Instagram 或 TikTok 导入';
+
+  @override
+  String get helpMoveDevice => '把食谱转移到新手机';
+
+  @override
+  String get transferMoveTitle => '转移到其他设备';
+
+  @override
+  String get transferOnceNote => '一次性复制你的食谱、食谱集和膳食计划。';
+
+  @override
+  String get transferThisHas => '我的食谱在这台设备上';
+
+  @override
+  String get transferThisHasSub => '显示给另一台设备用的代码';
+
+  @override
+  String get transferThisNew => '这是新设备';
+
+  @override
+  String get transferThisNewSub => '输入或扫描代码';
+
+  @override
+  String get transferThisNewSubTyped => '输入另一台设备上的代码';
+
+  @override
+  String get transferStepNote => '想让它们保持一致？这就是高级版同步。';
+
+  @override
+  String get guidesFastest => '最快的方法';
+
+  @override
+  String get guidesFastestBody => '在任何地方打开食谱，点按“分享”，然后选择 Recipe Spellbook。';
+
+  @override
+  String get guidesSocial => '社交应用';
+
+  @override
+  String get guidesElse => '其他来源';
+
+  @override
+  String get isbnScanBack => '扫描封底';
+
+  @override
+  String get isbnFitFrame => '将条形码放入框内';
+
+  @override
+  String get isbnTypeInstead => '改为输入号码';
+
+  @override
+  String get flashLabel => '闪光灯';
+
+  @override
+  String get nutritionExample => '示例，每份';
+
+  @override
+  String get nutritionChartRow => '图表';
+
+  @override
+  String get nutritionColorsRow => '颜色';
+
+  @override
+  String get nutritionShownRow => '显示的营养素';
+
+  @override
+  String get nutritionFillTitle => '补全缺少的营养信息';
+
+  @override
+  String get nutritionFillSub => '适用于所有食谱';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 种',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return '还缺：$items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items等另外 $count 种';
+  }
+
+  @override
+  String get pantryCookHaveThis => '我有这个';
+
+  @override
+  String get pantryCookDetails => '查看还缺什么';
 }

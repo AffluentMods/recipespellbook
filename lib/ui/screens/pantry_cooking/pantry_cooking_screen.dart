@@ -88,7 +88,7 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
         : l10n.pantryCookRecipesInCookbookUsing(usable.length, cookbookName);
     final summary = pantry == null || pantry.isEmpty
         ? null
-        : '${l10n.pantryCookItemsInPantry(pantry.items.length)}  ·  $recipesLine';
+        : '${l10n.pantryCookItemsInPantry(pantry.items.length)}, $recipesLine';
 
     final Widget results;
     if (pantry == null || (ranked == null && !matchesAsync.hasError)) {
@@ -137,7 +137,7 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
                 children: [
                   Text(
                     l10n.myPantry,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.textPrimary),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
                   ),
                   const SizedBox(height: Space.md),
                   const PantryQuickAdd(),
@@ -155,9 +155,9 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: AppBar(
-        backgroundColor: c.surface,
-        title: Text(l10n.pantryCookTitle),
+      appBar: touchAppBar(
+        context,
+        l10n.pantryCookTitle,
         actions: [
           IconButton(
             tooltip: l10n.pantryHowItWorks,
@@ -166,7 +166,7 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
           ),
           if (pantry != null && !pantry.isEmpty)
             IconButton(
-              tooltip: l10n.myPantry,
+              tooltip: l10n.pantryCookEditPantry,
               icon: const Icon(Icons.kitchen_outlined),
               onPressed: () => showPantrySheet(context),
             ),
@@ -177,29 +177,18 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
         children: [
           if (summary != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.sm, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(summary, style: TextStyle(fontSize: 13, color: c.textTertiary)),
-                  ),
-                  TextButton(
-                    onPressed: () => showPantrySheet(context),
-                    style: TextButton.styleFrom(foregroundColor: c.accentText),
-                    child: Text(l10n.pantryCookEditPantry),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xs),
+              child: Text(summary, style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textTertiary)),
             ),
           if (pantry != null && pantry.dueAt(DateTime.now()).isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.sm),
               child: Material(
                 color: c.selectedFill,
-                borderRadius: Radii.mdAll,
+                borderRadius: Radii.lgAll,
                 child: InkWell(
                   key: const ValueKey('pantry-due-banner'),
-                  borderRadius: Radii.mdAll,
+                  borderRadius: Radii.lgAll,
                   onTap: () => showPantrySheet(context),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
@@ -209,8 +198,8 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
                         const SizedBox(width: Space.sm),
                         Expanded(
                           child: Text(
-                            '${l10n.pantryStillHaveTitle}  ·  ${l10n.pantryItemsToCheck(pantry.dueAt(DateTime.now()).length)}',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.accentText),
+                            '${l10n.pantryStillHaveTitle} ${l10n.pantryItemsToCheck(pantry.dueAt(DateTime.now()).length)}',
+                            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.accentText),
                           ),
                         ),
                         Icon(Icons.chevron_right_rounded, size: 20, color: c.accentText),
@@ -250,7 +239,14 @@ Future<void> showPantrySheet(BuildContext context) {
             children: [
               const SheetHandle(top: 0),
               const SizedBox(height: Space.md),
-              Text(l10n.myPantry, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.textPrimary)),
+              Text(
+                l10n.myPantry,
+                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
+                    ),
+              ),
               const SizedBox(height: Space.md),
               const PantryQuickAdd(),
               const SizedBox(height: Space.xl),
@@ -292,7 +288,7 @@ class _EmptyPantry extends StatelessWidget {
         Text(
           l10n.pantryCookEmptyBody,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, height: 1.45, color: c.textSecondary),
+          style: TextStyle(fontSize: 16, height: 1.45, color: c.textSecondary),
         ),
         if (showQuickAdd) ...[
           const SizedBox(height: Space.xl),
@@ -370,7 +366,7 @@ class _Results extends ConsumerWidget {
     if (cookbook != null && allCookbooks != null && !allCookbooks.any((cb) => cb.id == cookbook)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => onCookbook(null));
     }
-    final side = desktop ? Space.xxxl - 4 : Space.lg;
+    final side = desktop ? Space.xxxl - 4 : Space.xl;
 
     final filters = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -383,7 +379,7 @@ class _Results extends ConsumerWidget {
                 PantryFilter.all => l10n.pantryCookFilterAll,
                 PantryFilter.readyNow => l10n.pantryCookFilterReady,
                 PantryFilter.missingFew => l10n.pantryCookFilterFew,
-              }}  ${count(f)}',
+              }}, ${count(f)}',
               selected: filter == f,
               onTap: () => onFilter(f),
             ),
@@ -439,7 +435,7 @@ class _Results extends ConsumerWidget {
               : ListView.separated(
                   padding: EdgeInsets.fromLTRB(side, 0, side, Space.huge + Space.xxl),
                   itemCount: shown.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
+                  separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
                   itemBuilder: (context, i) => _MatchTile(match: shown[i], desktop: desktop),
                 ),
         ),
@@ -475,7 +471,7 @@ class _NoResults extends StatelessWidget {
               Text(
                 l10n.pantryCookNoResultsHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: c.textTertiary),
+                style: TextStyle(fontSize: 15, color: c.textSecondary),
               ),
             ],
           ],
@@ -485,7 +481,7 @@ class _NoResults extends StatelessWidget {
   }
 }
 
-/// An outlined pill that opens a menu of [options] (value, label).
+/// A pill that opens a menu of [options] (value, label).
 class _MenuChip<T> extends StatelessWidget {
   final String label;
   final bool active;
@@ -533,17 +529,17 @@ class _MenuChip<T> extends StatelessWidget {
           ),
       ],
       builder: (context, controller, _) => Material(
-        color: active ? c.selectedFill : Colors.transparent,
-        shape: StadiumBorder(side: BorderSide(color: active ? c.accent.withValues(alpha: 0.4) : c.hairline)),
+        color: active ? c.textPrimary : c.fill,
+        shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () => controller.isOpen ? controller.close() : controller.open(),
           child: Padding(
-            // A picture keeps the chip's height: 22px plus 5 above and below
-            // matches the text's line plus 8.
+            // A picture keeps the chip's height: 22px plus 8 above and below
+            // matches the text's line plus 10.
             padding: chipPicture == null
-                ? const EdgeInsets.fromLTRB(14, 8, 8, 8)
-                : const EdgeInsets.fromLTRB(6, 5, 8, 5),
+                ? const EdgeInsets.fromLTRB(15, 10, 10, 10)
+                : const EdgeInsets.fromLTRB(8, 8, 10, 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -554,12 +550,13 @@ class _MenuChip<T> extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active ? c.accentText : c.textSecondary,
+                    fontSize: 14,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
+                    color: active ? c.surface : c.textPrimary,
                   ),
                 ),
-                Icon(Icons.expand_more_rounded, size: 18, color: active ? c.accentText : c.textTertiary),
+                Icon(Icons.expand_more_rounded, size: 18, color: active ? c.surface : c.textSecondary),
               ],
             ),
           ),
@@ -590,167 +587,45 @@ class _AllCookbooksMark extends StatelessWidget {
   }
 }
 
-/// One recipe: photo, title, how much the pantry covers, what is missing
-/// (tap one you do have to add it to the pantry) and "Add missing".
+/// One recipe: photo, title and, in one line, what it still needs. The line
+/// opens the details; the cart puts what is missing on the shopping list.
 class _MatchTile extends ConsumerWidget {
   final PantryRecipeMatch match;
   final bool desktop;
 
   const _MatchTile({required this.match, required this.desktop});
 
-  static const _missingShown = 4;
+  static const _named = 2;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final recipe = match.recipe.recipe;
-    final ready = match.readyNow;
-    final thumb = desktop ? 72.0 : 64.0;
-    final percent = (match.share * 100).round();
-
-    final coverage = Row(
-      children: [
-        SizedBox(
-          width: 64,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: match.share,
-              minHeight: 5,
-              backgroundColor: c.textPrimary.withValues(alpha: 0.08),
-              valueColor: AlwaysStoppedAnimation(c.accent),
-            ),
-          ),
-        ),
-        const SizedBox(width: Space.sm),
-        Flexible(
-          child: Text(
-            ready
-                ? l10n.pantryCookFilterReady
-                : '${l10n.pantryCookCovered(match.covered, match.counted)}  ·  $percent%',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: ready ? FontWeight.w700 : FontWeight.w500,
-              color: ready ? c.accentText : c.textSecondary,
-            ),
-          ),
-        ),
-      ],
-    );
-
-    // Which pantry items it uses, so a match is never a mystery ("lemon
-    // juice" covered by "lemons"). Each line and its item on hover / long
-    // press.
-    final used = match.pantryItemsUsed;
-    final usedRow = used.isEmpty
-        ? null
-        : Tooltip(
-            message: [
-              for (final (ingredient, items) in match.coveredBy)
-                if (items.isNotEmpty) l10n.pantryCookLineFrom(ingredient.name, items.join(', ')),
-            ].join('\n'),
-            waitDuration: const Duration(milliseconds: 500),
-            child: Text(
-              l10n.pantryCookFromPantry(used.join(', ')),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: c.textTertiary),
-            ),
-          );
-
-    // One chip per food still needed: of "pineapple leaf and maraschino
-    // cherry" with pineapple on hand, the cherry. A tap adds that food.
-    final missing = match.missing;
+    const thumb = 72.0;
     final foods = match.missingFoods;
-    final missingRow = missing.isEmpty
+    final needs = match.missing.isEmpty
         ? null
-        : Wrap(
-            spacing: Space.xs,
-            runSpacing: Space.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                l10n.pantryCookMissingLabel,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.textTertiary),
-              ),
-              for (final food in foods.take(_missingShown))
-                Tooltip(
-                  message: l10n.pantryCookHaveIt(food),
-                  waitDuration: const Duration(milliseconds: 500),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(999),
-                    onTap: () => addToPantryWithUndo(context, ref, food),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: c.hairline),
-                      ),
-                      child: Text(
-                        food,
-                        style: TextStyle(fontSize: 12, color: c.textPrimary),
-                      ),
-                    ),
-                  ),
-                ),
-              if (foods.length > _missingShown)
-                Text(
-                  l10n.pantryCookMoreMissing(foods.length - _missingShown),
-                  style: TextStyle(fontSize: 12, color: c.textTertiary),
-                ),
-            ],
+        : l10n.pantryCookNeed(
+            foods.length > _named
+                ? l10n.pantryCookNeedMore(foods.take(_named).join(', '), foods.length - _named)
+                : foods.join(', '),
           );
-
-    // A garnish or "to serve" line that is not on hand: named, never counted.
-    final optionalRow = match.optionalMissing.isEmpty
-        ? null
-        : Text(
-            l10n.pantryCookOptionalMissing(match.optionalMissing.join(', ')),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: c.textTertiary),
-          );
-
-    final Widget action = missing.isEmpty
-        ? Padding(
-            padding: const EdgeInsets.all(Space.sm),
-            child: Icon(Icons.check_circle_rounded, color: c.accentText, size: 22),
-          )
-        : desktop
-            ? OutlinedButton.icon(
-                onPressed: () => addMissingToShoppingList(context, ref, match),
-                icon: const Icon(Icons.add_shopping_cart_rounded, size: 17),
-                label: Text(l10n.pantryCookAddMissing),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: c.accentText,
-                  side: BorderSide(color: c.accent.withValues(alpha: 0.4)),
-                  visualDensity: VisualDensity.compact,
-                  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              )
-            : IconButton(
-                tooltip: l10n.pantryCookAddMissingTooltip,
-                onPressed: () => addMissingToShoppingList(context, ref, match),
-                icon: Icon(Icons.add_shopping_cart_rounded, color: c.accentText),
-              );
 
     return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: Radii.lgAll, side: BorderSide(color: c.hairline)),
-      clipBehavior: Clip.antiAlias,
+      type: MaterialType.transparency,
       child: InkWell(
+        borderRadius: Radii.photoAll,
         onTap: () => context.push('/recipe/${recipe.id}'),
         hoverColor: c.hoverFill,
+        highlightColor: c.pressedFill,
+        splashColor: c.pressedFill,
         child: Padding(
-          padding: const EdgeInsets.all(Space.md),
+          padding: const EdgeInsets.symmetric(vertical: Space.xs + 2),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: Radii.mdAll,
+                borderRadius: Radii.lgAll,
                 child: SizedBox(
                   width: thumb,
                   height: thumb,
@@ -765,48 +640,164 @@ class _MatchTile extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: Space.md),
+              const SizedBox(width: Space.md + 2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
+                    Text(
+                      normalizeTitle(recipe.title).title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 16.5, height: 1.25, fontWeight: FontWeight.w600, color: c.textPrimary),
+                    ),
+                    Tooltip(
+                      message: l10n.pantryCookDetails,
+                      waitDuration: const Duration(milliseconds: 500),
+                      child: InkWell(
+                        borderRadius: Radii.smAll,
+                        onTap: () => _showDetails(context),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
-                            normalizeTitle(recipe.title).title,
+                            needs ?? l10n.pantryCookFilterReady,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.textPrimary),
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              height: 1.3,
+                              fontWeight: needs == null ? FontWeight.w600 : FontWeight.w400,
+                              color: needs == null ? c.positive : c.textSecondary,
+                            ),
                           ),
                         ),
-                        if (match.recipe.isFavorite)
-                          Padding(
-                            padding: const EdgeInsets.only(left: Space.xs),
-                            child: Icon(Icons.favorite_rounded, size: 15, color: c.favorite),
-                          ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: Space.xs + 2),
-                    coverage,
-                    if (usedRow != null) ...[
-                      const SizedBox(height: Space.xs),
-                      usedRow,
-                    ],
-                    if (missingRow != null) ...[
-                      const SizedBox(height: Space.sm),
-                      missingRow,
-                    ],
-                    if (optionalRow != null) ...[
-                      SizedBox(height: missingRow != null ? Space.xs : Space.xs + 2),
-                      optionalRow,
-                    ],
                   ],
                 ),
               ),
-              action,
+              const SizedBox(width: Space.sm),
+              if (needs == null)
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(Icons.check_circle_rounded, color: c.positive, size: 24),
+                )
+              else if (desktop)
+                QuietPill(
+                  icon: Icons.add_shopping_cart_rounded,
+                  label: l10n.pantryCookAddMissing,
+                  onPressed: () => addMissingToShoppingList(context, ref, match),
+                )
+              else
+                IconButton.filled(
+                  tooltip: l10n.pantryCookAddMissingTooltip,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    backgroundColor: c.fill,
+                    foregroundColor: c.textPrimary,
+                  ),
+                  onPressed: () => addMissingToShoppingList(context, ref, match),
+                  icon: const Icon(Icons.add_shopping_cart_rounded, size: 21),
+                ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showDetails(BuildContext context) {
+    Responsive.showAdaptiveSheet(context, builder: (_) => _MatchDetails(recipeId: match.recipe.recipe.id, first: match));
+  }
+}
+
+/// Why a recipe is on the list: each thing it still needs (tap when you do
+/// have it), what it takes from the pantry, and what is optional.
+class _MatchDetails extends ConsumerWidget {
+  final String recipeId;
+  final PantryRecipeMatch first;
+  const _MatchDetails({required this.recipeId, required this.first});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
+    // Follows the pantry, so an item added here leaves the list at once.
+    final match = ref
+            .watch(pantryMatchesProvider)
+            .valueOrNull
+            ?.where((m) => m.recipe.recipe.id == recipeId)
+            .firstOrNull ??
+        first;
+    final note = TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SheetHandle(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xs),
+              child: Text(
+                normalizeTitle(match.recipe.recipe.title).title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
+                    ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
+              child: Text(
+                match.readyNow ? l10n.pantryCookFilterReady : l10n.pantryCookCovered(match.covered, match.counted),
+                style: note,
+              ),
+            ),
+            if (match.missingFoods.isNotEmpty) ...[
+              TouchGroup(children: [
+                for (final food in match.missingFoods)
+                  TouchRow(
+                    title: food,
+                    chevron: false,
+                    trailing: TextButton(
+                      onPressed: () => addToPantryWithUndo(context, ref, food),
+                      child: Text(l10n.pantryCookHaveThis),
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: Space.md),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: FilledButton(
+                  onPressed: () {
+                    final root = Navigator.of(context, rootNavigator: true).context;
+                    Navigator.pop(context);
+                    addMissingToShoppingList(root, ref, match);
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    maximumSize: Size.infinite,
+                  ),
+                  child: Text(l10n.pantryCookAddMissingTooltip),
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+            ],
+            if (match.pantryItemsUsed.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.sm),
+                child: Text(l10n.pantryCookFromPantry(match.pantryItemsUsed.join(', ')), style: note),
+              ),
+            if (match.optionalMissing.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.sm),
+                child: Text(l10n.pantryCookOptionalMissing(match.optionalMissing.join(', ')), style: note),
+              ),
+          ],
         ),
       ),
     );

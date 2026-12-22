@@ -119,8 +119,9 @@ void main() {
     await tester.pumpAndSettle();
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Paprika 3'), 300, scrollable: scrollable);
-    expect(find.text('BELIEBT'), findsWidgets);
-    expect(find.text('POPULAR'), findsNothing);
+    expect(find.text('Import guides'), findsNothing);
+    await tester.tap(find.text('Paprika 3'));
+    await tester.pumpAndSettle();
     expect(find.text('Alle Rezepte aus Paprika 3 mit Fotos importieren'), findsOneWidget);
   });
 }

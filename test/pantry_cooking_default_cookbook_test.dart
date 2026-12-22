@@ -106,9 +106,9 @@ void main() {
       expect(find.text('Mojito'), findsOneWidget);
       expect(find.text('Daiquiri'), findsOneWidget);
       expect(find.text('Omelette'), findsNothing, reason: 'in another cookbook');
-      expect(find.text('5 items in your pantry  ·  2 recipes in Cocktails use them'), findsOneWidget);
+      expect(find.text('5 items in your pantry, 2 recipes in Cocktails use them'), findsOneWidget);
       expect(find.text('Cocktails'), findsOneWidget, reason: 'the cookbook chip, to change or clear it');
-      expect(find.text('All  2'), findsOneWidget, reason: 'the counts follow the cookbook');
+      expect(find.text('All, 2'), findsOneWidget, reason: 'the counts follow the cookbook');
 
       // "All cookbooks" is the first entry of the menu.
       await tester.ensureVisible(find.text('Cocktails'));
@@ -121,8 +121,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Omelette'), findsOneWidget);
       expect(find.text('Mojito'), findsOneWidget);
-      expect(find.text('5 items in your pantry  ·  3 recipes use them'), findsOneWidget);
-      expect(find.text('All  3'), findsOneWidget);
+      expect(find.text('5 items in your pantry, 3 recipes use them'), findsOneWidget);
+      expect(find.text('All, 3'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await close(tester, db);
@@ -138,7 +138,7 @@ void main() {
     await open(tester, db, const Size(420, 900), selected: 'cocktails', waitFor: 'Cocktails');
 
     expect(find.text('Omelette'), findsNothing);
-    expect(find.text('2 items in your pantry  ·  No recipes in Cocktails use them yet'), findsOneWidget);
+    expect(find.text('2 items in your pantry, No recipes in Cocktails use them yet'), findsOneWidget);
     await tester.ensureVisible(find.text('Cocktails'));
     await tester.tap(find.text('Cocktails'));
     await tester.pumpAndSettle();
@@ -156,8 +156,8 @@ void main() {
 
       expect(find.text('Omelette'), findsOneWidget, reason: '$selected');
       expect(find.text('Mojito'), findsOneWidget, reason: '$selected');
-      expect(find.text('5 items in your pantry  ·  3 recipes use them'), findsOneWidget, reason: '$selected');
-      expect(find.text('All  3'), findsOneWidget, reason: '$selected');
+      expect(find.text('5 items in your pantry, 3 recipes use them'), findsOneWidget, reason: '$selected');
+      expect(find.text('All, 3'), findsOneWidget, reason: '$selected');
 
       await close(tester, db);
     }

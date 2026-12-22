@@ -443,7 +443,7 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
               Expanded(
                 child: Text(
                   text,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
                 ),
               ),
               ?trailing,
@@ -455,9 +455,10 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
           avatar: Icon(Icons.add_rounded, size: 16, color: c.accentText),
           label: Text(name),
           visualDensity: VisualDensity.compact,
-          side: BorderSide(color: c.hairline),
-          backgroundColor: c.surface,
-          labelStyle: TextStyle(fontSize: 13, color: c.textPrimary),
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
+          backgroundColor: c.fill,
+          labelStyle: TextStyle(fontSize: 14.5, color: c.textPrimary),
           onPressed: () => notifier.add(name),
         );
 
@@ -482,7 +483,6 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
               icon: const Icon(Icons.check_rounded),
               onPressed: () => _submit(_controller.text),
             ),
-            border: OutlineInputBorder(borderRadius: Radii.mdAll),
           ),
           onSubmitted: _submit,
         ),
@@ -496,7 +496,7 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
               style: TextButton.styleFrom(
                 foregroundColor: c.accentText,
                 visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
               ),
               child: Text(l10n.pantryCookAddAll),
             ),
@@ -549,10 +549,10 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
       children: [
         Text(
           l10n.pantryCookAlwaysHave,
-          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
         ),
         const SizedBox(height: 2),
-        Text(l10n.pantryCookAlwaysHaveHint, style: TextStyle(fontSize: 12, color: c.textTertiary)),
+        Text(l10n.pantryCookAlwaysHaveHint, style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textTertiary)),
         const SizedBox(height: Space.sm),
         Wrap(
           spacing: Space.xs + 2,
@@ -578,12 +578,12 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
                   ),
                 ],
                 child: InputChip(
-                  avatar: Icon(Icons.push_pin_rounded, size: 14, color: c.accentText),
                   label: Text(b),
                   visualDensity: VisualDensity.compact,
-                  side: BorderSide(color: c.hairline),
-                  backgroundColor: c.surface,
-                  labelStyle: TextStyle(fontSize: 13, color: c.textPrimary),
+                  side: BorderSide.none,
+                  shape: const StadiumBorder(),
+                  backgroundColor: c.fill,
+                  labelStyle: TextStyle(fontSize: 14.5, color: c.textPrimary),
                   deleteIcon: const Icon(Icons.close_rounded, size: 15),
                   deleteButtonTooltipMessage: l10n.actionRemove,
                   onDeleted: () => notifier.removeBasic(b),
@@ -600,7 +600,7 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
                   prefixIcon: Icon(Icons.add_rounded, size: 18, color: c.textTertiary),
                   prefixIconConstraints: const BoxConstraints(minWidth: 28),
                 ),
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 14.5),
                 onSubmitted: _add,
               ),
             ),

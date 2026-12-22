@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../utils/ingredient_utils.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 class ManageShoppingCategoriesScreen extends ConsumerStatefulWidget {
   const ManageShoppingCategoriesScreen({super.key});
@@ -37,8 +38,9 @@ class _ManageShoppingCategoriesScreenState extends ConsumerState<ManageShoppingC
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsShoppingCategories),
+      appBar: touchAppBar(
+        context,
+        l10n.settingsShoppingCategories,
         bottom: Responsive.capTabBar(
           context,
           maxWidth: Responsive.settingsGridMaxWidth,
@@ -225,18 +227,9 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
                         child: Center(child: Text(emoji, style: const TextStyle(fontSize: 18))),
                       ),
                       const SizedBox(width: 12),
-                      // Name + priority
+                      // Name
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(displayName, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
-                            Text(
-                              l10n.shoppingPriority(index + 1),
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                            ),
-                          ],
-                        ),
+                        child: Text(displayName, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
                       ),
                       // Delete button (custom categories only)
                       if (!cat.isDefault)

@@ -9946,10 +9946,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nameTooShort => 'Имя должно быть не менее 2 символов';
 
   @override
-  String get communitySection => 'СООБЩЕСТВО';
+  String get communitySection => 'Сообщество';
 
   @override
-  String get subscriptionSection => 'ПОДПИСКА';
+  String get subscriptionSection => 'Подписка';
 
   @override
   String get integrationsSection => 'ИНТЕГРАЦИИ';
@@ -14244,4 +14244,161 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get autoConvertTitle => 'Переводить единицы за меня';
+
+  @override
+  String get restoreAPurchase => 'Восстановить покупку';
+
+  @override
+  String get accountFollowersRow => 'Подписчики';
+
+  @override
+  String get premiumHeadline => 'Ваши рецепты на каждом устройстве';
+
+  @override
+  String premiumPayOnce(String price) {
+    return 'Один платёж $price. Без подписки.';
+  }
+
+  @override
+  String get premiumFreeStays => 'Неограниченное число рецептов в любом случае остаётся бесплатным.';
+
+  @override
+  String get familyHeadline => 'Одна кухня, телефон у каждого';
+
+  @override
+  String get familyPitch => 'До 30 человек. Всё всегда совпадает.';
+
+  @override
+  String get familyPitchCookbooks => 'Общие кулинарные книги';
+
+  @override
+  String get familyPitchList => 'Один список покупок';
+
+  @override
+  String get familyPitchPlan => 'Один план питания';
+
+  @override
+  String get familyHaveCode => 'У меня есть код';
+
+  @override
+  String get familyStart => 'Создать семью';
+
+  @override
+  String get familyOwnerWord => 'Владелец';
+
+  @override
+  String get helpSearchHint => 'С чем нужна помощь?';
+
+  @override
+  String get helpGetInTouch => 'Связаться с нами';
+
+  @override
+  String get helpEmailUs => 'Написать нам';
+
+  @override
+  String get helpReportProblem => 'Сообщить о проблеме';
+
+  @override
+  String get helpSuggest => 'Предложить идею';
+
+  @override
+  String get helpSeeAll => 'Все вопросы';
+
+  @override
+  String get helpImportSocial => 'Импорт из Instagram или TikTok';
+
+  @override
+  String get helpMoveDevice => 'Перенести рецепты на новый телефон';
+
+  @override
+  String get transferMoveTitle => 'Перенести на другое устройство';
+
+  @override
+  String get transferOnceNote => 'Один раз копирует рецепты, книги и планы питания.';
+
+  @override
+  String get transferThisHas => 'Мои рецепты на этом устройстве';
+
+  @override
+  String get transferThisHasSub => 'Покажет код для другого устройства';
+
+  @override
+  String get transferThisNew => 'Это новое устройство';
+
+  @override
+  String get transferThisNewSub => 'Введите код или отсканируйте его';
+
+  @override
+  String get transferThisNewSubTyped => 'Введите код с другого устройства';
+
+  @override
+  String get transferStepNote => 'Хотите, чтобы они всегда совпадали? Для этого есть синхронизация Premium.';
+
+  @override
+  String get guidesFastest => 'Самый быстрый способ';
+
+  @override
+  String get guidesFastestBody => 'Откройте рецепт где угодно, нажмите «Поделиться» и выберите Recipe Spellbook.';
+
+  @override
+  String get guidesSocial => 'Соцсети';
+
+  @override
+  String get guidesElse => 'Всё остальное';
+
+  @override
+  String get isbnScanBack => 'Отсканируйте обложку сзади';
+
+  @override
+  String get isbnFitFrame => 'Поместите штрихкод в рамку';
+
+  @override
+  String get isbnTypeInstead => 'Ввести номер вручную';
+
+  @override
+  String get flashLabel => 'Вспышка';
+
+  @override
+  String get nutritionExample => 'Пример, на порцию';
+
+  @override
+  String get nutritionChartRow => 'Диаграмма';
+
+  @override
+  String get nutritionColorsRow => 'Цвета';
+
+  @override
+  String get nutritionShownRow => 'Показываемые вещества';
+
+  @override
+  String get nutritionFillTitle => 'Заполнить недостающую пищевую ценность';
+
+  @override
+  String get nutritionFillSub => 'Для всех рецептов';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ещё $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return 'Нужно: $items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items и ещё $count';
+  }
+
+  @override
+  String get pantryCookHaveThis => 'У меня есть';
+
+  @override
+  String get pantryCookDetails => 'Посмотреть, что нужно';
 }
