@@ -5514,5 +5514,6 @@
   "accountSwitchOtherBody": "Na tym urządzeniu są rzeczy z innego konta, na przykład lista zakupów, zaplanowane posiłki lub spiżarnia.",
   "accountSwitchOtherAdd": "Dodaj je do tego konta",
   "accountSwitchOtherAddDetail": "Staną się Twoje i będą synchronizowane z innymi Twoimi urządzeniami.",
-  "accountSwitchOtherSeparate": "Otrzymasz tu własną bibliotekę. Nic nie zostanie usunięte: pozostałe rzeczy wrócą, gdy ich konto znów się zaloguje."
+  "accountSwitchOtherSeparate": "Otrzymasz tu własną bibliotekę. Nic nie zostanie usunięte: pozostałe rzeczy wrócą, gdy ich konto znów się zaloguje.",
+  "sharedOnlyFirstFile": "Importowany jest tylko pierwszy plik. Udostępnij pozostałe pojedynczo."
 }

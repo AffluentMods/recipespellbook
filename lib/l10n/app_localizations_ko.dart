@@ -14981,4 +14981,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => '이 기기에 나만의 보관함이 생깁니다. 아무것도 삭제되지 않으며, 다른 데이터는 해당 계정이 다시 로그인하면 돌아옵니다.';
+
+  @override
+  String get sharedOnlyFirstFile => '첫 번째 파일만 가져옵니다. 나머지는 하나씩 공유하세요.';
 }

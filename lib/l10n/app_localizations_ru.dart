@@ -15399,4 +15399,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => 'У вас будет здесь своя библиотека. Ничего не удаляется: остальное вернётся, когда тот аккаунт снова войдёт.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Импортируется только первый файл. Остальными поделитесь по одному.';
 }

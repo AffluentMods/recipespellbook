@@ -25926,6 +25926,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You get a library of your own here. Nothing is deleted: the other things come back when their account signs in again.'**
   String get accountSwitchOtherSeparate;
+
+  /// Shown when several files (not photos) are shared to the app at once; only the first is imported
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first file is imported. Share the others one at a time.'**
+  String get sharedOnlyFirstFile;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

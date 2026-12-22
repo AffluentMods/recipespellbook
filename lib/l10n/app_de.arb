@@ -5076,5 +5076,6 @@
   "accountSwitchOtherBody": "Auf diesem Gerät sind Sachen von einem anderen Konto, zum Beispiel eine Einkaufsliste, geplante Mahlzeiten oder ein Vorrat.",
   "accountSwitchOtherAdd": "Zu diesem Konto hinzufügen",
   "accountSwitchOtherAddDetail": "Sie werden zu deinen eigenen und mit deinen anderen Geräten synchronisiert.",
-  "accountSwitchOtherSeparate": "Du bekommst hier eine eigene Sammlung. Nichts wird gelöscht: Die anderen Sachen sind wieder da, wenn sich ihr Konto wieder anmeldet."
+  "accountSwitchOtherSeparate": "Du bekommst hier eine eigene Sammlung. Nichts wird gelöscht: Die anderen Sachen sind wieder da, wenn sich ihr Konto wieder anmeldet.",
+  "sharedOnlyFirstFile": "Nur die erste Datei wird importiert. Teile die anderen einzeln."
 }

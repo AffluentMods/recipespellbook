@@ -5514,5 +5514,6 @@
   "accountSwitchOtherBody": "この端末には、買い物リスト、予定した食事、食材の在庫など、別のアカウントのデータがあります。",
   "accountSwitchOtherAdd": "このアカウントに追加する",
   "accountSwitchOtherAddDetail": "自分のデータになり、他の端末と同期されます。",
-  "accountSwitchOtherSeparate": "この端末に自分専用のライブラリができます。何も削除されません。元のデータは、そのアカウントで再びサインインすると戻ります。"
+  "accountSwitchOtherSeparate": "この端末に自分専用のライブラリができます。何も削除されません。元のデータは、そのアカウントで再びサインインすると戻ります。",
+  "sharedOnlyFirstFile": "最初のファイルのみインポートします。残りは1つずつ共有してください。"
 }

@@ -4538,5 +4538,6 @@
   "accountSwitchOtherBody": "Su questo dispositivo ci sono cose di un altro account, come una lista della spesa, pasti pianificati o una dispensa.",
   "accountSwitchOtherAdd": "Aggiungile a questo account",
   "accountSwitchOtherAddDetail": "Diventano tue e si sincronizzano con gli altri tuoi dispositivi.",
-  "accountSwitchOtherSeparate": "Avrai qui una raccolta tutta tua. Non viene eliminato nulla: le altre cose tornano quando il loro account accede di nuovo."
+  "accountSwitchOtherSeparate": "Avrai qui una raccolta tutta tua. Non viene eliminato nulla: le altre cose tornano quando il loro account accede di nuovo.",
+  "sharedOnlyFirstFile": "Viene importato solo il primo file. Condividi gli altri uno alla volta."
 }

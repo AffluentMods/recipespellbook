@@ -15410,4 +15410,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => 'Otrzymasz tu własną bibliotekę. Nic nie zostanie usunięte: pozostałe rzeczy wrócą, gdy ich konto znów się zaloguje.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Importowany jest tylko pierwszy plik. Udostępnij pozostałe pojedynczo.';
 }

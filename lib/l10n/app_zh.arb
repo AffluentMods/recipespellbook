@@ -5514,5 +5514,6 @@
   "accountSwitchOtherBody": "本设备上有另一个账号的内容，例如购物清单、计划的餐食或食材库存。",
   "accountSwitchOtherAdd": "添加到此账号",
   "accountSwitchOtherAddDetail": "它们会成为您自己的内容，并与您的其他设备同步。",
-  "accountSwitchOtherSeparate": "您会在这里拥有自己的资料库。不会删除任何内容：该账号再次登录后，其他内容会重新出现。"
+  "accountSwitchOtherSeparate": "您会在这里拥有自己的资料库。不会删除任何内容：该账号再次登录后，其他内容会重新出现。",
+  "sharedOnlyFirstFile": "仅导入第一个文件。请逐个分享其余文件。"
 }

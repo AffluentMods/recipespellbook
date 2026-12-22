@@ -14953,4 +14953,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => 'この端末に自分専用のライブラリができます。何も削除されません。元のデータは、そのアカウントで再びサインインすると戻ります。';
+
+  @override
+  String get sharedOnlyFirstFile => '最初のファイルのみインポートします。残りは1つずつ共有してください。';
 }

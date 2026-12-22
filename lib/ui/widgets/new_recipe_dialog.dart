@@ -280,6 +280,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     ];
     if (shared.paths.isNotEmpty && photos.isEmpty) {
       final path = shared.paths.first;
+      if (shared.paths.length > 1) AppSnackbar.info(context, AppLocalizations.of(context)!.sharedOnlyFirstFile);
       return _importPickedFile(p.basename(path), path: path);
     }
     if (photos.isNotEmpty) {

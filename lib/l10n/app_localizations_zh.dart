@@ -14949,4 +14949,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => '您会在这里拥有自己的资料库。不会删除任何内容：该账号再次登录后，其他内容会重新出现。';
+
+  @override
+  String get sharedOnlyFirstFile => '仅导入第一个文件。请逐个分享其余文件。';
 }

@@ -5514,5 +5514,6 @@
   "accountSwitchOtherBody": "이 기기에 장보기 목록, 계획한 식사, 식료품 보관함 등 다른 계정의 데이터가 있습니다.",
   "accountSwitchOtherAdd": "이 계정에 추가",
   "accountSwitchOtherAddDetail": "내 데이터가 되어 다른 기기와 동기화됩니다.",
-  "accountSwitchOtherSeparate": "이 기기에 나만의 보관함이 생깁니다. 아무것도 삭제되지 않으며, 다른 데이터는 해당 계정이 다시 로그인하면 돌아옵니다."
+  "accountSwitchOtherSeparate": "이 기기에 나만의 보관함이 생깁니다. 아무것도 삭제되지 않으며, 다른 데이터는 해당 계정이 다시 로그인하면 돌아옵니다.",
+  "sharedOnlyFirstFile": "첫 번째 파일만 가져옵니다. 나머지는 하나씩 공유하세요."
 }

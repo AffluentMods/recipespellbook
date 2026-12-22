@@ -4539,5 +4539,6 @@
   "accountSwitchOtherBody": "Cet appareil contient des éléments d'un autre compte, comme une liste de courses, des repas prévus ou un garde-manger.",
   "accountSwitchOtherAdd": "Les ajouter à ce compte",
   "accountSwitchOtherAddDetail": "Ils deviennent les vôtres et se synchronisent avec vos autres appareils.",
-  "accountSwitchOtherSeparate": "Vous aurez ici votre propre collection. Rien n'est supprimé : le reste revient quand l'autre compte se reconnecte."
+  "accountSwitchOtherSeparate": "Vous aurez ici votre propre collection. Rien n'est supprimé : le reste revient quand l'autre compte se reconnecte.",
+  "sharedOnlyFirstFile": "Seul le premier fichier est importé. Partagez les autres un par un."
 }

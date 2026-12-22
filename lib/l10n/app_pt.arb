@@ -5514,5 +5514,6 @@
   "accountSwitchOtherBody": "Há coisas de outra conta neste aparelho, como uma lista de compras, refeições planejadas ou uma despensa.",
   "accountSwitchOtherAdd": "Adicionar a esta conta",
   "accountSwitchOtherAddDetail": "Elas passam a ser suas e são sincronizadas com seus outros aparelhos.",
-  "accountSwitchOtherSeparate": "Você terá aqui uma coleção só sua. Nada é apagado: as outras coisas voltam quando a conta delas entrar de novo."
+  "accountSwitchOtherSeparate": "Você terá aqui uma coleção só sua. Nada é apagado: as outras coisas voltam quando a conta delas entrar de novo.",
+  "sharedOnlyFirstFile": "Apenas o primeiro arquivo é importado. Compartilhe os outros um de cada vez."
 }

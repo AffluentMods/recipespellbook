@@ -15151,4 +15151,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => 'Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere dingen komen terug als dat account weer inlogt.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Alleen het eerste bestand wordt geïmporteerd. Deel de andere een voor een.';
 }

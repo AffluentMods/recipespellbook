@@ -15146,4 +15146,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountSwitchOtherSeparate => 'Vous aurez ici votre propre collection. Rien n\'est supprimé : le reste revient quand l\'autre compte se reconnecte.';
+
+  @override
+  String get sharedOnlyFirstFile => 'Seul le premier fichier est importé. Partagez les autres un par un.';
 }

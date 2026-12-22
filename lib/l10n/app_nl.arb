@@ -5514,5 +5514,6 @@
   "accountSwitchOtherBody": "Op dit apparaat staan dingen van een ander account, zoals een boodschappenlijst, geplande maaltijden of een voorraad.",
   "accountSwitchOtherAdd": "Aan dit account toevoegen",
   "accountSwitchOtherAddDetail": "Ze worden van jou en synchroniseren met je andere apparaten.",
-  "accountSwitchOtherSeparate": "Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere dingen komen terug als dat account weer inlogt."
+  "accountSwitchOtherSeparate": "Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere dingen komen terug als dat account weer inlogt.",
+  "sharedOnlyFirstFile": "Alleen het eerste bestand wordt geïmporteerd. Deel de andere een voor een."
 }

@@ -10251,5 +10251,9 @@
   "accountSwitchOtherSeparate": "You get a library of your own here. Nothing is deleted: the other things come back when their account signs in again.",
   "@accountSwitchOtherSeparate": {
     "description": "Explains accountSwitchSeparate when there are no recipes, but other things"
+  },
+  "sharedOnlyFirstFile": "Only the first file is imported. Share the others one at a time.",
+  "@sharedOnlyFirstFile": {
+    "description": "Shown when several files (not photos) are shared to the app at once; only the first is imported"
   }
 }
