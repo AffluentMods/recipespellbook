@@ -5259,5 +5259,20 @@
   "pantryCookHaveThis": "我有这个",
   "pantryCookDetails": "查看还缺什么",
   "plannerSetTime": "设置时间",
-  "settingsLightOrDark": "浅色或深色"
+  "settingsLightOrDark": "浅色或深色",
+  "allergyNothingFound": "未发现您的过敏原。请务必查看标签。",
+  "allergyNotChecked": "无法检查此食谱的过敏原。请自行查看食材和标签。",
+  "allergyPartlyChecked": "部分食材无法检查。",
+  "barcodeAllergyContains": "含有:{allergens}",
+  "barcodeAllergyTraces": "可能含有微量:{allergens}",
+  "barcodeAllergyNone": "未列出您的过敏原。请查看标签确认。",
+  "barcodeAllergyUnknown": "没有此产品的过敏原信息。请查看标签。",
+  "shoppingFavoriteAdd": "添加到收藏",
+  "shoppingFavoriteRemove": "从收藏中移除",
+  "shoppingFavoritesEmpty": "给清单中的物品加星标,即可在此一键添加。",
+  "shoppingRepeat": "重复",
+  "shoppingRepeatNever": "从不",
+  "shoppingRepeatEvery": "{count, plural, =1{每天} other{每{count}天}}",
+  "shoppingRepeatAdded": "{count, plural, other{已添加{count}个重复物品}}",
+  "shoppingItemNote": "备注"
 }

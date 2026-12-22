@@ -5259,5 +5259,20 @@
   "pantryCookHaveThis": "持っています",
   "pantryCookDetails": "必要なものを見る",
   "plannerSetTime": "時刻を設定",
-  "settingsLightOrDark": "ライト / ダーク"
+  "settingsLightOrDark": "ライト / ダーク",
+  "allergyNothingFound": "登録したアレルゲンは見つかりませんでした。必ずラベルを確認してください。",
+  "allergyNotChecked": "このレシピのアレルギーは確認できませんでした。材料とラベルをご自身で確認してください。",
+  "allergyPartlyChecked": "確認できなかった材料があります。",
+  "barcodeAllergyContains": "含まれるアレルゲン: {allergens}",
+  "barcodeAllergyTraces": "微量に含まれる可能性: {allergens}",
+  "barcodeAllergyNone": "登録したアレルゲンの記載はありません。念のためラベルを確認してください。",
+  "barcodeAllergyUnknown": "この商品のアレルゲン情報はありません。ラベルを確認してください。",
+  "shoppingFavoriteAdd": "お気に入りに追加",
+  "shoppingFavoriteRemove": "お気に入りから削除",
+  "shoppingFavoritesEmpty": "リストの品目に星を付けると、ここからワンタップで追加できます。",
+  "shoppingRepeat": "繰り返し",
+  "shoppingRepeatNever": "しない",
+  "shoppingRepeatEvery": "{count, plural, =1{毎日} other{{count}日ごと}}",
+  "shoppingRepeatAdded": "{count, plural, other{繰り返しの品目を{count}件追加しました}}",
+  "shoppingItemNote": "メモ"
 }

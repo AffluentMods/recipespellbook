@@ -4821,5 +4821,20 @@
   "pantryCookHaveThis": "Habe ich",
   "pantryCookDetails": "Anzeigen, was fehlt",
   "plannerSetTime": "Uhrzeit wählen",
-  "settingsLightOrDark": "Hell oder dunkel"
+  "settingsLightOrDark": "Hell oder dunkel",
+  "allergyNothingFound": "Keines deiner Allergene gefunden. Prüfe trotzdem immer die Etiketten.",
+  "allergyNotChecked": "Dieses Rezept konnte nicht auf Allergene geprüft werden. Lies die Zutaten und Etiketten selbst.",
+  "allergyPartlyChecked": "Einige Zutaten konnten nicht geprüft werden.",
+  "barcodeAllergyContains": "Enthält {allergens}",
+  "barcodeAllergyTraces": "Kann Spuren enthalten von: {allergens}",
+  "barcodeAllergyNone": "Keines deiner Allergene ist angegeben. Prüfe zur Sicherheit das Etikett.",
+  "barcodeAllergyUnknown": "Keine Allergenangaben zu diesem Produkt. Prüfe das Etikett.",
+  "shoppingFavoriteAdd": "Zu Favoriten hinzufügen",
+  "shoppingFavoriteRemove": "Aus Favoriten entfernen",
+  "shoppingFavoritesEmpty": "Markiere einen Artikel auf deiner Liste mit einem Stern, dann kannst du ihn hier mit einem Tipp hinzufügen.",
+  "shoppingRepeat": "Wiederholen",
+  "shoppingRepeatNever": "Nie",
+  "shoppingRepeatEvery": "{count, plural, =1{Jeden Tag} other{Alle {count} Tage}}",
+  "shoppingRepeatAdded": "{count, plural, =1{1 wiederkehrender Artikel hinzugefügt} other{{count} wiederkehrende Artikel hinzugefügt}}",
+  "shoppingItemNote": "Notiz"
 }

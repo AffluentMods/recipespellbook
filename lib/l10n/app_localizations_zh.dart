@@ -13986,4 +13986,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get allergyNothingFound => '未发现您的过敏原。请务必查看标签。';
+
+  @override
+  String get allergyNotChecked => '无法检查此食谱的过敏原。请自行查看食材和标签。';
+
+  @override
+  String get allergyPartlyChecked => '部分食材无法检查。';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return '含有:$allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return '可能含有微量:$allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => '未列出您的过敏原。请查看标签确认。';
+
+  @override
+  String get barcodeAllergyUnknown => '没有此产品的过敏原信息。请查看标签。';
+
+  @override
+  String get shoppingFavoriteAdd => '添加到收藏';
+
+  @override
+  String get shoppingFavoriteRemove => '从收藏中移除';
+
+  @override
+  String get shoppingFavoritesEmpty => '给清单中的物品加星标,即可在此一键添加。';
+
+  @override
+  String get shoppingRepeat => '重复';
+
+  @override
+  String get shoppingRepeatNever => '从不';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '每$count天',
+      one: '每天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加$count个重复物品',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => '备注';
 }

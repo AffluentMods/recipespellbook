@@ -14161,4 +14161,69 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Hell oder dunkel';
+
+  @override
+  String get allergyNothingFound => 'Keines deiner Allergene gefunden. Prüfe trotzdem immer die Etiketten.';
+
+  @override
+  String get allergyNotChecked => 'Dieses Rezept konnte nicht auf Allergene geprüft werden. Lies die Zutaten und Etiketten selbst.';
+
+  @override
+  String get allergyPartlyChecked => 'Einige Zutaten konnten nicht geprüft werden.';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return 'Enthält $allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return 'Kann Spuren enthalten von: $allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => 'Keines deiner Allergene ist angegeben. Prüfe zur Sicherheit das Etikett.';
+
+  @override
+  String get barcodeAllergyUnknown => 'Keine Allergenangaben zu diesem Produkt. Prüfe das Etikett.';
+
+  @override
+  String get shoppingFavoriteAdd => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get shoppingFavoriteRemove => 'Aus Favoriten entfernen';
+
+  @override
+  String get shoppingFavoritesEmpty => 'Markiere einen Artikel auf deiner Liste mit einem Stern, dann kannst du ihn hier mit einem Tipp hinzufügen.';
+
+  @override
+  String get shoppingRepeat => 'Wiederholen';
+
+  @override
+  String get shoppingRepeatNever => 'Nie';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Tage',
+      one: 'Jeden Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wiederkehrende Artikel hinzugefügt',
+      one: '1 wiederkehrender Artikel hinzugefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => 'Notiz';
 }

@@ -24396,6 +24396,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light or dark'**
   String get settingsLightOrDark;
+
+  /// Shown on a recipe when none of the allergies of the user were found in it.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your allergens found. Always check the labels.'**
+  String get allergyNothingFound;
+
+  /// Shown on a recipe whose ingredients the app cannot read, so it cannot say anything about allergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies could not be checked for this recipe. Read the ingredients and labels yourself.'**
+  String get allergyNotChecked;
+
+  /// Added to an allergy warning when some lines of the recipe could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Some ingredients could not be checked.'**
+  String get allergyPartlyChecked;
+
+  /// Scanned product: allergens of the user it contains.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains {allergens}'**
+  String barcodeAllergyContains(String allergens);
+
+  /// Scanned product: allergens of the user it may contain traces of.
+  ///
+  /// In en, this message translates to:
+  /// **'May contain traces of {allergens}'**
+  String barcodeAllergyTraces(String allergens);
+
+  /// Scanned product: it lists none of the allergens of the user.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your allergens are listed. Check the label to be sure.'**
+  String get barcodeAllergyNone;
+
+  /// Scanned product: there is no allergen information about it.
+  ///
+  /// In en, this message translates to:
+  /// **'No allergen information for this product. Check the label.'**
+  String get barcodeAllergyUnknown;
+
+  /// Button: make a shopping item a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get shoppingFavoriteAdd;
+
+  /// Button: a shopping item is no longer a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get shoppingFavoriteRemove;
+
+  /// Empty state of the favorite shopping items sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Star an item on your list, and it will be here to add in one tap.'**
+  String get shoppingFavoritesEmpty;
+
+  /// Label of the choice how often a favorite item is put back on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get shoppingRepeat;
+
+  /// The favorite item does not repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get shoppingRepeatNever;
+
+  /// How often a favorite item is put back on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every day} other{Every {count} days}}'**
+  String shoppingRepeatEvery(int count);
+
+  /// Message after repeating items that were due were put on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 repeating item added} other{{count} repeating items added}}'**
+  String shoppingRepeatAdded(int count);
+
+  /// Field for a note on a shopping item.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get shoppingItemNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

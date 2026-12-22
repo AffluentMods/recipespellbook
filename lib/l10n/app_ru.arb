@@ -5259,5 +5259,20 @@
   "pantryCookHaveThis": "У меня есть",
   "pantryCookDetails": "Посмотреть, что нужно",
   "plannerSetTime": "Выбрать время",
-  "settingsLightOrDark": "Светлая или тёмная"
+  "settingsLightOrDark": "Светлая или тёмная",
+  "allergyNothingFound": "Ваши аллергены не найдены. Всегда проверяйте этикетки.",
+  "allergyNotChecked": "Не удалось проверить этот рецепт на аллергены. Прочитайте состав и этикетки сами.",
+  "allergyPartlyChecked": "Некоторые ингредиенты не удалось проверить.",
+  "barcodeAllergyContains": "Содержит: {allergens}",
+  "barcodeAllergyTraces": "Может содержать следы: {allergens}",
+  "barcodeAllergyNone": "Ваши аллергены не указаны. На всякий случай проверьте этикетку.",
+  "barcodeAllergyUnknown": "Нет данных об аллергенах этого продукта. Проверьте этикетку.",
+  "shoppingFavoriteAdd": "Добавить в избранное",
+  "shoppingFavoriteRemove": "Удалить из избранного",
+  "shoppingFavoritesEmpty": "Отметьте товар в списке звёздочкой, и его можно будет добавить отсюда одним касанием.",
+  "shoppingRepeat": "Повторять",
+  "shoppingRepeatNever": "Никогда",
+  "shoppingRepeatEvery": "{count, plural, one{Каждый {count} день} few{Каждые {count} дня} many{Каждые {count} дней} other{Каждые {count} дня}}",
+  "shoppingRepeatAdded": "{count, plural, one{Добавлен {count} повторяющийся товар} few{Добавлено {count} повторяющихся товара} many{Добавлено {count} повторяющихся товаров} other{Добавлено {count} повторяющегося товара}}",
+  "shoppingItemNote": "Заметка"
 }

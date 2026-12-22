@@ -13,6 +13,7 @@ import '../../../utils/recipe_similarity.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/text_normalize.dart';
+import '../../widgets/allergy_banner.dart' show AllergyMark;
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/recipe_image.dart';
@@ -955,6 +956,7 @@ class _SearchResultCard extends ConsumerWidget {
                     ],
                   ),
                 ),
+                AllergyMark(recipeId: recipe.id, size: 18, padding: const EdgeInsets.only(left: Space.sm)),
                 if (recipe.isFavorite)
                   Padding(
                     padding: const EdgeInsets.only(left: Space.sm),

@@ -19,6 +19,7 @@ import '../../../services/shopping_list_generator.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
+import '../../widgets/allergy_banner.dart' show AllergyMark;
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/color_picker_dialog.dart';
@@ -1234,6 +1235,12 @@ class _CompactMealCard extends ConsumerWidget {
                     ),
                   ),
                 ),
+                AllergyMark(
+                  recipeId: plan.recipe?.id,
+                  size: 14,
+                  padding: const EdgeInsets.only(left: 4),
+                  tooltip: false,
+                ),
                 if (people != null) ...[
                   const SizedBox(width: 4),
                   PlannedServingsBadge(people: people, color: context.appColors.accent),
@@ -1801,6 +1808,12 @@ class _MonthChip extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
+          ),
+          AllergyMark(
+            recipeId: plan.recipe?.id,
+            size: 10,
+            padding: const EdgeInsets.only(left: 2),
+            tooltip: false,
           ),
           if (people != null) ...[
             const SizedBox(width: 2),
@@ -2681,6 +2694,13 @@ class _MealBlock extends ConsumerWidget {
                             ],
                           ],
                         ),
+                      ),
+                      AllergyMark(
+                        recipeId: r?.id,
+                        size: 18,
+                        color: onColor,
+                        padding: const EdgeInsets.only(left: 8),
+                        tooltip: false,
                       ),
                       const SizedBox(width: 12),
                       ClipRRect(
