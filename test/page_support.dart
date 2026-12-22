@@ -38,11 +38,11 @@ Future<void> loadRoboto() async {
   if (root == null) return;
   final loader = FontLoader('Roboto');
   for (final style in ['Regular', 'Medium', 'Bold']) {
-    final file = File('$root/bin/cache/artifacts/material_fonts/roboto-${style.toLowerCase()}.ttf');
+    final file = File('$root/bin/cache/artifacts/material_fonts/Roboto-$style.ttf');
     if (file.existsSync()) loader.addFont(file.readAsBytes().then((b) => ByteData.sublistView(b)));
   }
   await loader.load();
-  final icons = File('$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf');
+  final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     await (FontLoader('MaterialIcons')..addFont(icons.readAsBytes().then((b) => ByteData.sublistView(b)))).load();
   }

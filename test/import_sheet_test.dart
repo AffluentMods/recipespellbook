@@ -454,7 +454,8 @@ void main() {
       expect(previewOpen(), isFalse);
       expect(sheetMessage(tester), startsWith('Failed to import'));
       await clearSnackbar(tester);
-    });
+      // The PDF package refuses to start at all on Linux, before any reader.
+    }, skip: Platform.isLinux);
 
     test('a title alone is not a recipe, whatever comes with it', () {
       final bare = recipe('Sunday vibes', ingredients: [], instructions: [])
