@@ -13756,4 +13756,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get translationFailed => 'Kan het recept niet vertalen. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String recipeTimePrep(String time) {
+    return '$time voorbereiding';
+  }
+
+  @override
+  String recipeTimeCook(String time) {
+    return '$time kooktijd';
+  }
+
+  @override
+  String get cookingNextStep => 'Volgende stap';
+
+  @override
+  String cookingUpNext(String step) {
+    return 'Daarna: $step';
+  }
 }

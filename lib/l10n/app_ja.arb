@@ -5141,5 +5141,9 @@
   "saveTranslationConfirmTitle": "翻訳を保存しますか？",
   "saveTranslationConfirmMessage": "ライブラリ内の元のレシピテキストが{language}の翻訳に置き換わります。",
   "translationSaved": "翻訳をレシピに保存しました",
-  "translationFailed": "レシピを翻訳できませんでした。接続を確認してもう一度お試しください。"
+  "translationFailed": "レシピを翻訳できませんでした。接続を確認してもう一度お試しください。",
+  "recipeTimePrep": "下準備 {time}",
+  "recipeTimeCook": "調理 {time}",
+  "cookingNextStep": "次の手順",
+  "cookingUpNext": "次: {step}"
 }

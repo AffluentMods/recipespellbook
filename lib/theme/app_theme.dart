@@ -92,6 +92,7 @@ class AppTheme {
       onAccent: onPrimary,
       surface: palette.background,
       card: elevatedSurface,
+      fill: palette.secondaryContainer,
       onSurface: palette.onSurface,
       destructive: readableOn(
         isDark ? const Color(0xFFF2857E) : const Color(0xFFB3261E),

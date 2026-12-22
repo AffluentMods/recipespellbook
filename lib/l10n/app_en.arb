@@ -8394,5 +8394,36 @@
     }
   },
   "translationSaved": "Translation saved to recipe",
-  "translationFailed": "Could not translate recipe. Check your connection and try again."
+  "translationFailed": "Could not translate recipe. Check your connection and try again.",
+  "recipeTimePrep": "{time} prep",
+  "@recipeTimePrep": {
+    "description": "Prep time on the one-line summary under a recipe title, e.g. \"10 min prep\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeTimeCook": "{time} cook",
+  "@recipeTimeCook": {
+    "description": "Cooking time on the one-line summary under a recipe title, e.g. \"25 min cook\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cookingNextStep": "Next step",
+  "@cookingNextStep": {
+    "description": "Large button in cooking mode that moves to the next step."
+  },
+  "cookingUpNext": "Next: {step}",
+  "@cookingUpNext": {
+    "description": "Preview of the following step in cooking mode.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  }
 }

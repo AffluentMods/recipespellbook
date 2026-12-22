@@ -13744,4 +13744,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get translationFailed => 'Impossible de traduire la recette. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String recipeTimePrep(String time) {
+    return '$time de préparation';
+  }
+
+  @override
+  String recipeTimeCook(String time) {
+    return '$time de cuisson';
+  }
+
+  @override
+  String get cookingNextStep => 'Étape suivante';
+
+  @override
+  String cookingUpNext(String step) {
+    return 'Ensuite : $step';
+  }
 }

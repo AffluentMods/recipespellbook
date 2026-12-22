@@ -13990,4 +13990,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get translationFailed => 'Не удалось перевести рецепт. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String recipeTimePrep(String time) {
+    return '$time подготовка';
+  }
+
+  @override
+  String recipeTimeCook(String time) {
+    return '$time готовка';
+  }
+
+  @override
+  String get cookingNextStep => 'Следующий шаг';
+
+  @override
+  String cookingUpNext(String step) {
+    return 'Далее: $step';
+  }
 }

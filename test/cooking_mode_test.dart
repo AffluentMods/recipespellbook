@@ -127,14 +127,14 @@ void main() {
     await _open(tester, db);
 
     // Step 1 names no time.
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.byIcon(Icons.timer_outlined), findsOneWidget, reason: 'only the timer button of the bar');
     await tester.tap(find.byTooltip('Next'));
     await _settle(tester, rounds: 2);
-    expect(find.byTooltip('Start a 30 sec timer'), findsOneWidget);
+    expect(find.text('Start a 30 sec timer'), findsOneWidget);
     await tester.tap(find.byTooltip('Next'));
     await _settle(tester, rounds: 2);
 
-    await tester.tap(find.widgetWithText(ActionChip, '10 min'));
+    await tester.tap(find.text('Start a 10 min timer'));
     await _settle(tester, rounds: 1);
     expect(find.text('Step 3 · 10 min'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^(10:00|09:5\d)$')), findsOneWidget);

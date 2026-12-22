@@ -5141,5 +5141,9 @@
   "saveTranslationConfirmTitle": "Salvar tradução?",
   "saveTranslationConfirmMessage": "Isso substituirá o texto original da receita na sua biblioteca pela tradução em {language}.",
   "translationSaved": "Tradução salva na receita",
-  "translationFailed": "Não foi possível traduzir a receita. Verifique sua conexão e tente novamente."
+  "translationFailed": "Não foi possível traduzir a receita. Verifique sua conexão e tente novamente.",
+  "recipeTimePrep": "{time} de preparo",
+  "recipeTimeCook": "{time} de cozimento",
+  "cookingNextStep": "Próximo passo",
+  "cookingUpNext": "Depois: {step}"
 }

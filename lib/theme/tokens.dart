@@ -39,6 +39,9 @@ abstract final class Radii {
   static const BorderRadius lgAll = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius xlAll = BorderRadius.all(Radius.circular(xl));
 
+  /// Soft cards on the page.
+  static const BorderRadius cardAll = BorderRadius.all(Radius.circular(18));
+
   /// Top corners only — for surfaces presented as a bottom sheet.
   static const BorderRadius sheetTop = BorderRadius.vertical(
     top: Radius.circular(xxl),

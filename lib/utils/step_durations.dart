@@ -74,12 +74,14 @@ double _amount(RegExpMatch m) {
   return n;
 }
 
-/// Every time [text] names, in seconds, in the order written and each once.
+/// A time inside a step: where it is written and how long it is.
+typedef StepDuration = ({int start, int end, int seconds});
+
+/// Every time [text] names, with its place in the text, in the order written.
 /// "1 hour 30 minutes" and "1h30" are one time of 5,400 seconds; a range
 /// ("10 to 15 minutes") gives its shorter end.
-List<int> stepDurations(String text) {
-  final found = <int>[];
-  var lastEnd = 0;
+List<StepDuration> stepDurationSpans(String text) {
+  final found = <StepDuration>[];
   var lastUnit = 0; // 3 hours, 2 minutes, 1 seconds: smaller ones add on
   for (final m in _time.allMatches(text)) {
     final amount = _amount(m);
@@ -96,19 +98,26 @@ List<int> stepDurations(String text) {
       unit = 1;
     }
     if (seconds <= 0) continue;
-    final addsOn = found.isNotEmpty &&
+    final last = found.lastOrNull;
+    if (last != null &&
         unit < lastUnit &&
-        _joiner.hasMatch(text.substring(lastEnd, m.start));
-    if (addsOn) {
-      found[found.length - 1] += seconds;
+        _joiner.hasMatch(text.substring(last.end, m.start))) {
+      found.last = (
+        start: last.start,
+        end: m.end,
+        seconds: last.seconds + seconds,
+      );
     } else {
-      found.add(seconds);
+      found.add((start: m.start, end: m.end, seconds: seconds));
     }
-    lastEnd = m.end;
     lastUnit = unit;
   }
   return [
-    for (final (i, s) in found.indexed)
-      if (s <= _longest && found.indexOf(s) == i) s,
+    for (final d in found)
+      if (d.seconds <= _longest) d,
   ];
 }
+
+/// The lengths of [stepDurationSpans], each once.
+List<int> stepDurations(String text) =>
+    {for (final d in stepDurationSpans(text)) d.seconds}.toList();

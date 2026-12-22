@@ -5141,5 +5141,9 @@
   "saveTranslationConfirmTitle": "Vertaling opslaan?",
   "saveTranslationConfirmMessage": "Dit vervangt de oorspronkelijke recepttekst in je bibliotheek door de vertaling in {language}.",
   "translationSaved": "Vertaling opgeslagen in recept",
-  "translationFailed": "Kan het recept niet vertalen. Controleer je verbinding en probeer het opnieuw."
+  "translationFailed": "Kan het recept niet vertalen. Controleer je verbinding en probeer het opnieuw.",
+  "recipeTimePrep": "{time} voorbereiding",
+  "recipeTimeCook": "{time} kooktijd",
+  "cookingNextStep": "Volgende stap",
+  "cookingUpNext": "Daarna: {step}"
 }

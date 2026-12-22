@@ -671,7 +671,7 @@ void main() {
       await closeScreenAndDb(tester, container, db);
     });
 
-    testWidgets('always shows Translate recipe button even when recipe matches app language', (tester) async {
+    testWidgets('keeps Translate recipe in the menu when the recipe matches the app language', (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -698,8 +698,14 @@ void main() {
       );
       await pumpRounds(tester, rounds: 8);
 
-      // App is English, recipe is English -> still shows Translate recipe button.
+      // App is English, recipe is English: nothing on the page, one tap away
+      // in the menu.
+      expect(find.text('Translate recipe'), findsNothing);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await pumpRounds(tester, rounds: 3);
       expect(find.text('Translate recipe'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 1100));
+      await pumpRounds(tester, rounds: 3);
 
       await closeScreenAndDb(tester, container, db);
     });

@@ -13573,4 +13573,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get translationFailed => '无法翻译食谱。请检查网络连接后重试。';
+
+  @override
+  String recipeTimePrep(String time) {
+    return '准备 $time';
+  }
+
+  @override
+  String recipeTimeCook(String time) {
+    return '烹饪 $time';
+  }
+
+  @override
+  String get cookingNextStep => '下一步';
+
+  @override
+  String cookingUpNext(String step) {
+    return '接下来：$step';
+  }
 }

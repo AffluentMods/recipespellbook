@@ -5141,5 +5141,9 @@
   "saveTranslationConfirmTitle": "번역을 저장할까요?",
   "saveTranslationConfirmMessage": "라이브러리의 원래 레시피 텍스트가 {language} 번역으로 대체됩니다.",
   "translationSaved": "번역이 레시피에 저장되었습니다",
-  "translationFailed": "레시피를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+  "translationFailed": "레시피를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+  "recipeTimePrep": "준비 {time}",
+  "recipeTimeCook": "조리 {time}",
+  "cookingNextStep": "다음 단계",
+  "cookingUpNext": "다음: {step}"
 }

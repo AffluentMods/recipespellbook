@@ -4703,5 +4703,9 @@
   "saveTranslationConfirmTitle": "Übersetzung speichern?",
   "saveTranslationConfirmMessage": "Dadurch wird der ursprüngliche Rezepttext in deiner Bibliothek durch die Übersetzung in {language} ersetzt.",
   "translationSaved": "Übersetzung im Rezept gespeichert",
-  "translationFailed": "Rezept konnte nicht übersetzt werden. Prüfe deine Verbindung und versuche es erneut."
+  "translationFailed": "Rezept konnte nicht übersetzt werden. Prüfe deine Verbindung und versuche es erneut.",
+  "recipeTimePrep": "{time} Vorbereitung",
+  "recipeTimeCook": "{time} Kochzeit",
+  "cookingNextStep": "Nächster Schritt",
+  "cookingUpNext": "Danach: {step}"
 }

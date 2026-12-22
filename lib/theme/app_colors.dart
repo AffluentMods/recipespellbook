@@ -40,6 +40,12 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Page background.
   final Color surface;
 
+  /// A soft card on the page: no outline, no shadow.
+  final Color card;
+
+  /// Quiet fill: chips, secondary buttons, empty photo slots.
+  final Color fill;
+
   /// Grouping containers (cards, sections) — a step up from [surface].
   final Color surfaceRaised;
 
@@ -71,6 +77,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accentText,
     required this.positive,
     required this.surface,
+    required this.card,
+    required this.fill,
     required this.surfaceRaised,
     required this.surfaceHigh,
     required this.textPrimary,
@@ -91,8 +99,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required Color onSurface,
     required Color destructive,
     Color? card,
+    Color? fill,
   }) {
-    final grounds = [surface, card ?? surface];
+    final grounds = [surface, ?card, ?fill];
     final muted = mutedText(onSurface, grounds);
     return AppColors(
       accent: accent,
@@ -109,6 +118,8 @@ class AppColors extends ThemeExtension<AppColors> {
         grounds,
       ),
       surface: surface,
+      card: card ?? surface,
+      fill: fill ?? _shiftLightness(surface, brightness, 0.05),
       surfaceRaised: _shiftLightness(surface, brightness, 0.05),
       surfaceHigh: _shiftLightness(surface, brightness, 0.10),
       textPrimary: onSurface,
@@ -142,6 +153,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? accentText,
     Color? positive,
     Color? surface,
+    Color? card,
+    Color? fill,
     Color? surfaceRaised,
     Color? surfaceHigh,
     Color? textPrimary,
@@ -157,6 +170,8 @@ class AppColors extends ThemeExtension<AppColors> {
       accentText: accentText ?? this.accentText,
       positive: positive ?? this.positive,
       surface: surface ?? this.surface,
+      card: card ?? this.card,
+      fill: fill ?? this.fill,
       surfaceRaised: surfaceRaised ?? this.surfaceRaised,
       surfaceHigh: surfaceHigh ?? this.surfaceHigh,
       textPrimary: textPrimary ?? this.textPrimary,
@@ -178,6 +193,8 @@ class AppColors extends ThemeExtension<AppColors> {
       accentText: l(accentText, other.accentText),
       positive: l(positive, other.positive),
       surface: l(surface, other.surface),
+      card: l(card, other.card),
+      fill: l(fill, other.fill),
       surfaceRaised: l(surfaceRaised, other.surfaceRaised),
       surfaceHigh: l(surfaceHigh, other.surfaceHigh),
       textPrimary: l(textPrimary, other.textPrimary),

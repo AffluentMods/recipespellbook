@@ -13605,4 +13605,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get translationFailed => '레시피를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String recipeTimePrep(String time) {
+    return '준비 $time';
+  }
+
+  @override
+  String recipeTimeCook(String time) {
+    return '조리 $time';
+  }
+
+  @override
+  String get cookingNextStep => '다음 단계';
+
+  @override
+  String cookingUpNext(String step) {
+    return '다음: $step';
+  }
 }

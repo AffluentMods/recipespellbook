@@ -23688,6 +23688,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not translate recipe. Check your connection and try again.'**
   String get translationFailed;
+
+  /// Prep time on the one-line summary under a recipe title, e.g. "10 min prep".
+  ///
+  /// In en, this message translates to:
+  /// **'{time} prep'**
+  String recipeTimePrep(String time);
+
+  /// Cooking time on the one-line summary under a recipe title, e.g. "25 min cook".
+  ///
+  /// In en, this message translates to:
+  /// **'{time} cook'**
+  String recipeTimeCook(String time);
+
+  /// Large button in cooking mode that moves to the next step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get cookingNextStep;
+
+  /// Preview of the following step in cooking mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {step}'**
+  String cookingUpNext(String step);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
