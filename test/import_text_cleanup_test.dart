@@ -673,6 +673,10 @@ void main() {
       return watch.elapsed;
     }
 
+    // About 5 seconds on a computer of our own. GitHub's are shared and can take
+    // more than twice that. This is here to catch a runaway, not a slow computer.
+    const slowest = Duration(seconds: 40);
+
     test('very long lines are read quickly', () {
       final longLines = [
         times(4000, 'Home'),
@@ -700,8 +704,8 @@ void main() {
         'Cook time: ${times(4000, '1 h 30')}',
         times(4000, '1 h 30,'),
       ].join('\n');
-      expect(timeToRead(longLines), lessThan(const Duration(seconds: 10)));
-    });
+      expect(timeToRead(longLines), lessThan(slowest));
+    }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('very long texts are read quickly', () {
       final manyLines = [
@@ -710,7 +714,7 @@ void main() {
         times(4000, 'Prep Time', '\n'),
         times(4000, 'Servings', '\n\n\n'),
       ].join('\n');
-      expect(timeToRead(manyLines), lessThan(const Duration(seconds: 10)));
-    });
+      expect(timeToRead(manyLines), lessThan(slowest));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   });
 }
