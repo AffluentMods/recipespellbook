@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/device_storage.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import 'connection.dart' as connection;
 import 'database.dart';
@@ -32,6 +35,7 @@ abstract final class SafetyCopies {
     if (kIsWeb) return null;
     final folder = Directory(p.join((await getApplicationSupportDirectory()).path, 'safety_copies'));
     await folder.create(recursive: true);
+    unawaited(DeviceStorage.keepOutOfDeviceBackup(folder.path));
     return folder;
   }
 

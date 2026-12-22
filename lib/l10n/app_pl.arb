@@ -5506,5 +5506,13 @@
   "resetNotSaved": "Nie wszystko udało się zapisać w chmurze. To, co jest tylko na tym urządzeniu, zostałoby utracone.",
   "restorePhotosFailed": "{count, plural, =1{Nie udało się przywrócić 1 zdjęcia.} other{Nie udało się przywrócić {count} zdjęć.}}",
   "restoreDiskFull": "Na tym urządzeniu jest za mało miejsca, więc nic nie zaimportowano. Zwolnij trochę i spróbuj ponownie.",
-  "restoreAlreadyHere": "Wszystko z tej kopii zapasowej już tu jest."
+  "restoreAlreadyHere": "Wszystko z tej kopii zapasowej już tu jest.",
+  "autoBackupMissing": "{count, plural, =1{brakuje 1 zdjęcia} other{brakuje {count} zdjęć}}",
+  "autoBackupIncomplete": "{count, plural, =1{Zapisano, ale brakuje w niej 1 zdjęcia. Utwórz kopię ponownie, gdy będziesz online. Starsze pełne kopie zostają.} other{Zapisano, ale brakuje w niej {count} zdjęć. Utwórz kopię ponownie, gdy będziesz online. Starsze pełne kopie zostają.}}",
+  "safetyCopyUseSync": "Synchronizacja z chmurą jest włączona, więc inne urządzenia też wrócą do tego stanu. To, co dodano od tego czasu, nie zostanie usunięte i wróci przy następnej synchronizacji. Nowsze zmiany z innego urządzenia, których tu jeszcze nie ma, zostaną zachowane.",
+  "accountSwitchOtherTitle": "Czyje to rzeczy?",
+  "accountSwitchOtherBody": "Na tym urządzeniu są rzeczy z innego konta, na przykład lista zakupów, zaplanowane posiłki lub spiżarnia.",
+  "accountSwitchOtherAdd": "Dodaj je do tego konta",
+  "accountSwitchOtherAddDetail": "Staną się Twoje i będą synchronizowane z innymi Twoimi urządzeniami.",
+  "accountSwitchOtherSeparate": "Otrzymasz tu własną bibliotekę. Nic nie zostanie usunięte: pozostałe rzeczy wrócą, gdy ich konto znów się zaloguje."
 }

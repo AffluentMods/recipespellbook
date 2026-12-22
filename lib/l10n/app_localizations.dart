@@ -25878,6 +25878,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything in this backup is already here.'**
   String get restoreAlreadyHere;
+
+  /// In the list of backups: how many photos are not in this one
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo missing} other{{count} photos missing}}'**
+  String autoBackupMissing(int count);
+
+  /// A backup was saved, but some photos that are only in the cloud could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved, but 1 photo is missing from it. Back up again when you are online. Older complete backups are kept.} other{Saved, but {count} photos are missing from it. Back up again when you are online. Older complete backups are kept.}}'**
+  String autoBackupIncomplete(int count);
+
+  /// Added to safetyCopyUseBody when Cloud Sync is on
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync is on, so your other devices go back too. What you added since then is not deleted and comes back with the next sync. Newer changes from another device that are not here yet are kept.'**
+  String get safetyCopyUseSync;
+
+  /// Title of the question when another account signs in and there are no recipes here, but other things
+  ///
+  /// In en, this message translates to:
+  /// **'Whose things are these?'**
+  String get accountSwitchOtherTitle;
+
+  /// Under accountSwitchOtherTitle
+  ///
+  /// In en, this message translates to:
+  /// **'There are things from another account on this device, such as a shopping list, planned meals or a pantry.'**
+  String get accountSwitchOtherBody;
+
+  /// Choice: what is on this device becomes part of the account signing in
+  ///
+  /// In en, this message translates to:
+  /// **'Add them to this account'**
+  String get accountSwitchOtherAdd;
+
+  /// Explains accountSwitchOtherAdd
+  ///
+  /// In en, this message translates to:
+  /// **'They become your own and sync with your other devices.'**
+  String get accountSwitchOtherAddDetail;
+
+  /// Explains accountSwitchSeparate when there are no recipes, but other things
+  ///
+  /// In en, this message translates to:
+  /// **'You get a library of your own here. Nothing is deleted: the other things come back when their account signs in again.'**
+  String get accountSwitchOtherSeparate;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

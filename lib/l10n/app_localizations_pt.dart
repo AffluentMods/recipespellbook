@@ -15087,4 +15087,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Tudo o que está neste backup já está aqui.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltam $count fotos',
+      one: 'falta 1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvo, mas faltam $count fotos. Faça outro backup quando estiver online. Os backups completos anteriores são mantidos.',
+      one: 'Salvo, mas falta 1 foto. Faça outro backup quando estiver online. Os backups completos anteriores são mantidos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'A sincronização na nuvem está ativada, então seus outros aparelhos também voltam atrás. O que você adicionou desde então não é apagado e volta na próxima sincronização. Mudanças mais recentes de outro aparelho que ainda não estão aqui são mantidas.';
+
+  @override
+  String get accountSwitchOtherTitle => 'De quem são estas coisas?';
+
+  @override
+  String get accountSwitchOtherBody => 'Há coisas de outra conta neste aparelho, como uma lista de compras, refeições planejadas ou uma despensa.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Adicionar a esta conta';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'Elas passam a ser suas e são sincronizadas com seus outros aparelhos.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'Você terá aqui uma coleção só sua. Nada é apagado: as outras coisas voltam quando a conta delas entrar de novo.';
 }

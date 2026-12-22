@@ -15118,4 +15118,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Everything in this backup is already here.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos missing',
+      one: '1 photo missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved, but $count photos are missing from it. Back up again when you are online. Older complete backups are kept.',
+      one: 'Saved, but 1 photo is missing from it. Back up again when you are online. Older complete backups are kept.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'Cloud Sync is on, so your other devices go back too. What you added since then is not deleted and comes back with the next sync. Newer changes from another device that are not here yet are kept.';
+
+  @override
+  String get accountSwitchOtherTitle => 'Whose things are these?';
+
+  @override
+  String get accountSwitchOtherBody => 'There are things from another account on this device, such as a shopping list, planned meals or a pantry.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Add them to this account';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'They become your own and sync with your other devices.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'You get a library of your own here. Nothing is deleted: the other things come back when their account signs in again.';
 }

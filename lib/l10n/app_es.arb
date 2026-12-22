@@ -5033,5 +5033,13 @@
   "resetNotSaved": "No se pudo guardar todo en la nube. Lo que solo está en este dispositivo se perdería.",
   "restorePhotosFailed": "{count, plural, =1{No se pudo restaurar 1 foto.} other{No se pudieron restaurar {count} fotos.}}",
   "restoreDiskFull": "No hay espacio suficiente en este dispositivo, así que no se importó nada. Libera espacio e inténtalo de nuevo.",
-  "restoreAlreadyHere": "Todo lo de esta copia de seguridad ya está aquí."
+  "restoreAlreadyHere": "Todo lo de esta copia de seguridad ya está aquí.",
+  "autoBackupMissing": "{count, plural, =1{falta 1 foto} other{faltan {count} fotos}}",
+  "autoBackupIncomplete": "{count, plural, =1{Guardada, pero le falta 1 foto. Haz otra copia cuando tengas conexión. Las copias completas anteriores se conservan.} other{Guardada, pero le faltan {count} fotos. Haz otra copia cuando tengas conexión. Las copias completas anteriores se conservan.}}",
+  "safetyCopyUseSync": "La sincronización en la nube está activada, así que tus otros dispositivos también vuelven atrás. Lo que añadiste desde entonces no se borra y vuelve con la próxima sincronización. Los cambios más recientes de otro dispositivo que aún no están aquí se conservan.",
+  "accountSwitchOtherTitle": "¿De quién es esto?",
+  "accountSwitchOtherBody": "En este dispositivo hay cosas de otra cuenta, como una lista de la compra, comidas planificadas o una despensa.",
+  "accountSwitchOtherAdd": "Añadirlo a esta cuenta",
+  "accountSwitchOtherAddDetail": "Pasa a ser tuyo y se sincroniza con tus otros dispositivos.",
+  "accountSwitchOtherSeparate": "Tendrás aquí tu propia colección. No se borra nada: lo demás vuelve cuando su cuenta inicie sesión de nuevo."
 }

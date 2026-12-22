@@ -53,24 +53,26 @@ Map<String, String> backupTextFiles(Map<String, dynamic> manifest, Map<String, d
   return files;
 }
 
-/// Writes a backup zip and returns the number of photos in it. Photos are
-/// stored as they are: they are JPEGs, packing them again gains nothing. One
-/// that cannot be read is left out; a full disk ends the backup, and what was
+/// Writes a backup zip and returns the number of photos in it, which the
+/// manifest says too. Photos are stored as they are: they are JPEGs, packing
+/// them again gains nothing. One that cannot be read is left out; a full disk ends the backup, and what was
 /// written of it goes.
 Future<int> writeBackupZip(BackupZipJob job) async {
   final writer = StreamedZipWriter()..create(job.outPath);
   var written = 0;
   try {
-    backupTextFiles(job.manifest, job.data)
-        .forEach((zipPath, content) => writer.addTextFile(zipPath, utf8.encode(content)));
     for (final (file, zipPath) in job.images) {
       try {
+        if (File(file).lengthSync() == 0) continue;
         await writer.addDiskFile(file, zipPath, store: true);
         written++;
       } catch (e) {
         if (isDiskFull(e)) rethrow;
       }
     }
+    // Last: only now it is known how many photos are in it.
+    backupTextFiles({...job.manifest, 'imageCount': written}, job.data)
+        .forEach((zipPath, content) => writer.addTextFile(zipPath, utf8.encode(content)));
     await writer.close();
   } catch (_) {
     try {
@@ -85,7 +87,7 @@ Future<int> writeBackupZip(BackupZipJob job) async {
 }
 
 /// Whether the backup at [path] can be read back: its data is whole, and every
-/// photo it was given is in it.
+/// photo its manifest counts is in it.
 bool isSoundBackup(String path) {
   final input = openZipInputStream(path)!;
   try {
@@ -95,8 +97,8 @@ bool isSoundBackup(String path) {
     final manifest = read('manifest.json');
     final cookbooks = read('data.json')['cookbooks'] as List;
     final recipes = cookbooks.fold<int>(0, (n, c) => n + ((c as Map)['recipes'] as List).length);
-    final photos = archive.files.where((f) => f.isFile && f.name.startsWith('images/') && f.size > 0).length;
-    return recipes == manifest['recipeCount'] && photos <= (manifest['imageCount'] as int);
+    final photos = archive.files.where((f) => f.isFile && f.name.startsWith('images/')).length;
+    return recipes == manifest['recipeCount'] && photos == manifest['imageCount'];
   } catch (e) {
     debugPrint('[Backup] Not sound: $e');
     return false;

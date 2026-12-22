@@ -15102,4 +15102,44 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restoreAlreadyHere => 'Alles aus diesem Backup ist bereits vorhanden.';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos fehlen',
+      one: '1 Foto fehlt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gespeichert, aber $count Fotos fehlen darin. Mach noch ein Backup, wenn du online bist. Ältere vollständige Backups bleiben erhalten.',
+      one: 'Gespeichert, aber 1 Foto fehlt darin. Mach noch ein Backup, wenn du online bist. Ältere vollständige Backups bleiben erhalten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => 'Cloud-Sync ist an, deshalb gehen auch deine anderen Geräte zurück. Was du seitdem hinzugefügt hast, wird nicht gelöscht und kommt beim nächsten Sync wieder. Neuere Änderungen von einem anderen Gerät, die noch nicht hier sind, bleiben erhalten.';
+
+  @override
+  String get accountSwitchOtherTitle => 'Wem gehören diese Sachen?';
+
+  @override
+  String get accountSwitchOtherBody => 'Auf diesem Gerät sind Sachen von einem anderen Konto, zum Beispiel eine Einkaufsliste, geplante Mahlzeiten oder ein Vorrat.';
+
+  @override
+  String get accountSwitchOtherAdd => 'Zu diesem Konto hinzufügen';
+
+  @override
+  String get accountSwitchOtherAddDetail => 'Sie werden zu deinen eigenen und mit deinen anderen Geräten synchronisiert.';
+
+  @override
+  String get accountSwitchOtherSeparate => 'Du bekommst hier eine eigene Sammlung. Nichts wird gelöscht: Die anderen Sachen sind wieder da, wenn sich ihr Konto wieder anmeldet.';
 }

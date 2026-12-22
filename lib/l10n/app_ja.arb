@@ -5506,5 +5506,13 @@
   "resetNotSaved": "すべてをクラウドに保存できませんでした。この端末にだけあるものは失われます。",
   "restorePhotosFailed": "{count, plural, other{写真 {count} 枚を復元できませんでした。}}",
   "restoreDiskFull": "この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。",
-  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。"
+  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。",
+  "autoBackupMissing": "{count, plural, other{写真{count}枚が不足}}",
+  "autoBackupIncomplete": "{count, plural, other{保存しましたが、写真{count}枚が含まれていません。オンラインのときにもう一度バックアップしてください。以前の完全なバックアップは残っています。}}",
+  "safetyCopyUseSync": "クラウド同期がオンのため、他の端末も元に戻ります。その後に追加したものは削除されず、次の同期で戻ってきます。まだこの端末に届いていない、他の端末での新しい変更は残ります。",
+  "accountSwitchOtherTitle": "これは誰のデータですか？",
+  "accountSwitchOtherBody": "この端末には、買い物リスト、予定した食事、食材の在庫など、別のアカウントのデータがあります。",
+  "accountSwitchOtherAdd": "このアカウントに追加する",
+  "accountSwitchOtherAddDetail": "自分のデータになり、他の端末と同期されます。",
+  "accountSwitchOtherSeparate": "この端末に自分専用のライブラリができます。何も削除されません。元のデータは、そのアカウントで再びサインインすると戻ります。"
 }
