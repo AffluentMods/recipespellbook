@@ -43,6 +43,19 @@ class RecipeTaxonomy {
         for (final part in (recipe.categoryId ?? '').split(',')) ?_match(part, _categories, _customCategories),
       };
 
+  /// How many of [recipes] each course and each category holds, by id.
+  ({Map<String, int> courses, Map<String, int> categories}) count(Iterable<Recipe> recipes) {
+    final courses = <String, int>{};
+    final categories = <String, int>{};
+    for (final r in recipes) {
+      if (courseOf(r) case final id?) courses[id] = (courses[id] ?? 0) + 1;
+      for (final id in categoriesOf(r)) {
+        categories[id] = (categories[id] ?? 0) + 1;
+      }
+    }
+    return (courses: courses, categories: categories);
+  }
+
   /// Whether [recipe] belongs in a list opened for [courseId] and
   /// [categoryId]; null asks nothing of that one.
   bool matches(Recipe recipe, {String? courseId, String? categoryId}) {

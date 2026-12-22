@@ -7,11 +7,14 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 
 import 'recipe_screen.dart';
 import '../cookbooks/cookbook_update_sheet.dart';
-import '../../../data/course_category_data.dart' as taxonomy;
-import '../../../database/daos/tags_dao.dart';
 import '../../../database/database.dart';
+import '../../../models/recipe_filter.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/recipe_search_provider.dart';
+import '../../../providers/recipe_taxonomy_provider.dart';
+import '../../../services/recipe_search.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_context_menu.dart';
 import '../../widgets/app_snackbar.dart';
@@ -31,7 +34,9 @@ import '../../widgets/app_controls.dart';
 import '../../widgets/app_refresh_indicator.dart';
 import '../../widgets/keycap.dart';
 import '../../widgets/recipe_cards.dart';
+import '../../widgets/recipe_filter_sheet.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../widgets/taxonomy_picker_sheet.dart';
 
 /// Generic recipe list screen with filtering by course/category/tags
 /// Supports view size, sorting, search, and tag filtering
@@ -59,7 +64,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   _ViewSize _viewSize = _ViewSize.medium;
   _SortMode _sort = _SortMode.aToZ;
   String _searchQuery = '';
-  final Set<String> _selectedTagIds = {};
+  RecipeFilter _filter = RecipeFilter.none;
 
   /// The chosen chip over the desktop grid: a course id, [_quick] or
   /// [_favorites]; null shows everything.
@@ -103,103 +108,28 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     });
   }
 
-  void _showTagSheet(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final tagsDao = ref.read(tagsDaoProvider);
-
-    Responsive.showAdaptiveSheet(
+  Future<void> _showFilters() async {
+    // The counts in the sheet need the ingredients and tags of every recipe.
+    await ref.read(recipeSearchIndexProvider.future);
+    if (!mounted) return;
+    await showRecipeFilterSheet(
       context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return AdaptiveDraggableSheet(
-          initialChildSize: 0.5,
-          minChildSize: 0.3,
-          maxChildSize: 0.8,
-          expand: false,
-          builder: (_, scrollController) => StatefulBuilder(
-            builder: (ctx, setSheetState) => Column(
-              children: [
-                const SheetHandle(top: Space.md),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.md, Space.sm),
-                  child: Row(
-                    children: [
-                      Text(l10n.recipeFieldTags, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                      const Spacer(),
-                      if (_selectedTagIds.isNotEmpty)
-                        TextButton(
-                          onPressed: () {
-                            setState(() => _selectedTagIds.clear());
-                            setSheetState(() {});
-                          },
-                          child: Text(l10n.actionClear),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: StreamBuilder<List<Tag>>(
-                    stream: tagsDao.watchAllTags(),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-                      final tags = snapshot.data!;
-                      if (tags.isEmpty) {
-                        return Center(child: Text(l10n.tagsNoTags, style: TextStyle(color: theme.colorScheme.outline)));
-                      }
-                      return ListView.builder(
-                        controller: scrollController,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: tags.length,
-                        itemBuilder: (context, index) {
-                          final tag = tags[index];
-                          final isSelected = _selectedTagIds.contains(tag.id);
-                          final color = tag.color != null
-                              ? Color(int.parse(tag.color!.replaceFirst('#', '0xFF')))
-                              : theme.colorScheme.primary;
-
-                          return CheckboxListTile(
-                            value: isSelected,
-                            onChanged: (val) {
-                              setState(() {
-                                if (val == true) {
-                                  _selectedTagIds.add(tag.id);
-                                } else {
-                                  _selectedTagIds.remove(tag.id);
-                                }
-                              });
-                              setSheetState(() {});
-                            },
-                            title: Row(
-                              children: [
-                                if (tag.icon != null) ...[
-                                  Text(tag.icon!, style: const TextStyle(fontSize: 18)),
-                                  const SizedBox(width: 8),
-                                ],
-                                Container(
-                                  width: 12, height: 12,
-                                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(tag.name, style: theme.textTheme.bodyLarge),
-                              ],
-                            ),
-                            activeColor: color,
-                            controlAffinity: ListTileControlAffinity.trailing,
-                            dense: true,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
+      filter: _filter,
+      cookbookId: _effectiveCookbookId,
+      onChanged: (filter) {
+        if (mounted) setState(() => _filter = filter);
       },
+      countFor: (filter) => _narrow(_allHere, filter: filter).length,
     );
+  }
+
+  void _clearNarrowing() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _filter = RecipeFilter.none;
+      _chip = null;
+    });
   }
 
   void _exitSelection() {
@@ -265,8 +195,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final recipeDao = ref.watch(recipeDaoProvider);
-    final tagsDao = ref.watch(tagsDaoProvider);
-
     final useNavRail = Responsive.useNavRail(context);
 
     // Get cookbookId from provider if not explicitly passed
@@ -281,23 +209,20 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     final canEditHere = !CollabService.instance.isCollabCookbook(effectiveCookbookId) ||
         CollabService.instance.canEditCookbook(effectiveCookbookId);
 
-    // Choose the right stream based on filters
-    Stream<List<Recipe>> recipeStream;
-    if (widget.showAllRecipes) {
-      recipeStream = recipeDao.watchRecipesForCookbook(effectiveCookbookId);
-    } else if (widget.courseId != null && widget.categoryId != null) {
-      recipeStream = recipeDao.watchRecipesFiltered(
-        effectiveCookbookId,
-        courseId: widget.courseId,
-        categoryId: widget.categoryId,
-      );
-    } else if (widget.courseId != null) {
-      recipeStream = recipeDao.watchRecipesByCourse(effectiveCookbookId, widget.courseId);
-    } else if (widget.categoryId != null) {
-      recipeStream = recipeDao.watchRecipesByCategory(effectiveCookbookId, widget.categoryId);
+    // Which course and category a recipe counts under is decided in one place
+    // (see [RecipeTaxonomy]), so the list holds what Browse counted.
+    _ownCourses = ref.watch(customCoursesProvider(effectiveCookbookId)).valueOrNull ?? const [];
+    _taxonomy = RecipeTaxonomy(
+      courses: _ownCourses,
+      categories: ref.watch(customCategoriesProvider(effectiveCookbookId)).valueOrNull ?? const [],
+    );
+    if (_searchQuery.trim().isNotEmpty || !_filter.isEmpty) {
+      ref.watch(recipeAllergyCheckProvider);
+      _index = ref.watch(recipeSearchIndexProvider);
     } else {
-      recipeStream = recipeDao.watchRecipesForCookbook(effectiveCookbookId);
+      _index = null;
     }
+    final recipeStream = recipeDao.watchRecipesForCookbook(effectiveCookbookId);
 
     // Publish/withdraw the shared selection action bar (the shell renders it in
     // place of the bottom nav). Post-frame so we never mutate a provider
@@ -321,7 +246,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     if (Responsive.isDesktopLayout(context)) {
       return _buildDesktop(
         recipeStream: recipeStream,
-        tagsDao: tagsDao,
         cookbookId: effectiveCookbookId,
         canEditHere: canEditHere,
       );
@@ -392,16 +316,16 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                         child: TouchSearchField(
                           controller: _searchController,
                           hintText: l10n.searchHint,
-                          onChanged: (value) => setState(() => _searchQuery = value.toLowerCase()),
+                          onChanged: (value) => setState(() => _searchQuery = value),
                         ),
                       ),
                       const SizedBox(width: Space.sm),
                       TouchFieldButton(
-                        icon: Icons.label_outline_rounded,
-                        tooltip: l10n.recipeFieldTags,
-                        active: _selectedTagIds.isNotEmpty,
-                        badge: _selectedTagIds.length,
-                        onPressed: () => _showTagSheet(context),
+                        icon: Icons.tune_rounded,
+                        tooltip: l10n.searchFilters,
+                        active: !_filter.isEmpty,
+                        badge: _filter.count,
+                        onPressed: _showFilters,
                       ),
                       const SizedBox(width: Space.sm),
                       PopupMenuButton<_SortMode>(
@@ -434,25 +358,33 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             ),
       body: AppRefreshIndicator(
         onRefresh: _onRefresh,
-        child: _recipesBody(recipeStream, tagsDao, effectiveCookbookId, (recipes) => _buildList(recipes, tagsDao)),
+        child: _recipesBody(recipeStream, effectiveCookbookId, _buildList),
       ),
     );
   }
 
-  /// The recipes that carry ALL selected tags, as one query. Made again only
-  /// when the selection changes: a stream made in build would start over (and
-  /// show a spinner) on every rebuild, and asking recipe by recipe ran a
-  /// query per recipe each time.
-  Stream<Set<String>>? _taggedIds;
-  String? _taggedIdsFor;
+  /// What this build works with: the user's own courses, the rule for courses
+  /// and categories, the search index (only while something is asked of it)
+  /// and the recipes this page is about.
+  List<CustomCourse> _ownCourses = const [];
+  RecipeTaxonomy _taxonomy = RecipeTaxonomy();
+  AsyncValue<List<RecipeSearchDoc>>? _index;
+  List<Recipe> _allHere = const [];
 
-  Stream<Set<String>> _recipesWithSelectedTags(TagsDao tagsDao) {
-    final key = (_selectedTagIds.toList()..sort()).join('\n');
-    if (_taggedIds == null || key != _taggedIdsFor) {
-      _taggedIdsFor = key;
-      _taggedIds = tagsDao.watchRecipeIdsWithAllTags({..._selectedTagIds});
-    }
-    return _taggedIds!;
+  /// The [recipes] that the search, the filter and the [chip] leave, best
+  /// match first while searching.
+  List<Recipe> _narrow(List<Recipe> recipes, {required RecipeFilter filter, String? chip}) {
+    if (chip != null) recipes = recipes.where((r) => _matchesChip(r, chip)).toList();
+    final query = RecipeQuery(_searchQuery);
+    if (query.isEmpty && filter.isEmpty) return recipes;
+    final index = {
+      for (final d in ref.read(recipeSearchIndexProvider).valueOrNull ?? const <RecipeSearchDoc>[]) d.recipe.id: d,
+    };
+    final allergies = ref.read(recipeAllergyCheckProvider);
+    final docs = [
+      for (final r in recipes) index[r.id]?.withRecipe(r) ?? RecipeSearchDoc(recipe: r),
+    ].where((d) => filter.matches(d, _taxonomy, allergies: allergies));
+    return [for (final d in query.rank(docs)) d.recipe];
   }
 
   /// Navigate to recipe — either inline (two-pane) or full-screen (single pane)
@@ -556,10 +488,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     _openRecipe(context, id);
   }
 
-  /// Streams → tag filter → sort, then [builder] with the visible recipes.
+  /// The recipes of this page, narrowed and sorted, given to [builder].
   Widget _recipesBody(
     Stream<List<Recipe>> recipeStream,
-    TagsDao tagsDao,
     String cookbookId,
     Widget Function(List<Recipe> recipes) builder, {
     /// Put above the recipes, and kept when none of them match.
@@ -568,86 +499,76 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     return StreamBuilder<List<Recipe>>(
       stream: recipeStream,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+        final waiting = snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData;
+        if (waiting || (_index != null && !_index!.hasValue && _index!.isLoading)) {
           return const Center(child: CircularProgressIndicator());
         }
-        var recipes = snapshot.data ?? [];
-        final all = recipes;
+        final all = _allHere = [
+          for (final r in snapshot.data ?? const <Recipe>[])
+            if (widget.showAllRecipes ||
+                _taxonomy.matches(r, courseId: widget.courseId, categoryId: widget.categoryId))
+              r,
+        ];
         Widget framed(Widget child) => header == null
             ? child
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [header(all), Expanded(child: child)],
               );
-        if (header != null && _chip != null) recipes = recipes.where(_matchesChip).toList();
-        if (_searchQuery.isNotEmpty) {
-          recipes = recipes.where((r) =>
-              r.title.toLowerCase().contains(_searchQuery) ||
-              (r.description?.toLowerCase().contains(_searchQuery) ?? false)).toList();
+        final chip = header == null ? null : _chip;
+        final found = _narrow(all, filter: _filter, chip: chip);
+        // A search shows the best match first, unless an order was chosen.
+        final searching = _searchQuery.trim().isNotEmpty;
+        final recipes = searching && _sort == _SortMode.aToZ ? found : _sortRecipes(found);
+        _currentVisibleRecipes = recipes;
+        if (recipes.isEmpty) {
+          return framed(_EmptyState(
+            title: widget.title,
+            isSearching: searching || !_filter.isEmpty || chip != null,
+            onClear: _clearNarrowing,
+            cookbookId: cookbookId,
+            courseId: widget.courseId,
+            categoryId: widget.categoryId,
+          ));
         }
-        Widget finish(List<Recipe> list) {
-          final sorted = _sortRecipes(list);
-          _currentVisibleRecipes = sorted;
-          if (sorted.isEmpty) {
-            return framed(_EmptyState(
-              title: widget.title,
-              isSearching: _searchQuery.isNotEmpty || _selectedTagIds.isNotEmpty || (header != null && _chip != null),
-              cookbookId: cookbookId,
-              courseId: widget.courseId,
-              categoryId: widget.categoryId,
-            ));
-          }
-          return framed(builder(sorted));
-        }
-        if (_selectedTagIds.isNotEmpty) {
-          return StreamBuilder<Set<String>>(
-            stream: _recipesWithSelectedTags(tagsDao),
-            builder: (context, tagSnapshot) {
-              if (!tagSnapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final tagged = tagSnapshot.data!;
-              return finish(recipes.where((r) => tagged.contains(r.id)).toList());
-            },
-          );
-        }
-        return finish(recipes);
+        return framed(builder(recipes));
       },
     );
   }
 
-  static String? _courseOf(Recipe r) {
-    final id = r.courseId?.toLowerCase();
-    if (id == null) return null;
-    for (final course in taxonomy.CourseData.courses) {
-      if (course.id == id || course.name.toLowerCase() == id) return course.id;
-    }
-    return null;
-  }
-
-  bool _matchesChip(Recipe r) {
-    if (_chip == _favorites) return r.isFavorite;
-    if (_chip == _quick) {
-      final minutes = (r.prepTimeMinutes ?? 0) + (r.cookTimeMinutes ?? 0);
-      return minutes > 0 && minutes <= 30;
-    }
-    return _courseOf(r) == _chip;
+  bool _matchesChip(Recipe r, String chip) {
+    if (chip == _favorites) return r.isFavorite;
+    if (chip == _quick) return (recipeMinutes(r) ?? 31) <= 30;
+    return _taxonomy.courseOf(r) == chip;
   }
 
   /// Desktop: what there is to choose from in words, with tags and the order
   /// at the end of the row.
-  Widget _desktopFilters(List<Recipe> all) {
+  Widget _desktopFilters(List<Recipe> all, {bool compact = false}) {
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator(l10n);
     final counts = <String, int>{};
     if (widget.courseId == null) {
       for (final r in all) {
-        final id = _courseOf(r);
+        final id = _taxonomy.courseOf(r);
         if (id != null) counts[id] = (counts[id] ?? 0) + 1;
       }
     }
-    final courses = taxonomy.CourseData.courses.where((co) => counts.containsKey(co.id)).toList()
-      ..sort((a, b) => counts[b.id]!.compareTo(counts[a.id]!));
+    final courses = [
+      for (final (id, _, name) in courseOptions(translator, _ownCourses))
+        if (counts.containsKey(id)) (id, name),
+    ]..sort((a, b) => counts[b.$1]!.compareTo(counts[a.$1]!));
+    final shown = <(String?, String)>[
+      (null, l10n.all),
+      (_quick, l10n.cravingCatUnder30),
+      (_favorites, l10n.favoritesTitle),
+      ...courses.take(8),
+    ];
+    // The narrow list has room for a few: the chosen one is among them.
+    if (compact && _chip != null) {
+      final at = shown.indexWhere((s) => s.$1 == _chip);
+      if (at > 1) shown.insert(1, shown.removeAt(at));
+    }
     Widget chip(String label, String? value) => Padding(
           padding: const EdgeInsets.only(right: Space.sm),
           child: TouchChip(
@@ -657,7 +578,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           ),
         );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.xxxl - 4, 0, Space.xl, Space.lg),
+      padding: compact
+          ? const EdgeInsets.fromLTRB(Space.lg, 0, 0, Space.sm)
+          : const EdgeInsets.fromLTRB(Space.xxxl - 4, 0, Space.xl, Space.lg),
       child: Row(
         children: [
           Expanded(
@@ -665,29 +588,29 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  chip(l10n.all, null),
-                  chip(l10n.cravingCatUnder30, _quick),
-                  chip(l10n.favoritesTitle, _favorites),
-                  for (final co in courses.take(8)) chip(translator.translateCourse(co.name), co.id),
+                  for (final (value, label) in shown) chip(label, value),
                 ],
               ),
             ),
           ),
-          const SizedBox(width: Space.sm),
-          Badge(
-            isLabelVisible: _selectedTagIds.isNotEmpty,
-            label: Text('${_selectedTagIds.length}'),
-            offset: const Offset(-2, 2),
-            child: ToolbarTextButton(
-              icon: Icons.label_outline_rounded,
-              label: l10n.recipeFieldTags,
-              selected: _selectedTagIds.isNotEmpty,
-              onPressed: () => _showTagSheet(context),
+          // Beside an open recipe these two are icons in the toolbar.
+          if (!compact) ...[
+            const SizedBox(width: Space.sm),
+            Badge(
+              isLabelVisible: !_filter.isEmpty,
+              label: Text('${_filter.count}'),
+              offset: const Offset(-2, 2),
+              child: ToolbarTextButton(
+                icon: Icons.tune_rounded,
+                label: l10n.searchFilters,
+                selected: !_filter.isEmpty,
+                onPressed: _showFilters,
+              ),
             ),
-          ),
-          _sortMenu(
-            child: ToolbarTextButton(icon: Icons.sort_rounded, label: _sort.label(l10n), onPressed: () {}),
-          ),
+            _sortMenu(
+              child: ToolbarTextButton(icon: Icons.sort_rounded, label: _sort.label(l10n), onPressed: () {}),
+            ),
+          ],
         ],
       ),
     );
@@ -725,17 +648,17 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       controller: _searchController,
       hintText: l10n.searchHint,
       width: compact ? double.infinity : (narrow ? 170 : 220),
-      onChanged: (value) => setState(() => _searchQuery = value.toLowerCase()),
+      onChanged: (value) => setState(() => _searchQuery = value),
     );
-    final tags = Badge(
-      isLabelVisible: _selectedTagIds.isNotEmpty,
-      label: Text('${_selectedTagIds.length}'),
+    final filters = Badge(
+      isLabelVisible: !_filter.isEmpty,
+      label: Text('${_filter.count}'),
       offset: const Offset(-2, 2),
       child: ToolbarIconButton(
-        icon: Icons.label_outline_rounded,
-        tooltip: l10n.recipeFieldTags,
-        selected: _selectedTagIds.isNotEmpty,
-        onPressed: () => _showTagSheet(context),
+        icon: Icons.tune_rounded,
+        tooltip: l10n.searchFilters,
+        selected: !_filter.isEmpty,
+        onPressed: _showFilters,
       ),
     );
     final sort = _sortMenu(
@@ -745,7 +668,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       return Row(children: [
         Expanded(child: search),
         const SizedBox(width: Space.xs),
-        tags,
+        filters,
         sort,
       ]);
     }
@@ -778,7 +701,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   Widget _buildDesktop({
     required Stream<List<Recipe>> recipeStream,
-    required TagsDao tagsDao,
     required String cookbookId,
     required bool canEditHere,
   }) {
@@ -841,7 +763,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             ?newButton,
           ],
         ),
-        body: withUpdate(keys(_recipesBody(recipeStream, tagsDao, cookbookId, (recipes) {
+        body: withUpdate(keys(_recipesBody(recipeStream, cookbookId, (recipes) {
           if (_viewSize == _ViewSize.small) {
             return Responsive.constrainScrollable(
               maxWidth: 880,
@@ -919,7 +841,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             child: _desktopToolbar(compact: true, canEditHere: canEditHere),
           ),
           Expanded(
-            child: keys(_recipesBody(recipeStream, tagsDao, cookbookId, (recipes) {
+            child: keys(_recipesBody(recipeStream, cookbookId, (recipes) {
               return ListView.builder(
                 padding: const EdgeInsets.only(bottom: 96),
                 itemCount: recipes.length,
@@ -933,7 +855,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                   onTap: () => _onDesktopTap(recipes[i].id),
                 ),
               );
-            })),
+            }, header: (all) => _desktopFilters(all, compact: true))),
           ),
         ],
       ),
@@ -974,8 +896,10 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       _moveSelection(-1);
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+    // On a card or row reached with Tab, Enter is for that one.
+    if (node.hasPrimaryFocus &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
       final id = _selectedRecipeId;
       if (id != null) {
         _openRecipe(context, id);
@@ -1070,9 +994,8 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         break;
       case _SortMode.quickest:
         sorted.sort((a, b) {
-          final aTime = (a.prepTimeMinutes ?? 0) + (a.cookTimeMinutes ?? 0);
-          final bTime = (b.prepTimeMinutes ?? 0) + (b.cookTimeMinutes ?? 0);
-          return aTime.compareTo(bTime);
+          final byTime = compareByTime(a, b);
+          return byTime != 0 ? byTime : a.title.toLowerCase().compareTo(b.title.toLowerCase());
         });
         break;
       case _SortMode.favorites:
@@ -1129,7 +1052,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         builder: (ctx) => AlertDialog(
           icon: Icon(Icons.delete_outline, size: 32, color: context.appColors.destructive),
           title: Text(l10n.deleteCountRecipes(count)),
-          content: Text(l10n.confirmDeleteMessage),
+          content: Text(l10n.deleteRecipesTrashMessage),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
             FilledButton(
@@ -1152,7 +1075,17 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       await dao.moveToTrash(id);
     }
     if (mounted) {
-      AppSnackbar.info(context, l10n.countRecipesMovedToTrash(deleteCount));
+      AppSnackbar.successWithAction(
+        context,
+        l10n.countRecipesMovedToTrash(deleteCount),
+        actionLabel: l10n.actionUndo,
+        duration: const Duration(seconds: 6),
+        onAction: () async {
+          for (final id in idsToDelete) {
+            await dao.restoreRecipe(id);
+          }
+        },
+      );
       _exitSelection();
     }
   }
@@ -1168,51 +1101,11 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   Future<void> _bulkSetCourse(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final translator = TaxonomyTranslator.of(context);
-    final courses = taxonomy.CourseData.courses;
-    final selected = await Responsive.showAdaptiveSheet<String>(
+    final selected = await showTaxonomyPicker(
       context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return DraggableScrollableSheet(
-          initialChildSize: 0.5,
-          minChildSize: 0.3,
-          maxChildSize: 0.8,
-          expand: false,
-          builder: (_, scrollController) => SafeArea(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.setCourse, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              ),
-              Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  children: courses.map((c) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Material(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(12),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        leading: Text(c.emoji, style: const TextStyle(fontSize: 24)),
-                        title: Text(translator.translateCourse(c.name)),
-                        onTap: () => Navigator.pop(ctx, c.id),
-                      ),
-                    ),
-                  )).toList(),
-                ),
-              ),
-            ]),
-          ),
-        );
-      },
+      dao: ref.read(customTaxonomyDaoProvider),
+      cookbookId: _effectiveCookbookId,
+      course: true,
     );
     if (selected == null) return;
     final dao = ref.read(recipeDaoProvider);
@@ -1227,51 +1120,11 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   Future<void> _bulkSetCategory(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final translator = TaxonomyTranslator.of(context);
-    final categories = taxonomy.CategoryData.categories;
-    final selected = await Responsive.showAdaptiveSheet<String>(
+    final selected = await showTaxonomyPicker(
       context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return DraggableScrollableSheet(
-          initialChildSize: 0.5,
-          minChildSize: 0.3,
-          maxChildSize: 0.8,
-          expand: false,
-          builder: (_, scrollController) => SafeArea(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.setCategory, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              ),
-              Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  children: categories.map((c) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Material(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(12),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        leading: Text(c.emoji, style: const TextStyle(fontSize: 24)),
-                        title: Text(translator.translateCategory(c.name)),
-                        onTap: () => Navigator.pop(ctx, c.id),
-                      ),
-                    ),
-                  )).toList(),
-                ),
-              ),
-            ]),
-          ),
-        );
-      },
+      dao: ref.read(customTaxonomyDaoProvider),
+      cookbookId: _effectiveCookbookId,
+      course: false,
     );
     if (selected == null) return;
     final dao = ref.read(recipeDaoProvider);
@@ -1438,7 +1291,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   /// Touch layouts: rows, picture cards or big cards. Long-press starts
   /// multi-select; while selecting a tap toggles.
-  Widget _buildList(List<Recipe> recipes, TagsDao tagsDao) {
+  Widget _buildList(List<Recipe> recipes) {
     final wide = Responsive.useNavRail(context);
     final side = wide ? Space.xxl : Space.xl;
     void tap(Recipe r) => _isSelecting ? _toggleSelection(r.id) : _openRecipe(context, r.id);
@@ -1482,8 +1335,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     );
   }
 }
-
-// ============ TAG FILTER BAR ============
 
 // ============ ENUMS ============
 
@@ -1546,6 +1397,9 @@ enum _SortMode {
 class _EmptyState extends StatelessWidget {
   final String title;
   final bool isSearching;
+
+  /// Takes off the search and every filter.
+  final VoidCallback onClear;
   final String cookbookId;
   final String? courseId;
   final String? categoryId;
@@ -1553,6 +1407,7 @@ class _EmptyState extends StatelessWidget {
   const _EmptyState({
     required this.title,
     required this.isSearching,
+    required this.onClear,
     required this.cookbookId,
     this.courseId,
     this.categoryId,
@@ -1563,7 +1418,7 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1581,15 +1436,16 @@ class _EmptyState extends StatelessWidget {
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            Text(
-              isSearching
-                  ? AppLocalizations.of(context)!.searchNoResults
-                  : AppLocalizations.of(context)!.recipesEmptySubtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
-              textAlign: TextAlign.center,
-            ),
-            if (!isSearching) ...[
+            if (isSearching) ...[
+              const SizedBox(height: 16),
+              TextButton(onPressed: onClear, child: Text(AppLocalizations.of(context)!.clearFilters)),
+            ] else ...[
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context)!.recipesEmptySubtitle,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: () => _showAddRecipeDialog(context),

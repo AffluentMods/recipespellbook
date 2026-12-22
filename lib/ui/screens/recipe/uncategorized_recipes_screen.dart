@@ -7,6 +7,8 @@ import '../../../data/course_category_data.dart' as taxonomy;
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/recipe_taxonomy_provider.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
@@ -16,6 +18,7 @@ import '../../../theme/tokens.dart';
 import '../../../utils/category_suggestions.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/recipe_cards.dart' show recipeMetaLine;
+import '../../widgets/taxonomy_picker_sheet.dart';
 
 class UncategorizedRecipesScreen extends ConsumerStatefulWidget {
   const UncategorizedRecipesScreen({super.key});
@@ -30,29 +33,6 @@ class _UncategorizedRecipesScreenState
   // ── Selection state ──
   bool _isSelecting = false;
   final Set<String> _selectedIds = {};
-
-  // ── Custom taxonomy ──
-  List<CustomCourse> _customCourses = [];
-  List<CustomCategory> _customCategories = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCustomIds();
-  }
-
-  Future<void> _loadCustomIds() async {
-    final cookbookId = ref.read(selectedCookbookIdProvider) ?? 'starter';
-    final dao = ref.read(customTaxonomyDaoProvider);
-    final courses = await dao.getCustomCourses(cookbookId);
-    final categories = await dao.getCustomCategories(cookbookId);
-    if (mounted) {
-      setState(() {
-        _customCourses = courses;
-        _customCategories = categories;
-      });
-    }
-  }
 
   void _toggleSelection(String id) {
     setState(() {
@@ -95,6 +75,10 @@ class _UncategorizedRecipesScreenState
     final uri = GoRouterState.of(context).uri;
     final type = uri.queryParameters['type'] ?? 'category';
     final isCourse = type == 'course';
+    final rule = RecipeTaxonomy(
+      courses: ref.watch(customCoursesProvider(cookbookId)).valueOrNull ?? const [],
+      categories: ref.watch(customCategoriesProvider(cookbookId)).valueOrNull ?? const [],
+    );
 
     return Scaffold(
       backgroundColor: context.appColors.surface,
@@ -121,42 +105,11 @@ class _UncategorizedRecipesScreenState
 
           final allRecipes = snapshot.data ?? [];
 
-          // Match the home screen logic: "uncategorized" means doesn't match
-          // any known course AND doesn't match any known category
-          final knownCourseIds = taxonomy.CourseData.courses.map((c) => c.id).toSet();
-          final knownCourseNames = taxonomy.CourseData.courses.map((c) => c.name.toLowerCase()).toSet();
-          final knownCategoryIds = taxonomy.CategoryData.categories.map((c) => c.id).toSet();
-          final knownCategoryNames = taxonomy.CategoryData.categories.map((c) => c.name.toLowerCase()).toSet();
-
-          final customCourseIds = {for (final e in _customCourses) e.id};
-          final customCategoryIds = {for (final e in _customCategories) e.id};
-
-          bool matchesCourse(String? courseId) {
-            if (courseId == null || courseId.isEmpty) return false;
-            final lower = courseId.toLowerCase();
-            return knownCourseIds.contains(lower) || knownCourseNames.contains(lower) || customCourseIds.contains(courseId);
-          }
-
-          bool matchesCategory(String? categoryId) {
-            if (categoryId == null || categoryId.isEmpty) return false;
-            // categoryId can be comma-separated (multi-select)
-            final ids = categoryId.split(',').where((s) => s.isNotEmpty);
-            for (final rawId in ids) {
-              final lower = rawId.toLowerCase();
-              if (knownCategoryIds.contains(lower) || knownCategoryNames.contains(lower) || customCategoryIds.contains(rawId)) {
-                return true;
-              }
-            }
-            return false;
-          }
-
-          final uncategorized = allRecipes.where((r) {
-            if (isCourse) {
-              return !matchesCourse(r.courseId);
-            } else {
-              return !matchesCourse(r.courseId) && !matchesCategory(r.categoryId);
-            }
-          }).toList();
+          // The rule Browse counts with: no course, or no category.
+          final uncategorized = [
+            for (final r in allRecipes)
+              if (isCourse ? rule.courseOf(r) == null : rule.categoriesOf(r).isEmpty) r,
+          ];
 
           if (uncategorized.isEmpty) {
             return Center(
@@ -302,12 +255,23 @@ class _UncategorizedRecipesScreenState
     if (confirmed != true) return;
 
     final dao = ref.read(recipeDaoProvider);
-    for (final id in _selectedIds) {
+    final ids = _selectedIds.toList();
+    for (final id in ids) {
       await dao.moveToTrash(id);
     }
 
     if (mounted) {
-      AppSnackbar.info(context, l10n.recipesMovedToTrash(count));
+      AppSnackbar.successWithAction(
+        this.context,
+        l10n.countRecipesMovedToTrash(count),
+        actionLabel: l10n.actionUndo,
+        duration: const Duration(seconds: 6),
+        onAction: () async {
+          for (final id in ids) {
+            await dao.restoreRecipe(id);
+          }
+        },
+      );
       _exitSelection();
     }
   }
@@ -335,46 +299,12 @@ class _UncategorizedRecipesScreenState
   }
 
   /// The full list of courses or categories, the user's own ones last.
-  Future<String?> _pick({required bool course}) {
-    final l10n = AppLocalizations.of(context)!;
-    final translator = TaxonomyTranslator.of(context);
-    final options = course
-        ? [
-            for (final e in taxonomy.CourseData.courses) (e.id, e.emoji, translator.translateCourse(e.name)),
-            for (final e in _customCourses) (e.id, e.emoji, e.name),
-          ]
-        : [
-            for (final e in taxonomy.CategoryData.categories) (e.id, e.emoji, translator.translateCategory(e.name)),
-            for (final e in _customCategories) (e.id, e.emoji, e.name),
-          ];
-    return Responsive.showAdaptiveSheet<String>(
-      context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.lg),
-              child: Text(course ? l10n.setCourse : l10n.setCategory, style: Theme.of(ctx).textTheme.titleLarge),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final (id, emoji, name) in options)
-                    ListTile(
-                      leading: Text(emoji, style: const TextStyle(fontSize: 24)),
-                      title: Text(name),
-                      onTap: () => Navigator.pop(ctx, id),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Future<String?> _pick({required bool course}) => showTaxonomyPicker(
+        context,
+        dao: ref.read(customTaxonomyDaoProvider),
+        cookbookId: ref.read(selectedCookbookIdProvider) ?? 'starter',
+        course: course,
+      );
 
   Future<void> _bulkSet({required bool course}) async {
     final l10n = AppLocalizations.of(context)!;

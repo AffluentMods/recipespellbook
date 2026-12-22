@@ -10,10 +10,12 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart' show dinnerDay;
 import '../../../providers/quick_access_provider.dart';
+import '../../../providers/recipe_taxonomy_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_controls.dart';
@@ -791,18 +793,6 @@ class _RecipeCarousel extends ConsumerWidget {
 
 typedef _BrowseEntry = ({String id, String name, String emoji, int count});
 
-final _customTaxonomyProvider = FutureProvider.autoDispose
-    .family<(List<CustomCourse>, List<CustomCategory>), String>((
-      ref,
-      cookbookId,
-    ) async {
-      final dao = ref.watch(customTaxonomyDaoProvider);
-      return (
-        await dao.getCustomCourses(cookbookId),
-        await dao.getCustomCategories(cookbookId),
-      );
-    });
-
 class _BrowseSection extends ConsumerWidget {
   final String cookbookId;
   final List<Recipe> recipes;
@@ -818,37 +808,10 @@ class _BrowseSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator(l10n);
-    final (customCourses, customCategories) =
-        ref.watch(_customTaxonomyProvider(cookbookId)).valueOrNull ??
-        (const <CustomCourse>[], const <CustomCategory>[]);
-
-    // Courses: one per recipe; categories may be a comma-separated list.
-    final courseCounts = <String, int>{};
-    final categoryCounts = <String, int>{};
-    final customCourseIds = customCourses.map((e) => e.id).toSet();
-    final customCategoryIds = customCategories.map((e) => e.id).toSet();
-    for (final r in recipes) {
-      final course = r.courseId;
-      if (course != null && course.isNotEmpty) {
-        final lower = course.toLowerCase();
-        final builtIn = CourseData.courses
-            .where((e) => e.id == lower || e.name.toLowerCase() == lower)
-            .firstOrNull;
-        final id =
-            builtIn?.id ?? (customCourseIds.contains(course) ? course : null);
-        if (id != null) courseCounts[id] = (courseCounts[id] ?? 0) + 1;
-      }
-      for (final raw
-          in (r.categoryId ?? '').split(',').where((s) => s.isNotEmpty)) {
-        final lower = raw.toLowerCase();
-        final builtIn = CategoryData.categories
-            .where((e) => e.id == lower || e.name.toLowerCase() == lower)
-            .firstOrNull;
-        final id =
-            builtIn?.id ?? (customCategoryIds.contains(raw) ? raw : null);
-        if (id != null) categoryCounts[id] = (categoryCounts[id] ?? 0) + 1;
-      }
-    }
+    final customCourses = ref.watch(customCoursesProvider(cookbookId)).valueOrNull ?? const <CustomCourse>[];
+    final customCategories =
+        ref.watch(customCategoriesProvider(cookbookId)).valueOrNull ?? const <CustomCategory>[];
+    final counts = RecipeTaxonomy(courses: customCourses, categories: customCategories).count(recipes);
 
     List<_BrowseEntry> entries(
       Map<String, int> counts,
@@ -859,12 +822,12 @@ class _BrowseSection extends ConsumerWidget {
           (id: e.id, name: e.name, emoji: e.emoji, count: counts[e.id]!),
     ]..sort((a, b) => b.count.compareTo(a.count));
 
-    final courses = entries(courseCounts, [
+    final courses = entries(counts.courses, [
       for (final e in CourseData.courses)
         (id: e.id, name: translator.translateCourse(e.name), emoji: e.emoji),
       for (final e in customCourses) (id: e.id, name: e.name, emoji: e.emoji),
     ]);
-    final categories = entries(categoryCounts, [
+    final categories = entries(counts.categories, [
       for (final e in CategoryData.categories)
         (id: e.id, name: translator.translateCategory(e.name), emoji: e.emoji),
       for (final e in customCategories)
