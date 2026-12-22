@@ -23,8 +23,8 @@ class _Sum {
 
   double low = 0, high = 0;
 
-  /// The units that went in, with one way each was written.
-  final written = <String, String>{};
+  /// The units that went in, with the ways each was written.
+  final written = <String, Set<String>>{};
 }
 
 /// Adds amounts of one food. Weights go with weights and volumes with
@@ -59,7 +59,7 @@ String addAmounts(Iterable<AmountAndUnit> amounts) {
     final sum = sums[key] ??= _Sum(scale);
     sum.low += bounds.$1 * (scale?[plain] ?? 1);
     sum.high += bounds.$2 * (scale?[plain] ?? 1);
-    sum.written.putIfAbsent(plain, () => unit);
+    (sum.written[plain] ??= {}).add(unit);
   }
   return [for (final sum in sums.values) _write(sum), ...unreadable].join(' + ');
 }
@@ -102,12 +102,18 @@ String _number(double value, String unit) => formatAmount(value < 1 ? value : _r
 
 const _spelledPlurals = {'cup', 'pint', 'quart', 'gallon'};
 
-/// The unit the way it was written, "cup" or "cups" to go with the amount.
+/// The unit the way it was written, "can" or "cans" to go with the amount.
 String _unitFor(_Sum sum, String unit, double amount) {
-  final written = sum.written[unit] ?? unit;
-  final lower = written.toLowerCase();
-  if (_spelledPlurals.contains(unit) && (lower == unit || lower == '${unit}s')) return amount > 1 ? '${unit}s' : unit;
-  return written;
+  final ways = (sum.written[unit]?.toList() ?? [unit])..sort((a, b) => a.length.compareTo(b.length));
+  return _spelled(amount > 1 ? ways.last : ways.first, amount);
+}
+
+String _spelled(String unit, double amount) {
+  final lower = unit.toLowerCase();
+  if (amount > 1) return _spelledPlurals.contains(lower) ? '${lower}s' : unit;
+  return lower.endsWith('s') && _spelledPlurals.contains(lower.substring(0, lower.length - 1))
+      ? lower.substring(0, lower.length - 1)
+      : unit;
 }
 
 /// "2 cups flour" from its parts.
@@ -124,21 +130,24 @@ String shoppingLabel(Iterable<AmountAndUnit> amounts, String name) {
   if (parts.length > 1 && last.amount != null) {
     final before = [for (final part in parts.take(parts.length - 1)) _amountOnly(part)];
     if (before.every((a) => a != null)) {
-      return (amounts: [...before.nonNulls, (amount: last.amountText!, unit: last.unit ?? '')], name: last.name);
+      return (amounts: [...before.nonNulls, _amountOf(last)], name: last.name);
     }
   }
   final parsed = parseIngredient(label, ranges: true);
   return (
-    amounts: [
-      if (parsed.amountText != null || parsed.unit != null) (amount: parsed.amountText ?? '', unit: parsed.unit ?? ''),
-    ],
+    amounts: [if (parsed.amountText != null || parsed.unit != null) _amountOf(parsed)],
     name: parsed.name,
   );
 }
 
+AmountAndUnit _amountOf(ParsedIngredient parsed) => (
+      amount: parsed.amountText ?? '',
+      unit: _spelled(parsed.unit ?? '', parsed.amountMax ?? parsed.amount ?? 0),
+    );
+
 AmountAndUnit? _amountOnly(String text) {
   final parsed = parseIngredient('$text x', ranges: true);
-  return parsed.amount == null || parsed.name != 'x' ? null : (amount: parsed.amountText!, unit: parsed.unit ?? '');
+  return parsed.amount == null || parsed.name != 'x' ? null : _amountOf(parsed);
 }
 
 // Ways a food is sold that make it another thing to buy.
