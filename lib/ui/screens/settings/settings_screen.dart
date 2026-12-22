@@ -36,7 +36,6 @@ import '../../../services/export_import_service.dart';
 import '../../../services/share_file.dart';
 import '../../../services/family_service.dart';
 import '../../../services/onboarding_service.dart';
-import '../../../services/sync_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/backup_restore.dart';
 import '../../../services/feature_gate.dart' show SubscriptionTierL10n;
