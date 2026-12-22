@@ -14149,4 +14149,97 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Claro ou escuro';
+
+  @override
+  String get recipeTitleMissing => 'Dê primeiro um título à receita';
+
+  @override
+  String get servingsFewer => 'Menos porções';
+
+  @override
+  String get servingsMore => 'Mais porções';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Preparada $count vezes, a última em $date',
+      one: 'Preparada uma vez, em $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Diário de cozinha';
+
+  @override
+  String get cookLogNote => 'Nota (opcional)';
+
+  @override
+  String get cookLogNoteHint => 'Menos sal na próxima vez';
+
+  @override
+  String get cookLogFinished => 'Bom apetite';
+
+  @override
+  String get cookLogFinishedBody => 'Já está no seu diário de cozinha. Algo para lembrar na próxima vez?';
+
+  @override
+  String get cookLogAdded => 'Adicionado ao seu diário de cozinha';
+
+  @override
+  String get cookLogDeleteConfirm => 'Excluir esta entrada do diário de cozinha?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Preparada em $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'Mais fotos';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count de $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Foto $current de $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Link do vídeo';
+
+  @override
+  String get videoLinkInvalid => 'Isto não é um link da web';
+
+  @override
+  String videoWatch(String site) {
+    return 'Ver o vídeo em $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'Não foi possível abrir o vídeo';
+
+  @override
+  String get cookingReturn => 'Voltar a cozinhar';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Mudar para $recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Deixe os temporizadores tocarem na hora';
+
+  @override
+  String get exactAlarmBody => 'Quando o telefone está em repouso, o Android pode atrasar um temporizador em vários minutos. Permita alarmes e lembretes para o Recipe Spellbook na próxima tela para ser avisado na hora.';
+
+  @override
+  String get exactAlarmAllow => 'Abrir configurações';
+
+  @override
+  String get cookModeVoiceHint => 'Ouvindo. Diga próximo, voltar, parar ou temporizador 5 minutos';
 }

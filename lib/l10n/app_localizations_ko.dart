@@ -14018,4 +14018,96 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '밝게 또는 어둡게';
+
+  @override
+  String get recipeTitleMissing => '먼저 레시피 제목을 입력하세요';
+
+  @override
+  String get servingsFewer => '인분 줄이기';
+
+  @override
+  String get servingsMore => '인분 늘리기';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count번 요리함, 마지막은 $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => '요리 기록';
+
+  @override
+  String get cookLogNote => '메모 (선택)';
+
+  @override
+  String get cookLogNoteHint => '다음에는 소금을 덜 넣기';
+
+  @override
+  String get cookLogFinished => '맛있게 드세요';
+
+  @override
+  String get cookLogFinishedBody => '요리 기록에 추가했습니다. 다음을 위해 기억할 점이 있나요?';
+
+  @override
+  String get cookLogAdded => '요리 기록에 추가했습니다';
+
+  @override
+  String get cookLogDeleteConfirm => '이 기록을 삭제할까요?';
+
+  @override
+  String cookLogDate(String date) {
+    return '요리한 날: $date';
+  }
+
+  @override
+  String get morePhotosTitle => '사진 더 추가';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return '사진 $current / $total';
+  }
+
+  @override
+  String get videoLinkLabel => '동영상 링크';
+
+  @override
+  String get videoLinkInvalid => '웹 링크가 아닙니다';
+
+  @override
+  String videoWatch(String site) {
+    return '$site에서 동영상 보기';
+  }
+
+  @override
+  String get videoOpenFailed => '동영상을 열 수 없습니다';
+
+  @override
+  String get cookingReturn => '요리로 돌아가기';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return '$recipe(으)로 전환';
+  }
+
+  @override
+  String get exactAlarmTitle => '타이머가 제시간에 울리게 하기';
+
+  @override
+  String get exactAlarmBody => '휴대전화가 절전 상태이면 Android가 타이머 알림을 몇 분 늦출 수 있습니다. 다음 화면에서 Recipe Spellbook의 알람 및 리마인더를 허용하면 제시간에 알려 드립니다.';
+
+  @override
+  String get exactAlarmAllow => '설정 열기';
+
+  @override
+  String get cookModeVoiceHint => '듣고 있습니다. \"다음\", \"이전\", \"정지\", \"타이머 5분\"이라고 말하세요';
 }

@@ -14162,4 +14162,97 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Clair ou sombre';
+
+  @override
+  String get recipeTitleMissing => 'Donnez d\'abord un titre à la recette';
+
+  @override
+  String get servingsFewer => 'Moins de portions';
+
+  @override
+  String get servingsMore => 'Plus de portions';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cuisinée $count fois, la dernière le $date',
+      one: 'Cuisinée une fois, le $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Journal de cuisine';
+
+  @override
+  String get cookLogNote => 'Note (facultatif)';
+
+  @override
+  String get cookLogNoteHint => 'Moins de sel la prochaine fois';
+
+  @override
+  String get cookLogFinished => 'Bon appétit';
+
+  @override
+  String get cookLogFinishedBody => 'C\'est noté dans votre journal de cuisine. Quelque chose à retenir pour la prochaine fois ?';
+
+  @override
+  String get cookLogAdded => 'Ajouté à votre journal de cuisine';
+
+  @override
+  String get cookLogDeleteConfirm => 'Supprimer cette entrée du journal de cuisine ?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Cuisinée le $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'Autres photos';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count sur $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Photo $current sur $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Lien vers la vidéo';
+
+  @override
+  String get videoLinkInvalid => 'Ce n\'est pas un lien web';
+
+  @override
+  String videoWatch(String site) {
+    return 'Voir la vidéo sur $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'Impossible d\'ouvrir la vidéo';
+
+  @override
+  String get cookingReturn => 'Retour à la cuisine';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Passer à $recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Faire sonner les minuteurs à l\'heure';
+
+  @override
+  String get exactAlarmBody => 'Quand le téléphone est en veille, Android peut retarder un minuteur de plusieurs minutes. Autorisez les alarmes et rappels pour Recipe Spellbook sur l\'écran suivant pour être prévenu à l\'heure.';
+
+  @override
+  String get exactAlarmAllow => 'Ouvrir les réglages';
+
+  @override
+  String get cookModeVoiceHint => 'J\'écoute. Dites suivant, retour, arrête ou minuteur 5 minutes';
 }

@@ -316,7 +316,7 @@ class CookbookPdfBuilder {
       for (final s in sections) s.title ?? '',
       for (final e in entries) ...[e.recipe.title, e.recipe.description ?? '', e.recipe.notes ?? '', e.recipe.servings ?? ''],
       for (final list in ingredients.values)
-        for (final i in list) '${i.amount ?? ''} ${i.unit ?? ''} ${i.name}',
+        for (final i in list) '${i.amount ?? ''} ${i.unit ?? ''} ${i.name} ${i.notes ?? ''}',
       for (final list in steps.values)
         for (final s in list) s.instruction,
     ].join('\n'), languageCode);

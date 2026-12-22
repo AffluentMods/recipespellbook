@@ -8963,5 +8963,144 @@
   "settingsLightOrDark": "Light or dark",
   "@settingsLightOrDark": {
     "description": "Desktop settings: row label in front of the switch between the device setting, light and dark."
+  },
+  "recipeTitleMissing": "Give the recipe a title first",
+  "@recipeTitleMissing": {
+    "description": "Recipe editor: Save was pressed without a title; the title field gets the cursor."
+  },
+  "servingsFewer": "Fewer servings",
+  "@servingsFewer": {
+    "description": "Recipe page: the minus button beside the servings."
+  },
+  "servingsMore": "More servings",
+  "@servingsMore": {
+    "description": "Recipe page: the plus button beside the servings."
+  },
+  "cookLogSummary": "{count, plural, =1{Cooked once, on {date}} other{Cooked {count} times, last on {date}}}",
+  "@cookLogSummary": {
+    "description": "Recipe page: how often the recipe was cooked and when last. The date is short, such as May 3.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cookLogTitle": "Cooking log",
+  "@cookLogTitle": {
+    "description": "Title of the list of times a recipe was cooked."
+  },
+  "cookLogNote": "Note (optional)",
+  "@cookLogNote": {
+    "description": "Cooking log: label of the optional note of an entry."
+  },
+  "cookLogNoteHint": "Less salt next time",
+  "@cookLogNoteHint": {
+    "description": "Cooking log: example inside the empty note field."
+  },
+  "cookLogFinished": "Enjoy your meal",
+  "@cookLogFinished": {
+    "description": "Dialog title after finishing cooking mode. The entry is already saved; a note can be added."
+  },
+  "cookLogFinishedBody": "This is now in your cooking log. Anything to remember for next time?",
+  "@cookLogFinishedBody": {
+    "description": "Dialog text after finishing cooking mode."
+  },
+  "cookLogAdded": "Added to your cooking log",
+  "@cookLogAdded": {
+    "description": "Message after an entry was added to the cooking log."
+  },
+  "cookLogDeleteConfirm": "Delete this entry from the cooking log?",
+  "@cookLogDeleteConfirm": {
+    "description": "Question before an entry is deleted from the cooking log."
+  },
+  "cookLogDate": "Cooked on {date}",
+  "@cookLogDate": {
+    "description": "Cooking log: button that changes the date of an entry; the placeholder is the date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "morePhotosTitle": "More photos",
+  "@morePhotosTitle": {
+    "description": "Recipe editor: label above the further photos of a recipe."
+  },
+  "morePhotosCount": "{count} of {max}",
+  "@morePhotosCount": {
+    "description": "Recipe editor: how many further photos there are of the most there can be.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photoPosition": "Photo {current} of {total}",
+  "@photoPosition": {
+    "description": "Which photo of the recipe is on screen, also for screen readers.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "videoLinkLabel": "Video link",
+  "@videoLinkLabel": {
+    "description": "Recipe editor: label of the field for a link to a video of the recipe."
+  },
+  "videoLinkInvalid": "This is not a web link",
+  "@videoLinkInvalid": {
+    "description": "Recipe editor: the text in the video link field is no web address."
+  },
+  "videoWatch": "Watch the video on {site}",
+  "@videoWatch": {
+    "description": "Recipe page: opens the video link in the browser or its app; the placeholder is the site, such as youtube.com.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "videoOpenFailed": "The video could not be opened",
+  "@videoOpenFailed": {
+    "description": "The video link could not be opened."
+  },
+  "cookingReturn": "Back to cooking",
+  "@cookingReturn": {
+    "description": "Bar with running timers on other screens: goes back to cooking mode."
+  },
+  "cookingSwitchTo": "Switch to {recipe}",
+  "@cookingSwitchTo": {
+    "description": "Cooking mode with several recipes open: switches to another one.",
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
+  "exactAlarmTitle": "Let timers ring on time",
+  "@exactAlarmTitle": {
+    "description": "Dialog the first time a cooking timer starts on Android, when the system may delay alarms."
+  },
+  "exactAlarmBody": "When your phone sleeps, Android can hold back a timer by several minutes. Allow alarms and reminders for Recipe Spellbook on the next screen to be told on time.",
+  "@exactAlarmBody": {
+    "description": "Text of that dialog. The next screen is the Android setting \"Alarms & reminders\"."
+  },
+  "exactAlarmAllow": "Open settings",
+  "@exactAlarmAllow": {
+    "description": "Button of that dialog that opens the Android setting."
+  },
+  "cookModeVoiceHint": "Listening. Say next, back, stop, or timer 5 minutes",
+  "@cookModeVoiceHint": {
+    "description": "Cooking mode while listening: the words a cook can say, in the language of the app. They must be words the app understands (lib/utils/voice_commands.dart)."
   }
 }

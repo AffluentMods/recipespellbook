@@ -14174,4 +14174,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Light or dark';
+
+  @override
+  String get recipeTitleMissing => 'Give the recipe a title first';
+
+  @override
+  String get servingsFewer => 'Fewer servings';
+
+  @override
+  String get servingsMore => 'More servings';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cooked $count times, last on $date',
+      one: 'Cooked once, on $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Cooking log';
+
+  @override
+  String get cookLogNote => 'Note (optional)';
+
+  @override
+  String get cookLogNoteHint => 'Less salt next time';
+
+  @override
+  String get cookLogFinished => 'Enjoy your meal';
+
+  @override
+  String get cookLogFinishedBody => 'This is now in your cooking log. Anything to remember for next time?';
+
+  @override
+  String get cookLogAdded => 'Added to your cooking log';
+
+  @override
+  String get cookLogDeleteConfirm => 'Delete this entry from the cooking log?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Cooked on $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'More photos';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count of $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Photo $current of $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Video link';
+
+  @override
+  String get videoLinkInvalid => 'This is not a web link';
+
+  @override
+  String videoWatch(String site) {
+    return 'Watch the video on $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'The video could not be opened';
+
+  @override
+  String get cookingReturn => 'Back to cooking';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Switch to $recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Let timers ring on time';
+
+  @override
+  String get exactAlarmBody => 'When your phone sleeps, Android can hold back a timer by several minutes. Allow alarms and reminders for Recipe Spellbook on the next screen to be told on time.';
+
+  @override
+  String get exactAlarmAllow => 'Open settings';
+
+  @override
+  String get cookModeVoiceHint => 'Listening. Say next, back, stop, or timer 5 minutes';
 }

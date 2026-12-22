@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import '../../models/recipe_extras.dart';
 import '../database.dart';
 import '../sync_journal.dart';
 import '../tables/ingredients.dart';
@@ -514,6 +515,8 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
         rating: Value(recipe.rating),
         notes: Value(recipe.notes),
         nutritionJson: Value(recipe.nutritionJson),
+        // The photos and the video come along; the copy was never cooked.
+        extrasJson: Value(RecipeExtras.parse(recipe.extrasJson).copyWith(cookLog: const []).encode()),
         isFavorite: const Value(false),
         isPinned: const Value(false),
       ));

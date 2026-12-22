@@ -14173,4 +14173,97 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Licht of donker';
+
+  @override
+  String get recipeTitleMissing => 'Geef het recept eerst een titel';
+
+  @override
+  String get servingsFewer => 'Minder porties';
+
+  @override
+  String get servingsMore => 'Meer porties';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count keer gekookt, laatst op $date',
+      one: 'Eén keer gekookt, op $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Kooklogboek';
+
+  @override
+  String get cookLogNote => 'Notitie (optioneel)';
+
+  @override
+  String get cookLogNoteHint => 'Volgende keer minder zout';
+
+  @override
+  String get cookLogFinished => 'Eet smakelijk';
+
+  @override
+  String get cookLogFinishedBody => 'Dit staat nu in je kooklogboek. Iets om te onthouden voor de volgende keer?';
+
+  @override
+  String get cookLogAdded => 'Toegevoegd aan je kooklogboek';
+
+  @override
+  String get cookLogDeleteConfirm => 'Dit item uit het kooklogboek verwijderen?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Gekookt op $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'Meer foto\'s';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count van $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Foto $current van $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Videolink';
+
+  @override
+  String get videoLinkInvalid => 'Dit is geen weblink';
+
+  @override
+  String videoWatch(String site) {
+    return 'Bekijk de video op $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'De video kon niet worden geopend';
+
+  @override
+  String get cookingReturn => 'Terug naar koken';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Naar $recipe gaan';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Timers op tijd laten afgaan';
+
+  @override
+  String get exactAlarmBody => 'Als je telefoon slaapt, kan Android een timer enkele minuten vertragen. Sta op het volgende scherm wekkers en herinneringen toe voor Recipe Spellbook om op tijd een melding te krijgen.';
+
+  @override
+  String get exactAlarmAllow => 'Instellingen openen';
+
+  @override
+  String get cookModeVoiceHint => 'Ik luister. Zeg volgende, terug, stop of timer 5 minuten';
 }

@@ -13990,4 +13990,96 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'ライト / ダーク';
+
+  @override
+  String get recipeTitleMissing => 'まずレシピのタイトルを入力してください';
+
+  @override
+  String get servingsFewer => '人数を減らす';
+
+  @override
+  String get servingsMore => '人数を増やす';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回作りました（最後は$date）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => '調理の記録';
+
+  @override
+  String get cookLogNote => 'メモ（任意）';
+
+  @override
+  String get cookLogNoteHint => '次は塩を控えめに';
+
+  @override
+  String get cookLogFinished => '召し上がれ';
+
+  @override
+  String get cookLogFinishedBody => '調理の記録に追加しました。次回のために残しておきたいことはありますか？';
+
+  @override
+  String get cookLogAdded => '調理の記録に追加しました';
+
+  @override
+  String get cookLogDeleteConfirm => 'この記録を削除しますか？';
+
+  @override
+  String cookLogDate(String date) {
+    return '作った日: $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'その他の写真';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return '写真 $current / $total';
+  }
+
+  @override
+  String get videoLinkLabel => '動画のリンク';
+
+  @override
+  String get videoLinkInvalid => 'ウェブのリンクではありません';
+
+  @override
+  String videoWatch(String site) {
+    return '$siteで動画を見る';
+  }
+
+  @override
+  String get videoOpenFailed => '動画を開けませんでした';
+
+  @override
+  String get cookingReturn => '調理に戻る';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return '$recipeに切り替える';
+  }
+
+  @override
+  String get exactAlarmTitle => 'タイマーを時間どおりに鳴らす';
+
+  @override
+  String get exactAlarmBody => 'スマートフォンがスリープ中だと、Androidはタイマーの通知を数分遅らせることがあります。次の画面でRecipe Spellbookの「アラームとリマインダー」を許可すると、時間どおりに通知されます。';
+
+  @override
+  String get exactAlarmAllow => '設定を開く';
+
+  @override
+  String get cookModeVoiceHint => '聞いています。「次」「戻る」「停止」「タイマー5分」と話してください';
 }
