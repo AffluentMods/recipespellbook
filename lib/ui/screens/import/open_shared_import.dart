@@ -28,7 +28,7 @@ Future<void> openSharedImport(BuildContext context, ProviderRead read, SharedImp
 
   final ({String? id, bool none}) choice;
   try {
-    choice = await chooseImportCookbook(context, read);
+    choice = await chooseImportCookbook(context, read, message: l10n.sharedChooseCookbookMessage);
   } catch (_) {
     if (context.mounted) AppSnackbar.error(context, l10n.addRecipeLinkUnreadable);
     return;

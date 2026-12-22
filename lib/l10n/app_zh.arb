@@ -5139,7 +5139,7 @@
   "chooseLanguage": "选择语言",
   "saveTranslation": "保存翻译",
   "saveTranslationConfirmTitle": "保存翻译？",
-  "saveTranslationConfirmMessage": "这将用{language}翻译替换食谱库中的原始食谱文本。",
+  "saveTranslationConfirmMessage": "食谱库中的食谱将变为{language}译文。原文会保留，你可以随时恢复。",
   "translationSaved": "翻译已保存到食谱",
   "translationFailed": "无法翻译食谱。请检查网络连接后重试。",
   "recipeTimePrep": "准备 {time}",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "我有这个",
   "pantryCookDetails": "查看还缺什么",
   "plannerSetTime": "设置时间",
-  "settingsLightOrDark": "浅色或深色"
+  "settingsLightOrDark": "浅色或深色",
+  "sharedChooseCookbookMessage": "为你分享的内容选择一本食谱书。",
+  "clipPastePrompt": "这份食谱较长，浏览器已将其复制。点按“粘贴食谱”即可导入。",
+  "clipPasteAction": "粘贴食谱",
+  "clipReadPageInstead": "改为读取网页",
+  "clipPasteOther": "剪贴板中现在是其他内容。请从浏览器再次保存食谱，或改为读取网页。",
+  "translateSentToGoogle": "食谱文字会发送给 Google 进行翻译。",
+  "translateIncludeNotes": "包括我的备注",
+  "savedTranslationNote": "此文字是已保存的译文。",
+  "backToOriginal": "恢复原文",
+  "backToOriginalMessage": "食谱将恢复为翻译前的文字。此后对文字所做的更改将丢失。",
+  "backToOriginalDone": "已恢复原文"
 }

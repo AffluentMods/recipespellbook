@@ -2,7 +2,7 @@
 /// `web_clipper/`), which opens the app with
 ///
 /// ```text
-/// recipespellbook://clip?url=<page>[&title=<title>][&data=<recipe>][&z=1]
+/// recipespellbook://clip?url=<page>[&title=<title>][&data=<recipe>][&z=1][&cb=1]
 /// ```
 ///
 /// * `url`: the page, http or https only. Required.
@@ -12,6 +12,8 @@
 ///   base64url. The browser sends it only when the whole link stays short
 ///   enough for the system to pass it on.
 /// * `z=1`: `data` was raw DEFLATE compressed before it was encoded.
+/// * `cb=1`: the recipe was too long for a link and is on the clipboard, for
+///   the user to paste (see [withClipboard]).
 ///
 /// The link can come from any page in the browser, so everything in it is
 /// checked and bounded: a link without a usable page address is no clip at
@@ -55,7 +57,10 @@ class ClipRequest {
   /// as JSON.
   final String? jsonLd;
 
-  const ClipRequest._(this.url, this.title, this.data, this.compressed, this.jsonLd);
+  /// Whether the browser put the recipe on the clipboard instead.
+  final bool onClipboard;
+
+  const ClipRequest._(this.url, this.title, this.data, this.compressed, this.jsonLd, {this.onClipboard = false});
 
   /// Reads the query parameters of a clip link (or of its in-app route).
   /// Null when there is no usable http(s) page address.
@@ -67,8 +72,23 @@ class ClipRequest {
     final data = params['data']?.trim();
     final json = data == null ? null : _decodeData(data, compressed: compressed);
     return json == null
-        ? ClipRequest._(url, title, null, false, null)
+        ? ClipRequest._(url, title, null, false, null, onClipboard: params['cb'] == '1')
         : ClipRequest._(url, title, data, compressed, json);
+  }
+
+  /// This clip with the recipe the browser copied, when [text] from the
+  /// clipboard is that recipe and it is for this page. Null for anything else.
+  ClipRequest? withClipboard(String? text) {
+    if (text == null || text.length > maxJsonBytes || !text.contains('"recipeSpellbookClip"')) return null;
+    try {
+      final copied = jsonDecode(text);
+      if (copied is! Map || copied['recipeSpellbookClip'] != 1 || copied['recipe'] is! Map) return null;
+      final page = copied['url'];
+      if (page is! String || _pageUrl(page) != url) return null;
+      return ClipRequest._(url, title, null, false, jsonEncode(copied['recipe']));
+    } on FormatException {
+      return null;
+    }
   }
 
   /// In-app route that imports this clip.
@@ -77,6 +97,7 @@ class ClipRequest {
         if (title != null) 'title': title!,
         if (data != null) 'data': data!,
         if (data != null && compressed) 'z': '1',
+        if (onClipboard) 'cb': '1',
       }).toString();
 
   @override
@@ -85,10 +106,11 @@ class ClipRequest {
       other.url == url &&
       other.title == title &&
       other.data == data &&
-      other.compressed == compressed;
+      other.compressed == compressed &&
+      other.onClipboard == onClipboard;
 
   @override
-  int get hashCode => Object.hash(url, title, data, compressed);
+  int get hashCode => Object.hash(url, title, data, compressed, onClipboard);
 
   @override
   String toString() => 'ClipRequest($url, title: $title, data: ${data?.length ?? 0} chars)';

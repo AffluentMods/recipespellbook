@@ -5139,7 +5139,7 @@
   "chooseLanguage": "Escolher idioma",
   "saveTranslation": "Salvar tradução",
   "saveTranslationConfirmTitle": "Salvar tradução?",
-  "saveTranslationConfirmMessage": "Isso substituirá o texto original da receita na sua biblioteca pela tradução em {language}.",
+  "saveTranslationConfirmMessage": "A receita na sua biblioteca passa a ser a tradução ({language}). O texto original é mantido e você pode voltar a ele.",
   "translationSaved": "Tradução salva na receita",
   "translationFailed": "Não foi possível traduzir a receita. Verifique sua conexão e tente novamente.",
   "recipeTimePrep": "{time} de preparo",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "Tenho isto",
   "pantryCookDetails": "Ver o que falta",
   "plannerSetTime": "Definir hora",
-  "settingsLightOrDark": "Claro ou escuro"
+  "settingsLightOrDark": "Claro ou escuro",
+  "sharedChooseCookbookMessage": "Escolha o livro de receitas para o que você compartilhou.",
+  "clipPastePrompt": "Esta receita é longa, então o navegador a copiou. Toque em Colar receita para trazê-la.",
+  "clipPasteAction": "Colar receita",
+  "clipReadPageInstead": "Ler a página em vez disso",
+  "clipPasteOther": "A área de transferência agora tem outra coisa. Salve a receita de novo pelo navegador ou leia a página.",
+  "translateSentToGoogle": "O texto da receita é enviado ao Google para ser traduzido.",
+  "translateIncludeNotes": "Incluir minhas notas",
+  "savedTranslationNote": "Este texto é uma tradução salva.",
+  "backToOriginal": "Voltar ao original",
+  "backToOriginalMessage": "A receita volta a ter o texto de antes da tradução. As alterações feitas no texto desde então são perdidas.",
+  "backToOriginalDone": "O texto original voltou"
 }

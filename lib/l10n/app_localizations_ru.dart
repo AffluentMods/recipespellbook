@@ -13982,7 +13982,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return 'Исходный текст рецепта в вашей библиотеке будет заменен переводом на $language.';
+    return 'Рецепт в вашей библиотеке сменится переводом ($language). Оригинальный текст сохранится, и к нему можно вернуться.';
   }
 
   @override
@@ -14407,4 +14407,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Светлая или тёмная';
+
+  @override
+  String get sharedChooseCookbookMessage => 'Выберите кулинарную книгу для того, чем вы поделились.';
+
+  @override
+  String get clipPastePrompt => 'Рецепт длинный, поэтому браузер скопировал его. Нажмите «Вставить рецепт», чтобы перенести его.';
+
+  @override
+  String get clipPasteAction => 'Вставить рецепт';
+
+  @override
+  String get clipReadPageInstead => 'Прочитать страницу';
+
+  @override
+  String get clipPasteOther => 'В буфере обмена теперь что-то другое. Сохраните рецепт из браузера ещё раз или прочитайте страницу.';
+
+  @override
+  String get translateSentToGoogle => 'Текст рецепта отправляется в Google для перевода.';
+
+  @override
+  String get translateIncludeNotes => 'Включить мои заметки';
+
+  @override
+  String get savedTranslationNote => 'Этот текст является сохранённым переводом.';
+
+  @override
+  String get backToOriginal => 'Вернуть оригинал';
+
+  @override
+  String get backToOriginalMessage => 'Рецепт получит текст, который был до перевода. Изменения, внесённые в текст после этого, будут потеряны.';
+
+  @override
+  String get backToOriginalDone => 'Оригинальный текст возвращён';
 }

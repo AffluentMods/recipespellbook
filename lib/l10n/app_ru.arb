@@ -5139,7 +5139,7 @@
   "chooseLanguage": "Выбрать язык",
   "saveTranslation": "Сохранить перевод",
   "saveTranslationConfirmTitle": "Сохранить перевод?",
-  "saveTranslationConfirmMessage": "Исходный текст рецепта в вашей библиотеке будет заменен переводом на {language}.",
+  "saveTranslationConfirmMessage": "Рецепт в вашей библиотеке сменится переводом ({language}). Оригинальный текст сохранится, и к нему можно вернуться.",
   "translationSaved": "Перевод сохранен в рецепте",
   "translationFailed": "Не удалось перевести рецепт. Проверьте подключение и попробуйте снова.",
   "recipeTimePrep": "{time} подготовка",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "У меня есть",
   "pantryCookDetails": "Посмотреть, что нужно",
   "plannerSetTime": "Выбрать время",
-  "settingsLightOrDark": "Светлая или тёмная"
+  "settingsLightOrDark": "Светлая или тёмная",
+  "sharedChooseCookbookMessage": "Выберите кулинарную книгу для того, чем вы поделились.",
+  "clipPastePrompt": "Рецепт длинный, поэтому браузер скопировал его. Нажмите «Вставить рецепт», чтобы перенести его.",
+  "clipPasteAction": "Вставить рецепт",
+  "clipReadPageInstead": "Прочитать страницу",
+  "clipPasteOther": "В буфере обмена теперь что-то другое. Сохраните рецепт из браузера ещё раз или прочитайте страницу.",
+  "translateSentToGoogle": "Текст рецепта отправляется в Google для перевода.",
+  "translateIncludeNotes": "Включить мои заметки",
+  "savedTranslationNote": "Этот текст является сохранённым переводом.",
+  "backToOriginal": "Вернуть оригинал",
+  "backToOriginalMessage": "Рецепт получит текст, который был до перевода. Изменения, внесённые в текст после этого, будут потеряны.",
+  "backToOriginalDone": "Оригинальный текст возвращён"
 }

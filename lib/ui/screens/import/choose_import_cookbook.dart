@@ -10,7 +10,11 @@ import '../book_scan/book_scan_widgets.dart' show showScanCookbookPicker;
 /// The cookbook a recipe that came from outside the app goes to: the only
 /// one recipes can be added to, or the one the user picks. [id] is null when
 /// the user backs out, and when there is [none] to add to.
-Future<({String? id, bool none})> chooseImportCookbook(BuildContext context, ProviderRead read) async {
+Future<({String? id, bool none})> chooseImportCookbook(
+  BuildContext context,
+  ProviderRead read, {
+  required String message,
+}) async {
   final l10n = AppLocalizations.of(context)!;
   final cookbooks = [
     for (final cookbook in await read(cookbookDaoProvider).getAllCookbooks())
@@ -33,7 +37,7 @@ Future<({String? id, bool none})> chooseImportCookbook(BuildContext context, Pro
     context,
     cookbooks: ordered,
     title: l10n.clipChooseCookbookTitle,
-    message: l10n.clipChooseCookbookMessage,
+    message: message,
   );
   return (id: chosen?.id, none: false);
 }

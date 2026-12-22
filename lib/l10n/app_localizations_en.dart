@@ -13748,7 +13748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return 'This will replace the original recipe text in your library with the $language translation.';
+    return 'The recipe in your library changes to the $language translation. The original text is kept, and you can go back to it.';
   }
 
   @override
@@ -14174,4 +14174,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Light or dark';
+
+  @override
+  String get sharedChooseCookbookMessage => 'Pick the cookbook for what you shared.';
+
+  @override
+  String get clipPastePrompt => 'This recipe is long, so your browser copied it. Tap Paste recipe to bring it in.';
+
+  @override
+  String get clipPasteAction => 'Paste recipe';
+
+  @override
+  String get clipReadPageInstead => 'Read the page instead';
+
+  @override
+  String get clipPasteOther => 'The clipboard holds something else now. Save the recipe from your browser again, or read the page instead.';
+
+  @override
+  String get translateSentToGoogle => 'The text of the recipe is sent to Google to translate it.';
+
+  @override
+  String get translateIncludeNotes => 'Include my notes';
+
+  @override
+  String get savedTranslationNote => 'This text is a saved translation.';
+
+  @override
+  String get backToOriginal => 'Back to original';
+
+  @override
+  String get backToOriginalMessage => 'The recipe gets back the text it had before the translation. Changes made to the text since then are lost.';
+
+  @override
+  String get backToOriginalDone => 'The original text is back';
 }

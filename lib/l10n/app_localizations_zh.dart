@@ -13565,7 +13565,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return '这将用$language翻译替换食谱库中的原始食谱文本。';
+    return '食谱库中的食谱将变为$language译文。原文会保留，你可以随时恢复。';
   }
 
   @override
@@ -13986,4 +13986,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get sharedChooseCookbookMessage => '为你分享的内容选择一本食谱书。';
+
+  @override
+  String get clipPastePrompt => '这份食谱较长，浏览器已将其复制。点按“粘贴食谱”即可导入。';
+
+  @override
+  String get clipPasteAction => '粘贴食谱';
+
+  @override
+  String get clipReadPageInstead => '改为读取网页';
+
+  @override
+  String get clipPasteOther => '剪贴板中现在是其他内容。请从浏览器再次保存食谱，或改为读取网页。';
+
+  @override
+  String get translateSentToGoogle => '食谱文字会发送给 Google 进行翻译。';
+
+  @override
+  String get translateIncludeNotes => '包括我的备注';
+
+  @override
+  String get savedTranslationNote => '此文字是已保存的译文。';
+
+  @override
+  String get backToOriginal => '恢复原文';
+
+  @override
+  String get backToOriginalMessage => '食谱将恢复为翻译前的文字。此后对文字所做的更改将丢失。';
+
+  @override
+  String get backToOriginalDone => '已恢复原文';
 }

@@ -23674,7 +23674,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveTranslationConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will replace the original recipe text in your library with the {language} translation.'**
+  /// **'The recipe in your library changes to the {language} translation. The original text is kept, and you can go back to it.'**
   String saveTranslationConfirmMessage(String language);
 
   /// No description provided for @translationSaved.
@@ -24396,6 +24396,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light or dark'**
   String get settingsLightOrDark;
+
+  /// Cookbook picker when another app shared a recipe to this one
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the cookbook for what you shared.'**
+  String get sharedChooseCookbookMessage;
+
+  /// Recipe sent from the browser that was too long for a link: it is on the clipboard and waits for a tap on Paste recipe
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe is long, so your browser copied it. Tap Paste recipe to bring it in.'**
+  String get clipPastePrompt;
+
+  /// Button that pastes the recipe the browser copied
+  ///
+  /// In en, this message translates to:
+  /// **'Paste recipe'**
+  String get clipPasteAction;
+
+  /// Button next to Paste recipe: fetches the web page instead of pasting
+  ///
+  /// In en, this message translates to:
+  /// **'Read the page instead'**
+  String get clipReadPageInstead;
+
+  /// Shown when the clipboard no longer holds the recipe the browser copied
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard holds something else now. Save the recipe from your browser again, or read the page instead.'**
+  String get clipPasteOther;
+
+  /// Plain line next to the button that translates a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'The text of the recipe is sent to Google to translate it.'**
+  String get translateSentToGoogle;
+
+  /// Checkbox in the list of languages to translate a recipe into: also translate the user's own notes, which are left out otherwise
+  ///
+  /// In en, this message translates to:
+  /// **'Include my notes'**
+  String get translateIncludeNotes;
+
+  /// On a recipe whose text was replaced by a saved translation, next to Back to original
+  ///
+  /// In en, this message translates to:
+  /// **'This text is a saved translation.'**
+  String get savedTranslationNote;
+
+  /// Button: gives a recipe the text it had before a translation was saved over it
+  ///
+  /// In en, this message translates to:
+  /// **'Back to original'**
+  String get backToOriginal;
+
+  /// Asked before a saved translation is replaced by the original text
+  ///
+  /// In en, this message translates to:
+  /// **'The recipe gets back the text it had before the translation. Changes made to the text since then are lost.'**
+  String get backToOriginalMessage;
+
+  /// Shown once the original text is back
+  ///
+  /// In en, this message translates to:
+  /// **'The original text is back'**
+  String get backToOriginalDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -13569,7 +13569,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return 'ライブラリ内の元のレシピテキストが$languageの翻訳に置き換わります。';
+    return 'ライブラリのレシピが$languageの翻訳に変わります。原文は保存され、いつでも戻せます。';
   }
 
   @override
@@ -13990,4 +13990,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'ライト / ダーク';
+
+  @override
+  String get sharedChooseCookbookMessage => '共有した内容の保存先となるレシピ本を選んでください。';
+
+  @override
+  String get clipPastePrompt => 'このレシピは長いため、ブラウザがコピーしました。「レシピを貼り付け」をタップして取り込んでください。';
+
+  @override
+  String get clipPasteAction => 'レシピを貼り付け';
+
+  @override
+  String get clipReadPageInstead => '代わりにページを読み込む';
+
+  @override
+  String get clipPasteOther => 'クリップボードの内容が変わっています。ブラウザからもう一度レシピを保存するか、ページを読み込んでください。';
+
+  @override
+  String get translateSentToGoogle => '翻訳のため、レシピの文章が Google に送信されます。';
+
+  @override
+  String get translateIncludeNotes => '自分のメモも含める';
+
+  @override
+  String get savedTranslationNote => 'この文章は保存された翻訳です。';
+
+  @override
+  String get backToOriginal => '原文に戻す';
+
+  @override
+  String get backToOriginalMessage => 'レシピの文章が翻訳前の状態に戻ります。その後に加えた文章の変更は失われます。';
+
+  @override
+  String get backToOriginalDone => '原文に戻しました';
 }

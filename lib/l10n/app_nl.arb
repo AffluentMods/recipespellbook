@@ -5139,7 +5139,7 @@
   "chooseLanguage": "Kies taal",
   "saveTranslation": "Vertaling opslaan",
   "saveTranslationConfirmTitle": "Vertaling opslaan?",
-  "saveTranslationConfirmMessage": "Dit vervangt de oorspronkelijke recepttekst in je bibliotheek door de vertaling in {language}.",
+  "saveTranslationConfirmMessage": "Het recept in je bibliotheek verandert in de vertaling ({language}). De originele tekst blijft bewaard en je kunt ernaar terug.",
   "translationSaved": "Vertaling opgeslagen in recept",
   "translationFailed": "Kan het recept niet vertalen. Controleer je verbinding en probeer het opnieuw.",
   "recipeTimePrep": "{time} voorbereiding",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "Heb ik",
   "pantryCookDetails": "Bekijk wat er nodig is",
   "plannerSetTime": "Tijd kiezen",
-  "settingsLightOrDark": "Licht of donker"
+  "settingsLightOrDark": "Licht of donker",
+  "sharedChooseCookbookMessage": "Kies het kookboek voor wat je hebt gedeeld.",
+  "clipPastePrompt": "Dit recept is lang, daarom heeft je browser het gekopieerd. Tik op Recept plakken om het over te nemen.",
+  "clipPasteAction": "Recept plakken",
+  "clipReadPageInstead": "Lees in plaats daarvan de pagina",
+  "clipPasteOther": "Op het klembord staat nu iets anders. Bewaar het recept opnieuw vanuit je browser, of lees de pagina.",
+  "translateSentToGoogle": "De tekst van het recept gaat naar Google om te worden vertaald.",
+  "translateIncludeNotes": "Mijn notities ook vertalen",
+  "savedTranslationNote": "Deze tekst is een opgeslagen vertaling.",
+  "backToOriginal": "Terug naar origineel",
+  "backToOriginalMessage": "Het recept krijgt de tekst van vóór de vertaling terug. Latere wijzigingen in de tekst gaan verloren.",
+  "backToOriginalDone": "De originele tekst is terug"
 }

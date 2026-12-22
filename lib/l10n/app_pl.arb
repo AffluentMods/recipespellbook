@@ -5139,7 +5139,7 @@
   "chooseLanguage": "Wybierz język",
   "saveTranslation": "Zapisz tłumaczenie",
   "saveTranslationConfirmTitle": "Zapisać tłumaczenie?",
-  "saveTranslationConfirmMessage": "Spowoduje to zastąpienie oryginalnego tekstu przepisu w bibliotece tłumaczeniem na język {language}.",
+  "saveTranslationConfirmMessage": "Przepis w Twojej bibliotece zmieni się na tłumaczenie ({language}). Oryginalny tekst zostanie zachowany i można do niego wrócić.",
   "translationSaved": "Tłumaczenie zapisane w przepisie",
   "translationFailed": "Nie udało się przetłumaczyć przepisu. Sprawdź połączenie i spróbuj ponownie.",
   "recipeTimePrep": "{time} przygotowania",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "Mam to",
   "pantryCookDetails": "Zobacz, czego brakuje",
   "plannerSetTime": "Ustaw godzinę",
-  "settingsLightOrDark": "Jasny czy ciemny"
+  "settingsLightOrDark": "Jasny czy ciemny",
+  "sharedChooseCookbookMessage": "Wybierz książkę kucharską dla tego, co udostępniasz.",
+  "clipPastePrompt": "Ten przepis jest długi, więc przeglądarka go skopiowała. Dotknij Wklej przepis, aby go przenieść.",
+  "clipPasteAction": "Wklej przepis",
+  "clipReadPageInstead": "Zamiast tego odczytaj stronę",
+  "clipPasteOther": "W schowku jest teraz coś innego. Zapisz przepis ponownie z przeglądarki albo odczytaj stronę.",
+  "translateSentToGoogle": "Tekst przepisu jest wysyłany do Google w celu przetłumaczenia.",
+  "translateIncludeNotes": "Uwzględnij moje notatki",
+  "savedTranslationNote": "Ten tekst to zapisane tłumaczenie.",
+  "backToOriginal": "Wróć do oryginału",
+  "backToOriginalMessage": "Przepis odzyska tekst sprzed tłumaczenia. Późniejsze zmiany w tekście przepadną.",
+  "backToOriginalDone": "Przywrócono oryginalny tekst"
 }

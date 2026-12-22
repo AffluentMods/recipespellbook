@@ -13597,7 +13597,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return '라이브러리의 원래 레시피 텍스트가 $language 번역으로 대체됩니다.';
+    return '라이브러리의 레시피가 $language 번역으로 바뀝니다. 원문은 보관되며 언제든 되돌릴 수 있습니다.';
   }
 
   @override
@@ -14018,4 +14018,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '밝게 또는 어둡게';
+
+  @override
+  String get sharedChooseCookbookMessage => '공유한 내용을 넣을 요리책을 선택하세요.';
+
+  @override
+  String get clipPastePrompt => '레시피가 길어서 브라우저가 복사해 두었습니다. 레시피 붙여넣기를 눌러 가져오세요.';
+
+  @override
+  String get clipPasteAction => '레시피 붙여넣기';
+
+  @override
+  String get clipReadPageInstead => '대신 페이지 읽기';
+
+  @override
+  String get clipPasteOther => '클립보드에 다른 내용이 있습니다. 브라우저에서 레시피를 다시 저장하거나 페이지를 읽으세요.';
+
+  @override
+  String get translateSentToGoogle => '번역을 위해 레시피 내용이 Google로 전송됩니다.';
+
+  @override
+  String get translateIncludeNotes => '내 메모 포함';
+
+  @override
+  String get savedTranslationNote => '이 내용은 저장된 번역입니다.';
+
+  @override
+  String get backToOriginal => '원문으로 되돌리기';
+
+  @override
+  String get backToOriginalMessage => '레시피가 번역 전 내용으로 돌아갑니다. 그 이후에 수정한 내용은 사라집니다.';
+
+  @override
+  String get backToOriginalDone => '원문으로 되돌렸습니다';
 }

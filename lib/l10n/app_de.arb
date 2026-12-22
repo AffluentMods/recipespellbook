@@ -4701,7 +4701,7 @@
   "chooseLanguage": "Sprache wählen",
   "saveTranslation": "Übersetzung speichern",
   "saveTranslationConfirmTitle": "Übersetzung speichern?",
-  "saveTranslationConfirmMessage": "Dadurch wird der ursprüngliche Rezepttext in deiner Bibliothek durch die Übersetzung in {language} ersetzt.",
+  "saveTranslationConfirmMessage": "Das Rezept in deiner Bibliothek wird durch die Übersetzung ({language}) ersetzt. Der Originaltext bleibt erhalten, du kannst zu ihm zurückkehren.",
   "translationSaved": "Übersetzung im Rezept gespeichert",
   "translationFailed": "Rezept konnte nicht übersetzt werden. Prüfe deine Verbindung und versuche es erneut.",
   "recipeTimePrep": "{time} Vorbereitung",
@@ -4821,5 +4821,16 @@
   "pantryCookHaveThis": "Habe ich",
   "pantryCookDetails": "Anzeigen, was fehlt",
   "plannerSetTime": "Uhrzeit wählen",
-  "settingsLightOrDark": "Hell oder dunkel"
+  "settingsLightOrDark": "Hell oder dunkel",
+  "sharedChooseCookbookMessage": "Wähle das Kochbuch für das, was du geteilt hast.",
+  "clipPastePrompt": "Dieses Rezept ist lang, deshalb hat dein Browser es kopiert. Tippe auf „Rezept einfügen“, um es zu übernehmen.",
+  "clipPasteAction": "Rezept einfügen",
+  "clipReadPageInstead": "Stattdessen die Seite lesen",
+  "clipPasteOther": "In der Zwischenablage ist jetzt etwas anderes. Sende das Rezept erneut aus deinem Browser oder lies stattdessen die Seite.",
+  "translateSentToGoogle": "Der Text des Rezepts wird zum Übersetzen an Google gesendet.",
+  "translateIncludeNotes": "Meine Notizen mitübersetzen",
+  "savedTranslationNote": "Dieser Text ist eine gespeicherte Übersetzung.",
+  "backToOriginal": "Zurück zum Original",
+  "backToOriginalMessage": "Das Rezept bekommt den Text zurück, den es vor der Übersetzung hatte. Spätere Änderungen am Text gehen verloren.",
+  "backToOriginalDone": "Der Originaltext ist wieder da"
 }

@@ -13723,7 +13723,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return 'Isso substituirá o texto original da receita na sua biblioteca pela tradução em $language.';
+    return 'A receita na sua biblioteca passa a ser a tradução ($language). O texto original é mantido e você pode voltar a ele.';
   }
 
   @override
@@ -14149,4 +14149,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Claro ou escuro';
+
+  @override
+  String get sharedChooseCookbookMessage => 'Escolha o livro de receitas para o que você compartilhou.';
+
+  @override
+  String get clipPastePrompt => 'Esta receita é longa, então o navegador a copiou. Toque em Colar receita para trazê-la.';
+
+  @override
+  String get clipPasteAction => 'Colar receita';
+
+  @override
+  String get clipReadPageInstead => 'Ler a página em vez disso';
+
+  @override
+  String get clipPasteOther => 'A área de transferência agora tem outra coisa. Salve a receita de novo pelo navegador ou leia a página.';
+
+  @override
+  String get translateSentToGoogle => 'O texto da receita é enviado ao Google para ser traduzido.';
+
+  @override
+  String get translateIncludeNotes => 'Incluir minhas notas';
+
+  @override
+  String get savedTranslationNote => 'Este texto é uma tradução salva.';
+
+  @override
+  String get backToOriginal => 'Voltar ao original';
+
+  @override
+  String get backToOriginalMessage => 'A receita volta a ter o texto de antes da tradução. As alterações feitas no texto desde então são perdidas.';
+
+  @override
+  String get backToOriginalDone => 'O texto original voltou';
 }

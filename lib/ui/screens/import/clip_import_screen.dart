@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/imported_recipe.dart';
 import '../../../services/clip_importer.dart';
+import '../../../theme/app_colors.dart';
 import '../../../utils/clip_request.dart';
 import '../../widgets/new_recipe_dialog.dart' show friendlyImportError;
 import 'choose_import_cookbook.dart';
@@ -41,6 +43,12 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
   String? _cookbookId;
   String? _error;
 
+  /// Whether the recipe waits on the clipboard for the user to paste it.
+  bool _askPaste = false;
+
+  /// Whether what was on the clipboard was something else.
+  bool _pasteFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +63,27 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
       setState(() => _error = l10n.addRecipeLinkUnreadable);
       return;
     }
+    if (clip.onClipboard && clip.jsonLd == null) {
+      setState(() => _askPaste = true);
+      return;
+    }
+    await _import(clip);
+  }
+
+  Future<void> _paste() async {
+    final copied = await Clipboard.getData(Clipboard.kTextPlain).catchError((_) => null);
+    if (!mounted) return;
+    final clip = widget.clip!.withClipboard(copied?.text);
+    if (clip == null) {
+      setState(() => _pasteFailed = true);
+      return;
+    }
+    await _import(clip);
+  }
+
+  Future<void> _import(ClipRequest clip) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_askPaste) setState(() => _askPaste = false);
 
     final ImportedRecipe recipe;
     try {
@@ -71,7 +100,7 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
 
     final String? cookbookId;
     try {
-      final choice = await chooseImportCookbook(context, ref.read);
+      final choice = await chooseImportCookbook(context, ref.read, message: l10n.clipChooseCookbookMessage);
       if (!mounted) return;
       if (choice.none) {
         setState(() => _error = l10n.clipNoCookbook);
@@ -91,6 +120,9 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
       _recipe = recipe;
       _cookbookId = cookbookId;
     });
+
+    final photo = await ClipImporter.missingPhoto(clip, recipe);
+    if (photo != null && mounted) setState(() => recipe.imageUrl = photo);
   }
 
   void _close() {
@@ -130,7 +162,15 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (error == null) ...[
+                  if (_askPaste) ...[
+                    Icon(Icons.content_paste_rounded, size: 40, color: theme.accentText),
+                    const SizedBox(height: 16),
+                    Text(
+                      _pasteFailed ? l10n.clipPasteOther : l10n.clipPastePrompt,
+                      style: theme.textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else if (error == null) ...[
                     const CircularProgressIndicator(),
                     const SizedBox(height: 20),
                     Text(l10n.importingRecipe, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
@@ -148,6 +188,12 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
+                  ],
+                  if (_askPaste) ...[
+                    const SizedBox(height: 24),
+                    FilledButton(onPressed: _paste, child: Text(l10n.clipPasteAction)),
+                    const SizedBox(height: 8),
+                    TextButton(onPressed: () => _import(widget.clip!), child: Text(l10n.clipReadPageInstead)),
                   ],
                   if (error != null) ...[
                     const SizedBox(height: 24),

@@ -5139,7 +5139,7 @@
   "chooseLanguage": "言語を選択",
   "saveTranslation": "翻訳を保存",
   "saveTranslationConfirmTitle": "翻訳を保存しますか？",
-  "saveTranslationConfirmMessage": "ライブラリ内の元のレシピテキストが{language}の翻訳に置き換わります。",
+  "saveTranslationConfirmMessage": "ライブラリのレシピが{language}の翻訳に変わります。原文は保存され、いつでも戻せます。",
   "translationSaved": "翻訳をレシピに保存しました",
   "translationFailed": "レシピを翻訳できませんでした。接続を確認してもう一度お試しください。",
   "recipeTimePrep": "下準備 {time}",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "持っています",
   "pantryCookDetails": "必要なものを見る",
   "plannerSetTime": "時刻を設定",
-  "settingsLightOrDark": "ライト / ダーク"
+  "settingsLightOrDark": "ライト / ダーク",
+  "sharedChooseCookbookMessage": "共有した内容の保存先となるレシピ本を選んでください。",
+  "clipPastePrompt": "このレシピは長いため、ブラウザがコピーしました。「レシピを貼り付け」をタップして取り込んでください。",
+  "clipPasteAction": "レシピを貼り付け",
+  "clipReadPageInstead": "代わりにページを読み込む",
+  "clipPasteOther": "クリップボードの内容が変わっています。ブラウザからもう一度レシピを保存するか、ページを読み込んでください。",
+  "translateSentToGoogle": "翻訳のため、レシピの文章が Google に送信されます。",
+  "translateIncludeNotes": "自分のメモも含める",
+  "savedTranslationNote": "この文章は保存された翻訳です。",
+  "backToOriginal": "原文に戻す",
+  "backToOriginalMessage": "レシピの文章が翻訳前の状態に戻ります。その後に加えた文章の変更は失われます。",
+  "backToOriginalDone": "原文に戻しました"
 }

@@ -13748,7 +13748,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return 'Dit vervangt de oorspronkelijke recepttekst in je bibliotheek door de vertaling in $language.';
+    return 'Het recept in je bibliotheek verandert in de vertaling ($language). De originele tekst blijft bewaard en je kunt ernaar terug.';
   }
 
   @override
@@ -14173,4 +14173,37 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Licht of donker';
+
+  @override
+  String get sharedChooseCookbookMessage => 'Kies het kookboek voor wat je hebt gedeeld.';
+
+  @override
+  String get clipPastePrompt => 'Dit recept is lang, daarom heeft je browser het gekopieerd. Tik op Recept plakken om het over te nemen.';
+
+  @override
+  String get clipPasteAction => 'Recept plakken';
+
+  @override
+  String get clipReadPageInstead => 'Lees in plaats daarvan de pagina';
+
+  @override
+  String get clipPasteOther => 'Op het klembord staat nu iets anders. Bewaar het recept opnieuw vanuit je browser, of lees de pagina.';
+
+  @override
+  String get translateSentToGoogle => 'De tekst van het recept gaat naar Google om te worden vertaald.';
+
+  @override
+  String get translateIncludeNotes => 'Mijn notities ook vertalen';
+
+  @override
+  String get savedTranslationNote => 'Deze tekst is een opgeslagen vertaling.';
+
+  @override
+  String get backToOriginal => 'Terug naar origineel';
+
+  @override
+  String get backToOriginalMessage => 'Het recept krijgt de tekst van vóór de vertaling terug. Latere wijzigingen in de tekst gaan verloren.';
+
+  @override
+  String get backToOriginalDone => 'De originele tekst is terug';
 }

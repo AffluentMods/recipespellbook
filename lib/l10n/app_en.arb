@@ -8385,7 +8385,7 @@
   "chooseLanguage": "Choose language",
   "saveTranslation": "Save translation",
   "saveTranslationConfirmTitle": "Save translation?",
-  "saveTranslationConfirmMessage": "This will replace the original recipe text in your library with the {language} translation.",
+  "saveTranslationConfirmMessage": "The recipe in your library changes to the {language} translation. The original text is kept, and you can go back to it.",
   "@saveTranslationConfirmMessage": {
     "placeholders": {
       "language": {
@@ -8963,5 +8963,49 @@
   "settingsLightOrDark": "Light or dark",
   "@settingsLightOrDark": {
     "description": "Desktop settings: row label in front of the switch between the device setting, light and dark."
+  },
+  "sharedChooseCookbookMessage": "Pick the cookbook for what you shared.",
+  "@sharedChooseCookbookMessage": {
+    "description": "Cookbook picker when another app shared a recipe to this one"
+  },
+  "clipPastePrompt": "This recipe is long, so your browser copied it. Tap Paste recipe to bring it in.",
+  "@clipPastePrompt": {
+    "description": "Recipe sent from the browser that was too long for a link: it is on the clipboard and waits for a tap on Paste recipe"
+  },
+  "clipPasteAction": "Paste recipe",
+  "@clipPasteAction": {
+    "description": "Button that pastes the recipe the browser copied"
+  },
+  "clipReadPageInstead": "Read the page instead",
+  "@clipReadPageInstead": {
+    "description": "Button next to Paste recipe: fetches the web page instead of pasting"
+  },
+  "clipPasteOther": "The clipboard holds something else now. Save the recipe from your browser again, or read the page instead.",
+  "@clipPasteOther": {
+    "description": "Shown when the clipboard no longer holds the recipe the browser copied"
+  },
+  "translateSentToGoogle": "The text of the recipe is sent to Google to translate it.",
+  "@translateSentToGoogle": {
+    "description": "Plain line next to the button that translates a recipe"
+  },
+  "translateIncludeNotes": "Include my notes",
+  "@translateIncludeNotes": {
+    "description": "Checkbox in the list of languages to translate a recipe into: also translate the user's own notes, which are left out otherwise"
+  },
+  "savedTranslationNote": "This text is a saved translation.",
+  "@savedTranslationNote": {
+    "description": "On a recipe whose text was replaced by a saved translation, next to Back to original"
+  },
+  "backToOriginal": "Back to original",
+  "@backToOriginal": {
+    "description": "Button: gives a recipe the text it had before a translation was saved over it"
+  },
+  "backToOriginalMessage": "The recipe gets back the text it had before the translation. Changes made to the text since then are lost.",
+  "@backToOriginalMessage": {
+    "description": "Asked before a saved translation is replaced by the original text"
+  },
+  "backToOriginalDone": "The original text is back",
+  "@backToOriginalDone": {
+    "description": "Shown once the original text is back"
   }
 }

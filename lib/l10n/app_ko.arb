@@ -5139,7 +5139,7 @@
   "chooseLanguage": "언어 선택",
   "saveTranslation": "번역 저장",
   "saveTranslationConfirmTitle": "번역을 저장할까요?",
-  "saveTranslationConfirmMessage": "라이브러리의 원래 레시피 텍스트가 {language} 번역으로 대체됩니다.",
+  "saveTranslationConfirmMessage": "라이브러리의 레시피가 {language} 번역으로 바뀝니다. 원문은 보관되며 언제든 되돌릴 수 있습니다.",
   "translationSaved": "번역이 레시피에 저장되었습니다",
   "translationFailed": "레시피를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
   "recipeTimePrep": "준비 {time}",
@@ -5259,5 +5259,16 @@
   "pantryCookHaveThis": "있어요",
   "pantryCookDetails": "필요한 재료 보기",
   "plannerSetTime": "시간 설정",
-  "settingsLightOrDark": "밝게 또는 어둡게"
+  "settingsLightOrDark": "밝게 또는 어둡게",
+  "sharedChooseCookbookMessage": "공유한 내용을 넣을 요리책을 선택하세요.",
+  "clipPastePrompt": "레시피가 길어서 브라우저가 복사해 두었습니다. 레시피 붙여넣기를 눌러 가져오세요.",
+  "clipPasteAction": "레시피 붙여넣기",
+  "clipReadPageInstead": "대신 페이지 읽기",
+  "clipPasteOther": "클립보드에 다른 내용이 있습니다. 브라우저에서 레시피를 다시 저장하거나 페이지를 읽으세요.",
+  "translateSentToGoogle": "번역을 위해 레시피 내용이 Google로 전송됩니다.",
+  "translateIncludeNotes": "내 메모 포함",
+  "savedTranslationNote": "이 내용은 저장된 번역입니다.",
+  "backToOriginal": "원문으로 되돌리기",
+  "backToOriginalMessage": "레시피가 번역 전 내용으로 돌아갑니다. 그 이후에 수정한 내용은 사라집니다.",
+  "backToOriginalDone": "원문으로 되돌렸습니다"
 }
