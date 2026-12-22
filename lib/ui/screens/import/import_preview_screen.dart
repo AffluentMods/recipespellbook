@@ -11,6 +11,7 @@ import '../../../models/imported_recipe.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/imported_recipe_saver.dart';
 import '../../../services/video_recipe_import.dart';
+import '../../../utils/app_text.dart';
 import '../../../utils/recipe_similarity.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
@@ -119,6 +120,10 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     // not offered: a title alone is not a recipe.
     _recipes = widget.recipes.where(hasRecipeContent).toList();
     _emptyCount = widget.recipes.length - _recipes.length;
+    // The importer's own English word for a recipe without a title.
+    for (final r in _recipes) {
+      if (r.title == 'Untitled Recipe') r.title = AppText.current.bookScanUntitled;
+    }
     _selected = List.filled(_recipes.length, true);
     _expanded = List.filled(_recipes.length, false);
     _dupStatus = List.filled(_recipes.length, DuplicateStatus.none);

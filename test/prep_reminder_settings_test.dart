@@ -37,7 +37,7 @@ void main() {
     final prefs = await _open(tester, {});
 
     expect(find.text('Prep reminders'), findsOneWidget);
-    expect(find.text('Meal Planner'), findsOneWidget);
+    expect(find.text('Meal planner'), findsOneWidget);
     final toggle = find.byKey(const Key('prepRemindersSwitch'));
     expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
     expect(find.text('7:00 PM'), findsOneWidget);

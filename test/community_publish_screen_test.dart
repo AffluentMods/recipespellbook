@@ -227,7 +227,7 @@ void main() {
       await settleUntil(tester, () => showing('Upload limit reached. Continuing in 30 seconds'));
       expect(find.text('Upload limit reached. Continuing in 30 seconds'), findsOneWidget);
 
-      await tester.tap(find.text('Cancel Upload'));
+      await tester.tap(find.text('Cancel upload'));
       await settle(tester);
       // Long past the reset: the old run must have stopped.
       for (var i = 0; i < 40; i++) {
@@ -238,7 +238,7 @@ void main() {
       expect(server.publishes, isEmpty);
 
       // Starting again publishes once, with the same key a retry would use.
-      await tester.tap(find.text('Try Again'));
+      await tester.tap(find.text('Try again'));
       await settle(tester);
       await tapPublish(tester);
       await settleUntil(tester, () => showing('Published!'));

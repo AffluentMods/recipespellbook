@@ -174,7 +174,7 @@ void main() {
       expect(find.text('Every section of Home is turned off.'), findsOneWidget);
       // The greeting and the way to add a recipe stay.
       expect(find.textContaining('Good ', skipOffstage: false), findsWidgets);
-      expect(find.text(desktop ? 'Add Recipe' : 'Add', skipOffstage: false), findsWidgets);
+      expect(find.text(desktop ? 'Add recipe' : 'Add', skipOffstage: false), findsWidgets);
       if (!desktop) expect(find.text('Search recipes...'), findsOneWidget);
 
       await tester.tap(find.text('Edit Home screen'));

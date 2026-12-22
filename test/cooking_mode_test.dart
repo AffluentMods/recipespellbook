@@ -142,7 +142,7 @@ void main() {
     expect(find.textContaining(RegExp(r'^(10:00|09:5\d)$')), findsOneWidget);
 
     // A second one from the timer button, beside the first.
-    await tester.tap(find.byTooltip('Set Timer'));
+    await tester.tap(find.byTooltip('Set timer'));
     await _settle(tester, rounds: 2);
     await tester.tap(find.text('5 min').last);
     await _settle(tester, rounds: 2);
@@ -223,7 +223,7 @@ void main() {
     final db = await _recipe(tester);
     await _open(tester, db);
 
-    for (final tip in ['Previous', 'Next', 'Set Timer', 'Text Size', 'Ingredients']) {
+    for (final tip in ['Previous', 'Next', 'Set timer', 'Text size', 'Ingredients']) {
       expect(find.byTooltip(tip), findsOneWidget, reason: tip);
     }
 

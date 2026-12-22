@@ -214,7 +214,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeRecentRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Recently Viewed'**
+  /// **'Recently viewed'**
   String get homeRecentRecipes;
 
   /// No description provided for @homeNoMealsPlanned.
@@ -256,13 +256,13 @@ abstract class AppLocalizations {
   /// No description provided for @recipeAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add Recipe'**
+  /// **'Add recipe'**
   String get recipeAdd;
 
   /// No description provided for @recipeEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit Recipe'**
+  /// **'Edit recipe'**
   String get recipeEdit;
 
   /// No description provided for @recipeDelete.
@@ -550,7 +550,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookAdd.
   ///
   /// In en, this message translates to:
-  /// **'New Cookbook'**
+  /// **'New cookbook'**
   String get cookbookAdd;
 
   /// No description provided for @isbnScreenTitle.
@@ -1204,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookDelete.
   ///
   /// In en, this message translates to:
-  /// **'Delete Cookbook'**
+  /// **'Delete cookbook'**
   String get cookbookDelete;
 
   /// No description provided for @cookbookDeleteConfirm.
@@ -1288,7 +1288,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Meal Planner'**
+  /// **'Meal planner'**
   String get plannerTitle;
 
   /// No description provided for @plannerEmpty.
@@ -1306,7 +1306,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerAddMeal.
   ///
   /// In en, this message translates to:
-  /// **'Add Meal'**
+  /// **'Add meal'**
   String get plannerAddMeal;
 
   /// No description provided for @plannerToday.
@@ -1348,7 +1348,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shopping List'**
+  /// **'Shopping list'**
   String get shoppingTitle;
 
   /// No description provided for @addFirstItem.
@@ -1408,7 +1408,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingCategories.
   ///
   /// In en, this message translates to:
-  /// **'Shopping Categories'**
+  /// **'Shopping categories'**
   String get shoppingCategories;
 
   /// No description provided for @shoppingUncategorized.
@@ -1450,7 +1450,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemeMode.
   ///
   /// In en, this message translates to:
-  /// **'Theme Mode'**
+  /// **'Theme mode'**
   String get settingsThemeMode;
 
   /// No description provided for @settingsThemeModeSystem.
@@ -1660,7 +1660,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFromText.
   ///
   /// In en, this message translates to:
-  /// **'Import from Text'**
+  /// **'Import from text'**
   String get importFromText;
 
   /// No description provided for @importProcessing.
@@ -2014,13 +2014,13 @@ abstract class AppLocalizations {
   /// No description provided for @cookingSetTimer.
   ///
   /// In en, this message translates to:
-  /// **'Set Timer'**
+  /// **'Set timer'**
   String get cookingSetTimer;
 
   /// No description provided for @cookingTimerDone.
   ///
   /// In en, this message translates to:
-  /// **'Timer Done!'**
+  /// **'Timer done!'**
   String get cookingTimerDone;
 
   /// No description provided for @cookingTimerFinished.
@@ -2056,37 +2056,37 @@ abstract class AppLocalizations {
   /// No description provided for @taxonomyAddCourse.
   ///
   /// In en, this message translates to:
-  /// **'Add Course'**
+  /// **'Add course'**
   String get taxonomyAddCourse;
 
   /// No description provided for @taxonomyEditCourse.
   ///
   /// In en, this message translates to:
-  /// **'Edit Course'**
+  /// **'Edit course'**
   String get taxonomyEditCourse;
 
   /// No description provided for @taxonomyDeleteCourse.
   ///
   /// In en, this message translates to:
-  /// **'Delete Course?'**
+  /// **'Delete course?'**
   String get taxonomyDeleteCourse;
 
   /// No description provided for @taxonomyAddCategory.
   ///
   /// In en, this message translates to:
-  /// **'Add Category'**
+  /// **'Add category'**
   String get taxonomyAddCategory;
 
   /// No description provided for @taxonomyEditCategory.
   ///
   /// In en, this message translates to:
-  /// **'Edit Category'**
+  /// **'Edit category'**
   String get taxonomyEditCategory;
 
   /// No description provided for @taxonomyDeleteCategory.
   ///
   /// In en, this message translates to:
-  /// **'Delete Category?'**
+  /// **'Delete category?'**
   String get taxonomyDeleteCategory;
 
   /// No description provided for @taxonomyBuiltIn.
@@ -2104,7 +2104,7 @@ abstract class AppLocalizations {
   /// No description provided for @taxonomyRestoreDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Restore Defaults'**
+  /// **'Restore defaults'**
   String get taxonomyRestoreDefaults;
 
   /// No description provided for @taxonomyDefaultsRestored.
@@ -2116,7 +2116,7 @@ abstract class AppLocalizations {
   /// No description provided for @taxonomyCourseName.
   ///
   /// In en, this message translates to:
-  /// **'Course Name'**
+  /// **'Course name'**
   String get taxonomyCourseName;
 
   /// No description provided for @taxonomyCourseNameHint.
@@ -2128,7 +2128,7 @@ abstract class AppLocalizations {
   /// No description provided for @taxonomyCategoryName.
   ///
   /// In en, this message translates to:
-  /// **'Category Name'**
+  /// **'Category name'**
   String get taxonomyCategoryName;
 
   /// No description provided for @taxonomyCategoryNameHint.
@@ -2158,7 +2158,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsQuickAccess.
   ///
   /// In en, this message translates to:
-  /// **'Quick Access'**
+  /// **'Quick access'**
   String get settingsQuickAccess;
 
   /// No description provided for @settingsPlaceholders.
@@ -2176,7 +2176,7 @@ abstract class AppLocalizations {
   /// No description provided for @browseViewAll.
   ///
   /// In en, this message translates to:
-  /// **'View All Recipes'**
+  /// **'View all recipes'**
   String get browseViewAll;
 
   /// No description provided for @browseRecipesTotal.
@@ -2200,7 +2200,7 @@ abstract class AppLocalizations {
   /// No description provided for @browseNoCourse.
   ///
   /// In en, this message translates to:
-  /// **'No Course'**
+  /// **'No course'**
   String get browseNoCourse;
 
   /// No description provided for @browseUncategorized.
@@ -2236,7 +2236,7 @@ abstract class AppLocalizations {
   /// No description provided for @recentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Recently Viewed'**
+  /// **'Recently viewed'**
   String get recentTitle;
 
   /// No description provided for @recentEmpty.
@@ -2362,13 +2362,13 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookNew.
   ///
   /// In en, this message translates to:
-  /// **'New Cookbook'**
+  /// **'New cookbook'**
   String get cookbookNew;
 
   /// No description provided for @cookbookNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Cookbook Name'**
+  /// **'Cookbook name'**
   String get cookbookNameLabel;
 
   /// No description provided for @cookbookNameHint.
@@ -2422,7 +2422,7 @@ abstract class AppLocalizations {
   /// No description provided for @fontSizeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Text Size'**
+  /// **'Text size'**
   String get fontSizeTitle;
 
   /// No description provided for @fontSizeReset.
@@ -2458,7 +2458,7 @@ abstract class AppLocalizations {
   /// No description provided for @defaultShoppingListName.
   ///
   /// In en, this message translates to:
-  /// **'Shopping List'**
+  /// **'Shopping list'**
   String get defaultShoppingListName;
 
   /// No description provided for @courseBreakfast.
@@ -2974,7 +2974,7 @@ abstract class AppLocalizations {
   /// No description provided for @convertUnitsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Convert Units'**
+  /// **'Convert units'**
   String get convertUnitsTitle;
 
   /// No description provided for @convertMetricToImperial.
@@ -3004,7 +3004,7 @@ abstract class AppLocalizations {
   /// No description provided for @convertResetToOriginal.
   ///
   /// In en, this message translates to:
-  /// **'Reset to Original'**
+  /// **'Reset to original'**
   String get convertResetToOriginal;
 
   /// No description provided for @settingsRecipeLayout.
@@ -3376,13 +3376,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoTakePhoto.
   ///
   /// In en, this message translates to:
-  /// **'Take Photo'**
+  /// **'Take photo'**
   String get photoTakePhoto;
 
   /// No description provided for @photoChooseFromGallery.
   ///
   /// In en, this message translates to:
-  /// **'Choose from Gallery'**
+  /// **'Choose from gallery'**
   String get photoChooseFromGallery;
 
   /// No description provided for @photoRemoveImage.
@@ -3532,7 +3532,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsSelect.
   ///
   /// In en, this message translates to:
-  /// **'Select Tags'**
+  /// **'Select tags'**
   String get tagsSelect;
 
   /// No description provided for @tagsNoTags.
@@ -3544,7 +3544,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsCreate.
   ///
   /// In en, this message translates to:
-  /// **'Create Tag'**
+  /// **'Create tag'**
   String get tagsCreate;
 
   /// No description provided for @tagsCreateNew.
@@ -3832,7 +3832,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingIngredientMappings.
   ///
   /// In en, this message translates to:
-  /// **'Ingredient Mappings'**
+  /// **'Ingredient mappings'**
   String get shoppingIngredientMappings;
 
   /// No description provided for @shoppingPriority.
@@ -3844,19 +3844,19 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingAddCategory.
   ///
   /// In en, this message translates to:
-  /// **'Add Category'**
+  /// **'Add category'**
   String get shoppingAddCategory;
 
   /// No description provided for @shoppingEditCategory.
   ///
   /// In en, this message translates to:
-  /// **'Edit Category'**
+  /// **'Edit category'**
   String get shoppingEditCategory;
 
   /// No description provided for @shoppingDeleteCategory.
   ///
   /// In en, this message translates to:
-  /// **'Delete Category?'**
+  /// **'Delete category?'**
   String get shoppingDeleteCategory;
 
   /// No description provided for @shoppingDeleteCategoryMessage.
@@ -3922,7 +3922,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Add Photo'**
+  /// **'Add photo'**
   String get addPhoto;
 
   /// No description provided for @addPhotoSubtitle.
@@ -3934,7 +3934,7 @@ abstract class AppLocalizations {
   /// No description provided for @viewAllRecipes.
   ///
   /// In en, this message translates to:
-  /// **'View All Recipes'**
+  /// **'View all recipes'**
   String get viewAllRecipes;
 
   /// No description provided for @recipesTotal.
@@ -4168,7 +4168,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoChooseGallery.
   ///
   /// In en, this message translates to:
-  /// **'Choose from Gallery'**
+  /// **'Choose from gallery'**
   String get photoChooseGallery;
 
   /// No description provided for @importFirstRecipe.
@@ -4186,13 +4186,13 @@ abstract class AppLocalizations {
   /// No description provided for @parseRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Parse Recipe'**
+  /// **'Parse recipe'**
   String get parseRecipe;
 
   /// No description provided for @shareRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Share Recipe'**
+  /// **'Share recipe'**
   String get shareRecipe;
 
   /// No description provided for @shareExport.
@@ -4408,7 +4408,7 @@ abstract class AppLocalizations {
   /// No description provided for @thisWeek.
   ///
   /// In en, this message translates to:
-  /// **'This Week'**
+  /// **'This week'**
   String get thisWeek;
 
   /// No description provided for @itemName.
@@ -4420,7 +4420,7 @@ abstract class AppLocalizations {
   /// No description provided for @addToShoppingList.
   ///
   /// In en, this message translates to:
-  /// **'Add to Shopping List'**
+  /// **'Add to shopping list'**
   String get addToShoppingList;
 
   /// No description provided for @addToList.
@@ -4450,7 +4450,7 @@ abstract class AppLocalizations {
   /// No description provided for @addItems.
   ///
   /// In en, this message translates to:
-  /// **'Add {count} Items'**
+  /// **'Add {count} items'**
   String addItems(int count);
 
   /// No description provided for @failedToParse.
@@ -4558,7 +4558,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetApp.
   ///
   /// In en, this message translates to:
-  /// **'Reset App'**
+  /// **'Reset app'**
   String get resetApp;
 
   /// No description provided for @resetAppSubtitle.
@@ -4624,7 +4624,7 @@ abstract class AppLocalizations {
   /// No description provided for @pasteRecipeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paste Recipe'**
+  /// **'Paste recipe'**
   String get pasteRecipeTitle;
 
   /// No description provided for @pasteRecipeHint.
@@ -4750,7 +4750,7 @@ abstract class AppLocalizations {
   /// No description provided for @colorTheme.
   ///
   /// In en, this message translates to:
-  /// **'Color Theme'**
+  /// **'Color theme'**
   String get colorTheme;
 
   /// No description provided for @colorThemeSubtitle.
@@ -4924,13 +4924,13 @@ abstract class AppLocalizations {
   /// No description provided for @addNutrients.
   ///
   /// In en, this message translates to:
-  /// **'Add Nutrition Info'**
+  /// **'Add nutrition info'**
   String get addNutrients;
 
   /// No description provided for @calculateNutrients.
   ///
   /// In en, this message translates to:
-  /// **'Calculate from Ingredients'**
+  /// **'Calculate from ingredients'**
   String get calculateNutrients;
 
   /// No description provided for @nutrientsDisclaimer.
@@ -4990,25 +4990,25 @@ abstract class AppLocalizations {
   /// No description provided for @saturatedFat.
   ///
   /// In en, this message translates to:
-  /// **'Saturated Fat'**
+  /// **'Saturated fat'**
   String get saturatedFat;
 
   /// No description provided for @transFat.
   ///
   /// In en, this message translates to:
-  /// **'Trans Fat'**
+  /// **'Trans fat'**
   String get transFat;
 
   /// No description provided for @servingSize.
   ///
   /// In en, this message translates to:
-  /// **'Serving Size'**
+  /// **'Serving size'**
   String get servingSize;
 
   /// No description provided for @perServing.
   ///
   /// In en, this message translates to:
-  /// **'Per Serving'**
+  /// **'Per serving'**
   String get perServing;
 
   /// No description provided for @calculatingNutrients.
@@ -5038,7 +5038,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportCurrentCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Export Current Cookbook'**
+  /// **'Export current cookbook'**
   String get exportCurrentCookbook;
 
   /// No description provided for @exporting.
@@ -5098,7 +5098,7 @@ abstract class AppLocalizations {
   /// No description provided for @finalConfirmation.
   ///
   /// In en, this message translates to:
-  /// **'Final Confirmation'**
+  /// **'Final confirmation'**
   String get finalConfirmation;
 
   /// No description provided for @typeDeleteToConfirm.
@@ -5206,13 +5206,13 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingCheckAll.
   ///
   /// In en, this message translates to:
-  /// **'Check All'**
+  /// **'Check all'**
   String get shoppingCheckAll;
 
   /// No description provided for @shoppingUncheckAll.
   ///
   /// In en, this message translates to:
-  /// **'Uncheck All'**
+  /// **'Uncheck all'**
   String get shoppingUncheckAll;
 
   /// No description provided for @shoppingManageLists.
@@ -5224,7 +5224,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingNewList.
   ///
   /// In en, this message translates to:
-  /// **'New Shopping List'**
+  /// **'New shopping list'**
   String get shoppingNewList;
 
   /// No description provided for @shoppingListName.
@@ -5236,19 +5236,19 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingLists.
   ///
   /// In en, this message translates to:
-  /// **'Shopping Lists'**
+  /// **'Shopping lists'**
   String get shoppingLists;
 
   /// No description provided for @shoppingRenameList.
   ///
   /// In en, this message translates to:
-  /// **'Rename List'**
+  /// **'Rename list'**
   String get shoppingRenameList;
 
   /// No description provided for @shoppingDeleteList.
   ///
   /// In en, this message translates to:
-  /// **'Delete List?'**
+  /// **'Delete list?'**
   String get shoppingDeleteList;
 
   /// No description provided for @categoryProduce.
@@ -5362,7 +5362,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add Tag'**
+  /// **'Add tag'**
   String get tagsAdd;
 
   /// No description provided for @tagsSearchOrCreate.
@@ -5416,7 +5416,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionCalculate.
   ///
   /// In en, this message translates to:
-  /// **'Calculate Nutrition'**
+  /// **'Calculate nutrition'**
   String get nutritionCalculate;
 
   /// No description provided for @nutritionCalculating.
@@ -5446,7 +5446,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionPerServing.
   ///
   /// In en, this message translates to:
-  /// **'Per Serving'**
+  /// **'Per serving'**
   String get nutritionPerServing;
 
   /// No description provided for @nutritionServings.
@@ -5458,7 +5458,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionIngredientBreakdown.
   ///
   /// In en, this message translates to:
-  /// **'Ingredient Breakdown'**
+  /// **'Ingredient breakdown'**
   String get nutritionIngredientBreakdown;
 
   /// No description provided for @nutritionIngredientsMatched.
@@ -5518,7 +5518,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionSave.
   ///
   /// In en, this message translates to:
-  /// **'Save Nutrition'**
+  /// **'Save nutrition'**
   String get nutritionSave;
 
   /// No description provided for @nutritionSelectFood.
@@ -5560,25 +5560,25 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionFat.
   ///
   /// In en, this message translates to:
-  /// **'Total Fat'**
+  /// **'Total fat'**
   String get nutritionFat;
 
   /// No description provided for @nutritionSaturatedFat.
   ///
   /// In en, this message translates to:
-  /// **'Saturated Fat'**
+  /// **'Saturated fat'**
   String get nutritionSaturatedFat;
 
   /// No description provided for @nutritionTransFat.
   ///
   /// In en, this message translates to:
-  /// **'Trans Fat'**
+  /// **'Trans fat'**
   String get nutritionTransFat;
 
   /// No description provided for @nutritionFiber.
   ///
   /// In en, this message translates to:
-  /// **'Dietary Fiber'**
+  /// **'Dietary fiber'**
   String get nutritionFiber;
 
   /// No description provided for @nutritionSugar.
@@ -5662,13 +5662,13 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionManualEntry.
   ///
   /// In en, this message translates to:
-  /// **'Enter Manually'**
+  /// **'Enter manually'**
   String get nutritionManualEntry;
 
   /// No description provided for @nutritionManualEntryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter Known Values'**
+  /// **'Enter known values'**
   String get nutritionManualEntryTitle;
 
   /// No description provided for @nutritionManualEntryDescription.
@@ -5680,13 +5680,13 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionMainNutrients.
   ///
   /// In en, this message translates to:
-  /// **'Main Nutrients'**
+  /// **'Main nutrients'**
   String get nutritionMainNutrients;
 
   /// No description provided for @nutritionOtherNutrients.
   ///
   /// In en, this message translates to:
-  /// **'Other Nutrients'**
+  /// **'Other nutrients'**
   String get nutritionOtherNutrients;
 
   /// No description provided for @nutritionEnterAtLeastOne.
@@ -5704,13 +5704,13 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionHowToImproveAccuracy.
   ///
   /// In en, this message translates to:
-  /// **'How to Improve Accuracy'**
+  /// **'How to improve accuracy'**
   String get nutritionHowToImproveAccuracy;
 
   /// No description provided for @nutritionEditIngredient.
   ///
   /// In en, this message translates to:
-  /// **'Edit Ingredient'**
+  /// **'Edit ingredient'**
   String get nutritionEditIngredient;
 
   /// No description provided for @nutritionSearchUsda.
@@ -5722,7 +5722,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionEnterManually.
   ///
   /// In en, this message translates to:
-  /// **'Enter Manually'**
+  /// **'Enter manually'**
   String get nutritionEnterManually;
 
   /// No description provided for @nutritionManualIngredientHint.
@@ -5734,19 +5734,19 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionApplyManual.
   ///
   /// In en, this message translates to:
-  /// **'Apply Manual Values'**
+  /// **'Apply manual values'**
   String get nutritionApplyManual;
 
   /// No description provided for @nutritionTotalRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Total Recipe Nutrition'**
+  /// **'Total recipe nutrition'**
   String get nutritionTotalRecipe;
 
   /// No description provided for @nutritionMatchRate.
   ///
   /// In en, this message translates to:
-  /// **'Match Rate'**
+  /// **'Match rate'**
   String get nutritionMatchRate;
 
   /// No description provided for @allergySettingsTitle.
@@ -5812,7 +5812,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergyWarningTitle.
   ///
   /// In en, this message translates to:
-  /// **'⚠️ Allergy Warning'**
+  /// **'⚠️ Allergy warning'**
   String get allergyWarningTitle;
 
   /// No description provided for @allergyWarningTitlePossible.
@@ -5866,7 +5866,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenMilk.
   ///
   /// In en, this message translates to:
-  /// **'Milk/Dairy'**
+  /// **'Milk/dairy'**
   String get allergenMilk;
 
   /// No description provided for @allergenEggs.
@@ -5890,7 +5890,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenTreeNuts.
   ///
   /// In en, this message translates to:
-  /// **'Tree Nuts'**
+  /// **'Tree nuts'**
   String get allergenTreeNuts;
 
   /// No description provided for @allergenPeanuts.
@@ -5902,7 +5902,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenWheat.
   ///
   /// In en, this message translates to:
-  /// **'Wheat/Gluten'**
+  /// **'Wheat/gluten'**
   String get allergenWheat;
 
   /// No description provided for @allergenSoy.
@@ -5962,7 +5962,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionCopyFromAuto.
   ///
   /// In en, this message translates to:
-  /// **'Copy from Auto-Calculate'**
+  /// **'Copy from auto-calculate'**
   String get nutritionCopyFromAuto;
 
   /// No description provided for @nutritionEstimatedDisclaimer.
@@ -5992,7 +5992,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Tags Yet'**
+  /// **'No tags yet'**
   String get tagsEmptyTitle;
 
   /// No description provided for @tagsEmptySubtitle.
@@ -6004,25 +6004,25 @@ abstract class AppLocalizations {
   /// No description provided for @tagsLoadDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Load Default Tags'**
+  /// **'Load default tags'**
   String get tagsLoadDefaults;
 
   /// No description provided for @tagsAddNew.
   ///
   /// In en, this message translates to:
-  /// **'Add Tag'**
+  /// **'Add tag'**
   String get tagsAddNew;
 
   /// No description provided for @tagsEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit Tag'**
+  /// **'Edit tag'**
   String get tagsEdit;
 
   /// No description provided for @tagsDelete.
   ///
   /// In en, this message translates to:
-  /// **'Delete Tag'**
+  /// **'Delete tag'**
   String get tagsDelete;
 
   /// No description provided for @tagsDeleteConfirm.
@@ -6034,7 +6034,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Tag Name'**
+  /// **'Tag name'**
   String get tagsNameLabel;
 
   /// No description provided for @tagsIconLabel.
@@ -6196,13 +6196,13 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionPerServingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Per Serving'**
+  /// **'Per serving'**
   String get nutritionPerServingLabel;
 
   /// No description provided for @nutritionTotalLabel.
   ///
   /// In en, this message translates to:
-  /// **'Total Recipe'**
+  /// **'Total recipe'**
   String get nutritionTotalLabel;
 
   /// No description provided for @trendingRecipes.
@@ -6382,7 +6382,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenChocolate.
   ///
   /// In en, this message translates to:
-  /// **'Chocolate & Cocoa'**
+  /// **'Chocolate & cocoa'**
   String get allergenChocolate;
 
   /// No description provided for @allergenCaffeine.
@@ -6406,7 +6406,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenStoneFruits.
   ///
   /// In en, this message translates to:
-  /// **'Stone Fruits'**
+  /// **'Stone fruits'**
   String get allergenStoneFruits;
 
   /// No description provided for @allergenCoconut.
@@ -6454,7 +6454,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenLatexFoods.
   ///
   /// In en, this message translates to:
-  /// **'Latex Cross-Reactive'**
+  /// **'Latex cross-reactive'**
   String get allergenLatexFoods;
 
   /// No description provided for @allergenFodmap.
@@ -6466,7 +6466,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenHistamine.
   ///
   /// In en, this message translates to:
-  /// **'High Histamine'**
+  /// **'High histamine'**
   String get allergenHistamine;
 
   /// No description provided for @allergenSalicylates.
@@ -6484,7 +6484,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergenRedMeat.
   ///
   /// In en, this message translates to:
-  /// **'Red Meat (Alpha-gal)'**
+  /// **'Red meat (Alpha-gal)'**
   String get allergenRedMeat;
 
   /// No description provided for @allergenGelatin.
@@ -6676,13 +6676,13 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingBySection.
   ///
   /// In en, this message translates to:
-  /// **'By Section'**
+  /// **'By section'**
   String get shoppingBySection;
 
   /// No description provided for @shoppingByRecipe.
   ///
   /// In en, this message translates to:
-  /// **'By Recipe'**
+  /// **'By recipe'**
   String get shoppingByRecipe;
 
   /// No description provided for @shoppingUngrouped.
@@ -6700,7 +6700,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingEditItem.
   ///
   /// In en, this message translates to:
-  /// **'Edit Item'**
+  /// **'Edit item'**
   String get shoppingEditItem;
 
   /// No description provided for @shoppingItemName.
@@ -7354,7 +7354,7 @@ abstract class AppLocalizations {
   /// No description provided for @mealPlanButton.
   ///
   /// In en, this message translates to:
-  /// **'Meal Plan'**
+  /// **'Meal plan'**
   String get mealPlanButton;
 
   /// No description provided for @groceriesButton.
@@ -7420,7 +7420,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteRecipeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Recipe'**
+  /// **'Delete recipe'**
   String get deleteRecipeTitle;
 
   /// No description provided for @deleteRecipeConfirm.
@@ -7438,7 +7438,7 @@ abstract class AppLocalizations {
   /// No description provided for @viewList.
   ///
   /// In en, this message translates to:
-  /// **'View List'**
+  /// **'View list'**
   String get viewList;
 
   /// No description provided for @selectItems.
@@ -7498,13 +7498,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteStep.
   ///
   /// In en, this message translates to:
-  /// **'Delete Step'**
+  /// **'Delete step'**
   String get deleteStep;
 
   /// No description provided for @deleteSteps.
   ///
   /// In en, this message translates to:
-  /// **'Delete Steps'**
+  /// **'Delete steps'**
   String get deleteSteps;
 
   /// No description provided for @deleteStepConfirm.
@@ -7546,7 +7546,7 @@ abstract class AppLocalizations {
   /// No description provided for @startCooking.
   ///
   /// In en, this message translates to:
-  /// **'Start Cooking'**
+  /// **'Start cooking'**
   String get startCooking;
 
   /// No description provided for @fontSizeLabel.
@@ -7600,19 +7600,19 @@ abstract class AppLocalizations {
   /// No description provided for @krogerConnectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Connection Failed'**
+  /// **'Connection failed'**
   String get krogerConnectionFailed;
 
   /// No description provided for @goToShoppingList.
   ///
   /// In en, this message translates to:
-  /// **'Go to Shopping List'**
+  /// **'Go to shopping list'**
   String get goToShoppingList;
 
   /// No description provided for @tryAgain.
   ///
   /// In en, this message translates to:
-  /// **'Try Again'**
+  /// **'Try again'**
   String get tryAgain;
 
   /// Barcode and QR scanners: the camera or the barcode reader failed to start. A Try Again button follows.
@@ -7696,7 +7696,7 @@ abstract class AppLocalizations {
   /// No description provided for @importRenameRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Rename Recipe'**
+  /// **'Rename recipe'**
   String get importRenameRecipe;
 
   /// No description provided for @importNeedsReview.
@@ -7798,7 +7798,7 @@ abstract class AppLocalizations {
   /// No description provided for @productNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Product Not Found'**
+  /// **'Product not found'**
   String get productNotFound;
 
   /// No description provided for @barcodeNotFound.
@@ -7816,7 +7816,7 @@ abstract class AppLocalizations {
   /// No description provided for @productLookupFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could Not Look Up Product'**
+  /// **'Could not look up product'**
   String get productLookupFailed;
 
   /// No description provided for @productLookupFailedHint.
@@ -7828,19 +7828,19 @@ abstract class AppLocalizations {
   /// No description provided for @scanAgain.
   ///
   /// In en, this message translates to:
-  /// **'Scan Again'**
+  /// **'Scan again'**
   String get scanAgain;
 
   /// No description provided for @enterManually.
   ///
   /// In en, this message translates to:
-  /// **'Enter Manually'**
+  /// **'Enter manually'**
   String get enterManually;
 
   /// No description provided for @enterProductName.
   ///
   /// In en, this message translates to:
-  /// **'Enter Product Name'**
+  /// **'Enter product name'**
   String get enterProductName;
 
   /// No description provided for @productName.
@@ -7852,7 +7852,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanBarcode.
   ///
   /// In en, this message translates to:
-  /// **'Scan Barcode'**
+  /// **'Scan barcode'**
   String get scanBarcode;
 
   /// No description provided for @lookingUpProduct.
@@ -7870,7 +7870,7 @@ abstract class AppLocalizations {
   /// No description provided for @unknownProduct.
   ///
   /// In en, this message translates to:
-  /// **'Unknown Product'**
+  /// **'Unknown product'**
   String get unknownProduct;
 
   /// No description provided for @nutritionPer100g.
@@ -7882,13 +7882,13 @@ abstract class AppLocalizations {
   /// No description provided for @findRecipesWithThis.
   ///
   /// In en, this message translates to:
-  /// **'Find Recipes with This'**
+  /// **'Find recipes with this'**
   String get findRecipesWithThis;
 
   /// No description provided for @scanAnother.
   ///
   /// In en, this message translates to:
-  /// **'Scan Another'**
+  /// **'Scan another'**
   String get scanAnother;
 
   /// No description provided for @exportFormat.
@@ -7996,7 +7996,7 @@ abstract class AppLocalizations {
   /// No description provided for @exitShoppingListGenerator.
   ///
   /// In en, this message translates to:
-  /// **'Exit Shopping List Generator?'**
+  /// **'Exit shopping list generator?'**
   String get exitShoppingListGenerator;
 
   /// No description provided for @actionExit.
@@ -8008,7 +8008,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingListGenerator.
   ///
   /// In en, this message translates to:
-  /// **'Shopping List Generator'**
+  /// **'Shopping list generator'**
   String get shoppingListGenerator;
 
   /// No description provided for @reviewAndAdd.
@@ -8068,7 +8068,7 @@ abstract class AppLocalizations {
   /// No description provided for @localData.
   ///
   /// In en, this message translates to:
-  /// **'Local Data'**
+  /// **'Local data'**
   String get localData;
 
   /// No description provided for @localDataDesc.
@@ -8080,7 +8080,7 @@ abstract class AppLocalizations {
   /// No description provided for @allData.
   ///
   /// In en, this message translates to:
-  /// **'All Data'**
+  /// **'All data'**
   String get allData;
 
   /// No description provided for @allDataDesc.
@@ -8758,7 +8758,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncNow.
   ///
   /// In en, this message translates to:
-  /// **'Sync Now'**
+  /// **'Sync now'**
   String get syncNow;
 
   /// No description provided for @syncing.
@@ -8800,7 +8800,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCourseAssigned.
   ///
   /// In en, this message translates to:
-  /// **'No Course Assigned'**
+  /// **'No course assigned'**
   String get noCourseAssigned;
 
   /// No description provided for @uncategorized.
@@ -8860,13 +8860,13 @@ abstract class AppLocalizations {
   /// No description provided for @setCourse.
   ///
   /// In en, this message translates to:
-  /// **'Set Course'**
+  /// **'Set course'**
   String get setCourse;
 
   /// No description provided for @setCategory.
   ///
   /// In en, this message translates to:
-  /// **'Set Category'**
+  /// **'Set category'**
   String get setCategory;
 
   /// No description provided for @courseSetForCount.
@@ -8968,7 +8968,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiUntitledRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Untitled Recipe'**
+  /// **'Untitled recipe'**
   String get aiUntitledRecipe;
 
   /// No description provided for @aiImporting.
@@ -8980,7 +8980,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiImportToCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Import to Cookbook'**
+  /// **'Import to cookbook'**
   String get aiImportToCookbook;
 
   /// No description provided for @aiImportSuccess.
@@ -9088,7 +9088,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreAllWarnings.
   ///
   /// In en, this message translates to:
-  /// **'Restore All Warnings'**
+  /// **'Restore all warnings'**
   String get restoreAllWarnings;
 
   /// No description provided for @warningsRestoredForRecipe.
@@ -9100,13 +9100,13 @@ abstract class AppLocalizations {
   /// No description provided for @restoreAllWarningsQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Restore All Warnings?'**
+  /// **'Restore all warnings?'**
   String get restoreAllWarningsQuestion;
 
   /// No description provided for @restoreAll.
   ///
   /// In en, this message translates to:
-  /// **'Restore All'**
+  /// **'Restore all'**
   String get restoreAll;
 
   /// No description provided for @allWarningsRestored.
@@ -9196,7 +9196,7 @@ abstract class AppLocalizations {
   /// No description provided for @previewPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Preview Photo'**
+  /// **'Preview photo'**
   String get previewPhoto;
 
   /// No description provided for @retake.
@@ -9208,7 +9208,7 @@ abstract class AppLocalizations {
   /// No description provided for @usePhoto.
   ///
   /// In en, this message translates to:
-  /// **'Use Photo'**
+  /// **'Use photo'**
   String get usePhoto;
 
   /// No description provided for @takePhoto.
@@ -9256,13 +9256,13 @@ abstract class AppLocalizations {
   /// No description provided for @linkRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Link Recipe'**
+  /// **'Link recipe'**
   String get linkRecipe;
 
   /// No description provided for @addIngredient.
   ///
   /// In en, this message translates to:
-  /// **'Add Ingredient'**
+  /// **'Add ingredient'**
   String get addIngredient;
 
   /// No description provided for @searchRecipesToLink.
@@ -9304,7 +9304,7 @@ abstract class AppLocalizations {
   /// No description provided for @scaleRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Scale Recipe'**
+  /// **'Scale recipe'**
   String get scaleRecipe;
 
   /// No description provided for @scaleHint.
@@ -9334,7 +9334,7 @@ abstract class AppLocalizations {
   /// No description provided for @showMealPlan.
   ///
   /// In en, this message translates to:
-  /// **'Show Meal Plan'**
+  /// **'Show meal plan'**
   String get showMealPlan;
 
   /// No description provided for @showMealPlanSubtitle.
@@ -9406,7 +9406,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewAndAddItems.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Review & Add (1 item)} other{Review & Add ({count} items)}}'**
+  /// **'{count, plural, =1{Review & add (1 item)} other{Review & add ({count} items)}}'**
   String reviewAndAddItems(int count);
 
   /// No description provided for @addedTotalItemsToList.
@@ -9496,7 +9496,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyCount.
   ///
   /// In en, this message translates to:
-  /// **'History Count'**
+  /// **'History count'**
   String get historyCount;
 
   /// No description provided for @historyCountSubtitle.
@@ -9616,7 +9616,7 @@ abstract class AppLocalizations {
   /// No description provided for @previewAndImport.
   ///
   /// In en, this message translates to:
-  /// **'Preview & Import'**
+  /// **'Preview & import'**
   String get previewAndImport;
 
   /// No description provided for @signInDescription.
@@ -9994,13 +9994,13 @@ abstract class AppLocalizations {
   /// No description provided for @ingredientPreview.
   ///
   /// In en, this message translates to:
-  /// **'Ingredient Preview'**
+  /// **'Ingredient preview'**
   String get ingredientPreview;
 
   /// No description provided for @resetToDefault.
   ///
   /// In en, this message translates to:
-  /// **'Reset to Default'**
+  /// **'Reset to default'**
   String get resetToDefault;
 
   /// No description provided for @learnMore.
@@ -10024,7 +10024,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookingMode.
   ///
   /// In en, this message translates to:
-  /// **'Cooking Mode'**
+  /// **'Cooking mode'**
   String get cookingMode;
 
   /// No description provided for @mealTypeDessert.
@@ -10234,7 +10234,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSurpriseMe.
   ///
   /// In en, this message translates to:
-  /// **'Show \'Surprise Me\' card'**
+  /// **'Show \'Surprise me\' card'**
   String get settingsSurpriseMe;
 
   /// No description provided for @settingsSurpriseMeSubtitle.
@@ -10264,7 +10264,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotifCommunity.
   ///
   /// In en, this message translates to:
-  /// **'Community Updates'**
+  /// **'Community updates'**
   String get settingsNotifCommunity;
 
   /// No description provided for @settingsNotifCommunitySubtitle.
@@ -10396,13 +10396,13 @@ abstract class AppLocalizations {
   /// No description provided for @editCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Edit Cookbook'**
+  /// **'Edit cookbook'**
   String get editCookbook;
 
   /// No description provided for @newCookbook.
   ///
   /// In en, this message translates to:
-  /// **'New Cookbook'**
+  /// **'New cookbook'**
   String get newCookbook;
 
   /// No description provided for @tapToAddCoverImage.
@@ -10432,7 +10432,7 @@ abstract class AppLocalizations {
   /// No description provided for @addCover.
   ///
   /// In en, this message translates to:
-  /// **'Add Cover'**
+  /// **'Add cover'**
   String get addCover;
 
   /// No description provided for @recipeCount.
@@ -10474,7 +10474,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Share Cookbook'**
+  /// **'Share cookbook'**
   String get shareCookbook;
 
   /// No description provided for @cookbookEmpty.
@@ -10666,7 +10666,7 @@ abstract class AppLocalizations {
   /// No description provided for @sortOrder.
   ///
   /// In en, this message translates to:
-  /// **'Sort Order'**
+  /// **'Sort order'**
   String get sortOrder;
 
   /// No description provided for @ingredientAddHeader.
@@ -10678,31 +10678,31 @@ abstract class AppLocalizations {
   /// No description provided for @saveAsRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Save as Recipe'**
+  /// **'Save as recipe'**
   String get saveAsRecipe;
 
   /// No description provided for @exportFullBackup.
   ///
   /// In en, this message translates to:
-  /// **'Full Backup'**
+  /// **'Full backup'**
   String get exportFullBackup;
 
   /// No description provided for @exportCookbooksRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Cookbooks & Recipes'**
+  /// **'Cookbooks & recipes'**
   String get exportCookbooksRecipes;
 
   /// No description provided for @exportShoppingLists.
   ///
   /// In en, this message translates to:
-  /// **'Shopping Lists'**
+  /// **'Shopping lists'**
   String get exportShoppingLists;
 
   /// No description provided for @exportMealPlans.
   ///
   /// In en, this message translates to:
-  /// **'Meal Plans'**
+  /// **'Meal plans'**
   String get exportMealPlans;
 
   /// No description provided for @exportTags.
@@ -10714,13 +10714,13 @@ abstract class AppLocalizations {
   /// No description provided for @exportCategories.
   ///
   /// In en, this message translates to:
-  /// **'Custom Categories'**
+  /// **'Custom categories'**
   String get exportCategories;
 
   /// No description provided for @exportCourses.
   ///
   /// In en, this message translates to:
-  /// **'Custom Courses'**
+  /// **'Custom courses'**
   String get exportCourses;
 
   /// No description provided for @createRecipeManually.
@@ -10792,7 +10792,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Transfer Data'**
+  /// **'Transfer data'**
   String get transferTitle;
 
   /// No description provided for @transferReceiveSubtitle.
@@ -10840,7 +10840,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferPhotosLeftOut.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 photo did not fit into the transfer and stays on this device.} other{{count} photos did not fit into the transfer and stay on this device.}} To move everything with every photo, do not use this code. Use Export Data in Settings on this device and Import Data on the other instead.'**
+  /// **'{count, plural, =1{1 photo did not fit into the transfer and stays on this device.} other{{count} photos did not fit into the transfer and stay on this device.}} To move everything with every photo, do not use this code. Use Export data in Settings on this device and Import data on the other instead.'**
   String transferPhotosLeftOut(int count);
 
   /// No description provided for @transferPhotosLeftOutTitle.
@@ -10852,7 +10852,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferPhotosLeftOutAsk.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 photo does not fit into a transfer and would stay on this device.} other{{count} photos do not fit into a transfer and would stay on this device.}} A backup file carries every photo: cancel, then use Export Data in Settings on this device and Import Data on the other. Use one or the other. A backup imported after a transfer adds every recipe a second time.'**
+  /// **'{count, plural, =1{1 photo does not fit into a transfer and would stay on this device.} other{{count} photos do not fit into a transfer and would stay on this device.}} A backup file carries every photo: cancel, then use Export data in Settings on this device and Import data on the other. Use one or the other. A backup imported after a transfer adds every recipe a second time.'**
   String transferPhotosLeftOutAsk(int count);
 
   /// No description provided for @transferSendWithoutPhotos.
@@ -10918,7 +10918,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferErrorTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'Your library is too large to send in one transfer. Use Export Data in Settings to make a backup file, and Import Data on the other device.'**
+  /// **'Your library is too large to send in one transfer. Use Export data in Settings to make a backup file, and Import data on the other device.'**
   String get transferErrorTooLarge;
 
   /// No description provided for @transferErrorOffline.
@@ -11128,7 +11128,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionCustomScale.
   ///
   /// In en, this message translates to:
-  /// **'Custom Scale'**
+  /// **'Custom scale'**
   String get nutritionCustomScale;
 
   /// No description provided for @nutritionScaleLabel.
@@ -11152,7 +11152,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionApplyRecalculate.
   ///
   /// In en, this message translates to:
-  /// **'Apply & Recalculate'**
+  /// **'Apply & recalculate'**
   String get nutritionApplyRecalculate;
 
   /// No description provided for @calAbbrev.
@@ -11356,7 +11356,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuVisitWebsite.
   ///
   /// In en, this message translates to:
-  /// **'Visit our Website'**
+  /// **'Visit our website'**
   String get menuVisitWebsite;
 
   /// No description provided for @feedbackTitleLabel.
@@ -11392,7 +11392,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagsSave.
   ///
   /// In en, this message translates to:
-  /// **'Save Tags'**
+  /// **'Save tags'**
   String get tagsSave;
 
   /// No description provided for @recipeFieldCategories.
@@ -11446,7 +11446,7 @@ abstract class AppLocalizations {
   /// No description provided for @ingredientName.
   ///
   /// In en, this message translates to:
-  /// **'Ingredient Name'**
+  /// **'Ingredient name'**
   String get ingredientName;
 
   /// No description provided for @ingredientNameHint.
@@ -11638,7 +11638,7 @@ abstract class AppLocalizations {
   /// No description provided for @textSizeExtraLarge.
   ///
   /// In en, this message translates to:
-  /// **'Extra Large'**
+  /// **'Extra large'**
   String get textSizeExtraLarge;
 
   /// No description provided for @resetDataClearedDesc.
@@ -11710,7 +11710,7 @@ abstract class AppLocalizations {
   /// No description provided for @manageTags.
   ///
   /// In en, this message translates to:
-  /// **'Manage Tags'**
+  /// **'Manage tags'**
   String get manageTags;
 
   /// No description provided for @tagsApplied.
@@ -11806,7 +11806,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityPublishCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Publish Cookbook'**
+  /// **'Publish cookbook'**
   String get communityPublishCookbook;
 
   /// No description provided for @communitySignInToPublish.
@@ -12154,7 +12154,7 @@ abstract class AppLocalizations {
   /// No description provided for @scaleOriginalLabel.
   ///
   /// In en, this message translates to:
-  /// **'1x (Original)'**
+  /// **'1x (original)'**
   String get scaleOriginalLabel;
 
   /// No description provided for @stepWillBeRemoved.
@@ -12244,7 +12244,7 @@ abstract class AppLocalizations {
   /// No description provided for @oneTimeLink.
   ///
   /// In en, this message translates to:
-  /// **'One-Time Link'**
+  /// **'One-time link'**
   String get oneTimeLink;
 
   /// No description provided for @oneTimeLinkDescription.
@@ -12256,7 +12256,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyShare.
   ///
   /// In en, this message translates to:
-  /// **'Family Share'**
+  /// **'Family share'**
   String get familyShare;
 
   /// No description provided for @familyShareDescription.
@@ -12298,7 +12298,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkCreated.
   ///
   /// In en, this message translates to:
-  /// **'Link Created!'**
+  /// **'Link created!'**
   String get linkCreated;
 
   /// No description provided for @expiresIn24Hours.
@@ -12358,13 +12358,13 @@ abstract class AppLocalizations {
   /// No description provided for @selectCourse.
   ///
   /// In en, this message translates to:
-  /// **'Select Course'**
+  /// **'Select course'**
   String get selectCourse;
 
   /// No description provided for @selectCategory.
   ///
   /// In en, this message translates to:
-  /// **'Select Category'**
+  /// **'Select category'**
   String get selectCategory;
 
   /// No description provided for @taxonomyNone.
@@ -12628,7 +12628,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyRemoveMember.
   ///
   /// In en, this message translates to:
-  /// **'Remove Member'**
+  /// **'Remove member'**
   String get familyRemoveMember;
 
   /// No description provided for @familyRemoveMemberConfirm.
@@ -12742,7 +12742,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionChartStyle.
   ///
   /// In en, this message translates to:
-  /// **'Chart Style'**
+  /// **'Chart style'**
   String get nutritionChartStyle;
 
   /// No description provided for @nutritionResetDefaults.
@@ -12820,7 +12820,7 @@ abstract class AppLocalizations {
   /// No description provided for @mealPlanAddTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add to Meal Plan'**
+  /// **'Add to meal plan'**
   String get mealPlanAddTitle;
 
   /// No description provided for @mealPlanMealLabel.
@@ -12868,13 +12868,13 @@ abstract class AppLocalizations {
   /// No description provided for @mainNutrients.
   ///
   /// In en, this message translates to:
-  /// **'Main Nutrients'**
+  /// **'Main nutrients'**
   String get mainNutrients;
 
   /// No description provided for @additionalNutrients.
   ///
   /// In en, this message translates to:
-  /// **'Additional Nutrients'**
+  /// **'Additional nutrients'**
   String get additionalNutrients;
 
   /// No description provided for @onboardingWelcomeTo.
@@ -12940,7 +12940,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSpellbookAwaits.
   ///
   /// In en, this message translates to:
-  /// **'Your Spellbook Awaits'**
+  /// **'Your spellbook awaits'**
   String get onboardingSpellbookAwaits;
 
   /// No description provided for @onboardingYourSpellbookAwaits.
@@ -13318,7 +13318,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingAddIngredient.
   ///
   /// In en, this message translates to:
-  /// **'Add Ingredient'**
+  /// **'Add ingredient'**
   String get shoppingAddIngredient;
 
   /// No description provided for @shoppingAddedItemName.
@@ -13450,7 +13450,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingImportedList.
   ///
   /// In en, this message translates to:
-  /// **'Imported List'**
+  /// **'Imported list'**
   String get shoppingImportedList;
 
   /// No description provided for @shoppingIngredientHint.
@@ -13462,7 +13462,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingIngredientName.
   ///
   /// In en, this message translates to:
-  /// **'Ingredient Name'**
+  /// **'Ingredient name'**
   String get shoppingIngredientName;
 
   /// No description provided for @shoppingIngredientsAvailable.
@@ -14194,7 +14194,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideWebsiteStep5Tip.
   ///
   /// In en, this message translates to:
-  /// **'Works with 10,000+ recipe sites. If extraction fails, try the \"From Text\" method.'**
+  /// **'Works with 10,000+ recipe sites. If extraction fails, try the \"From text\" method.'**
   String get importGuideWebsiteStep5Tip;
 
   /// No description provided for @importGuidePhotoTitle.
@@ -14410,7 +14410,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideAiStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Open AI Import'**
+  /// **'Open AI import'**
   String get importGuideAiStep1Title;
 
   /// No description provided for @importGuideAiStep1Desc.
@@ -14554,7 +14554,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideDeviceTransferStep1Desc.
   ///
   /// In en, this message translates to:
-  /// **'On the old device, sign in, then open Settings, Transfer Data, and choose \"This device has my recipes\".'**
+  /// **'On the old device, sign in, then open Settings, Transfer data, and choose \"This device has my recipes\".'**
   String get importGuideDeviceTransferStep1Desc;
 
   /// No description provided for @importGuideDeviceTransferStep2Title.
@@ -14578,7 +14578,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideDeviceTransferStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'On the new device, open Settings, Transfer Data, choose \"This is the new device\" and enter the code. No account is needed there.'**
+  /// **'On the new device, open Settings, Transfer data, choose \"This is the new device\" and enter the code. No account is needed there.'**
   String get importGuideDeviceTransferStep3Desc;
 
   /// No description provided for @importGuideDeviceTransferStep4Title.
@@ -14674,7 +14674,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqAddHeadersStep2Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap the \'Add Header\' button to insert a section header.'**
+  /// **'Tap the \'Add header\' button to insert a section header.'**
   String get faqAddHeadersStep2Desc;
 
   /// No description provided for @faqAddHeadersStep3Title.
@@ -14698,7 +14698,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqAddHeadersStep4Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap Sort Order to rearrange. Drag the ≡ handle to move headers up or down.'**
+  /// **'Tap Sort order to rearrange. Drag the ≡ handle to move headers up or down.'**
   String get faqAddHeadersStep4Desc;
 
   /// No description provided for @faqAddHeadersStep4Tip.
@@ -14770,13 +14770,13 @@ abstract class AppLocalizations {
   /// No description provided for @faqAddSublinkedStep3Title.
   ///
   /// In en, this message translates to:
-  /// **'Tap Link Recipe'**
+  /// **'Tap Link recipe'**
   String get faqAddSublinkedStep3Title;
 
   /// No description provided for @faqAddSublinkedStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'Select \'Link Recipe\' from the menu.'**
+  /// **'Select \'Link recipe\' from the menu.'**
   String get faqAddSublinkedStep3Desc;
 
   /// No description provided for @faqAddSublinkedStep4Title.
@@ -14854,7 +14854,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqMacroCalcTitle.
   ///
   /// In en, this message translates to:
-  /// **'How to use the Macro Calculator'**
+  /// **'How to use the macro calculator'**
   String get faqMacroCalcTitle;
 
   /// No description provided for @faqMacroCalcSubtitle.
@@ -14908,7 +14908,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqMacroCalcStep4Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap \'Enter Manually\' to edit nutrition values by hand if you prefer to input your own data instead of using the auto-calculated results.'**
+  /// **'Tap \'Enter manually\' to edit nutrition values by hand if you prefer to input your own data instead of using the auto-calculated results.'**
   String get faqMacroCalcStep4Desc;
 
   /// No description provided for @faqMacroCalcStep5Title.
@@ -14974,13 +14974,13 @@ abstract class AppLocalizations {
   /// No description provided for @faqMacroCalcStep9Desc.
   ///
   /// In en, this message translates to:
-  /// **'Go to Settings > Nutrition Display to choose which nutrients to show and how the charts are displayed.'**
+  /// **'Go to Settings > Nutrition display to choose which nutrients to show and how the charts are displayed.'**
   String get faqMacroCalcStep9Desc;
 
   /// No description provided for @faqWhatIsMacroCalcTitle.
   ///
   /// In en, this message translates to:
-  /// **'What is the Macro Calculator?'**
+  /// **'What is the macro calculator?'**
   String get faqWhatIsMacroCalcTitle;
 
   /// No description provided for @faqWhatIsMacroCalcSubtitle.
@@ -14992,7 +14992,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqWhatIsMacroCalcAnswer.
   ///
   /// In en, this message translates to:
-  /// **'The Macro Calculator automatically estimates the nutritional content of your recipes by matching each ingredient to the USDA food database. It calculates calories, protein, carbs, fat, fiber, sugar, sodium, and more, all per serving. You can find it in the Nutrition section of any recipe.'**
+  /// **'The macro calculator automatically estimates the nutritional content of your recipes by matching each ingredient to the USDA food database. It calculates calories, protein, carbs, fat, fiber, sugar, sodium, and more, all per serving. You can find it in the Nutrition section of any recipe.'**
   String get faqWhatIsMacroCalcAnswer;
 
   /// No description provided for @faqImportFailedTitle.
@@ -15010,7 +15010,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqImportFailedAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Imports can fail for a few reasons:\n\n• The website may block automated access. Try copying the recipe text and using Text Import instead.\n• The link may have expired or be private. Make sure it’s a public link.\n• Some sites use formats that are harder to parse. Try the AI import as an alternative.\n• Check your internet connection and try again.'**
+  /// **'Imports can fail for a few reasons:\n\n• The website may block automated access. Try copying the recipe text and using text import instead.\n• The link may have expired or be private. Make sure it’s a public link.\n• Some sites use formats that are harder to parse. Try the AI import as an alternative.\n• Check your internet connection and try again.'**
   String get faqImportFailedAnswer;
 
   /// No description provided for @faqDeviceTransferTitle.
@@ -15094,7 +15094,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityDownloadOptions.
   ///
   /// In en, this message translates to:
-  /// **'Download Options'**
+  /// **'Download options'**
   String get communityDownloadOptions;
 
   /// No description provided for @communityDownloadWithImages.
@@ -15154,7 +15154,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityViewFullRecipe.
   ///
   /// In en, this message translates to:
-  /// **'View Full Recipe'**
+  /// **'View full recipe'**
   String get communityViewFullRecipe;
 
   /// No description provided for @communityMoreIngredients.
@@ -15166,7 +15166,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityStepCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Step} other{{count} Steps}}'**
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
   String communityStepCount(int count);
 
   /// No description provided for @communityNotes.
@@ -15208,7 +15208,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityEditPublication.
   ///
   /// In en, this message translates to:
-  /// **'Edit Publication'**
+  /// **'Edit publication'**
   String get communityEditPublication;
 
   /// No description provided for @communityEditDescription.
@@ -15256,7 +15256,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityStatusUnderReview.
   ///
   /// In en, this message translates to:
-  /// **'Under Review'**
+  /// **'Under review'**
   String get communityStatusUnderReview;
 
   /// No description provided for @communityStatusRemoved.
@@ -15352,7 +15352,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityPublishIncludeImages.
   ///
   /// In en, this message translates to:
-  /// **'Include Images'**
+  /// **'Include images'**
   String get communityPublishIncludeImages;
 
   /// No description provided for @communityPublishIncludeImagesSubtitle.
@@ -15388,7 +15388,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityPublishTryAgain.
   ///
   /// In en, this message translates to:
-  /// **'Try Again'**
+  /// **'Try again'**
   String get communityPublishTryAgain;
 
   /// No description provided for @communityPublishUploadInProgress.
@@ -15514,31 +15514,31 @@ abstract class AppLocalizations {
   /// No description provided for @nutrientTotalFat.
   ///
   /// In en, this message translates to:
-  /// **'Total Fat'**
+  /// **'Total fat'**
   String get nutrientTotalFat;
 
   /// No description provided for @nutrientSaturatedFat.
   ///
   /// In en, this message translates to:
-  /// **'Saturated Fat'**
+  /// **'Saturated fat'**
   String get nutrientSaturatedFat;
 
   /// No description provided for @nutrientTransFat.
   ///
   /// In en, this message translates to:
-  /// **'Trans Fat'**
+  /// **'Trans fat'**
   String get nutrientTransFat;
 
   /// No description provided for @nutrientMonounsaturatedFat.
   ///
   /// In en, this message translates to:
-  /// **'Monounsaturated Fat'**
+  /// **'Monounsaturated fat'**
   String get nutrientMonounsaturatedFat;
 
   /// No description provided for @nutrientPolyunsaturatedFat.
   ///
   /// In en, this message translates to:
-  /// **'Polyunsaturated Fat'**
+  /// **'Polyunsaturated fat'**
   String get nutrientPolyunsaturatedFat;
 
   /// No description provided for @nutrientCarbohydrates.
@@ -15682,7 +15682,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutrientPantothenicAcidB5.
   ///
   /// In en, this message translates to:
-  /// **'Pantothenic Acid (B5)'**
+  /// **'Pantothenic acid (B5)'**
   String get nutrientPantothenicAcidB5;
 
   /// No description provided for @nutrientVitaminB6.
@@ -15754,7 +15754,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareShoppingList.
   ///
   /// In en, this message translates to:
-  /// **'Share Shopping List'**
+  /// **'Share shopping list'**
   String get shareShoppingList;
 
   /// No description provided for @shareOneTimeLink.
@@ -15772,7 +15772,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareGenerateLink.
   ///
   /// In en, this message translates to:
-  /// **'Generate Link'**
+  /// **'Generate link'**
   String get shareGenerateLink;
 
   /// No description provided for @shareFamilyShare.
@@ -16054,7 +16054,7 @@ abstract class AppLocalizations {
   /// No description provided for @customThemeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Custom Theme'**
+  /// **'Custom theme'**
   String get customThemeTitle;
 
   /// No description provided for @customThemeColors.
@@ -16138,7 +16138,7 @@ abstract class AppLocalizations {
   /// No description provided for @customThemeLivePreview.
   ///
   /// In en, this message translates to:
-  /// **'Live Preview'**
+  /// **'Live preview'**
   String get customThemeLivePreview;
 
   /// No description provided for @settingsUserFallback.
@@ -16156,13 +16156,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExportNone.
   ///
   /// In en, this message translates to:
-  /// **'None Selected'**
+  /// **'None selected'**
   String get settingsExportNone;
 
   /// No description provided for @settingsExportPartial.
   ///
   /// In en, this message translates to:
-  /// **'Partial Backup'**
+  /// **'Partial backup'**
   String get settingsExportPartial;
 
   /// No description provided for @settingsSystemLanguage.
@@ -16384,7 +16384,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagPickerLoadDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Load Default Tags'**
+  /// **'Load default tags'**
   String get tagPickerLoadDefaults;
 
   /// No description provided for @tagPickerExampleHint.
@@ -16516,13 +16516,13 @@ abstract class AppLocalizations {
   /// No description provided for @communityNewCookbook.
   ///
   /// In en, this message translates to:
-  /// **'New Cookbook'**
+  /// **'New cookbook'**
   String get communityNewCookbook;
 
   /// No description provided for @communityExistingCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Existing Cookbook'**
+  /// **'Existing cookbook'**
   String get communityExistingCookbook;
 
   /// No description provided for @communityAddToExistingCookbook.
@@ -16534,7 +16534,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityChooseCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Choose Cookbook'**
+  /// **'Choose cookbook'**
   String get communityChooseCookbook;
 
   /// No description provided for @communityNoCookbooksYetSaveNew.
@@ -16558,7 +16558,7 @@ abstract class AppLocalizations {
   /// No description provided for @communitySaveRecipeCount.
   ///
   /// In en, this message translates to:
-  /// **'Save {count} Recipes'**
+  /// **'Save {count} recipes'**
   String communitySaveRecipeCount(int count);
 
   /// No description provided for @communityFailedToSaveRating.
@@ -16594,7 +16594,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityEditCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Edit Cookbook'**
+  /// **'Edit cookbook'**
   String get communityEditCookbook;
 
   /// No description provided for @communityEditTitle.
@@ -16630,7 +16630,7 @@ abstract class AppLocalizations {
   /// No description provided for @communitySaveChanges.
   ///
   /// In en, this message translates to:
-  /// **'Save Changes'**
+  /// **'Save changes'**
   String get communitySaveChanges;
 
   /// No description provided for @communityEditTooltip.
@@ -16642,13 +16642,13 @@ abstract class AppLocalizations {
   /// No description provided for @communitySelectAllRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Select All'**
+  /// **'Select all'**
   String get communitySelectAllRecipes;
 
   /// No description provided for @communityDeselectAllRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Deselect All'**
+  /// **'Deselect all'**
   String get communityDeselectAllRecipes;
 
   /// No description provided for @communitySelectedOfTotal.
@@ -16756,7 +16756,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityCancelUpload.
   ///
   /// In en, this message translates to:
-  /// **'Cancel Upload'**
+  /// **'Cancel upload'**
   String get communityCancelUpload;
 
   /// No description provided for @communityCancelling.
@@ -16942,7 +16942,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallCompleteYourPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Complete Your Purchase'**
+  /// **'Complete your purchase'**
   String get paywallCompleteYourPurchase;
 
   /// No description provided for @paywallCompleteMessage.
@@ -16972,7 +16972,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallWebComingSoon.
   ///
   /// In en, this message translates to:
-  /// **'Web Purchases Coming Soon'**
+  /// **'Web purchases coming soon'**
   String get paywallWebComingSoon;
 
   /// No description provided for @paywallWebMessage.
@@ -17020,31 +17020,31 @@ abstract class AppLocalizations {
   /// No description provided for @adminModerationPanel.
   ///
   /// In en, this message translates to:
-  /// **'Moderation Panel'**
+  /// **'Moderation panel'**
   String get adminModerationPanel;
 
   /// No description provided for @adminPendingReview.
   ///
   /// In en, this message translates to:
-  /// **'Pending Review'**
+  /// **'Pending review'**
   String get adminPendingReview;
 
   /// No description provided for @adminPendingFlags.
   ///
   /// In en, this message translates to:
-  /// **'Pending Flags'**
+  /// **'Pending flags'**
   String get adminPendingFlags;
 
   /// No description provided for @adminPendingReports.
   ///
   /// In en, this message translates to:
-  /// **'Pending Reports'**
+  /// **'Pending reports'**
   String get adminPendingReports;
 
   /// No description provided for @adminUserReports.
   ///
   /// In en, this message translates to:
-  /// **'User Reports'**
+  /// **'User reports'**
   String get adminUserReports;
 
   /// No description provided for @adminAllClear.
@@ -17146,19 +17146,19 @@ abstract class AppLocalizations {
   /// No description provided for @adminRemoveContent.
   ///
   /// In en, this message translates to:
-  /// **'Remove Content'**
+  /// **'Remove content'**
   String get adminRemoveContent;
 
   /// No description provided for @adminDismissReport.
   ///
   /// In en, this message translates to:
-  /// **'Dismiss Report'**
+  /// **'Dismiss report'**
   String get adminDismissReport;
 
   /// No description provided for @adminDismissFlag.
   ///
   /// In en, this message translates to:
-  /// **'Dismiss Flag'**
+  /// **'Dismiss flag'**
   String get adminDismissFlag;
 
   /// No description provided for @accountProfileUpdated.
@@ -17320,13 +17320,13 @@ abstract class AppLocalizations {
   /// No description provided for @recipeListCopyToCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Copy to Cookbook'**
+  /// **'Copy to cookbook'**
   String get recipeListCopyToCookbook;
 
   /// No description provided for @recipeListMoveToCookbook.
   ///
   /// In en, this message translates to:
-  /// **'Move to Cookbook'**
+  /// **'Move to cookbook'**
   String get recipeListMoveToCookbook;
 
   /// No description provided for @recipeListCopyingRecipes.
@@ -17440,13 +17440,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareViewerSharedRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Shared Recipe'**
+  /// **'Shared recipe'**
   String get shareViewerSharedRecipe;
 
   /// No description provided for @shareViewerGoHome.
   ///
   /// In en, this message translates to:
-  /// **'Go Home'**
+  /// **'Go home'**
   String get shareViewerGoHome;
 
   /// No description provided for @shareViewerSharedBy.
@@ -17506,13 +17506,13 @@ abstract class AppLocalizations {
   /// No description provided for @displayName.
   ///
   /// In en, this message translates to:
-  /// **'Display Name'**
+  /// **'Display name'**
   String get displayName;
 
   /// No description provided for @editDisplayName.
   ///
   /// In en, this message translates to:
-  /// **'Edit Display Name'**
+  /// **'Edit display name'**
   String get editDisplayName;
 
   /// No description provided for @displayNameHelper.
@@ -17524,7 +17524,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveName.
   ///
   /// In en, this message translates to:
-  /// **'Save Name'**
+  /// **'Save name'**
   String get saveName;
 
   /// No description provided for @nameContainsUnsupported.
@@ -17650,7 +17650,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteForever.
   ///
   /// In en, this message translates to:
-  /// **'Delete Forever'**
+  /// **'Delete forever'**
   String get deleteForever;
 
   /// No description provided for @nameCooldownMessage.
@@ -17728,7 +17728,7 @@ abstract class AppLocalizations {
   /// No description provided for @pendingAccountReports.
   ///
   /// In en, this message translates to:
-  /// **'Account Reports'**
+  /// **'Account reports'**
   String get pendingAccountReports;
 
   /// No description provided for @accountReportsResolved.
@@ -17866,7 +17866,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingMoodSpecial.
   ///
   /// In en, this message translates to:
-  /// **'Something Special'**
+  /// **'Something special'**
   String get cravingMoodSpecial;
 
   /// No description provided for @cravingCatDessert.
@@ -17884,7 +17884,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingCatBakedGoods.
   ///
   /// In en, this message translates to:
-  /// **'Baked Goods'**
+  /// **'Baked goods'**
   String get cravingCatBakedGoods;
 
   /// No description provided for @cravingCatBreakfast.
@@ -17938,7 +17938,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingCatMainDish.
   ///
   /// In en, this message translates to:
-  /// **'Main Dish'**
+  /// **'Main dish'**
   String get cravingCatMainDish;
 
   /// No description provided for @cravingCatPasta.
@@ -17950,7 +17950,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingCatRice.
   ///
   /// In en, this message translates to:
-  /// **'Rice Dishes'**
+  /// **'Rice dishes'**
   String get cravingCatRice;
 
   /// No description provided for @cravingCatCasserole.
@@ -17986,7 +17986,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingCatCrowdPleaser.
   ///
   /// In en, this message translates to:
-  /// **'Crowd Pleaser'**
+  /// **'Crowd pleaser'**
   String get cravingCatCrowdPleaser;
 
   /// No description provided for @cravingCatFavorites.
@@ -18106,7 +18106,7 @@ abstract class AppLocalizations {
   /// No description provided for @mergeCookbooksTitle.
   ///
   /// In en, this message translates to:
-  /// **'Merge Cookbooks'**
+  /// **'Merge cookbooks'**
   String get mergeCookbooksTitle;
 
   /// No description provided for @mergeCookbooksNameLabel.
@@ -18118,7 +18118,7 @@ abstract class AppLocalizations {
   /// No description provided for @mergeCookbooksDefaultName.
   ///
   /// In en, this message translates to:
-  /// **'Merged Cookbook'**
+  /// **'Merged cookbook'**
   String get mergeCookbooksDefaultName;
 
   /// No description provided for @mergeCookbooksNeedTwo.
@@ -18166,7 +18166,7 @@ abstract class AppLocalizations {
   /// No description provided for @combinedIngredients.
   ///
   /// In en, this message translates to:
-  /// **'Combined Ingredients'**
+  /// **'Combined ingredients'**
   String get combinedIngredients;
 
   /// No description provided for @communitySubRecipe.
@@ -18274,7 +18274,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallPrivacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
+  /// **'Privacy policy'**
   String get paywallPrivacyPolicy;
 
   /// No description provided for @paywallTerms.
@@ -18556,7 +18556,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareViewerUntitled.
   ///
   /// In en, this message translates to:
-  /// **'Untitled Recipe'**
+  /// **'Untitled recipe'**
   String get shareViewerUntitled;
 
   /// No description provided for @subRecipeSheetCopyTitle.
@@ -18694,7 +18694,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFullZip.
   ///
   /// In en, this message translates to:
-  /// **'Full Backup (ZIP)'**
+  /// **'Full backup (ZIP)'**
   String get exportFullZip;
 
   /// No description provided for @exportFullZipSubtitle.
@@ -19990,19 +19990,19 @@ abstract class AppLocalizations {
   /// No description provided for @gatedFeatureCreatorPage.
   ///
   /// In en, this message translates to:
-  /// **'Creator Page'**
+  /// **'Creator page'**
   String get gatedFeatureCreatorPage;
 
   /// No description provided for @gatedFeatureCustomDomain.
   ///
   /// In en, this message translates to:
-  /// **'Custom Domain'**
+  /// **'Custom domain'**
   String get gatedFeatureCustomDomain;
 
   /// No description provided for @storageLimitReachedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Storage Limit Reached'**
+  /// **'Storage limit reached'**
   String get storageLimitReachedTitle;
 
   /// {used} is a number of megabytes like 48.5; {limit} is a size like 50 MB.
@@ -20284,7 +20284,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiRecipesFound.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Recipe Found} other{{count} Recipes Found}}'**
+  /// **'{count, plural, =1{1 recipe found} other{{count} recipes found}}'**
   String aiRecipesFound(int count);
 
   /// No description provided for @aiCopyPromptHelp.
@@ -20302,7 +20302,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiPasteResponseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paste AI Response'**
+  /// **'Paste AI response'**
   String get aiPasteResponseTitle;
 
   /// No description provided for @aiTipsBody.
@@ -20314,7 +20314,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutriSheetReviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nutrition Review'**
+  /// **'Nutrition review'**
   String get nutriSheetReviewTitle;
 
   /// No description provided for @nutriSheetReviewHint.
@@ -20362,7 +20362,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutriSheetLinkedRecipe.
   ///
   /// In en, this message translates to:
-  /// **'Linked Recipe'**
+  /// **'Linked recipe'**
   String get nutriSheetLinkedRecipe;
 
   /// No description provided for @nutriSheetRecipesLinked.
@@ -20416,13 +20416,13 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionFactsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nutrition Facts'**
+  /// **'Nutrition facts'**
   String get nutritionFactsTitle;
 
   /// No description provided for @recipeEditDetailedNutrition.
   ///
   /// In en, this message translates to:
-  /// **'Detailed Nutrition'**
+  /// **'Detailed nutrition'**
   String get recipeEditDetailedNutrition;
 
   /// No description provided for @listGenExitBody.
@@ -20434,7 +20434,7 @@ abstract class AppLocalizations {
   /// No description provided for @listGenChooseLinked.
   ///
   /// In en, this message translates to:
-  /// **'Choose Linked Recipes'**
+  /// **'Choose linked recipes'**
   String get listGenChooseLinked;
 
   /// No description provided for @listGenChooseLinkedBody.
@@ -20446,13 +20446,13 @@ abstract class AppLocalizations {
   /// No description provided for @listGenSelectIngredients.
   ///
   /// In en, this message translates to:
-  /// **'Select Ingredients'**
+  /// **'Select ingredients'**
   String get listGenSelectIngredients;
 
   /// No description provided for @listGenReviewAdd.
   ///
   /// In en, this message translates to:
-  /// **'Review & Add'**
+  /// **'Review & add'**
   String get listGenReviewAdd;
 
   /// Under an ingredient: the recipe it belongs to.
@@ -20500,7 +20500,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingStopSharingOnly.
   ///
   /// In en, this message translates to:
-  /// **'Stop Sharing Only'**
+  /// **'Stop sharing only'**
   String get shoppingStopSharingOnly;
 
   /// No description provided for @shoppingShopOnInstacart.
@@ -20518,7 +20518,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportLinkedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Export Linked Recipes?'**
+  /// **'Export linked recipes?'**
   String get exportLinkedTitle;
 
   /// No description provided for @exportLinkedBody.
@@ -20542,13 +20542,13 @@ abstract class AppLocalizations {
   /// No description provided for @exportLinkedAll.
   ///
   /// In en, this message translates to:
-  /// **'Export All'**
+  /// **'Export all'**
   String get exportLinkedAll;
 
   /// No description provided for @pdfLinkedRecipes.
   ///
   /// In en, this message translates to:
-  /// **'Linked Recipes'**
+  /// **'Linked recipes'**
   String get pdfLinkedRecipes;
 
   /// No description provided for @taxonomyCourseExists.
@@ -21898,7 +21898,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqPlanStep4Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap Groceries. Everything the recipes need is listed, and what is already in your pantry is left unticked. Tap Review & Add.'**
+  /// **'Tap Groceries. Everything the recipes need is listed, and what is already in your pantry is left unticked. Tap Review & add.'**
   String get faqPlanStep4Desc;
 
   /// No description provided for @faqPlanStep4Tip.
@@ -21976,7 +21976,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCommStep2Desc.
   ///
   /// In en, this message translates to:
-  /// **'Open a cookbook and tap Download all. Tap Select Individual Recipes if you only want some.'**
+  /// **'Open a cookbook and tap Download all. Tap Select individual recipes if you only want some.'**
   String get faqCommStep2Desc;
 
   /// No description provided for @faqCommStep2Tip.
@@ -21994,7 +21994,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCommStep3Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap the arrow next to Download all to save it as a New Cookbook or add it to an Existing Cookbook.'**
+  /// **'Tap the arrow next to Download all to save it as a new cookbook or add it to an existing cookbook.'**
   String get faqCommStep3Desc;
 
   /// No description provided for @faqCommStep4Title.
@@ -22006,7 +22006,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCommStep4Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap a recipe for a quick look, or View Full Recipe to see all of it.'**
+  /// **'Tap a recipe for a quick look, or View full recipe to see all of it.'**
   String get faqCommStep4Desc;
 
   /// No description provided for @faqCommStep5Title.
@@ -22402,7 +22402,7 @@ abstract class AppLocalizations {
   /// Import > File: a backup of this app found where single recipes were expected.
   ///
   /// In en, this message translates to:
-  /// **'This is a Recipe Spellbook backup. Restore it from Settings, Import Data.'**
+  /// **'This is a Recipe Spellbook backup. Restore it from Settings, Import data.'**
   String get fileImportOwnBackup;
 
   /// Import > File: an export of another recipe app that is damaged or cut short.
@@ -22564,13 +22564,13 @@ abstract class AppLocalizations {
   /// Import guides: title of the last step.
   ///
   /// In en, this message translates to:
-  /// **'Review & Import'**
+  /// **'Review & import'**
   String get importGuideReviewImport;
 
   /// Import guides: title of the step that exports from the other app.
   ///
   /// In en, this message translates to:
-  /// **'Export Recipes'**
+  /// **'Export recipes'**
   String get importGuideExportRecipes;
 
   /// Import guides: title of the first step, with the other app's name.
@@ -22624,7 +22624,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuidePaprikaStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Export All Recipes'**
+  /// **'Export all recipes'**
   String get importGuidePaprikaStep2Title;
 
   /// No description provided for @importGuidePaprikaStep2.
@@ -22678,7 +22678,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideCroutonStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Export Data'**
+  /// **'Export data'**
   String get importGuideCroutonStep2Title;
 
   /// No description provided for @importGuideCroutonStep2.

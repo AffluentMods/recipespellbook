@@ -353,7 +353,7 @@ void main() {
         expect(product.name, isNull, reason: barcode);
         expect(product.brand, isNull, reason: barcode);
         expect(product.category, isNull, reason: barcode);
-        expect(product.displayName, 'Unknown Product', reason: barcode);
+        expect(product.displayName, 'Unknown product', reason: barcode);
       }
     });
 
@@ -382,7 +382,7 @@ void main() {
       expect(spread.displayName, 'Nutella Hazelnut Spread 13 oz');
       expect(spread.category, isNull);
       final unnamed = ProductInfo.fromUpcDatabase({'upc': '009800895007', 'title': '', 'brand': ''});
-      expect(unnamed.displayName, 'Unknown Product');
+      expect(unnamed.displayName, 'Unknown product');
     });
   });
 
@@ -501,9 +501,9 @@ void main() {
   group('the product sheet', () {
     for (final (size, device) in [(_phone, 'a phone'), (_tabletUpright, 'an upright tablet'), (_tabletSideways, 'a tablet on its side')]) {
       for (final (label, action) in [
-        ('Add to Shopping List', 'addToShopping'),
-        ('Save as Recipe', 'saveAsRecipe'),
-        ('Find Recipes with This', 'searchRecipes'),
+        ('Add to shopping list', 'addToShopping'),
+        ('Save as recipe', 'saveAsRecipe'),
+        ('Find recipes with this', 'searchRecipes'),
       ]) {
         testWidgets('$label on $device hands the product to the Shopping tab', (tester) async {
           await _scanning(tester, size: size, (app, camera, databases) async {
@@ -527,7 +527,7 @@ void main() {
     testWidgets('opened from a sheet, it closes itself and the scanner but not that sheet', (tester) async {
       await _scanning(tester, fromSheet: true, (app, camera, databases) async {
         await _scan(tester, camera, _cheerios);
-        await _tapInSheet(tester, 'Add to Shopping List');
+        await _tapInSheet(tester, 'Add to shopping list');
 
         expect(tester.takeException(), isNull);
         expect(app.result?['action'], 'addToShopping');
@@ -545,7 +545,7 @@ void main() {
         expect(databases.lookups, 1);
         expect(_sheet, findsOneWidget);
 
-        await _tapInSheet(tester, 'Add to Shopping List');
+        await _tapInSheet(tester, 'Add to shopping list');
         expect((app.result?['product'] as ProductInfo?)?.name, 'Cheerios');
       });
     });
@@ -554,9 +554,9 @@ void main() {
       await _scanning(tester, (app, camera, databases) async {
         await _scan(tester, camera, _cheerios);
         await tester.dragUntilVisible(
-            find.text('Add to Shopping List'), find.byType(ListView).last, const Offset(0, -200));
+            find.text('Add to shopping list'), find.byType(ListView).last, const Offset(0, -200));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Add to Shopping List'));
+        await tester.tap(find.text('Add to shopping list'));
         // The sheet and the scanner are still sliding away.
         await tester.pump(const Duration(milliseconds: 50));
         expect(find.byType(BarcodeScannerScreen), findsOneWidget);
@@ -572,7 +572,7 @@ void main() {
     testWidgets('Scan Another keeps the scanner open for the next product, the same one included', (tester) async {
       await _scanning(tester, (app, camera, databases) async {
         await _scan(tester, camera, _cheerios);
-        await _tapInSheet(tester, 'Scan Another');
+        await _tapInSheet(tester, 'Scan another');
 
         expect(app.scannerClosed, isFalse);
         expect(find.byType(BarcodeScannerScreen), findsOneWidget);
@@ -616,11 +616,11 @@ void main() {
       await _scanning(tester, (app, camera, databases) async {
         await _scan(tester, camera, '0083078113131');
 
-        expect(find.descendant(of: _sheet, matching: find.text('Unknown Product')), findsOneWidget);
+        expect(find.descendant(of: _sheet, matching: find.text('Unknown product')), findsOneWidget);
         expect(find.descendant(of: _sheet, matching: find.text('')), findsNothing);
 
-        await _tapInSheet(tester, 'Add to Shopping List');
-        expect((app.result?['product'] as ProductInfo?)?.displayName, 'Unknown Product');
+        await _tapInSheet(tester, 'Add to shopping list');
+        expect((app.result?['product'] as ProductInfo?)?.displayName, 'Unknown product');
       });
     });
 
@@ -642,11 +642,11 @@ void main() {
         databases.openFoodFacts = () => throw http.ClientException('Failed host lookup');
         await _scan(tester, camera, _cheerios);
 
-        expect(find.text('Could Not Look Up Product'), findsOneWidget);
-        expect(find.text('Product Not Found'), findsNothing);
+        expect(find.text('Could not look up product'), findsOneWidget);
+        expect(find.text('Product not found'), findsNothing);
         // Another barcode in view does not pile a second dialog on top.
         await _scan(tester, camera, _nutella);
-        expect(find.text('Could Not Look Up Product'), findsOneWidget);
+        expect(find.text('Could not look up product'), findsOneWidget);
         expect(databases.lookups, 1);
 
         databases.openFoodFacts = null;
@@ -654,9 +654,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(databases.lookups, 2);
-        expect(find.text('Could Not Look Up Product'), findsNothing);
+        expect(find.text('Could not look up product'), findsNothing);
         expect(_sheet, findsOneWidget);
-        await _tapInSheet(tester, 'Add to Shopping List');
+        await _tapInSheet(tester, 'Add to shopping list');
         expect((app.result?['product'] as ProductInfo?)?.name, 'Cheerios');
       });
     });
@@ -669,7 +669,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(databases.lookups, 2);
-        expect(find.text('Could Not Look Up Product'), findsOneWidget);
+        expect(find.text('Could not look up product'), findsOneWidget);
         expect(app.scannerClosed, isFalse);
       });
     });
@@ -678,7 +678,7 @@ void main() {
       await _scanning(tester, (app, camera, databases) async {
         databases.openFoodFacts = () => throw TimeoutException('Future not completed');
         await _scan(tester, camera, _cheerios);
-        await tester.tap(find.text('Enter Manually'));
+        await tester.tap(find.text('Enter manually'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), '  Oat Milk ');
         await tester.tap(find.text('Add'));
@@ -695,10 +695,10 @@ void main() {
       await _scanning(tester, (app, camera, databases) async {
         await _scan(tester, camera, '0000000000017');
 
-        expect(find.text('Product Not Found'), findsOneWidget);
-        expect(find.text('Could Not Look Up Product'), findsNothing);
+        expect(find.text('Product not found'), findsOneWidget);
+        expect(find.text('Could not look up product'), findsNothing);
 
-        await tester.tap(find.text('Enter Manually'));
+        await tester.tap(find.text('Enter manually'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'Oat Milk');
         await tester.tap(find.text('Add'));
@@ -713,7 +713,7 @@ void main() {
       await _scanning(tester, (app, camera, databases) async {
         for (final button in ['Add', 'Cancel']) {
           await _scan(tester, camera, '0000000000017');
-          await tester.tap(find.text('Enter Manually'));
+          await tester.tap(find.text('Enter manually'));
           await tester.pumpAndSettle();
           await tester.tap(find.text(button));
           await tester.pumpAndSettle();
@@ -727,15 +727,15 @@ void main() {
     });
 
     for (final (title, answer) in <(String, http.Response Function()?)>[
-      ('Product Not Found', null),
-      ('Could Not Look Up Product', () => http.Response('', 503)),
+      ('Product not found', null),
+      ('Could not look up product', () => http.Response('', 503)),
     ]) {
       testWidgets('"$title" closed by Scan Again or a tap beside it lets the barcode be scanned again', (tester) async {
         await _scanning(tester, (app, camera, databases) async {
           databases.openFoodFacts = answer;
           await _scan(tester, camera, '0000000000017');
           expect(find.text(title), findsOneWidget);
-          await tester.tap(find.text('Scan Again'));
+          await tester.tap(find.text('Scan again'));
           await tester.pumpAndSettle();
           expect(find.text(title), findsNothing);
 

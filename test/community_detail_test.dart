@@ -224,7 +224,7 @@ void main() {
       ));
       await tester.pump();
       expect(find.text('2 ingredients'), findsOneWidget);
-      expect(find.text('1 Step'), findsOneWidget);
+      expect(find.text('1 step'), findsOneWidget);
       expect(find.text('For the sauce'), findsOneWidget);
       expect(find.text('onion (chopped)'), findsOneWidget);
       expect(find.textContaining('__header__'), findsNothing);
@@ -282,7 +282,7 @@ void main() {
 
         await tester.tap(find.text('Save all 5 recipes'));
         await settle(tester);
-        await tester.tap(find.text('New Cookbook'));
+        await tester.tap(find.text('New cookbook'));
         await settle(tester);
         await tester.tap(find.textContaining('With images'));
         await settleUntil(tester, () => find.textContaining('could not be downloaded').evaluate().isNotEmpty);

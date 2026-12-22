@@ -60,12 +60,12 @@ void main() {
     String textOf(WidgetTester tester, String label) => tester.widget<TextField>(field(label)).controller!.text;
 
     Future<void> manualTab(WidgetTester tester) async {
-      await tester.tap(find.text('Enter Manually'));
+      await tester.tap(find.text('Enter manually'));
       await _settle(tester);
     }
 
     Future<void> save(WidgetTester tester) async {
-      await tester.tap(find.text('Save Nutrition'));
+      await tester.tap(find.text('Save nutrition'));
       await _settle(tester);
     }
 
@@ -142,8 +142,8 @@ void main() {
 
       // Copy from Auto-Calculate gives one serving, not the whole recipe.
       await tester.enterText(field('Calories'), '');
-      await tester.ensureVisible(find.text('Copy from Auto-Calculate'));
-      await tester.tap(find.text('Copy from Auto-Calculate'));
+      await tester.ensureVisible(find.text('Copy from auto-calculate'));
+      await tester.tap(find.text('Copy from auto-calculate'));
       await tester.pump();
       expect(textOf(tester, 'Calories'), (auto.calories! / 4).round().toString());
     });

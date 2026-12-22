@@ -95,7 +95,7 @@ void main() {
     Finder row(String name, String count) =>
         find.ancestor(of: find.text(name), matching: find.ancestor(of: find.text(count), matching: find.byType(InkWell)));
     expect(row('Main Dish', '2 recipes'), findsOneWidget);
-    expect(row('No Course', '2 recipes'), findsOneWidget);
+    expect(row('No course', '2 recipes'), findsOneWidget);
 
     await tester.tap(find.text('Main Dish'));
     await settle(tester);
@@ -105,7 +105,7 @@ void main() {
     await tester.pageBack();
     await settle(tester);
 
-    await tester.tap(find.text('No Course'));
+    await tester.tap(find.text('No course'));
     await settle(tester);
     expect(find.text('Old Friend'), findsOneWidget);
     expect(find.text('Tomato Soup'), findsOneWidget);

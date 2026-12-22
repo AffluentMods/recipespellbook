@@ -116,7 +116,7 @@ void main() {
     expect(find.text('For 4'), findsOneWidget, reason: 'Rice is planned for 4 but goes on as written');
     expect(find.textContaining('2 ¼', findRichText: true), findsWidgets);
 
-    await tester.tap(find.textContaining('Review & Add'));
+    await tester.tap(find.textContaining('Review & add'));
     await _settle(tester);
 
     // Step 2: the planner's recipes are planned already, so it doesn't offer
