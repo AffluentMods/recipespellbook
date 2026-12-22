@@ -158,7 +158,8 @@ void main() {
       final d = doc(recipe('a', 'Satay'), ingredients: ['peanuts']);
       const f = RecipeFilter(allergyFree: true);
       expect(passes(f, d), isTrue);
-      expect(passes(f, d, allergies: (r, names) => names.contains('peanuts')), isFalse);
+      expect(passes(f, d, allergies: (r) => r.id != 'a'), isFalse);
+      expect(passes(f, d, allergies: (r) => r.id == 'a'), isTrue);
     });
 
     test('a saved filter reads back the same, and rubbish reads as nothing', () {

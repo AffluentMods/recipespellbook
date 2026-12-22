@@ -11,14 +11,13 @@ import 'database_provider.dart';
 import 'recipe_taxonomy_provider.dart';
 import 'settings_provider.dart';
 
-/// Tells whether a recipe holds something the user is allergic to, or null
-/// while nothing can. The "free of my allergies" filter is offered only when
-/// this gives a check.
+/// Tells whether a recipe is free of the user's allergies, or null while they
+/// have set none: the "free of my allergies" filter is offered only when this
+/// gives a check. Until the library has been read, no recipe counts as free.
 final recipeAllergyCheckProvider = Provider<RecipeAllergyCheck?>((ref) {
   if (ref.watch(settingsProvider.select((s) => s.allergens.isEmpty))) return null;
-  final found = ref.watch(recipeAllergensProvider).valueOrNull;
-  if (found == null) return null;
-  return (recipe, _) => found[recipe.id]?.isNotEmpty ?? false;
+  final clear = ref.watch(libraryAllergiesProvider).valueOrNull?.clear ?? const <String>{};
+  return (recipe) => clear.contains(recipe.id);
 });
 
 /// Counts up with every change to what the search index is made from.

@@ -100,9 +100,27 @@ void main() {
       await link(db, 'b', 'c');
       await link(db, 'c', 'a');
       final index = RecipeAllergyIndex(allergies: [Allergen.peanuts], appLanguage: 'en');
-      expect((await index.load(db)).keys, unorderedEquals(['a', 'b', 'c']));
+      expect((await index.load(db)).found.keys, unorderedEquals(['a', 'b', 'c']));
       final linked = await linkedAllergyLines(db, 'a');
       expect(linked.expand((l) => l).map((l) => l.name), ['sauce', 'peanut butter']);
+    });
+
+    test('only a recipe read to the last line counts as clear, linked ones too', () async {
+      final db = await openDb();
+      addTearDown(db.close);
+      await addRecipe(db, 'rice', [line('rice'), line('salt')]);
+      await addRecipe(db, 'satay', [line('peanut butter')]);
+      await addRecipe(db, 'empty', []);
+      await addRecipe(db, 'greek', [line('\u03b3\u03ac\u03bb\u03b1')]);
+      await addRecipe(db, 'withRice', [line('salt')]);
+      await addRecipe(db, 'withEmpty', [line('salt')]);
+      await addRecipe(db, 'withSatay', [line('salt')]);
+      await link(db, 'withRice', 'rice');
+      await link(db, 'withEmpty', 'empty');
+      await link(db, 'withSatay', 'satay');
+      final all = await RecipeAllergyIndex(allergies: [Allergen.milk, Allergen.peanuts], appLanguage: 'en').load(db);
+      expect(all.clear, {'rice', 'withRice'});
+      expect(all.found.keys, unorderedEquals(['satay', 'withSatay']));
     });
 
     test('5,000 recipes are quick, and an edit reads one recipe', () async {
@@ -126,7 +144,7 @@ void main() {
       final found = await index.load(db);
       first.stop();
       expect(index.lastChecked, 5000);
-      expect(found, isNotEmpty);
+      expect(found.found, isNotEmpty);
 
       await (db.update(db.ingredients)..where((i) => i.id.equals('r0_0')))
           .write(const IngredientsCompanion(name: drift.Value('peanuts')));
@@ -134,7 +152,7 @@ void main() {
       final after = await index.load(db);
       again.stop();
       expect(index.lastChecked, 1);
-      expect(after['r0'], contains(Allergen.peanuts));
+      expect(after.found['r0'], contains(Allergen.peanuts));
       // ignore: avoid_print
       print('first ${first.elapsedMilliseconds} ms, again ${again.elapsedMilliseconds} ms');
       expect(first.elapsed, lessThan(const Duration(seconds: 15)));

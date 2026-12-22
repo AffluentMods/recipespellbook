@@ -131,11 +131,11 @@ final _allergyIndexProvider = Provider<RecipeAllergyIndex>((ref) {
   return RecipeAllergyIndex(allergies: wanted.list, appLanguage: wanted.language);
 });
 
-/// Which of the user's allergens are in which recipe. Shared by every card,
-/// and the database is left alone while no allergies are set.
-final recipeAllergensProvider = FutureProvider<Map<String, List<Allergen>>>((ref) async {
+/// The user's allergens in the whole library. Shared by every card, and the
+/// database is left alone while no allergies are set.
+final libraryAllergiesProvider = FutureProvider<LibraryAllergies>((ref) async {
   final index = ref.watch(_allergyIndexProvider);
-  if (index.allergies.isEmpty) return const {};
+  if (index.allergies.isEmpty) return (found: const <String, List<Allergen>>{}, clear: const <String>{});
   ref.watch(_recipesChangedProvider);
   return index.load(ref.watch(databaseProvider));
 });

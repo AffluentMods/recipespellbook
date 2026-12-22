@@ -2,6 +2,7 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 import 'package:drift/drift.dart';
+// ignore: experimental_member_use
 import 'package:drift/web.dart';
 
 import 'library_files.dart';

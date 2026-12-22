@@ -229,7 +229,7 @@ class _StatusLine extends StatelessWidget {
 /// The names of the user's allergens in a recipe, for cards. Null when there
 /// are none, or when the user turned the warning off for all of them.
 String? watchAllergyLabel(BuildContext context, WidgetRef ref, String recipeId) {
-  final found = ref.watch(recipeAllergensProvider.select((all) => all.valueOrNull?[recipeId]));
+  final found = ref.watch(libraryAllergiesProvider.select((all) => all.valueOrNull?.found[recipeId]));
   if (found == null) return null;
   final dismissed = ref.watch(dismissedAllergyWarningsProvider.select((d) => d[recipeId]));
   final l10n = AppLocalizations.of(context)!;

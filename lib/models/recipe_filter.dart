@@ -2,9 +2,9 @@ import '../database/database.dart';
 import '../services/recipe_search.dart';
 import '../utils/recipe_taxonomy.dart';
 
-/// Whether [recipe], with these ingredients, holds something the user is
-/// allergic to.
-typedef RecipeAllergyCheck = bool Function(Recipe recipe, List<String> ingredientNames);
+/// Whether [recipe] was read to the last line and holds nothing the user is
+/// allergic to. One that could not be read is not free of anything.
+typedef RecipeAllergyCheck = bool Function(Recipe recipe);
 
 /// What a recipe list is narrowed to. Everything set has to hold at once.
 class RecipeFilter {
@@ -86,7 +86,7 @@ class RecipeFilter {
     return words.isNotEmpty && doc.ingredients.any((line) => words.every(line.contains));
   }
 
-  /// [allergies] is null when nothing can tell: the allergy switch then
+  /// [allergies] is null while the user has set none: the allergy switch then
   /// filters nothing, and is not offered.
   bool matches(RecipeSearchDoc doc, RecipeTaxonomy taxonomy, {RecipeAllergyCheck? allergies}) {
     final r = doc.recipe;
@@ -101,7 +101,7 @@ class RecipeFilter {
     if (categoryIds.isNotEmpty && !taxonomy.categoriesOf(r).any(categoryIds.contains)) return false;
     if (!withIngredients.every((t) => _has(doc, t))) return false;
     if (withoutIngredients.any((t) => _has(doc, t))) return false;
-    if (allergyFree && allergies != null && allergies(r, doc.ingredientNames)) return false;
+    if (allergyFree && allergies != null && !allergies(r)) return false;
     return true;
   }
 

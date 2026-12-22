@@ -108,6 +108,13 @@ Future<List<List<AllergyLine>>> linkedAllergyLines(AppDatabase db, String recipe
   return recipes;
 }
 
+/// What is known about every recipe in the library: the allergens [found] in
+/// it, and the recipes that were read to the last line and are [clear] of all.
+/// A recipe in neither could not be checked.
+typedef LibraryAllergies = ({Map<String, List<Allergen>> found, Set<String> clear});
+
+typedef _Checked = ({List<Allergen> found, bool complete});
+
 /// The allergens of every recipe in the library. Recipes that did not change
 /// are never looked at again, so an edit costs one recipe and not all.
 class RecipeAllergyIndex {
@@ -122,14 +129,14 @@ class RecipeAllergyIndex {
   /// Above this many changed recipes the work leaves the interface thread.
   static const _batch = 150;
 
-  final _own = <String, (String content, List<Allergen> found)>{};
+  final _own = <String, (String content, _Checked result)>{};
 
   /// How many recipes the last [load] had to read.
   @visibleForTesting
   int lastChecked = 0;
 
-  Future<Map<String, List<Allergen>>> load(AppDatabase db) async {
-    if (allergies.isEmpty) return const {};
+  Future<LibraryAllergies> load(AppDatabase db) async {
+    if (allergies.isEmpty) return (found: const <String, List<Allergen>>{}, clear: const <String>{});
     // One row per recipe instead of one per ingredient.
     final rows = await db.customSelect(
       "SELECT recipe_id, group_concat(name || char(31) || ifnull(notes, ''), char(30)) AS lines "
@@ -145,45 +152,58 @@ class RecipeAllergyIndex {
         if (_own[id]?.$1 != content) id: content,
     };
     lastChecked = changed.length;
-    final found = await _check(changed);
+    final checked = await _check(changed);
     for (final MapEntry(key: id, value: content) in changed.entries) {
-      _own[id] = (content, found[id] ?? const []);
+      _own[id] = (content, checked[id] ?? _unread);
     }
 
     final linked = <String, List<String>>{};
     for (final row in links) {
       (linked[row.read<String>('source')] ??= []).add(row.read<String>('linked'));
     }
-    final result = <String, List<Allergen>>{};
+    final found = <String, List<Allergen>>{};
+    final clear = <String>{};
     for (final id in {...contents.keys, ...linked.keys}) {
       final all = linked.containsKey(id) ? _withLinked(id, linked) : _own[id]!.$2;
-      if (all.isNotEmpty) result[id] = all;
+      if (all.found.isNotEmpty) {
+        found[id] = all.found;
+      } else if (all.complete) {
+        clear.add(id);
+      }
     }
-    return result;
+    return (found: found, clear: clear);
   }
 
-  List<Allergen> _withLinked(String id, Map<String, List<String>> linked) {
+  static const _Checked _unread = (found: [], complete: false);
+
+  _Checked _withLinked(String id, Map<String, List<String>> linked) {
     final seen = {id};
     final queue = [id];
     final found = <Allergen>{};
+    var complete = true;
     while (queue.isNotEmpty) {
       final current = queue.removeLast();
-      found.addAll(_own[current]?.$2 ?? const []);
+      final own = _own[current]?.$2 ?? _unread;
+      found.addAll(own.found);
+      if (!own.complete) complete = false;
       queue.addAll((linked[current] ?? const []).where(seen.add));
     }
-    return [
-      for (final allergen in allergies)
-        if (found.contains(allergen)) allergen,
-    ];
+    return (
+      found: [
+        for (final allergen in allergies)
+          if (found.contains(allergen)) allergen,
+      ],
+      complete: complete,
+    );
   }
 
-  Future<Map<String, List<Allergen>>> _check(Map<String, String> changed) async {
+  Future<Map<String, _Checked>> _check(Map<String, String> changed) async {
     if (changed.isEmpty) return const {};
     final job = (contents: changed, allergies: allergies, language: appLanguage);
     if (changed.length < _batch) return _checkRecipes(job);
     if (!kIsWeb) return compute(_checkRecipes, job);
     // No other thread there: small pieces with room for a frame in between.
-    final found = <String, List<Allergen>>{};
+    final found = <String, _Checked>{};
     final entries = changed.entries.toList();
     for (var i = 0; i < entries.length; i += 25) {
       final piece = Map.fromEntries(entries.skip(i).take(25));
@@ -194,12 +214,13 @@ class RecipeAllergyIndex {
   }
 }
 
-Map<String, List<Allergen>> _checkRecipes(
+Map<String, _Checked> _checkRecipes(
   ({Map<String, String> contents, List<Allergen> allergies, String language}) job,
 ) {
+  _Checked shortly(AllergyCheck check) => (found: check.found.keys.toList(), complete: check.complete);
   return {
     for (final MapEntry(key: id, value: content) in job.contents.entries)
-      id: checkAllergies(
+      id: shortly(checkAllergies(
         [
           for (final line in content.split(RecipeAllergyIndex._lineBreak))
             switch (line.split(RecipeAllergyIndex._notesBreak)) {
@@ -209,6 +230,6 @@ Map<String, List<Allergen>> _checkRecipes(
         ],
         among: job.allergies,
         appLanguage: job.language,
-      ).found.keys.toList(),
+      )),
   };
 }
