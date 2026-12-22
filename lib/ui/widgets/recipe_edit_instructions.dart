@@ -45,13 +45,9 @@ class InstructionsEditor extends ConsumerStatefulWidget {
   /// [InstructionsEditorState.addStep] and [InstructionsEditorState.addSection].
   final bool showAddButtons;
 
-  /// Told whether a step can be added: not while selecting or in one text.
-  final ValueChanged<bool>? onCanAddChanged;
-
   const InstructionsEditor({
     super.key,
     this.showAddButtons = true,
-    this.onCanAddChanged,
     required this.steps,
     required this.onStepsChanged,
     this.isPremium = false,
@@ -182,7 +178,6 @@ class InstructionsEditorState extends ConsumerState<InstructionsEditor> {
       _selectedStepIds.clear();
       _isSelectionMode = false;
     });
-    widget.onCanAddChanged?.call(false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bulkFocusNode.requestFocus();
     });
@@ -201,7 +196,6 @@ class InstructionsEditorState extends ConsumerState<InstructionsEditor> {
         _focusNodes.remove(id)?.dispose();
       }
     });
-    widget.onCanAddChanged?.call(true);
     widget.onStepsChanged(_steps);
   }
 
@@ -209,7 +203,14 @@ class InstructionsEditorState extends ConsumerState<InstructionsEditor> {
     return _focusNodes.putIfAbsent(id, () => FocusNode());
   }
 
+  /// Back to the list, where a new step can take the cursor.
+  void _showList() {
+    if (_bulkEditMode) _exitBulkEditMode();
+    if (_isSelectionMode) _clearSelection();
+  }
+
   void addStep() {
+    _showList();
     final newStep = EditableStep(
       id: 'step_${DateTime.now().millisecondsSinceEpoch}',
       instruction: '',
@@ -225,6 +226,7 @@ class InstructionsEditorState extends ConsumerState<InstructionsEditor> {
   }
 
   void addSection() {
+    _showList();
     final header = EditableStep(
       id: 'shdr_${DateTime.now().millisecondsSinceEpoch}',
       instruction: '',
