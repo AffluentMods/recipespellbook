@@ -3,6 +3,9 @@ import '../../../data/ingredient_substitutions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../widgets/app_controls.dart';
 
 /// Standalone ingredient substitutions screen
 /// Accessible from drawer menu and from long-pressing ingredients in recipes
@@ -18,7 +21,6 @@ class IngredientSubstitutionsScreen extends StatefulWidget {
 
 class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsScreen> {
   final _searchController = TextEditingController();
-  final _focusNode = FocusNode();
   List<IngredientSubEntry> _results = allSubstitutions;
   String? _selectedCategory;
 
@@ -34,7 +36,6 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
   @override
   void dispose() {
     _searchController.dispose();
-    _focusNode.dispose();
     super.dispose();
   }
 
@@ -59,98 +60,79 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.ingredientSubstitutionsTitle),
-      ),
+      backgroundColor: c.surface,
+      appBar: touchAppBar(context, l10n.substitutionsShort),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: Column(
         children: [
-          // Search bar
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.md),
+            child: TouchSearchField(
               controller: _searchController,
-              focusNode: _focusNode,
+              hintText: l10n.ingredientSubstitutionsSearch,
               onChanged: _onSearch,
-              decoration: InputDecoration(
-                hintText: l10n.ingredientSubstitutionsSearch,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _searchController.clear();
-                    _onSearch('');
-                  },
-                )
-                    : null,
-                filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHighest,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              ),
             ),
           ),
 
-          // Category chips (only when not searching)
+          // Kinds of ingredient (only when not searching)
           if (_searchController.text.isEmpty)
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+              child: Row(
                 children: [
-                  _CategoryChip(
+                  TouchChip(
                     label: l10n.substitutionsAll,
                     selected: _selectedCategory == null,
                     onTap: () => _onCategoryTap(null),
                   ),
-                  ...subsCategories.map((cat) => _CategoryChip(
-                    label: cat,
-                    selected: _selectedCategory == cat,
-                    onTap: () => _onCategoryTap(cat),
-                  )),
+                  for (final cat in subsCategories) ...[
+                    const SizedBox(width: Space.sm),
+                    TouchChip(
+                      label: cat,
+                      selected: _selectedCategory == cat,
+                      onTap: () => _onCategoryTap(cat),
+                    ),
+                  ],
                 ],
               ),
             ),
 
-          const SizedBox(height: 8),
-
-          // Results
           Expanded(
             child: _results.isEmpty
                 ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.search_off, size: 48, color: theme.colorScheme.outline),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.ingredientSubstitutionsNoResults,
-                    style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.outline),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Space.xxl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.ingredientSubstitutionsNoResults,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
+                          ),
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            l10n.ingredientSubstitutionsTryDifferent,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15, color: c.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.huge),
+                    itemCount: _results.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: Space.md),
+                    itemBuilder: (context, index) {
+                      final entry = _results[index];
+                      return _SubstitutionCard(key: ValueKey(entry.ingredient), entry: entry);
+                    },
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.ingredientSubstitutionsTryDifferent,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                  ),
-                ],
-              ),
-            )
-                : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 40),
-              itemCount: _results.length,
-              itemBuilder: (context, index) {
-                final entry = _results[index];
-                return _SubstitutionCard(entry: entry);
-              },
-            ),
           ),
         ],
       )),
@@ -158,104 +140,76 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
   }
 }
 
-// ============================================================
-// CATEGORY CHIP
-// ============================================================
-
-class _CategoryChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CategoryChip({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        labelStyle: TextStyle(
-          fontSize: 12,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-          color: selected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
-        ),
-        selectedColor: theme.colorScheme.primary,
-        showCheckmark: false,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        visualDensity: VisualDensity.compact,
-      ),
-    );
-  }
-}
-
-// ============================================================
-// SUBSTITUTION CARD
-// ============================================================
-
-class _SubstitutionCard extends StatelessWidget {
+/// One ingredient with its best swap in plain sight; a tap shows the others
+/// and the notes.
+class _SubstitutionCard extends StatefulWidget {
   final IngredientSubEntry entry;
 
-  const _SubstitutionCard({required this.entry});
+  const _SubstitutionCard({super.key, required this.entry});
+
+  @override
+  State<_SubstitutionCard> createState() => _SubstitutionCardState();
+}
+
+class _SubstitutionCardState extends State<_SubstitutionCard> {
+  bool _open = false;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Theme(
-        data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(10),
+    final c = context.appColors;
+    final subs = widget.entry.substitutes;
+    final best = subs.first;
+    return Material(
+      color: c.card,
+      borderRadius: Radii.cardAll,
+      clipBehavior: Clip.antiAlias,
+      child: Semantics(
+        expanded: _open,
+        child: InkWell(
+          onTap: () => setState(() => _open = !_open),
+          hoverColor: c.hoverFill,
+          highlightColor: c.pressedFill,
+          splashColor: c.pressedFill,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md + 2, Space.md, Space.md + 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.entry.ingredient,
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
+                      ),
+                    ),
+                    Icon(
+                      _open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                      size: 22,
+                      color: c.textTertiary,
+                    ),
+                  ],
+                ),
+                if (!_open) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    '${best.name}, ${best.ratio}',
+                    style: TextStyle(fontSize: 15, height: 1.35, color: c.textSecondary),
+                  ),
+                  if (subs.length > 1)
+                    Text(
+                      l10n.substitutionsMore(subs.length - 1),
+                      style: TextStyle(fontSize: 14, height: 1.4, color: c.textTertiary),
+                    ),
+                ] else
+                  for (final sub in subs) _SubstituteRow(sub: sub),
+              ],
             ),
-            child: Icon(
-              _categoryIcon(entry.category),
-              color: theme.colorScheme.onPrimaryContainer,
-              size: 20,
-            ),
           ),
-          title: Text(
-            entry.ingredient,
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(
-            l10n.substitutionsCount(entry.substitutes.length, entry.category),
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-          ),
-          children: entry.substitutes.map((sub) => _SubstituteRow(sub: sub)).toList(),
         ),
       ),
     );
-  }
-
-  IconData _categoryIcon(String category) {
-    switch (category) {
-      case 'Dairy & Eggs': return Icons.egg_outlined;
-      case 'Fats & Oils': return Icons.water_drop_outlined;
-      case 'Sweeteners': return Icons.cake_outlined;
-      case 'Flour & Grains': return Icons.grass;
-      case 'Leavening': return Icons.bubble_chart_outlined;
-      case 'Proteins': return Icons.set_meal_outlined;
-      case 'Vegetables': return Icons.eco_outlined;
-      case 'Herbs & Spices': return Icons.spa_outlined;
-      case 'Sauces & Condiments': return Icons.local_dining;
-      case 'Liquids': return Icons.local_drink_outlined;
-      case 'Nuts & Seeds': return Icons.forest_outlined;
-      case 'Thickeners': return Icons.science_outlined;
-      default: return Icons.restaurant_outlined;
-    }
   }
 }
 
@@ -270,62 +224,19 @@ class _SubstituteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
+    final c = context.appColors;
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Row(
+      padding: const EdgeInsets.only(top: Space.md),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Swap icon
-          Container(
-            margin: const EdgeInsets.only(top: 2),
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.tertiaryContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(Icons.swap_horiz, size: 16, color: theme.colorScheme.onTertiaryContainer),
+          Text(
+            sub.name,
+            style: TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w600, color: c.textPrimary),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name + ratio
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        sub.name,
-                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        sub.ratio,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                // Notes
-                Text(
-                  sub.notes,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                ),
-              ],
-            ),
-          ),
+          Text(sub.ratio, style: TextStyle(fontSize: 15, height: 1.4, color: c.textPrimary)),
+          if (sub.notes.isNotEmpty)
+            Text(sub.notes, style: TextStyle(fontSize: 14.5, height: 1.4, color: c.textTertiary)),
         ],
       ),
     );
@@ -362,18 +273,15 @@ void showIngredientSubsSheet(BuildContext context, String ingredientName) {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Row(
                 children: [
-                  Icon(Icons.swap_horiz, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.ingredientSubstitutesFor(ingredientName),
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
               ),
             ),
-            const Divider(),
             // Content
             Expanded(
               child: entry != null

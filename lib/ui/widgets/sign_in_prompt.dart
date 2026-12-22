@@ -8,6 +8,7 @@ import '../../utils/responsive_utils.dart';
 import 'app_snackbar.dart';
 import 'auth_error_message.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 /// Shows the Google / Apple sign-in sheet with [message] explaining why, runs
 /// the chosen sign-in, and resolves to whether the user is signed in
@@ -33,7 +34,7 @@ Future<bool> promptSignIn(
           children: [
             const SheetHandle(top: 0),
             const SizedBox(height: 24),
-            Icon(icon, size: 48, color: theme.colorScheme.primary),
+            Icon(icon, size: 48, color: theme.accentText),
             const SizedBox(height: 16),
             Text(l10n.signInToContinue,
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),

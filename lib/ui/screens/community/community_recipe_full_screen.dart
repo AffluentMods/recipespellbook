@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/ingredient_images.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -10,8 +9,10 @@ import '../../../services/auth_service.dart';
 import '../../../services/community_service.dart';
 import '../../../services/community_recipe_saver.dart';
 import '../../../services/recipe_translation_service.dart';
+import '../../../utils/duration_format.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/native_file_image.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/community/community_recipe_save.dart';
 import '../../widgets/community_image.dart';
@@ -19,6 +20,8 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 
 // ════════════════════════════════════════════
 //  FULL READ-ONLY RECIPE PREVIEW
@@ -69,6 +72,7 @@ class CommunityRecipeLoaderScreen extends StatefulWidget {
 
 class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScreen> {
   CommunityRecipe? _recipe;
+  String? _publisherName;
   bool _loading = true;
   bool _notFound = false;
 
@@ -95,6 +99,7 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
       _loading = false;
       // A preview stays on screen when the rest does not load.
       if (found != null) _recipe = found;
+      _publisherName = fetched.detail?.publisher.displayName ?? _publisherName;
       _notFound = found == null && (fetched.notFound || recipes != null);
     });
   }
@@ -106,6 +111,7 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
       return CommunityRecipeFullScreen(
         publicationId: widget.publicationId,
         recipe: recipe,
+        publisherName: _publisherName,
       );
     }
     if (_loading) {
@@ -149,10 +155,14 @@ class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
   final CommunityRecipe recipe;
   final String publicationId;
 
+  /// Who shared it; known once the publication has loaded.
+  final String? publisherName;
+
   const CommunityRecipeFullScreen({
     super.key,
     required this.recipe,
     required this.publicationId,
+    this.publisherName,
   });
 
   @override
@@ -167,6 +177,7 @@ class _CommunityRecipeFullScreenState
   String? _translatedLang;
   bool _showTranslated = false;
   bool _isTranslating = false;
+  bool _showSteps = false;
 
   @override
   void initState() {
@@ -276,7 +287,7 @@ class _CommunityRecipeFullScreenState
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
-                    Icon(Icons.translate_rounded, color: theme.colorScheme.primary),
+                    Icon(Icons.translate_rounded, color: theme.accentText),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -311,7 +322,7 @@ class _CommunityRecipeFullScreenState
                             ? null
                             : Text(lang.englishName),
                         trailing: activeLang == lang.code
-                            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                            ? Icon(Icons.check_rounded, color: theme.accentText)
                             : null,
                         onTap: () {
                           Navigator.pop(ctx);
@@ -338,269 +349,181 @@ class _CommunityRecipeFullScreenState
     final languageMismatch =
         _detectedLanguage != null && _detectedLanguage != appLang;
     final hasImage = recipe.imagePath != null && recipe.imagePath!.isNotEmpty;
+    final c = context.appColors;
+    final desktop = Responsive.isDesktopLayout(context);
 
     final ingredientsSection = <Widget>[
-      _SectionHeader(
-        icon: Icons.shopping_basket_outlined,
-        title: l10n.communityIngredientCount(recipe.ingredients.where((i) => i.notes != '__header__').length),
-      ),
-      const SizedBox(height: 8),
-      ...recipe.ingredients.map((ing) => _IngredientRow(ingredient: ing)),
+      for (var i = 0; i < recipe.ingredients.length; i++) ...[
+        if (i > 0 &&
+            recipe.ingredients[i].notes != '__header__' &&
+            recipe.ingredients[i - 1].notes != '__header__')
+          Divider(height: 1, thickness: 1, color: c.hairline),
+        _IngredientRow(ingredient: recipe.ingredients[i]),
+      ],
     ];
-    final stepsSection = <Widget>[
-      _SectionHeader(
-        icon: Icons.format_list_numbered,
-        title: l10n.communityStepCount(recipe.steps.where((s) => s.notes != '__header__').length),
-      ),
-      const SizedBox(height: 12),
-      ...(() {
-        final widgets = <Widget>[];
-        var n = 0;
-        for (final step in recipe.steps) {
-          if (step.notes == '__header__') {
-            widgets.add(_StepSectionHeader(title: step.instruction));
-          } else {
-            n += 1;
-            widgets.add(_StepCard(step: step, stepNumber: n, publicationId: publicationId));
-          }
-        }
-        return widgets;
-      })(),
-    ];
-    final twoColumns = Responsive.isDesktopLayout(context) &&
-        recipe.ingredients.isNotEmpty &&
-        recipe.steps.isNotEmpty;
+    final stepsSection = <Widget>[];
+    var stepNumber = 0;
+    for (final step in recipe.steps) {
+      if (step.notes == '__header__') {
+        stepsSection.add(_SectionTitle(step.instruction));
+      } else {
+        stepNumber += 1;
+        stepsSection.add(_StepCard(step: step, stepNumber: stepNumber, publicationId: publicationId));
+      }
+    }
+    final both = recipe.ingredients.isNotEmpty && recipe.steps.isNotEmpty;
+    final twoColumns = desktop && both;
+    final servings = int.tryParse(recipe.servings ?? '') ?? 0;
+    final meta = [
+      formatTotalDuration(l10n, recipe.prepTimeMinutes, recipe.cookTimeMinutes),
+      if (servings > 0) l10n.countServings(servings),
+      if (widget.publisherName != null) l10n.bylineByAuthor(widget.publisherName!),
+    ].whereType<String>().join(', ');
 
     return Scaffold(
-      body: Responsive.constrainWidth(context, child: CustomScrollView(
-        slivers: [
-          // ── Hero image header — always shows (placeholder if no image) ──
-          SliverAppBar(
-            expandedHeight: 280,
-            pinned: true,
-            leading: Container(
-              margin: const EdgeInsets.all(6),
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.4),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                icon: const Icon(Icons.arrow_back, color: Colors.white, size: 26),
-                onPressed: () => Navigator.of(context).pop(),
+      backgroundColor: c.surface,
+      appBar: AppBar(
+        backgroundColor: c.surface,
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: l10n.moreLabel,
+            icon: const Icon(Icons.more_horiz_rounded),
+            onSelected: (_) => _showTranslateLanguageSheet(),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'translate', enabled: !_isTranslating, child: Text(l10n.translateRecipe)),
+            ],
+          ),
+          const SizedBox(width: Space.sm),
+        ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        label: l10n.communitySaveToMine,
+        onPressed: () => _showSavePicker(context, ref, widget.recipe, publicationId),
+      ),
+      body: Responsive.constrainWidth(context, child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: Radii.cardAll,
+              child: SizedBox(
+                height: Responsive.useNavRail(context) ? 320 : 220,
+                child: hasImage
+                    ? CommunityImage(
+                        publicationId: publicationId,
+                        imagePath: recipe.imagePath,
+                        fit: BoxFit.cover,
+                      )
+                    : Image.asset('assets/images/recipe_placeholder_normal.png', fit: BoxFit.cover),
               ),
             ),
-            actions: [
-              Container(
-                margin: const EdgeInsets.all(6),
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  icon: const Icon(Icons.download_rounded, color: Colors.white, size: 26),
-                  tooltip: l10n.communitySaveRecipe,
-                  onPressed: () => _showSavePicker(context, ref, widget.recipe, publicationId),
-                ),
+            const SizedBox(height: Space.lg),
+            Text(
+              recipe.title,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 28,
+                height: 1.15,
+                letterSpacing: -0.4,
+                fontWeight: FontWeight.w600,
+                color: c.textPrimary,
+              ),
+            ),
+            if (meta.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(meta, style: TextStyle(fontSize: 15, height: 1.4, color: c.textTertiary)),
+            ],
+            if (recipe.description != null && recipe.description!.isNotEmpty) ...[
+              const SizedBox(height: Space.md),
+              Text(
+                recipe.description!,
+                style: TextStyle(fontSize: 16, color: c.textSecondary, height: 1.5),
               ),
             ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (hasImage)
-                    CommunityImage(
-                      publicationId: publicationId,
-                      imagePath: recipe.imagePath,
-                      fit: BoxFit.cover,
-                    )
-                  else
-                    // Default recipe placeholder when no image
-                    Image.asset(
-                      'assets/images/recipe_placeholder_normal.png',
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                    ),
-                  // Gradient overlays for text readability
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.4),
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.6),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
-          // ── Content ──
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
+            // "I cooked this" (only when we have an id from the server): one
+            // tap, updated at once.
+            if (recipe.id != null) ...[
+              const SizedBox(height: Space.lg),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _CookedToggle(recipeId: recipe.id!, initialCount: recipe.cookCount),
+              ),
+            ],
+
+            // Only when there is something to say; otherwise it is in the menu.
+            if (languageMismatch || _isTranslating || _showTranslated) ...[
+              const SizedBox(height: Space.md),
+              _CommunityTranslateBar(
+                appLanguageCode: appLang,
+                languageMismatch: languageMismatch,
+                isTranslating: _isTranslating,
+                activeTargetLang: _showTranslated ? _translatedLang : null,
+                onTranslateToAppLanguage: () => _translateTo(appLang),
+                onChooseLanguage: _showTranslateLanguageSheet,
+                onShowOriginal: _showOriginal,
+              ),
+            ],
+            const SizedBox(height: Space.lg),
+
+            // Desktop: ingredients beside the steps, as on a recipe's own
+            // page, instead of one narrow list down a wide window.
+            if (twoColumns)
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title (large, below header for when it's collapsed)
-                  Text(
-                    recipe.title,
-                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [_SectionTitle(l10n.ingredientsTitle), ...ingredientsSection],
+                    ),
                   ),
-
-                  // Description
-                  if (recipe.description != null && recipe.description!.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      recipe.description!,
-                      style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant, height: 1.5),
+                  const SizedBox(width: Space.xxxl),
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [_SectionTitle(l10n.instructionsTitle), ...stepsSection],
                     ),
-                  ],
-
-                  const SizedBox(height: 16),
-
-                  // ── "I cooked this" reaction (only when we have an
-                  // id from the server). Lightweight engagement signal:
-                  // one tap, optimistic update, no extra UI overhead.
-                  if (recipe.id != null) ...[
-                    _CookedToggle(recipeId: recipe.id!, initialCount: recipe.cookCount),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // ── Quick stats bar ──
-                  _StatsBar(recipe: recipe),
-                  const SizedBox(height: 12),
-                  _CommunityTranslateBar(
-                    appLanguageCode: appLang,
-                    languageMismatch: languageMismatch,
-                    isTranslating: _isTranslating,
-                    activeTargetLang: _showTranslated ? _translatedLang : null,
-                    onTranslateToAppLanguage: () => _translateTo(appLang),
-                    onChooseLanguage: _showTranslateLanguageSheet,
-                    onShowOriginal: _showOriginal,
                   ),
-
-                  // ── Rating ──
-                  if (recipe.rating != null && recipe.rating! > 0) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        ...List.generate(5, (i) {
-                          final star = i + 1;
-                          return Icon(
-                            star <= recipe.rating! ? Icons.star : Icons.star_border,
-                            size: 20,
-                            color: star <= recipe.rating! ? Colors.amber : theme.colorScheme.outline.withValues(alpha: 0.3),
-                          );
-                        }),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${recipe.rating}/5',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-
-                  const SizedBox(height: 24),
-
-                  // Desktop: ingredients beside the steps, as on a recipe's
-                  // own page, instead of one narrow list down a wide window.
-                  if (twoColumns) ...[
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: ingredientsSection,
-                          ),
-                        ),
-                        const SizedBox(width: 32),
-                        Expanded(
-                          flex: 3,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: stepsSection,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                  ] else ...[
-                    // ── Ingredients ──
-                    if (recipe.ingredients.isNotEmpty) ...[
-                      ...ingredientsSection,
-                      const SizedBox(height: 24),
-                    ],
-
-                    // ── Steps ──
-                    if (recipe.steps.isNotEmpty) ...[
-                      ...stepsSection,
-                      const SizedBox(height: 16),
-                    ],
-                  ],
-
-                  // ── Notes ──
-                  if (recipe.notes != null && recipe.notes!.isNotEmpty) ...[
-                    _SectionHeader(icon: Icons.sticky_note_2_outlined, title: l10n.communityNotes),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        recipe.notes!,
-                        style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant, height: 1.5),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-
-                  // ── Source URL ──
-                  if (recipe.sourceUrl != null && recipe.sourceUrl!.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        Icon(Icons.link, size: 14, color: theme.colorScheme.primary),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            recipe.sourceUrl!,
-                            style: TextStyle(fontSize: 12, color: theme.colorScheme.primary),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-
-                  const SizedBox(height: 40),
                 ],
+              )
+            else ...[
+              if (both) ...[
+                TouchTabs<bool>(
+                  selected: _showSteps,
+                  onChanged: (v) => setState(() => _showSteps = v),
+                  segments: [
+                    TouchSegment(value: false, label: l10n.ingredientsTitle),
+                    TouchSegment(value: true, label: l10n.instructionsTitle),
+                  ],
+                ),
+                const SizedBox(height: Space.md),
+              ],
+              if (!both || !_showSteps) ...ingredientsSection,
+              if (!both || _showSteps) ...stepsSection,
+            ],
+
+            if (recipe.notes != null && recipe.notes!.isNotEmpty) ...[
+              const SizedBox(height: Space.md),
+              _SectionTitle(l10n.communityNotes),
+              Text(
+                recipe.notes!,
+                style: TextStyle(fontSize: 16, color: c.textSecondary, height: 1.5),
               ),
-            ),
-          ),
-        ],
+            ],
+            if (recipe.sourceUrl != null && recipe.sourceUrl!.isNotEmpty) ...[
+              const SizedBox(height: Space.lg),
+              Text(
+                recipe.sourceUrl!,
+                style: TextStyle(fontSize: 14, color: c.textTertiary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ],
+        ),
       )),
     );
   }
@@ -674,89 +597,25 @@ class _CommunityRecipeFullScreenState
   }
 }
 
-// ════════════════════════════════════════════
-//  STATS BAR
-// ════════════════════════════════════════════
-
-class _StatsBar extends StatelessWidget {
-  final CommunityRecipe recipe;
-  const _StatsBar({required this.recipe});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final items = <_StatItem>[];
-
-    final l10n = AppLocalizations.of(context)!;
-
-    if (recipe.prepTimeMinutes != null) {
-      items.add(_StatItem(icon: Icons.timer_outlined, label: l10n.communityStatPrep, value: '${recipe.prepTimeMinutes}m'));
-    }
-    if (recipe.cookTimeMinutes != null) {
-      items.add(_StatItem(icon: Icons.local_fire_department_outlined, label: l10n.communityStatCook, value: '${recipe.cookTimeMinutes}m'));
-    }
-    if (recipe.prepTimeMinutes != null && recipe.cookTimeMinutes != null) {
-      items.add(_StatItem(icon: Icons.schedule, label: l10n.communityStatTotal, value: '${recipe.prepTimeMinutes! + recipe.cookTimeMinutes!}m'));
-    }
-    if (recipe.servings != null && recipe.servings!.isNotEmpty) {
-      items.add(_StatItem(icon: Icons.people_outline, label: l10n.communityStatServings, value: recipe.servings!));
-    }
-
-    if (items.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: items.map((item) => Column(
-          children: [
-            Icon(item.icon, size: 20, color: theme.colorScheme.primary),
-            const SizedBox(height: 4),
-            Text(item.value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
-            Text(item.label, style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
-          ],
-        )).toList(),
-      ),
-    );
-  }
-}
-
-class _StatItem {
-  final IconData icon;
-  final String label;
-  final String value;
-  const _StatItem({required this.icon, required this.label, required this.value});
-}
-
-// ════════════════════════════════════════════
-//  SECTION HEADER
-// ════════════════════════════════════════════
-
-class _SectionHeader extends StatelessWidget {
-  final IconData icon;
+/// A heading inside the recipe: a section of the ingredients or steps, or the
+/// notes.
+class _SectionTitle extends StatelessWidget {
   final String title;
-  const _SectionHeader({required this.icon, required this.title});
+  const _SectionTitle(this.title);
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: theme.colorScheme.primary),
-        const SizedBox(width: 8),
-        Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.sm + 2),
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: context.appColors.textPrimary,
+              ),
+        ),
+      );
 }
-
-// ════════════════════════════════════════════
-//  INGREDIENT ROW
-// ════════════════════════════════════════════
 
 class _IngredientRow extends StatelessWidget {
   final CommunityIngredient ingredient;
@@ -764,66 +623,31 @@ class _IngredientRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     // Section header (display-only divider stored with notes == '__header__').
-    if (ingredient.notes == '__header__') {
-      return Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Text(
-          ingredient.name,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.primary,
-          ),
-        ),
-      );
-    }
+    if (ingredient.notes == '__header__') return _SectionTitle(ingredient.name);
 
-    final amount = <String>[];
-    if (ingredient.amount != null && ingredient.amount!.isNotEmpty) amount.add(ingredient.amount!);
-    if (ingredient.unit != null && ingredient.unit!.isNotEmpty) amount.add(ingredient.unit!);
-
+    final c = context.appColors;
+    final amount = [ingredient.amount, ingredient.unit]
+        .whereType<String>()
+        .where((s) => s.isNotEmpty)
+        .join(' ');
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            IngredientImages.getEmoji(ingredient.name, unit: ingredient.unit),
-            style: const TextStyle(fontSize: 18),
-          ),
-          const SizedBox(width: 10),
-          if (amount.isNotEmpty) ...[
-            Text(
-              amount.join(' '),
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface),
-            ),
-            const SizedBox(width: 4),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Text.rich(
+        TextSpan(
+          style: TextStyle(fontSize: 17, height: 1.35, color: c.textPrimary),
+          children: [
+            if (amount.isNotEmpty)
+              TextSpan(text: '$amount ', style: const TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: ingredient.name),
+            if (ingredient.notes != null && ingredient.notes!.isNotEmpty)
+              TextSpan(text: ', ${ingredient.notes!}', style: TextStyle(color: c.textTertiary)),
           ],
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: ingredient.name, style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface)),
-                  if (ingredient.notes != null && ingredient.notes!.isNotEmpty)
-                    TextSpan(
-                      text: '  (${ingredient.notes!})',
-                      style: TextStyle(fontSize: 12, color: theme.colorScheme.outline, fontStyle: FontStyle.italic),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
-
-// ════════════════════════════════════════════
-//  STEP CARD
-// ════════════════════════════════════════════
 
 class _StepCard extends StatelessWidget {
   final CommunityStep step;
@@ -834,58 +658,48 @@ class _StepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
     final hasImage = step.imagePath != null && step.imagePath!.isNotEmpty;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Step number circle
-          Container(
-            width: 28, height: 28,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                '$stepNumber',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: theme.colorScheme.onPrimary),
+          SizedBox(
+            width: 36,
+            child: Text(
+              '$stepNumber',
+              style: TextStyle(
+                fontFamily: 'Fraunces',
+                fontSize: 22,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
+                color: c.accentText,
               ),
             ),
           ),
-          const SizedBox(width: 12),
-
-          // Step content
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  step.instruction,
-                  style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface, height: 1.5),
-                ),
+                Text(step.instruction, style: TextStyle(fontSize: 17, color: c.textPrimary, height: 1.5)),
                 if (step.durationMinutes != null) ...[
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(Icons.timer_outlined, size: 12, color: theme.colorScheme.outline),
-                      const SizedBox(width: 4),
-                      Text(AppLocalizations.of(context)!.communityStepDuration(step.durationMinutes!), style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
-                    ],
+                  const SizedBox(height: Space.xs),
+                  Text(
+                    AppLocalizations.of(context)!.communityStepDuration(step.durationMinutes!),
+                    style: TextStyle(fontSize: 14, color: c.textTertiary),
                   ),
                 ],
                 if (hasImage) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm + 2),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: Radii.lgAll,
                     child: CommunityImage(
                       publicationId: publicationId,
                       imagePath: step.imagePath,
                       width: double.infinity,
-                      height: 160,
+                      height: 180,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -897,7 +711,6 @@ class _StepCard extends StatelessWidget {
       ),
     );
   }
-
 }
 
 // ════════════════════════════════════════════
@@ -1019,74 +832,43 @@ class _CookedToggleState extends ConsumerState<_CookedToggle> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: _toggle,
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: _cooked
-              ? theme.colorScheme.primary.withValues(alpha: 0.16)
-              : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: _cooked
-                ? theme.colorScheme.primary.withValues(alpha: 0.55)
-                : theme.colorScheme.outline.withValues(alpha: 0.25),
-            width: _cooked ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _cooked ? Icons.local_fire_department : Icons.local_fire_department_outlined,
-              size: 18,
-              color: _cooked ? theme.colorScheme.primary : theme.colorScheme.outline,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              _cooked
-                  ? AppLocalizations.of(context)!.communityICookedThisActive
-                  : AppLocalizations.of(context)!.communityICookedThis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: _cooked ? theme.colorScheme.primary : theme.colorScheme.onSurface,
-              ),
-            ),
-            if (_count > 0) ...[
-              const SizedBox(width: 6),
-              Text(
-                '· $_count',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.outline,
+    final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final fg = _cooked ? c.accentText : c.textPrimary;
+    return Semantics(
+      button: true,
+      selected: _cooked,
+      child: Material(
+        color: _cooked ? c.selectedFill : c.fill,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          onTap: _toggle,
+          customBorder: const StadiumBorder(),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _cooked ? Icons.local_fire_department : Icons.local_fire_department_outlined,
+                  size: 18,
+                  color: fg,
                 ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Section-header row for community recipe steps (notes == '__header__').
-class _StepSectionHeader extends StatelessWidget {
-  final String title;
-  const _StepSectionHeader({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 10),
-      child: Text(
-        title,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.primary,
+                const SizedBox(width: Space.sm),
+                Flexible(
+                  child: Text(
+                    _cooked ? l10n.communityICookedThisActive : l10n.communityICookedThis,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg),
+                  ),
+                ),
+                if (_count > 0) ...[
+                  const SizedBox(width: Space.sm),
+                  Text('$_count', style: TextStyle(fontSize: 14, color: c.textTertiary)),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -1166,7 +948,7 @@ class _CommunityTranslateBar extends StatelessWidget {
                         Icon(
                           Icons.translate_rounded,
                           size: 18,
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -1206,7 +988,7 @@ class _CommunityTranslateBar extends StatelessWidget {
                       Icons.translate_rounded,
                       size: 18,
                       color: highlighted
-                          ? theme.colorScheme.primary
+                          ? theme.accentText
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
@@ -1225,7 +1007,7 @@ class _CommunityTranslateBar extends StatelessWidget {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: highlighted
-                                  ? theme.colorScheme.primary
+                                  ? theme.accentText
                                   : theme.colorScheme.onSurface,
                             ),
                           ),

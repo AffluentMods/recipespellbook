@@ -222,7 +222,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: c.textPrimary, fontSize: 14),
           ),
-          trailing: Icon(Icons.add, size: 18, color: c.accent),
+          trailing: Icon(Icons.add, size: 18, color: c.accentText),
           onTap: () => _addName(r.name),
         );
       },

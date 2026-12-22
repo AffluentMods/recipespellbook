@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/app_enums.dart';
 import '../utils/platform_utils.dart';
 import 'app_colors.dart';
+import 'contrast.dart';
 
 /// Builds ThemeData for any AppColorTheme in light or dark mode
 class AppTheme {
@@ -82,39 +83,66 @@ class AppTheme {
         ? Color.lerp(palette.background, Colors.white, 0.12)!
         : Color.lerp(palette.background, Colors.black, 0.05)!;
 
+    // Words on a button filled with the main colour, and the main colour used
+    // as words, both have to be readable in every theme (custom ones too).
+    final onPrimary = labelOn(palette.primary, palette.onPrimary);
+    final roles = AppColors.fromRoles(
+      brightness: effectiveBrightness,
+      accent: palette.primary,
+      onAccent: onPrimary,
+      surface: palette.background,
+      card: elevatedSurface,
+      fill: palette.secondaryContainer,
+      onSurface: palette.onSurface,
+      destructive: readableOn(
+        isDark ? const Color(0xFFF2857E) : const Color(0xFFB3261E),
+        [palette.background, elevatedSurface],
+      ),
+    );
+    final buttonText = (isDark ? ThemeData.dark() : ThemeData.light())
+        .textTheme
+        .labelLarge!
+        .copyWith(fontSize: 15, fontWeight: FontWeight.w700);
+
+    final pageTitle = buttonText.copyWith(
+      fontFamily: 'Fraunces',
+      fontSize: 24,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.3,
+      color: palette.onBackground,
+    );
+
     final colorScheme = ColorScheme(
       brightness: effectiveBrightness,
       primary: palette.primary,
-      onPrimary: palette.onPrimary,
+      onPrimary: onPrimary,
       primaryContainer: palette.primaryContainer,
       onPrimaryContainer: isDark
           ? palette.onSurface
           : palette.onBackground,
       secondary: palette.secondary,
-      onSecondary: palette.onPrimary,
+      onSecondary: labelOn(palette.secondary, palette.onPrimary),
       secondaryContainer: palette.secondaryContainer,
       onSecondaryContainer: isDark
           ? palette.onSurface
           : palette.onBackground,
       tertiary: palette.accent,
-      onTertiary: _contrastColor(palette.accent),
+      onTertiary: labelOn(palette.accent, palette.onPrimary),
       tertiaryContainer: isDark
           ? Color.lerp(palette.accent, Colors.black, 0.7)!
           : Color.lerp(palette.accent, Colors.white, 0.7)!,
       onTertiaryContainer: isDark
           ? palette.onSurface
           : palette.onBackground,
-      error: isDark
-          ? const Color(0xFFCF6679)
-          : const Color(0xFFB00020),
-      onError: Colors.white,
+      error: roles.destructive,
+      onError: labelOn(roles.destructive, Colors.white),
 
       // KEY CHANGE: surface = background-based so ALL M3 widgets default dark/tinted
       surface: isDark
           ? Color.lerp(palette.background, Colors.white, 0.02)!
           : palette.background,
       onSurface: palette.onSurface,
-      onSurfaceVariant: palette.onSurface.withValues(alpha: 0.7),
+      onSurfaceVariant: roles.textSecondary,
 
       surfaceContainerHighest: surfaceContainerHighest,
       surfaceContainerHigh: surfaceContainerHigh,
@@ -131,7 +159,9 @@ class AppTheme {
       inversePrimary: isDark
           ? palette.primaryContainer
           : Color.lerp(palette.primary, Colors.white, 0.4)!,
-      outline: palette.onSurface.withValues(alpha: isDark ? 0.4 : 0.3),
+      // Most screens use `outline` for small grey words and icons, so it has to
+      // be readable. Hairlines take it with their own low alpha.
+      outline: roles.textTertiary,
       outlineVariant: palette.onSurface.withValues(alpha: isDark ? 0.15 : 0.1),
       shadow: Colors.black,
       scrim: Colors.black,
@@ -153,17 +183,7 @@ class AppTheme {
       // colour), derived surface tiers, text-contrast tiers, outline,
       // destructive, favorite. Custom themes get all tiers for free since they
       // pass their own palette through here.
-      extensions: [
-        AppColors.fromRoles(
-          brightness: effectiveBrightness,
-          accent: palette.primary,
-          onAccent: palette.onPrimary,
-          surface: palette.background,
-          onSurface: palette.onSurface,
-          outline: palette.onSurface.withValues(alpha: isDark ? 0.4 : 0.3),
-          destructive: isDark ? const Color(0xFFCF6679) : const Color(0xFFB00020),
-        ),
-      ],
+      extensions: [roles],
 
       // ── Global circular back button — applies to ALL screens ──
       actionIconTheme: ActionIconThemeData(
@@ -190,17 +210,20 @@ class AppTheme {
         backgroundColor: palette.background,
         foregroundColor: palette.onBackground,
         elevation: 0,
+        centerTitle: false,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0.5,
         leadingWidth: 56,
+        // Pages that pass a plain Text title match TouchPageTitle.
+        titleTextStyle: pageTitle,
       ),
 
       // ── Cards — elevated warm color for clear separation from dark bg ──
       cardTheme: CardThemeData(
         color: elevatedSurface,
-        elevation: isDark ? 0 : 1,
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
 
@@ -213,9 +236,9 @@ class AppTheme {
 
       // ── Floating action button ──
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: palette.accent,
-        foregroundColor: _contrastColor(palette.accent),
-        elevation: 4,
+        backgroundColor: palette.primary,
+        foregroundColor: onPrimary,
+        elevation: 2,
       ),
 
       // ── Chips — subtle elevated look ──
@@ -254,9 +277,10 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: palette.primary,
-          foregroundColor: palette.onPrimary,
-          elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          foregroundColor: onPrimary,
+          elevation: 0,
+          textStyle: buttonText,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
 
@@ -265,26 +289,27 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: palette.primary,
-          foregroundColor: palette.onPrimary,
+          foregroundColor: onPrimary,
+          textStyle: buttonText,
           maximumSize: const Size(400, double.infinity),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
 
       // ── Text button ──
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: palette.primary,
+          foregroundColor: roles.accentText,
         ),
       ),
 
       // ── Outlined button ──
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: palette.primary,
-          side: BorderSide(color: palette.primary.withValues(alpha: 0.5)),
+          foregroundColor: roles.accentText,
+          side: BorderSide(color: roles.accentText.withValues(alpha: 0.6)),
           maximumSize: const Size(400, double.infinity),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
 
@@ -296,11 +321,11 @@ class AppTheme {
             : Color.lerp(palette.surface, Colors.black, 0.02),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: palette.onSurface.withValues(alpha: 0.2)),
+          borderSide: BorderSide(color: roles.outline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: palette.onSurface.withValues(alpha: 0.15)),
+          borderSide: BorderSide(color: roles.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -335,12 +360,12 @@ class AppTheme {
       // ── Switch ──
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return palette.accent;
-          return palette.onSurface.withValues(alpha: 0.4);
+          if (states.contains(WidgetState.selected)) return elevatedSurface;
+          return roles.textTertiary;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return palette.accent.withValues(alpha: 0.4);
+            return roles.positive;
           }
           return palette.onSurface.withValues(alpha: 0.12);
         }),
@@ -354,9 +379,14 @@ class AppTheme {
 
       // ── Tab bar ──
       tabBarTheme: TabBarThemeData(
-        labelColor: palette.primary,
-        unselectedLabelColor: palette.onSurface.withValues(alpha: 0.6),
+        labelColor: palette.onSurface,
+        labelStyle: buttonText.copyWith(fontSize: 16),
+        unselectedLabelColor: roles.textTertiary,
+        unselectedLabelStyle:
+            buttonText.copyWith(fontSize: 16, fontWeight: FontWeight.w500),
         indicatorColor: palette.primary,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: palette.onSurface.withValues(alpha: 0.1),
       ),
 
       // ── Text theme ──
@@ -387,11 +417,5 @@ class AppTheme {
         ),
       ),
     );
-  }
-
-  /// Determine whether white or black text contrasts better
-  static Color _contrastColor(Color color) {
-    final luminance = color.computeLuminance();
-    return luminance > 0.5 ? Colors.black : Colors.white;
   }
 }

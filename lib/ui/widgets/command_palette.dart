@@ -602,12 +602,11 @@ class _CommandPaletteOverlayState extends ConsumerState<_CommandPaletteOverlay>
                                                 _sectionLabel(
                                                   l10n,
                                                   item.section,
-                                                ).toUpperCase(),
+                                                ),
                                                 style: TextStyle(
                                                   color: c.textTertiary,
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.7,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
                                                 ),
                                               ),
                                             ),
@@ -715,7 +714,7 @@ class _PaletteRow extends StatelessWidget {
               Icon(
                 item.icon,
                 size: 17,
-                color: selected ? colors.accent : colors.textTertiary,
+                color: selected ? colors.accentText : colors.textTertiary,
               ),
               const SizedBox(width: Space.md),
               Expanded(

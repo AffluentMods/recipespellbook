@@ -45,7 +45,7 @@ class _FamilyInviteSheet extends StatelessWidget {
                 textAlign: TextAlign.center),
             const SizedBox(height: 4),
             Text(
-              '${l10n.familyMembersCount(info.members.length, info.maxMembers)} · ${l10n.familySeatsLeft(seatsLeft)}',
+              '${l10n.familyMembersCount(info.members.length, info.maxMembers)}, ${l10n.familySeatsLeft(seatsLeft)}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
               textAlign: TextAlign.center,
             ),

@@ -88,7 +88,7 @@ Future<void> tapTile(WidgetTester tester, String label) async {
 Future<void> pickFile(WidgetTester tester, AppDatabase db, PlatformFile? file) async {
   filePicker.file = file;
   await openSheet(tester, db);
-  await tapTile(tester, 'File');
+  await tapTile(tester, 'Import a file');
   await sheetAnswered(tester);
 }
 
@@ -102,7 +102,7 @@ Future<void> enterLink(WidgetTester tester, String text) async {
     (call) async => call.method == 'Clipboard.getData' ? {'text': text} : null,
   );
   addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
-  await tester.tap(find.byIcon(Icons.content_paste_rounded));
+  await tester.tap(find.text('Paste'));
   await tester.pump();
   await tester.tap(find.byWidgetPredicate((w) => w is FilledButton));
   await sheetAnswered(tester);
@@ -110,7 +110,7 @@ Future<void> enterLink(WidgetTester tester, String text) async {
 
 /// Add a recipe, Paste text, with [text] typed in.
 Future<void> pasteText(WidgetTester tester, String text) async {
-  await tapTile(tester, 'Paste text');
+  await tapTile(tester, 'Paste recipe text');
   await settle(tester);
   await tester.enterText(find.byType(TextField).last, text);
   await tester.tap(find.text('Parse Recipe'));

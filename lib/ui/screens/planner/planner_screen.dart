@@ -983,7 +983,7 @@ class _DayColumn extends ConsumerWidget {
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: isToday
-                        ? context.appColors.accent
+                        ? context.appColors.accentText
                         : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -1007,7 +1007,7 @@ class _DayColumn extends ConsumerWidget {
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: isToday
-                              ? Colors.white
+                              ? context.appColors.onAccent
                               : theme.colorScheme.onSurface,
                         ),
                       ),
@@ -1017,7 +1017,7 @@ class _DayColumn extends ConsumerWidget {
                       DateFormat.MMM(locale).format(date),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: isToday
-                            ? context.appColors.accent
+                            ? context.appColors.accentText
                             : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -1244,7 +1244,7 @@ class _CompactMealCard extends ConsumerWidget {
                   // for screen readers.
                   Semantics(
                     label: l10n.plannerPrepAhead,
-                    child: Icon(Icons.schedule, size: 14, color: context.appColors.accent),
+                    child: Icon(Icons.schedule, size: 14, color: context.appColors.accentText),
                   ),
                 ],
               ],
@@ -1463,7 +1463,7 @@ class _PlannerHeader extends StatelessWidget {
                         '${date.year}',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
                       ),
-                      Icon(Icons.expand_more_rounded, size: 20, color: colors.accent),
+                      Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
                     ],
                   ),
                 ),
@@ -1592,12 +1592,11 @@ class _MonthView extends ConsumerWidget {
                 Expanded(
                   child: Center(
                     child: Text(
-                      w.toUpperCase(),
+                      w,
                       style: TextStyle(
                         color: c.textTertiary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1875,7 +1874,7 @@ class _WeekStrip extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.2,
-                        color: isSelected ? c.accent : c.textTertiary,
+                        color: isSelected ? c.accentText : c.textTertiary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1886,7 +1885,7 @@ class _WeekStrip extends StatelessWidget {
                         fontSize: 20,
                         height: 1.2,
                         fontWeight: isToday || isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? c.accent : (isToday ? c.textPrimary : c.textSecondary),
+                        color: isSelected ? c.accentText : (isToday ? c.textPrimary : c.textSecondary),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1944,8 +1943,8 @@ class _DayHeading extends ConsumerWidget {
               children: [
                 if (isToday)
                   Text(
-                    l10n.today.toUpperCase(),
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: c.accent),
+                    l10n.today,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.accentText),
                   ),
                 Text(
                   DateFormat.MMMMEEEEd(locale).format(date),
@@ -1966,7 +1965,7 @@ class _DayHeading extends ConsumerWidget {
               icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
               label: Text(l10n.groceriesButton),
               style: TextButton.styleFrom(
-                foregroundColor: c.accent,
+                foregroundColor: c.accentText,
                 textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
@@ -2118,11 +2117,12 @@ class _PlannerCard extends StatelessWidget {
 
 // ============ DAY TIMELINE ============
 
-/// Hour-by-hour agenda for a single day. Every hour in the visible window shows
-/// a "+" to add a meal at that slot; meals render as colored blocks placed under
-/// the hour they start. The window spans a morning→night default, widened to
-/// include any meals scheduled outside it.
-class _DayTimeline extends ConsumerWidget {
+/// The agenda of a single day by the hour. A meal shows as a coloured block
+/// beside its time, and a stretch of hours with nothing in it folds into one
+/// line ("9:00 AM ... 11:00 AM"). Tapping the line opens it, and every open
+/// hour offers a "+" to add a meal at that slot. The day runs from morning to
+/// night, widened to include any meals outside that.
+class _DayTimeline extends ConsumerStatefulWidget {
   final List<MealPlanWithRecipe> plans;
   final DateTime date;
   final void Function(TimeOfDay time) onAddAt;
@@ -2132,9 +2132,8 @@ class _DayTimeline extends ConsumerWidget {
   /// day heading instead).
   final bool showShoppingButton;
 
-  /// Touch layouts open each day scrolled to its first meal (a dinner would
-  /// otherwise sit below the fold of a 6 AM start) and start every day from
-  /// its own scroll position.
+  /// Touch layouts open each day scrolled to its first meal and start every
+  /// day from its own scroll position.
   final bool revealFirstMeal;
 
   const _DayTimeline({
@@ -2146,30 +2145,35 @@ class _DayTimeline extends ConsumerWidget {
     this.revealFirstMeal = false,
   });
 
+  @override
+  ConsumerState<_DayTimeline> createState() => _DayTimelineState();
+}
+
+class _DayTimelineState extends ConsumerState<_DayTimeline> {
+  /// Hours the user opened by tapping a folded stretch. Kept by hour, not by
+  /// stretch, so adding a meal in the middle leaves the rest open.
+  final _openHours = <int>{};
+
+  @override
+  void didUpdateWidget(covariant _DayTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (calendarDaysBetween(oldWidget.date, widget.date) != 0) _openHours.clear();
+  }
+
   int _startMinutes(MealPlanWithRecipe p) {
-    final t = p.mealPlan.time;
-    if (t != null) return t.hour * 60 + t.minute;
-    switch (p.mealPlan.mealType.toLowerCase()) {
-      case 'breakfast':
-        return 8 * 60;
-      case 'lunch':
-        return 12 * 60;
-      case 'dinner':
-        return 18 * 60;
-      case 'snack':
-        return 15 * 60;
-      case 'appetizer':
-        return 17 * 60;
-      case 'dessert':
-        return 19 * 60 + 30;
-      default:
-        return 12 * 60;
-    }
+    final t = p.mealPlan.time ?? _defaultMealTime(p.mealPlan.mealType);
+    return switch (t) {
+      final DateTime d => d.hour * 60 + d.minute,
+      final TimeOfDay d => d.hour * 60 + d.minute,
+      _ => 12 * 60,
+    };
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final plans = widget.plans;
+    final date = widget.date;
 
     // Bucket meals by their start hour, sorted within the hour.
     final byHour = <int, List<MealPlanWithRecipe>>{};
@@ -2181,22 +2185,80 @@ class _DayTimeline extends ConsumerWidget {
       list.sort((a, b) => _startMinutes(a).compareTo(_startMinutes(b)));
     }
 
-    // Default window 6 AM → 10 PM, widened to include out-of-range meals.
+    // Default window 6 AM to 10 PM, widened to include out-of-range meals.
     final hours = byHour.keys;
     final minMeal = hours.isEmpty ? 6 : hours.reduce((a, b) => a < b ? a : b);
     final maxMeal = hours.isEmpty ? 22 : hours.reduce((a, b) => a > b ? a : b);
     final startHour = minMeal < 6 ? minMeal : 6;
     final endHour = maxMeal > 22 ? maxMeal : 22;
-    final revealId = revealFirstMeal && byHour.isNotEmpty ? byHour[minMeal]!.first.mealPlan.id : null;
+    final revealId = widget.revealFirstMeal && byHour.isNotEmpty
+        ? byHour[minMeal]!.first.mealPlan.id
+        : null;
 
     final hasRecipes = plans.any((p) => p.recipe != null);
     final base = DateTime(date.year, date.month, date.day);
 
+    // An empty day still offers its usual meal times.
+    final alwaysShown = byHour.isEmpty ? const {8, 12, 18} : const <int>{};
+    bool folds(int h) =>
+        !byHour.containsKey(h) && !_openHours.contains(h) && !alwaysShown.contains(h);
+
+    Widget meal(MealPlanWithRecipe p) {
+      final block = _TimedMeal(
+        time: _clock(base, _startMinutes(p)),
+        onAdd: () => widget.onAddAt(TimeOfDay(hour: _startMinutes(p) ~/ 60, minute: 0)),
+        child: _MealBlock(
+          key: ValueKey(p.mealPlan.id),
+          plan: p,
+          date: date,
+          onEdit: () => widget.onEditMeal(p),
+        ),
+      );
+      return p.mealPlan.id == revealId
+          ? _RevealOnce(key: ValueKey('reveal-${p.mealPlan.id}'), child: block)
+          : KeyedSubtree(key: ValueKey('timed-${p.mealPlan.id}'), child: block);
+    }
+
+    final rows = <Widget>[];
+    for (var h = startHour; h <= endHour; h++) {
+      if (byHour[h] case final meals?) {
+        rows.addAll(meals.map(meal));
+        continue;
+      }
+      var last = h;
+      if (folds(h)) {
+        while (last < endHour && folds(last + 1)) {
+          last++;
+        }
+      }
+      if (last > h) {
+        final first = h;
+        final end = last;
+        rows.add(_FoldedHours(
+          key: ValueKey('fold-$first'),
+          label: '${_clock(base, first * 60)} ... ${_clock(base, end * 60)}',
+          onOpen: () => setState(() {
+            for (var x = first; x <= end; x++) {
+              _openHours.add(x);
+            }
+          }),
+        ));
+        h = last;
+      } else {
+        final hour = h;
+        rows.add(_HourRow(
+          base: base,
+          hour: hour,
+          onAdd: () => widget.onAddAt(TimeOfDay(hour: hour, minute: 0)),
+        ));
+      }
+    }
+
     return ListView(
-      key: revealFirstMeal ? ValueKey(base) : null,
+      key: widget.revealFirstMeal ? ValueKey(base) : null,
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 100),
       children: [
-        if (hasRecipes && showShoppingButton)
+        if (hasRecipes && widget.showShoppingButton)
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
             child: SizedBox(
@@ -2206,40 +2268,113 @@ class _DayTimeline extends ConsumerWidget {
                 onPressed: () => launchShoppingListGeneratorFromMealPlan(context, ref, meals: plans),
                 icon: const Icon(Icons.shopping_cart_outlined, size: 18),
                 label: Text(l10n.addDayToShoppingList),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: context.appColors.accent.withValues(alpha: 0.5)),
-                  foregroundColor: context.appColors.accent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+        ...rows,
+      ],
+    );
+  }
+}
+
+/// A meal block with its time in the hour column. Tapping the time adds
+/// another meal at that hour.
+class _TimedMeal extends StatelessWidget {
+  final String time;
+  final VoidCallback onAdd;
+  final Widget child;
+  const _TimedMeal({required this.time, required this.onAdd, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Stack(
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          top: 3,
+          width: 76,
+          child: Tooltip(
+            message: AppLocalizations.of(context)!.plannerAddAnother,
+            child: InkWell(
+              onTap: onAdd,
+              borderRadius: Radii.mdAll,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 12, 0, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        time,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: c.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Icon(Icons.add_rounded, size: 18, color: c.textTertiary),
+                  ],
                 ),
               ),
             ),
           ),
-        for (int h = startHour; h <= endHour; h++) ...[
-          _HourRow(
-            base: base,
-            hour: h,
-            onAdd: () => onAddAt(TimeOfDay(hour: h, minute: 0)),
-          ),
-          for (final p in (byHour[h] ?? const <MealPlanWithRecipe>[]))
-            if (p.mealPlan.id == revealId)
-              _RevealOnce(
-                key: ValueKey('reveal-${p.mealPlan.id}'),
-                child: _MealBlock(
-                  key: ValueKey(p.mealPlan.id),
-                  plan: p,
-                  date: date,
-                  onEdit: () => onEditMeal(p),
-                ),
-              )
-            else
-              _MealBlock(
-                key: ValueKey(p.mealPlan.id),
-                plan: p,
-                date: date,
-                onEdit: () => onEditMeal(p),
-              ),
-        ],
+        ),
       ],
+    );
+  }
+}
+
+/// A stretch of hours with nothing planned, as one line. Tap to open it.
+class _FoldedHours extends StatelessWidget {
+  final String label;
+  final VoidCallback onOpen;
+  const _FoldedHours({super.key, required this.label, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: Radii.mdAll,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SizedBox(
+            height: 44,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: (constraints.maxWidth - 60).clamp(0, double.infinity)),
+                  child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: c.textTertiary,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                ),
+                const SizedBox(width: Space.md),
+                Expanded(child: Divider(color: c.hairline, height: 1)),
+                const SizedBox(width: 6),
+                Icon(Icons.unfold_more_rounded, size: 18, color: c.textTertiary),
+              ],
+            ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -2290,7 +2425,7 @@ class _HourRow extends StatelessWidget {
               child: Text(
                 _clock(base, hour * 60),
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 13,
                   color: c.textTertiary,
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -2426,14 +2561,13 @@ class _MealBlock extends ConsumerWidget {
     final sel = ref.read(_plannerSelectionProvider.notifier);
 
     final base = DateTime(date.year, date.month, date.day);
-    final t = plan.mealPlan.time;
     // Planned for a number other than the recipe's: say so instead of the
     // recipe's own servings.
     final people = plannedServingsToShow(plan.mealPlan, r);
+    // The time stands beside the block, in the hour column.
     final subtitle = <String>[
-      if (t != null) _clock(base, t.hour * 60 + t.minute),
       if (people != null) l10n.plannedServingsBadge(people) else ?servingsLabel(l10n, r?.servings),
-    ].join('  ·  ');
+    ].join(', ');
     final prep = _needsPrep(ref, r, base);
 
     return Padding(
@@ -2492,12 +2626,12 @@ class _MealBlock extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              mealTypeLabel(l10n, plan.mealPlan.mealType).toUpperCase(),
+                              mealTypeLabel(l10n, plan.mealPlan.mealType),
                               style: theme.textTheme.labelSmall?.copyWith(
-                                color: onColor.withValues(alpha: 0.75),
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.7,
-                                fontSize: 10.5,
+                                color: onColor,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0,
+                                fontSize: 13,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -2520,7 +2654,8 @@ class _MealBlock extends ConsumerWidget {
                               Text(
                                 subtitle,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: onColor.withValues(alpha: 0.85),
+                                  fontSize: 13,
+                                  color: onColor,
                                 ),
                               ),
                             ],
@@ -2727,7 +2862,7 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
       mealTypeLabel(l10n, mp.mealType),
       currentTod.format(context),
       if (people != null) l10n.plannedServingsBadge(people) else ?servingsLabel(l10n, r?.servings),
-    ].join(' · ');
+    ].join(', ');
 
     return Container(
       decoration: BoxDecoration(
@@ -2917,19 +3052,19 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
     );
   }
 
-  /// Uppercase, tracked group label (matches the section-label type role).
+  /// Quiet group label.
   Widget _sectionLabel(ThemeData theme, AppColors colors, String text) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
         child: Text(
-          text.toUpperCase(),
+          text,
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.textSecondary,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
+            fontSize: 14,
           ),
         ),
       ),
@@ -3341,12 +3476,12 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.schedule, size: 16, color: _selectedTime != null ? Colors.white : theme.colorScheme.onSurface),
+                          Icon(Icons.schedule, size: 16, color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface),
                           const SizedBox(width: 6),
                           Text(
-                            _selectedTime != null ? _selectedTime!.format(context) : 'Set time',
+                            _selectedTime != null ? _selectedTime!.format(context) : AppLocalizations.of(context)!.plannerSetTime,
                             style: TextStyle(
-                              color: _selectedTime != null ? Colors.white : theme.colorScheme.onSurface,
+                              color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface,
                               fontWeight: _selectedTime != null ? FontWeight.bold : FontWeight.normal,
                             ),
                           ),
@@ -3354,7 +3489,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                             const SizedBox(width: 8),
                             GestureDetector(
                               onTap: () => setState(() => _selectedTime = null),
-                              child: const Icon(Icons.close, size: 15, color: Colors.white),
+                              child: Icon(Icons.close, size: 15, color: context.appColors.onAccent),
                             ),
                           ],
                         ],
@@ -3452,7 +3587,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                                 ),
                                 TextButton(
                                   onPressed: onShuffle,
-                                  style: TextButton.styleFrom(foregroundColor: context.appColors.accent),
+                                  style: TextButton.styleFrom(foregroundColor: context.appColors.accentText),
                                   child: Text(l10n.dinnerShowOthers),
                                 ),
                               ],
@@ -3537,7 +3672,7 @@ class _MealTypeChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+                color: isSelected ? context.appColors.onAccent : theme.colorScheme.onSurface,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -3591,7 +3726,7 @@ class _RecipeSelectTile extends StatelessWidget {
         ].join(' • '),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
       ),
-      trailing: Icon(Icons.add_circle_outline, color: context.appColors.accent),
+      trailing: Icon(Icons.add_circle_outline, color: context.appColors.accentText),
       onTap: onTap,
     );
   }

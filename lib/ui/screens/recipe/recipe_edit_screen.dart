@@ -39,8 +39,11 @@ import '../../../utils/responsive_utils.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/navigation_guard_provider.dart';
 import '../../shell/shell_navigation.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 
 // ============ IMAGE PREVIEW/CONFIRM HELPER ============
 
@@ -397,7 +400,13 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   // Anchors used to scroll just-added rows into view, so we don't
   // overshoot past the rest of the form (e.g. all the way to the
   // Instructions / Notes sections).
-  final _addIngredientButtonKey = GlobalKey();
+  final _stepsKey = GlobalKey<InstructionsEditorState>();
+
+  /// False while steps are edited as one text or being selected.
+  bool _canAddSteps = true;
+
+  /// The ingredient line that was just added, which takes the cursor.
+  String? _newLineId;
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -434,7 +443,6 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   final List<_SimpleIngredient> _ingredients = [];
   final List<EditableStep> _steps = [];
   Map<String, List<RecipeLinkInfo>> _ingredientLinksMap = {};
-  bool _ingredientSortMode = false;
 
   bool get _isEditing => widget.recipeId != null;
 
@@ -728,19 +736,16 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         // Two-pane edit only when the editor genuinely has room. Decide by the
         // pane's actual width (LayoutBuilder), not the whole window.
         final wide = constraints.maxWidth >= 1000;
+        final colors = context.appColors;
         final tabBar = TabBar(
-          indicator: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(9),
-          ),
+          indicator: UnderlineTabIndicator(borderSide: BorderSide(color: colors.accent, width: 3)),
           indicatorSize: TabBarIndicatorSize.tab,
-          indicatorPadding: const EdgeInsets.all(4),
-          dividerColor: Colors.transparent,
-          labelColor: theme.colorScheme.onPrimary,
-          unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
-          splashBorderRadius: BorderRadius.circular(9),
+          dividerColor: colors.hairline,
+          labelColor: colors.textPrimary,
+          unselectedLabelColor: colors.textTertiary,
+          labelPadding: const EdgeInsets.symmetric(horizontal: Space.xs),
+          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5),
+          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15.5),
           tabs: wide
               ? [
                   Tab(text: l10n.tabDetails),
@@ -758,8 +763,12 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           // Rebuild the controller cleanly when crossing the threshold.
           key: ValueKey(wide),
           child: _wrapSaveShortcut(Scaffold(
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        title: Text(_isEditing ? l10n.recipeEdit : l10n.recipeAdd),
+        backgroundColor: colors.surface,
+        centerTitle: false,
+        titleSpacing: 0,
+        title: TouchPageTitle(_isEditing ? l10n.recipeEdit : l10n.recipeAdd),
         actions: [
           // Prominent Save (the desktop density otherwise shrinks it). The
           // toolbar centres it; padding around it would only take height
@@ -770,14 +779,15 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
               minimumSize: const Size(0, 44),
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
               textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              shape: const StadiumBorder(),
             ),
             child: _isSaving
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : Text(l10n.actionSave),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Space.xl),
         ],
-        // Segmented tab switch, capped so it doesn't span the whole window.
+        // The tabs, capped so it doesn't span the whole window.
         // The bar is as tall as the toolbar and this strip say they are. A
         // strip taller than it says takes the difference from the toolbar,
         // and the Save button in it was squeezed until its label was cut.
@@ -787,14 +797,8 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
               child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, _tabStripGap),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: tabBar,
-            ),
+            padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, _tabStripGap),
+            child: tabBar,
           ),
             ),
           ),
@@ -833,7 +837,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       key: _formKey,
       child: SingleChildScrollView(
         controller: _detailsScroll,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.lg),
         child: Responsive.constrainWidth(
           context,
           maxWidth: 820,
@@ -842,46 +846,81 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             children: [
               _PhotoPicker(imagePath: _imagePath, defaultAssetPath: _defaultAssetPath, onImageSelected: (path) => setState(() { _imagePath = path; if (path != null) _defaultAssetPath = null; })),
               const SizedBox(height: 24),
-              TextFormField(
-                controller: _titleController,
-                decoration: InputDecoration(labelText: l10n.recipeFieldTitle, hintText: l10n.hintTitleExample),
-                textCapitalization: TextCapitalization.words,
-                validator: (value) => (value == null || value.trim().isEmpty) ? l10n.errorGeneric : null,
+              LabeledField(
+                label: l10n.recipeFieldTitle,
+                child: TextFormField(
+                  key: const Key('recipeTitleField'),
+                  controller: _titleController,
+                  decoration: InputDecoration(hintText: l10n.hintTitleExample),
+                  textCapitalization: TextCapitalization.words,
+                  validator: (value) => (value == null || value.trim().isEmpty) ? l10n.errorGeneric : null,
+                ),
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: InputDecoration(labelText: l10n.recipeFieldDescription, hintText: l10n.hintDescription),
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
+              const SizedBox(height: Space.lg),
+              LabeledField(
+                label: l10n.recipeFieldDescription,
+                child: TextFormField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(hintText: l10n.hintDescription),
+                  minLines: 1,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: Space.lg),
+              Row(
+                spacing: Space.md - 2,
+                children: [
+                  Expanded(
+                    child: LabeledField(
+                      label: l10n.prepMin,
+                      child: TextFormField(controller: _prepTimeController, keyboardType: TextInputType.number),
+                    ),
+                  ),
+                  Expanded(
+                    child: LabeledField(
+                      label: l10n.cookMin,
+                      child: TextFormField(controller: _cookTimeController, keyboardType: TextInputType.number),
+                    ),
+                  ),
+                  Expanded(
+                    child: LabeledField(
+                      label: l10n.recipeFieldServings,
+                      child: TextFormField(
+                        controller: _servingsController,
+                        decoration: InputDecoration(hintText: l10n.hintServingsExample),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.lg),
               CoursePicker(selectedCourseId: _selectedCourseId, onChanged: (id) => setState(() => _selectedCourseId = id)),
-              const SizedBox(height: 16),
+              const SizedBox(height: Space.lg),
               CategoryPicker(selectedCategoryId: _selectedCategoryId, onChanged: (id) => setState(() => _selectedCategoryId = id)),
-              const SizedBox(height: 20),
+              const SizedBox(height: Space.xl),
               TagPicker(recipeId: widget.recipeId ?? '', initialTagIds: _selectedTagIds, onTagsChanged: (tagIds) => setState(() => _selectedTagIds = tagIds)),
-              const SizedBox(height: 20),
+              const SizedBox(height: Space.xl),
               _RatingSelector(rating: _rating, onChanged: (r) => setState(() => _rating = r)),
-              const SizedBox(height: 20),
-              Row(children: [
-                Expanded(child: TextFormField(controller: _servingsController, decoration: InputDecoration(labelText: l10n.recipeFieldServings, hintText: l10n.hintServingsExample))),
-                const SizedBox(width: 12),
-                Expanded(child: TextFormField(controller: _prepTimeController, decoration: InputDecoration(labelText: l10n.prepMin), keyboardType: TextInputType.number)),
-                const SizedBox(width: 12),
-                Expanded(child: TextFormField(controller: _cookTimeController, decoration: InputDecoration(labelText: l10n.cookMin), keyboardType: TextInputType.number)),
-              ]),
-              const SizedBox(height: 16),
-              TextFormField(controller: _sourceUrlController, decoration: InputDecoration(labelText: l10n.recipeFieldSource, hintText: 'https://...', prefixIcon: const Icon(Icons.link)), keyboardType: TextInputType.url),
-              const SizedBox(height: 32),
-              _SectionTitle(title: l10n.recipeFieldNotes),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _notesController,
-                decoration: InputDecoration(hintText: l10n.hintNotes, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), alignLabelWithHint: true),
-                maxLines: 5,
-                minLines: 3,
-                textCapitalization: TextCapitalization.sentences,
+              const SizedBox(height: Space.xl),
+              LabeledField(
+                label: l10n.recipeFieldSource,
+                child: TextFormField(
+                  controller: _sourceUrlController,
+                  decoration: const InputDecoration(hintText: 'https://...', prefixIcon: Icon(Icons.link)),
+                  keyboardType: TextInputType.url,
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+              LabeledField(
+                label: l10n.recipeFieldNotes,
+                child: TextFormField(
+                  controller: _notesController,
+                  decoration: InputDecoration(hintText: l10n.hintNotes),
+                  maxLines: 5,
+                  minLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
               ),
               const SizedBox(height: 32),
               _SectionTitle(title: l10n.nutritionTitle),
@@ -896,70 +935,105 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     );
   }
 
-  /// Ingredients editor body. [capped] applies the 820px reading cap on the
-  /// single-column tabbed path; the expanded two-pane layout passes false so it
-  /// fills its (already narrow) column.
-  Widget _ingredientsTabBody(ThemeData theme, AppLocalizations l10n, {bool capped = true}) {
-    final column = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  /// Ingredients editor body: the list, with the ways to add a line under it.
+  /// [capped] applies the 820px reading cap on the single-column tabbed path;
+  /// the expanded two-pane layout passes false so it fills its column.
+  Widget _ingredientsTabBody(AppLocalizations l10n, {bool capped = true}) {
+    return Column(
       children: [
-        if (_ingredientSortMode)
-          Row(
-            children: [
-              Text(l10n.ingredientsTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const Spacer(),
-              TextButton.icon(
-                icon: const Icon(Icons.check, size: 16),
-                label: Text(l10n.actionDone),
-                onPressed: _toggleSortMode,
-              ),
-            ],
-          )
-        else
-          _SectionTitleWithAdd(
-            title: l10n.ingredientsTitle,
-            onAddIngredient: _addIngredient,
-            onAddHeader: _addHeader,
-            onSortMode: _toggleSortMode,
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final side = capped && box.maxWidth > 820 + 2 * Space.xl ? (box.maxWidth - 820) / 2 : Space.xl;
+              return _ScrollToSwitchTab(
+                controller: _ingredientsScroll,
+                // One scroll view for the list, so dragging a line to the
+                // edge of the screen scrolls it.
+                child: CustomScrollView(
+                  controller: _ingredientsScroll,
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(side, Space.sm, side, Space.xxl),
+                      sliver: _ingredientList(),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-        const SizedBox(height: 12),
-        _buildIngredientList(),
-        if (!_ingredientSortMode)
-          _AddIngredientButton(key: _addIngredientButtonKey, onTap: _addIngredient, onAddHeader: _addHeader),
-        const SizedBox(height: 100),
+        ),
+        _addBar([
+          QuietPill(icon: Icons.add_rounded, label: l10n.addBarIngredient, onPressed: _addIngredient),
+          QuietPill(icon: Icons.title_rounded, label: l10n.sectionLabel, onPressed: _addHeader),
+        ]),
       ],
-    );
-    return _ScrollToSwitchTab(
-      controller: _ingredientsScroll,
-      child: SingleChildScrollView(
-        controller: _ingredientsScroll,
-        padding: const EdgeInsets.all(16),
-        child: capped ? Responsive.constrainWidth(context, maxWidth: 820, child: column) : column,
-      ),
     );
   }
 
   /// Instructions editor body. See [_ingredientsTabBody] for [capped].
-  Widget _instructionsTabBody(ThemeData theme, AppLocalizations l10n, {bool capped = true}) {
-    final column = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _instructionsTabBody(AppLocalizations l10n, {bool capped = true}) {
+    final editor = InstructionsEditor(
+      key: _stepsKey,
+      steps: _steps,
+      showAddButtons: false,
+      onCanAddChanged: (can) => setState(() => _canAddSteps = can),
+      onStepsChanged: (steps) => setState(() {
+        _steps.clear();
+        _steps.addAll(steps);
+      }),
+    );
+    return Column(
       children: [
-        InstructionsEditor(
-          steps: _steps,
-          onStepsChanged: (steps) => setState(() {
-            _steps.clear();
-            _steps.addAll(steps);
-          }),
+        Expanded(
+          child: _ScrollToSwitchTab(
+            controller: _instructionsScroll,
+            child: SingleChildScrollView(
+              controller: _instructionsScroll,
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxl),
+              child: capped ? Responsive.constrainWidth(context, maxWidth: 820, child: editor) : editor,
+            ),
+          ),
         ),
-        const SizedBox(height: 100),
+        if (_canAddSteps)
+          _addBar([
+            QuietPill(
+              icon: Icons.add_rounded,
+              label: l10n.addBarStep,
+              onPressed: () => _stepsKey.currentState?.addStep(),
+            ),
+            QuietPill(
+              icon: Icons.title_rounded,
+              label: l10n.sectionLabel,
+              onPressed: () => _stepsKey.currentState?.addSection(),
+            ),
+          ]),
       ],
     );
-    return _ScrollToSwitchTab(
-      controller: _instructionsScroll,
-      child: SingleChildScrollView(
-        controller: _instructionsScroll,
-        padding: const EdgeInsets.all(16),
-        child: capped ? Responsive.constrainWidth(context, maxWidth: 820, child: column) : column,
+  }
+
+  /// The buttons that add a line, always in reach at the foot of a tab.
+  Widget _addBar(List<Widget> buttons) {
+    final c = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.md - 2),
+              child: Row(
+                spacing: Space.md - 2,
+                children: [for (final b in buttons) Expanded(child: b)],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -975,9 +1049,9 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _ingredientsTabBody(theme, l10n, capped: false)),
+              Expanded(child: _ingredientsTabBody(l10n, capped: false)),
               VerticalDivider(width: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-              Expanded(child: _instructionsTabBody(theme, l10n, capped: false)),
+              Expanded(child: _instructionsTabBody(l10n, capped: false)),
             ],
           ),
         ],
@@ -986,132 +1060,64 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     return TabBarView(
       children: [
         _detailsTabBody(theme, l10n),
-        _ingredientsTabBody(theme, l10n),
-        _instructionsTabBody(theme, l10n),
+        _ingredientsTabBody(l10n),
+        _instructionsTabBody(l10n),
       ],
     );
   }
 
-  void _addIngredient() {
-    setState(() => _ingredients.add(_SimpleIngredient(id: DateTime.now().millisecondsSinceEpoch.toString(), text: '')));
-    // Scroll the "Add ingredient" button into view rather than the whole
-    // page bottom — that way the freshly-added (and now-last) ingredient
-    // sits just above it, not somewhere behind the Instructions section.
-    Future.delayed(const Duration(milliseconds: 100), () {
-      final ctx = _addIngredientButtonKey.currentContext;
-      if (ctx != null) {
-        Scrollable.ensureVisible(
-          ctx,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          alignment: 1.0, // anchor the button at the viewport bottom
-        );
-      }
+  void _addIngredient() => _addLine(isHeader: false);
+
+  void _addHeader() => _addLine(isHeader: true);
+
+  /// Adds an empty line at the end, brings it into view and starts typing.
+  void _addLine({required bool isHeader}) {
+    final line = _SimpleIngredient(
+      id: '${isHeader ? 'hdr_' : ''}${DateTime.now().microsecondsSinceEpoch}',
+      isHeader: isHeader,
+    );
+    setState(() {
+      _ingredients.add(line);
+      _newLineId = line.id;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_ingredientsScroll.hasClients) return;
+      _ingredientsScroll.animateTo(
+        _ingredientsScroll.position.maxScrollExtent,
+        duration: Motion.base,
+        curve: Motion.standard,
+      );
     });
   }
 
-  void _addHeader() {
-    setState(() => _ingredients.add(_SimpleIngredient(id: 'hdr_${DateTime.now().millisecondsSinceEpoch}', text: '', isHeader: true)));
-    // Don't scroll — headers are usually added between existing items
-  }
-
-  void _toggleSortMode() {
-    setState(() => _ingredientSortMode = !_ingredientSortMode);
-  }
-
-  Widget _buildIngredientList() {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-
-    if (_ingredientSortMode) {
-      // Bounded height + its own scroll physics so ReorderableListView's
-      // built-in edge auto-scroll works. Previously it was shrinkWrapped
-      // with NeverScrollableScrollPhysics inside the page scroll view,
-      // which disabled auto-scroll — dragging item #1 to #30 meant
-      // drag, drop, scroll, drag again. Now holding a row near the top
-      // or bottom edge scrolls automatically.
-      final listHeight =
-          (MediaQuery.of(context).size.height * 0.6).clamp(280.0, 620.0);
-      return SizedBox(
-        height: listHeight,
-        child: ReorderableListView.builder(
-        itemCount: _ingredients.length,
-        proxyDecorator: (child, index, animation) {
-          return AnimatedBuilder(
-            animation: animation,
-            builder: (context, child) => Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(12),
-              color: theme.colorScheme.surfaceContainerHigh,
-              child: child,
-            ),
-            child: child,
-          );
-        },
-        onReorder: (oldIndex, newIndex) {
-          setState(() {
-            if (oldIndex < newIndex) newIndex -= 1;
-            final item = _ingredients.removeAt(oldIndex);
-            _ingredients.insert(newIndex, item);
-          });
-        },
-        itemBuilder: (context, index) {
-          final ing = _ingredients[index];
-          return ListTile(
-            key: ValueKey(ing.id),
-            dense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            leading: ing.isHeader
-                ? Icon(Icons.menu, size: 18, color: theme.colorScheme.primary)
-                : Container(
-              width: 8, height: 8,
-              decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
-            ),
-            title: Text(
-              ing.text.isEmpty ? (ing.isHeader ? l10n.emptyHeader : l10n.emptyIngredient) : ing.text,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: ing.isHeader ? FontWeight.w700 : FontWeight.normal,
-                color: ing.isHeader ? theme.colorScheme.primary : null,
-                fontStyle: ing.text.isEmpty ? FontStyle.italic : null,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: ReorderableDragStartListener(
-              index: index,
-              child: Icon(Icons.drag_handle, color: theme.colorScheme.outline),
-            ),
-          );
-        },
+  Widget _ingredientList() {
+    final c = context.appColors;
+    return SliverReorderableList(
+      itemCount: _ingredients.length,
+      proxyDecorator: (child, index, animation) => Material(
+        elevation: 4,
+        color: c.card,
+        borderRadius: Radii.lgAll,
+        child: child,
       ),
-      );
-    }
-
-    // Normal mode
-    return Column(
-      children: _ingredients.asMap().entries.map((entry) {
-        if (entry.value.isHeader) {
-          return _IngredientHeaderRow(
-            key: ValueKey(entry.value.id),
-            ingredient: entry.value,
-            onChanged: (text) => setState(() => _ingredients[entry.key].text = text),
-            onDelete: () => setState(() => _ingredients.removeAt(entry.key)),
-            onSortMode: _toggleSortMode,
-            onToggleHeader: () => setState(() => _ingredients[entry.key].isHeader = false),
-          );
-        }
-        return _IngredientRow(
-          key: ValueKey(entry.value.id),
-          ingredient: entry.value,
-          onChanged: (text) => setState(() => _ingredients[entry.key].text = text),
-          onDelete: () => setState(() => _ingredients.removeAt(entry.key)),
-          onLinkRecipe: _isEditing ? () => _showLinkRecipePicker(entry.value.id, entry.value.text) : null,
-          linkedRecipes: (_ingredientLinksMap[entry.value.id] ?? []).map((info) => info.recipe).toList(),
-          onSortMode: _toggleSortMode,
-          onToggleHeader: () => setState(() => _ingredients[entry.key].isHeader = true),
+      onReorder: (oldIndex, newIndex) => setState(() {
+        if (oldIndex < newIndex) newIndex -= 1;
+        _ingredients.insert(newIndex, _ingredients.removeAt(oldIndex));
+      }),
+      itemBuilder: (context, index) {
+        final line = _ingredients[index];
+        return _IngredientLine(
+          key: ValueKey(line.id),
+          index: index,
+          line: line,
+          autofocus: line.id == _newLineId,
+          linkedRecipes: [for (final info in _ingredientLinksMap[line.id] ?? const []) info.recipe],
+          onChanged: (text) => setState(() => line.text = text),
+          onDelete: () => setState(() => _ingredients.remove(line)),
+          onLinkRecipe: _isEditing && !line.isHeader ? () => _showLinkRecipePicker(line.id, line.text) : null,
+          onToggleHeader: () => setState(() => line.isHeader = !line.isHeader),
         );
-      }).toList(),
+      },
     );
   }
 
@@ -1455,7 +1461,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         var message = _isEditing ? l10n.recipeUpdated : l10n.successSaved;
         // Append auto-link summary if anything got linked
         if (autoLinkResult != null && autoLinkResult.linkedTitles.isNotEmpty) {
-          message = '$message · ${l10n.autoLinkedSubRecipes(autoLinkResult.linkedTitles.length)}';
+          message = '$message. ${l10n.autoLinkedSubRecipes(autoLinkResult.linkedTitles.length)}';
         }
         final savedRecipeId = recipeId;
 
@@ -1877,7 +1883,7 @@ class _SummaryItem extends StatelessWidget {
               icon,
               size: 16,
               color: isPrimary
-                  ? theme.colorScheme.primary
+                  ? theme.accentText
                   : theme.colorScheme.outline,
             ),
             const SizedBox(width: 4),
@@ -1885,7 +1891,7 @@ class _SummaryItem extends StatelessWidget {
               value,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: isPrimary ? theme.colorScheme.primary : null,
+                color: isPrimary ? theme.accentText : null,
               ),
             ),
           ],
@@ -2384,7 +2390,7 @@ class _CalculateNutritionCard extends StatelessWidget {
                     l10n.nutritionCalculate,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: theme.accentText,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -2397,7 +2403,7 @@ class _CalculateNutritionCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: theme.colorScheme.primary),
+            Icon(Icons.chevron_right, color: theme.accentText),
           ],
         ),
       ),
@@ -2434,12 +2440,12 @@ class _PhotoPicker extends StatelessWidget {
       onTap: () => _showImageOptions(context),
       child: Container(
         height: 200, width: double.infinity,
-        decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.colorScheme.outlineVariant, width: 1), image: decorationImage),
+        decoration: BoxDecoration(color: context.appColors.fill, borderRadius: Radii.cardAll, image: decorationImage),
         child: !showImage
             ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(width: 64, height: 64, decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.1), shape: BoxShape.circle), child: Icon(Icons.add_photo_alternate_outlined, size: 32, color: theme.colorScheme.primary)),
+          Container(width: 64, height: 64, decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.1), shape: BoxShape.circle), child: Icon(Icons.add_photo_alternate_outlined, size: 32, color: theme.accentText)),
           const SizedBox(height: 12),
-          Text(l10n.addPhoto, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
+          Text(l10n.addPhoto, style: theme.textTheme.titleMedium?.copyWith(color: theme.accentText)),
           const SizedBox(height: 4),
           Text(l10n.tapToSelectPhoto, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
         ])
@@ -2447,7 +2453,7 @@ class _PhotoPicker extends StatelessWidget {
           if (hasImage && ImageService.isServerPath(imagePath!))
             Positioned.fill(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: Radii.cardAll,
                 child: RecipeImage.large(
                   imagePath: imagePath,
                   width: double.infinity,
@@ -2463,7 +2469,20 @@ class _PhotoPicker extends StatelessWidget {
               decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
               child: Text(l10n.defaultLabel, style: const TextStyle(color: Colors.white70, fontSize: 11)),
             )),
-          Positioned(top: 8, right: 8, child: Row(children: [_ImageActionButton(icon: Icons.edit, onTap: () => _showImageOptions(context)), const SizedBox(width: 8), _ImageActionButton(icon: Icons.close, onTap: () => onImageSelected(null))])),
+          Positioned(
+            top: Space.sm,
+            right: Space.sm,
+            child: _ImageActionButton(icon: Icons.close, onTap: () => onImageSelected(null)),
+          ),
+          PositionedDirectional(
+            start: Space.md,
+            bottom: Space.md,
+            child: QuietPill(
+              icon: Icons.photo_camera_outlined,
+              label: l10n.editChangePhoto,
+              onPressed: () => _showImageOptions(context),
+            ),
+          ),
         ]),
       ),
     );
@@ -2503,7 +2522,7 @@ class _RatingSelector extends StatelessWidget {
       Row(children: List.generate(5, (index) {
         final starIndex = index + 1;
         final isSelected = starIndex <= rating;
-        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Colors.amber : theme.colorScheme.outline, size: 36)));
+        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
       })),
     ]);
   }
@@ -2515,314 +2534,147 @@ class _SectionTitle extends StatelessWidget {
   @override Widget build(BuildContext context) => Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700));
 }
 
-class _SectionTitleWithAdd extends StatelessWidget {
-  final String title;
-  final VoidCallback onAddIngredient;
-  final VoidCallback onAddHeader;
-  final VoidCallback? onSortMode;
+/// A line of the ingredient list: its words, edited where they stand, a menu
+/// and a handle to move it. A section reads as a heading.
+class _IngredientLine extends StatelessWidget {
+  final int index;
+  final _SimpleIngredient line;
+  final bool autofocus;
+  final List<Recipe> linkedRecipes;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onDelete;
+  final VoidCallback? onLinkRecipe;
+  final VoidCallback onToggleHeader;
 
-  const _SectionTitleWithAdd({
-    required this.title,
-    required this.onAddIngredient,
-    required this.onAddHeader,
-    this.onSortMode,
+  const _IngredientLine({
+    super.key,
+    required this.index,
+    required this.line,
+    required this.autofocus,
+    required this.linkedRecipes,
+    required this.onChanged,
+    required this.onDelete,
+    required this.onToggleHeader,
+    this.onLinkRecipe,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(width: 4),
-        PopupMenuButton<String>(
-          icon: Icon(Icons.add_circle_outline, color: theme.colorScheme.primary, size: 22),
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          tooltip: l10n.addIngredient,
-          onSelected: (value) {
-            if (value == 'ingredient') onAddIngredient();
-            if (value == 'header') onAddHeader();
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: 'ingredient',
-              child: Row(children: [
-                Icon(Icons.add, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 10),
-                Text(l10n.addIngredient),
-              ]),
-            ),
-            PopupMenuItem(
-              value: 'header',
-              child: Row(children: [
-                Icon(Icons.menu, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 10),
-                Text(l10n.ingredientAddHeader),
-              ]),
-            ),
+    final header = line.isHeader;
+    final style = header
+        ? Theme.of(context).textTheme.titleMedium!.copyWith(
+              fontSize: 19,
+              fontWeight: FontWeight.w600,
+              color: c.textPrimary,
+            )
+        : TextStyle(fontSize: 16, height: 1.35, color: c.textPrimary);
+
+    PopupMenuItem<VoidCallback> item(IconData icon, String label, VoidCallback run, {bool destructive = false}) {
+      final color = destructive ? c.destructive : c.textPrimary;
+      return PopupMenuItem(
+        value: run,
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: Space.md),
+            Flexible(child: Text(label, style: TextStyle(color: color))),
           ],
         ),
-        const Spacer(),
-        if (onSortMode != null)
-          TextButton.icon(
-            icon: const Icon(Icons.swap_vert, size: 18),
-            label: Text(l10n.sortOrder),
-            onPressed: onSortMode,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              visualDensity: VisualDensity.compact,
+      );
+    }
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        padding: EdgeInsets.only(top: header && index > 0 ? Space.lg : 0),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.hairline))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    initialValue: line.text,
+                    autofocus: autofocus,
+                    minLines: 1,
+                    maxLines: 4,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.done,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: style,
+                    decoration: InputDecoration(
+                      hintText: header ? l10n.ingredientHeaderHint : l10n.ingredientPlaceholder,
+                      hintStyle: style.copyWith(color: c.textTertiary, fontWeight: FontWeight.w400),
+                      filled: false,
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                    ),
+                    onChanged: onChanged,
+                  ),
+                ),
+                PopupMenuButton<VoidCallback>(
+                  icon: Icon(Icons.more_vert_rounded, size: 20, color: c.textTertiary),
+                  tooltip: l10n.moreLabel,
+                  onSelected: (run) => run(),
+                  itemBuilder: (_) => [
+                    if (onLinkRecipe != null) item(Icons.link_rounded, l10n.linkRecipe, onLinkRecipe!),
+                    item(
+                      header ? Icons.notes_rounded : Icons.title_rounded,
+                      header ? l10n.ingredientMakeIngredient : l10n.ingredientMakeHeader,
+                      onToggleHeader,
+                    ),
+                    item(Icons.delete_outline_rounded, l10n.actionDelete, onDelete, destructive: true),
+                  ],
+                ),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: SizedBox(
+                    width: 36,
+                    height: 48,
+                    child: Icon(Icons.drag_handle_rounded, color: c.textTertiary),
+                  ),
+                ),
+              ],
             ),
-          ),
-      ],
-    );
-  }
-}
-
-class _IngredientRow extends StatelessWidget {
-  final _SimpleIngredient ingredient;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onDelete;
-  final VoidCallback? onLinkRecipe;
-  final VoidCallback? onSortMode;
-  final VoidCallback? onToggleHeader;
-  final List<Recipe> linkedRecipes;
-
-  const _IngredientRow({
-    super.key,
-    required this.ingredient,
-    required this.onChanged,
-    required this.onDelete,
-    this.onLinkRecipe,
-    this.onSortMode,
-    this.onToggleHeader,
-    this.linkedRecipes = const [],
-  });
-
-  @override Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(padding: const EdgeInsets.only(bottom: 8), child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle)),
-          const SizedBox(width: 12),
-          Expanded(child: TextFormField(initialValue: ingredient.text, decoration: InputDecoration(hintText: AppLocalizations.of(context)!.ingredientPlaceholder, isDense: true, border: const OutlineInputBorder()), textCapitalization: TextCapitalization.sentences, onChanged: onChanged)),
-          PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, size: 20, color: theme.colorScheme.outline),
-            padding: EdgeInsets.zero,
-            onSelected: (value) {
-              switch (value) {
-                case 'delete': onDelete(); break;
-                case 'link_recipe': onLinkRecipe?.call(); break;
-                case 'sort_order': onSortMode?.call(); break;
-                case 'make_header': onToggleHeader?.call(); break;
-              }
-            },
-            itemBuilder: (context) => [
-              if (onLinkRecipe != null)
-                PopupMenuItem(
-                  value: 'link_recipe',
-                  child: Row(children: [
-                    Icon(Icons.link, size: 18, color: theme.colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Text(l10n.linkRecipe),
-                  ]),
-                ),
-              if (onToggleHeader != null)
-                PopupMenuItem(
-                  value: 'make_header',
-                  child: Row(children: [
-                    Icon(Icons.title, size: 18, color: theme.colorScheme.onSurface),
-                    const SizedBox(width: 8),
-                    Text(l10n.ingredientMakeHeader),
-                  ]),
-                ),
-              PopupMenuItem(
-                value: 'sort_order',
-                child: Row(children: [
-                  Icon(Icons.swap_vert, size: 18, color: theme.colorScheme.onSurface),
-                  const SizedBox(width: 8),
-                  Text(l10n.sortOrder),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(children: [
-                  Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
-                  const SizedBox(width: 8),
-                  Text(l10n.actionDelete),
-                ]),
-              ),
-            ],
-          ),
-        ]),
-        // Show linked recipes inline
-        ...linkedRecipes.map((recipe) => Padding(
-          padding: const EdgeInsets.only(left: 20, top: 4),
-          child: Row(
-            children: [
-              Icon(Icons.subdirectory_arrow_right, size: 14, color: theme.colorScheme.primary),
-              const SizedBox(width: 6),
-              // Recipe image thumbnail
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: _buildRecipeThumb(recipe, 20),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  recipe.title,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-
-            ],
-          ),
-        )),
-      ],
-    ));
-  }
-
-  Widget _buildRecipeThumb(Recipe recipe, double size) {
-    return RecipeImage.thumbnail(
-      imagePath: recipe.imagePath,
-      recipeId: recipe.id,
-      recipeName: recipe.title,
-      course: recipe.courseId,
-      category: recipe.categoryId,
-      width: size,
-      height: size,
-    );
-  }
-}
-
-class _AddIngredientButton extends StatelessWidget {
-  final VoidCallback onTap;
-  final VoidCallback? onAddHeader;
-  const _AddIngredientButton({super.key, required this.onTap, this.onAddHeader});
-  @override Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Expanded(
-          child: GestureDetector(onTap: onTap, child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(border: Border.all(color: theme.colorScheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add, color: theme.colorScheme.primary, size: 20), const SizedBox(width: 8), Text(l10n.addIngredient, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary))]),
-          )),
-        ),
-        if (onAddHeader != null) ...[
-          const SizedBox(width: 8),
-          Expanded(
-            child: GestureDetector(
-              onTap: onAddHeader,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(12),
-                ),
+            for (final recipe in linkedRecipes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.md),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.menu, color: theme.colorScheme.primary, size: 18),
-                    const SizedBox(width: 6),
-                    Text(l10n.ingredientAddHeader, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+                    ClipRRect(
+                      borderRadius: Radii.mdAll,
+                      child: RecipeImage.thumbnail(
+                        imagePath: recipe.imagePath,
+                        recipeId: recipe.id,
+                        recipeName: recipe.title,
+                        course: recipe.courseId,
+                        category: recipe.categoryId,
+                        width: 28,
+                        height: 28,
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Text(
+                        recipe.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 14.5, color: c.accentText),
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _IngredientHeaderRow extends StatelessWidget {
-  final _SimpleIngredient ingredient;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onDelete;
-  final VoidCallback? onSortMode;
-  final VoidCallback? onToggleHeader;
-
-  const _IngredientHeaderRow({
-    super.key,
-    required this.ingredient,
-    required this.onChanged,
-    required this.onDelete,
-    this.onSortMode,
-    this.onToggleHeader,
-  });
-
-  @override Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(padding: const EdgeInsets.only(bottom: 8, top: 8), child: Row(children: [
-      Icon(Icons.menu, size: 18, color: theme.colorScheme.primary),
-      const SizedBox(width: 10),
-      Expanded(child: TextFormField(
-        initialValue: ingredient.text,
-        decoration: InputDecoration(
-          hintText: l10n.ingredientHeaderHint,
-          isDense: true,
-          border: InputBorder.none,
-          hintStyle: TextStyle(color: theme.colorScheme.outline),
+          ],
         ),
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-          color: theme.colorScheme.primary,
-          letterSpacing: 0.3,
-        ),
-        textCapitalization: TextCapitalization.sentences,
-        onChanged: onChanged,
-      )),
-      PopupMenuButton<String>(
-        icon: Icon(Icons.more_vert, size: 20, color: theme.colorScheme.outline),
-        padding: EdgeInsets.zero,
-        onSelected: (value) {
-          switch (value) {
-            case 'sort_order': onSortMode?.call(); break;
-            case 'delete': onDelete(); break;
-            case 'make_ingredient': onToggleHeader?.call(); break;
-          }
-        },
-        itemBuilder: (context) => [
-          if (onToggleHeader != null)
-            PopupMenuItem(
-              value: 'make_ingredient',
-              child: Row(children: [
-                Icon(Icons.label_outline, size: 18, color: theme.colorScheme.onSurface),
-                const SizedBox(width: 8),
-                Text(l10n.ingredientMakeIngredient),
-              ]),
-            ),
-          PopupMenuItem(
-            value: 'sort_order',
-            child: Row(children: [
-              Icon(Icons.swap_vert, size: 18, color: theme.colorScheme.onSurface),
-              const SizedBox(width: 8),
-              Text(l10n.sortOrder),
-            ]),
-          ),
-          PopupMenuItem(
-            value: 'delete',
-            child: Row(children: [
-              Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
-              const SizedBox(width: 8),
-              Text(l10n.actionDelete),
-            ]),
-          ),
-        ],
       ),
-    ]));
+    );
   }
 }
 
@@ -2863,7 +2715,7 @@ class _NutritionSection extends StatelessWidget {
           // Header with calories
           Row(
             children: [
-              Icon(Icons.local_fire_department, color: theme.colorScheme.primary),
+              Icon(Icons.local_fire_department, color: theme.accentText),
               const SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context)!.nutritionCalCount(nutrition!.calories?.toInt() ?? 0),
@@ -3024,13 +2876,13 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Row(
                 children: [
-                  Icon(Icons.link, size: 18, color: theme.colorScheme.primary),
+                  Icon(Icons.link, size: 18, color: theme.accentText),
                   const SizedBox(width: 8),
                   Text(
                     l10n.linkCurrentlyLinked(_linked.length),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: theme.accentText,
                     ),
                   ),
                 ],
@@ -3323,7 +3175,7 @@ class _AvailableRecipeCard extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.amber.shade600,
+                          color: Theme.of(context).accentText,
                           fontStyle: FontStyle.italic,
                         ),
                         maxLines: 1,
@@ -3368,7 +3220,7 @@ class _AvailableRecipeCard extends StatelessWidget {
                 child: Icon(
                   Icons.add_link,
                   size: 20,
-                  color: theme.colorScheme.primary,
+                  color: theme.accentText,
                 ),
               ),
             ],

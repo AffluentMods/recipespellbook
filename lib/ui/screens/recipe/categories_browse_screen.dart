@@ -8,9 +8,11 @@ import '../../../providers/database_provider.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../utils/default_recipe_images.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_controls.dart';
+import '../../widgets/recipe_image.dart';
 
 enum BrowseMode { courses, categories }
 
@@ -35,6 +37,8 @@ class CategoriesBrowseScreen extends ConsumerStatefulWidget {
 class _CategoriesBrowseScreenState extends ConsumerState<CategoriesBrowseScreen> {
   List<CustomCourse> _customCourses = [];
   List<CustomCategory> _customCategories = [];
+  late BrowseMode _mode = widget.mode;
+  bool _showEmpty = false;
 
   @override
   void initState() {
@@ -57,317 +61,211 @@ class _CategoriesBrowseScreenState extends ConsumerState<CategoriesBrowseScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator.of(context);
     final cookbookId = ref.watch(selectedCookbookIdProvider) ?? 'starter';
     final recipeDao = ref.watch(recipeDaoProvider);
-
-    final isCourses = widget.mode == BrowseMode.courses;
-    final primaryLabel = isCourses ? l10n.coursesTitle : l10n.categoriesTitle;
-    final secondaryLabel = isCourses ? l10n.categoriesTitle : l10n.coursesTitle;
-
-    final touch = !Responsive.isDesktopLayout(context);
-    final side = Responsive.useNavRail(context) ? Space.xxl : Space.lg;
+    final isCourse = _mode == BrowseMode.courses;
+    final wide = Responsive.useNavRail(context) || Responsive.isDesktopLayout(context);
+    final side = wide ? Space.xxl : Space.xl;
 
     return Scaffold(
-      backgroundColor: touch ? context.appColors.surface : null,
-      appBar: touch
-          ? AppBar(
-              backgroundColor: context.appColors.surface,
-              centerTitle: false,
-              titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
-              title: TouchPageTitle(primaryLabel),
-            )
-          : AppBar(
-              title: Text(primaryLabel),
-            ),
+      backgroundColor: c.surface,
+      appBar: AppBar(
+        backgroundColor: c.surface,
+        centerTitle: false,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: TouchPageTitle(l10n.homeSectionBrowse),
+      ),
       body: StreamBuilder<List<Recipe>>(
         stream: recipeDao.watchRecipesForCookbook(cookbookId),
         builder: (context, snapshot) {
-          final recipes = snapshot.data ?? [];
+          final recipes = snapshot.data ?? const <Recipe>[];
 
-          // Calculate counts for ALL IDs (built-in + custom)
-          final courseCounts = <String, int>{};
-          final categoryCounts = <String, int>{};
+          // The recipes under each id (built-in and custom), and the ones
+          // under none.
+          final byId = <String, List<Recipe>>{};
+          final without = <Recipe>[];
           for (final recipe in recipes) {
-            if (recipe.courseId != null && recipe.courseId!.isNotEmpty) {
-              courseCounts[recipe.courseId!] = (courseCounts[recipe.courseId!] ?? 0) + 1;
-            }
-            if (recipe.categoryId != null && recipe.categoryId!.isNotEmpty) {
-              // categoryId can be comma-separated (multi-select)
-              final ids = recipe.categoryId!.split(',').where((s) => s.isNotEmpty);
-              for (final id in ids) {
-                categoryCounts[id] = (categoryCounts[id] ?? 0) + 1;
-              }
+            // categoryId can be comma-separated (multi-select).
+            final ids = ((isCourse ? recipe.courseId : recipe.categoryId) ?? '')
+                .split(',')
+                .where((s) => s.isNotEmpty);
+            if (ids.isEmpty) without.add(recipe);
+            for (final id in ids) {
+              byId.putIfAbsent(id, () => []).add(recipe);
             }
           }
 
-          // Build unified course list: built-in + custom
-          final allCourses = <_BrowseEntry>[
-            ...taxonomy.CourseData.courses.map((c) => _BrowseEntry(
-              id: c.id,
-              name: translator.translateCourse(c.name),
-              emoji: c.emoji,
-            )),
-            ..._customCourses.map((c) => _BrowseEntry(
-              id: c.id,
-              name: c.name,
-              emoji: c.emoji,
-            )),
+          final entries = isCourse
+              ? [
+                  for (final e in taxonomy.CourseData.courses)
+                    _BrowseEntry(id: e.id, name: translator.translateCourse(e.name), emoji: e.emoji),
+                  for (final e in _customCourses) _BrowseEntry(id: e.id, name: e.name, emoji: e.emoji),
+                ]
+              : [
+                  for (final e in taxonomy.CategoryData.categories)
+                    _BrowseEntry(id: e.id, name: translator.translateCategory(e.name), emoji: e.emoji),
+                  for (final e in _customCategories) _BrowseEntry(id: e.id, name: e.name, emoji: e.emoji),
+                ];
+          entries.sort((a, b) {
+            final byCount = (byId[b.id]?.length ?? 0).compareTo(byId[a.id]?.length ?? 0);
+            return byCount != 0 ? byCount : a.name.compareTo(b.name);
+          });
+          final empty = entries.where((e) => !byId.containsKey(e.id)).length;
+          final shown = [
+            for (final e in entries)
+              if (_showEmpty || byId.containsKey(e.id)) e,
           ];
-          _sortEntries(allCourses, courseCounts);
+          final param = isCourse ? 'course' : 'category';
 
-          // Build unified category list: built-in + custom
-          final allCategories = <_BrowseEntry>[
-            ...taxonomy.CategoryData.categories.map((c) => _BrowseEntry(
-              id: c.id,
-              name: translator.translateCategory(c.name),
-              emoji: c.emoji,
-            )),
-            ..._customCategories.map((c) => _BrowseEntry(
-              id: c.id,
-              name: c.name,
-              emoji: c.emoji,
-            )),
-          ];
-          _sortEntries(allCategories, categoryCounts);
-
-          final primaryEntries = isCourses ? allCourses : allCategories;
-          final primaryCounts = isCourses ? courseCounts : categoryCounts;
-          final secondaryEntries = isCourses ? allCategories : allCourses;
-          final secondaryCounts = isCourses ? categoryCounts : courseCounts;
-
-          return SingleChildScrollView(
-            padding: touch ? EdgeInsets.fromLTRB(side, Space.xs, side, Space.xxxl) : const EdgeInsets.all(16),
-            child: Responsive.constrainWidth(context, child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          return Responsive.constrainWidth(
+            context,
+            child: Column(
               children: [
-                // View All Recipes button
-                if (touch)
-                  TouchGroup(
-                    margin: EdgeInsets.zero,
-                    children: [
-                      TouchRow(
-                        icon: Icons.menu_book_outlined,
-                        title: l10n.viewAllRecipes,
-                        subtitle: l10n.recipesTotal(recipes.length),
-                        onTap: () => context.push('/recipes/all?cookbook=$cookbookId'),
-                      ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: side),
+                  child: TouchTabs<BrowseMode>(
+                    segments: [
+                      TouchSegment(value: BrowseMode.courses, label: l10n.coursesTitle),
+                      TouchSegment(value: BrowseMode.categories, label: l10n.categoriesTitle),
                     ],
-                  )
-                else
-                Card(
-                  color: theme.colorScheme.primaryContainer,
-                  child: InkWell(
-                    onTap: () => context.push('/recipes/all?cookbook=$cookbookId'),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(Icons.menu_book, color: theme.colorScheme.onPrimary, size: 28),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l10n.viewAllRecipes, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                                const SizedBox(height: 4),
-                                Text(l10n.recipesTotal(recipes.length), style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.7))),
-                              ],
-                            ),
-                          ),
-                          Icon(Icons.arrow_forward_ios, color: theme.colorScheme.onPrimaryContainer),
-                        ],
-                      ),
-                    ),
+                    selected: _mode,
+                    onChanged: (m) => setState(() => _mode = m),
                   ),
                 ),
-
-                SizedBox(height: touch ? 0 : 24),
-
-                // PRIMARY SECTION
-                _SectionHeader(title: primaryLabel, icon: isCourses ? Icons.restaurant_menu : Icons.category),
-                SizedBox(height: touch ? 0 : 12),
-
-                _buildGrid(context, primaryEntries, primaryCounts, cookbookId, isCourse: isCourses),
-
-                _UncategorizedTile(
-                  cookbookId: cookbookId,
-                  isCourse: isCourses,
-                  label: isCourses ? l10n.browseNoCourse : l10n.browseUncategorized,
+                Expanded(
+                  child: CustomScrollView(
+                    key: PageStorageKey('browse_$param'),
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(side - Space.sm, Space.md, side - Space.sm, 0),
+                        sliver: SliverGrid(
+                          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 420,
+                            mainAxisExtent: 54 + MediaQuery.textScalerOf(context).scale(22),
+                            crossAxisSpacing: Space.md,
+                          ),
+                          delegate: SliverChildListDelegate([
+                            if (recipes.isNotEmpty)
+                              _BrowseRow(
+                                name: l10n.viewAllRecipes,
+                                subtitle: l10n.recipesTotal(recipes.length),
+                                icon: Icons.menu_book_outlined,
+                                onTap: () => context.push('/recipes/all?cookbook=$cookbookId'),
+                              ),
+                            for (final e in shown)
+                              _BrowseRow(
+                                key: ValueKey(e.id),
+                                name: e.name,
+                                subtitle: l10n.countRecipes(byId[e.id]?.length ?? 0),
+                                emoji: e.emoji,
+                                photoOf: _photoOf(byId[e.id]),
+                                onTap: () => context.push(
+                                  '/recipes?cookbook=$cookbookId&$param=${e.id}&title=${Uri.encodeComponent(e.name)}',
+                                ),
+                              ),
+                            if (without.isNotEmpty)
+                              _BrowseRow(
+                                name: isCourse ? l10n.browseNoCourse : l10n.browseUncategorized,
+                                subtitle: l10n.countRecipes(without.length),
+                                icon: Icons.help_outline_rounded,
+                                onTap: () => context.push('/recipes/uncategorized?cookbook=$cookbookId&type=$param'),
+                              ),
+                          ]),
+                        ),
+                      ),
+                      if (empty > 0)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xxxl),
+                            child: Center(
+                              child: TextButton(
+                                onPressed: () => setState(() => _showEmpty = !_showEmpty),
+                                child: Text(_showEmpty ? l10n.browseHideEmpty : l10n.browseShowEmpty),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-
-                SizedBox(height: touch ? Space.sm : 32),
-
-                // SECONDARY SECTION
-                _SectionHeader(title: secondaryLabel, icon: isCourses ? Icons.category : Icons.restaurant_menu),
-                SizedBox(height: touch ? 0 : 12),
-
-                _buildGrid(context, secondaryEntries, secondaryCounts, cookbookId, isCourse: !isCourses),
-
-                _UncategorizedTile(
-                  cookbookId: cookbookId,
-                  isCourse: !isCourses,
-                  label: isCourses ? l10n.browseUncategorized : l10n.browseNoCourse,
-                ),
-
-                const SizedBox(height: 32),
               ],
-            )),
+            ),
           );
         },
       ),
     );
   }
 
-  void _sortEntries(List<_BrowseEntry> entries, Map<String, int> counts) {
-    entries.sort((a, b) {
-      final aCount = counts[a.id] ?? 0;
-      final bCount = counts[b.id] ?? 0;
-      if (aCount > 0 && bCount == 0) return -1;
-      if (aCount == 0 && bCount > 0) return 1;
-      if (aCount > 0 && bCount > 0) {
-        final countCompare = bCount.compareTo(aCount);
-        if (countCompare != 0) return countCompare;
-      }
-      return a.name.compareTo(b.name);
-    });
-  }
-
-  Widget _buildGrid(BuildContext context, List<_BrowseEntry> entries, Map<String, int> counts, String cookbookId, {required bool isCourse}) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      // Desktop caps the TILE size (more columns on wide windows), not the
-      // column count — tiles never balloon on ultrawide monitors.
-      gridDelegate: Responsive.isDesktopLayout(context)
-          ? const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 240,
-              childAspectRatio: 1.8,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            )
-          : const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 250,
-              mainAxisExtent: 60,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-            ),
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        final entry = entries[index];
-        final count = counts[entry.id] ?? 0;
-        final param = isCourse ? 'course' : 'category';
-        return _BrowseCardStatic(
-          emoji: entry.emoji,
-          name: entry.name,
-          count: count,
-          onTap: () => context.push('/recipes?cookbook=$cookbookId&$param=${entry.id}&title=${Uri.encodeComponent(entry.name)}'),
-        );
-      },
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final IconData icon;
-
-  const _SectionHeader({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (!Responsive.isDesktopLayout(context)) {
-      return GroupLabel(title, padding: const EdgeInsets.fromLTRB(Space.xs, Space.xxl, 0, Space.sm));
+  /// The recipe whose photo stands for a course: the first with one.
+  static Recipe? _photoOf(List<Recipe>? recipes) {
+    for (final r in recipes ?? const <Recipe>[]) {
+      if ((r.imagePath?.isNotEmpty ?? false) || defaultRecipeImageAsset(r.id) != null) return r;
     }
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
-        const SizedBox(width: 8),
-        Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-      ],
-    );
+    return null;
   }
 }
 
-class _BrowseCardStatic extends StatelessWidget {
-  final String emoji;
+/// A course or category: a photo from the user's own recipes (its emoji when
+/// none has one), the name and how many recipes it holds.
+class _BrowseRow extends StatelessWidget {
   final String name;
-  final int count;
+  final String subtitle;
+  final String? emoji;
+  final IconData? icon;
+  final Recipe? photoOf;
   final VoidCallback onTap;
 
-  const _BrowseCardStatic({
-    required this.emoji,
+  const _BrowseRow({
+    super.key,
     required this.name,
-    required this.count,
+    required this.subtitle,
+    this.emoji,
+    this.icon,
+    this.photoOf,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (!Responsive.isDesktopLayout(context)) return _touch(context);
-
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 28)),
-              const SizedBox(height: 4),
-              Flexible(
-                child: Text(
-                  name,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text('$count', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Touch: a hairline tile with the emoji beside the name and count; empty
-  /// ones recede.
-  Widget _touch(BuildContext context) {
     final c = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    final empty = count == 0;
+    final photo = photoOf;
     return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: Radii.lgAll, side: BorderSide(color: c.hairline)),
-      clipBehavior: Clip.antiAlias,
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
+        borderRadius: Radii.lgAll,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.md),
+          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
           child: Row(
             children: [
-              Opacity(
-                opacity: empty ? 0.55 : 1,
-                child: Text(emoji, style: const TextStyle(fontSize: 24)),
+              ClipRRect(
+                borderRadius: Radii.lgAll,
+                child: SizedBox.square(
+                  dimension: 60,
+                  child: photo != null
+                      ? RecipeImage.thumbnail(
+                          imagePath: photo.imagePath,
+                          recipeId: photo.id,
+                          recipeName: photo.title,
+                          course: photo.courseId,
+                          category: photo.categoryId,
+                          width: 60,
+                          height: 60,
+                        )
+                      : ColoredBox(
+                          color: c.fill,
+                          child: Center(
+                            child: icon != null
+                                ? Icon(icon, size: 24, color: c.textSecondary)
+                                : ExcludeSemantics(child: Text(emoji ?? '', style: const TextStyle(fontSize: 26))),
+                          ),
+                        ),
+                ),
               ),
-              const SizedBox(width: Space.md - 2),
+              const SizedBox(width: Space.md + 2),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -377,99 +275,23 @@ class _BrowseCardStatic extends StatelessWidget {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                        color: empty ? c.textSecondary : c.textPrimary,
-                      ),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c.textPrimary),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Text(
-                      l10n.countRecipes(count),
+                      subtitle,
                       maxLines: 1,
-                      style: TextStyle(fontSize: 12, color: c.textTertiary),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, color: c.textTertiary),
                     ),
                   ],
                 ),
               ),
+              Icon(Icons.chevron_right_rounded, size: 22, color: c.textTertiary),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _UncategorizedTile extends ConsumerWidget {
-  final String cookbookId;
-  final bool isCourse;
-  final String label;
-
-  const _UncategorizedTile({required this.cookbookId, required this.isCourse, required this.label});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final recipeDao = ref.watch(recipeDaoProvider);
-
-    return StreamBuilder<List<Recipe>>(
-      stream: recipeDao.watchRecipesForCookbook(cookbookId),
-      builder: (context, snapshot) {
-        final allRecipes = snapshot.data ?? [];
-        final uncategorized = allRecipes.where((r) {
-          if (isCourse) {
-            return r.courseId == null || r.courseId!.isEmpty;
-          } else {
-            return r.categoryId == null || r.categoryId!.isEmpty;
-          }
-        }).toList();
-
-        if (uncategorized.isEmpty) return const SizedBox.shrink();
-
-        if (!Responsive.isDesktopLayout(context)) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: TouchGroup(
-              margin: EdgeInsets.zero,
-              children: [
-                TouchRow(
-                  icon: Icons.help_outline_rounded,
-                  title: label,
-                  subtitle: l10n.countRecipes(uncategorized.length),
-                  onTap: () {
-                    final type = isCourse ? 'course' : 'category';
-                    context.push('/recipes/uncategorized?cookbook=$cookbookId&type=$type');
-                  },
-                ),
-              ],
-            ),
-          );
-        }
-
-        return Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Card(
-            child: ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.help_outline),
-              ),
-              title: Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-              subtitle: Text(l10n.countRecipes(uncategorized.length)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                final type = isCourse ? 'course' : 'category';
-                context.push('/recipes/uncategorized?cookbook=$cookbookId&type=$type');
-              },
-            ),
-          ),
-        );
-      },
     );
   }
 }

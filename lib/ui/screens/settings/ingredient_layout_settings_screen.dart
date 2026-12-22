@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../theme/app_colors.dart';
 
 class IngredientLayoutSettingsScreen extends ConsumerWidget {
   const IngredientLayoutSettingsScreen({super.key});
@@ -64,7 +65,7 @@ class IngredientLayoutSettingsScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: theme.colorScheme.primary),
+                Icon(Icons.info_outline, color: theme.accentText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -132,7 +133,7 @@ class _LayoutOptionCard extends StatelessWidget {
                   isSelected ? Icons.check_circle : Icons.circle_outlined,
                   size: 24,
                   color: isSelected
-                      ? theme.colorScheme.primary
+                      ? theme.accentText
                       : theme.colorScheme.outline,
                 ),
                 const SizedBox(width: 12),
@@ -145,7 +146,7 @@ class _LayoutOptionCard extends StatelessWidget {
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           color: isSelected
-                              ? theme.colorScheme.primary
+                              ? theme.accentText
                               : theme.colorScheme.onSurface,
                         ),
                       ),

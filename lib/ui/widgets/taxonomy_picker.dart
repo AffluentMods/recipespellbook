@@ -9,6 +9,8 @@ import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
 import 'app_snackbar.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
+import 'app_controls.dart';
 
 /// A unified item that can be either a built-in or custom course/category
 class TaxonomyItem {
@@ -130,7 +132,9 @@ class _CoursePickerState extends ConsumerState<CoursePicker> {
     final l10n = AppLocalizations.of(context)!;
     final selectedItem = _resolvedItem;
 
-    return InkWell(
+    return LabeledField(
+      label: l10n.recipeFieldCourse,
+      child: InkWell(
       onTap: () async {
         final result = await showCoursePickerDialog(context, ref, widget.selectedCourseId);
         if (result != null) widget.onChanged(result.isEmpty ? null : result);
@@ -138,7 +142,6 @@ class _CoursePickerState extends ConsumerState<CoursePicker> {
       borderRadius: BorderRadius.circular(12),
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText: l10n.recipeFieldCourse,
           prefixIcon: selectedItem != null
               ? Padding(padding: const EdgeInsets.all(12), child: Text(selectedItem.emoji, style: const TextStyle(fontSize: 20)))
               : const Icon(Icons.restaurant_menu),
@@ -149,6 +152,7 @@ class _CoursePickerState extends ConsumerState<CoursePicker> {
           style: selectedItem != null ? theme.textTheme.bodyLarge : theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline),
         ),
       ),
+    ),
     );
   }
 }
@@ -225,7 +229,9 @@ class _CategoryPickerState extends ConsumerState<CategoryPicker> {
     final l10n = AppLocalizations.of(context)!;
     final selectedItems = _resolvedItems;
 
-    return InkWell(
+    return LabeledField(
+      label: l10n.recipeFieldCategory,
+      child: InkWell(
       onTap: () async {
         final result = await showMultiCategoryPickerDialog(context, ref, _selectedIds);
         if (result != null) {
@@ -235,7 +241,6 @@ class _CategoryPickerState extends ConsumerState<CategoryPicker> {
       borderRadius: BorderRadius.circular(12),
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText: l10n.recipeFieldCategory,
           prefixIcon: selectedItems.isNotEmpty
               ? Padding(padding: const EdgeInsets.all(12), child: Text(selectedItems.first.emoji, style: const TextStyle(fontSize: 20)))
               : const Icon(Icons.label_outline),
@@ -256,6 +261,7 @@ class _CategoryPickerState extends ConsumerState<CategoryPicker> {
           )).toList(),
         ),
       ),
+    ),
     );
   }
 }
@@ -430,7 +436,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
                         Container(
                           width: 36, height: 36,
                           decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-                          child: Icon(Icons.add, color: theme.colorScheme.primary, size: 20),
+                          child: Icon(Icons.add, color: theme.accentText, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -471,7 +477,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
                               decoration: BoxDecoration(color: theme.colorScheme.outline.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                               child: Text(AppLocalizations.of(context)!.taxonomyCustom, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
                             ),
-                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 20)),
+                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.accentText, size: 20)),
                           ]),
                         ),
                       ),
@@ -649,7 +655,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
                         Container(
                           width: 36, height: 36,
                           decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-                          child: Icon(Icons.add, color: theme.colorScheme.primary, size: 20),
+                          child: Icon(Icons.add, color: theme.accentText, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -690,7 +696,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
                               decoration: BoxDecoration(color: theme.colorScheme.outline.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                               child: Text(AppLocalizations.of(context)!.taxonomyCustom, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
                             ),
-                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 20)),
+                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.accentText, size: 20)),
                           ]),
                         ),
                       ),

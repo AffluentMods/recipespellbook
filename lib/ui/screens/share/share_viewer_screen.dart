@@ -22,6 +22,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/macro_ring.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
 
 const _shareApiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
 
@@ -374,14 +375,14 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
               _sharedByBanner(theme, sharedBy, avatarUrl, null),
               const SizedBox(height: 16),
               Row(children: [
-                Icon(Icons.shopping_cart_rounded, color: theme.colorScheme.primary),
+                Icon(Icons.shopping_cart_rounded, color: theme.accentText),
                 const SizedBox(width: 10),
                 Expanded(child: Text(name, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold))),
               ]),
               const SizedBox(height: 4),
               Text(
                 '${AppLocalizations.of(context)!.shoppingItems(items.length)}'
-                '${isCollab ? ' · ${AppLocalizations.of(context)!.shareViewerLiveCollab}' : ''}',
+                '${isCollab ? ', ${AppLocalizations.of(context)!.shareViewerLiveCollab}' : ''}',
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
               ),
               const SizedBox(height: 16),
@@ -793,7 +794,7 @@ class _FullRecipeView extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: theme.colorScheme.primary),
+        Icon(icon, size: 16, color: theme.accentText),
         const SizedBox(width: 4),
         Text(value, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(width: 8),
@@ -868,7 +869,7 @@ class _FullRecipeView extends StatelessWidget {
           name,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: theme.colorScheme.primary,
+            color: theme.accentText,
           ),
         ),
       );

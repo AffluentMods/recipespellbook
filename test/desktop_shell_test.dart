@@ -76,7 +76,7 @@ void main() {
   group('recipeMetaLine', () {
     final l10n = AppLocalizationsEn();
     test('bare servings get the unit, named servings keep theirs', () {
-      expect(recipeMetaLine(l10n, _recipe(servings: '4', prep: 10, cook: 15)), '25 min · 4 servings');
+      expect(recipeMetaLine(l10n, _recipe(servings: '4', prep: 10, cook: 15)), '25 min, 4 servings');
       expect(recipeMetaLine(l10n, _recipe(servings: '8 slices')), '8 slices');
       expect(recipeMetaLine(l10n, _recipe(servings: '4-6')), '4-6 servings');
     });

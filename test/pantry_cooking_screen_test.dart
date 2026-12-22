@@ -114,7 +114,7 @@ void main() {
     expect(find.text('Pancakes'), findsOneWidget);
     expect(find.text('Green Curry'), findsNothing, reason: 'nothing of it is in the pantry');
     expect(find.text('Ready now'), findsOneWidget);
-    expect(find.text('2 of 3 in your pantry  ·  67%'), findsOneWidget);
+    expect(find.text('Need milk'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Omelette')).dy,
       lessThan(tester.getTopLeft(find.text('Pancakes')).dy),
@@ -122,11 +122,11 @@ void main() {
     );
 
     // Quick filter: ready now.
-    await tester.tap(find.text('Ready now  1'));
+    await tester.tap(find.text('Ready now, 1'));
     await settle(tester, rounds: 1);
     expect(find.text('Pancakes'), findsNothing);
-    await tester.ensureVisible(find.text('Missing 1 to 2  1'));
-    await tester.tap(find.text('Missing 1 to 2  1'));
+    await tester.ensureVisible(find.text('Missing 1 to 2, 1'));
+    await tester.tap(find.text('Missing 1 to 2, 1'));
     await settle(tester, rounds: 1);
     expect(find.text('Omelette'), findsNothing);
     expect(find.text('Pancakes'), findsOneWidget);
@@ -136,14 +136,18 @@ void main() {
     await settleUntil(tester, () => showing('View List'));
     expect(await shoppingNames(tester, db), ['1 cup milk']);
 
-    // Tapping a missing item says "I have it": it joins the pantry and the
-    // recipe is ready.
-    await tester.ensureVisible(find.text('All  2'));
-    await tester.tap(find.text('All  2'));
+    // The line under the recipe opens what it needs; "I have this" puts the
+    // item in the pantry and the recipe is ready.
+    await tester.ensureVisible(find.text('All, 2'));
+    await tester.tap(find.text('All, 2'));
     await settle(tester, rounds: 1);
-    await tester.tap(find.text('milk'));
-    await settleUntil(tester, () => showing('Ready now  2'));
-    expect(find.text('Ready now  2'), findsOneWidget);
+    await tester.tap(find.text('Need milk'));
+    await settle(tester, rounds: 3);
+    expect(find.text('2 of 3 in your pantry'), findsOneWidget);
+    expect(find.text('milk'), findsOneWidget);
+    await tester.tap(find.text('I have this'));
+    await settleUntil(tester, () => showing('Ready now, 2'));
+    expect(find.text('Ready now, 2'), findsOneWidget);
     final saved = await tester.runAsync(() => PantryService.instance.getAll());
     expect(saved, contains('milk'));
 
@@ -155,7 +159,7 @@ void main() {
     await open(tester, db, const Size(1400, 900));
 
     expect(find.text('What can I make?'), findsOneWidget);
-    expect(find.text('My Pantry'), findsOneWidget);
+    expect(find.text('My pantry'), findsOneWidget);
     expect(find.text('Always have'), findsOneWidget);
     expect(find.text('Add common ingredients'), findsOneWidget);
     expect(find.text('On hand now (3)'), findsOneWidget);
@@ -222,21 +226,27 @@ void main() {
     await open(tester, db, const Size(420, 900), waitFor: 'Tiki Punch');
 
     // Lava Flow is ready: its garnish is named, not missing.
-    expect(find.text('Ready now  1'), findsOneWidget);
+    expect(find.text('Ready now, 1'), findsOneWidget);
+    await tester.tap(find.text('Ready now'));
+    await settle(tester, rounds: 3);
     expect(find.text('Optional: maraschino cherry'), findsOneWidget);
-    // Tiki Punch lacks only the cherry of its last line, and its chip says so.
-    expect(find.text('maraschino cherry'), findsOneWidget);
-    expect(find.text('pineapple'), findsNothing);
+    expect(find.text('I have this'), findsNothing);
+    Navigator.of(tester.element(find.text('Optional: maraschino cherry'))).pop();
+    await settle(tester, rounds: 3);
+    // Tiki Punch lacks only the cherry of its last line, and says so.
+    expect(find.text('Need maraschino cherry'), findsOneWidget);
 
     // Add missing puts the cherry on the list, not the pineapple.
     await tester.tap(find.byTooltip('Add missing to shopping list'));
     await settleUntil(tester, () => showing('View List'));
     expect(await shoppingNames(tester, db), ['maraschino cherry']);
 
-    // A tap on the chip adds the cherry, and Tiki Punch is ready at once.
-    await tester.tap(find.text('maraschino cherry'));
-    await settleUntil(tester, () => showing('Ready now  2'));
-    expect(find.text('Ready now  2'), findsOneWidget);
+    // "I have this" adds the cherry, and Tiki Punch is ready at once.
+    await tester.tap(find.text('Need maraschino cherry'));
+    await settle(tester, rounds: 3);
+    await tester.tap(find.text('I have this'));
+    await settleUntil(tester, () => showing('Ready now, 2'));
+    expect(find.text('Ready now, 2'), findsOneWidget);
     expect(await tester.runAsync(() => PantryService.instance.getAll()), contains('maraschino cherry'));
     expect(find.text('Optional: maraschino cherry'), findsNothing, reason: 'the cherry is in the pantry now');
 

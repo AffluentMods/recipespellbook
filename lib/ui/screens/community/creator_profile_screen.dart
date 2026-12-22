@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/community_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
-import '../../widgets/community_image.dart';
+import '../../widgets/community/community_cookbook_card.dart';
 import '../../widgets/sheet_chrome.dart';
 
 class CreatorProfileScreen extends StatefulWidget {
@@ -136,7 +138,6 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     if (_loading) {
       return Scaffold(
@@ -156,255 +157,129 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
     final p = _profile!;
     final hasAvatar = p.avatarUrl != null && p.avatarUrl!.isNotEmpty;
 
+    final c = context.appColors;
+    final signedIn = AuthService.instance.currentUser != null;
+    final desktop = Responsive.isDesktopLayout(context);
+    final columns = desktop ? Responsive.cookbookColumns(context).clamp(2, 4) : (Responsive.useNavRail(context) ? 3 : 2);
+    final rows = (p.publications.length / columns).ceil();
+
     return Scaffold(
-      body: Responsive.constrainWidth(context, maxWidth: 900, child: CustomScrollView(
-        slivers: [
-          // ── Header ──
-          SliverAppBar(
-            actions: [
-              if (!_isOwnProfile && AuthService.instance.currentUser != null)
-                PopupMenuButton<String>(
-                  onSelected: (value) {
-                    if (value == 'report') _showReportSheet();
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: 'report',
-                      child: Row(
-                        children: [
-                          Icon(Icons.flag_outlined, size: 18, color: theme.colorScheme.error),
-                          const SizedBox(width: 8),
-                          Text(l10n.reportAccount),
-                        ],
+      backgroundColor: c.surface,
+      appBar: AppBar(
+        backgroundColor: c.surface,
+        actions: [
+          if (!_isOwnProfile && signedIn)
+            PopupMenuButton<String>(
+              tooltip: l10n.moreLabel,
+              icon: const Icon(Icons.more_horiz_rounded),
+              onSelected: (value) {
+                if (value == 'report') _showReportSheet();
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'report', child: Text(l10n.reportAccount)),
+              ],
+            ),
+          const SizedBox(width: Space.sm),
+        ],
+      ),
+      body: Responsive.constrainWidth(context, maxWidth: 900, child: ListView(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 34,
+                backgroundColor: c.fill,
+                backgroundImage: hasAvatar ? NetworkImage(_resolveAvatarUrl(p.avatarUrl!)) : null,
+                onBackgroundImageError: hasAvatar ? (_, __) {} : null,
+                child: hasAvatar
+                    ? null
+                    : Text(
+                        p.name.isNotEmpty ? p.name[0].toUpperCase() : '?',
+                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: c.textSecondary),
                       ),
+              ),
+              const SizedBox(width: Space.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontSize: 24,
+                        height: 1.2,
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${l10n.countFollowers(_followerCount)}, ${l10n.countRecipes(p.totalRecipes)}',
+                      style: TextStyle(fontSize: 15, height: 1.35, color: c.textSecondary),
+                    ),
+                    Text(
+                      l10n.creatorMemberSince(DateFormat.yMMM(Localizations.localeOf(context).toString()).format(p.memberSince)),
+                      style: TextStyle(fontSize: 14, height: 1.35, color: c.textTertiary),
                     ),
                   ],
                 ),
+              ),
             ],
-            expandedHeight: _isOwnProfile || AuthService.instance.currentUser == null ? 240 : 290,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isDark
-                        ? [const Color(0xFF6B3A1F), theme.scaffoldBackgroundColor]
-                        : [const Color(0xFFD4956B).withValues(alpha: 0.3), theme.scaffoldBackgroundColor],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 40),
-                      // Avatar
-                      CircleAvatar(
-                        radius: 40,
-                        backgroundColor: const Color(0xFFC75B39).withValues(alpha: 0.18),
-                        backgroundImage: hasAvatar ? NetworkImage(_resolveAvatarUrl(p.avatarUrl!)) : null,
-                        onBackgroundImageError: hasAvatar ? (_, __) {} : null,
-                        child: hasAvatar ? null : Text(
-                          p.name.isNotEmpty ? p.name[0].toUpperCase() : '?',
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFFC75B39)),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // Name
-                      Text(p.name, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Text(l10n.creatorMemberSince(_formatDate(p.memberSince)),
-                          style: TextStyle(fontSize: 13, color: theme.colorScheme.outline)),
-                      // Follow button (only for other users)
-                      if (!_isOwnProfile && AuthService.instance.currentUser != null) ...[
-                        const SizedBox(height: 10),
-                        _isFollowing
-                            ? FilledButton.icon(
-                                onPressed: _toggleFollow,
-                                icon: const Icon(Icons.check, size: 16),
-                                label: Text(l10n.following),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: context.appColors.accent,
-                                  foregroundColor: context.appColors.onAccent,
-                                  minimumSize: const Size(120, 36),
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                ),
-                              )
-                            : OutlinedButton.icon(
-                                onPressed: _toggleFollow,
-                                icon: const Icon(Icons.person_add_alt_1, size: 16),
-                                label: Text(l10n.follow),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: context.appColors.accent,
-                                  side: BorderSide(color: context.appColors.accent),
-                                  minimumSize: const Size(120, 36),
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                ),
-                              ),
-                      ],
-                    ],
-                  ),
+          ),
+          if (!_isOwnProfile && signedIn) ...[
+            const SizedBox(height: Space.lg),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              // Following is the quiet state: nothing more to do there.
+              child: FilledButton.icon(
+                onPressed: _toggleFollow,
+                icon: Icon(_isFollowing ? Icons.check_rounded : Icons.add_rounded, size: 20),
+                label: Text(_isFollowing ? l10n.following : l10n.follow),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(132, 44),
+                  shape: const StadiumBorder(),
+                  backgroundColor: _isFollowing ? c.fill : null,
+                  foregroundColor: _isFollowing ? c.textPrimary : null,
                 ),
               ),
             ),
-          ),
-
-          // ── Stats strip ──
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Row(
-                    mainAxisAlignment: Responsive.useNavRail(context)
-                        ? MainAxisAlignment.spaceBetween
-                        : MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _StatItem(value: '$_followerCount', label: l10n.followers),
-                      _StatItem(value: '${p.followingCount}', label: l10n.followingLabel),
-                      _StatItem(value: '${p.totalRecipes}', label: l10n.creatorStatRecipes),
-                      _StatItem(value: '${p.totalDownloads}', label: l10n.creatorStatDownloads),
-                    ],
-                  ),
-                ),
-              ),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, Space.xxl, 0, Space.md),
+            child: Text(
+              l10n.communityBrowseCookbooks,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w600, color: c.textPrimary),
             ),
           ),
-
-          // ── Section header ──
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(l10n.creatorPublishedCookbooks,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
-          ),
-
-          // ── Cookbook grid ──
           if (p.publications.isEmpty)
-            SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(l10n.creatorNoCookbooksYet, style: TextStyle(color: theme.colorScheme.outline)),
-                ),
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-              sliver: SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: Responsive.cookbookColumns(context),
-                  childAspectRatio: 0.78,
-                  crossAxisSpacing: 6,
-                  mainAxisSpacing: 6,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final pub = p.publications[index];
-                    return _CreatorCookbookCard(publication: pub, onTap: () {
-                      context.push('/community/${pub.id}');
-                    });
-                  },
-                  childCount: p.publications.length,
-                ),
+            Text(l10n.creatorNoCookbooksYet, style: TextStyle(fontSize: 15, color: c.textSecondary)),
+          for (var row = 0; row < rows; row++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xl),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < columns; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.lg),
+                    Expanded(
+                      child: row * columns + i < p.publications.length
+                          ? CommunityCookbookCard(
+                              item: p.publications[row * columns + i],
+                              dense: true,
+                              showMaker: false,
+                              onTap: () => context.push('/community/${p.publications[row * columns + i].id}'),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
               ),
             ),
         ],
       )),
-    );
-  }
-
-  String _formatDate(DateTime date) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${months[date.month - 1]} ${date.year}';
-  }
-}
-
-class _StatItem extends StatelessWidget {
-  final String value;
-  final String label;
-  const _StatItem({required this.value, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 2),
-        Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
-      ],
-    );
-  }
-}
-
-class _CreatorCookbookCard extends StatelessWidget {
-  final CommunityListItem publication;
-  final VoidCallback onTap;
-  const _CreatorCookbookCard({required this.publication, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final hasImage = publication.imagePath != null && publication.imagePath!.isNotEmpty;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (hasImage)
-              CommunityImage(
-                publicationId: publication.id,
-                imagePath: publication.imagePath,
-                fit: BoxFit.cover,
-              )
-            else
-              Container(
-                color: theme.colorScheme.primaryContainer,
-                child: Icon(Icons.book, size: 40, color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.3)),
-              ),
-            // Gradient
-            Positioned(
-              bottom: 0, left: 0, right: 0, height: 80,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.8)],
-                  ),
-                ),
-              ),
-            ),
-            // Title + meta
-            Positioned(
-              bottom: 8, left: 8, right: 8,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(publication.title,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold,
-                          shadows: [Shadow(blurRadius: 4, color: Colors.black54)]),
-                      maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 2),
-                  Text(l10n.creatorRecipesCount(publication.recipeCount),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

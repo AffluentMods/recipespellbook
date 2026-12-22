@@ -146,21 +146,24 @@ class RowCount extends StatelessWidget {
       style: TextStyle(
         fontSize: 12,
         fontWeight: emphasized ? FontWeight.w600 : FontWeight.w500,
-        color: emphasized ? c.accent : c.textTertiary,
+        color: emphasized ? c.accentText : c.textTertiary,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
   }
 }
 
-/// Small uppercase label that heads a group of rows ("LIBRARY", "PLAN").
+/// Label that heads a group of rows ("Library", "Plan"). [large] is the
+/// heading of the touch pages.
 class GroupLabel extends StatelessWidget {
   final String text;
   final EdgeInsetsGeometry padding;
   final Widget? trailing;
+  final bool large;
   const GroupLabel(
     this.text, {
     super.key,
+    this.large = false,
     this.padding = const EdgeInsets.fromLTRB(
       Space.sm + 2,
       Space.lg,
@@ -179,14 +182,13 @@ class GroupLabel extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              text.toUpperCase(),
+              text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.7,
-                color: c.textTertiary,
+                fontSize: large ? 17 : 12.5,
+                fontWeight: large ? FontWeight.w700 : FontWeight.w600,
+                color: large ? c.textPrimary : c.textTertiary,
               ),
             ),
           ),
@@ -244,7 +246,7 @@ class ToolbarIconButton extends StatelessWidget {
               size: iconSize,
               color: onPressed == null
                   ? c.textTertiary.withValues(alpha: 0.5)
-                  : (color ?? (selected ? c.accent : c.textSecondary)),
+                  : (color ?? (selected ? c.accentText : c.textSecondary)),
             ),
           ),
         ),
@@ -395,6 +397,40 @@ class HeaderBackButton extends StatelessWidget {
   }
 }
 
+/// A toolbar action with its name beside the icon, for tools an icon alone
+/// does not explain.
+class ToolbarTextButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+  const ToolbarTextButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: TextButton.styleFrom(
+        foregroundColor: selected ? c.accentText : c.textSecondary,
+        backgroundColor: selected ? c.selectedFill : null,
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
 /// A search field sized for toolbars (34 px) with a leading magnifier, an
 /// optional keycap hint and a clear button once text is entered.
 class ToolbarSearchField extends StatefulWidget {
@@ -525,7 +561,7 @@ class _ToolbarSearchFieldState extends State<ToolbarSearchField> {
 // and hairlines, sized for fingers.
 // ═══════════════════════════════════════════════════════════════════
 
-/// A hairline-outlined group of [TouchRow]s (the "inset grouped" list of the
+/// A soft card of [TouchRow]s (the "inset grouped" list of the
 /// More page and settings). Rows are separated by hairlines inset past the
 /// leading icon.
 class TouchGroup extends StatelessWidget {
@@ -544,29 +580,25 @@ class TouchGroup extends StatelessWidget {
     if (children.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: margin,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: Radii.lgAll,
-          border: Border.all(color: c.hairline),
-        ),
-        child: Material(
-          color: c.surface,
-          borderRadius: Radii.lgAll,
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 52),
-                    child: Divider(height: 1, thickness: 1, color: c.hairline),
-                  ),
-                children[i],
-              ],
+      child: Material(
+        color: c.card,
+        borderRadius: Radii.cardAll,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: Space.lg,
+                  endIndent: Space.lg,
+                  color: c.hairline,
+                ),
+              children[i],
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -577,10 +609,13 @@ class TouchGroup extends StatelessWidget {
 /// trailing widget (count, switch, value) followed by a chevron when it
 /// navigates. At least 52 px tall.
 class TouchRow extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
+
+  /// The current choice, in words, at the end of the row.
+  final String? value;
   final VoidCallback? onTap;
 
   /// Show a disclosure chevron (navigates somewhere). Off for actions that
@@ -591,10 +626,11 @@ class TouchRow extends StatelessWidget {
 
   const TouchRow({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     this.subtitle,
     this.trailing,
+    this.value,
     this.onTap,
     this.chevron = true,
     this.destructive = false,
@@ -611,17 +647,19 @@ class TouchRow extends StatelessWidget {
       splashColor: c.pressedFill,
       hoverColor: c.hoverFill,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm + 2, Space.md, Space.sm + 2),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 21,
-                color: destructive ? c.destructive : (iconColor ?? c.textSecondary),
-              ),
-              const SizedBox(width: Space.lg - 1),
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 22,
+                  color: destructive ? c.destructive : (iconColor ?? c.textSecondary),
+                ),
+                const SizedBox(width: Space.lg - 1),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,7 +668,7 @@ class TouchRow extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         height: 1.25,
                         fontWeight: FontWeight.w500,
                         color: fg,
@@ -643,7 +681,7 @@ class TouchRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 14,
                           height: 1.3,
                           color: c.textTertiary,
                         ),
@@ -652,6 +690,19 @@ class TouchRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (value != null) ...[
+                const SizedBox(width: Space.md),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    value!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(fontSize: 15, height: 1.25, color: c.textSecondary),
+                  ),
+                ),
+              ],
               if (trailing != null) ...[
                 const SizedBox(width: Space.sm),
                 trailing!,
@@ -673,7 +724,81 @@ class TouchRow extends StatelessWidget {
   }
 }
 
-/// Title for touch app bars: the Fraunces page title at 24 px, one line.
+/// A switch inside a [TouchGroup]. A plain [SwitchListTile] underneath, so
+/// the whole row toggles and screen readers hear a switch.
+class TouchSwitchRow extends SwitchListTile {
+  TouchSwitchRow({
+    super.key,
+    IconData? icon,
+    required String label,
+    String? detail,
+    double indent = 0,
+    required super.value,
+    required super.onChanged,
+  }) : super(
+          secondary: icon == null ? null : Icon(icon, size: 22),
+          contentPadding: EdgeInsetsDirectional.fromSTEB(Space.lg + indent, 2, Space.md, 2),
+          title: Text(label, style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w500)),
+          subtitle: detail == null ? null : Text(detail, style: const TextStyle(fontSize: 14, height: 1.3)),
+        );
+}
+
+/// One row of a long list drawn as a single [TouchGroup] card, for lists
+/// that build their rows lazily: the first and last rows carry the corners.
+class TouchGroupItem extends StatelessWidget {
+  final int index;
+  final int count;
+  final Widget child;
+  const TouchGroupItem({super.key, required this.index, required this.count, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    const r = Radius.circular(18);
+    return Material(
+      color: c.card,
+      borderRadius: BorderRadius.vertical(
+        top: index == 0 ? r : Radius.zero,
+        bottom: index == count - 1 ? r : Radius.zero,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (index > 0)
+            Divider(height: 1, thickness: 1, indent: Space.lg, endIndent: Space.lg, color: c.hairline),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// The app bar of a page with a plain title. Works as a pushed page and as
+/// the first page of a pane, where there is no back button.
+AppBar touchAppBar(
+  BuildContext context,
+  String title, {
+  List<Widget> actions = const [],
+  Widget? leading,
+  PreferredSizeWidget? bottom,
+}) {
+  final hasLeading = leading != null || Navigator.of(context).canPop();
+  return AppBar(
+    backgroundColor: context.appColors.surface,
+    centerTitle: false,
+    titleSpacing: hasLeading ? 0 : Space.xl,
+    leading: leading,
+    title: TouchPageTitle(title),
+    actions: [...actions, if (actions.isNotEmpty) const SizedBox(width: Space.md)],
+    bottom: bottom,
+  );
+}
+
+/// Title for touch app bars: the Fraunces page title at 26 px, one line.
+/// Where it does not fit beside the buttons (long words in other languages)
+/// it is set smaller, down to three quarters, before it is cut.
 /// Pair with `centerTitle: false` and the page tone as the bar colour.
 class TouchPageTitle extends StatelessWidget {
   final String text;
@@ -681,22 +806,34 @@ class TouchPageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    final title = Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontSize: 24,
+            fontSize: 26,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.3,
             color: context.appColors.textPrimary,
           ),
     );
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth.isFinite
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth / 0.75),
+                child: title,
+              ),
+            )
+          : title,
+    );
   }
 }
 
-/// Section heading for touch layouts: the [GroupLabel] style with page
-/// gutters, sitting above a [TouchGroup].
+/// Section heading for touch layouts: a large [GroupLabel] on the page
+/// gutter, sitting above a [TouchGroup].
 class TouchGroupLabel extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -705,14 +842,13 @@ class TouchGroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GroupLabel(
     text,
+    large: true,
     trailing: trailing,
-    // Text lines up with the icons of the rows below (group gutter + row
-    // padding).
     padding: const EdgeInsets.fromLTRB(
-      Space.xxxl,
+      Space.xl,
       Space.xxl,
       Space.xl,
-      Space.sm,
+      Space.sm + 2,
     ),
   );
 }
@@ -776,8 +912,8 @@ class AccentFab extends StatelessWidget {
   }
 }
 
-/// Search field for touch layouts (46 px): the same quiet fill and hairline
-/// as [ToolbarSearchField], with a clear button once there is text.
+/// Search field for touch layouts (50 px): a card with a visible outline, and
+/// a clear button once there is text.
 class TouchSearchField extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -823,12 +959,13 @@ class _TouchSearchFieldState extends State<TouchSearchField> {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    const radius = BorderRadius.all(Radius.circular(14));
     final border = OutlineInputBorder(
-      borderRadius: Radii.lgAll,
-      borderSide: BorderSide(color: c.hairline),
+      borderRadius: radius,
+      borderSide: BorderSide(color: c.outline),
     );
     return SizedBox(
-      height: 46,
+      height: 50,
       child: TextField(
         controller: _controller,
         focusNode: widget.focusNode,
@@ -842,7 +979,7 @@ class _TouchSearchFieldState extends State<TouchSearchField> {
         decoration: InputDecoration(
           isDense: true,
           filled: true,
-          fillColor: c.textPrimary.withValues(alpha: 0.045),
+          fillColor: c.card,
           hintText: widget.hintText,
           hintStyle: TextStyle(fontSize: 15, color: c.textTertiary),
           contentPadding: const EdgeInsets.symmetric(horizontal: Space.md),
@@ -860,8 +997,8 @@ class _TouchSearchFieldState extends State<TouchSearchField> {
           border: border,
           enabledBorder: border,
           focusedBorder: OutlineInputBorder(
-            borderRadius: Radii.lgAll,
-            borderSide: BorderSide(color: c.accent, width: 1.5),
+            borderRadius: radius,
+            borderSide: BorderSide(color: c.accent, width: 2),
           ),
         ),
       ),
@@ -925,7 +1062,7 @@ class TouchSegmented<T> extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (s.icon != null) ...[
-                  Icon(s.icon, size: 16, color: on ? c.accent : c.textTertiary),
+                  Icon(s.icon, size: 16, color: on ? c.accentText : c.textTertiary),
                   const SizedBox(width: 6),
                 ],
                 Flexible(
@@ -962,8 +1099,122 @@ class TouchSegmented<T> extends StatelessWidget {
   }
 }
 
-/// Selectable pill for touch filter rows (sort orders, quick filters): a
-/// hairline pill that fills with the soft accent when chosen.
+/// The page tabs of touch layouts: words on a line, the open one underlined
+/// in the accent. Shares the full width equally.
+class TouchTabs<T> extends StatelessWidget {
+  final List<TouchSegment<T>> segments;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  const TouchTabs({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.hairline)),
+      ),
+      child: Row(
+        children: [
+          for (final s in segments)
+            Expanded(
+              child: Semantics(
+                selected: s.value == selected,
+                button: true,
+                child: InkWell(
+                  onTap: () {
+                    if (s.value == selected) return;
+                    HapticFeedback.selectionClick();
+                    onChanged(s.value);
+                  },
+                  child: AnimatedContainer(
+                    duration: Motion.fast,
+                    height: 48,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          width: 3,
+                          color: s.value == selected
+                              ? c.accent
+                              : Colors.transparent,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      s.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: s.value == selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: s.value == selected
+                            ? c.textPrimary
+                            : c.textTertiary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The main action of a touch page, at the end of its title row ("Add",
+/// "Publish", "New"). It never covers the page, unlike a floating button.
+class HeaderPill extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// What a screen reader and the tooltip say, when [label] is short.
+  final String? tooltip;
+
+  const HeaderPill({
+    super.key,
+    this.icon,
+    required this.label,
+    required this.onPressed,
+    this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      shape: const StadiumBorder(),
+      visualDensity: VisualDensity.standard,
+    );
+    return Tooltip(
+      message: tooltip ?? label,
+      child: icon == null
+          ? FilledButton(onPressed: onPressed, style: style, child: text)
+          : FilledButton.icon(
+              onPressed: onPressed,
+              style: style,
+              icon: Icon(icon, size: 20),
+              label: text,
+            ),
+    );
+  }
+}
+
+/// Selectable pill for touch filter rows (sort orders, quick filters): a soft
+/// pill that turns to ink when chosen.
 class TouchChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -977,19 +1228,20 @@ class TouchChip extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? c.selectedFill : Colors.transparent,
-        shape: StadiumBorder(side: BorderSide(color: selected ? c.accent.withValues(alpha: 0.4) : c.hairline)),
+        color: selected ? c.textPrimary : c.fill,
+        shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? c.accent : c.textSecondary,
+                fontSize: 14,
+                height: 1.3,
+                fontWeight: FontWeight.w500,
+                color: selected ? c.surface : c.textPrimary,
               ),
             ),
           ),
@@ -999,8 +1251,8 @@ class TouchChip extends StatelessWidget {
   }
 }
 
-/// Square outlined icon button that sits beside a [TouchSearchField] (tags,
-/// sort, filters): 46 px, hairline, accent when [active].
+/// Square icon button that sits beside a [TouchSearchField] (tags, sort,
+/// filters): 50 px on the quiet fill, accent when [active].
 class TouchFieldButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
@@ -1020,7 +1272,7 @@ class TouchFieldButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    Widget iconWidget = Icon(icon, size: 21, color: active ? c.accent : c.textSecondary);
+    Widget iconWidget = Icon(icon, size: 21, color: active ? c.accentText : c.textSecondary);
     if (badge > 0) {
       iconWidget = Badge(
         label: Text('$badge'),
@@ -1032,15 +1284,12 @@ class TouchFieldButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: active ? c.selectedFill : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: Radii.lgAll,
-          side: BorderSide(color: active ? c.accent.withValues(alpha: 0.4) : c.hairline),
-        ),
+        color: active ? c.selectedFill : c.fill,
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
         child: InkWell(
-          borderRadius: Radii.lgAll,
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
           onTap: onPressed,
-          child: SizedBox(width: 46, height: 46, child: Center(child: iconWidget)),
+          child: SizedBox(width: 50, height: 50, child: Center(child: iconWidget)),
         ),
       ),
     );
@@ -1093,6 +1342,122 @@ class _ClickableState extends State<Clickable> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: widget.builder(context, _hovered || _focused),
+        ),
+      ),
+    );
+  }
+}
+
+/// A form field with its name above it, where it stays readable while typing.
+class LabeledField extends StatelessWidget {
+  final String label;
+  final Widget child;
+  const LabeledField({super.key, required this.label, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.xs + 2),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: context.appColors.textSecondary,
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// A quiet pill with an icon, for adding a line under a list.
+class QuietPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  const QuietPill({super.key, required this.icon, required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 20),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        shape: const StadiumBorder(),
+        elevation: 0,
+        backgroundColor: c.fill,
+        foregroundColor: c.textPrimary,
+        textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// The one main action of a page, pinned to its foot over a hairline.
+class BottomActionBar extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// Shows a small spinner before [label] while the action runs.
+  final bool busy;
+
+  const BottomActionBar({super.key, required this.label, required this.onPressed, this.busy = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: FilledButton(
+                onPressed: busy ? null : onPressed,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 52),
+                  maximumSize: Size.infinite,
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                child: busy
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: c.textTertiary),
+                          ),
+                          const SizedBox(width: Space.md),
+                          Flexible(child: text),
+                        ],
+                      )
+                    : text,
+              ),
+            ),
+          ),
         ),
       ),
     );

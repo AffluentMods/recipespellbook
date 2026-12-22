@@ -75,7 +75,7 @@ void main() {
     // Nothing typed yet: leaving needs no question.
     expect(await guard!(), isTrue);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Soup');
+    await tester.enterText(find.byKey(const Key('recipeTitleField')), 'Soup');
     await tester.pump();
     late bool answer;
     guard().then((v) => answer = v);
@@ -126,7 +126,7 @@ void main() {
     await _settle(tester);
     expect(find.byType(RecipeEditScreen), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Soup');
+    await tester.enterText(find.byKey(const Key('recipeTitleField')), 'Soup');
     await tester.pump();
 
     Future<void> ctrlBracket() async {

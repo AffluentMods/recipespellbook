@@ -973,3 +973,9 @@ final appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
   return info.version;
 });
+
+/// "2.4.0 (71)": what support asks for.
+final appVersionAndBuildProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return info.buildNumber.isEmpty ? info.version : '${info.version} (${info.buildNumber})';
+});

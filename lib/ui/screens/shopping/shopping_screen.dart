@@ -1013,7 +1013,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                                   Icon(
                                     isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
                                     size: 22,
-                                    color: isSelected ? c.accent : c.textTertiary,
+                                    color: isSelected ? c.accentText : c.textTertiary,
                                   ),
                                   const SizedBox(width: Space.lg),
                                   Expanded(
@@ -1113,14 +1113,14 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                     padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
                     child: Row(
                       children: [
-                        Icon(Icons.group_add_outlined, size: 22, color: c.accent),
+                        Icon(Icons.group_add_outlined, size: 22, color: c.accentText),
                         const SizedBox(width: Space.lg),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(l10n.joinLinkTitleList,
-                                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: c.accent)),
+                                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: c.accentText)),
                               Text(l10n.joinLinkListSubtitle,
                                   style: TextStyle(fontSize: 12.5, color: c.textTertiary)),
                             ],
@@ -1498,7 +1498,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                     color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.description_outlined, color: theme.colorScheme.primary),
+                  child: Icon(Icons.description_outlined, color: theme.accentText),
                 ),
                 title: Text(l10n.exportFormattedList),
                 subtitle: Text(l10n.exportFormattedListSubtitle),
@@ -1515,7 +1515,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                     color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.text_snippet_outlined, color: theme.colorScheme.primary),
+                  child: Icon(Icons.text_snippet_outlined, color: theme.accentText),
                 ),
                 title: Text(l10n.exportPlainText),
                 subtitle: Text(l10n.exportPlainTextSubtitle),
@@ -1601,7 +1601,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                     color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.text_snippet_outlined, color: theme.colorScheme.primary),
+                  child: Icon(Icons.text_snippet_outlined, color: theme.accentText),
                 ),
                 title: Text(l10n.shoppingFromText),
                 subtitle: Text(l10n.importFromTextShoppingSubtitle),
@@ -1627,7 +1627,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                     color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.camera_alt_outlined, color: theme.colorScheme.primary),
+                  child: Icon(Icons.camera_alt_outlined, color: theme.accentText),
                 ),
                 title: Text(l10n.shoppingFromPhoto),
                 subtitle: Text(l10n.importFromPhotoOcrSubtitle),
@@ -1839,7 +1839,7 @@ class _ModernHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: Space.xs),
-                          Icon(Icons.expand_more_rounded, color: c.accent),
+                          Icon(Icons.expand_more_rounded, color: c.accentText),
                           // Items waiting in OTHER lists — tap to switch.
                           if (otherListsCount > 0) ...[
                             const SizedBox(width: Space.xs),
@@ -1853,7 +1853,7 @@ class _ModernHeader extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '+${otherListsCount > 99 ? '99+' : otherListsCount}',
-                                  style: TextStyle(color: c.accent, fontSize: 12, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: c.accentText, fontSize: 12, fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ),
@@ -1946,7 +1946,7 @@ class _AddItemField extends StatelessWidget {
             child: Row(
               children: [
                 const SizedBox(width: Space.md),
-                Icon(Icons.add_rounded, size: 22, color: c.accent),
+                Icon(Icons.add_rounded, size: 22, color: c.accentText),
                 const SizedBox(width: Space.sm + 2),
                 Expanded(
                   child: Text(
@@ -2075,7 +2075,7 @@ class _OrderOnlineButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.shopping_cart_outlined,
-                    color: theme.colorScheme.primary, size: 22),
+                    color: theme.accentText, size: 22),
                 const SizedBox(width: 10),
                 Text(l10n.shoppingOrderOnline,
                     style: theme.textTheme.titleMedium
@@ -2882,7 +2882,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
             icon: const Icon(Icons.download_outlined, size: 20),
             label: Text(l10n.importTitle),
             style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.accentText,
             ),
           ),
           const SizedBox(width: 4),
@@ -3203,7 +3203,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.text_snippet_outlined,
-                      color: theme.colorScheme.primary),
+                      color: theme.accentText),
                 ),
                 title: Text(l10n.shoppingFromText),
                 subtitle: Text(l10n.importFromTextShoppingSubtitle),
@@ -3221,7 +3221,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(Icons.camera_alt_outlined,
-                        color: theme.colorScheme.primary),
+                        color: theme.accentText),
                   ),
                   title: Text(l10n.shoppingFromPhoto),
                   subtitle: Text(l10n.importFromPhotoGallerySubtitle),
@@ -3703,7 +3703,7 @@ class _SuggestionTile extends StatelessWidget {
             ),
             IconButton(
               icon: Icon(Icons.add_circle_outline,
-                  color: theme.colorScheme.primary, size: 22),
+                  color: theme.accentText, size: 22),
               visualDensity: VisualDensity.compact,
               onPressed: onAdd,
               tooltip: AppLocalizations.of(context)!.addToList,
@@ -3743,7 +3743,7 @@ class _SuggestionTile extends StatelessWidget {
           text: match,
           style: theme.textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.bold,
-            color: theme.colorScheme.primary,
+            color: theme.accentText,
           ),
         ),
         if (after.isNotEmpty)
@@ -3981,7 +3981,7 @@ class _RecipeGroupedList extends ConsumerWidget {
                     ? null
                     : IconButton(
                         onPressed: () => context.push('/recipe/${recipe.id}'),
-                        icon: Icon(Icons.open_in_new_rounded, size: 17, color: context.appColors.accent),
+                        icon: Icon(Icons.open_in_new_rounded, size: 17, color: context.appColors.accentText),
                         tooltip: AppLocalizations.of(context)!.actionView,
                         visualDensity: VisualDensity.compact,
                       ),
@@ -4259,7 +4259,7 @@ class _ShoppingItemTile extends ConsumerWidget {
                                             '${source.recipeName}$detail',
                                             style: theme.textTheme.bodySmall?.copyWith(
                                               color: source.recipeId.isNotEmpty
-                                                  ? theme.colorScheme.primary
+                                                  ? theme.accentText
                                                   : theme.colorScheme.outline,
                                               decoration: source.recipeId.isNotEmpty
                                                   ? TextDecoration.underline
@@ -4284,7 +4284,7 @@ class _ShoppingItemTile extends ConsumerWidget {
                             child: Text(
                               sources.first.recipeName,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.primary,
+                                color: theme.accentText,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
@@ -4299,7 +4299,7 @@ class _ShoppingItemTile extends ConsumerWidget {
                                 child: Text(
                                   recipe.title,
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.primary,
+                                    color: theme.accentText,
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
@@ -4710,7 +4710,7 @@ class _CheckedSection extends ConsumerWidget {
                 icon: const Icon(Icons.kitchen_outlined, size: 17),
                 label: Text(l10n.shoppingPutAway),
                 style: TextButton.styleFrom(
-                  foregroundColor: context.appColors.accent,
+                  foregroundColor: context.appColors.accentText,
                   textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                   visualDensity: VisualDensity.compact,
                 ),

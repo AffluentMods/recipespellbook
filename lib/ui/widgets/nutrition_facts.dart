@@ -63,7 +63,7 @@ class NutritionSectionTitle extends StatelessWidget {
     return Row(
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 18, color: c.accent),
+          Icon(icon, size: 18, color: c.accentText),
           const SizedBox(width: Space.sm),
         ],
         Expanded(

@@ -119,7 +119,7 @@ class _EmptyCookbookState extends StatelessWidget {
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(color: c.selectedFill, shape: BoxShape.circle),
-                child: Icon(Icons.menu_book_rounded, size: 40, color: c.accent),
+                child: Icon(Icons.menu_book_rounded, size: 40, color: c.accentText),
               ),
               const SizedBox(height: 24),
               Text(

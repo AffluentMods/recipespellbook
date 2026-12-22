@@ -85,7 +85,7 @@ class CookbookUpdateBanner extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.md, Space.md),
             child: Row(
               children: [
-                Icon(Icons.update_rounded, color: c.accent),
+                Icon(Icons.update_rounded, color: c.accentText),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(
@@ -350,7 +350,7 @@ class _CookbookUpdateSheetState extends State<CookbookUpdateSheet> {
       children: [
         if (plan.newName != null || plan.descriptionChanged)
           ListTile(
-            leading: Icon(Icons.edit_note_rounded, color: c.accent),
+            leading: Icon(Icons.edit_note_rounded, color: c.accentText),
             title: Text(l10n.cookbookUpdateNewDetails),
             subtitle: plan.newName != null ? Text(plan.newName!) : null,
           ),
@@ -385,7 +385,7 @@ class _CookbookUpdateSheetState extends State<CookbookUpdateSheet> {
                   children: [
                     ListTile(
                       dense: true,
-                      leading: Icon(Icons.edit_rounded, color: c.accent),
+                      leading: Icon(Icons.edit_rounded, color: c.accentText),
                       title: Text(ch.title),
                       subtitle: Text(l10n.cookbookUpdateYoursDiffers),
                     ),

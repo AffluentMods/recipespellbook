@@ -14,6 +14,9 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/family_invite_sheet.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../widgets/app_controls.dart';
 
 /// Full-screen family management page.
 /// Shows either "Create / Join" if not in a family, or family details + members.
@@ -47,7 +50,9 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.familySharing)),
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(context, l10n.familySharing),
+      bottomNavigationBar: _loading || _info != null ? null : _noFamilyBar(l10n),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _info == null
@@ -62,36 +67,35 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
 
   /// "Share my pantry with the family": everyone who turns it on uses one
   /// pantry. Lists who does.
-  Widget _buildPantryCard(ThemeData theme, FamilyInfo info, String? myUserId) {
+  Widget _buildPantryCard(FamilyInfo info, String? myUserId) {
     final l10n = AppLocalizations.of(context)!;
     final me = info.members.where((m) => m.userId == myUserId).firstOrNull;
     final sharing = [
       for (final m in info.members)
         if (m.sharePantry) m.userId == myUserId ? l10n.familyYou : m.displayName,
     ];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TouchGroup(
+          margin: EdgeInsets.zero,
           children: [
-            SwitchListTile(
-              secondary: const Icon(Icons.kitchen_outlined),
-              title: Text(l10n.familyPantrySwitch),
-              subtitle: Text(l10n.familyPantryHint),
+            TouchSwitchRow(
+              label: l10n.familyPantrySwitch,
+              detail: l10n.familyPantryHint,
               value: me?.sharePantry ?? false,
               onChanged: _pantryBusy || me == null ? null : _setPantrySharing,
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                sharing.isEmpty ? l10n.familyPantryNobody : l10n.familyPantrySharedBy(sharing.join(', ')),
-                style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
-              ),
-            ),
           ],
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
+          child: Text(
+            sharing.isEmpty ? l10n.familyPantryNobody : l10n.familyPantrySharedBy(sharing.join(', ')),
+            style: TextStyle(fontSize: 14, height: 1.35, color: context.appColors.textTertiary),
+          ),
+        ),
+      ],
     );
   }
 
@@ -123,60 +127,120 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
   }
 
   // ════════════════════════════════════════════
-  //  NO FAMILY — Create or Join
+  //  NO FAMILY: create or join
   // ════════════════════════════════════════════
 
   Widget _buildNoFamily(ThemeData theme) {
     final l10n = AppLocalizations.of(context)!;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        // Desktop: the two buttons at a button width, not across the window.
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: Responsive.desktopCap(context, 440)),
-          child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.family_restroom, size: 72, color: theme.colorScheme.primary.withValues(alpha: 0.3)),
-            const SizedBox(height: 24),
-            Text(l10n.familySharing, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(
-              l10n.familySharingDescription,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: theme.colorScheme.outline, fontSize: 15),
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => _showCreateDialog(),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.familyCreate),
+    final c = context.appColors;
+    return Responsive.constrainScrollable(
+      maxWidth: 560,
+      minHorizontal: 0,
+      builder: (_, pad) => ListView(
+        padding: pad + const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xl),
+        children: [
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(20)),
+              child: Image.asset(
+                'assets/images/default_recipes/stuffed_peppers.png',
+                height: 200,
+                width: double.infinity,
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _showJoinDialog(),
-                icon: const Icon(Icons.group_add),
-                label: Text(l10n.familyJoinWithCodeOrLink),
+          ),
+          const SizedBox(height: Space.lg + 2),
+          Text(
+            l10n.familyHeadline,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: 26,
+              height: 1.2,
+              fontWeight: FontWeight.w600,
+              color: c.textPrimary,
+            ),
+          ),
+          const SizedBox(height: Space.xs + 2),
+          Text(l10n.familyPitch, style: TextStyle(fontSize: 16, height: 1.4, color: c.textSecondary)),
+          const SizedBox(height: Space.sm),
+          for (final (icon, text) in [
+            (Icons.menu_book_outlined, l10n.familyPitchCookbooks),
+            (Icons.shopping_basket_outlined, l10n.familyPitchList),
+            (Icons.calendar_today_outlined, l10n.familyPitchPlan),
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.md),
+              child: Row(
+                children: [
+                  Icon(icon, size: 23, color: c.accentText),
+                  const SizedBox(width: Space.lg),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w500, color: c.textPrimary),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+        ],
+      ),
+    );
+  }
+
+  /// Both ways in, at the foot of the page.
+  Widget _noFamilyBar(AppLocalizations l10n) {
+    final c = context.appColors;
+    final code = FilledButton(
+      onPressed: _showJoinDialog,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 52),
+        maximumSize: Size.infinite,
+        elevation: 0,
+        backgroundColor: c.fill,
+        foregroundColor: c.textPrimary,
+      ),
+      child: Text(l10n.familyHaveCode, textAlign: TextAlign.center),
+    );
+    final start = FilledButton(
+      onPressed: _showCreateDialog,
+      style: FilledButton.styleFrom(minimumSize: const Size(0, 52), maximumSize: Size.infinite),
+      child: Text(l10n.familyStart, textAlign: TextAlign.center),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Row(
+                children: [
+                  Expanded(child: code),
+                  const SizedBox(width: Space.md),
+                  Expanded(child: start),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
   // ════════════════════════════════════════════
-  //  FAMILY VIEW — Members, Invite, Settings
+  //  FAMILY VIEW: members, invite, settings
   // ════════════════════════════════════════════
 
   Widget _buildFamilyView(ThemeData theme) {
     final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
     final info = _info!;
     final myUserId = AuthService.instance.currentUser?.id;
     final others = myUserId == null ? info.members : info.otherMembers(myUserId);
@@ -188,264 +252,203 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
         maxWidth: Responsive.desktopCap(context, Responsive.settingsListMaxWidth),
         minHorizontal: 0,
         builder: (_, pad) => ListView(
-        padding: pad + const EdgeInsets.all(16),
+        padding: pad + const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.huge),
         children: [
-          // ── Header ──
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Icon(Icons.family_restroom, size: 28, color: theme.colorScheme.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(info.name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        info.myRole.toUpperCase(),
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: theme.colorScheme.onPrimaryContainer),
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 12),
-                  // Capacity: "3 of 10 members" + how many spots are left.
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: info.maxMembers > 0 ? (info.members.length / info.maxMembers).clamp(0.0, 1.0) : 1,
-                      minHeight: 6,
-                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                      color: info.isFull ? theme.colorScheme.error : theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                        l10n.familyMembersCount(info.members.length, info.maxMembers),
-                        style: TextStyle(color: theme.colorScheme.outline, fontSize: 14),
-                      ),
-                    ),
-                    if (!info.isFull)
-                      Text(
-                        l10n.familySeatsLeft(seatsLeft),
-                        style: TextStyle(color: theme.colorScheme.outline, fontSize: 13),
-                      ),
-                  ]),
-                ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+            child: Text(
+              info.name,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 26,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
+                color: c.textPrimary,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.xs, Space.lg),
+            child: Text(
+              info.isFull
+                  ? l10n.familyMembersCount(info.members.length, info.maxMembers)
+                  : '${l10n.familyMembersCount(info.members.length, info.maxMembers)}, ${l10n.familySeatsLeft(seatsLeft)}',
+              style: TextStyle(fontSize: 15, color: c.textSecondary),
+            ),
+          ),
 
-          // ── Invite Section ── (hidden when full: explain instead)
+          // ── Invite ── (when full: explain instead)
           if (info.isFull)
-            Card(
-              color: theme.colorScheme.errorContainer.withValues(alpha: 0.35),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Icon(Icons.group_off_outlined, color: theme.colorScheme.error),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(l10n.familyFullTitle,
-                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                      ),
-                    ]),
-                    const SizedBox(height: 8),
-                    Text(
-                      info.isOwner
-                          ? l10n.familyFullOwnerBody(info.maxMembers)
-                          : l10n.familyFullMemberBody(info.maxMembers),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                    if (info.isOwner) ...[
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: () => context.push('/upgrade'),
-                          icon: const Icon(Icons.star_outline, size: 18),
-                          label: Text(l10n.upgrade),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+            _card([
+              Text(l10n.familyFullTitle, style: _cardTitle(c)),
+              const SizedBox(height: Space.xs),
+              Text(
+                info.isOwner
+                    ? l10n.familyFullOwnerBody(info.maxMembers)
+                    : l10n.familyFullMemberBody(info.maxMembers),
+                style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
               ),
-            )
+              if (info.isOwner)
+                TextButton(onPressed: () => context.push('/upgrade'), child: Text(l10n.upgrade)),
+            ])
           else
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.familyInvite, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    if (others.isEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(l10n.familyAloneHint,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                    ],
-                    const SizedBox(height: 12),
-                    // The obvious way in: QR code, link, copy and share in one sheet.
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () => showFamilyInviteSheet(context, info),
-                        icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: Text(l10n.familyInviteMember),
-                        style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Code display
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Text(l10n.familyInviteCode,
-                              style: TextStyle(color: theme.colorScheme.outline, fontSize: 13)),
-                          const Spacer(),
-                          Text(
-                            info.inviteCode,
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 3, fontFamily: 'monospace'),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.copy, size: 20),
-                            tooltip: MaterialLocalizations.of(context).copyButtonLabel,
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: info.inviteCode));
-                              AppSnackbar.success(context, l10n.familyCodeCopied);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Expanded(
-                        child: TextButton.icon(
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(text: info.shareLink));
-                            AppSnackbar.success(context, l10n.familyLinkCopied);
-                          },
-                          icon: const Icon(Icons.link, size: 18),
-                          label: Text(l10n.familyCopyLink),
-                        ),
-                      ),
-                      if (info.isOwner)
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () async {
-                              final code = await _family.regenerateInviteCode();
-                              if (code != null) { await _load(); if (mounted) AppSnackbar.success(context, l10n.familyNewCodeGenerated); }
-                            },
-                            child: Text(l10n.familyRegenerateCode),
-                          ),
-                        ),
-                    ]),
-                  ],
+            _card([
+              Text(l10n.familyInvite, style: _cardTitle(c)),
+              if (others.isEmpty) ...[
+                const SizedBox(height: Space.xs),
+                Text(l10n.familyAloneHint, style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary)),
+              ],
+              const SizedBox(height: Space.md),
+              // The obvious way in: QR code, link, copy and share in one sheet.
+              FilledButton(
+                onPressed: () => showFamilyInviteSheet(context, info),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 52),
+                  maximumSize: Size.infinite,
                 ),
+                child: Text(l10n.familyInviteMember),
               ),
-            ),
-          const SizedBox(height: 16),
-
-          // ── Members List ──
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: Space.sm),
+              Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    child: Text(l10n.familyMembers, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(l10n.familyInviteCode, style: TextStyle(fontSize: 15, color: c.textSecondary)),
                   ),
-                  ...info.members.map((member) => ListTile(
-                    leading: CircleAvatar(
-                      backgroundImage: member.avatarUrl != null ? NetworkImage(member.avatarUrl!) : null,
-                      child: member.avatarUrl == null
-                          ? Text(member.displayName.substring(0, 1).toUpperCase())
-                          : null,
+                  Text(
+                    info.inviteCode,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                      fontFamily: 'monospace',
+                      color: c.textPrimary,
                     ),
-                    title: Row(children: [
-                      Flexible(child: Text(member.displayName, overflow: TextOverflow.ellipsis)),
-                      if (member.userId == myUserId)
-                        Text(' (${l10n.familyYou})', style: TextStyle(color: theme.colorScheme.outline)),
-                      if (member.isOwner) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(l10n.familyOwner, style: const TextStyle(fontSize: 10, color: Colors.amber, fontWeight: FontWeight.w600)),
-                        ),
-                      ],
-                    ]),
-                    subtitle: Text(member.email ?? '', style: TextStyle(fontSize: 12, color: theme.colorScheme.outline)),
-                    trailing: info.isAdmin && !member.isOwner && member.userId != myUserId &&
-                            member.userId != _family.currentFamily?.ownerId
-                        ? IconButton(
-                      icon: Icon(Icons.remove_circle_outline, color: theme.colorScheme.error, size: 20),
-                      onPressed: () => _confirmKick(member),
-                    )
-                        : null,
-                  )),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.copy_rounded, size: 20),
+                    tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: info.inviteCode));
+                      AppSnackbar.success(context, l10n.familyCodeCopied);
+                    },
+                  ),
                 ],
               ),
-            ),
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: info.shareLink));
+                      AppSnackbar.success(context, l10n.familyLinkCopied);
+                    },
+                    child: Text(l10n.familyCopyLink),
+                  ),
+                  if (info.isOwner)
+                    TextButton(
+                      onPressed: () async {
+                        final code = await _family.regenerateInviteCode();
+                        if (code == null) return;
+                        await _load();
+                        if (mounted) AppSnackbar.success(context, l10n.familyNewCodeGenerated);
+                      },
+                      child: Text(l10n.familyRegenerateCode),
+                    ),
+                ],
+              ),
+            ]),
+
+          // ── Members ──
+          GroupLabel(
+            l10n.familyMembers,
+            large: true,
+            padding: const EdgeInsets.fromLTRB(Space.xs, Space.xxl, Space.xs, Space.sm + 2),
           ),
-          const SizedBox(height: 16),
+          TouchGroup(
+            margin: EdgeInsets.zero,
+            children: [for (final member in info.members) _memberRow(info, member, myUserId)],
+          ),
+          const SizedBox(height: Space.lg),
 
           // ── Shared pantry ──
-          _buildPantryCard(theme, info, myUserId),
-          const SizedBox(height: 16),
+          _buildPantryCard(info, myUserId),
+          const SizedBox(height: Space.lg),
 
-          // ── Actions ──
-          if (info.isOwner) ...[
-            OutlinedButton.icon(
-              onPressed: () => _showRenameDialog(),
-              icon: const Icon(Icons.edit, size: 18),
-              label: Text(l10n.familyRename),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (info.isOwner)
-            OutlinedButton.icon(
-              onPressed: () => _confirmDelete(),
-              icon: Icon(Icons.delete_forever, size: 18, color: theme.colorScheme.error),
-              label: Text(l10n.familyDelete, style: TextStyle(color: theme.colorScheme.error)),
-              style: OutlinedButton.styleFrom(side: BorderSide(color: theme.colorScheme.error.withValues(alpha: 0.3))),
-            )
-          else
-            OutlinedButton.icon(
-              onPressed: () => _confirmLeave(),
-              icon: Icon(Icons.exit_to_app, size: 18, color: theme.colorScheme.error),
-              label: Text(l10n.familyLeave, style: TextStyle(color: theme.colorScheme.error)),
-              style: OutlinedButton.styleFrom(side: BorderSide(color: theme.colorScheme.error.withValues(alpha: 0.3))),
-            ),
-          const SizedBox(height: 32),
+          TouchGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              if (info.isOwner)
+                TouchRow(title: l10n.familyRename, chevron: false, onTap: _showRenameDialog),
+              TouchRow(
+                title: info.isOwner ? l10n.familyDelete : l10n.familyLeave,
+                destructive: true,
+                chevron: false,
+                onTap: info.isOwner ? _confirmDelete : _confirmLeave,
+              ),
+            ],
+          ),
         ],
       ),
+      ),
+    );
+  }
+
+  TextStyle _cardTitle(AppColors c) =>
+      TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary);
+
+  Widget _card(List<Widget> children) => Material(
+        color: context.appColors.card,
+        borderRadius: Radii.cardAll,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        ),
+      );
+
+  Widget _memberRow(FamilyInfo info, FamilyMemberInfo member, String? myUserId) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
+    final removable =
+        info.isAdmin && !member.isOwner && member.userId != myUserId && member.userId != _family.currentFamily?.ownerId;
+    final email = member.email ?? '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm + 2, Space.sm, Space.sm + 2),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: c.selectedFill,
+            foregroundColor: c.accentText,
+            backgroundImage: member.avatarUrl != null ? NetworkImage(member.avatarUrl!) : null,
+            child: member.avatarUrl == null && member.displayName.isNotEmpty
+                ? Text(member.displayName.characters.first.toUpperCase())
+                : null,
+          ),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  member.userId == myUserId ? '${member.displayName} (${l10n.familyYou})' : member.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.textPrimary),
+                ),
+                if (member.isOwner || email.isNotEmpty)
+                  Text(
+                    [if (member.isOwner) l10n.familyOwnerWord, if (email.isNotEmpty) email].join(', '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, color: c.textTertiary),
+                  ),
+              ],
+            ),
+          ),
+          if (removable)
+            TextButton(
+              onPressed: () => _confirmKick(member),
+              style: TextButton.styleFrom(foregroundColor: c.destructive),
+              child: Text(l10n.actionRemove),
+            ),
+        ],
       ),
     );
   }

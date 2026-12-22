@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -12,9 +11,11 @@ import '../../../services/community_publish_pipeline.dart';
 import '../../../services/community_service.dart';
 import '../../../services/community_update_all.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
-import '../../widgets/community/community_media.dart';
+import '../../widgets/community_image.dart';
 import '../../widgets/community_tag_picker.dart';
 
 // ════════════════════════════════════════════
@@ -35,7 +36,6 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
   bool _loading = true;
   // The last load did not come through.
   bool _loadFailed = false;
-  bool _fabVisible = true;
   List<MyPublication> _pubs = [];
 
   // Changed since published: filled in one publication at a time after
@@ -56,7 +56,6 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
     _load();
     publishProgressNotifier.addListener(_onProgressChange);
     updateAllProgressNotifier.addListener(_onUpdateAllChange);
-    _scrollController.addListener(_onScroll);
   }
 
   @override
@@ -64,18 +63,8 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
     _checkGeneration++;
     publishProgressNotifier.removeListener(_onProgressChange);
     updateAllProgressNotifier.removeListener(_onUpdateAllChange);
-    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    final direction = _scrollController.position.userScrollDirection;
-    if (direction == ScrollDirection.reverse && _fabVisible) {
-      setState(() => _fabVisible = false);
-    } else if (direction == ScrollDirection.forward && !_fabVisible) {
-      setState(() => _fabVisible = true);
-    }
   }
 
   void _onProgressChange() {
@@ -412,32 +401,22 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
     final busy = isUploading || updatingAll;
     final changedCount = _changedCount;
 
-    // Desktop: "Publish" is a header action, not a floating button.
-    final desktop = Responsive.isDesktopLayout(context);
+    final c = context.appColors;
     return Scaffold(
+      backgroundColor: c.surface,
       appBar: AppBar(
-        title: Text(l10n.communityMyPublications),
+        backgroundColor: c.surface,
+        centerTitle: false,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: TouchPageTitle(l10n.communityMyPublications),
         actions: [
-          if (desktop)
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: FilledButton.icon(
-                onPressed: busy ? null : () => context.push('/community/publish').then((_) { if (mounted) _load(); }),
-                icon: Icon(isUploading ? Icons.hourglass_top : Icons.publish, size: 18),
-                label: Text(isUploading ? l10n.communityUploading : l10n.communityPublish),
-              ),
-            ),
+          HeaderPill(
+            label: isUploading ? l10n.communityUploading : l10n.communityPublish,
+            onPressed: busy ? null : () => context.push('/community/publish').then((_) { if (mounted) _load(); }),
+          ),
+          const SizedBox(width: Space.xl),
         ],
       ),
-      floatingActionButton: _fabVisible && !desktop
-          ? FloatingActionButton.extended(
-              onPressed: busy ? null : () => context.push('/community/publish').then((_) { if (mounted) _load(); }),
-              icon: Icon(isUploading ? Icons.hourglass_top : Icons.publish),
-              label: Text(isUploading ? l10n.communityUploading : l10n.communityPublish),
-              backgroundColor: busy ? theme.colorScheme.surfaceContainerHighest : null,
-              foregroundColor: busy ? theme.colorScheme.outline : null,
-            )
-          : null,
       body: Responsive.constrainWidth(context, child: _loading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -453,7 +432,7 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
               onStop: _stopUpdateAll,
               onClose: () => updateAllProgressNotifier.value = null,
             )
-          else if (changedCount > 0)
+          else if (changedCount > 1)
             _UpdateAllBar(
               count: changedCount,
               // Ready once every publication was looked at, so the count
@@ -523,49 +502,27 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
               onRefresh: () async => _load(),
               child: ListView.builder(
                 controller: _scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-                itemCount: _pubs.length + (_pubs.length < 5 ? 1 : 0),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxxl),
+                itemCount: _pubs.length + 1,
                 itemBuilder: (ctx, i) {
-                  if (i < _pubs.length) {
-                    return _PublicationCard(
-                      pub: _pubs[i],
-                      changed: _changes[_pubs[i].id] == PublicationChange.changed,
-                      onUnpublish: () => _confirmUnpublish(_pubs[i]),
-                      onEdit: () => _editPublication(_pubs[i]),
-                      onRepublish: updatingAll ? null : () => _republish(_pubs[i]),
+                  if (i == 0) {
+                    final saves = _pubs.fold<int>(0, (sum, p) => sum + p.downloadCount);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: Space.lg),
+                      child: Text(
+                        l10n.communityPublishedTotal(_pubs.length, l10n.countSaves(saves)),
+                        style: TextStyle(fontSize: 15, color: c.textTertiary),
+                      ),
                     );
                   }
-                  // "Publish another" nudge
-                  return GestureDetector(
-                    onTap: () => context.push('/community/publish'),
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.amber.withValues(alpha: 0.4),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l10n.communityPublishAnotherCookbook,
-                                    style: TextStyle(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface)),
-                                const SizedBox(height: 4),
-                                Text(l10n.communityShareMoreWithCommunity,
-                                    style: TextStyle(fontSize: 13, color: theme.colorScheme.outline)),
-                              ],
-                            ),
-                          ),
-                          Icon(Icons.arrow_forward_ios, size: 14, color: Colors.amber.shade600),
-                        ],
-                      ),
-                    ),
+                  final pub = _pubs[i - 1];
+                  return _PublicationCard(
+                    pub: pub,
+                    changed: _changes[pub.id] == PublicationChange.changed,
+                    onUnpublish: () => _confirmUnpublish(pub),
+                    onEdit: () => _editPublication(pub),
+                    onRepublish: updatingAll ? null : () => _republish(pub),
                   );
                 },
               ),
@@ -663,351 +620,139 @@ class _PublicationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
+    final live = pub.status == 'published';
+    final status = switch (pub.status) {
+      'published' => l10n.publicationStateLive,
+      'removed' => l10n.communityStatusRemoved,
+      _ => l10n.publicationStatePending,
+    };
+    final counts = [
+      pub.isSingleRecipe ? l10n.communityKindRecipe : l10n.countRecipes(pub.recipeCount),
+      l10n.countSaves(pub.downloadCount),
+    ].join(', ');
+    final rated = pub.ratingCount > 0
+        ? l10n.communityRatedShort(pub.averageRating.toStringAsFixed(1))
+        : l10n.publicationNotRated;
+    final quiet = TextStyle(fontSize: 14, height: 1.4, color: c.textTertiary);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.outline.withValues(alpha: 0.35), width: 1),
-      ),
-      color: colors.surfaceRaised,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ── Cover: 16:9, scrim, no text on it (community handoff) ──
-          CommunityMedia.banner(
-            publicationId: pub.id,
-            imagePath: pub.imagePath,
-            memCacheWidth: 900,
-            overlays: [
-              Positioned(
-                top: 10, left: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xA80B0B0C),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        pub.isSingleRecipe ? Icons.restaurant_menu : Icons.menu_book,
-                        size: 12, color: Colors.white,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.md),
+      child: Material(
+        color: c.card,
+        borderRadius: Radii.cardAll,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.xs, Space.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: Radii.lgAll,
+                    child: SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: CommunityImage(
+                        publicationId: pub.id,
+                        imagePath: pub.imagePath,
+                        fit: BoxFit.cover,
+                        flatPlaceholder: true,
+                        memCacheWidth: 240,
+                        memCacheHeight: 240,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        pub.isSingleRecipe ? l10n.communityKindRecipe : l10n.communityKindCookbook,
-                        style: const TextStyle(fontSize: 11, color: Colors.white),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
-          ),
-
-          // ── Content below cover ──
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Title + state chip
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        pub.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 17, height: 1.25,
-                          fontWeight: FontWeight.w600,
-                          color: colors.textPrimary,
+                  const SizedBox(width: Space.md + 2),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          pub.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontSize: 18,
+                                height: 1.25,
+                                fontWeight: FontWeight.w600,
+                                color: c.textPrimary,
+                              ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    _StateChip(status: pub.status),
-                  ],
-                ),
-                const SizedBox(height: 4),
-
-                // Subtitle: last-updated relative time, and a marker when the
-                // local cookbook changed since it was published.
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        l10n.publicationUpdatedAgo(timeago.format(pub.createdAt)),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: colors.textTertiary),
-                      ),
-                    ),
-                    if (changed) ...[
-                      const SizedBox(width: 8),
-                      const _ChangedChip(),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // Stats strip: recipes / saves / rating (Not rated when none).
-                _StatsStrip(pub: pub),
-                const SizedBox(height: 12),
-
-                // Edit (secondary) + Push update (primary), stroked icons only.
-                // Distinct outcomes: Edit changes cookbook details; Push update
-                // republishes the recipe content while keeping stats stable.
-                Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 44,
-                        child: OutlinedButton.icon(
-                          onPressed: onEdit,
-                          icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: Text(l10n.actionEdit),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colors.textPrimary,
-                            side: BorderSide(color: colors.outline),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        const SizedBox(height: 2),
+                        Text(counts, style: quiet),
+                        Text.rich(
+                          TextSpan(
+                            style: quiet,
+                            children: [
+                              TextSpan(text: '$rated, '),
+                              TextSpan(
+                                text: status,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: live
+                                      ? c.positive
+                                      : (pub.status == 'removed' ? c.destructive : c.textSecondary),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
-                    ...[
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: SizedBox(
-                          height: 44,
-                          child: FilledButton.icon(
-                            onPressed: onRepublish,
-                            icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-                            label: Text(l10n.publicationPushUpdate),
-                            style: FilledButton.styleFrom(
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Unpublish: the only destructive control, the only red thing,
-                // and the only one that opens a confirmation.
-                SizedBox(
-                  height: 44,
-                  child: OutlinedButton.icon(
-                    onPressed: onUnpublish,
-                    icon: const Icon(Icons.remove_circle_outline, size: 18),
-                    label: Text(l10n.communityUnpublish),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: colors.destructive,
-                      side: BorderSide(color: colors.destructive.withValues(alpha: 0.38)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        Text(l10n.publicationUpdatedAgo(timeago.format(pub.updatedAt ?? pub.createdAt)), style: quiet),
+                      ],
                     ),
                   ),
-                ),
-
-                // Moderation notice (informational text, not a control)
-                if (pub.status == 'pending_review' || pub.status == 'removed') ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colors.destructive.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      pub.status == 'pending_review'
-                          ? l10n.communityUnderReview
-                          : l10n.communityRemovedByModerator,
-                      style: TextStyle(fontSize: 12, color: colors.destructive),
-                    ),
+                  PopupMenuButton<String>(
+                    tooltip: l10n.moreLabel,
+                    icon: Icon(Icons.more_vert_rounded, color: c.textTertiary),
+                    onSelected: (value) => switch (value) {
+                      'edit' => onEdit(),
+                      'update' => onRepublish?.call(),
+                      _ => onUnpublish(),
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'edit', child: Text(l10n.actionEdit)),
+                      PopupMenuItem(
+                        value: 'update',
+                        enabled: onRepublish != null,
+                        child: Text(l10n.publicationPushUpdate),
+                      ),
+                      // The only one that takes something away; it asks first.
+                      PopupMenuItem(
+                        value: 'unpublish',
+                        child: Text(l10n.communityUnpublish, style: TextStyle(color: c.destructive)),
+                      ),
+                    ],
                   ),
                 ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-
-// ════════════════════════════════════════════
-//  STATS STRIP (recipes / saves / rating)
-// ════════════════════════════════════════════
-
-/// Three cells in a bordered box (community handoff). A missing rating reads
-/// "Not rated", never a dash or a zero.
-class _StatsStrip extends StatelessWidget {
-  final MyPublication pub;
-  const _StatsStrip({required this.pub});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: colors.outline.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            _cell('${pub.recipeCount}', l10n.publicationStatRecipes),
-            _divider(colors),
-            _cell('${pub.downloadCount}', l10n.publicationStatSaves),
-            _divider(colors),
-            pub.ratingCount > 0
-                ? _cell(pub.averageRating.toStringAsFixed(1), l10n.publicationStatRating)
-                : _cell(l10n.publicationNotRated, '', small: true),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _divider(AppColors colors) =>
-      VerticalDivider(width: 1, color: colors.outline.withValues(alpha: 0.35));
-
-  Widget _cell(String value, String label, {bool small = false}) {
-    return Expanded(
-      child: Builder(builder: (context) {
-        final colors = context.appColors;
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                value,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: small ? 13 : 17,
-                  fontWeight: FontWeight.w600,
-                  color: small ? colors.textSecondary : colors.textPrimary,
-                ),
               ),
-              if (label.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(label, style: TextStyle(fontSize: 11, color: colors.textTertiary)),
-              ],
+              if (changed)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.md, right: Space.sm),
+                  child: QuietPill(
+                    icon: Icons.cloud_upload_outlined,
+                    label: l10n.communityPublishLatest,
+                    onPressed: onRepublish,
+                  ),
+                ),
+              if (pub.status == 'pending_review' || pub.status == 'removed')
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.md, right: Space.sm),
+                  child: Text(
+                    pub.status == 'pending_review' ? l10n.communityUnderReview : l10n.communityRemovedByModerator,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.4,
+                      color: pub.status == 'removed' ? c.destructive : c.textSecondary,
+                    ),
+                  ),
+                ),
             ],
           ),
-        );
-      }),
-    );
-  }
-}
-
-// ════════════════════════════════════════════
-//  STATE CHIP (status ramp: green live, grey pending/draft)
-// ════════════════════════════════════════════
-
-/// Status gets its own ramp (community handoff): green means live, grey means
-/// pending. Orange is never a status. Fixed colours across themes so a status
-/// reads the same everywhere.
-class _StateChip extends StatelessWidget {
-  final String status;
-  const _StateChip({required this.status});
-
-  static const _liveBg = Color(0x295F8F5C);
-  static const _liveBorder = Color(0x575F8F5C);
-  static const _liveText = Color(0xFF8FC98B);
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-
-    late final Color bg, border, text;
-    late final String label;
-    switch (status) {
-      case 'published':
-        bg = _liveBg; border = _liveBorder; text = _liveText;
-        label = l10n.publicationStateLive;
-        break;
-      case 'removed':
-        bg = colors.destructive.withValues(alpha: 0.14);
-        border = colors.destructive.withValues(alpha: 0.34);
-        text = colors.destructive;
-        label = l10n.communityStatusRemoved;
-        break;
-      default:
-        bg = colors.surfaceHigh;
-        border = colors.outline.withValues(alpha: 0.4);
-        text = colors.textSecondary;
-        label = l10n.publicationStatePending;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 6, height: 6,
-              decoration: BoxDecoration(color: text, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Text(label,
-              style: TextStyle(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600,
-                  color: text, letterSpacing: 0.3)),
-        ],
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════
-//  CHANGED SINCE PUBLISHED
-// ════════════════════════════════════════════
-
-/// Small marker on a row whose local cookbook changed since it was published.
-/// Neutral like the pending chip; the accent dot ties it to Push update.
-class _ChangedChip extends StatelessWidget {
-  const _ChangedChip();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: colors.surfaceHigh,
-        border: Border.all(color: colors.outline.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 6, height: 6,
-              decoration: BoxDecoration(color: colors.accent, shape: BoxShape.circle)),
-          const SizedBox(width: 5),
-          Text(
-            l10n.publicationChanged,
-            style: TextStyle(fontSize: 11, height: 1.4, fontWeight: FontWeight.w600, color: colors.textSecondary),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1059,7 +804,7 @@ class _UpdateAllBar extends StatelessWidget {
 
     final text = Row(
       children: [
-        Icon(Icons.edit_note, size: 20, color: colors.accent),
+        Icon(Icons.edit_note, size: 20, color: colors.accentText),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -1079,12 +824,11 @@ class _UpdateAllBar extends StatelessWidget {
     );
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.sm),
+      padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
-        color: colors.surfaceRaised,
-        border: Border.all(color: colors.outline.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(12),
+        color: colors.card,
+        borderRadius: Radii.cardAll,
       ),
       child: desktop
           ? Row(
@@ -1228,7 +972,7 @@ class _UpdateAllPanel extends StatelessWidget {
             Icon(
               s.stopped || s.stopReason != null ? Icons.info_outline : Icons.check_circle_outline,
               size: 20,
-              color: s.failed.isEmpty ? colors.accent : colors.destructive,
+              color: s.failed.isEmpty ? colors.accentText : colors.destructive,
             ),
             const SizedBox(width: 10),
             Expanded(

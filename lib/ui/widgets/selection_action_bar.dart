@@ -270,7 +270,7 @@ class _DesktopSelectionToolbar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: c.accent,
+                      color: c.accentText,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

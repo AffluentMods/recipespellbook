@@ -15,10 +15,13 @@ import '../../../providers/database_provider.dart';
 import '../../../services/bulk_nutrition_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../shell/shell_navigation.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/bulk_nutrition_sheet.dart';
 import '../../widgets/cookbook_pdf_sheet.dart';
 import '../../widgets/leave_cookbook_dialog.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -235,26 +238,31 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
       );
     }
 
+    final c = context.appColors;
     return Scaffold(
+      backgroundColor: c.surface,
       appBar: AppBar(
-        title: Text(_isEditing ? l10n.editCookbook : l10n.newCookbook),
+        backgroundColor: c.surface,
+        centerTitle: false,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: TouchPageTitle(_isEditing ? l10n.editCookbook : l10n.newCookbook),
         actions: [
-          if (_isEditing)
-            IconButton(
-              icon: Icon(Icons.delete, color: theme.colorScheme.error),
-              onPressed: _delete,
-            ),
           FilledButton(
             onPressed: _isSaving ? null : _save,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              shape: const StadiumBorder(),
+            ),
             child: _isSaving
-                ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-            )
+                ? SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: c.onAccent),
+                  )
                 : Text(l10n.actionSave),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Space.xl),
         ],
       ),
       body: Form(
@@ -264,146 +272,105 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
           maxWidth: Responsive.desktopCap(context, Responsive.settingsListMaxWidth),
           minHorizontal: 0,
           builder: (_, pad) => ListView(
-          padding: pad + const EdgeInsets.all(16),
-          children: [
-            // Cover image
-            Center(
-              child: GestureDetector(
-                onTap: _pickImage,
-                child: Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                      width: 2,
-                      strokeAlign: BorderSide.strokeAlignInside,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: _imagePath != null
-                      ? Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      buildFileImage(
-                        _imagePath!,
-                        fit: BoxFit.cover,
-                        errorWidget: _imagePlaceholder(theme, l10n),
-                      ),
-                      Positioned(
-                        bottom: 8,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface.withValues(alpha: 0.9),
-                            shape: BoxShape.circle,
+            padding: pad + const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxxl),
+            children: [
+              // Cover image
+              Material(
+                color: c.fill,
+                borderRadius: Radii.cardAll,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: _pickImage,
+                  child: SizedBox(
+                    height: 200,
+                    child: _imagePath == null
+                        ? _imagePlaceholder(theme, l10n)
+                        : Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              buildFileImage(
+                                _imagePath!,
+                                fit: BoxFit.cover,
+                                errorWidget: _imagePlaceholder(theme, l10n),
+                              ),
+                              PositionedDirectional(
+                                start: Space.md,
+                                bottom: Space.md,
+                                child: QuietPill(
+                                  icon: Icons.photo_camera_outlined,
+                                  label: l10n.editChangeCover,
+                                  onPressed: _pickImage,
+                                ),
+                              ),
+                            ],
                           ),
-                          child: Icon(Icons.edit, size: 20, color: theme.colorScheme.primary),
-                        ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.xl),
+              LabeledField(
+                label: l10n.cookbookNameLabel,
+                child: TextFormField(
+                  controller: _nameController,
+                  decoration: InputDecoration(hintText: l10n.cookbookNameHint),
+                  textCapitalization: TextCapitalization.words,
+                  validator: (value) =>
+                      value == null || value.trim().isEmpty ? l10n.cookbookNameRequired : null,
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+              LabeledField(
+                label: l10n.cookbookDescriptionLabel,
+                child: TextFormField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(hintText: l10n.cookbookDescriptionHint),
+                  minLines: 1,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+              ),
+              if (_isEditing) ...[
+                const SizedBox(height: Space.xl),
+                TouchGroup(
+                  margin: EdgeInsets.zero,
+                  children: [
+                    FutureBuilder<int>(
+                      future: ref.read(recipeDaoProvider).getRecipeCountForCookbook(widget.cookbookId!),
+                      builder: (context, snapshot) => TouchRow(
+                        icon: Icons.restaurant_menu_rounded,
+                        title: l10n.recipeCount(snapshot.data ?? 0),
                       ),
-                    ],
-                  )
-                      : _imagePlaceholder(theme, l10n),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                l10n.tapToAddCoverImage,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // Name field
-            TextFormField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: l10n.cookbookNameLabel,
-                hintText: l10n.cookbookNameHint,
-              ),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.cookbookNameRequired;
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 16),
-
-            // Description field
-            TextFormField(
-              controller: _descriptionController,
-              decoration: InputDecoration(
-                labelText: l10n.cookbookDescriptionLabel,
-                hintText: l10n.cookbookDescriptionHint,
-                alignLabelWithHint: true,
-              ),
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-
-            const SizedBox(height: 32),
-
-            // Recipe count (if editing)
-            if (_isEditing) ...[
-              FutureBuilder<int>(
-                future: ref.read(recipeDaoProvider).getRecipeCountForCookbook(widget.cookbookId!),
-                builder: (context, snapshot) {
-                  final count = snapshot.data ?? 0;
-                  return Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.restaurant_menu, color: theme.colorScheme.primary),
-                        const SizedBox(width: 12),
-                        Text(
-                          l10n.recipeCount(count),
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              if (_cookbook != null && canCalculateNutritionIn(_cookbook!)) ...[
-                const SizedBox(height: 12),
-                ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  tileColor: theme.colorScheme.surfaceContainerHighest,
-                  leading: Icon(Icons.calculate_outlined, color: theme.colorScheme.primary),
-                  title: Text(l10n.bulkNutritionAction),
-                  subtitle: Text(l10n.bulkNutritionCookbookSubtitle),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showBulkNutritionSheet(context, ref, cookbook: _cookbook),
+                    if (_cookbook != null && canCalculateNutritionIn(_cookbook!))
+                      TouchRow(
+                        icon: Icons.calculate_outlined,
+                        title: l10n.bulkNutritionAction,
+                        subtitle: l10n.bulkNutritionCookbookSubtitle,
+                        onTap: () => showBulkNutritionSheet(context, ref, cookbook: _cookbook),
+                      ),
+                    if (_cookbook != null)
+                      TouchRow(
+                        icon: Icons.picture_as_pdf_outlined,
+                        title: l10n.cookbookPdfAction,
+                        subtitle: l10n.cookbookPdfSubtitle,
+                        onTap: () => showCookbookPdfSheet(context, ref, cookbook: _cookbook!),
+                      ),
+                  ],
                 ),
-              ],
-              if (_cookbook != null) ...[
-                const SizedBox(height: 12),
-                ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  tileColor: theme.colorScheme.surfaceContainerHighest,
-                  leading: Icon(Icons.picture_as_pdf_outlined, color: theme.colorScheme.primary),
-                  title: Text(l10n.cookbookPdfAction),
-                  subtitle: Text(l10n.cookbookPdfSubtitle),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showCookbookPdfSheet(context, ref, cookbook: _cookbook!),
+                const SizedBox(height: Space.xl),
+                Center(
+                  child: TextButton(
+                    onPressed: _delete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: c.destructive,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    child: Text(l10n.cookbookDelete),
+                  ),
                 ),
               ],
             ],
-          ],
-        ),
+          ),
         ),
       ),
     );

@@ -293,11 +293,10 @@ class _CookbookSwitcher extends ConsumerWidget {
             Space.xs + 2,
           ),
           child: Text(
-            l10n.sidebarSwitchCookbook.toUpperCase(),
+            l10n.sidebarSwitchCookbook,
             style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
               color: c.textTertiary,
             ),
           ),
@@ -306,7 +305,7 @@ class _CookbookSwitcher extends ConsumerWidget {
           MenuItemButton(
             leadingIcon: _CookbookThumb(cookbook: cb, size: 22),
             trailingIcon: cb.id == selectedId
-                ? Icon(Icons.check_rounded, size: 16, color: c.accent)
+                ? Icon(Icons.check_rounded, size: 16, color: c.accentText)
                 : null,
             style: _menuItemStyle(c),
             onPressed: () {
@@ -587,13 +586,13 @@ class _AccountRow extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: c.accent,
+                      color: c.accentText,
                     ),
                   )
                 : Icon(
                     Icons.person_outline_rounded,
                     size: 16,
-                    color: c.accent,
+                    color: c.accentText,
                   )),
     );
 

@@ -254,7 +254,7 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    count == null ? widget.cookbook.name : '${widget.cookbook.name} · ${l10n.recipeCount(count)}',
+                    count == null ? widget.cookbook.name : '${widget.cookbook.name}, ${l10n.recipeCount(count)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
@@ -372,7 +372,7 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
     Widget action(IconData icon, String label, void Function(BuildContext tileContext) onTap) => Builder(
           builder: (tileContext) => ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
-            leading: Icon(icon, color: c.accent),
+            leading: Icon(icon, color: c.accentText),
             title: Text(label),
             enabled: !_busy,
             onTap: () => onTap(tileContext),
@@ -388,7 +388,7 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.check_circle_rounded, color: c.accent),
+              Icon(Icons.check_circle_rounded, color: c.accentText),
               const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
@@ -400,7 +400,7 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${l10n.recipeCount(pdf.recipeCount)} · ${l10n.cookbookPdfPages(pdf.pageCount)} · $size',
+                      '${l10n.recipeCount(pdf.recipeCount)}, ${l10n.cookbookPdfPages(pdf.pageCount)}, $size',
                       style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
                     ),
                     if (pdf.leftOut.isNotEmpty) ...[

@@ -35,7 +35,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$sections セクション',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0、$_temp1';
   }
 
   @override
@@ -6599,7 +6599,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount件のレシピ · $downloadCountダウンロード · $timeAgo';
+    return '$recipeCount件のレシピ、$downloadCountダウンロード、$timeAgo';
   }
 
   @override
@@ -6695,10 +6695,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hintNotes => 'ヒント、バリエーション、保存方法...';
 
   @override
-  String get pinchToZoomCropped => 'ピンチでズーム · トリミング部分が保存されます';
+  String get pinchToZoomCropped => 'ピンチでズーム。トリミング部分が保存されます';
 
   @override
-  String get pinchToZoomOrUseAsIs => 'ピンチでズームしてトリミング · またはそのまま使用';
+  String get pinchToZoomOrUseAsIs => 'ピンチでズームしてトリミング。またはそのまま使用';
 
   @override
   String get savingLabel => '保存中...';
@@ -6755,7 +6755,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get instructionsAddStepsGuide => 'レシピのガイドとなるステップを追加';
 
   @override
-  String get pinchToZoomPreview => 'ピンチでズーム · 写真の仕上がりプレビュー';
+  String get pinchToZoomPreview => 'ピンチでズーム。写真の仕上がりプレビュー';
 
   @override
   String ingredientCount(int count) {
@@ -8774,7 +8774,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareFamilyShare => 'ファミリー共有';
 
   @override
-  String get shareFamilySyncSubtitle => 'リアルタイム同期 · メンバーごとの権限';
+  String get shareFamilySyncSubtitle => 'リアルタイム同期、メンバーごとの権限';
 
   @override
   String get shareFamilyCreateJoin => '共有するには家族を作成または参加してください';
@@ -9103,7 +9103,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro、$tier';
   }
 
   @override
@@ -9493,7 +9493,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name · $countレシピ';
+    return '$name、$countレシピ';
   }
 
   @override
@@ -9746,7 +9746,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unlockPremium => 'プレミアムを解除';
 
   @override
-  String get oneTimePurchaseDesc => '一回払い · 永久にあなたのもの · サブスクなし';
+  String get oneTimePurchaseDesc => '一回払い、永久にあなたのもの、サブスクなし';
 
   @override
   String get viewPlansPrice => 'プランを見る：\$6.99';
@@ -10080,7 +10080,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPricePremium => '\$6.99';
 
   @override
-  String get paywallSublinePremium => '一回払い · ずっとあなたのもの';
+  String get paywallSublinePremium => '一回払い、ずっとあなたのもの';
 
   @override
   String get paywallFeatureCloudSync => 'デバイス間クラウド同期';
@@ -10095,7 +10095,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPlanFamily => 'ファミリー';
 
   @override
-  String get paywallSublineFamily => '一回払い · 30人でシェア';
+  String get paywallSublineFamily => '一回払い、30人でシェア';
 
   @override
   String get paywallFeatureEverythingPremium => 'プレミアムのすべて';
@@ -13243,10 +13243,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => 'データベースにありません';
 
   @override
-  String get shoppingSharedCanTick => '共有リスト · アイテムにチェックは付けられますが、追加や削除はできません';
+  String get shoppingSharedCanTick => '共有リスト：アイテムにチェックは付けられますが、追加や削除はできません';
 
   @override
-  String get shoppingSharedViewOnly => '共有リスト · 閲覧のみ';
+  String get shoppingSharedViewOnly => '共有リスト：閲覧のみ';
 
   @override
   String shoppingImportedItems(int count) {
@@ -13357,7 +13357,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeSectionShoppingList => '買い物リスト';
 
   @override
-  String get homeSectionShoppingListDesc => 'まだ買うもの。タップでチェックできます';
+  String get homeSectionShoppingListDesc => 'まだ買うものの数';
 
   @override
   String get homeSectionWhatCanIMakeDesc => 'パントリーで作れるレシピの数';
@@ -13381,7 +13381,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeSectionCookbooksDesc => 'レシピ本の棚。タップで切り替え';
 
   @override
-  String get homeSectionCravingDesc => 'あいさつの横にある、気分に合うレシピを提案するボタン';
+  String get homeSectionCravingDesc => '気分に合うレシピを提案します';
 
   @override
   String get homeSectionGuides => 'ガイドのヒント';
@@ -13577,4 +13577,417 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get translationFailed => 'レシピを翻訳できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String recipeTimePrep(String time) {
+    return '下準備 $time';
+  }
+
+  @override
+  String recipeTimeCook(String time) {
+    return '調理 $time';
+  }
+
+  @override
+  String get cookingNextStep => '次の手順';
+
+  @override
+  String cookingUpNext(String step) {
+    return '次: $step';
+  }
+
+  @override
+  String get homeChangeMeal => '食事を変更';
+
+  @override
+  String get homeStartCooking => '調理を始める';
+
+  @override
+  String get yesterday => '昨日';
+
+  @override
+  String get browseShowEmpty => '空の項目も表示';
+
+  @override
+  String get browseHideEmpty => '空の項目を隠す';
+
+  @override
+  String get uncategorizedHint => '候補をタップするとレシピを分類できます。';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count、使用中';
+  }
+
+  @override
+  String get searchInPantry => '手持ちの食材で';
+
+  @override
+  String get addSheetPhoto => 'ページや写真を読み取る';
+
+  @override
+  String get addSheetPhotoSub => '印刷でも手書きでも';
+
+  @override
+  String get addSheetText => 'レシピの文章を貼り付ける';
+
+  @override
+  String get addSheetTextSub => 'メモ、メール、チャットから';
+
+  @override
+  String get addSheetFile => 'ファイルを読み込む';
+
+  @override
+  String get addSheetFileSub => '別のレシピアプリやバックアップから';
+
+  @override
+  String get addSheetWrite => '自分で書く';
+
+  @override
+  String get addSheetPaste => '貼り付け';
+
+  @override
+  String get editChangePhoto => '写真を変更';
+
+  @override
+  String get editChangeCover => '表紙を変更';
+
+  @override
+  String get addBarIngredient => '材料';
+
+  @override
+  String get addBarStep => '手順';
+
+  @override
+  String get stepPhoto => '写真';
+
+  @override
+  String get editAllAsText => 'すべてをテキストで編集';
+
+  @override
+  String countFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'フォロワー$count人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedBy(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '評価 $rating（$count人）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedShort(String rating) {
+    return '評価 $rating';
+  }
+
+  @override
+  String communityPublishedTotal(int count, String saves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '公開中 $count件、合計 $saves',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communityPublishLatest => '最新の変更を公開';
+
+  @override
+  String get communityChooseSome => '選んで保存';
+
+  @override
+  String communitySaveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のレシピをすべて保存',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communitySaveToMine => '自分のレシピに保存';
+
+  @override
+  String communityPublishStep(int current, int total) {
+    return 'ステップ $current/$total。';
+  }
+
+  @override
+  String get communityPublishPick => '共有するレシピ本を選んでください。';
+
+  @override
+  String get communityPublishCheck => '表示内容を確認してください。';
+
+  @override
+  String communityReadyToPublish(String recipes) {
+    return '$recipes、公開できます';
+  }
+
+  @override
+  String get communityNeedsMore => 'レシピが足りません';
+
+  @override
+  String communityNeedsMoreHint(int count) {
+    return 'レシピ本には$count件以上必要です。';
+  }
+
+  @override
+  String communityAddMore(int count) {
+    return 'あと$count件追加';
+  }
+
+  @override
+  String get communityPublishSnapshot => '今の内容のコピーが共有されます。変更は後から公開できます。';
+
+  @override
+  String get settingsGroupLook => '外観と文字';
+
+  @override
+  String get settingsGroupLookSub => 'テーマ、文字サイズ、言語';
+
+  @override
+  String get settingsGroupRecipesSub => '単位、材料、栄養';
+
+  @override
+  String get settingsGroupPlanningSub => '売り場、パントリー、リマインダー';
+
+  @override
+  String get settingsGroupLabels => 'タグとカテゴリ';
+
+  @override
+  String get settingsGroupLabelsSub => 'レシピの分類方法';
+
+  @override
+  String get settingsGroupData => 'バックアップとデータ';
+
+  @override
+  String get settingsGroupDataSub => '書き出し、移行、ゴミ箱';
+
+  @override
+  String get settingsAllergiesNone => '未設定';
+
+  @override
+  String get convertUnitsSub => 'レシピが別の単位系を使っているとき';
+
+  @override
+  String get importUpdateTitle => '読み込んで既存のものを更新';
+
+  @override
+  String get importUpdateSub => '一致する料理本とレシピを更新し、新しいものを追加します';
+
+  @override
+  String get getPremium => 'プレミアムを入手';
+
+  @override
+  String get premiumOnceNote => '一度だけのお支払い、サブスクなし';
+
+  @override
+  String get premiumPitch => 'プレミアムなら、レシピをすべての端末で同期し、家族と共有できます。';
+
+  @override
+  String get trashIntro => '期限が過ぎると、レシピは完全に削除されます。';
+
+  @override
+  String get allergyIntro => '避けたいものを選んでください。含まれるレシピに警告が表示されます。';
+
+  @override
+  String get allergyCheckLabel => '警告は材料名から判断するため、見落とすことがあります。必ず表示ラベルを確認してください。';
+
+  @override
+  String get themeOthers => 'ほかのテーマ';
+
+  @override
+  String get themeMakeOwn => '自分のテーマを作る';
+
+  @override
+  String get themeMatchDevice => '端末に合わせる';
+
+  @override
+  String get moreBringIn => 'レシピを取り込む';
+
+  @override
+  String get moreSharingHelp => '共有とヘルプ';
+
+  @override
+  String get substitutionsShort => '代用食材';
+
+  @override
+  String get aboutWhatsNew => '新機能';
+
+  @override
+  String get autoConvertTitle => '単位を自動で変換';
+
+  @override
+  String get restoreAPurchase => '購入を復元';
+
+  @override
+  String get accountFollowersRow => 'フォロワー';
+
+  @override
+  String get premiumHeadline => 'あなたのレシピを、すべてのデバイスで';
+
+  @override
+  String premiumPayOnce(String price) {
+    return '$priceの一回払い。定期購入はありません。';
+  }
+
+  @override
+  String get premiumFreeStays => 'レシピの無制限保存は、どちらでも無料のままです。';
+
+  @override
+  String get familyHeadline => 'ひとつのキッチンを、みんなのスマホで';
+
+  @override
+  String get familyPitch => '最大30人。すべてが常に同じ状態に保たれます。';
+
+  @override
+  String get familyPitchCookbooks => '共有のレシピブック';
+
+  @override
+  String get familyPitchList => 'ひとつの買い物リスト';
+
+  @override
+  String get familyPitchPlan => '同じ献立';
+
+  @override
+  String get familyHaveCode => 'コードがある';
+
+  @override
+  String get familyStart => 'ファミリーを作る';
+
+  @override
+  String get familyOwnerWord => 'オーナー';
+
+  @override
+  String get helpSearchHint => '何にお困りですか？';
+
+  @override
+  String get helpGetInTouch => 'お問い合わせ';
+
+  @override
+  String get helpEmailUs => 'メールを送る';
+
+  @override
+  String get helpReportProblem => '問題を報告';
+
+  @override
+  String get helpSuggest => '提案する';
+
+  @override
+  String get helpSeeAll => 'すべての質問を見る';
+
+  @override
+  String get helpImportSocial => 'InstagramやTikTokから取り込む';
+
+  @override
+  String get helpMoveDevice => '新しいスマホにレシピを移す';
+
+  @override
+  String get transferMoveTitle => '別のデバイスに移す';
+
+  @override
+  String get transferOnceNote => 'レシピ、レシピブック、献立を一度だけコピーします。';
+
+  @override
+  String get transferThisHas => 'このデバイスにレシピがある';
+
+  @override
+  String get transferThisHasSub => 'もう一方のためのコードを表示します';
+
+  @override
+  String get transferThisNew => 'これが新しいデバイス';
+
+  @override
+  String get transferThisNewSub => 'コードを入力またはスキャン';
+
+  @override
+  String get transferThisNewSubTyped => 'もう一方のコードを入力';
+
+  @override
+  String get transferStepNote => '常に同じ状態に保ちたい場合は、プレミアム同期をご利用ください。';
+
+  @override
+  String get guidesFastest => 'いちばん早い方法';
+
+  @override
+  String get guidesFastestBody => 'どこでもレシピを開き、共有をタップしてRecipe Spellbookを選びます。';
+
+  @override
+  String get guidesSocial => 'SNSアプリ';
+
+  @override
+  String get guidesElse => 'その他';
+
+  @override
+  String get isbnScanBack => '裏表紙をスキャン';
+
+  @override
+  String get isbnFitFrame => 'バーコードを枠内に合わせてください';
+
+  @override
+  String get isbnTypeInstead => '番号を入力する';
+
+  @override
+  String get flashLabel => 'ライト';
+
+  @override
+  String get nutritionExample => '例：1人分あたり';
+
+  @override
+  String get nutritionChartRow => 'グラフ';
+
+  @override
+  String get nutritionColorsRow => '色';
+
+  @override
+  String get nutritionShownRow => '表示する栄養素';
+
+  @override
+  String get nutritionFillTitle => '未入力の栄養情報を補う';
+
+  @override
+  String get nutritionFillSub => 'すべてのレシピが対象';
+
+  @override
+  String substitutionsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほか$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pantryCookNeed(String items) {
+    return '足りないもの：$items';
+  }
+
+  @override
+  String pantryCookNeedMore(String items, int count) {
+    return '$items、ほか$count点';
+  }
+
+  @override
+  String get pantryCookHaveThis => '持っています';
+
+  @override
+  String get pantryCookDetails => '必要なものを見る';
+
+  @override
+  String get plannerSetTime => '時刻を設定';
+
+  @override
+  String get settingsLightOrDark => 'ライト / ダーク';
 }

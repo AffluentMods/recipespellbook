@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/family_service.dart';
 import '../../utils/invite_link_parser.dart';
+import '../../theme/app_colors.dart';
 
 /// Where the dialog was opened from — only changes the title, and how a bare
 /// code is interpreted (on the Family screen a code is a family code).
@@ -146,7 +147,7 @@ class _JoinWithLinkDialogState extends State<_JoinWithLinkDialog> {
     final theme = Theme.of(context);
     return AlertDialog(
       scrollable: true,
-      icon: Icon(Icons.group_add_outlined, color: theme.colorScheme.primary),
+      icon: Icon(Icons.group_add_outlined, color: theme.accentText),
       title: Text(_title(l10n)),
       content: SizedBox(
         width: 420,

@@ -13,6 +13,7 @@ import 'app_snackbar.dart';
 import 'planned_servings_stepper.dart';
 import 'recipe_cards.dart' show servingsLabel;
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 // TODO: Kitchen Buddy hidden for now
 // import 'kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -213,7 +214,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
             // Header
             Row(
               children: [
-                Icon(Icons.calendar_month, color: theme.colorScheme.primary),
+                Icon(Icons.calendar_month, color: theme.accentText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -240,7 +241,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.restaurant, size: 20, color: theme.colorScheme.primary),
+                  Icon(Icons.restaurant, size: 20, color: theme.accentText),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -271,7 +272,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_today, size: 20, color: theme.colorScheme.primary),
+                    Icon(Icons.calendar_today, size: 20, color: theme.accentText),
                     const SizedBox(width: 12),
                     Text(_formatDate(_selectedDate), style: theme.textTheme.bodyLarge),
                     const Spacer(),
@@ -349,7 +350,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.schedule, size: 18, color: theme.colorScheme.primary),
+                    Icon(Icons.schedule, size: 18, color: theme.accentText),
                     const SizedBox(width: 8),
                     Text(
                       _selectedTime.format(context),

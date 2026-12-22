@@ -12,6 +12,9 @@ import '../../../services/transfer_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/scanner_error_view.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../widgets/app_controls.dart';
 
 /// One-time device transfer screen for free users.
 ///
@@ -33,10 +36,6 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
 
   static bool get _isDesktop => isDesktop;
 
-  static String _targetDevice(AppLocalizations l10n) =>
-      _isDesktop ? l10n.transferDeviceMobileApp : l10n.transferDeviceDesktop;
-  static String _currentDevice(AppLocalizations l10n) =>
-      _isDesktop ? l10n.transferDeviceDesktop : l10n.transferDeviceThisDevice;
 
   // SEND state
   String? _transferCode;
@@ -69,10 +68,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.transferTitle),
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(
+        context,
+        l10n.transferMoveTitle,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () {
             if (_step == 0) {
               Navigator.pop(context);
@@ -105,81 +107,37 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   // ════════════════════════════════════════════════════════════════
 
   Widget _buildModePicker(ThemeData theme, AppLocalizations l10n) {
-    // Scrolls when the screen is too short for it: on a phone held sideways
-    // the second card was below the edge and could not be reached. With
-    // room to spare the column still fills the height, banner at the bottom.
-    return LayoutBuilder(
+    final c = context.appColors;
+    // The switcher centres a page shorter than the screen; this one starts
+    // at the top.
+    return Align(
       key: const ValueKey('picker'),
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: IntrinsicHeight(child: _buildModeCards(theme, l10n)),
+      alignment: Alignment.topCenter,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.transferOnceNote, style: TextStyle(fontSize: 16, height: 1.4, color: c.textPrimary)),
+            const SizedBox(height: Space.lg + 2),
+            _ModeCard(
+              icon: Icons.upload_rounded,
+              title: l10n.transferThisHas,
+              subtitle: l10n.transferThisHasSub,
+              onTap: _startSend,
+            ),
+            const SizedBox(height: Space.md + 2),
+            _ModeCard(
+              icon: Icons.download_rounded,
+              title: l10n.transferThisNew,
+              // "or scan it" only where there is a camera to scan with.
+              subtitle: supportsCamera ? l10n.transferThisNewSub : l10n.transferThisNewSubTyped,
+              onTap: () => setState(() => _step = 2),
+            ),
+            const SizedBox(height: Space.lg),
+            Text(l10n.transferStepNote, style: TextStyle(fontSize: 15, height: 1.4, color: c.textTertiary)),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildModeCards(ThemeData theme, AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          const SizedBox(height: 24),
-          Icon(Icons.swap_horiz_rounded, size: 64, color: theme.colorScheme.primary),
-          const SizedBox(height: 20),
-          Text(
-            l10n.transferYourRecipes,
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.transferExplanation(_currentDevice(l10n), _targetDevice(l10n)),
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 40),
-          _ModeCard(
-            icon: Icons.upload_rounded,
-            title: l10n.transferSendFrom(_currentDevice(l10n)),
-            subtitle: l10n.transferSendSubtitle(_targetDevice(l10n)),
-            color: theme.colorScheme.primary,
-            theme: theme,
-            onTap: _startSend,
-          ),
-          const SizedBox(height: 16),
-          _ModeCard(
-            icon: Icons.download_rounded,
-            title: l10n.transferReceiveOn(_currentDevice(l10n)),
-            // "or scan QR" only where there is a camera to scan with.
-            subtitle: supportsCamera ? l10n.transferReceiveSubtitle : l10n.transferEnterCode,
-            color: theme.colorScheme.tertiary,
-            theme: theme,
-            onTap: () => setState(() => _step = 2),
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.cloud_sync, size: 20, color: Colors.amber),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.transferUpgradeBanner,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
       ),
     );
   }
@@ -294,7 +252,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   }
 
   Widget _buildSendMode(ThemeData theme, AppLocalizations l10n) {
-    final isDark = theme.brightness == Brightness.dark;
+    final c = context.appColors;
     return SingleChildScrollView(
       key: const ValueKey('send'),
       padding: const EdgeInsets.all(24),
@@ -310,7 +268,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             const SizedBox(height: 40),
             Icon(Icons.error_outline, size: 56, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text(l10n.transferFailed, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(l10n.transferFailed, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(_sendError!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant), textAlign: TextAlign.center),
             const SizedBox(height: 24),
@@ -322,7 +280,6 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
               child: QrImageView(
                 data: _transferCode ?? '',
@@ -333,13 +290,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             ),
             const SizedBox(height: 8),
             Text(l10n.transferScanDesc,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline), textAlign: TextAlign.center),
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline), textAlign: TextAlign.center),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                color: isDark ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(12),
+                color: c.card,
+                borderRadius: Radii.cardAll,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -366,26 +323,15 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Text(l10n.transferReady, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _dataStat(Icons.restaurant, '$_recipesCount', l10n.recipesTitle, theme),
-                      _dataStat(Icons.menu_book, '$_cookbooksCount', l10n.cookbooksTitle, theme),
-                    ],
-                  ),
-                ],
-              ),
+            Text(
+              l10n.transferReady,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w600, color: c.textPrimary),
+            ),
+            const SizedBox(height: Space.xs),
+            Text(
+              '${l10n.recipesTitle}: $_recipesCount, ${l10n.cookbooksTitle}: $_cookbooksCount',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, color: c.textSecondary),
             ),
             // Photos that stayed behind are said out loud. A recipe arriving
             // without its picture and no word about it would be a loss
@@ -395,8 +341,8 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(10),
+                  color: c.card,
+                  borderRadius: Radii.lgAll,
                 ),
                 child: Row(
                   children: [
@@ -404,7 +350,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(l10n.transferPhotosLeftOut(_photosLeftOut),
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                     ),
                   ],
                 ),
@@ -422,7 +368,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   Flexible(
                     child: Text(
                         l10n.transferCodeExpiresAt(TimeOfDay.fromDateTime(_expiresAt!.toLocal()).format(context)),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
                   ),
                 ],
               ),
@@ -433,23 +379,12 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     );
   }
 
-  Widget _dataStat(IconData icon, String count, String label, ThemeData theme) {
-    return Column(
-      children: [
-        Icon(icon, size: 24, color: theme.colorScheme.primary),
-        const SizedBox(height: 4),
-        Text(count, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-        Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-      ],
-    );
-  }
-
   // ════════════════════════════════════════════════════════════════
   //  RECEIVE MODE
   // ════════════════════════════════════════════════════════════════
 
   Widget _buildReceiveMode(ThemeData theme, AppLocalizations l10n) {
-    final isDark = theme.brightness == Brightness.dark;
+    final c = context.appColors;
 
     if (_receiveSuccess) {
       return Center(
@@ -459,13 +394,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 80, height: 80,
-                decoration: BoxDecoration(color: Colors.green.withValues(alpha: 0.15), shape: BoxShape.circle),
-                child: const Icon(Icons.check, size: 48, color: Colors.green),
-              ),
+              Icon(Icons.check_circle_rounded, size: 64, color: c.positive),
               const SizedBox(height: 24),
-              Text(l10n.transferComplete, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+              Text(l10n.transferComplete, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text(l10n.transferImportedSuccess(_importedCount),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -486,10 +417,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.account_circle, size: 16, color: theme.colorScheme.primary),
+                    Icon(Icons.account_circle, size: 16, color: theme.accentText),
                     const SizedBox(width: 6),
                     Text(l10n.transferAccountSynced,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.accentText)),
                   ],
                 ),
               ],
@@ -515,23 +446,23 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             ConstrainedBox(
               constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 160),
               child: Material(
-                color: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(16),
+                color: c.card,
+                borderRadius: Radii.cardAll,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: Radii.cardAll,
                   onTap: _scanQR,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 12),
-                      Icon(Icons.qr_code_scanner, size: 56, color: theme.colorScheme.primary),
+                      Icon(Icons.qr_code_scanner, size: 56, color: theme.accentText),
                       const SizedBox(height: 12),
                       Text(l10n.transferScanQr,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                           textAlign: TextAlign.center),
                       const SizedBox(height: 4),
                       Text(l10n.transferScanQrDesc,
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                           textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                     ],
@@ -545,14 +476,14 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(l10n.transferOr, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline, letterSpacing: 1.5)),
+                  child: Text(l10n.transferOr, style: TextStyle(fontSize: 14, color: c.textTertiary)),
                 ),
                 Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
               ],
             ),
             const SizedBox(height: 24),
           ],
-          Text(l10n.transferEnterCode, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+          Text(l10n.transferEnterCode, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           TextField(
             controller: _codeController,
@@ -562,7 +493,6 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 6, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
             decoration: InputDecoration(
               hintText: '------', counterText: '',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               errorText: _receiveError,
               // Room for all of it, however narrow the screen and however
@@ -581,9 +511,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 52),
+                maximumSize: Size.infinite,
+              ),
               onPressed: _isReceiving ? null : _submitCode,
               child: _isReceiving
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: c.textTertiary))
                   : Text(l10n.settingsImport),
             ),
           ),
@@ -591,13 +525,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           Container(
             width: double.infinity, padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
+              color: c.card,
+              borderRadius: Radii.cardAll,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.transferWhatMoves, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                Text(l10n.transferWhatMoves, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 _transferItem(Icons.restaurant, l10n.transferItemRecipes, theme),
                 _transferItem(Icons.menu_book, l10n.transferItemCookbooks, theme),
@@ -610,8 +544,8 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(10),
+              color: c.card,
+              borderRadius: Radii.lgAll,
             ),
             child: Row(
               children: [
@@ -619,7 +553,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(l10n.transferMergeNote,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ),
               ],
             ),
@@ -635,9 +569,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: theme.colorScheme.primary),
+          Icon(icon, size: 16, color: theme.accentText),
           const SizedBox(width: 10),
-          Expanded(child: Text(label, style: theme.textTheme.bodySmall)),
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
         ],
       ),
     );
@@ -765,11 +699,13 @@ class _QRScannerPageState extends State<_QRScannerPage> {
               child: Row(
                 children: [
                   IconButton(
+                    tooltip: l10n.actionClose,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close, color: Colors.white),
                   ),
                   const Spacer(),
                   IconButton(
+                    tooltip: l10n.flashLabel,
                     onPressed: () async {
                       await _controller.toggleTorch();
                       if (mounted) setState(() => _torchOn = !_torchOn);
@@ -899,42 +835,42 @@ class _ModeCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final Color color;
-  final ThemeData theme;
   final VoidCallback onTap;
 
-  const _ModeCard({required this.icon, required this.title, required this.subtitle, required this.color, required this.theme, required this.onTap});
+  const _ModeCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = theme.brightness == Brightness.dark;
+    final c = context.appColors;
     return Material(
-      color: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(16),
+      color: c.card,
+      borderRadius: Radii.cardAll,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
+        hoverColor: c.hoverFill,
+        highlightColor: c.pressedFill,
+        splashColor: c.pressedFill,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg + 2, vertical: Space.xl + 2),
           child: Row(
             children: [
-              Container(
-                width: 52, height: 52,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
-                child: Icon(icon, size: 28, color: color),
-              ),
-              const SizedBox(width: 16),
+              Icon(icon, size: 30, color: c.accentText),
+              const SizedBox(width: Space.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(
+                      title,
+                      style: TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w600, color: c.textPrimary),
+                    ),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                    Text(subtitle, style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textTertiary)),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.outline),
+              Icon(Icons.chevron_right_rounded, size: 22, color: c.textTertiary),
             ],
           ),
         ),

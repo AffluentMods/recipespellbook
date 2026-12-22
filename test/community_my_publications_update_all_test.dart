@@ -57,7 +57,7 @@ class _Server {
           return _json({'ok': true, 'status': 'published'});
         }
         if (request.method == 'POST' && path.endsWith('/v1/community')) {
-          return _json({'id': 'pub-soups', 'status': 'published'}, status: 201);
+          return _json({'id': 'pub-${(jsonDecode(request.body) as Map)['title'].toString().toLowerCase()}', 'status': 'published'}, status: 201);
         }
         return http.Response('{"error":"not found"}', 404);
       });
@@ -111,44 +111,46 @@ void main() {
     } catch (_) {}
   });
 
-  /// A published cookbook "Soups" edited since, plus a publication made on
+  /// Two published cookbooks, "Soups" and "Stews", edited since, plus a publication made on
   /// another device.
   Future<AppDatabase> setUpLibrary(WidgetTester tester) async {
     final db = await tester.runAsync(() async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       final cover = File('${dir.path}${Platform.pathSeparator}cover.png')
         ..writeAsBytesSync(img.encodePng(img.Image(width: 8, height: 8)));
-      await db.into(db.cookbooks).insert(CookbooksCompanion.insert(
-            id: 'soups',
-            name: 'Soups',
-            imagePath: drift.Value(cover.path),
-          ));
-      for (var i = 0; i < kMinPublishRecipes; i++) {
-        await db.into(db.recipes).insert(RecipesCompanion.insert(id: 'r$i', cookbookId: 'soups', title: 'Soup $i'));
-        await db.into(db.ingredients).insert(
-            IngredientsCompanion.insert(id: 'i$i', recipeId: 'r$i', sortOrder: 0, name: 'water'));
+      for (final (id, name) in [('soups', 'Soups'), ('stews', 'Stews')]) {
+        await db.into(db.cookbooks).insert(CookbooksCompanion.insert(
+              id: id,
+              name: name,
+              imagePath: drift.Value(cover.path),
+            ));
+        for (var i = 0; i < kMinPublishRecipes; i++) {
+          await db.into(db.recipes).insert(RecipesCompanion.insert(id: '$id-r$i', cookbookId: id, title: 'Soup $i'));
+          await db.into(db.ingredients).insert(
+              IngredientsCompanion.insert(id: '$id-i$i', recipeId: '$id-r$i', sortOrder: 0, name: 'water'));
+        }
+        final pipeline = CommunityPublishPipeline(
+          recipeDao: db.recipeDao,
+          tagsDao: db.tagsDao,
+          uploader: () => CommunityPhotoUploader(wait: (_) async {}),
+        );
+        final job = await pipeline.prepare(
+          recipes: await db.recipeDao.getRecipesForCookbook(id),
+          title: name,
+          includeImages: true,
+          kind: 'cookbook',
+          sourceId: id,
+          coverPath: cover.path,
+          sourceName: name,
+        );
+        final result = await pipeline.run(job, token: PublishRunToken(), l10n: l10n);
+        expect(result.success, isTrue);
+        await (db.update(db.ingredients)..where((t) => t.id.equals('$id-i2')))
+            .write(const IngredientsCompanion(name: drift.Value('stock')));
       }
-      final pipeline = CommunityPublishPipeline(
-        recipeDao: db.recipeDao,
-        tagsDao: db.tagsDao,
-        uploader: () => CommunityPhotoUploader(wait: (_) async {}),
-      );
-      final job = await pipeline.prepare(
-        recipes: await db.recipeDao.getRecipesForCookbook('soups'),
-        title: 'Soups',
-        includeImages: true,
-        kind: 'cookbook',
-        sourceId: 'soups',
-        coverPath: cover.path,
-        sourceName: 'Soups',
-      );
-      final result = await pipeline.run(job, token: PublishRunToken(), l10n: l10n);
-      expect(result.success, isTrue);
-      await (db.update(db.ingredients)..where((t) => t.id.equals('i2')))
-          .write(const IngredientsCompanion(name: drift.Value('stock')));
       return db;
     });
-    server.publications = [_pubJson('pub-soups', 'Soups'), _pubJson('pub-elsewhere', 'Breads')];
+    server.publications = [_pubJson('pub-soups', 'Soups'), _pubJson('pub-stews', 'Stews'), _pubJson('pub-elsewhere', 'Breads')];
     return db!;
   }
 
@@ -178,18 +180,18 @@ void main() {
           () => updateAll.evaluate().isNotEmpty && tester.widget<ButtonStyleButton>(updateAll).onPressed != null,
         );
 
-        expect(find.text('1 cookbook changed since it was published'), findsOneWidget);
-        expect(find.text('Changed'), findsOneWidget, reason: 'only Soups is marked');
+        expect(find.text('2 cookbooks changed since they were published'), findsOneWidget);
+        expect(find.text('Publish your latest changes'), findsNWidgets(2), reason: 'Breads is not marked');
 
         await tester.tap(find.text('Update all changed'));
         await tester.pump();
-        await settleUntil(tester, () => showing('Update 1 cookbook?'));
+        await settleUntil(tester, () => showing('Update 2 cookbooks?'));
         await tester.tap(find.widgetWithText(FilledButton, 'Update'));
         await settleUntil(tester, () => showing('Update finished'));
 
-        expect(server.puts, ['pub-soups']);
-        expect(server.uploads, 1, reason: 'the cover was not sent again');
-        expect(find.text('1 updated'), findsOneWidget);
+        expect(server.puts, unorderedEquals(['pub-soups', 'pub-stews']));
+        expect(server.uploads, 2, reason: 'the covers were not sent again');
+        expect(find.text('2 updated'), findsOneWidget);
         expect(
           find.text('1 is not linked to a cookbook on this device. Update it on its own with Push update.'),
           findsOneWidget,
@@ -202,7 +204,7 @@ void main() {
         // Reloaded and checked again: nothing is marked any more.
         final checking = find.textContaining('Checking for changes');
         await settleUntil(tester, () => showing('Soups') && checking.evaluate().isEmpty);
-        expect(find.text('Changed'), findsNothing);
+        expect(find.text('Publish your latest changes'), findsNothing);
         expect(find.text('Update all changed'), findsNothing);
 
         // Let the screen go, then close the database in the same (test)

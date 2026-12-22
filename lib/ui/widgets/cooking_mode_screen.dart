@@ -33,6 +33,8 @@ void launchCookingMode(
   String recipeId, {
   double scaleFactor = 1.0,
   TranslatedRecipe? translatedRecipe,
+  String? startAtStepId,
+  int? startTimerSeconds,
 }) {
   Navigator.of(context).push(
     MaterialPageRoute(
@@ -41,6 +43,8 @@ void launchCookingMode(
         recipeId: recipeId,
         scaleFactor: scaleFactor,
         translatedRecipe: translatedRecipe,
+        startAtStepId: startAtStepId,
+        startTimerSeconds: startTimerSeconds,
       ),
     ),
   );
@@ -62,7 +66,14 @@ class CookingModeScreen extends ConsumerStatefulWidget {
     required this.recipeId,
     this.scaleFactor = 1.0,
     this.translatedRecipe,
+    this.startAtStepId,
+    this.startTimerSeconds,
   });
+
+  /// Open on this step instead of the first (a time tapped on the recipe
+  /// page), with a timer of [startTimerSeconds] already running.
+  final String? startAtStepId;
+  final int? startTimerSeconds;
 
   @override
   ConsumerState<CookingModeScreen> createState() => _CookingModeScreenState();
@@ -73,6 +84,9 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   Recipe? _recipe;
   List<Ingredient> _ingredients = [];
   List<Step> _steps = [];
+
+  /// The section each step belongs to ("Sauce"), by step id.
+  final Map<String, String> _sections = {};
   NutritionData? _nutrition;
   int _currentStepIndex = 0;
   bool _isLoading = true;
@@ -94,7 +108,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   final Set<String> _checkedIngredients = {};
 
   // Page controller for swipeable steps
-  late PageController _pageController;
+  PageController _pageController = PageController();
 
   // ── Voice control ──
   // Hands-free step navigation while cooking. The mic stays open until
@@ -110,7 +124,6 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _pageController = PageController();
     _loadRecipe();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     // Keep the screen on while cooking — nothing worse than your phone locking
@@ -249,9 +262,8 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
 
     final ingredients = await dao.getIngredientsForRecipe(widget.recipeId);
     // Section headers are display-only dividers, not steps to cook through.
-    final steps = (await dao.getStepsForRecipe(widget.recipeId))
-        .where((s) => s.notes != '__header__')
-        .toList();
+    final allSteps = await dao.getStepsForRecipe(widget.recipeId);
+    final steps = allSteps.where((s) => s.notes != '__header__').toList();
 
     // Load nutrition if available: one serving, as the recipe page shows it
     NutritionData? nutrition;
@@ -270,7 +282,22 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
         ? translated.steps.where((s) => s.notes != '__header__').toList()
         : steps;
 
+    var section = '';
+    for (final s in useTranslation ? translated.steps : allSteps) {
+      if (s.notes == '__header__') {
+        section = s.instruction.trim();
+      } else if (section.isNotEmpty) {
+        _sections[s.id] = section;
+      }
+    }
+
     if (!mounted) return;
+    final start = displaySteps.indexWhere((s) => s.id == widget.startAtStepId);
+    if (start > 0) {
+      _pageController.dispose();
+      _pageController = PageController(initialPage: start);
+      _currentStepIndex = start;
+    }
     setState(() {
       _recipe = displayRecipe;
       _ingredients = displayIngredients;
@@ -278,6 +305,8 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       _nutrition = nutrition;
       _isLoading = false;
     });
+    final seconds = widget.startTimerSeconds;
+    if (seconds != null && start >= 0) _startStepTimer(start, seconds);
   }
 
   void _nextStep() {
@@ -317,7 +346,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       id: timer.id,
       at: timer.endsAt,
       title: l10n.cookingTimerDone,
-      body: [?_recipe?.title, timer.label].join(' · '),
+      body: [?_recipe?.title, timer.label].join(', '),
     );
   }
 
@@ -380,7 +409,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
     final l10n = AppLocalizations.of(context)!;
     _startTimer(
       seconds,
-      label: '${l10n.stepNumber(stepIndex + 1)} · ${formatTimerLength(l10n, seconds)}',
+      label: '${l10n.stepNumber(stepIndex + 1)}, ${formatTimerLength(l10n, seconds)}',
     );
   }
 
@@ -455,18 +484,6 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
         autofocus: true,
         child: Scaffold(
       backgroundColor: context.appColors.surface,
-      // Voice control toggle floats above the bottom bar so the user
-      // can find it without leaving the recipe view. Hidden where speech
-      // recognition is unavailable (web, Linux).
-      // Desktop layouts: the voice toggle lives in the top bar instead.
-      floatingActionButton: (!supportsSpeechRecognition || Responsive.isDesktopLayout(context)) ? null : FloatingActionButton(
-        backgroundColor: _voiceListening ? context.appColors.accent : context.appColors.surfaceHigh,
-        foregroundColor: Colors.white,
-        onPressed: _toggleVoice,
-        tooltip: l10n.cookModeVoiceTitle,
-        child: Icon(_voiceListening ? Icons.mic : Icons.mic_none),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: SafeArea(
         child: Column(
           children: [
@@ -474,7 +491,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
             _TopBar(
               recipeName: _recipe!.title,
               voiceListening: _voiceListening,
-              onToggleVoice: (supportsSpeechRecognition && Responsive.isDesktopLayout(context)) ? _toggleVoice : null,
+              onToggleVoice: supportsSpeechRecognition ? _toggleVoice : null,
               showIngredients: _showIngredients,
               hasNutrition: _nutrition?.hasAnyData ?? false,
               showNutrition: _showNutrition,
@@ -490,6 +507,9 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
               onExit: _confirmExit,
             ),
 
+            if (_steps.isNotEmpty)
+              _StepProgress(current: _currentStepIndex, total: _steps.length),
+
             // Voice control "listening" hint banner
             if (_voiceListening)
               Container(
@@ -498,7 +518,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
                 color: context.appColors.accent.withValues(alpha: 0.18),
                 child: Row(
                   children: [
-                    Icon(Icons.graphic_eq, size: 14, color: context.appColors.accent),
+                    Icon(Icons.graphic_eq, size: 14, color: context.appColors.accentText),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -541,6 +561,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
                           },
                           itemBuilder: (context, index) => _StepView(
                             step: _steps[index],
+                            section: _sections[_steps[index].id],
                             stepNumber: index + 1,
                             totalSteps: _steps.length,
                             allIngredients: _ingredients,
@@ -618,7 +639,7 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onFontSize;
   final VoidCallback onExit;
 
-  /// Voice control toggle in the bar (desktop); null hides it.
+  /// Voice control toggle in the bar; null where speech is not supported.
   final VoidCallback? onToggleVoice;
   final bool voiceListening;
 
@@ -650,10 +671,9 @@ class _TopBar extends StatelessWidget {
           Expanded(
             child: Text(
               recipeName,
-              style: TextStyle(color: context.appColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.appColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
             ),
           ),
           // Nutrition toggle (if available)
@@ -661,7 +681,7 @@ class _TopBar extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.local_fire_department,
-                color: showNutrition ? context.appColors.accent : context.appColors.textSecondary,
+                color: showNutrition ? context.appColors.accentText : context.appColors.textSecondary,
               ),
               tooltip: l10n.nutritionTitle,
               isSelected: showNutrition,
@@ -671,7 +691,7 @@ class _TopBar extends StatelessWidget {
             IconButton(
               icon: Icon(
                 voiceListening ? Icons.mic : Icons.mic_none,
-                color: voiceListening ? context.appColors.accent : context.appColors.textSecondary,
+                color: voiceListening ? context.appColors.accentText : context.appColors.textSecondary,
               ),
               tooltip: l10n.cookModeVoiceTitle,
               onPressed: onToggleVoice,
@@ -686,12 +706,47 @@ class _TopBar extends StatelessWidget {
           IconButton(
             icon: Icon(
               showIngredients ? Icons.format_list_numbered : Icons.list,
-              color: showIngredients ? context.appColors.accent : context.appColors.textSecondary,
+              color: showIngredients ? context.appColors.accentText : context.appColors.textSecondary,
             ),
             tooltip: showIngredients ? l10n.instructionsTitle : l10n.ingredientsTitle,
             onPressed: onToggleIngredients,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One bar per step, filled up to the step on screen.
+class _StepProgress extends StatelessWidget {
+  final int current;
+  final int total;
+  const _StepProgress({required this.current, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+        child: Row(
+          children: [
+            for (var i = 0; i < total; i++)
+              Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 5,
+                  margin: EdgeInsetsDirectional.only(
+                    end: i == total - 1 ? 0 : (total > 14 ? 2 : 6),
+                  ),
+                  decoration: BoxDecoration(
+                    color: i <= current ? c.accent : c.textPrimary.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -763,6 +818,7 @@ class _TimerBar extends StatelessWidget {
 
 class _StepView extends ConsumerWidget {
   final Step step;
+  final String? section;
   final int stepNumber;
   final int totalSteps;
   final List<Ingredient> allIngredients;
@@ -773,7 +829,7 @@ class _StepView extends ConsumerWidget {
   /// Start a timer of so many seconds (a time the step names).
   final ValueChanged<int> onStartTimer;
 
-  const _StepView({required this.step, required this.stepNumber, required this.totalSteps, required this.allIngredients, required this.allSteps, required this.stepIndex, this.scaleFactor = 1.0, required this.onStartTimer});
+  const _StepView({required this.step, this.section, required this.stepNumber, required this.totalSteps, required this.allIngredients, required this.allSteps, required this.stepIndex, this.scaleFactor = 1.0, required this.onStartTimer});
 
   /// The times this step names, in seconds: its own duration, if it has one,
   /// then those in its text ("simmer for 10 minutes").
@@ -1042,103 +1098,96 @@ class _StepView extends ConsumerWidget {
         ? step.instruction
         : scaleInstructionText(step.instruction, scaleFactor, ingredientNames);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        children: [
-          const SizedBox(height: 16),
-          Text(
-            scaleFactor == 1.0
-                ? '${l10n.stepNumber(stepNumber)} / $totalSteps'
-                : '${l10n.stepNumber(stepNumber)} / $totalSteps  ·  ${scaleFactor}x',
-            style: TextStyle(color: context.appColors.textSecondary, fontSize: 16),
-          ),
+    final c = context.appColors;
+    final next = stepIndex + 1 < allSteps.length ? allSteps[stepIndex + 1].instruction : null;
+    final where = [
+      if (section != null) section!,
+      '${l10n.stepNumber(stepNumber)} / $totalSteps',
+      if (scaleFactor != 1.0) '${scaleFactor}x',
+    ].join(', ');
+    // A paragraph-long step is set smaller, so it still fits the screen.
+    final size = instruction.length > 260 ? 22.0 : instruction.length > 140 ? 26.0 : 30.0;
 
-          // Matched ingredients chips (scrollable, max 40% of screen)
-          if (matched.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.35, maxWidth: 760),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: context.appColors.surfaceRaised,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: context.appColors.outline),
+    return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(where, style: TextStyle(color: c.textTertiary, fontSize: 16)),
+                const SizedBox(height: 10),
+                Text(
+                  instruction,
+                  style: TextStyle(
+                    fontFamily: 'Fraunces',
+                    color: c.textPrimary,
+                    fontSize: size * fontScale,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: matched.map((ing) {
-                      final label = scaledIngredientLabel(
-                          ing.amount, ing.unit, ing.name, scaleFactor);
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: context.appColors.accent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: context.appColors.accent.withValues(alpha: 0.3)),
-                        ),
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: context.appColors.accent,
-                            fontSize: 13 * fontScale,
-                            fontWeight: FontWeight.w500,
+                const SizedBox(height: 22),
+                // What this step uses, with the amounts.
+                if (matched.isNotEmpty) ...[
+                  Container(
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, ing) in matched.indexed) ...[
+                          if (i > 0) Divider(height: 1, thickness: 1, color: c.textPrimary.withValues(alpha: 0.09)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            child: Text(
+                              scaledIngredientLabel(ing.amount, ing.unit, ing.name, scaleFactor),
+                              style: TextStyle(
+                                color: c.textPrimary,
+                                fontSize: 17 * fontScale,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-            ),
-          ],
-
-          // Instruction text
-          Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      instruction,
-                      style: TextStyle(color: context.appColors.textPrimary, fontSize: 28 * fontScale, height: 1.4),
-                      textAlign: TextAlign.center,
+                        ],
+                      ],
                     ),
                   ),
-                ),
-              ),
+                  const SizedBox(height: 14),
+                ],
+                // A one-tap timer for each time the step names.
+                for (final seconds in timers)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: FilledButton.icon(
+                      onPressed: () => onStartTimer(seconds),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: c.fill,
+                        foregroundColor: c.textPrimary,
+                        minimumSize: const Size(double.infinity, 52),
+                        maximumSize: const Size(double.infinity, double.infinity),
+                      ),
+                      icon: const Icon(Icons.timer_outlined, size: 20),
+                      label: Text(l10n.cookingStartTimerFor(formatTimerLength(l10n, seconds))),
+                    ),
+                  ),
+                if (next != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.cookingUpNext(next),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: c.textTertiary, fontSize: 16, height: 1.4),
+                  ),
+                ],
+              ],
             ),
           ),
-
-          // A one-tap timer for each time the step names.
-          if (timers.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final seconds in timers)
-                    Tooltip(
-                      message: l10n.cookingStartTimerFor(formatTimerLength(l10n, seconds)),
-                      child: ActionChip(
-                        avatar: Icon(Icons.timer_outlined, size: 18, color: context.appColors.accent),
-                        label: Text(formatTimerLength(l10n, seconds)),
-                        onPressed: () => onStartTimer(seconds),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+        ),
     );
   }
 }
@@ -1171,21 +1220,23 @@ class _IngredientsView extends ConsumerWidget {
               checked: isHeader ? null : isChecked,
               header: isHeader,
               child: GestureDetector(
-            onTap: () => onToggle(ing.id),
+            behavior: HitTestBehavior.opaque,
+            onTap: isHeader ? null : () => onToggle(ing.id),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(color: context.appColors.surfaceRaised.withValues(alpha: isChecked ? 0.5 : 1.0), borderRadius: BorderRadius.circular(8)),
+              color: Colors.transparent,
+              padding: EdgeInsets.fromLTRB(4, isHeader ? 20 : 12, 4, 12),
               child: Row(
                 children: [
-                  Icon(isChecked ? Icons.check_circle : Icons.circle_outlined, color: isChecked ? context.appColors.accent : context.appColors.textTertiary),
-                  const SizedBox(width: 12),
+                  if (!isHeader) ...[
+                    Icon(isChecked ? Icons.check_circle : Icons.circle_outlined, color: isChecked ? context.appColors.positive : context.appColors.outline),
+                    const SizedBox(width: 14),
+                  ],
                   Expanded(
                     child: Text(
                       ing.notes == '__header__'
                           ? ing.name
                           : scaledIngredientLabel(ing.amount, ing.unit, ing.name, scaleFactor),
-                      style: TextStyle(color: isChecked ? context.appColors.textTertiary : context.appColors.textPrimary, fontSize: 18 * fontScale, decoration: isChecked ? TextDecoration.lineThrough : null),
+                      style: TextStyle(fontFamily: isHeader ? 'Fraunces' : null, fontWeight: isHeader ? FontWeight.w600 : null, color: isChecked ? context.appColors.textTertiary : context.appColors.textPrimary, fontSize: (isHeader ? 21 : 18) * fontScale, decoration: isChecked ? TextDecoration.lineThrough : null),
                     ),
                   ),
                 ],
@@ -1213,20 +1264,64 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            IconButton(icon: const Icon(Icons.arrow_back, size: 32), tooltip: l10n.cookingModePrevious, color: onPrevious != null ? context.appColors.textPrimary : context.appColors.textTertiary, onPressed: onPrevious),
-            IconButton(icon: const Icon(Icons.timer, size: 32), tooltip: l10n.cookingSetTimer, color: context.appColors.textPrimary, onPressed: onTimer),
-            if (onFinish != null)
-              FilledButton.icon(onPressed: onFinish, icon: const Icon(Icons.check), label: Text(l10n.cookingFinish), style: FilledButton.styleFrom(backgroundColor: context.appColors.accent, foregroundColor: context.appColors.onAccent, padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12)))
-            else
-              IconButton(icon: const Icon(Icons.arrow_forward, size: 32), tooltip: l10n.cookingModeNext, color: onNext != null ? context.appColors.textPrimary : context.appColors.textTertiary, onPressed: onNext),
-          ],
+    final c = context.appColors;
+    const height = 64.0;
+    final quiet = IconButton.styleFrom(
+      backgroundColor: c.fill,
+      foregroundColor: c.textPrimary,
+      disabledBackgroundColor: c.fill.withValues(alpha: 0.45),
+      minimumSize: const Size(height, height),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+    // Big enough for messy hands: the way on takes most of the bar.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.textPrimary.withValues(alpha: 0.09))),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_rounded, size: 26),
+                  tooltip: l10n.cookingModePrevious,
+                  style: quiet,
+                  onPressed: onPrevious,
+                ),
+                const SizedBox(width: 10),
+                IconButton(
+                  icon: const Icon(Icons.timer_outlined, size: 26),
+                  tooltip: l10n.cookingSetTimer,
+                  style: quiet,
+                  onPressed: onTimer,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Tooltip(
+                    message: onFinish != null ? l10n.cookingFinish : l10n.cookingModeNext,
+                    child: FilledButton(
+                      onPressed: onFinish ?? onNext,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, height),
+                        maximumSize: const Size(double.infinity, height),
+                        textStyle: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: Text(
+                        onFinish != null ? l10n.cookingFinish : l10n.cookingNextStep,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

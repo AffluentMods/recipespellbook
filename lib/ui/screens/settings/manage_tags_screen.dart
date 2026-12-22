@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/app_controls.dart';
 
 /// Screen for managing recipe tags
 class ManageTagsScreen extends ConsumerStatefulWidget {
@@ -22,16 +25,15 @@ class _ManageTagsScreenState extends ConsumerState<ManageTagsScreen> {
     final db = ref.watch(databaseProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsManageTags),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () => _showAddTagDialog(context, db),
-            tooltip: l10n.actionAdd,
-          ),
-        ],
-      ),
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(context, l10n.settingsManageTags, actions: [
+        HeaderPill(
+          icon: Icons.add_rounded,
+          label: l10n.actionAdd,
+          tooltip: l10n.tagsAddNew,
+          onPressed: () => _showAddTagDialog(context, db),
+        ),
+      ]),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: StreamBuilder<List<Tag>>(
         stream: db.tagsDao.watchAllTags(),
         builder: (context, snapshot) {
@@ -46,12 +48,13 @@ class _ManageTagsScreenState extends ConsumerState<ManageTagsScreen> {
           }
 
           return ReorderableListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.huge),
+            buildDefaultDragHandles: false,
             itemCount: tags.length,
             onReorder: (oldIndex, newIndex) => _reorderTags(tags, oldIndex, newIndex, db),
             itemBuilder: (context, index) {
               final tag = tags[index];
-              return _buildTagTile(context, theme, l10n, tag, index, db);
+              return _buildTagTile(context, theme, l10n, tag, index, tags.length, db);
             },
           );
         },
@@ -79,26 +82,46 @@ class _ManageTagsScreenState extends ConsumerState<ManageTagsScreen> {
     );
   }
 
-  Widget _buildTagTile(BuildContext context, ThemeData theme, AppLocalizations l10n, Tag tag, int index, AppDatabase db) {
-    final color = tag.color != null ? Color(int.parse(tag.color!.replaceFirst('#', '0xFF'))) : theme.colorScheme.primary;
+  /// Tap to edit (deleting is in there too), drag the handle to move.
+  Widget _buildTagTile(BuildContext context, ThemeData theme, AppLocalizations l10n, Tag tag, int index, int count, AppDatabase db) {
+    final c = context.appColors;
+    final color = tag.color != null ? Color(int.parse(tag.color!.replaceFirst('#', '0xFF'))) : c.textSecondary;
 
-    return Card(
+    return TouchGroupItem(
       key: ValueKey(tag.id),
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: Container(
-          width: 40, height: 40,
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-          child: Center(child: tag.icon != null ? Text(tag.icon!, style: const TextStyle(fontSize: 20)) : Icon(Icons.label, color: color)),
-        ),
-        title: Text(tag.name),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _showEditTagDialog(context, tag, db)),
-            IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _confirmDeleteTag(context, l10n, tag, db)),
-            ReorderableDragStartListener(index: index, child: const Icon(Icons.drag_handle)),
-          ],
+      index: index,
+      count: count,
+      child: InkWell(
+        onTap: () => _showEditTagDialog(context, tag, db),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: Space.lg),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 28,
+                child: Center(
+                  child: tag.icon != null
+                      ? Text(tag.icon!, style: const TextStyle(fontSize: 20))
+                      : Icon(Icons.label_rounded, size: 22, color: color),
+                ),
+              ),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Text(
+                  tag.name,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.textPrimary),
+                ),
+              ),
+              ReorderableDragStartListener(
+                index: index,
+                child: SizedBox(
+                  width: 52,
+                  height: 54,
+                  child: Icon(Icons.drag_handle_rounded, color: c.textTertiary),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -170,6 +193,15 @@ class _ManageTagsScreenState extends ConsumerState<ManageTagsScreen> {
             ),
           ),
           actions: [
+            if (existingTag != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _confirmDeleteTag(context, l10n, existingTag, db);
+                },
+                style: TextButton.styleFrom(foregroundColor: ctx.appColors.destructive),
+                child: Text(l10n.actionDelete),
+              ),
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
             FilledButton(
               onPressed: () async {
@@ -221,7 +253,10 @@ class _ManageTagsScreenState extends ConsumerState<ManageTagsScreen> {
               await db.tagsDao.deleteTag(tag.id);
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
             child: Text(l10n.actionDelete),
           ),
         ],

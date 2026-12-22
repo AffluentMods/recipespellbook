@@ -31,7 +31,7 @@ enum _Stage { intro, reading, review, saving }
 
 /// Separator between facts on one line. The space before the dot does not
 /// break, so a wrapped line never starts with the dot.
-const _dot = ' · ';
+const _dot = ', ';
 
 /// One recipe in the review queue, with the picture it will be saved with.
 class _Item {
@@ -1397,7 +1397,7 @@ class _BookScanScreenState extends ConsumerState<BookScanScreen> {
                   width: 72,
                   height: 72,
                   decoration: BoxDecoration(color: c.selectedFill, shape: BoxShape.circle),
-                  child: Icon(Icons.document_scanner_outlined, size: 34, color: c.accent),
+                  child: Icon(Icons.document_scanner_outlined, size: 34, color: c.accentText),
                 ),
               ),
               const SizedBox(height: Space.xl),

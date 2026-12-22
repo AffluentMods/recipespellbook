@@ -11,10 +11,12 @@ import '../../../services/revenuecat_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 
-/// Paywall — one focused, warm plan: a single lifetime unlock that turns on
-/// cloud sync + family sharing of recipes & cookbooks. Price is shown live from
-/// the store when available.
+/// Premium: what it does, what it costs and that it is paid once. A single
+/// lifetime unlock for cloud sync and family sharing. The price is the
+/// store's own when it can be read.
 class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({super.key});
 
@@ -92,13 +94,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
+    final c = context.appColors;
     final authState = ref.watch(authProvider);
     ref.watch(subscriptionProvider);
+    final price = _livePrice ?? l10n.paywallPricePremium;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF1C1A17) : const Color(0xFFFAFAF8),
+      backgroundColor: c.surface,
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeIn,
@@ -106,115 +108,78 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
             position: _slideUp,
             child: Column(
               children: [
-                // ── Top bar ──
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close),
-                      ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: _restorePurchases,
-                        child: Text(l10n.restorePurchases,
-                            style: TextStyle(fontSize: 12, color: theme.colorScheme.outline)),
-                      ),
-                    ],
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.xs),
+                    child: IconButton(
+                      tooltip: l10n.actionClose,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
                   ),
                 ),
-
-                // ── Scrollable content ──
                 Expanded(
-                  child: Responsive.constrainWidth(context, maxWidth: 480, child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
+                  child: Responsive.constrainWidth(
+                    context,
+                    maxWidth: 520,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xl),
                       children: [
-                        const SizedBox(height: 16),
-
-                        // ── Header ──
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.14),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.workspace_premium_rounded, size: 34, color: accent),
-                        ),
-                        const SizedBox(height: 16),
+                        const _PhotoStrip(),
+                        const SizedBox(height: Space.xl + 2),
                         Text(
-                          l10n.paywallUpgradeTitle,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.outline,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l10n.paywallHeadline,
+                          l10n.premiumHeadline,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            height: 1.2,
+                            fontSize: 31,
+                            height: 1.15,
+                            fontWeight: FontWeight.w600,
+                            color: c.textPrimary,
                           ),
-                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 24),
-
-                        // ── The one plan ──
-                        _PlanCard(
-                          title: l10n.paywallPlanPremium,
-                          price: _livePrice ?? l10n.paywallPricePremium,
-                          subline: l10n.paywallSublinePremium,
-                          features: [
-                            l10n.paywallFeatureCloudSync,
-                            l10n.paywallFeatureFamilySync,
-                            l10n.paywallFeatureSharedCookbooks,
-                            l10n.paywallFeatureAutoBackups,
-                          ],
-                          isSelected: true,
-                          onTap: () {},
-                          theme: theme,
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // ── Price anchoring ──
+                        const SizedBox(height: Space.sm),
                         Text(
-                          l10n.paywallPriceAnchor,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.outline,
-                            fontStyle: FontStyle.italic,
+                          l10n.premiumPayOnce(price),
+                          style: TextStyle(
+                            fontSize: 17,
+                            height: 1.4,
+                            fontWeight: FontWeight.w600,
+                            color: c.textPrimary,
                           ),
-                          textAlign: TextAlign.center,
                         ),
-
-                        const SizedBox(height: 20),
-
-                        // ── Free vs paid comparison ──
-                        _MiniCompare(theme: theme),
-
-                        const SizedBox(height: 32),
-                      ],
-                    ),
-                  )),
-                ),
-
-                // ── CTA + trust line ──
-                Container(
-                  height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        theme.colorScheme.outline.withValues(alpha: 0.0),
-                        theme.colorScheme.outline.withValues(alpha: 0.15),
-                        theme.colorScheme.outline.withValues(alpha: 0.0),
+                        const SizedBox(height: Space.md),
+                        for (final feature in [
+                          l10n.paywallFeatureCloudSync,
+                          l10n.paywallFeatureFamilySync,
+                          l10n.paywallFeatureSharedCookbooks,
+                          l10n.paywallFeatureAutoBackups,
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.check_rounded, size: 22, color: c.positive),
+                                const SizedBox(width: Space.md),
+                                Expanded(
+                                  child: Text(
+                                    feature,
+                                    style: TextStyle(fontSize: 16, height: 1.35, color: c.textPrimary),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        const SizedBox(height: Space.md),
+                        Text(
+                          l10n.premiumFreeStays,
+                          style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
+                        ),
                       ],
                     ),
                   ),
                 ),
-                _buildCTA(theme, isDark, authState, l10n),
+                _buildCTA(authState, l10n, price),
               ],
             ),
           ),
@@ -224,116 +189,83 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
   }
 
   // ════════════════════════════════════════════════════════════════
-  //  CTA FOOTER
+  //  THE BUTTON, AND THE SMALL LINKS UNDER IT
   // ════════════════════════════════════════════════════════════════
 
-  Widget _buildCTA(ThemeData theme, bool isDark, AuthState authState, AppLocalizations l10n) {
-    final planName = l10n.paywallPlanPremium;
-    final planPrice = _livePrice ?? l10n.paywallPricePremium;
-    final accentColor = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+  Widget _buildCTA(AuthState authState, AppLocalizations l10n, String price) {
+    final c = context.appColors;
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.hairline)),
       ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Sign-in notice
-            if (!authState.isSignedIn)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  l10n.signInRequiredBeforePurchase,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                ),
-              ),
-
-            // CTA button
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: Material(
-                    key: ValueKey(_purchasing),
-                    color: accentColor,
-                    borderRadius: BorderRadius.circular(16),
-                    elevation: 2,
-                    shadowColor: accentColor.withValues(alpha: 0.4),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: _purchasing ? null : () => _handlePurchase(authState),
-                      child: Center(
-                        child: _purchasing
-                            ? const SizedBox(
-                                width: 24, height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                              )
-                            : Text(
-                                l10n.paywallGetPlan(planName, planPrice),
-                                style: TextStyle(
-                                  color: isDark ? Colors.black : Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                ),
-                              ),
-                      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xs),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!authState.isSignedIn)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.sm),
+                    child: Text(
+                      l10n.signInRequiredBeforePurchase,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, color: c.textSecondary),
                     ),
                   ),
+                FilledButton(
+                  onPressed: _purchasing ? null : () => _handlePurchase(authState),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 54),
+                    maximumSize: Size.infinite,
+                    textStyle: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700),
+                  ),
+                  child: _purchasing
+                      ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: c.textTertiary),
+                        )
+                      : Text(l10n.paywallGetPlan(l10n.paywallPlanPremium, price)),
                 ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.paywallTrustLine,
-              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline),
-            ),
-            const SizedBox(height: 8),
-
-            // Trust line
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _trustLink(l10n.paywallRestorePurchases, _restorePurchases, theme),
-                _trustDot(theme),
-                _trustLink(l10n.paywallPrivacyPolicy, () {
-                  launchUrl(Uri.parse('https://recipespellbook.app/privacy'), mode: LaunchMode.externalApplication);
-                }, theme),
-                _trustDot(theme),
-                _trustLink(l10n.paywallTerms, () {
-                  launchUrl(Uri.parse('https://recipespellbook.app/terms'), mode: LaunchMode.externalApplication);
-                }, theme),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    _trustLink(l10n.restoreAPurchase, _restorePurchases),
+                    _trustLink(l10n.paywallPrivacyPolicy, () {
+                      launchUrl(Uri.parse('https://recipespellbook.app/privacy'), mode: LaunchMode.externalApplication);
+                    }),
+                    _trustLink(l10n.paywallTerms, () {
+                      launchUrl(Uri.parse('https://recipespellbook.app/terms'), mode: LaunchMode.externalApplication);
+                    }),
+                  ],
+                ),
               ],
             ),
-            const SizedBox(height: 4),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _trustLink(String label, VoidCallback onTap, ThemeData theme) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
-    );
-  }
-
-  Widget _trustDot(ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Text('·', style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
+  Widget _trustLink(String label, VoidCallback onTap) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: context.appColors.textSecondary,
+        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+      ),
+      child: Text(label),
     );
   }
 
   // ════════════════════════════════════════════════════════════════
-  //  PURCHASE LOGIC (unchanged from working implementation)
+  //  PURCHASE LOGIC
   // ════════════════════════════════════════════════════════════════
 
   /// Restore: the store on mobile, the account on the server elsewhere.
@@ -405,7 +337,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
         if (!mounted) return;
         if (ref.read(subscriptionProvider).isPaid) {
           // Brief success then dismiss
-          AppSnackbar.success(context, '${l10n.paywallPurchaseSuccess} 🎉');
+          AppSnackbar.success(context, l10n.paywallPurchaseSuccess);
           await Future.delayed(const Duration(milliseconds: 800));
           if (mounted) Navigator.pop(context);
         } else {
@@ -457,7 +389,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
       builder: (ctx) {
         _checkoutDialogContext = ctx;
         return AlertDialog(
-          icon: Icon(Icons.open_in_new, size: 40, color: theme.colorScheme.primary),
+          icon: Icon(Icons.open_in_new, size: 40, color: theme.accentText),
           title: Text(l10n.paywallCompleteYourPurchase),
           content: Text(l10n.paywallCheckoutOpened),
           actions: [
@@ -491,7 +423,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
         _checkoutPending = false;
         final dialog = _checkoutDialogContext;
         if (dialog != null && dialog.mounted) Navigator.pop(dialog);
-        AppSnackbar.success(context, '${l10n.paywallPurchaseSuccess} 🎉');
+        AppSnackbar.success(context, l10n.paywallPurchaseSuccess);
         Navigator.pop(context);
       } else if (!silent) {
         AppSnackbar.info(context,
@@ -507,7 +439,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: Icon(Icons.info_outline, size: 40, color: Theme.of(ctx).colorScheme.primary),
+        icon: Icon(Icons.info_outline, size: 40, color: Theme.of(ctx).accentText),
         title: Text(l10n.paywallWebComingSoon),
         content: Text(l10n.paywallWebComingSoonDesc),
         actions: [
@@ -531,7 +463,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
           children: [
             const SheetHandle(top: 0),
             const SizedBox(height: 24),
-            Icon(Icons.account_circle, size: 48, color: theme.colorScheme.primary),
+            Icon(Icons.account_circle, size: 48, color: theme.accentText),
             const SizedBox(height: 16),
             Text(l10n.signInToContinue, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
@@ -576,139 +508,34 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  PLAN CARD
-// ═══════════════════════════════════════════════════════════════════
-
-class _PlanCard extends StatelessWidget {
-  final String title;
-  final String price;
-  final String subline;
-  final List<String> features;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final ThemeData theme;
-
-  const _PlanCard({
-    required this.title,
-    required this.price,
-    required this.subline,
-    required this.features,
-    required this.isSelected,
-    required this.onTap,
-    required this.theme,
-  });
+/// Three of the recipes everyone starts with, side by side.
+class _PhotoStrip extends StatelessWidget {
+  const _PhotoStrip();
 
   @override
   Widget build(BuildContext context) {
-    final isDark = theme.brightness == Brightness.dark;
-    final accentColor = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? accentColor : theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
-            width: isSelected ? 2.5 : 1.5,
-          ),
-          color: isSelected
-              ? accentColor.withValues(alpha: 0.06)
-              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title row
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Plan name
-                Flexible(
-                  child: Text(title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                ),
-                const SizedBox(width: 8),
-                // Price — big and bold
-                Text(price, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface)),
-              ],
-            ),
-            Text(subline, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-            const SizedBox(height: 12),
-
-            // Features — 3 bullets max, always amber checkmarks
-            ...features.map((f) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  Icon(Icons.check_rounded, size: 16, color: isSelected ? accentColor : accentColor.withValues(alpha: 0.5)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(f, style: theme.textTheme.bodyMedium)),
-                ],
-              ),
-            )),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  MINI COMPARISON TABLE — 3 rows only
-// ═══════════════════════════════════════════════════════════════════
-
-class _MiniCompare extends StatelessWidget {
-  final ThemeData theme;
-  const _MiniCompare({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final muted = theme.colorScheme.outline;
-    final check = Icon(Icons.check_rounded, size: 16, color: Colors.green.shade400);
-    final dash = Text('—', style: TextStyle(color: muted, fontSize: 14), textAlign: TextAlign.center);
-
-    Widget cell(Widget content) => Expanded(child: Center(child: content));
-    Widget label(String text) => Expanded(
-      flex: 3,
-      child: Text(text, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500)),
-    );
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          // Header
-          Row(
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        child: SizedBox(
+          height: 130,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Expanded(flex: 3, child: SizedBox()),
-              cell(Text(l10n.paywallCompareFree, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: muted))),
-              cell(Text(l10n.paywallPlanPremium, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.amber.shade700))),
+              for (final (i, name) in const ['tuscan_shrimp', 'street_tacos', 'butter_chicken'].indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Image.asset(
+                    'assets/images/default_recipes/$name.png',
+                    fit: BoxFit.cover,
+                    cacheHeight: 390,
+                  ),
+                ),
+              ],
             ],
           ),
-          Divider(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4), height: 16),
-          // Rows — step photos & shared shopping lists are now free.
-          _compareRow(label(l10n.paywallCompareUnlimitedRecipes), cell(check), cell(check)),
-          const SizedBox(height: 8),
-          _compareRow(label(l10n.paywallFeatureStepPhotos), cell(check), cell(check)),
-          const SizedBox(height: 8),
-          _compareRow(label(l10n.paywallCompareCloudSync), cell(dash), cell(check)),
-          const SizedBox(height: 8),
-          _compareRow(label(l10n.paywallCompareFamilySharing), cell(dash), cell(check)),
-        ],
+        ),
       ),
     );
-  }
-
-  Widget _compareRow(Widget label, Widget free, Widget premium) {
-    return Row(children: [label, free, premium]);
   }
 }

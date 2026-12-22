@@ -6,6 +6,7 @@ import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
 import 'recipe_image.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 /// Action being performed on the recipe + sub-recipes.
 enum SubRecipeAction { copy, move, delete, publish, download }
@@ -132,7 +133,7 @@ String? _buildSubtitle(Recipe r) {
   if (r.prepTimeMinutes != null) parts.add('${r.prepTimeMinutes}m prep');
   if (r.cookTimeMinutes != null) parts.add('${r.cookTimeMinutes}m cook');
   if (r.servings != null) parts.add('${r.servings} srv');
-  return parts.isEmpty ? null : parts.join(' · ');
+  return parts.isEmpty ? null : parts.join(', ');
 }
 
 class _SubRecipeSelectionContent extends StatefulWidget {
@@ -339,7 +340,7 @@ class _SubRecipeSelectionContentState extends State<_SubRecipeSelectionContent> 
                           if (item.isParent)
                             Padding(
                               padding: const EdgeInsets.only(right: 6),
-                              child: Icon(Icons.menu_book, size: 14, color: theme.colorScheme.primary),
+                              child: Icon(Icons.menu_book, size: 14, color: theme.accentText),
                             ),
                           Expanded(
                             child: Text(

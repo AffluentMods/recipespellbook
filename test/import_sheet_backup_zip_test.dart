@@ -135,7 +135,7 @@ void main() {
   Future<void> pick(WidgetTester tester, AppDatabase db, PlatformFile file) async {
     filePicker.file = file;
     await openSheet(tester, db);
-    await tapTile(tester, 'File');
+    await tapTile(tester, 'Import a file');
     await settleUntil(
       tester,
       () => find.textContaining('Imported:').evaluate().isNotEmpty || sheetMessage(tester) != null || previewOpen(),
@@ -148,7 +148,7 @@ void main() {
   String? selectedCookbook(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.text('open'))).read(selectedCookbookIdProvider);
 
-  bool sheetOpen() => find.text('File').evaluate().isNotEmpty;
+  bool sheetOpen() => find.text('Import a file').evaluate().isNotEmpty;
 
   Future<Cookbook> cookbookNamed(WidgetTester tester, AppDatabase db, String name) async =>
       (await tester.runAsync(() => (db.select(db.cookbooks)..where((t) => t.name.equals(name))).getSingle()))!;

@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/database_provider.dart';
 import '../../services/onboarding_service.dart';
 import 'app_snackbar.dart';
+import '../../theme/app_colors.dart';
 
 /// Shows a first-launch onboarding screen asking if the user wants starter recipes.
 /// Call this from HomeScreen's initState or after first frame.
@@ -80,7 +81,7 @@ class _OnboardingScreenState extends State<_OnboardingScreen> {
                       child: Icon(
                         Icons.menu_book_rounded,
                         size: 48,
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                       ),
                     ),
                   ),

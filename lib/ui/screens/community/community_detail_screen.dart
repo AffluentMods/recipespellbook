@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:timeago/timeago.dart' as timeago;
 import 'package:uuid/uuid.dart';
 
 import '../../../data/community_tags_data.dart';
@@ -13,17 +12,16 @@ import '../../../services/community_service.dart';
 import '../../../services/community_cookbook_fingerprint.dart' show communityRecipeKeys;
 import '../../../services/community_cookbook_writer.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/duration_format.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
-import '../../widgets/community/community_media.dart';
-import '../../widgets/community/meta_line.dart';
 import '../../widgets/community_image.dart';
 import '../../widgets/community_tag_picker.dart';
 import '../../widgets/sheet_chrome.dart';
 import 'community_recipe_full_screen.dart' show communityRecipeLocation;
 import 'community_recipe_preview_dialog.dart';
-import 'community_screen.dart'; // StarRating
 
 // ════════════════════════════════════════════
 //  COMMUNITY DETAIL — View, Rate & Download
@@ -111,6 +109,8 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
   // opposed to not loading.
   bool _notFound = false;
   bool _downloading = false;
+  // Saved from this page just now: the rating moves up under the title.
+  bool _saved = false;
   String _downloadStatus = '';
 
   // Selection mode
@@ -301,6 +301,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
       ref.invalidate(cookbooksProvider);
 
       if (mounted) {
+        setState(() => _saved = true);
         final count = recipesToDownload.length;
         final allCount = result.recipes.length;
         final msg = count == allCount
@@ -654,269 +655,199 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
     }
 
     final d = _detail!;
+    final own = AuthService.instance.currentUser?.id == d.publisher.id;
+    final rating = _RatingSection(
+      ratingCount: _displayRatingCount,
+      myRating: _myRating,
+      loading: _ratingLoading,
+      onRate: _rate,
+      isOwnPublication: own,
+    );
+    final facts = [
+      l10n.countRecipes(d.recipeCount),
+      if (_displayRatingCount > 0)
+        l10n.communityRatedBy(_displayRating.toStringAsFixed(1), _displayRatingCount),
+      if (d.totalImageBytes > 0)
+        l10n.cookbookSize((d.totalImageBytes / (1024 * 1024)).toStringAsFixed(1)),
+    ].join(', ');
 
     return Scaffold(
-      body: Stack(children: [
-      Responsive.constrainWidth(context, maxWidth: 1000, child: CustomScrollView(
-        slivers: [
-          // ── Cover image header ──
-          SliverAppBar(
-            expandedHeight: 220,
-            pinned: true,
-            leading: Container(
-              margin: const EdgeInsets.only(left: 8),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.35),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                padding: EdgeInsets.zero,
-              ),
-            ),
-            actions: [
-              if (AuthService.instance.currentUser?.id == d.publisher.id)
-                Container(
-                  margin: const EdgeInsets.only(right: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.edit, color: Colors.white),
-                    tooltip: l10n.communityEditTooltip,
-                    onPressed: () => _showEditSheet(),
-                    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-              Container(
-                margin: const EdgeInsets.only(right: 8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.flag_outlined, color: Colors.white),
-                  tooltip: l10n.communityReport,
-                  onPressed: _showReportSheet,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                  padding: EdgeInsets.zero,
-                ),
-              ),
+      backgroundColor: colors.surface,
+      appBar: AppBar(
+        backgroundColor: colors.surface,
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: l10n.moreLabel,
+            icon: const Icon(Icons.more_horiz_rounded),
+            onSelected: (value) => value == 'edit' ? _showEditSheet() : _showReportSheet(),
+            itemBuilder: (_) => [
+              if (own) PopupMenuItem(value: 'edit', child: Text(l10n.communityEditTooltip)),
+              PopupMenuItem(value: 'report', child: Text(l10n.communityReport)),
             ],
-            flexibleSpace: FlexibleSpaceBar(
-              // Banner carries no text (community handoff): the title moves
-              // below the image so it is always legible on any cover, instead
-              // of white-on-white with a shadow patch. Fixed 220px height means
-              // the banner is the same size on every cookbook. Scrim keeps the
-              // back and action controls readable.
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CommunityImage(
-                    publicationId: d.id,
-                    imagePath: d.imagePath,
-                    fit: BoxFit.cover,
-                    flatPlaceholder: true,
-                    memCacheWidth: 1200,
-                  ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(gradient: CommunityMedia.scrimGradient),
-                  ),
-                ],
-              ),
-            ),
           ),
-
-          // ── Content ──
+          const SizedBox(width: Space.sm),
+        ],
+      ),
+      bottomNavigationBar: _selectMode
+          ? BottomActionBar(
+              label: l10n.communitySaveRecipeCount(_selectedIndices.length),
+              onPressed: _selectedIndices.isEmpty
+                  ? null
+                  : () => _showDownloadChoice(selectedIndices: Set.from(_selectedIndices)),
+            )
+          : BottomActionBar(
+              label: _downloading ? _downloadStatus : l10n.communitySaveAll(d.recipeCount),
+              busy: _downloading,
+              onPressed: () => _showDownloadChoice(),
+            ),
+      body: Responsive.constrainWidth(context, maxWidth: 800, child: CustomScrollView(
+        slivers: [
           SliverToBoxAdapter(
             child: SelectionArea(child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, 0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── Title (off the banner, always legible) ──
+                  // No text on the cover: the title sits below it, so it is
+                  // legible on any photo.
+                  ClipRRect(
+                    borderRadius: Radii.cardAll,
+                    child: SizedBox(
+                      height: Responsive.useNavRail(context) ? 280 : 190,
+                      child: CommunityImage(
+                        publicationId: d.id,
+                        imagePath: d.imagePath,
+                        fit: BoxFit.cover,
+                        flatPlaceholder: true,
+                        memCacheWidth: 1200,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: Space.lg),
                   Text(
                     d.title,
-                    style: TextStyle(
-                      fontSize: 22,
-                      height: 1.2,
-                      fontWeight: FontWeight.w700,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: 28,
+                      height: 1.15,
+                      letterSpacing: -0.4,
+                      fontWeight: FontWeight.w600,
                       color: colors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 8),
-
-                  // ── Byline ──
-                  GestureDetector(
+                  const SizedBox(height: Space.xs),
+                  InkWell(
                     onTap: () => context.push('/community/creator/${d.publisher.id}'),
-                    behavior: HitTestBehavior.opaque,
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor: colors.accent.withValues(alpha: 0.18),
-                          backgroundImage: d.publisher.avatarUrl != null
-                              ? NetworkImage(_resolveAvatarUrl(d.publisher.avatarUrl!))
-                              : null,
-                          // Only with an image: CircleAvatar asserts otherwise.
-                          onBackgroundImageError: d.publisher.avatarUrl != null ? (_, __) {} : null,
-                          child: d.publisher.avatarUrl == null
-                              ? Text(d.publisher.displayName[0].toUpperCase(),
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent))
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.bylineByAuthor(d.publisher.displayName),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14, color: colors.textSecondary),
+                    borderRadius: Radii.mdAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 14,
+                            backgroundColor: colors.fill,
+                            backgroundImage: d.publisher.avatarUrl != null
+                                ? NetworkImage(_resolveAvatarUrl(d.publisher.avatarUrl!))
+                                : null,
+                            // Only with an image: CircleAvatar asserts otherwise.
+                            onBackgroundImageError: d.publisher.avatarUrl != null ? (_, __) {} : null,
+                            child: d.publisher.avatarUrl == null && d.publisher.displayName.isNotEmpty
+                                ? Text(d.publisher.displayName[0].toUpperCase(),
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textSecondary))
+                                : null,
                           ),
-                        ),
-                        Text(
-                          timeago.format(d.createdAt),
-                          style: TextStyle(fontSize: 12, color: colors.textTertiary),
-                        ),
-                      ],
+                          const SizedBox(width: Space.sm),
+                          Flexible(
+                            child: Text(
+                              l10n.bylineByAuthor(d.publisher.displayName),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded, size: 20, color: colors.textTertiary),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-
-                  // ── Description ──
+                  Text(facts, style: TextStyle(fontSize: 15, height: 1.4, color: colors.textTertiary)),
                   if (d.description != null && d.description!.isNotEmpty) ...[
+                    const SizedBox(height: Space.md),
                     Text(
                       d.description!,
-                      style: TextStyle(fontSize: 14, color: colors.textSecondary, height: 1.5),
+                      style: TextStyle(fontSize: 16, color: colors.textSecondary, height: 1.5),
                     ),
-                    const SizedBox(height: 12),
                   ],
-
-                  // ── One metadata line: recipes always, then photos and size
-                  //    when present. Rating is handled by its own section; a
-                  //    zero download/rating never shows here.
-                  MetaLine([
-                    MetaSeg(l10n.countRecipes(d.recipeCount),
-                        boldPart: '${d.recipeCount}'),
-                    MetaSeg.maybe(countOrNull(d.imageCount, l10n.countPhotos)),
-                    if (d.totalImageBytes > 0)
-                      MetaSeg(l10n.cookbookSize(
-                          (d.totalImageBytes / (1024 * 1024)).toStringAsFixed(1))),
-                  ]),
-                  const SizedBox(height: 12),
-
-                  // ── Tags (all shown, no overflow counter) ──
                   if (d.tagList.isNotEmpty) ...[
+                    const SizedBox(height: Space.md),
                     _DetailTagChips(tags: d.tagList),
-                    const SizedBox(height: 12),
                   ],
 
-                  // ── Rating section (only renders when a rating exists) ──
-                  _RatingSection(
-                    averageRating: _displayRating,
-                    ratingCount: _displayRatingCount,
-                    myRating: _myRating,
-                    loading: _ratingLoading,
-                    onRate: _rate,
-                    isOwnPublication: AuthService.instance.currentUser?.id == d.publisher.id,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // ── Download section ──
-                  if (!_selectMode) ...[
-                    _DownloadSection(
-                      detail: d,
-                      downloading: _downloading,
-                      downloadStatus: _downloadStatus,
-                      onDownload: () => _showDownloadChoice(),
-                      onDownloadChoice: () => _showDownloadChoice(),
-                      onSelectRecipes: () => setState(() => _selectMode = true),
-                    ),
+                  // Right after saving is when a rating is easy to give.
+                  if (_saved && !own) ...[
+                    const SizedBox(height: Space.lg),
+                    rating,
                   ],
 
-                  const SizedBox(height: 24),
-
-                  // ── Recipe list header ──
-                  Row(
-                    children: [
-                      Expanded(child: Text(
-                        _selectMode
-                            ? l10n.communityRecipesSelected(_selectedIndices.length, d.recipes.length)
-                            : l10n.recipesTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                      )),
-                      if (_selectMode) ...[
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              if (_selectedIndices.length == d.recipes.length) {
-                                _selectedIndices.clear();
-                              } else {
-                                _selectedIndices.addAll(List.generate(d.recipes.length, (i) => i));
-                              }
-                            });
-                          },
-                          child: Text(_selectedIndices.length == d.recipes.length ? l10n.communityDeselectAllRecipes : l10n.communitySelectAllRecipes),
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xl, bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _selectMode
+                                ? l10n.communityRecipesSelected(_selectedIndices.length, d.recipes.length)
+                                : l10n.recipesTitle,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                                fontSize: 20, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                          ),
                         ),
-                        TextButton(
-                          onPressed: () => setState(() { _selectMode = false; _selectedIndices.clear(); }),
-                          child: Text(l10n.actionCancel),
-                        ),
+                        if (_selectMode) ...[
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                if (_selectedIndices.length == d.recipes.length) {
+                                  _selectedIndices.clear();
+                                } else {
+                                  _selectedIndices.addAll(List.generate(d.recipes.length, (i) => i));
+                                }
+                              });
+                            },
+                            child: Text(_selectedIndices.length == d.recipes.length ? l10n.communityDeselectAllRecipes : l10n.communitySelectAllRecipes),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() { _selectMode = false; _selectedIndices.clear(); }),
+                            child: Text(l10n.actionCancel),
+                          ),
+                        ] else if (d.recipes.length > 1)
+                          TextButton(
+                            onPressed: _downloading ? null : () => setState(() => _selectMode = true),
+                            child: Text(l10n.communityChooseSome),
+                          ),
                       ],
-                    ],
-                  ),
-                  if (!_selectMode && !Responsive.useNavRail(context))
-                    Text(
-                      l10n.communityTapToPreview,
-                      style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
                     ),
-                  const SizedBox(height: 12),
+                  ),
                 ],
               ),
             )),
           ),
 
-          // ── Recipe grid (with sub-recipe hierarchy) ──
+          // ── Recipes (sub-recipes under their parent) ──
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, _selectMode ? 80 : 24),
+            padding: const EdgeInsets.symmetric(horizontal: Space.xl - Space.sm),
             sliver: SliverList(
               delegate: SliverChildListDelegate(
                 _buildRecipeListWithHierarchy(d, l10n, theme),
               ),
             ),
           ),
-        ],
-      )),
-
-      // ── Selection action bar ──
-      if (_selectMode)
-        Positioned(
-          left: 16, right: 16, bottom: 16,
-          child: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton.icon(
-                    onPressed: _selectedIndices.isEmpty ? null : () => _showDownloadChoice(selectedIndices: Set.from(_selectedIndices)),
-                    icon: const Icon(Icons.download),
-                    label: Text(l10n.communityDownloadRecipes(_selectedIndices.length)),
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-              ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
+              child: _saved && !own ? null : rating,
             ),
           ),
-        ),
-      ]),
+        ],
+      )),
     );
   }
 
@@ -926,14 +857,12 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
       final i = row.index;
       final recipe = d.recipes[i];
       return _RecipePreviewCard(
-        index: i,
         recipe: recipe,
         publicationId: d.id,
         selectMode: _selectMode,
         isSelected: _selectedIndices.contains(i),
         depth: row.depth,
         usedIn: row.usedIn,
-        hasSubRecipes: row.hasChildren,
         onTap: () {
           if (_selectMode) {
             setState(() {
@@ -970,7 +899,6 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
 // ════════════════════════════════════════════
 
 class _RatingSection extends StatelessWidget {
-  final double averageRating;
   final int ratingCount;
   final int myRating;
   final bool loading;
@@ -978,7 +906,6 @@ class _RatingSection extends StatelessWidget {
   final bool isOwnPublication;
 
   const _RatingSection({
-    required this.averageRating,
     required this.ratingCount,
     required this.myRating,
     required this.loading,
@@ -988,7 +915,6 @@ class _RatingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     // Own cookbook with no ratings: render nothing. A rating segment only
@@ -999,67 +925,45 @@ class _RatingSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Average rating display
-          Row(
-            children: [
-              StarRating(rating: averageRating, count: ratingCount, size: 18),
-              const Spacer(),
-              if (averageRating > 0)
-                Text(
-                  averageRating.toStringAsFixed(1),
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
+    final c = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.card, borderRadius: Radii.cardAll),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.md),
+        // The average is in the line under the title; this is your own.
+        child: isOwnPublication
+            ? Text(
+                l10n.communityCannotRateOwnCookbook,
+                style: TextStyle(fontSize: 15, color: c.textSecondary),
+              )
+            : Wrap(
+                spacing: Space.md,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    myRating > 0 ? l10n.communityYourRating : l10n.communityRateThis,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c.textPrimary),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // My rating — interactive (hidden for own cookbook)
-          if (isOwnPublication)
-            Text(
-              l10n.communityCannotRateOwnCookbook,
-              style: TextStyle(fontSize: 13, color: theme.colorScheme.outline, fontStyle: FontStyle.italic),
-            )
-          else
-            Row(
-              children: [
-                Text(
-                  myRating > 0 ? l10n.communityYourRating : l10n.communityRateThis,
-                  style: TextStyle(fontSize: 13, color: theme.colorScheme.outline),
-                ),
-                const SizedBox(width: 8),
-                ...List.generate(5, (i) {
-                  final star = i + 1;
-                  return GestureDetector(
-                    onTap: loading ? null : () => onRate(star),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Icon(
-                        star <= myRating ? Icons.star : Icons.star_border,
-                        size: 28,
-                        color: star <= myRating ? context.appColors.accent : theme.colorScheme.outline.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  );
-                }),
-                if (loading) ...[
-                  const SizedBox(width: 8),
-                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var star = 1; star <= 5; star++)
+                        IconButton(
+                          tooltip: '$star/5',
+                          constraints: const BoxConstraints(minWidth: 42, minHeight: 44),
+                          padding: EdgeInsets.zero,
+                          onPressed: loading ? null : () => onRate(star),
+                          icon: Icon(
+                            star <= myRating ? Icons.star_rounded : Icons.star_outline_rounded,
+                            size: 28,
+                            color: star <= myRating ? c.accentText : c.textTertiary,
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
-              ],
-            ),
-        ],
+              ),
       ),
     );
   }
@@ -1075,8 +979,6 @@ class _DetailTagChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Wrap(
       spacing: 6,
       runSpacing: 4,
@@ -1093,95 +995,15 @@ class _DetailTagChips extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+            color: context.appColors.fill,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
             emoji != null ? '$emoji $displayName' : displayName,
-            style: TextStyle(fontSize: 12, color: theme.colorScheme.onPrimaryContainer),
+            style: TextStyle(fontSize: 14, color: context.appColors.textSecondary),
           ),
         );
       }).toList(),
-    );
-  }
-}
-
-// ════════════════════════════════════════════
-//  DOWNLOAD SECTION
-// ════════════════════════════════════════════
-
-class _DownloadSection extends StatelessWidget {
-  final CommunityDetail detail;
-  final bool downloading;
-  final String downloadStatus;
-  final VoidCallback onDownload;
-  final VoidCallback onDownloadChoice;
-  final VoidCallback onSelectRecipes;
-
-  const _DownloadSection({
-    required this.detail,
-    required this.downloading,
-    required this.downloadStatus,
-    required this.onDownload,
-    required this.onDownloadChoice,
-    required this.onSelectRecipes,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Download button. The label states the recipe count so the download
-        // is a known quantity before it starts (community handoff). Size lives
-        // in the metadata line above, not here.
-        Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 48,
-                child: FilledButton.icon(
-                  onPressed: downloading ? null : onDownload,
-                  icon: downloading
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.download),
-                  label: Text(
-                    downloading
-                        ? downloadStatus
-                        : l10n.cookbookDownloadAll(detail.recipeCount),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ),
-            // Show choices button if many images
-            if (detail.hasImages && !downloading) ...[
-              const SizedBox(width: 8),
-              SizedBox(
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: onDownloadChoice,
-                  child: const Icon(Icons.expand_more),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 8),
-        // Select individual recipes
-        SizedBox(
-          width: double.infinity,
-          height: 44,
-          child: OutlinedButton.icon(
-            onPressed: downloading ? null : onSelectRecipes,
-            icon: const Icon(Icons.checklist, size: 18),
-            label: Text(l10n.communitySelectIndividualRecipes),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1191,7 +1013,6 @@ class _DownloadSection extends StatelessWidget {
 // ════════════════════════════════════════════
 
 class _RecipePreviewCard extends StatelessWidget {
-  final int index;
   final CommunityRecipe recipe;
   final String publicationId;
   final VoidCallback onTap;
@@ -1200,10 +1021,8 @@ class _RecipePreviewCard extends StatelessWidget {
   // Sub-recipe level (0 = not a sub-recipe) and how many recipes use it.
   final int depth;
   final int usedIn;
-  final bool hasSubRecipes;
 
   const _RecipePreviewCard({
-    required this.index,
     required this.recipe,
     required this.publicationId,
     required this.onTap,
@@ -1211,148 +1030,89 @@ class _RecipePreviewCard extends StatelessWidget {
     this.isSelected = false,
     this.depth = 0,
     this.usedIn = 0,
-    this.hasSubRecipes = false,
   });
 
   bool get isSubRecipe => depth > 0;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    final parts = <String>[];
-    if (recipe.prepTimeMinutes != null) parts.add(l10n.communityPrepTime(recipe.prepTimeMinutes!));
-    if (recipe.cookTimeMinutes != null) parts.add(l10n.communityCookTime(recipe.cookTimeMinutes!));
-    if (recipe.servings != null) {
-      final s = int.tryParse(recipe.servings!);
-      if (s != null) parts.add(l10n.communityServingsCount(s));
-    }
-    final ingredientCount = recipe.ingredients.where((i) => i.notes != '__header__').length;
-    if (ingredientCount > 0) parts.add(l10n.communityIngredientCount(ingredientCount));
-
-    final hasImage = recipe.imagePath != null && recipe.imagePath!.isNotEmpty;
+    final c = context.appColors;
+    final servings = int.tryParse(recipe.servings ?? '') ?? 0;
+    final meta = isSubRecipe
+        ? (usedIn > 1 ? l10n.communityUsedInRecipes(usedIn) : l10n.communitySubRecipe)
+        : [
+            formatTotalDuration(l10n, recipe.prepTimeMinutes, recipe.cookTimeMinutes),
+            if (servings > 0) l10n.countServings(servings),
+          ].whereType<String>().join(', ');
+    final size = isSubRecipe ? 48.0 : 64.0;
 
     return Padding(
-      // Deeper levels stop indenting after three so phone cards keep room.
-      padding: EdgeInsets.only(left: 28.0 * depth.clamp(0, 3)),
-      child: Card(
-        margin: const EdgeInsets.only(bottom: 8),
-        clipBehavior: Clip.antiAlias,
-        color: isSelected ? theme.colorScheme.primaryContainer.withValues(alpha: 0.3) : null,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                // Selection checkbox
-                if (selectMode) ...[
-                  Icon(
-                    isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outline,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 10),
-                ],
-
-                // Sub-recipe link indicator
-                if (isSubRecipe) ...[
-                  Icon(Icons.subdirectory_arrow_right, size: 18, color: theme.colorScheme.outline),
-                  const SizedBox(width: 6),
-                ],
-
-                // Thumbnail
-                if (hasImage) ...[
+      // Deeper levels stop indenting after three so phone rows keep room.
+      padding: EdgeInsetsDirectional.only(start: 28.0 * depth.clamp(0, 3)),
+      child: Semantics(
+        selected: selectMode ? isSelected : null,
+        child: Material(
+          color: isSelected ? c.selectedFill : Colors.transparent,
+          borderRadius: Radii.lgAll,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: Radii.lgAll,
+            child: Padding(
+              padding: const EdgeInsets.all(Space.sm),
+              child: Row(
+                children: [
+                  if (selectMode) ...[
+                    Icon(
+                      isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                      color: isSelected ? c.accentText : c.textTertiary,
+                      size: 24,
+                    ),
+                    const SizedBox(width: Space.md),
+                  ],
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: CommunityImage(
-                      publicationId: publicationId,
-                      imagePath: recipe.imagePath,
-                      width: isSubRecipe ? 44 : 56,
-                      height: isSubRecipe ? 44 : 56,
-                      fit: BoxFit.cover,
-                      memCacheWidth: 112,
-                      memCacheHeight: 112,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ] else ...[
-                  CircleAvatar(
-                    radius: isSubRecipe ? 12 : 16,
-                    backgroundColor: isSubRecipe
-                        ? theme.colorScheme.surfaceContainerHighest
-                        : theme.colorScheme.primaryContainer,
-                    child: Icon(
-                      isSubRecipe ? Icons.link : Icons.restaurant,
-                      size: isSubRecipe ? 12 : 14,
-                      color: isSubRecipe ? theme.colorScheme.outline : theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-
-                // Content
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              recipe.title,
-                              style: TextStyle(
-                                fontSize: isSubRecipe ? 13 : 14,
-                                fontWeight: FontWeight.w500,
-                                color: isSubRecipe ? theme.colorScheme.onSurfaceVariant : null,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (hasSubRecipes && !selectMode)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: Icon(Icons.account_tree_outlined, size: 14, color: theme.colorScheme.outline),
-                            ),
-                        ],
+                    borderRadius: Radii.lgAll,
+                    child: SizedBox(
+                      width: size,
+                      height: size,
+                      child: CommunityImage(
+                        publicationId: publicationId,
+                        imagePath: recipe.imagePath,
+                        width: size,
+                        height: size,
+                        fit: BoxFit.cover,
+                        flatPlaceholder: true,
+                        memCacheWidth: 200,
+                        memCacheHeight: 200,
                       ),
-                      if (isSubRecipe)
+                    ),
+                  ),
+                  const SizedBox(width: Space.md + 2),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          usedIn > 1 ? l10n.communityUsedInRecipes(usedIn) : l10n.communitySubRecipe,
-                          style: TextStyle(fontSize: 10, color: theme.colorScheme.outline),
-                        )
-                      else if (parts.isNotEmpty)
-                        Text(
-                          parts.join(' · '),
-                          style: TextStyle(fontSize: 11, color: theme.colorScheme.outline),
-                          maxLines: 1,
+                          recipe.title,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                        ),
-                      if (recipe.rating != null && recipe.rating! > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: List.generate(5, (i) {
-                              final star = i + 1;
-                              return Icon(
-                                star <= recipe.rating! ? Icons.star : Icons.star_border,
-                                size: 14,
-                                color: star <= recipe.rating! ? context.appColors.accent : theme.colorScheme.outline.withValues(alpha: 0.3),
-                              );
-                            }),
+                          style: TextStyle(
+                            fontSize: isSubRecipe ? 15 : 17,
+                            height: 1.25,
+                            fontWeight: FontWeight.w600,
+                            color: c.textPrimary,
                           ),
                         ),
-                    ],
+                        if (meta.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(meta, style: TextStyle(fontSize: 14, height: 1.3, color: c.textTertiary)),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-
-                // Chevron
-                Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline),
-              ],
+                ],
+              ),
             ),
           ),
         ),

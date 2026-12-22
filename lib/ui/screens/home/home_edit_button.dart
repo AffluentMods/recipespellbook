@@ -41,7 +41,7 @@ class HomeEditButton extends StatelessWidget {
             icon: const Icon(Icons.tune_rounded, size: 18),
             label: Text(l10n.homeEditHomeScreen),
             style: TextButton.styleFrom(
-              foregroundColor: allHidden ? c.accent : c.textSecondary,
+              foregroundColor: allHidden ? c.accentText : c.textSecondary,
               textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
             ),
           ),

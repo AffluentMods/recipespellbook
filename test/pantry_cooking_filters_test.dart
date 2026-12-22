@@ -73,8 +73,15 @@ void main() {
     expect(find.text('Omelette'), findsOneWidget);
 
     // Which pantry items each recipe uses.
-    expect(find.text('From your pantry: flour, milk, lemons'), findsOneWidget);
-    expect(find.text('From your pantry: eggs, butter'), findsOneWidget);
+    for (final used in ['flour, milk, lemons', 'eggs, butter']) {
+      final title = used.startsWith('flour') ? 'Pancakes' : 'Omelette';
+      final tile = find.ancestor(of: find.text(title), matching: find.byType(Row)).first;
+      await tester.tap(find.descendant(of: tile, matching: find.byTooltip('See what it needs')));
+      await tester.pumpAndSettle();
+      expect(find.text('From your pantry: $used'), findsOneWidget);
+      Navigator.of(tester.element(find.text('From your pantry: $used'))).pop();
+      await tester.pumpAndSettle();
+    }
 
     // Only Baking.
     await tester.ensureVisible(find.text('All cookbooks'));

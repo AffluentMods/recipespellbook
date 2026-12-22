@@ -102,7 +102,7 @@ void main() {
     await settle(tester); // the sheet slides up
 
     // Photos on, and the paper of the device's region (the tests run as en_US).
-    expect(find.text('Family Favourites · 2 recipes'), findsOneWidget);
+    expect(find.text('Family Favourites, 2 recipes'), findsOneWidget);
     expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
     expect(find.text('Page size'), findsOneWidget);
     expect(find.text('A4'), findsOneWidget);
@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.text('Make PDF'));
     await settleUntil(tester, () => find.text('Your PDF is ready').evaluate().isNotEmpty);
     // Cover, contents and the two recipes.
-    expect(find.textContaining('2 recipes · 4 pages · '), findsOneWidget);
+    expect(find.textContaining('2 recipes, 4 pages, '), findsOneWidget);
     expect(find.text('Print'), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);

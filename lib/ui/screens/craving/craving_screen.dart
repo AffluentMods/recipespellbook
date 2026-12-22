@@ -246,7 +246,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                   count == 0 ? l10n.cravingMoodHint : l10n.cravingCountSelected(count),
                   key: ValueKey('count_$count'),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: count > 0 ? context.appColors.accent : theme.colorScheme.outline.withValues(alpha: 0.6),
+                    color: count > 0 ? context.appColors.accentText : theme.colorScheme.outline.withValues(alpha: 0.6),
                     fontWeight: count > 0 ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
@@ -324,7 +324,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                   count == 0 ? l10n.cravingCategoryNarrowHint : l10n.cravingCountSelected(count),
                   key: ValueKey('cat_count_$count'),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: count > 0 ? context.appColors.accent : theme.colorScheme.outline.withValues(alpha: 0.6),
+                    color: count > 0 ? context.appColors.accentText : theme.colorScheme.outline.withValues(alpha: 0.6),
                     fontWeight: count > 0 ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
@@ -465,7 +465,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                 onPressed: _reshuffle,
                 icon: const Icon(Icons.shuffle, size: 18),
                 label: Text(l10n.cravingReshuffle),
-                style: TextButton.styleFrom(foregroundColor: context.appColors.accent),
+                style: TextButton.styleFrom(foregroundColor: context.appColors.accentText),
               ),
             ],
           ),
@@ -655,7 +655,7 @@ class _MoodTile extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: isSelected ? context.appColors.accent : theme.colorScheme.onSurface,
+                        color: isSelected ? context.appColors.accentText : theme.colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -720,12 +720,12 @@ class _CategoryChip extends StatelessWidget {
               label,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: isSelected ? context.appColors.accent : theme.colorScheme.onSurface,
+                color: isSelected ? context.appColors.accentText : theme.colorScheme.onSurface,
               ),
             ),
             if (isSelected) ...[
               const SizedBox(width: 6),
-              Icon(Icons.check_circle, size: 16, color: context.appColors.accent),
+              Icon(Icons.check_circle, size: 16, color: context.appColors.accentText),
             ],
           ],
         ),
@@ -780,7 +780,7 @@ class _SourceCard extends StatelessWidget {
                   children: [
                     Text(title, style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? context.appColors.accent : null,
+                      color: isSelected ? context.appColors.accentText : null,
                     )),
                     const SizedBox(height: 2),
                     Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(
@@ -790,7 +790,7 @@ class _SourceCard extends StatelessWidget {
                 ),
               ),
               if (isSelected)
-                Icon(Icons.check_circle, color: context.appColors.accent),
+                Icon(Icons.check_circle, color: context.appColors.accentText),
             ],
           ),
         ),
@@ -918,7 +918,7 @@ class _ResultCard extends StatelessWidget {
                                 color: Colors.black.withValues(alpha: 0.65),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(Icons.public, size: 12, color: context.appColors.accent),
+                              child: Icon(Icons.public, size: 12, color: context.appColors.accentText),
                             ),
                           ),
                       ],
@@ -1070,7 +1070,7 @@ class _ResultCard extends StatelessWidget {
                     color: context.appColors.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Icon(Icons.restaurant_menu, size: 13, color: context.appColors.accent),
+                  child: Icon(Icons.restaurant_menu, size: 13, color: context.appColors.accentText),
                 ),
                 const SizedBox(width: 8),
                 Text(l10n.tabIngredients, style: theme.textTheme.titleSmall?.copyWith(
@@ -1108,7 +1108,7 @@ class _ResultCard extends StatelessWidget {
               child: Text(
                 AppLocalizations.of(context)!.communityMoreIngredients(result.totalIngredients - result.ingredientNames.length),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.appColors.accent, fontWeight: FontWeight.w600,
+                  color: context.appColors.accentText, fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -1126,7 +1126,7 @@ class _ResultCard extends StatelessWidget {
                     color: context.appColors.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Icon(Icons.format_list_numbered, size: 13, color: context.appColors.accent),
+                  child: Icon(Icons.format_list_numbered, size: 13, color: context.appColors.accentText),
                 ),
                 const SizedBox(width: 8),
                 Text(l10n.tabInstructions, style: theme.textTheme.titleSmall?.copyWith(
@@ -1149,7 +1149,7 @@ class _ResultCard extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text('${entry.key + 1}', style: TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.w700, color: context.appColors.accent,
+                      fontSize: 11, fontWeight: FontWeight.w700, color: context.appColors.accentText,
                     )),
                   ),
                 ),
@@ -1170,7 +1170,7 @@ class _ResultCard extends StatelessWidget {
               child: Text(
                 AppLocalizations.of(context)!.cravingMoreSteps(result.totalSteps - result.stepTexts.length),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.appColors.accent, fontWeight: FontWeight.w600,
+                  color: context.appColors.accentText, fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -1217,7 +1217,7 @@ class _FilterChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11, color: context.appColors.accent, fontWeight: FontWeight.w600),
+        style: TextStyle(fontSize: 11, color: context.appColors.accentText, fontWeight: FontWeight.w600),
       ),
     );
   }

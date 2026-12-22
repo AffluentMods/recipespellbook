@@ -7,6 +7,8 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/pantry_cooking_provider.dart';
+import '../../../services/pantry_cooking_service.dart' show PantryRecipeMatch;
 import '../../../utils/recipe_similarity.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
@@ -239,7 +241,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       backgroundColor: context.appColors.surface,
       appBar: AppBar(
         backgroundColor: context.appColors.surface,
-        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.lg,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
         toolbarHeight: 64,
         title: TouchSearchField(
           controller: _controller,
@@ -249,7 +251,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ref.read(searchQueryProvider.notifier).state = value;
           },
         ),
-        actions: const [SizedBox(width: Space.lg)],
+        actions: const [SizedBox(width: Space.xl)],
       ),
       body: query.isEmpty
           ? const _RecentlyViewed()
@@ -397,12 +399,14 @@ class _RecentlyViewed extends ConsumerWidget {
         children: [
           GroupLabel(
             l10n.homeRecentRecipes,
+            large: true,
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.xs + 2),
           ),
           for (final r in recent)
             RecipeListRow(
               key: ValueKey(r.id),
               recipe: r,
+              large: true,
               onTap: () {
                 context.pushNamed('recipe', pathParameters: {'id': r.id});
               },
@@ -460,7 +464,11 @@ class _SearchResults extends ConsumerStatefulWidget {
   ConsumerState<_SearchResults> createState() => _SearchResultsState();
 }
 
+enum _Filter { all, quick, favorites, pantry }
+
 class _SearchResultsState extends ConsumerState<_SearchResults> {
+  _Filter _filter = _Filter.all;
+
   bool _isSelecting = false;
   final Set<String> _selectedIds = {};
 
@@ -490,13 +498,13 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
   }
 
   void _selectAll() {
-    setState(() => _selectedIds.addAll(widget.results.map((r) => r.id)));
+    setState(() => _selectedIds.addAll(_visible.map((r) => r.id)));
   }
 
   Future<void> _bulkFavorite() async {
     final dao = ref.read(recipeDaoProvider);
     // If ALL selected are already favorites, unfavorite them; else favorite all.
-    final selected = widget.results.where((r) => _selectedIds.contains(r.id)).toList();
+    final selected = _visible.where((r) => _selectedIds.contains(r.id)).toList();
     final allFav = selected.every((r) => r.isFavorite);
     final newValue = !allFav;
     for (final r in selected) {
@@ -624,14 +632,14 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.delete_outline, size: 32, color: Colors.red),
+          icon: Icon(Icons.delete_outline, size: 32, color: ctx.appColors.destructive),
           title: Text(l10n.deleteCountRecipes(count)),
           content: Text(l10n.confirmDeleteMessage),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              style: FilledButton.styleFrom(backgroundColor: ctx.appColors.destructive),
               child: Text(l10n.actionDelete),
             ),
           ],
@@ -651,10 +659,46 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     }
   }
 
+  /// The results the chosen chip leaves.
+  List<Recipe> get _visible => switch (_filter) {
+        _Filter.all => widget.results,
+        _Filter.quick => [
+            for (final r in widget.results)
+              if (_minutes(r) case final m when m > 0 && m <= 30) r,
+          ],
+        _Filter.favorites => [
+            for (final r in widget.results)
+              if (r.isFavorite) r,
+          ],
+        _Filter.pantry => _inPantry(ref.read(pantryMatchesProvider).valueOrNull),
+      };
+
+  static int _minutes(Recipe r) => (r.prepTimeMinutes ?? 0) + (r.cookTimeMinutes ?? 0);
+
+  /// The results the pantry covers completely.
+  List<Recipe> _inPantry(List<PantryRecipeMatch>? matches) {
+    final ready = {
+      for (final m in matches ?? const <PantryRecipeMatch>[])
+        if (m.counted > 0 && m.missing.isEmpty) m.recipe.id,
+    };
+    return [
+      for (final r in widget.results)
+        if (ready.contains(r.id)) r,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final pantry = ref.watch(pantryProvider).valueOrNull;
+    // The match is worked out only once its chip is chosen.
+    if (_filter == _Filter.pantry) ref.watch(pantryMatchesProvider);
+    final results = _visible;
+    void choose(_Filter f) {
+      _exitSelection();
+      setState(() => _filter = f);
+    }
 
     return Stack(
       children: [
@@ -675,15 +719,15 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                       ),
                       Expanded(
                         child: Text(
-                          l10n.selectAllBar(_selectedIds.length, widget.results.length),
+                          l10n.selectAllBar(_selectedIds.length, results.length),
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       TextButton(
-                        onPressed: _selectedIds.length == widget.results.length
+                        onPressed: _selectedIds.length == results.length
                             ? _exitSelection
                             : _selectAll,
-                        child: Text(_selectedIds.length == widget.results.length
+                        child: Text(_selectedIds.length == results.length
                             ? l10n.communityDeselectAllRecipes
                             : l10n.communitySelectAllRecipes),
                       ),
@@ -691,15 +735,64 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                   ),
                 ),
               ),
+            if (!_isSelecting)
+              Responsive.constrainWidth(
+                context,
+                maxWidth: 720,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  heightFactor: 1,
+                  child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xs),
+                  child: Row(
+                    spacing: Space.sm,
+                    children: [
+                      TouchChip(
+                        label: l10n.pantryCookFilterAll,
+                        selected: _filter == _Filter.all,
+                        onTap: () => choose(_Filter.all),
+                      ),
+                      TouchChip(
+                        label: l10n.cravingCatUnder30,
+                        selected: _filter == _Filter.quick,
+                        onTap: () => choose(_Filter.quick),
+                      ),
+                      TouchChip(
+                        label: l10n.favoritesTitle,
+                        selected: _filter == _Filter.favorites,
+                        onTap: () => choose(_Filter.favorites),
+                      ),
+                      if (pantry != null && !pantry.isEmpty)
+                        TouchChip(
+                          label: l10n.searchInPantry,
+                          selected: _filter == _Filter.pantry,
+                          onTap: () => choose(_Filter.pantry),
+                        ),
+                    ],
+                  ),
+                ),
+                ),
+              ),
             Expanded(
               child: Responsive.constrainWidth(
                 context,
                 maxWidth: 720,
                 child: ListView.builder(
-                  padding: EdgeInsets.fromLTRB(0, 8, 0, _isSelecting ? 80 : 8),
-                  itemCount: widget.results.length,
+                  padding: EdgeInsets.fromLTRB(0, 4, 0, _isSelecting ? 80 : Space.xxxl),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  itemCount: results.length + 1,
                   itemBuilder: (context, index) {
-                    final recipe = widget.results[index];
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xs),
+                        child: Text(
+                          l10n.countRecipes(results.length),
+                          style: TextStyle(fontSize: 14, color: context.appColors.textTertiary),
+                        ),
+                      );
+                    }
+                    final recipe = results[index - 1];
                     final selected = _selectedIds.contains(recipe.id);
                     return _SearchResultCard(
                       recipe: recipe,
@@ -807,9 +900,9 @@ class _SearchResultCard extends ConsumerWidget {
     final meta = [
       if (cookbookName != null) cookbookName,
       if (recipeMetaLine(l10n, recipe).isNotEmpty) recipeMetaLine(l10n, recipe),
-    ].join(' · ');
+    ].join(', ');
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 1),
       child: Material(
         color: isSelected ? c.selectedFill : Colors.transparent,
         borderRadius: Radii.lgAll,
@@ -824,12 +917,12 @@ class _SearchResultCard extends ConsumerWidget {
                 if (isSelecting) ...[
                   Icon(
                     isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                    color: isSelected ? c.accent : c.textTertiary,
+                    color: isSelected ? c.accentText : c.textTertiary,
                     size: 22,
                   ),
                   const SizedBox(width: Space.md),
                 ],
-                _SearchResultImage(recipe: recipe, size: 60),
+                _SearchResultImage(recipe: recipe, size: 64),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(
@@ -837,7 +930,7 @@ class _SearchResultCard extends ConsumerWidget {
                     children: [
                       Text(
                         normalizeTitle(recipe.title).title,
-                        style: TextStyle(fontSize: 15.5, height: 1.3, fontWeight: FontWeight.w600, color: c.textPrimary),
+                        style: TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600, color: c.textPrimary),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -845,7 +938,7 @@ class _SearchResultCard extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           recipe.description!,
-                          style: TextStyle(fontSize: 13, color: c.textSecondary),
+                          style: TextStyle(fontSize: 14, color: c.textSecondary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -854,7 +947,7 @@ class _SearchResultCard extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           meta,
-                          style: TextStyle(fontSize: 12.5, color: c.textTertiary),
+                          style: TextStyle(fontSize: 14, color: c.textTertiary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

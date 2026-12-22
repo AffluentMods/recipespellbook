@@ -34,6 +34,7 @@ import '../screens/import/import_preview_screen.dart';
 import '../screens/import/video_import_ui.dart';
 import '../screens/import/web_import_ui.dart';
 import '../../services/web_import_error.dart';
+import 'app_controls.dart';
 import 'app_snackbar.dart';
 import 'backup_restore.dart';
 import 'platform_brand.dart';
@@ -41,16 +42,14 @@ import '../../services/barcode_scanner_service.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/text_normalize.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/tokens.dart';
 
-/// Shows the MODERN add recipe dialog with 2 options
-Future<void> showNewRecipeDialog(BuildContext context, String cookbookId) {
-  return Responsive.showAdaptiveSheet(
-    context,
-    builder: (context) => _AddRecipeChooser(cookbookId: cookbookId),
-  );
-}
+/// "Add a recipe": every way in on one sheet, from a link to writing it.
+Future<void> showNewRecipeDialog(BuildContext context, String cookbookId) =>
+    showImportDialog(context, cookbookId);
 
-/// Also expose showImportDialog for direct access to import menu.
+/// The add sheet itself.
 /// [autoScanBarcode] jumps straight into the barcode scanner on open — used by
 /// the menu/drawer "Scan barcode" entry so it reuses the full import handling.
 Future<void> showImportDialog(BuildContext context, String cookbookId, {bool autoScanBarcode = false}) {
@@ -82,110 +81,6 @@ String friendlyImportError(Object e, AppLocalizations l10n) {
     return l10n.importNoRecipeAtLink;
   }
   return l10n.addRecipeLinkUnreadable;
-}
-
-// ============ MODERN CHOOSER (2 options) ============
-
-class _AddRecipeChooser extends StatelessWidget {
-  final String cookbookId;
-  const _AddRecipeChooser({required this.cookbookId});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: SheetPresentation.surfaceRadius(context),
-      ),
-      child: Material(type: MaterialType.transparency, child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SheetHandle(top: 0),
-              const SizedBox(height: 24),
-              Text(l10n.recipeAdd, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text(l10n.importChooseMethod, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  Expanded(
-                    child: _OptionCard(
-                      icon: Icons.edit_note_rounded,
-                      title: l10n.importCreate,
-                      subtitle: l10n.importCreateSubtitle,
-                      color: theme.colorScheme.primary,
-                      onTap: () {
-                        Navigator.pop(context);
-                        context.push('/cookbook/$cookbookId/new-recipe');
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _OptionCard(
-                      icon: Icons.download_rounded,
-                      title: l10n.importTitle,
-                      subtitle: l10n.importSubtitle,
-                      color: theme.colorScheme.tertiary,
-                      onTap: () {
-                        Navigator.pop(context);
-                        showImportDialog(context, cookbookId);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      )),
-    );
-  }
-}
-
-class _OptionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _OptionCard({required this.icon, required this.title, required this.subtitle, required this.color, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Container(
-                width: 64, height: 64,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
-                child: Icon(icon, size: 32, color: color),
-              ),
-              const SizedBox(height: 16),
-              Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline), textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // ============ IMPORT SHEET ============
@@ -251,6 +146,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   final _urlController = TextEditingController();
   bool _isLoading = false;
   String? _loadingMessage;
+  bool _hasLink = false;
   RecipePlatform? _detected; // live platform detected from the pasted link
 
   /// Stops the video import that is running, from the Cancel button or when
@@ -271,7 +167,13 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
 
   void _onUrlChanged() {
     final next = detectPlatform(_urlController.text);
-    if (next != _detected) setState(() => _detected = next);
+    final has = _urlController.text.trim().isNotEmpty;
+    if (next != _detected || has != _hasLink) {
+      setState(() {
+        _detected = next;
+        _hasLink = has;
+      });
+    }
   }
 
   Future<void> _pasteUrl() async {
@@ -1318,10 +1220,76 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     return true;
   }
 
+  /// The link box. Its import button shows once there is something in it.
+  Widget _linkField(BuildContext context) {
+    final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final platform = _detected;
+    final known = platform != null && platform != RecipePlatform.website;
+    OutlineInputBorder border(Color? color) => OutlineInputBorder(
+          borderRadius: Radii.photoAll,
+          borderSide: color == null ? BorderSide.none : BorderSide(color: color, width: 2),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _urlController,
+          keyboardType: TextInputType.url,
+          textInputAction: TextInputAction.go,
+          onSubmitted: (_) => _importFromUrl(),
+          style: TextStyle(fontSize: 16, color: c.textPrimary),
+          decoration: InputDecoration(
+            hintText: l10n.addRecipeSheetLinkHint,
+            hintStyle: TextStyle(fontSize: 16, color: c.textTertiary),
+            prefixIcon: known
+                ? Padding(padding: const EdgeInsets.all(Space.md), child: PlatformLogo(platform, size: 24))
+                : Icon(Icons.link_rounded, color: c.textSecondary),
+            suffixIcon: Padding(
+              padding: const EdgeInsetsDirectional.only(end: Space.xs),
+              child: _hasLink
+                  ? IconButton(
+                      icon: Icon(Icons.close_rounded, color: c.textSecondary),
+                      tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                      onPressed: _urlController.clear,
+                    )
+                  : TextButton(
+                      onPressed: _pasteUrl,
+                      child: Text(l10n.addSheetPaste, semanticsLabel: l10n.addRecipeSheetPasteFromClipboard),
+                    ),
+            ),
+            filled: true,
+            fillColor: c.fill,
+            border: border(null),
+            enabledBorder: border(null),
+            focusedBorder: border(c.accent),
+            contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 17),
+          ),
+        ),
+        if (_hasLink)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.md),
+            child: FilledButton(
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                _importFromUrl();
+              },
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 52), shape: const StadiumBorder()),
+              child: Text(
+                known ? l10n.addRecipeSheetImportFrom(platformInfo(platform).name) : l10n.addRecipeSheetImportRecipe,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -1334,195 +1302,101 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         children: [
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const SheetHandle(top: 0),
-                  const SizedBox(height: 22),
-
-                  // ── Header ──
-                  Text(l10n.addRecipeSheetTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.addRecipeSheetSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 22),
-
-                  // Fancy supported-platform strip
-                  const PlatformLogoStrip(),
-                  const SizedBox(height: 22),
-
-                  // ── Hero: paste a link ──
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: theme.colorScheme.outlineVariant),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Live "Instagram link" detection chip
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          transitionBuilder: (child, anim) => SizeTransition(
-                            sizeFactor: anim,
-                            axisAlignment: -1,
-                            child: FadeTransition(opacity: anim, child: child),
-                          ),
-                          child: _detected == null
-                              ? const SizedBox(width: double.infinity)
-                              : Padding(
-                                  key: ValueKey(_detected),
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: PlatformBadge(_detected!,
-                                        compact: true,
-                                        labelOverride: l10n.addRecipeSheetPlatformLink(platformInfo(_detected!).name)),
-                                  ),
-                                ),
-                        ),
-                        // URL field + big Paste button
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _urlController,
-                                keyboardType: TextInputType.url,
-                                textInputAction: TextInputAction.go,
-                                onSubmitted: (_) => _importFromUrl(),
-                                style: theme.textTheme.bodyLarge,
-                                decoration: InputDecoration(
-                                  hintText: l10n.addRecipeSheetLinkHint,
-                                  prefixIcon: const Icon(Icons.link_rounded),
-                                  filled: true,
-                                  fillColor: theme.colorScheme.surface,
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: theme.colorScheme.primary, width: 2)),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Semantics(
-                              button: true,
-                              label: l10n.addRecipeSheetPasteFromClipboard,
-                              child: Material(
-                                color: theme.colorScheme.secondaryContainer,
-                                borderRadius: BorderRadius.circular(16),
-                                child: InkWell(
-                                  onTap: _pasteUrl,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: SizedBox(
-                                    height: 56,
-                                    width: 56,
-                                    child: Icon(Icons.content_paste_rounded, color: theme.colorScheme.onSecondaryContainer),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        // Big, high-contrast primary action
-                        Semantics(
-                          button: true,
-                          label: _detected == null
-                              ? l10n.addRecipeSheetImportFromLink
-                              : l10n.addRecipeSheetImportFrom(platformInfo(_detected!).name),
-                          child: SizedBox(
-                            height: 56,
-                            child: FilledButton.icon(
-                              onPressed: () { HapticFeedback.lightImpact(); _importFromUrl(); },
-                              icon: const Icon(Icons.download_rounded),
-                              label: Text(
-                                (_detected == null || _detected == RecipePlatform.website)
-                                    ? l10n.addRecipeSheetImportRecipe
-                                    : l10n.addRecipeSheetImportFrom(platformInfo(_detected!).name),
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                              ),
-                              style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                            ),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: Space.lg),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      l10n.addRecipeSheetTitle,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-
-                  // "or another way"
-                  Row(children: [
-                    Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
-                    Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text(l10n.addRecipeSheetOtherWay, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
-                    Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
-                  ]),
-                  const SizedBox(height: 16),
-
-                  // Secondary options — big, labeled tiles that wrap
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    alignment: WrapAlignment.center,
+                  const SizedBox(height: Space.lg),
+                  _linkField(context),
+                  const SizedBox(height: Space.lg),
+                  TouchGroup(
+                    margin: EdgeInsets.zero,
                     children: [
                       if (supportsOcr)
-                        _ImportOptionTile(icon: Icons.photo_camera_rounded, label: l10n.addRecipeSheetPhoto, color: theme.colorScheme.tertiary, onTap: _importFromImage),
+                        TouchRow(
+                          icon: Icons.photo_camera_outlined,
+                          title: l10n.addSheetPhoto,
+                          subtitle: l10n.addSheetPhotoSub,
+                          onTap: _importFromImage,
+                        ),
                       // Many pages of a printed cookbook in one sitting.
                       if (supportsBookScan && canAddRecipesTo(widget.cookbookId))
-                        _ImportOptionTile(icon: Icons.document_scanner_rounded, label: l10n.bookScanTile, color: theme.colorScheme.secondary, onTap: () {
-                          // The sheet closes first, so start from a context
-                          // that outlives it.
-                          final root = Navigator.of(context, rootNavigator: true).context;
-                          Navigator.pop(context);
-                          startBookScan(root, cookbookId: widget.cookbookId);
-                        }),
-                      _ImportOptionTile(icon: Icons.notes_rounded, label: l10n.addRecipeSheetPasteText, color: theme.colorScheme.primary, onTap: _importFromText),
-                      _ImportOptionTile(icon: Icons.folder_open_rounded, label: l10n.importFile, color: theme.colorScheme.secondary, onTap: _importFromFile),
-                      _ImportOptionTile(icon: Icons.auto_awesome_rounded, label: l10n.addRecipeSheetAi, color: theme.colorScheme.tertiary, onTap: () {
-                        HapticFeedback.selectionClick();
-                        Navigator.pop(context);
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => AiImportScreen(cookbookId: widget.cookbookId)));
-                      }),
-                      if (supportsBarcodeScanner)
-                        _ImportOptionTile(icon: Icons.qr_code_scanner_rounded, label: l10n.addRecipeSheetScan, color: theme.colorScheme.primary, onTap: _importFromBarcode),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Help + manual (quiet)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MiniLink(
-                          icon: Icons.help_outline_rounded,
-                          label: l10n.addRecipeSheetHowToImport,
+                        TouchRow(
+                          icon: Icons.document_scanner_outlined,
+                          title: l10n.bookScanTile,
+                          subtitle: l10n.bookScanMoreSubtitle,
                           onTap: () {
-                            // Desktop: open the guides in-shell (sidebar stays).
-                            final desktop = Responsive.isDesktopLayout(context);
-                            final router = GoRouter.of(context);
+                            // The sheet closes first, so start from a context
+                            // that outlives it.
+                            final root = Navigator.of(context, rootNavigator: true).context;
                             Navigator.pop(context);
-                            if (desktop) {
-                              router.push('/import-guides');
-                            } else {
-                              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ImportGuidesScreen()));
-                            }
+                            startBookScan(root, cookbookId: widget.cookbookId);
                           },
                         ),
+                      TouchRow(
+                        icon: Icons.notes_rounded,
+                        title: l10n.addSheetText,
+                        subtitle: l10n.addSheetTextSub,
+                        onTap: _importFromText,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _MiniLink(
-                          icon: Icons.edit_outlined,
-                          label: l10n.addRecipeSheetTypeItIn,
-                          onTap: _createManually,
+                      TouchRow(
+                        icon: Icons.folder_open_rounded,
+                        title: l10n.addSheetFile,
+                        subtitle: l10n.addSheetFileSub,
+                        onTap: _importFromFile,
+                      ),
+                      TouchRow(
+                        icon: Icons.auto_awesome_outlined,
+                        title: l10n.importGuideAiTitle,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => AiImportScreen(cookbookId: widget.cookbookId)),
+                          );
+                        },
+                      ),
+                      if (supportsBarcodeScanner)
+                        TouchRow(
+                          icon: Icons.qr_code_scanner_rounded,
+                          title: l10n.moreScanProduct,
+                          subtitle: l10n.moreScanProductSubtitle,
+                          onTap: _importFromBarcode,
                         ),
+                      TouchRow(
+                        icon: Icons.edit_outlined,
+                        title: l10n.addSheetWrite,
+                        onTap: _createManually,
                       ),
                     ],
+                  ),
+                  const SizedBox(height: Space.sm),
+                  TextButton(
+                    onPressed: () {
+                      // Desktop: open the guides in-shell (sidebar stays).
+                      final desktop = Responsive.isDesktopLayout(context);
+                      final router = GoRouter.of(context);
+                      Navigator.pop(context);
+                      if (desktop) {
+                        router.push('/import-guides');
+                      } else {
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ImportGuidesScreen()));
+                      }
+                    },
+                    child: Text(l10n.addRecipeSheetHowToImport),
                   ),
                 ],
               ),
@@ -1568,101 +1442,6 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
             ),
         ],
       )),
-    );
-  }
-}
-
-// ============ HELPER WIDGETS ============
-
-/// Large, clearly-labeled secondary import option (Photo / Text / File / AI /
-/// Scan). Big touch target + semantics + haptic for easy, accessible tapping.
-class _ImportOptionTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  const _ImportOptionTile({required this.icon, required this.label, required this.color, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      child: SizedBox(
-        width: 92,
-        child: Material(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            onTap: () { HapticFeedback.selectionClick(); onTap(); },
-            borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 46, height: 46,
-                    decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle),
-                    child: Icon(icon, color: color, size: 24),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Quiet, full-width secondary link row (help / manual entry).
-class _MiniLink extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  const _MiniLink({required this.icon, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -7,8 +7,10 @@ import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/bulk_nutrition_sheet.dart';
 import '../../widgets/nutrition_facts.dart';
+import '../../widgets/sheet_chrome.dart';
 
 // ============================================================
 // NUTRIENT REGISTRY — single source of truth for all nutrients
@@ -167,29 +169,21 @@ class NutritionSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
+    final notifier = ref.read(settingsProvider.notifier);
+    final shown = {...settings.enabledNutrients, 'calories'}.length;
+    String chart(NutritionChartStyle s) =>
+        s == NutritionChartStyle.donut ? l10n.chartDonut : l10n.chartBars;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.nutritionDisplay),
-      ),
+      backgroundColor: c.surface,
+      appBar: touchAppBar(context, l10n.nutritionDisplay),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: ListView(
-        padding: const EdgeInsets.only(bottom: 40),
+        padding: const EdgeInsets.only(top: Space.xs, bottom: Space.huge),
         children: [
-          // ─── FILL IN NUTRITION ACROSS THE LIBRARY ───
-          ListTile(
-            leading: Icon(Icons.calculate_outlined, color: context.appColors.accent),
-            title: Text(l10n.bulkNutritionLibraryTitle),
-            subtitle: Text(l10n.bulkNutritionLibrarySubtitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => showBulkNutritionSheet(context, ref),
-          ),
-
-          // ─── LIVE PREVIEW ───
-          _SectionTitle(l10n.preview, padding: const EdgeInsets.fromLTRB(16, 8, 16, 8)),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
             child: NutritionWidget(
               nutrition: _sampleNutrition,
               servings: '4',
@@ -199,183 +193,159 @@ class NutritionSettingsScreen extends ConsumerWidget {
               showSettingsLink: false,
             ),
           ),
-
-          // ─── CHART STYLE ───
-          _SectionTitle(l10n.nutritionChartStyle),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<NutritionChartStyle>(
-                segments: [
-                  ButtonSegment(
-                    value: NutritionChartStyle.donut,
-                    label: Text(l10n.chartDonut),
-                    icon: const Icon(Icons.pie_chart_outline, size: 18),
-                  ),
-                  ButtonSegment(
-                    value: NutritionChartStyle.bars,
-                    label: Text(l10n.chartBars),
-                    icon: const Icon(Icons.bar_chart, size: 18),
-                  ),
-                ],
-                selected: {settings.nutritionChartStyle},
-                onSelectionChanged: (selection) {
-                  ref.read(settingsProvider.notifier).setNutritionChartStyle(selection.first);
-                },
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.lg),
+            child: Text(l10n.nutritionExample, style: TextStyle(fontSize: 14, color: c.textTertiary)),
           ),
-
-          // ─── PALETTE PICKER ───
-          _SectionTitle(l10n.nutritionPaletteTitle),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final p in NutritionPalette.values)
-                  _PaletteSwatch(
-                    palette: p,
-                    selected: settings.nutritionPalette == p,
-                    label: _paletteLabel(p, l10n),
-                    onTap: () => ref.read(settingsProvider.notifier).setNutritionPalette(p),
-                  ),
-              ],
+          TouchGroup(children: [
+            TouchRow(
+              title: l10n.nutritionChartRow,
+              value: chart(settings.nutritionChartStyle),
+              onTap: () => _pick(context, l10n.nutritionChartRow, settings.nutritionChartStyle, [
+                for (final s in NutritionChartStyle.values) (s, chart(s), null),
+              ], notifier.setNutritionChartStyle),
             ),
-          ),
-
-          // ─── VISIBLE NUTRIENTS ───
-          _SectionTitle(
-            l10n.nutritionVisibleNutrients,
-            padding: const EdgeInsets.fromLTRB(16, 24, 8, 0),
-            trailing: TextButton.icon(
-              onPressed: () {
-                ref.read(settingsProvider.notifier).setEnabledNutrients(
-                  AppSettings.defaultEnabledNutrients,
-                );
-              },
-              icon: const Icon(Icons.restart_alt_rounded, size: 18),
-              label: Text(l10n.nutritionResetDefaults),
+            TouchRow(
+              title: l10n.nutritionColorsRow,
+              value: _paletteLabel(settings.nutritionPalette, l10n),
+              onTap: () => _pick(context, l10n.nutritionColorsRow, settings.nutritionPalette, [
+                for (final p in NutritionPalette.values) (p, _paletteLabel(p, l10n), _PaletteDots(palette: p)),
+              ], notifier.setNutritionPalette),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text(
-              l10n.nutritionCaloriesAlwaysShow,
-              style: theme.textTheme.bodySmall?.copyWith(color: context.appColors.textSecondary),
+            TouchRow(
+              title: l10n.nutritionShownRow,
+              value: '$shown',
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const _NutrientsShownScreen())),
             ),
-          ),
-
-          // Group by category
-          ..._buildNutrientToggleGroups(context, ref, settings),
+          ]),
+          const SizedBox(height: Space.md + 2),
+          TouchGroup(children: [
+            TouchRow(
+              icon: Icons.calculate_outlined,
+              title: l10n.nutritionFillTitle,
+              subtitle: l10n.nutritionFillSub,
+              onTap: () => showBulkNutritionSheet(context, ref),
+            ),
+          ]),
         ],
       )),
     );
   }
 
-  List<Widget> _buildNutrientToggleGroups(BuildContext context, WidgetRef ref, AppSettings settings) {
-    final theme = Theme.of(context);
+  /// One kind of picker for every choice here: a short sheet, the current
+  /// one ticked.
+  void _pick<T>(
+    BuildContext context,
+    String title,
+    T current,
+    List<(T, String, Widget?)> options,
+    void Function(T) onPicked,
+  ) {
+    Responsive.showAdaptiveSheet(
+      context,
+      builder: (ctx) {
+        final c = ctx.appColors;
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SheetHandle(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
+                  child: Text(
+                    title,
+                    style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: c.textPrimary,
+                        ),
+                  ),
+                ),
+                TouchGroup(children: [
+                  for (final (value, label, picture) in options)
+                    Semantics(
+                      selected: value == current,
+                      child: TouchRow(
+                        title: label,
+                        chevron: false,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ?picture,
+                            SizedBox(
+                              width: 34,
+                              child: value == current
+                                  ? Icon(Icons.check_rounded, size: 22, color: c.accentText)
+                                  : null,
+                            ),
+                          ],
+                        ),
+                        onTap: () {
+                          onPicked(value);
+                          Navigator.pop(ctx);
+                        },
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: Space.xl),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Which nutrients are listed on a recipe, by kind. Calories always are.
+class _NutrientsShownScreen extends ConsumerWidget {
+  const _NutrientsShownScreen();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
     final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
     final groups = <String, List<NutrientInfo>>{};
     for (final info in _nutrientRegistry) {
       groups.putIfAbsent(info.category, () => []).add(info);
     }
-
-    Widget toggle(NutrientInfo info) {
-      final isCalories = info.key == 'calories';
-      final isEnabled = settings.enabledNutrients.contains(info.key);
-      return SwitchListTile(
-        dense: true,
-        shape: const RoundedRectangleBorder(),
-        contentPadding: EdgeInsets.only(
-          left: info.isSubItem ? 36 : 16,
-          right: 12,
-        ),
-        value: isCalories || isEnabled,
-        onChanged: isCalories
-            ? null // Calories can't be toggled off
-            : (_) => ref.read(settingsProvider.notifier).toggleNutrient(info.key),
-        title: Text(
-          localizedNutrientLabel(info.key, l10n),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: isCalories ? c.textSecondary : c.textPrimary,
-            fontWeight: info.isSubItem ? FontWeight.w400 : FontWeight.w500,
+    return Scaffold(
+      backgroundColor: context.appColors.surface,
+      appBar: touchAppBar(
+        context,
+        l10n.nutritionShownRow,
+        actions: [
+          TextButton(
+            onPressed: () => ref
+                .read(settingsProvider.notifier)
+                .setEnabledNutrients(AppSettings.defaultEnabledNutrients),
+            child: Text(l10n.nutritionResetDefaults),
           ),
-        ),
-        subtitle: isCalories
-            ? Text(l10n.alwaysVisible, style: theme.textTheme.bodySmall?.copyWith(color: c.textTertiary))
-            : null,
-      );
-    }
-
-    return [
-      for (final MapEntry(key: category, value: infos) in groups.entries) ...[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 16, 6),
-          child: Text(
-            localizedNutrientCategory(category, l10n).toUpperCase(),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: c.textTertiary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Material(
-            color: Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: Radii.lgAll, side: BorderSide(color: c.hairline)),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < infos.length; i++) ...[
-                  if (i > 0) Divider(height: 1, thickness: 1, indent: infos[i].isSubItem ? 36 : 16, color: c.hairline),
-                  toggle(infos[i]),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    ];
-  }
-}
-
-/// A section heading on the nutrition settings page.
-class _SectionTitle extends StatelessWidget {
-  final String text;
-  final EdgeInsetsGeometry padding;
-  final Widget? trailing;
-
-  const _SectionTitle(
-    this.text, {
-    this.padding = const EdgeInsets.fromLTRB(16, 24, 16, 8),
-    this.trailing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: padding,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          if (trailing != null) trailing!,
         ],
       ),
+      body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: ListView(
+        padding: const EdgeInsets.only(bottom: Space.huge),
+        children: [
+          for (final (i, MapEntry(key: category, value: infos)) in groups.entries.indexed) ...[
+            if (i > 0) TouchGroupLabel(localizedNutrientCategory(category, l10n)) else const SizedBox(height: Space.xs),
+            TouchGroup(children: [
+              for (final info in infos)
+                TouchSwitchRow(
+                  label: localizedNutrientLabel(info.key, l10n),
+                  detail: info.key == 'calories' ? l10n.alwaysVisible : null,
+                  indent: info.isSubItem ? Space.lg : 0,
+                  value: info.key == 'calories' || settings.enabledNutrients.contains(info.key),
+                  onChanged: info.key == 'calories'
+                      ? null // Calories can't be turned off
+                      : (_) => ref.read(settingsProvider.notifier).toggleNutrient(info.key),
+                ),
+            ]),
+          ],
+        ],
+      )),
     );
   }
 }
@@ -547,7 +517,7 @@ class _NutritionWidgetState extends State<NutritionWidget> {
               color: c.accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.local_fire_department_outlined, size: 26, color: c.accent),
+            child: Icon(Icons.local_fire_department_outlined, size: 26, color: c.accentText),
           ),
           const SizedBox(height: Space.md),
           Text(
@@ -832,7 +802,7 @@ class _NutritionWidgetState extends State<NutritionWidget> {
 
   /// What the folded part of the table holds.
   String _moreLabel(AppLocalizations l10n) =>
-      '${localizedNutrientCategory('Minerals', l10n)} · ${localizedNutrientCategory('Vitamins', l10n)}';
+      '${localizedNutrientCategory('Minerals', l10n)}, ${localizedNutrientCategory('Vitamins', l10n)}';
 
   /// The visible nutrients other than calories, in label order: the
   /// macronutrients (with their sub-items) first, then minerals and
@@ -1025,7 +995,7 @@ class _NutritionSettingsRoute extends ConsumerWidget {
 }
 
 // ============================================================
-// PALETTE PICKER SWATCH
+// PALETTES
 // ============================================================
 
 String _paletteLabel(NutritionPalette p, AppLocalizations l10n) {
@@ -1037,68 +1007,26 @@ String _paletteLabel(NutritionPalette p, AppLocalizations l10n) {
   }
 }
 
-/// Small "three-dots" swatch that previews a palette's three macro
-/// colors. The selected one gets a primary-tinted border + label
-/// weight bump so it reads as picked without extra chrome.
-class _PaletteSwatch extends StatelessWidget {
+/// A palette's three macro colors, as dots.
+class _PaletteDots extends StatelessWidget {
   final NutritionPalette palette;
-  final bool selected;
-  final String label;
-  final VoidCallback onTap;
-
-  const _PaletteSwatch({
-    required this.palette,
-    required this.selected,
-    required this.label,
-    required this.onTap,
-  });
+  const _PaletteDots({required this.palette});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final colors = NutritionColors.of(palette);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? theme.colorScheme.primary.withValues(alpha: 0.10)
-              : theme.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outline.withValues(alpha: 0.2),
-            width: selected ? 1.6 : 1.0,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, color) in [colors.carbs, colors.fat, colors.protein].indexed) ...[
+          if (i > 0) const SizedBox(width: 5),
+          Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 3 dots = the 3 macro accents
-            _swatchDot(colors.carbs),
-            const SizedBox(width: 4),
-            _swatchDot(colors.fat),
-            const SizedBox(width: 4),
-            _swatchDot(colors.protein),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
+        ],
+      ],
     );
   }
-
-  Widget _swatchDot(Color c) => Container(
-    width: 12,
-    height: 12,
-    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-  );
 }

@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/admin_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../../theme/app_colors.dart';
 
 class AdminModerationScreen extends StatefulWidget {
   const AdminModerationScreen({super.key});
@@ -144,7 +145,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                         padding: const EdgeInsets.all(48),
                         child: Column(
                           children: [
-                            Icon(Icons.check_circle, size: 64, color: theme.colorScheme.primary),
+                            Icon(Icons.check_circle, size: 64, color: theme.accentText),
                             const SizedBox(height: 16),
                             Text(l10n.adminAllClear, style: theme.textTheme.titleLarge),
                             const SizedBox(height: 8),

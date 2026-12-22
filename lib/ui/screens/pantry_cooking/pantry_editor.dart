@@ -11,6 +11,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/ingredient_utils.dart' show getShoppingCategory;
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 
@@ -99,9 +100,8 @@ class PantryStillHaveCard extends ConsumerWidget {
     return Container(
       key: const ValueKey('pantry-still-have'),
       decoration: BoxDecoration(
-        color: c.selectedFill,
-        borderRadius: Radii.lgAll,
-        border: Border.all(color: c.accent.withValues(alpha: 0.35)),
+        color: c.card,
+        borderRadius: Radii.cardAll,
       ),
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.sm),
       child: Column(
@@ -110,12 +110,10 @@ class PantryStillHaveCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.schedule_rounded, size: 18, color: c.accent),
-              const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
                   l10n.pantryStillHaveTitle,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.textPrimary),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
                 ),
               ),
               TextButton(
@@ -127,7 +125,7 @@ class PantryStillHaveCard extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(right: Space.sm, bottom: Space.xs),
-            child: Text(l10n.pantryStillHaveHint, style: TextStyle(fontSize: 12.5, color: c.textSecondary)),
+            child: Text(l10n.pantryStillHaveHint, style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textSecondary)),
           ),
           for (final e in due)
             Row(
@@ -136,20 +134,20 @@ class PantryStillHaveCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(e.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.textPrimary)),
-                      Text(pantryAgeLabel(l10n, e, now), style: TextStyle(fontSize: 12, color: c.textTertiary)),
+                      Text(e.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.textPrimary)),
+                      Text(pantryAgeLabel(l10n, e, now), style: TextStyle(fontSize: 14, color: c.textTertiary)),
                     ],
                   ),
                 ),
                 TextButton(
                   onPressed: () => notifier.keep([e.name]),
-                  style: TextButton.styleFrom(foregroundColor: c.accent, visualDensity: VisualDensity.compact),
+                  style: TextButton.styleFrom(foregroundColor: c.accentText, visualDensity: VisualDensity.compact),
                   child: Text(l10n.pantryKeep),
                 ),
                 IconButton(
                   tooltip: l10n.actionRemove,
                   visualDensity: VisualDensity.compact,
-                  icon: Icon(Icons.close_rounded, size: 18, color: c.textTertiary),
+                  icon: Icon(Icons.close_rounded, size: 20, color: c.textTertiary),
                   onPressed: () => notifier.remove(e.name),
                 ),
               ],
@@ -201,49 +199,42 @@ class _PantryOnHandSectionState extends ConsumerState<PantryOnHandSection> {
             Expanded(
               child: Text(
                 '${l10n.pantryNowTitle} (${pantry.items.length})',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
               ),
             ),
-            TextButton.icon(
+            TextButton(
               key: const ValueKey('pantry-clear-all'),
               onPressed: () => confirmClearPantry(context, ref),
-              icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-              label: Text(l10n.pantryClearNow),
               style: TextButton.styleFrom(foregroundColor: c.destructive, visualDensity: VisualDensity.compact),
+              child: Text(l10n.pantryClearNow),
             ),
           ],
         ),
-        Text(l10n.pantryNowHint, style: TextStyle(fontSize: 12, color: c.textTertiary)),
+        Text(l10n.pantryNowHint, style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textTertiary)),
+        const SizedBox(height: Space.xs),
         if (widget.searchable && pantry.items.length > 12)
           Padding(
             padding: const EdgeInsets.only(top: Space.sm),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: l10n.pantrySearchHint,
-                isDense: true,
-                prefixIcon: const Icon(Icons.search, size: 20),
-                border: OutlineInputBorder(borderRadius: Radii.mdAll),
-              ),
+            child: TouchSearchField(
+              hintText: l10n.pantrySearchHint,
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
         const SizedBox(height: Space.xs),
-        for (final e in fresh) _PantryRow(entry: e, now: now),
+        TouchGroup(margin: EdgeInsets.zero, children: [for (final e in fresh) _PantryRow(entry: e, now: now)]),
         if (frozen.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.only(top: Space.md, bottom: Space.xs),
             child: Row(
               children: [
-                Icon(Icons.ac_unit_rounded, size: 15, color: c.textSecondary),
-                const SizedBox(width: Space.xs),
                 Text(
                   l10n.pantryFreezerSection,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
                 ),
               ],
             ),
           ),
-          for (final e in frozen) _PantryRow(entry: e, now: now),
+          TouchGroup(margin: EdgeInsets.zero, children: [for (final e in frozen) _PantryRow(entry: e, now: now)]),
         ],
       ],
     );
@@ -264,17 +255,17 @@ class _PantryRow extends ConsumerWidget {
     final due = entry.isDue(now);
     return Padding(
       key: ValueKey('pantry-row-${entry.name}'),
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.xs, Space.sm),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.name, style: TextStyle(fontSize: 14, color: c.textPrimary)),
+                Text(entry.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.textPrimary)),
                 Text(
                   pantryAgeLabel(l10n, entry, now),
-                  style: TextStyle(fontSize: 11.5, color: due ? c.accent : c.textTertiary),
+                  style: TextStyle(fontSize: 14, color: due ? c.accentText : c.textTertiary),
                 ),
               ],
             ),
@@ -283,15 +274,15 @@ class _PantryRow extends ConsumerWidget {
             tooltip: entry.frozen ? l10n.pantryTakeOutOfFreezer : l10n.pantryMoveToFreezer,
             visualDensity: VisualDensity.compact,
             isSelected: entry.frozen,
-            icon: Icon(Icons.ac_unit_rounded, size: 18, color: c.textTertiary),
-            selectedIcon: Icon(Icons.ac_unit_rounded, size: 18, color: c.accent),
+            icon: Icon(Icons.ac_unit_rounded, size: 20, color: c.textTertiary),
+            selectedIcon: Icon(Icons.ac_unit_rounded, size: 20, color: c.accentText),
             onPressed: () => notifier.setFrozen(entry.name, !entry.frozen),
           ),
           IconButton(
             key: ValueKey('pantry-always-${entry.name}'),
             tooltip: l10n.pantryMakeAlwaysHave,
             visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.push_pin_outlined, size: 18, color: c.textTertiary),
+            icon: Icon(Icons.push_pin_outlined, size: 20, color: c.textTertiary),
             onPressed: () async {
               await notifier.moveToBasics(entry.name);
               if (context.mounted) AppSnackbar.info(context, l10n.pantryMovedToAlwaysHave(entry.name));
@@ -300,7 +291,7 @@ class _PantryRow extends ConsumerWidget {
           IconButton(
             tooltip: l10n.actionRemove,
             visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.close_rounded, size: 18, color: c.textTertiary),
+            icon: Icon(Icons.close_rounded, size: 20, color: c.textTertiary),
             onPressed: () => notifier.remove(entry.name),
           ),
         ],
@@ -317,18 +308,13 @@ class CommonIngredientsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    return OutlinedButton.icon(
-      key: const ValueKey('pantry-common-button'),
-      onPressed: () => showCommonIngredientsSheet(context),
-      icon: Icon(Icons.playlist_add_rounded, size: 20, color: c.accent),
-      label: Text(l10n.pantryCommonButton),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: c.accent,
-        side: BorderSide(color: c.hairline),
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
-        shape: RoundedRectangleBorder(borderRadius: Radii.mdAll),
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: QuietPill(
+        key: const ValueKey('pantry-common-button'),
+        onPressed: () => showCommonIngredientsSheet(context),
+        icon: Icons.playlist_add_rounded,
+        label: AppLocalizations.of(context)!.pantryCommonButton,
       ),
     );
   }
@@ -414,32 +400,23 @@ class _CommonIngredientsSheetState extends ConsumerState<_CommonIngredientsSheet
                   const SizedBox(height: Space.md),
                   Text(
                     l10n.pantryCommonTitle,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.textPrimary),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w600, color: c.textPrimary),
                   ),
                   const SizedBox(height: Space.xs),
-                  Text(l10n.pantryCommonHint, style: TextStyle(fontSize: 13, color: c.textSecondary)),
+                  Text(l10n.pantryCommonHint, style: TextStyle(fontSize: 15, height: 1.35, color: c.textSecondary)),
                   const SizedBox(height: Space.md),
-                  SegmentedButton<bool>(
+                  TouchSegmented<bool>(
                     segments: [
-                      ButtonSegment(
-                        value: true,
-                        icon: const Icon(Icons.push_pin_outlined, size: 18),
-                        label: Text(l10n.pantryCookAlwaysHave),
-                      ),
-                      ButtonSegment(
-                        value: false,
-                        icon: const Icon(Icons.kitchen_outlined, size: 18),
-                        label: Text(l10n.pantryNowTitle),
-                      ),
+                      TouchSegment(value: true, label: l10n.pantryCookAlwaysHave),
+                      TouchSegment(value: false, label: l10n.pantryNowTitle),
                     ],
-                    selected: {_toAlwaysHave},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (s) => setState(() => _toAlwaysHave = s.first),
+                    selected: _toAlwaysHave,
+                    onChanged: (v) => setState(() => _toAlwaysHave = v),
                   ),
                   const SizedBox(height: Space.xs),
                   Text(
                     _toAlwaysHave ? l10n.pantryCommonAlwaysHint : l10n.pantryCommonNowHint,
-                    style: TextStyle(fontSize: 12, color: c.textTertiary),
+                    style: TextStyle(fontSize: 14, height: 1.35, color: c.textTertiary),
                   ),
                 ],
               ),
@@ -464,7 +441,7 @@ class _CommonIngredientsSheetState extends ConsumerState<_CommonIngredientsSheet
                                 Expanded(
                                   child: Text(
                                     _packTitle(l10n, id),
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.textPrimary),
+                                    style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600, color: c.textPrimary),
                                   ),
                                 ),
                                 if (open.isNotEmpty)
@@ -478,7 +455,7 @@ class _CommonIngredientsSheetState extends ConsumerState<_CommonIngredientsSheet
                                       }
                                     }),
                                     style: TextButton.styleFrom(
-                                      foregroundColor: c.accent,
+                                      foregroundColor: c.accentText,
                                       visualDensity: VisualDensity.compact,
                                     ),
                                     child: Text(allPicked ? l10n.pantryCommonSelectNone : l10n.pantryCommonSelectAll),
@@ -513,7 +490,7 @@ class _CommonIngredientsSheetState extends ConsumerState<_CommonIngredientsSheet
               child: FilledButton(
                 key: const ValueKey('pantry-common-add'),
                 onPressed: _picked.isEmpty ? null : _add,
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52), maximumSize: Size.infinite),
                 child: Text(l10n.pantryCommonAddCount(_picked.length)),
               ),
             ),

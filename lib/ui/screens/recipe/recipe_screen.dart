@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import '../../../utils/native_file_image.dart';
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart' hide Step;
+import '../../../utils/step_durations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +12,6 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 
 import '../../../data/allergen_data.dart';
 import '../../../data/app_enums.dart';
-import '../../../data/ingredient_images.dart';
 import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
 import '../../../utils/ingredient_utils.dart' show scaleInstructionText, scaleQuantityString;
@@ -176,12 +177,17 @@ class RecipeScreen extends ConsumerStatefulWidget {
   /// servings scaler starts there; the stored recipe is not changed.
   final int? plannedServings;
 
+  /// Go straight into cooking mode once the recipe is loaded ("Start cooking"
+  /// on Home). Closing it leaves the recipe open.
+  final bool startCooking;
+
   const RecipeScreen({
     super.key,
     required this.recipeId,
     this.isDetailPane = false,
     this.onClose,
     this.plannedServings,
+    this.startCooking = false,
   });
 
   @override
@@ -197,6 +203,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   bool _isLoading = true;
   double _scaleFactor = 1.0;
   bool _plannedScaleApplied = false;
+  late bool _cookOnLoad = widget.startCooking;
   _UnitConversion _unitConversion = _UnitConversion.none;
 
   // On-demand recipe translation state
@@ -348,6 +355,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       }
       _isLoading = false;
     });
+
+    if (_cookOnLoad) {
+      _cookOnLoad = false;
+      if (steps.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) launchCookingMode(context, widget.recipeId, scaleFactor: _scaleFactor);
+        });
+      }
+    }
   }
 
   Future<void> _translateTo(String targetLangCode) async {
@@ -479,7 +495,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
-                    Icon(Icons.translate_rounded, color: theme.colorScheme.primary),
+                    Icon(Icons.translate_rounded, color: theme.accentText),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -514,7 +530,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                             ? null
                             : Text(lang.englishName),
                         trailing: activeLang == lang.code
-                            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                            ? Icon(Icons.check_rounded, color: theme.accentText)
                             : null,
                         onTap: () {
                           Navigator.pop(ctx);
@@ -603,13 +619,6 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     }
   }
 
-  bool _hasMetaInfo(Recipe recipe) {
-    final hasPrepTime = recipe.prepTimeMinutes != null && recipe.prepTimeMinutes! > 0;
-    final hasCookTime = recipe.cookTimeMinutes != null && recipe.cookTimeMinutes! > 0;
-    final hasServings = recipe.servings != null && recipe.servings!.isNotEmpty;
-    return hasPrepTime || hasCookTime || hasServings;
-  }
-
   List<Ingredient> get _sortedIngredients {
     final active = _displayIngredients;
     if (_ingredientLinksMap.isEmpty) return active;
@@ -672,10 +681,6 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     return Scaffold(
       bottomNavigationBar: touchBar
           ? _CookBar(
-              servings: _recipe!.servings,
-              scale: _scaleFactor,
-              onScaleChanged: (s) => setState(() => _scaleFactor = s),
-              onOpenScaleSheet: _openScaleSheet,
               onCook: () => launchCookingMode(
                 context,
                 widget.recipeId,
@@ -693,7 +698,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       body: LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth >=
                 (Responsive.isDesktopLayout(context) ? 640 : 1000)
-            ? _buildTwoColumnLayout(theme, l10n)
+            ? _buildTwoColumnLayout(theme, l10n, constraints.maxWidth)
             : _buildTabbedLayout(theme, l10n),
       ),
     );
@@ -701,7 +706,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
 
   /// Title + rating + tags + description + meta + actions + allergy — shared by
   /// the tabbed (mobile/medium) header and the expanded two-column header.
-  Widget _recipeInfoBlock(ThemeData theme, AppLocalizations l10n) {
+  Widget _recipeInfoBlock(ThemeData theme, AppLocalizations l10n, {double titleSize = 28}) {
     final desktop = Responsive.isDesktopLayout(context);
     final c = context.appColors;
     final display = _displayRecipe;
@@ -723,44 +728,36 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                 message: display.title,
                 child: Text(
                   normalizeTitle(display.title).title,
-                  style: desktop
-                      ? theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        )
-                      : theme.textTheme.headlineSmall?.copyWith(
-                          fontSize: 28,
-                          height: 1.15,
-                          letterSpacing: -0.4,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                        ),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontSize: titleSize,
+                    height: 1.15,
+                    letterSpacing: -0.4,
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
                   maxLines: desktop ? 3 : 4,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
             _FavoriteButton(isFavorite: _recipe!.isFavorite, onToggle: _toggleFavorite),
-            IconButton(
-              icon: const Icon(Icons.ios_share_rounded),
-              tooltip: l10n.actionShare,
-              color: theme.colorScheme.onSurfaceVariant,
-              onPressed: _showShareSheet,
-            ),
+            if (desktop)
+              IconButton(
+                icon: const Icon(Icons.ios_share_rounded),
+                tooltip: l10n.actionShare,
+                color: theme.colorScheme.onSurfaceVariant,
+                onPressed: _showShareSheet,
+              ),
           ],
         ),
-        if (_recipe!.rating != null && _recipe!.rating! > 0) ...[
-          const SizedBox(height: 8),
-          RecipeRating(rating: _recipe!.rating!),
-        ],
+        _RecipeMetaLine(recipe: _recipe!),
         const SizedBox(height: 12),
         RecipeTagsDisplay(recipeId: widget.recipeId),
         if (display.description != null && display.description!.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
             display.description!,
-            style: desktop
-                ? theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)
-                : theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.5, color: c.textSecondary),
+            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.5, color: c.textSecondary),
           ),
         ],
         if (_recipe!.sourceUrl != null && _recipe!.sourceUrl!.trim().isNotEmpty) ...[
@@ -771,29 +768,23 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           ),
         ],
         const SizedBox(height: 16),
-        if (_hasMetaInfo(_recipe!)) ...[
-          _RecipeMetaInfoCard(
-            recipe: _recipe!,
-            scaleFactor: _scaleFactor,
-            onOpenScaleSheet: _openScaleSheet,
-            compact: desktop,
-            touch: !desktop,
-          ),
-          const SizedBox(height: 12),
-        ],
-        _RecipeActionBar(
-          currentScale: _scaleFactor,
-          servings: _recipe!.servings,
-          onScaleChanged: (scale) => setState(() => _scaleFactor = scale),
-          unitConversion: _unitConversion,
-          onConversionChanged: (mode) => setState(() => _unitConversion = mode),
-          defaultUnitSummary: _defaultUnitSummary(ref.watch(settingsProvider)),
-          onOpenUnitSettings: _openUnitSettings,
+        _RecipeActions(
+          // A phone has it in the bar at the foot of the page.
+          onCook: desktop || widget.isDetailPane
+              ? () => launchCookingMode(
+                    context,
+                    widget.recipeId,
+                    scaleFactor: _scaleFactor,
+                    translatedRecipe: _showTranslated ? _translation : null,
+                  )
+              : null,
           onAddToMealPlan: _showAddToMealPlanSheet,
           onAddToShopping: _showAddToShoppingSheet,
-          compact: desktop,
-          touch: !desktop,
+          onShare: desktop ? null : _showShareSheet,
         ),
+        // Only when there is something to say: the recipe is in another
+        // language, or it is showing a translation. Otherwise it is in the menu.
+        if (languageMismatch || _isTranslating || (_showTranslated && _translation != null)) ...[
         const SizedBox(height: 12),
         _TranslateBanner(
           appLanguageCode: appLang,
@@ -806,7 +797,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onShowOriginal: _showOriginal,
           onSaveTranslation: _confirmSaveTranslation,
         ),
-        const SizedBox(height: 16),
+        ],
+        const SizedBox(height: 12),
         _ImprovedAllergyWarning(
           recipeId: widget.recipeId,
           ingredientTexts: _ingredients.map((i) => i.name).toList(),
@@ -815,11 +807,37 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     );
   }
 
-  /// Expanded (>1240) layout: hero + info full-width, then ingredients (~38%)
-  /// beside instructions (~62%). Reuses [_RecipeAppBar] (hero + every action)
-  /// and both panels in `sliverless` mode; the columns share the page scroll and
-  /// the content is width-capped so it never sprawls on ultra-wide monitors.
-  Widget _buildTwoColumnLayout(ThemeData theme, AppLocalizations l10n) {
+  /// Servings and units, right above the amounts they change.
+  Widget _amountsBar() => _AmountsBar(
+        servings: _recipe!.servings,
+        scale: _scaleFactor,
+        onScaleChanged: (s) => setState(() => _scaleFactor = s),
+        onOpenScaleSheet: _openScaleSheet,
+        unitConversion: _unitConversion,
+        onConversionChanged: (mode) => setState(() => _unitConversion = mode),
+        defaultUnitSummary: _defaultUnitSummary(ref.watch(settingsProvider)),
+        onOpenUnitSettings: _openUnitSettings,
+      );
+
+  /// A time named in a step was tapped: cook from that step, timer running.
+  void _cookFromStep(Step step, int seconds) => launchCookingMode(
+        context,
+        widget.recipeId,
+        scaleFactor: _scaleFactor,
+        translatedRecipe: _showTranslated ? _translation : null,
+        startAtStepId: step.id,
+        startTimerSeconds: seconds,
+      );
+
+  /// The wide layout: photo, amounts and ingredients on the left, the title
+  /// and the steps on the right, under a plain toolbar with every action. Both
+  /// panels run in `sliverless` mode and share the page scroll; the content is
+  /// width-capped so it never sprawls on a very wide monitor.
+  Widget _buildTwoColumnLayout(ThemeData theme, AppLocalizations l10n, double width) {
+    final side = width < 900 ? Space.xl : Space.xxxl;
+    final gap = width < 900 ? Space.xxl : 40.0;
+    final left = (width * 0.36).clamp(240.0, 380.0);
+    final hasPhoto = _RecipePhoto.of(_displayRecipe);
     final nutritionFooter = Padding(
       padding: const EdgeInsets.only(top: 28),
       child: Column(
@@ -853,51 +871,69 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
           currentScale: _scaleFactor,
+          plain: true,
         ),
         SliverToBoxAdapter(
           child: Responsive.constrainWidth(
             context,
-            maxWidth: 1400,
+            maxWidth: 1240,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-              child: _recipeInfoBlock(theme, l10n),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Responsive.constrainWidth(
-            context,
-            maxWidth: 1400,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+              padding: EdgeInsets.fromLTRB(side, Space.xs, side, 40),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 40,
-                    child: _IngredientsTab(
-                      ingredients: _sortedIngredients,
-                      recipeId: widget.recipeId,
-                      scaleFactor: _scaleFactor,
-                      l10n: l10n,
-                      onAddToShopping: _showAddToShoppingSheet,
-                      unitConversion: _unitConversion,
-                      ingredientLinksMap: _ingredientLinksMap,
-                      footer: nutritionFooter,
-                      sliverless: true,
+                  SizedBox(
+                    width: left,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (hasPhoto) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: SizedBox(
+                              height: left * 0.77,
+                              child: _RecipePhoto(recipe: _displayRecipe),
+                            ),
+                          ),
+                          const SizedBox(height: Space.lg),
+                        ],
+                        _IngredientsTab(
+                          ingredients: _sortedIngredients,
+                          recipeId: widget.recipeId,
+                          scaleFactor: _scaleFactor,
+                          l10n: l10n,
+                          onAddToShopping: _showAddToShoppingSheet,
+                          unitConversion: _unitConversion,
+                          ingredientLinksMap: _ingredientLinksMap,
+                          header: _amountsBar(),
+                          footer: nutritionFooter,
+                          sliverless: true,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 24),
+                  SizedBox(width: gap),
                   Expanded(
-                    flex: 60,
-                    child: _InstructionsTab(
-                      steps: _displaySteps,
-                      recipeId: widget.recipeId,
-                      notes: _displayRecipe.notes,
-                      l10n: l10n,
-                      scaleFactor: _scaleFactor,
-                      ingredientNames: _ingredientNamesForScaling,
-                      sliverless: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _recipeInfoBlock(theme, l10n, titleSize: width < 900 ? 28 : 38),
+                        const SizedBox(height: Space.md),
+                        ConstrainedBox(
+                          // Lines stay a readable length.
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          child: _InstructionsTab(
+                            steps: _displaySteps,
+                            recipeId: widget.recipeId,
+                            notes: _displayRecipe.notes,
+                            l10n: l10n,
+                            scaleFactor: _scaleFactor,
+                            ingredientNames: _ingredientNamesForScaling,
+                            onTimeTap: _cookFromStep,
+                            sliverless: true,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -929,7 +965,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         ),
         SliverToBoxAdapter(
           child: Responsive.constrainWidth(context, maxWidth: 900, child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(20, desktop ? 16 : 2, 20, 8),
             child: _recipeInfoBlock(theme, l10n),
           )),
         ),
@@ -944,40 +980,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             delegate: _SliverTabBarDelegate(
               TabBar(
                 controller: _tabController,
-                indicator: desktop
-                    ? BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: BorderRadius.circular(9),
-                      )
-                    : BoxDecoration(
-                        // A paper thumb on a quiet track; lifted a tone in dark
-                        // mode so it still reads as the raised segment.
-                        color: theme.brightness == Brightness.dark ? c.surfaceHigh : c.surface,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: c.hairline),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.colorScheme.shadow.withValues(alpha: 0.08),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.all(4),
+                indicatorWeight: 3,
                 dividerColor: Colors.transparent,
-                labelColor: desktop ? theme.colorScheme.onPrimary : c.textPrimary,
-                unselectedLabelColor: desktop ? theme.colorScheme.onSurfaceVariant : c.textSecondary,
-                labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                splashBorderRadius: BorderRadius.circular(9),
                 tabs: [
                   Tab(text: l10n.ingredientsTitle),
                   Tab(text: l10n.instructionsTitle),
                 ],
               ),
-              desktop ? theme.colorScheme.surface : c.surface,
-              desktop ? theme.colorScheme.surfaceContainerHighest : c.textPrimary.withValues(alpha: 0.055),
+              c.surface,
             ),
           ),
         ),
@@ -994,6 +1004,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             onAddToShopping: _showAddToShoppingSheet,
             unitConversion: _unitConversion,
             ingredientLinksMap: _ingredientLinksMap,
+            header: _amountsBar(),
             footer: Padding(
               padding: const EdgeInsets.only(top: 28),
               child: Column(
@@ -1015,166 +1026,229 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             ),
           ),
           // Instructions tab
-          _InstructionsTab(steps: _displaySteps, recipeId: widget.recipeId, notes: _displayRecipe.notes, l10n: l10n, scaleFactor: _scaleFactor, ingredientNames: _ingredientNamesForScaling),
+          _InstructionsTab(steps: _displaySteps, recipeId: widget.recipeId, notes: _displayRecipe.notes, l10n: l10n, scaleFactor: _scaleFactor, ingredientNames: _ingredientNamesForScaling, onTimeTap: _cookFromStep),
         ],
       ),
     );
   }
 }
 
-// ============ RECIPE ACTION BAR ============
+// ============ TIMES, ACTIONS, AMOUNTS ============
 
-/// The hero action area: a servings stepper pill (− N servings +) and a Share
-/// pill on top, with Meal plan / Groceries / Convert beneath.
-class _RecipeActionBar extends StatelessWidget {
-  final double currentScale;
-  final String? servings;
-  final ValueChanged<double> onScaleChanged;
-  final _UnitConversion unitConversion;
-  final ValueChanged<_UnitConversion> onConversionChanged;
-  final String defaultUnitSummary;
-  final VoidCallback onOpenUnitSettings;
+/// One quiet line under the title: prep, cook, rating.
+class _RecipeMetaLine extends StatelessWidget {
+  final Recipe recipe;
+  const _RecipeMetaLine({required this.recipe});
+
+  String _time(int minutes) {
+    if (minutes < 60) return '$minutes min';
+    final h = minutes ~/ 60, m = minutes % 60;
+    return m == 0 ? '${h}h' : '${h}h ${m}m';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final prep = recipe.prepTimeMinutes ?? 0;
+    final cook = recipe.cookTimeMinutes ?? 0;
+    final rating = recipe.rating ?? 0;
+    final times = [
+      if (prep > 0) l10n.recipeTimePrep(_time(prep)),
+      if (cook > 0) l10n.recipeTimeCook(_time(cook)),
+    ].join(', ');
+    if (times.isEmpty && rating <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: Space.md,
+        runSpacing: Space.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (times.isNotEmpty)
+            Text(times, style: TextStyle(fontSize: 15, color: c.textTertiary)),
+          if (rating > 0) RecipeRating(rating: rating),
+        ],
+      ),
+    );
+  }
+}
+
+/// Plan it, buy for it, share it: quiet pills under the title.
+class _RecipeActions extends StatelessWidget {
   final VoidCallback onAddToMealPlan;
   final VoidCallback onAddToShopping;
 
-  /// Pointer layout: a row of compact tonal buttons instead of big tiles.
-  final bool compact;
+  /// Null where the title row already has a share button.
+  final VoidCallback? onShare;
 
-  /// Phone / tablet: the same outlined buttons, sized for touch and sharing
-  /// the row equally.
-  final bool touch;
+  /// Null where the page has its own "Start cooking" bar.
+  final VoidCallback? onCook;
 
-  const _RecipeActionBar({
-    required this.currentScale,
-    required this.servings,
-    required this.onScaleChanged,
-    required this.unitConversion,
-    required this.onConversionChanged,
-    required this.defaultUnitSummary,
-    required this.onOpenUnitSettings,
+  const _RecipeActions({
     required this.onAddToMealPlan,
     required this.onAddToShopping,
-    this.compact = false,
-    this.touch = false,
+    required this.onShare,
+    this.onCook,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    if (touch) {
-      final c = context.appColors;
-      final converting = unitConversion != _UnitConversion.none;
-      Widget button(IconData icon, String label, VoidCallback onTap, {bool active = false}) => Expanded(
-            child: OutlinedButton(
-              onPressed: onTap,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: active ? c.accent : c.textPrimary,
-                backgroundColor: active ? c.selectedFill : Colors.transparent,
-                side: BorderSide(color: active ? c.accent.withValues(alpha: 0.5) : c.textPrimary.withValues(alpha: 0.14)),
-                minimumSize: const Size(0, 46),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                shape: const RoundedRectangleBorder(borderRadius: Radii.lgAll),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 18, color: c.accent),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-      return Row(
-        children: [
-          button(Icons.calendar_month_outlined, l10n.mealPlanButton, onAddToMealPlan),
-          const SizedBox(width: Space.sm),
-          button(Icons.add_shopping_cart_rounded, l10n.groceriesButton, onAddToShopping),
-          const SizedBox(width: Space.sm),
-          button(Icons.swap_horiz_rounded, l10n.convertUnitsButton, () => _showConvertDialog(context), active: converting),
-        ],
-      );
-    }
-    if (compact) {
-      final c = context.appColors;
-      final converting = unitConversion != _UnitConversion.none;
-      ButtonStyle style({bool active = false}) => OutlinedButton.styleFrom(
-            foregroundColor: active ? c.accent : c.textPrimary,
-            backgroundColor: active ? c.selectedFill : Colors.transparent,
-            side: BorderSide(color: active ? c.accent.withValues(alpha: 0.5) : c.textPrimary.withValues(alpha: 0.16)),
-            minimumSize: const Size(0, 34),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          );
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          OutlinedButton.icon(
-            onPressed: onAddToMealPlan,
-            style: style(),
-            icon: Icon(Icons.calendar_month_outlined, size: 17, color: c.accent),
-            label: Text(l10n.mealPlanButton),
+    Widget pill(IconData icon, String label, VoidCallback onTap) => FilledButton.icon(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+            backgroundColor: c.fill,
+            foregroundColor: c.textPrimary,
+            minimumSize: const Size(0, 44),
+            visualDensity: VisualDensity.standard,
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            shape: const StadiumBorder(),
           ),
-          OutlinedButton.icon(
-            onPressed: onAddToShopping,
-            style: style(),
-            icon: Icon(Icons.add_shopping_cart_rounded, size: 17, color: c.accent),
-            label: Text(l10n.groceriesButton),
-          ),
-          OutlinedButton.icon(
-            onPressed: () => _showConvertDialog(context),
-            style: style(active: converting),
-            icon: Icon(Icons.swap_horiz_rounded, size: 17, color: c.accent),
-            label: Text(l10n.convertUnitsButton),
-          ),
-        ],
-      );
-    }
-    // Share now lives as an icon next to Favorite in the title row; this bar is
-    // just Meal plan / Groceries / Convert.
-    return Column(
+          icon: Icon(icon, size: 18),
+          label: Text(label),
+        );
+    return Wrap(
+      spacing: Space.sm,
+      runSpacing: Space.sm,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _ModernActionButton(
-                icon: Icons.calendar_month_outlined,
-                label: l10n.mealPlanButton,
-                onTap: onAddToMealPlan,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _ModernActionButton(
-                icon: Icons.add_shopping_cart_rounded,
-                label: l10n.groceriesButton,
-                onTap: onAddToShopping,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _ModernActionButton(
-                icon: Icons.swap_horiz_rounded,
-                label: l10n.convertUnitsButton,
-                onTap: () => _showConvertDialog(context),
-                active: unitConversion != _UnitConversion.none,
-              ),
-            ),
-          ],
-        ),
+        if (onCook != null) HeaderPill(label: l10n.startCooking, onPressed: onCook),
+        pill(Icons.calendar_today_outlined, l10n.mealPlanButton, onAddToMealPlan),
+        pill(Icons.shopping_basket_outlined, l10n.groceriesButton, onAddToShopping),
+        if (onShare != null) pill(Icons.ios_share_rounded, l10n.actionShare, onShare!),
       ],
     );
   }
+}
 
+/// The row above the ingredients: a servings stepper (tap the number for the
+/// full scale sheet) and the unit switch, next to the amounts they change.
+class _AmountsBar extends StatelessWidget {
+  final String? servings;
+  final double scale;
+  final ValueChanged<double> onScaleChanged;
+  final VoidCallback onOpenScaleSheet;
+  final _UnitConversion unitConversion;
+  final ValueChanged<_UnitConversion> onConversionChanged;
+  final String defaultUnitSummary;
+  final VoidCallback onOpenUnitSettings;
+
+  const _AmountsBar({
+    required this.servings,
+    required this.scale,
+    required this.onScaleChanged,
+    required this.onOpenScaleSheet,
+    required this.unitConversion,
+    required this.onConversionChanged,
+    required this.defaultUnitSummary,
+    required this.onOpenUnitSettings,
+  });
+
+  double? get _base {
+    final m = RegExp(r'(\d+\.?\d*)').firstMatch(servings ?? '');
+    final v = m == null ? null : double.tryParse(m.group(1)!);
+    return (v != null && v > 0) ? v : null;
+  }
+
+  String _trim(double v) {
+    var s = v.toStringAsFixed(2);
+    if (s.contains('.')) s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+    return s;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final base = _base;
+    final hasServings = servings != null && servings!.trim().isNotEmpty;
+    final label = hasServings ? scaleServingsLabel(servings!, scale) : '${_trim(scale)}×';
+    final scaled = (scale - 1.0).abs() > 0.001;
+
+    // One serving at a time when the recipe says how many it makes, half
+    // steps of the whole recipe otherwise.
+    void step(int dir) {
+      HapticFeedback.selectionClick();
+      if (base != null) {
+        final next = (base * scale + dir).clamp(1.0, 999.0);
+        onScaleChanged(double.parse((next / base).toStringAsFixed(4)));
+      } else {
+        onScaleChanged((scale + dir * 0.5).clamp(0.5, 8.0));
+      }
+    }
+
+    final canDecrease = base != null ? base * scale > 1.0001 : scale > 0.5001;
+
+    Widget round(IconData icon, VoidCallback? onTap) => IconButton.filled(
+          onPressed: onTap,
+          tooltip: l10n.scaleRecipe,
+          icon: Icon(icon, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: c.fill,
+            foregroundColor: c.textPrimary,
+            disabledBackgroundColor: c.fill.withValues(alpha: 0.5),
+            minimumSize: const Size(44, 44),
+          ),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.sm),
+      child: Row(
+        children: [
+          // The stepper takes what the unit switch leaves, so the words
+          // under the number are not cut off in a narrow column.
+          Expanded(
+            child: Row(
+              children: [
+                round(Icons.remove_rounded, canDecrease ? () => step(-1) : null),
+                Flexible(
+                  child: InkWell(
+                    onTap: onOpenScaleSheet,
+                    borderRadius: Radii.mdAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              height: 1.15,
+                              fontWeight: FontWeight.w700,
+                              color: scaled ? c.accentText : c.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            l10n.recipeFieldServings,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 12, height: 1.2, color: c.textTertiary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                round(Icons.add_rounded, () => step(1)),
+              ],
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => _showConvertDialog(context),
+            style: unitConversion == _UnitConversion.none
+                ? null
+                : TextButton.styleFrom(backgroundColor: c.selectedFill),
+            icon: const Icon(Icons.swap_horiz_rounded, size: 20),
+            label: Text(l10n.convertUnitsButton),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showConvertDialog(BuildContext context) {
     final theme = Theme.of(context);
@@ -1246,238 +1320,6 @@ class _RecipeActionBar extends StatelessWidget {
   }
 }
 
-class _ModernActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool active;
-
-  const _ModernActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accent = active ? theme.colorScheme.tertiary : theme.colorScheme.primary;
-
-    return Material(
-      color: active
-          ? theme.colorScheme.tertiaryContainer.withValues(alpha: 0.4)
-          : theme.colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          decoration: active
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: theme.colorScheme.tertiary.withValues(alpha: 0.55)),
-                )
-              : null,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 22, color: accent),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============ RECIPE META INFO CARD (without scale) ============
-
-class _RecipeMetaInfoCard extends StatelessWidget {
-  final Recipe recipe;
-  final double scaleFactor;
-  /// When set, the servings cell becomes the recipe's single servings control —
-  /// tap it to open the scale/multiplier sheet (there is no separate stepper).
-  final VoidCallback? onOpenScaleSheet;
-
-  /// Pointer layout: an inline strip of facts instead of the big card.
-  final bool compact;
-
-  /// Phone / tablet: the fact strip spread across the full width.
-  final bool touch;
-
-  const _RecipeMetaInfoCard({required this.recipe, this.scaleFactor = 1.0, this.onOpenScaleSheet, this.compact = false, this.touch = false});
-
-  String _formatMinutes(int? minutes) {
-    if (minutes == null || minutes <= 0) return '';
-    if (minutes < 60) return '$minutes min';
-    final hours = minutes ~/ 60;
-    final mins = minutes % 60;
-    if (mins == 0) return '${hours}h';
-    return '${hours}h ${mins}m';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-
-    final prepTimeStr = _formatMinutes(recipe.prepTimeMinutes);
-    final cookTimeStr = _formatMinutes(recipe.cookTimeMinutes);
-
-    if (touch) {
-      final c = context.appColors;
-      Widget fact(String label, String value, {VoidCallback? onTap}) {
-        final child = Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md - 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: c.textTertiary)),
-              const SizedBox(height: 3),
-              Row(children: [
-                Flexible(
-                  child: Text(value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        color: onTap != null && scaleFactor != 1.0 ? c.accent : c.textPrimary,
-                      )),
-                ),
-                if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.tune_rounded, size: 14, color: c.accent)],
-              ]),
-            ],
-          ),
-        );
-        return Expanded(
-          child: onTap == null
-              ? child
-              : InkWell(onTap: onTap, borderRadius: Radii.lgAll, child: child),
-        );
-      }
-      final facts = <Widget>[
-        if (prepTimeStr.isNotEmpty) fact(l10n.recipeFieldPrepTime, prepTimeStr),
-        if (cookTimeStr.isNotEmpty) fact(l10n.recipeFieldCookTime, cookTimeStr),
-        if (recipe.servings != null && recipe.servings!.isNotEmpty)
-          fact(l10n.recipeFieldServings, _scaleServings(recipe.servings!, scaleFactor), onTap: onOpenScaleSheet),
-      ];
-      return Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: Radii.lgAll, side: BorderSide(color: c.hairline)),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < facts.length; i++) ...[
-                if (i > 0) VerticalDivider(width: 1, thickness: 1, indent: 10, endIndent: 10, color: c.hairline),
-                facts[i],
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (compact) {
-      final c = context.appColors;
-      Widget fact(IconData icon, String label, String value, {VoidCallback? onTap}) {
-        final child = Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 18, color: onTap != null ? c.accent : c.textTertiary),
-            const SizedBox(width: 8),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label.toUpperCase(),
-                    style: TextStyle(fontSize: 10, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: c.textTertiary)),
-                const SizedBox(height: 1),
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.textPrimary)),
-                  if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.tune_rounded, size: 13, color: c.accent)],
-                ]),
-              ],
-            ),
-          ]),
-        );
-        if (onTap == null) return child;
-        return Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(8), child: child),
-        );
-      }
-      final facts = <Widget>[
-        if (prepTimeStr.isNotEmpty) fact(Icons.timer_outlined, l10n.recipeFieldPrepTime, prepTimeStr),
-        if (cookTimeStr.isNotEmpty) fact(Icons.local_fire_department_outlined, l10n.recipeFieldCookTime, cookTimeStr),
-        if (recipe.servings != null && recipe.servings!.isNotEmpty)
-          fact(Icons.people_outline, l10n.recipeFieldServings, _scaleServings(recipe.servings!, scaleFactor), onTap: onOpenScaleSheet),
-      ];
-      return Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: c.hairline),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < facts.length; i++) ...[
-                if (i > 0) VerticalDivider(width: 1, thickness: 1, indent: 10, endIndent: 10, color: c.hairline),
-                facts[i],
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          if (prepTimeStr.isNotEmpty)
-            _MetaItem(icon: Icons.timer_outlined, label: l10n.recipeFieldPrepTime, value: prepTimeStr),
-          if (cookTimeStr.isNotEmpty)
-            _MetaItem(icon: Icons.local_fire_department_outlined, label: l10n.recipeFieldCookTime, value: cookTimeStr),
-          if (recipe.servings != null && recipe.servings!.isNotEmpty)
-            _MetaItem(
-              icon: Icons.people_outline,
-              label: l10n.recipeFieldServings,
-              value: _scaleServings(recipe.servings!, scaleFactor),
-              onTap: onOpenScaleSheet,
-            ),
-        ],
-      ),
-    );
-  }
-
-  String _scaleServings(String servings, double scale) => scaleServingsLabel(servings, scale);
-}
 
 /// Scale a servings string by [scale].
 /// Handles formats like "4", "3-4", "6-8", "1 pizza", "~1 cup".
@@ -1650,7 +1492,7 @@ class _ScaleSheetState extends State<_ScaleSheet> {
           ),
           const SizedBox(height: 2),
           Text(
-            base != null ? '${_fmtScale(_scale)} · ${l10n.scaleOriginal(widget.servings!)}' : l10n.scaleAdjustQuantities,
+            base != null ? '${_fmtScale(_scale)}, ${l10n.scaleOriginal(widget.servings!)}' : l10n.scaleAdjustQuantities,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
           ),
           const SizedBox(height: 8),
@@ -1751,40 +1593,16 @@ class _LargeAddToShoppingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-
-    if (!Responsive.isDesktopLayout(context)) {
-      final c = context.appColors;
-      return SizedBox(
-        width: double.infinity,
-        child: FilledButton.tonalIcon(
-          onPressed: onTap,
-          icon: const Icon(Icons.add_shopping_cart_rounded),
-          label: Text(l10n.recipeAddToShoppingList),
-          style: FilledButton.styleFrom(
-            backgroundColor: c.selectedFill,
-            foregroundColor: c.accent,
-            minimumSize: const Size(0, 48),
-            maximumSize: const Size(double.infinity, 48),
-            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            shape: const RoundedRectangleBorder(borderRadius: Radii.lgAll),
-          ),
-        ),
-      );
-    }
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
-        onPressed: onTap,
-        icon: const Icon(Icons.add_shopping_cart),
-        label: Text(l10n.recipeAddToShoppingList),
-        style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          backgroundColor: theme.colorScheme.tertiary,
-          foregroundColor: theme.colorScheme.onTertiary,
-        ),
+    final c = context.appColors;
+    return FilledButton.icon(
+      onPressed: onTap,
+      icon: const Icon(Icons.shopping_basket_outlined, size: 20),
+      label: Text(AppLocalizations.of(context)!.recipeAddToShoppingList),
+      style: FilledButton.styleFrom(
+        backgroundColor: c.fill,
+        foregroundColor: c.textPrimary,
+        minimumSize: const Size(double.infinity, 50),
+        maximumSize: const Size(double.infinity, 50),
       ),
     );
   }
@@ -2111,7 +1929,6 @@ class _IngredientSectionBox extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final collapsedSet =
         ref.watch(_collapsedSectionsProvider)[recipeId] ?? const <String>{};
     final collapsed = header != null && collapsedSet.contains(header!.id);
@@ -2123,118 +1940,26 @@ class _IngredientSectionBox extends ConsumerWidget {
     final itemIds = [for (final i in items) i.id];
     final allChecked =
         header != null && itemIds.isNotEmpty && itemIds.every(checkedSet.contains);
-    final accent = allChecked ? theme.colorScheme.outline : theme.colorScheme.outline;
-
-    if (!Responsive.isDesktopLayout(context)) {
-      return _TouchSection(
-        title: header?.name,
-        done: allChecked,
-        collapsed: collapsed,
-        count: items.length,
-        onToggle: header == null
-            ? null
-            : () => ref.read(_collapsedSectionsProvider.notifier).toggle(recipeId, header!.id),
-        children: [
-          for (final ing in items)
-            _CheckableIngredientRow(
-              ingredient: ing,
-              recipeId: recipeId,
-              scaleFactor: scaleFactor,
-              unitConversion: unitConversion,
-              sectionItemIds: itemIds,
-              headerId: header?.id,
-              linkedRecipes: (ingredientLinksMap[ing.id] ?? []).map((info) => info.recipe).toList(),
-            ),
-        ],
-      );
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (header != null)
-            InkWell(
-              onTap: () => ref
-                  .read(_collapsedSectionsProvider.notifier)
-                  .toggle(recipeId, header!.id),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: accent,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    if (allChecked) ...[
-                      Icon(Icons.check_circle,
-                          size: 16, color: theme.colorScheme.primary),
-                      const SizedBox(width: 6),
-                    ],
-                    Expanded(
-                      child: Text(
-                        header!.name,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          decoration:
-                              allChecked ? TextDecoration.lineThrough : null,
-                          color: allChecked ? theme.colorScheme.outline : null,
-                        ),
-                      ),
-                    ),
-                    if (collapsed)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: Text('${items.length}',
-                            style: theme.textTheme.labelMedium
-                                ?.copyWith(color: theme.colorScheme.outline)),
-                      ),
-                    AnimatedRotation(
-                      turns: collapsed ? -0.25 : 0,
-                      duration: const Duration(milliseconds: 150),
-                      child: Icon(Icons.keyboard_arrow_down,
-                          color: theme.colorScheme.outline),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (!collapsed)
-            Padding(
-              padding: EdgeInsets.fromLTRB(8, header != null ? 0 : 6, 10, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final ing in items)
-                    _CheckableIngredientRow(
-                      ingredient: ing,
-                      recipeId: recipeId,
-                      scaleFactor: scaleFactor,
-                      unitConversion: unitConversion,
-                      sectionItemIds: itemIds,
-                      headerId: header?.id,
-                      linkedRecipes: (ingredientLinksMap[ing.id] ?? [])
-                          .map((info) => info.recipe)
-                          .toList(),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+    return _TouchSection(
+      title: header?.name,
+      done: allChecked,
+      collapsed: collapsed,
+      count: items.length,
+      onToggle: header == null
+          ? null
+          : () => ref.read(_collapsedSectionsProvider.notifier).toggle(recipeId, header!.id),
+      children: [
+        for (final ing in items)
+          _CheckableIngredientRow(
+            ingredient: ing,
+            recipeId: recipeId,
+            scaleFactor: scaleFactor,
+            unitConversion: unitConversion,
+            sectionItemIds: itemIds,
+            headerId: header?.id,
+            linkedRecipes: (ingredientLinksMap[ing.id] ?? []).map((info) => info.recipe).toList(),
+          ),
+      ],
     );
   }
 }
@@ -2249,6 +1974,8 @@ class _IngredientsTab extends ConsumerWidget {
   final VoidCallback onAddToShopping;
   final _UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
+  /// Above the list: servings and units.
+  final Widget? header;
   final Widget? footer;
   // When true, returns just the content column (no CustomScrollView / overlap
   // injector / 900-cap) so it can live inside the expanded two-column layout's
@@ -2263,6 +1990,7 @@ class _IngredientsTab extends ConsumerWidget {
     required this.onAddToShopping,
     this.unitConversion = _UnitConversion.none,
     this.ingredientLinksMap = const {},
+    this.header,
     this.footer,
     this.sliverless = false,
   });
@@ -2285,6 +2013,7 @@ class _IngredientsTab extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (header != null) SelectionContainer.disabled(child: header!),
           _CollapsibleIngredientList(ingredients: ingredients, recipeId: recipeId, scaleFactor: scaleFactor, unitConversion: unitConversion, ingredientLinksMap: ingredientLinksMap),
           const SizedBox(height: 16),
           _LargeAddToShoppingButton(onTap: onAddToShopping),
@@ -2300,7 +2029,7 @@ class _IngredientsTab extends ConsumerWidget {
         SliverOverlapInjector(
             handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
         SliverPadding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           sliver: SliverToBoxAdapter(
             child: Responsive.constrainWidth(
               context,
@@ -2321,6 +2050,7 @@ class _InstructionsTab extends StatelessWidget {
   final AppLocalizations l10n;
   final double scaleFactor;
   final List<String> ingredientNames;
+  final void Function(Step step, int seconds)? onTimeTap;
   // See _IngredientsTab.sliverless — returns just the content column for the
   // expanded two-column layout's shared page scroll.
   final bool sliverless;
@@ -2331,6 +2061,7 @@ class _InstructionsTab extends StatelessWidget {
     required this.l10n,
     this.scaleFactor = 1.0,
     this.ingredientNames = const [],
+    this.onTimeTap,
     this.sliverless = false,
   });
   @override
@@ -2378,6 +2109,7 @@ class _InstructionsTab extends StatelessWidget {
           recipeId: recipeId,
           scaleFactor: scaleFactor,
           ingredientNames: ingredientNames,
+          onTimeTap: onTimeTap,
         ));
       } else {
         for (var i = 0; i < sec.items.length; i++) {
@@ -2387,6 +2119,7 @@ class _InstructionsTab extends StatelessWidget {
             recipeId: recipeId,
             scaleFactor: scaleFactor,
             ingredientNames: ingredientNames,
+            onTimeTap: onTimeTap,
           ));
         }
       }
@@ -2403,7 +2136,7 @@ class _InstructionsTab extends StatelessWidget {
             if (steps.isNotEmpty) const SizedBox(height: 24),
             _SectionHeader(title: l10n.recipeFieldNotes),
             const SizedBox(height: 12),
-            Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)), child: Text(notes!, style: theme.textTheme.bodyMedium)),
+            Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: context.appColors.card, borderRadius: Radii.cardAll), child: Text(notes!, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.5))),
           ],
           const SizedBox(height: 32),
         ],
@@ -2416,7 +2149,7 @@ class _InstructionsTab extends StatelessWidget {
         SliverOverlapInjector(
             handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
         SliverPadding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           sliver: SliverToBoxAdapter(
             child: Responsive.constrainWidth(
               context,
@@ -2438,8 +2171,10 @@ class _InstructionSectionBox extends ConsumerWidget {
   final String recipeId;
   final double scaleFactor;
   final List<String> ingredientNames;
+  final void Function(Step step, int seconds)? onTimeTap;
 
   const _InstructionSectionBox({
+    this.onTimeTap,
     required this.header,
     required this.steps,
     required this.recipeId,
@@ -2449,103 +2184,27 @@ class _InstructionSectionBox extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final collapsedSet =
         ref.watch(_collapsedSectionsProvider)[recipeId] ?? const <String>{};
     final collapsed = collapsedSet.contains(header.id);
 
-    if (!Responsive.isDesktopLayout(context)) {
-      return _TouchSection(
-        title: header.instruction,
-        collapsed: collapsed,
-        count: steps.length,
-        onToggle: () => ref.read(_collapsedSectionsProvider.notifier).toggle(recipeId, header.id),
-        dividers: false,
-        children: [
-          for (var i = 0; i < steps.length; i++)
-            _InstructionStep(
-              stepNumber: i + 1,
-              step: steps[i],
-              recipeId: recipeId,
-              scaleFactor: scaleFactor,
-              ingredientNames: ingredientNames,
-            ),
-        ],
-      );
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          InkWell(
-            onTap: () => ref
-                .read(_collapsedSectionsProvider.notifier)
-                .toggle(recipeId, header.id),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 4,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.tertiary,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      header.instruction,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  if (collapsed)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: Text('${steps.length}',
-                          style: theme.textTheme.labelMedium
-                              ?.copyWith(color: theme.colorScheme.outline)),
-                    ),
-                  AnimatedRotation(
-                    turns: collapsed ? -0.25 : 0,
-                    duration: const Duration(milliseconds: 150),
-                    child: Icon(Icons.keyboard_arrow_down,
-                        color: theme.colorScheme.outline),
-                  ),
-                ],
-              ),
-            ),
+    return _TouchSection(
+      title: header.instruction,
+      collapsed: collapsed,
+      count: steps.length,
+      onToggle: () => ref.read(_collapsedSectionsProvider.notifier).toggle(recipeId, header.id),
+      dividers: false,
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          _InstructionStep(
+            stepNumber: i + 1,
+            step: steps[i],
+            recipeId: recipeId,
+            scaleFactor: scaleFactor,
+            ingredientNames: ingredientNames,
+            onTimeTap: onTimeTap,
           ),
-          if (!collapsed)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < steps.length; i++)
-                    _InstructionStep(
-                      stepNumber: i + 1,
-                      step: steps[i],
-                      recipeId: recipeId,
-                      scaleFactor: scaleFactor,
-                      ingredientNames: ingredientNames,
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -2565,6 +2224,10 @@ class _RecipeAppBar extends StatelessWidget {
   final VoidCallback? onClose;
   final double currentScale;
 
+  /// A paper toolbar without the photo, for the wide layout that shows the
+  /// photo beside the steps.
+  final bool plain;
+
   const _RecipeAppBar({
     required this.recipe,
     required this.ref,
@@ -2577,6 +2240,7 @@ class _RecipeAppBar extends StatelessWidget {
     this.isDetailPane = false,
     this.onClose,
     this.currentScale = 1.0,
+    this.plain = false,
   });
 
   /// Close the recipe. A list's detail pane closes itself; a full page pops,
@@ -2592,20 +2256,17 @@ class _RecipeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isServer = ImageService.isServerPath(recipe.imagePath);
-    final hasImage = recipe.imagePath != null &&
-        (isServer || FileExistsCache.exists(recipe.imagePath!));
-    final defaultAsset = defaultRecipeImageAsset(recipe.id);
     // A recipe in a shared cookbook where I only have view access: hide the
     // edit + mutating menu actions (the server would reject the edit anyway).
     final readOnlyShared = CollabService.instance.isCollabCookbook(recipe.cookbookId) &&
         !CollabService.instance.canEditCookbook(recipe.cookbookId);
 
+    if (plain) return _buildPlain(context, l10n, readOnlyShared: readOnlyShared);
+
     // Phone / tablet: a photo that folds into a paper toolbar (see
     // [_buildTouch]). The desktop reading view keeps its compact header.
     if (!Responsive.isDesktopLayout(context) && !isDetailPane) {
-      return _buildTouch(context, l10n,
-          hasImage: hasImage, isServer: isServer, defaultAsset: defaultAsset, readOnlyShared: readOnlyShared);
+      return _buildTouch(context, l10n, readOnlyShared: readOnlyShared);
     }
 
     // Smaller hero image on desktop to avoid taking up half the screen
@@ -2657,7 +2318,7 @@ class _RecipeAppBar extends StatelessWidget {
                 fontWeight: FontWeight.w600),
           ),
         ),
-        background: _heroBackground(context, hasImage: hasImage, isServer: isServer, defaultAsset: defaultAsset),
+        background: _heroBackground(),
         );
       }),
       actions: [
@@ -2680,76 +2341,103 @@ class _RecipeAppBar extends StatelessWidget {
     );
   }
 
-  /// The hero photo (local file, cloud copy or bundled default) under a soft
-  /// scrim so the toolbar buttons stay legible on any photo.
-  Widget _heroBackground(BuildContext context, {required bool hasImage, required bool isServer, required String? defaultAsset}) {
+  /// The photo under a soft scrim so the toolbar buttons stay legible on it.
+  Widget _heroBackground() {
     return Stack(
-          fit: StackFit.expand,
-          children: [
-            // Image with optional rarity glow border
-            if (hasImage)
-              isServer
-                  // Server images resolve their presigned URL async; the tap
-                  // handler lives inside _ServerImage so the full-screen viewer
-                  // gets the resolved http URL (imagePath itself is a storage
-                  // path like "userId/hash.jpg", not a loadable URL).
-                  ? _ServerImage(
-                      path: recipe.imagePath!,
-                      heroTag: 'recipe_image_${recipe.id}',
-                    )
-                  : GestureDetector(
-                      onTap: () => _FullScreenImageViewer.show(
-                        context,
-                        imageProvider: buildFileImageProvider(recipe.imagePath!),
-                        heroTag: 'recipe_image_${recipe.id}',
-                      ),
-                      child: Hero(
-                        tag: 'recipe_image_${recipe.id}',
-                        child: buildFileImage(recipe.imagePath!, fit: BoxFit.cover,
-                            cacheHeight: (800 * MediaQuery.of(context).devicePixelRatio).toInt()),
-                      ),
-                    )
-            else if (defaultAsset != null)
-              Image.asset(defaultAsset, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const RecipePlaceholderImage(height: 300, width: double.infinity))
-            else
-              const RecipePlaceholderImage(height: 300, width: double.infinity),
-            // Gradient overlay
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.5),
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.5),
-                  ],
-                ),
+      fit: StackFit.expand,
+      children: [
+        _RecipePhoto(recipe: recipe),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.5),
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.5),
+                ],
               ),
             ),
-          ],
-        );
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The wide layout's toolbar. The recipe title joins it once the big one
+  /// has scrolled away.
+  Widget _buildPlain(BuildContext context, AppLocalizations l10n, {required bool readOnlyShared}) {
+    final c = context.appColors;
+    final labels = MaterialLocalizations.of(context);
+    return SliverLayoutBuilder(
+      builder: (context, constraints) => SliverAppBar(
+        pinned: true,
+        automaticallyImplyLeading: false,
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: Icon(isDetailPane ? Icons.close_rounded : Icons.arrow_back_rounded, color: c.textPrimary),
+          tooltip: isDetailPane ? labels.closeButtonTooltip : labels.backButtonTooltip,
+          onPressed: () => _leave(context),
+        ),
+        titleSpacing: Space.xs,
+        title: AnimatedOpacity(
+          duration: Motion.fast,
+          opacity: constraints.scrollOffset > 72 ? 1 : 0,
+          child: ExcludeSemantics(
+            child: Text(
+              normalizeTitle(recipe.title).title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
+            ),
+          ),
+        ),
+        actions: [
+          if (!readOnlyShared)
+            IconButton(
+              icon: Icon(Icons.edit_outlined, color: c.textSecondary),
+              tooltip: l10n.actionEdit,
+              onPressed: onEdit,
+            ),
+          PopupMenuButton<String>(
+            tooltip: l10n.moreLabel,
+            icon: Icon(Icons.more_horiz_rounded, color: c.textSecondary),
+            onSelected: (value) => _handleMenuAction(context, value),
+            itemBuilder: (context) => _menuItems(context, l10n, readOnlyShared),
+          ),
+          const SizedBox(width: Space.md),
+        ],
+      ),
+    );
   }
 
   List<PopupMenuEntry<String>> _menuItems(BuildContext context, AppLocalizations l10n, bool readOnlyShared) => [
-              PopupMenuItem(value: 'cook', child: Row(children: [const Icon(Icons.local_fire_department_outlined), const SizedBox(width: 12), Text(l10n.cookingMode)])),
+              PopupMenuItem(value: 'cook', child: Row(children: [const Icon(Icons.local_fire_department_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.cookingMode))])),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'enhance', child: Row(children: [const Icon(Icons.auto_awesome_outlined), const SizedBox(width: 12), Text(l10n.recipeEnhanceWithAi)])),
-              PopupMenuItem(value: 'translate', child: Row(children: [const Icon(Icons.translate_rounded), const SizedBox(width: 12), Text(l10n.translateRecipe)])),
+                PopupMenuItem(value: 'enhance', child: Row(children: [const Icon(Icons.auto_awesome_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.recipeEnhanceWithAi))])),
+              PopupMenuItem(value: 'translate', child: Row(children: [const Icon(Icons.translate_rounded), const SizedBox(width: 12), Flexible(child: Text(l10n.translateRecipe))])),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'share', child: Row(children: [const Icon(Icons.share_outlined), const SizedBox(width: 12), Text(l10n.actionShare)])),
-              PopupMenuItem(value: 'print', child: Row(children: [const Icon(Icons.print_outlined), const SizedBox(width: 12), Text(l10n.printRecipe)])),
-              PopupMenuItem(value: 'pin', child: Row(children: [Icon(recipe.isPinned ? Icons.push_pin : Icons.push_pin_outlined), const SizedBox(width: 12), Text(recipe.isPinned ? l10n.recipeUnpin : l10n.recipePin)])),
+              PopupMenuItem(value: 'share', child: Row(children: [const Icon(Icons.share_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.actionShare))])),
+              PopupMenuItem(value: 'print', child: Row(children: [const Icon(Icons.print_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.printRecipe))])),
+              PopupMenuItem(value: 'pin', child: Row(children: [Icon(recipe.isPinned ? Icons.push_pin : Icons.push_pin_outlined), const SizedBox(width: 12), Flexible(child: Text(recipe.isPinned ? l10n.recipeUnpin : l10n.recipePin))])),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'duplicate', child: Row(children: [const Icon(Icons.copy), const SizedBox(width: 12), Text(l10n.recipeDuplicate)])),
-              PopupMenuItem(value: 'copy_to', child: Row(children: [const Icon(Icons.book_outlined), const SizedBox(width: 12), Text(l10n.copyToCookbook)])),
+                PopupMenuItem(value: 'duplicate', child: Row(children: [const Icon(Icons.copy), const SizedBox(width: 12), Flexible(child: Text(l10n.recipeDuplicate))])),
+              PopupMenuItem(value: 'copy_to', child: Row(children: [const Icon(Icons.book_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.copyToCookbook))])),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'move_to', child: Row(children: [const Icon(Icons.drive_file_move_outlined), const SizedBox(width: 12), Text(l10n.moveToCookbook)])),
-              PopupMenuItem(value: 'publish', child: Row(children: [const Icon(Icons.public_outlined), const SizedBox(width: 12), Text(l10n.publishToCommunity)])),
+                PopupMenuItem(value: 'move_to', child: Row(children: [const Icon(Icons.drive_file_move_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.moveToCookbook))])),
+              PopupMenuItem(value: 'publish', child: Row(children: [const Icon(Icons.public_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.publishToCommunity))])),
               if (!readOnlyShared) const PopupMenuDivider(),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, color: context.appColors.destructive), const SizedBox(width: 12), Text(l10n.actionDelete, style: TextStyle(color: context.appColors.destructive))])),
+                PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, color: context.appColors.destructive), const SizedBox(width: 12), Flexible(child: Text(l10n.actionDelete, style: TextStyle(color: context.appColors.destructive)))])),
       ];
 
   /// Touch hero: the photo fills the top of the page with round, frosted
@@ -2758,14 +2446,11 @@ class _RecipeAppBar extends StatelessWidget {
   Widget _buildTouch(
     BuildContext context,
     AppLocalizations l10n, {
-    required bool hasImage,
-    required bool isServer,
-    required String? defaultAsset,
     required bool readOnlyShared,
   }) {
     final c = context.appColors;
     final width = MediaQuery.sizeOf(context).width;
-    final expandedHeight = (width * 0.8).clamp(240.0, 360.0);
+    final expandedHeight = (width * 0.72).clamp(230.0, 360.0);
     final topPad = MediaQuery.paddingOf(context).top;
     return SliverAppBar(
       expandedHeight: expandedHeight,
@@ -2784,7 +2469,22 @@ class _RecipeAppBar extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            _heroBackground(context, hasImage: hasImage, isServer: isServer, defaultAsset: defaultAsset),
+            _heroBackground(),
+            if (fold < 1)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: -1,
+                height: 25,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                    ),
+                  ),
+                ),
+              ),
             IgnorePointer(child: ColoredBox(color: c.surface.withValues(alpha: fold))),
             if (fold > 0.98)
               Positioned(
@@ -3203,7 +2903,7 @@ class _TouchSection extends StatelessWidget {
     final c = context.appColors;
     final rows = <Widget>[
       for (var i = 0; i < children.length; i++) ...[
-        if (i > 0 && dividers) Divider(height: 1, thickness: 1, indent: 32, color: c.hairline),
+        if (i > 0 && dividers) Divider(height: 1, thickness: 1, color: c.hairline),
         children[i],
       ],
     ];
@@ -3221,14 +2921,14 @@ class _TouchSection extends StatelessWidget {
                 child: Row(
                   children: [
                     if (done) ...[
-                      Icon(Icons.check_circle_rounded, size: 18, color: c.accent),
+                      Icon(Icons.check_circle_rounded, size: 18, color: c.positive),
                       const SizedBox(width: Space.sm),
                     ],
                     Expanded(
                       child: Text(
                         title!,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 18,
+                              fontSize: 20,
                               fontWeight: FontWeight.w600,
                               color: done ? c.textTertiary : c.textPrimary,
                               decoration: done ? TextDecoration.lineThrough : null,
@@ -3249,8 +2949,6 @@ class _TouchSection extends StatelessWidget {
                 ),
               ),
             ),
-            Divider(height: 1, thickness: 1, color: c.hairline),
-            if (!collapsed) const SizedBox(height: Space.xs),
           ],
           if (!collapsed) ...rows,
         ],
@@ -3259,58 +2957,14 @@ class _TouchSection extends StatelessWidget {
   }
 }
 
-/// The sticky bar at the foot of a recipe on phones and tablets: a servings
-/// stepper (tap the value for the full scale sheet) and Start cooking.
+/// The sticky bar at the foot of a recipe on phones and tablets.
 class _CookBar extends StatelessWidget {
-  final String? servings;
-  final double scale;
-  final ValueChanged<double> onScaleChanged;
-  final VoidCallback onOpenScaleSheet;
   final VoidCallback onCook;
-
-  const _CookBar({
-    required this.servings,
-    required this.scale,
-    required this.onScaleChanged,
-    required this.onOpenScaleSheet,
-    required this.onCook,
-  });
-
-  double? get _base {
-    final m = RegExp(r'(\d+\.?\d*)').firstMatch(servings ?? '');
-    final v = m == null ? null : double.tryParse(m.group(1)!);
-    return (v != null && v > 0) ? v : null;
-  }
-
-  String _trim(double v) {
-    var s = v.toStringAsFixed(2);
-    if (s.contains('.')) s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-    return s;
-  }
+  const _CookBar({required this.onCook});
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    final base = _base;
-    final hasServings = servings != null && servings!.trim().isNotEmpty;
-    final label = hasServings ? scaleServingsLabel(servings!, scale) : '${_trim(scale)}×';
-    final scaled = (scale - 1.0).abs() > 0.001;
-
-    // One serving at a time when the recipe says how many it makes, half
-    // steps of the whole recipe otherwise.
-    void step(int dir) {
-      HapticFeedback.selectionClick();
-      if (base != null) {
-        final next = (base * scale + dir).clamp(1.0, 999.0);
-        onScaleChanged(double.parse((next / base).toStringAsFixed(4)));
-      } else {
-        onScaleChanged((scale + dir * 0.5).clamp(0.5, 8.0));
-      }
-    }
-
-    final canDecrease = base != null ? base * scale > 1.0001 : scale > 0.5001;
-
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.surface,
@@ -3319,80 +2973,21 @@ class _CookBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Space.md, Space.sm + 2, Space.md, Space.sm + 2),
-          child: Row(
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: Radii.lgAll,
-                  border: Border.all(color: c.textPrimary.withValues(alpha: 0.14)),
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: FilledButton(
+                onPressed: onCook,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 52),
+                  maximumSize: const Size(double.infinity, 52),
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
-                child: SizedBox(
-                  height: 48,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove_rounded, size: 20),
-                        color: c.textSecondary,
-                        tooltip: l10n.scaleRecipe,
-                        onPressed: canDecrease ? () => step(-1) : null,
-                      ),
-                      InkWell(
-                        onTap: onOpenScaleSheet,
-                        borderRadius: Radii.mdAll,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 56, maxWidth: 120),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 14.5,
-                                    height: 1.1,
-                                    fontWeight: FontWeight.w700,
-                                    color: scaled ? c.accent : c.textPrimary,
-                                  ),
-                                ),
-                                Text(
-                                  l10n.recipeFieldServings.toLowerCase(),
-                                  maxLines: 1,
-                                  style: TextStyle(fontSize: 10.5, height: 1.2, color: c.textTertiary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add_rounded, size: 20),
-                        color: c.textSecondary,
-                        tooltip: l10n.scaleRecipe,
-                        onPressed: () => step(1),
-                      ),
-                    ],
-                  ),
-                ),
+                child: Text(AppLocalizations.of(context)!.startCooking),
               ),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: onCook,
-                  icon: const Icon(Icons.local_fire_department_rounded, size: 20),
-                  label: Text(l10n.startCooking, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                    shape: const RoundedRectangleBorder(borderRadius: Radii.lgAll),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -3414,12 +3009,12 @@ class _HeroButton extends StatelessWidget {
     final c = context.appColors;
     // Fixed black/white only while sitting on the photo (legible on any
     // image); the folded state uses the palette.
-    final bg = Color.lerp(Colors.black.withValues(alpha: 0.32), c.surface.withValues(alpha: 0), fold)!;
+    final bg = Color.lerp(const Color(0xB31A0F06), c.surface.withValues(alpha: 0), fold)!;
     final fg = Color.lerp(Colors.white, c.textPrimary, fold)!;
     final button = Material(
       color: bg,
       shape: const CircleBorder(),
-      child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 21, color: fg)),
+      child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: fg)),
     );
     if (onPressed == null) return button;
     return Tooltip(
@@ -3444,32 +3039,7 @@ class RecipeRating extends StatelessWidget {
   final int rating;
   const RecipeRating({super.key, required this.rating});
   @override Widget build(BuildContext context) {
-    return Row(children: List.generate(5, (index) => Icon(index < rating ? Icons.star_rounded : Icons.star_outline_rounded, color: context.appColors.favorite, size: 20)));
-  }
-}
-
-class _MetaItem extends StatelessWidget {
-  final IconData icon; final String label; final String value; final VoidCallback? onTap;
-  const _MetaItem({required this.icon, required this.label, required this.value, this.onTap});
-  @override Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final interactive = onTap != null;
-    final accent = context.appColors.accent;
-    final col = Column(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: interactive ? accent : theme.colorScheme.onSurfaceVariant),
-      const SizedBox(height: 4),
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(value, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        if (interactive) ...[const SizedBox(width: 3), Icon(Icons.tune_rounded, size: 14, color: accent)],
-      ]),
-      Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-    ]);
-    if (!interactive) return col;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: col),
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: List.generate(5, (index) => ExcludeSemantics(child: Icon(index < rating ? Icons.star_rounded : Icons.star_outline_rounded, color: context.appColors.accent, size: 18))));
   }
 }
 
@@ -3561,7 +3131,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
     final baseStyle = theme.textTheme.bodyLarge?.copyWith(
       decoration: isChecked ? TextDecoration.lineThrough : null,
       color: isChecked ? theme.colorScheme.outline : (touch ? c.textPrimary : null),
-      fontSize: touch ? 16.5 : null,
+      fontSize: touch ? 17 : null,
       height: touch ? 1.35 : null,
     );
 
@@ -3577,35 +3147,26 @@ class _CheckableIngredientRow extends ConsumerWidget {
               behavior: HitTestBehavior.opaque,
               onTap: () => _toggleChecked(ref),
               child: Padding(
-                padding: const EdgeInsets.only(top: 1, right: 10, bottom: 1),
+                padding: const EdgeInsets.only(right: 14),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
-                  width: 22,
-                  height: 22,
+                  width: 24,
+                  height: 24,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color:
-                        isChecked ? theme.colorScheme.primary : Colors.transparent,
+                    color: isChecked ? c.positive : Colors.transparent,
                     border: Border.all(
-                      color: isChecked
-                          ? theme.colorScheme.primary
-                          : (touch ? c.textPrimary.withValues(alpha: 0.28) : theme.colorScheme.outline),
-                      width: touch ? 1.5 : 2,
+                      color: isChecked ? c.positive : c.outline,
+                      width: 2,
                     ),
                   ),
                   child: isChecked
                       ? Icon(Icons.check,
-                          size: 14, color: theme.colorScheme.onPrimary)
+                          size: 15, color: c.card)
                       : null,
                 ),
               ),
             ),
-            Opacity(
-              opacity: isChecked ? 0.5 : 1,
-              child: Text(IngredientImages.getEmoji(ingredient.name),
-                  style: const TextStyle(fontSize: 18)),
-            ),
-            const SizedBox(width: 10),
             if (settings.ingredientLayout == IngredientLayout.columnar) ...[
               SizedBox(
                 width: 72,
@@ -3616,8 +3177,8 @@ class _CheckableIngredientRow extends ConsumerWidget {
                       if (amount.isNotEmpty)
                         TextSpan(
                             text: amount,
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
-                      if (unit.isNotEmpty) TextSpan(text: ' $unit'),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (unit.isNotEmpty) TextSpan(text: ' $unit', style: const TextStyle(fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
@@ -3633,8 +3194,8 @@ class _CheckableIngredientRow extends ConsumerWidget {
                       if (amount.isNotEmpty)
                         TextSpan(
                             text: '$amount ',
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
-                      if (unit.isNotEmpty) TextSpan(text: '$unit '),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (unit.isNotEmpty) TextSpan(text: '$unit ', style: const TextStyle(fontWeight: FontWeight.w700)),
                       TextSpan(text: ingredient.name),
                     ],
                   ),
@@ -3656,7 +3217,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                 child: Row(
                   children: [
                     Icon(Icons.subdirectory_arrow_right,
-                        size: 14, color: theme.colorScheme.primary),
+                        size: 14, color: theme.accentText),
                     const SizedBox(width: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
@@ -3681,7 +3242,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                         child: Text(
                           normalizeTitle(linkedRecipe.title).title,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.accentText,
                             decoration: TextDecoration.underline,
                             decorationColor: theme.colorScheme.primary,
                           ),
@@ -3692,7 +3253,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Icon(Icons.open_in_new,
-                        size: 12, color: theme.colorScheme.primary),
+                        size: 12, color: theme.accentText),
                   ],
                 ),
               ),
@@ -3704,13 +3265,76 @@ class _CheckableIngredientRow extends ConsumerWidget {
   }
 }
 
+/// Step text whose times ("8 minutes") are underlined and start a timer.
+class _StepText extends StatefulWidget {
+  final String text;
+  final TextStyle style;
+  final ValueChanged<int>? onTimeTap;
+  const _StepText({required this.text, required this.style, this.onTimeTap});
+
+  @override
+  State<_StepText> createState() => _StepTextState();
+}
+
+class _StepTextState extends State<_StepText> {
+  final List<TapGestureRecognizer> _taps = [];
+
+  void _clear() {
+    for (final t in _taps) {
+      t.dispose();
+    }
+    _taps.clear();
+  }
+
+  @override
+  void dispose() {
+    _clear();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _clear();
+    final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final text = widget.text;
+    final onTap = widget.onTimeTap;
+    final spans = <InlineSpan>[];
+    var at = 0;
+    if (onTap != null) {
+      for (final d in stepDurationSpans(text)) {
+        if (d.start > at) spans.add(TextSpan(text: text.substring(at, d.start)));
+        final tap = TapGestureRecognizer()..onTap = () => onTap(d.seconds);
+        _taps.add(tap);
+        spans.add(TextSpan(
+          text: text.substring(d.start, d.end),
+          recognizer: tap,
+          mouseCursor: SystemMouseCursors.click,
+          semanticsLabel: l10n.cookingStartTimerFor(text.substring(d.start, d.end)),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            decoration: TextDecoration.underline,
+            decorationColor: c.accent,
+            decorationThickness: 2,
+          ),
+        ));
+        at = d.end;
+      }
+    }
+    spans.add(TextSpan(text: text.substring(at)));
+    return Text.rich(TextSpan(children: spans), style: widget.style);
+  }
+}
+
 class _InstructionStep extends ConsumerWidget {
   final int stepNumber;
   final Step step;
   final String recipeId;
   final double scaleFactor;
   final List<String> ingredientNames;
+  final void Function(Step step, int seconds)? onTimeTap;
   const _InstructionStep({
+    this.onTimeTap,
     required this.stepNumber,
     required this.step,
     required this.recipeId,
@@ -3742,93 +3366,47 @@ class _InstructionStep extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (touch)
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // The step number doubles as the "done" toggle.
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => ref.read(_checkedItemsProvider.notifier).toggle(recipeId, step.id),
-                child: AnimatedContainer(
-                  duration: Motion.fast,
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isChecked ? c.accent : Colors.transparent,
-                    border: Border.all(color: isChecked ? c.accent : c.textPrimary.withValues(alpha: 0.2), width: 1.5),
-                  ),
-                  alignment: Alignment.center,
-                  child: isChecked
-                      ? Icon(Icons.check_rounded, size: 17, color: c.onAccent)
-                      : Text(
-                          '$stepNumber',
-                          style: TextStyle(
-                            fontFamily: 'Fraunces',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: c.textPrimary,
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(
-                    instruction,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontSize: 16.5,
-                      height: 1.55,
-                      decoration: isChecked ? TextDecoration.lineThrough : null,
-                      color: isChecked ? c.textTertiary : c.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
-            ])
-          else
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Number badge doubles as the "done" checkbox — tap to strike out.
+            // The step number doubles as the "done" toggle.
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => ref
-                  .read(_checkedItemsProvider.notifier)
-                  .toggle(recipeId, step.id),
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                    color: isChecked
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.tertiary,
-                    borderRadius: BorderRadius.circular(8)),
-                child: Center(
-                    child: isChecked
-                        ? Icon(Icons.check,
-                            size: 16, color: theme.colorScheme.onPrimary)
-                        : Text('$stepNumber',
-                            style: TextStyle(
-                                color: theme.colorScheme.onTertiary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14))),
+              onTap: () => ref.read(_checkedItemsProvider.notifier).toggle(recipeId, step.id),
+              child: SizedBox(
+                width: 36,
+                child: isChecked
+                    ? Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Icon(Icons.check_circle_rounded, size: 24, color: c.positive),
+                      )
+                    : Text(
+                        '$stepNumber',
+                        style: TextStyle(
+                          fontFamily: 'Fraunces',
+                          fontSize: touch ? 22 : 20,
+                          height: 1.2,
+                          fontWeight: FontWeight.w600,
+                          color: c.accentText,
+                        ),
+                      ),
               ),
             ),
-            const SizedBox(width: 12),
             Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(instruction,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          decoration:
-                              isChecked ? TextDecoration.lineThrough : null,
-                          color: isChecked ? theme.colorScheme.outline : null,
-                        )))),
+              child: _StepText(
+                text: instruction,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  fontSize: touch ? 17 : 16,
+                  height: 1.5,
+                  decoration: isChecked ? TextDecoration.lineThrough : null,
+                  color: isChecked ? c.textTertiary : c.textPrimary,
+                ),
+                onTimeTap: isChecked || onTimeTap == null ? null : (s) => onTimeTap!(step, s),
+              ),
+            ),
           ]),
           if (hasImage) ...[
             const SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.only(left: 40),
+              padding: const EdgeInsetsDirectional.only(start: 36),
               child: stepImgIsServer
                   // Cloud copy (no local file on this device): RecipeImage
                   // resolves the signed URL and renders it. No full-screen
@@ -3876,24 +3454,19 @@ class _InstructionStep extends ConsumerWidget {
 class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   final TabBar _tabBar;
   final Color _backgroundColor;
-  final Color _segmentColor;
-  _SliverTabBarDelegate(this._tabBar, this._backgroundColor, this._segmentColor);
-  static const double _pad = 8;
-  @override double get minExtent => _tabBar.preferredSize.height + _pad * 2;
-  @override double get maxExtent => _tabBar.preferredSize.height + _pad * 2;
+  _SliverTabBarDelegate(this._tabBar, this._backgroundColor);
+  @override double get minExtent => _tabBar.preferredSize.height + 1;
+  @override double get maxExtent => _tabBar.preferredSize.height + 1;
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(
-        color: _backgroundColor,
-        padding: const EdgeInsets.fromLTRB(16, _pad, 16, _pad),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: _segmentColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: _tabBar,
+        decoration: BoxDecoration(
+          color: _backgroundColor,
+          border: Border(bottom: BorderSide(color: context.appColors.hairline)),
         ),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: _tabBar,
       );
-  @override bool shouldRebuild(_SliverTabBarDelegate oldDelegate) => false;
+  @override bool shouldRebuild(_SliverTabBarDelegate oldDelegate) => oldDelegate._backgroundColor != _backgroundColor;
 }
 
 // ============ RECIPE LINK PICKER ============
@@ -3962,6 +3535,49 @@ class _FullScreenImageViewer extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The recipe's photo (local file, cloud copy or bundled default), filling the
+/// space it is given. A tap opens it full screen.
+class _RecipePhoto extends StatelessWidget {
+  final Recipe recipe;
+  const _RecipePhoto({required this.recipe});
+
+  static bool _hasOwn(Recipe recipe) {
+    final path = recipe.imagePath;
+    return path != null && (ImageService.isServerPath(path) || FileExistsCache.exists(path));
+  }
+
+  /// Whether there is a photo to show at all, not just the placeholder.
+  static bool of(Recipe recipe) => _hasOwn(recipe) || defaultRecipeImageAsset(recipe.id) != null;
+
+  @override
+  Widget build(BuildContext context) {
+    const placeholder = RecipePlaceholderImage(height: 300, width: double.infinity);
+    final heroTag = 'recipe_image_${recipe.id}';
+    if (_hasOwn(recipe)) {
+      final path = recipe.imagePath!;
+      // Server images resolve their presigned URL first; the tap handler lives
+      // inside _ServerImage so the full-screen viewer gets that URL (the path
+      // itself is a storage path like "userId/hash.jpg").
+      if (ImageService.isServerPath(path)) return _ServerImage(path: path, heroTag: heroTag);
+      return GestureDetector(
+        onTap: () => _FullScreenImageViewer.show(
+          context,
+          imageProvider: buildFileImageProvider(path),
+          heroTag: heroTag,
+        ),
+        child: Hero(
+          tag: heroTag,
+          child: buildFileImage(path, fit: BoxFit.cover,
+              cacheHeight: (800 * MediaQuery.of(context).devicePixelRatio).toInt()),
+        ),
+      );
+    }
+    final asset = defaultRecipeImageAsset(recipe.id);
+    if (asset == null) return placeholder;
+    return Image.asset(asset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder);
   }
 }
 
@@ -4116,7 +3732,7 @@ class _TranslateBanner extends StatelessWidget {
                         Icon(
                           Icons.translate_rounded,
                           size: 18,
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -4165,7 +3781,7 @@ class _TranslateBanner extends StatelessWidget {
                       Icons.translate_rounded,
                       size: 18,
                       color: highlighted
-                          ? theme.colorScheme.primary
+                          ? theme.accentText
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
@@ -4184,7 +3800,7 @@ class _TranslateBanner extends StatelessWidget {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: highlighted
-                                  ? theme.colorScheme.primary
+                                  ? theme.accentText
                                   : theme.colorScheme.onSurface,
                             ),
                           ),

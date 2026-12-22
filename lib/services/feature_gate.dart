@@ -6,6 +6,7 @@ import '../providers/subscription_provider.dart';
 import '../services/revenuecat_service.dart';
 import '../utils/responsive_utils.dart';
 import '../ui/widgets/sheet_chrome.dart';
+import '../theme/app_colors.dart';
 
 // ════════════════════════════════════════════════════════════════
 //  FEATURE DEFINITIONS
@@ -247,7 +248,7 @@ bool checkFeatureAccess(
           children: [
             const SheetHandle(top: 0),
             const SizedBox(height: 24),
-            Icon(feature.icon, size: 48, color: Colors.amber),
+            Icon(feature.icon, size: 48, color: Theme.of(context).accentText),
             const SizedBox(height: 16),
             Text(
               l10n.unlockFeature(feature.localizedName(l10n)),

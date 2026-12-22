@@ -717,7 +717,7 @@ class _DialogBadge extends StatelessWidget {
         color: c.accent.withValues(alpha: 0.12),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 28, color: c.accent),
+      child: Icon(icon, size: 28, color: c.accentText),
     );
   }
 }
@@ -950,7 +950,7 @@ class _ProductHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: c.accent,
+                    color: c.accentText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1043,7 +1043,7 @@ class _ActionList extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
                 child: Row(
                   children: [
-                    Icon(actions[i].$1, size: 20, color: c.accent),
+                    Icon(actions[i].$1, size: 20, color: c.accentText),
                     const SizedBox(width: Space.lg),
                     Expanded(
                       child: Text(
@@ -1092,7 +1092,7 @@ class _DataSourceFooter extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, size: 16, color: c.accent),
+                Icon(Icons.info_outline_rounded, size: 16, color: c.accentText),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(

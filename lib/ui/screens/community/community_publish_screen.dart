@@ -17,6 +17,12 @@ import '../../../utils/platform_utils.dart' show supportsFirebaseMessaging;
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/community_tag_picker.dart';
 import '../../widgets/sub_recipe_selection_sheet.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../../utils/native_file_image.dart';
+import '../../widgets/app_controls.dart';
+import '../../widgets/placeholder_image.dart';
+import '../../widgets/recipe_image.dart' show FileExistsCache;
 
 // ════════════════════════════════════════════
 //  PUBLISH SCREEN — Select cookbook → Configure → Publish
@@ -218,41 +224,43 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
       );
     }
 
-    // In single-recipe mode there's no cookbook-picker step, so the
-    // step indicator is simpler (configure → publish).
-    final totalSteps = _isSingleRecipeMode ? 2 : 3;
-    final displayStep = _isSingleRecipeMode ? (_step - 1).clamp(1, 2) : _step;
-
     return PopScope(
       canPop: true,
       child: Scaffold(
+      backgroundColor: context.appColors.surface,
       appBar: AppBar(
-        title: Text(_step == 1
-            ? l10n.communityPublishCookbook
-            : (_isSingleRecipeMode ? l10n.publishSingleRecipeTitle : l10n.communityConfigurePublication)),
+        backgroundColor: context.appColors.surface,
+        centerTitle: false,
+        titleSpacing: 0,
+        title: TouchPageTitle(_isSingleRecipeMode ? l10n.publishSingleRecipeTitle : l10n.communityPublishCookbook),
         // Back: only show if we can return to step 1 (NOT in single-recipe mode).
         leading: _step > 1 && !_isPublishing && !_isSingleRecipeMode
             ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => setState(() => _step = 1))
             : null,
-        bottom: _isPublishing ? null : PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          // On desktop the steps line up with the form column below.
-          child: Responsive.isDesktopLayout(context)
-              ? Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: Responsive.kReadingMaxWidth),
-                    child: _StepIndicator(currentStep: displayStep, totalSteps: totalSteps),
-                  ),
-                )
-              : _StepIndicator(currentStep: displayStep, totalSteps: totalSteps),
-        ),
       ),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.isDesktopLayout(context) ? Responsive.kReadingMaxWidth : null, child: _step == 1
-          ? _buildStep1CookbookSelection(theme, l10n)
+          // A single recipe skips this step; it is only here while it loads.
+          ? (_isSingleRecipeMode
+              ? const Center(child: CircularProgressIndicator())
+              : _buildStep1CookbookSelection(theme, l10n))
           : _step == 2
           ? _buildStep2Configure(theme, l10n)
           : _buildStep3Publishing(theme, l10n)),
     ));
+  }
+
+  /// Where you are and what to do, in one line: "Step 1 of 3. Pick a
+  /// cookbook to share." A single recipe has no cookbook step, so it is two.
+  Widget _stepLine(AppLocalizations l10n, String what) {
+    final total = _isSingleRecipeMode ? 2 : 3;
+    final current = _isSingleRecipeMode ? (_step - 1).clamp(1, 2) : _step;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.lg),
+      child: Text(
+        '${l10n.communityPublishStep(current, total)} $what',
+        style: TextStyle(fontSize: 16, height: 1.4, color: context.appColors.textSecondary),
+      ),
+    );
   }
 
   // ── Step 1: Select cookbook ──
@@ -278,27 +286,9 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
         }
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
           children: [
-            // Info card
-            Container(
-              padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(
-                    l10n.communityPublishInfo,
-                    style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface),
-                  )),
-                ],
-              ),
-            ),
+            _stepLine(l10n, l10n.communityPublishPick),
 
             // Active upload warning
             ValueListenableBuilder<PublishProgress?>(
@@ -328,13 +318,10 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
               },
             ),
 
-            Text(l10n.communitySelectCookbook, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-
-            ...cookbooks.map((cb) => _CookbookSelectTile(
-              cookbook: cb,
-              onSelect: () => _selectCookbook(cb),
-            )),
+            _CookbookChoices(
+              cookbooks: cookbooks,
+              onSelect: _selectCookbook,
+            ),
           ],
         );
       },
@@ -367,8 +354,10 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
   Widget _buildStep2Configure(ThemeData theme, AppLocalizations l10n) {
     final editable = _detailsEditable;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
       children: [
+        _stepLine(l10n, l10n.communityPublishCheck),
+
         // An update whose publication could not be loaded keeps its title,
         // description and tags as they are.
         if (_isRepublish && _publicationFailed) ...[
@@ -380,37 +369,37 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
         ],
 
         // Title
-        Text(l10n.communityPublishTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _titleController,
-          enabled: editable,
-          decoration: InputDecoration(
-            hintText: l10n.communityPublishTitleHint,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        LabeledField(
+          label: l10n.communityPublishTitle,
+          child: TextField(
+            controller: _titleController,
+            enabled: editable,
+            decoration: InputDecoration(hintText: l10n.communityPublishTitleHint),
           ),
         ),
 
         const SizedBox(height: 16),
 
         // Description
-        Text(l10n.communityPublishDescription, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _descController,
-          enabled: editable,
-          maxLines: 3,
-          maxLength: 2000,
-          decoration: InputDecoration(
-            hintText: l10n.communityPublishDescriptionHint,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        LabeledField(
+          label: l10n.communityPublishDescription,
+          child: TextField(
+            controller: _descController,
+            enabled: editable,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 2000,
+            decoration: InputDecoration(hintText: l10n.communityPublishDescriptionHint),
           ),
         ),
 
         const SizedBox(height: 16),
 
         // Tags
-        Text(l10n.communityPublishTags, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+        Text(
+          l10n.communityPublishTags,
+          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: context.appColors.textSecondary),
+        ),
         const SizedBox(height: 8),
         IgnorePointer(
           ignoring: !editable,
@@ -425,68 +414,46 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
 
         const SizedBox(height: 16),
 
-        // Include images toggle
-        Card(
-          child: SwitchListTile(
-            title: Text(l10n.communityPublishIncludeImages, style: const TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(
-              l10n.communityPublishIncludeImagesSubtitle,
-              style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
+        TouchGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+              title: Text(l10n.communityPublishIncludeImages, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+              subtitle: Text(
+                l10n.communityPublishIncludeImagesSubtitle,
+                style: TextStyle(fontSize: 14, color: context.appColors.textTertiary),
+              ),
+              value: _includeImages,
+              onChanged: (v) => setState(() => _includeImages = v),
             ),
-            value: _includeImages,
-            onChanged: (v) => setState(() => _includeImages = v),
-            secondary: const Icon(Icons.image_outlined),
-          ),
-        ),
-
-        // Include my notes (off unless the person turns it on)
-        Card(
-          child: SwitchListTile(
-            title: Text(l10n.communityPublishIncludeNotes, style: const TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(
-              l10n.communityPublishIncludeNotesSubtitle,
-              style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
+            // Off unless the person turns it on.
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+              title: Text(l10n.communityPublishIncludeNotes, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+              subtitle: Text(
+                l10n.communityPublishIncludeNotesSubtitle,
+                style: TextStyle(fontSize: 14, color: context.appColors.textTertiary),
+              ),
+              value: _includeNotes,
+              onChanged: (v) => setState(() => _includeNotes = v),
             ),
-            value: _includeNotes,
-            onChanged: (v) => setState(() => _includeNotes = v),
-            secondary: const Icon(Icons.sticky_note_2_outlined),
-          ),
+          ],
         ),
-
-        const SizedBox(height: 8),
-
-        // Summary
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.communityPublishSummary, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                _SummaryRow(icon: Icons.restaurant_menu, label: l10n.communityPublishRecipesSummary(_recipeCount)),
-                if (_selectedTags.isNotEmpty)
-                  _SummaryRow(icon: Icons.tag, label: l10n.communityTagsSummary(_selectedTags.length)),
-                _SummaryRow(
-                  icon: Icons.image,
-                  label: _includeImages ? l10n.communityPublishImagesWillUpload : l10n.communityPublishTextOnlyNoImages,
-                ),
-              ],
-            ),
-          ),
+        const SizedBox(height: Space.lg),
+        Text(
+          '${l10n.countRecipes(_recipeCount)}. ${l10n.communityPublishSnapshot}',
+          style: TextStyle(fontSize: 15, height: 1.45, color: context.appColors.textSecondary),
         ),
-
-        const SizedBox(height: 24),
-
-        // Publish button
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: FilledButton.icon(
-            onPressed: _isPublishing ? null : _startPublish,
-            icon: const Icon(Icons.publish),
-            label: Text(l10n.communityPublish),
+        const SizedBox(height: Space.xl),
+        FilledButton(
+          onPressed: _isPublishing ? null : _startPublish,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(double.infinity, 52),
+            maximumSize: Size.infinite,
+            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
+          child: Text(l10n.communityPublish),
         ),
       ],
     );
@@ -514,7 +481,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (status == 'done') ...[
-                  Icon(Icons.check_circle, size: 64, color: theme.colorScheme.primary),
+                  Icon(Icons.check_circle, size: 64, color: theme.accentText),
                   const SizedBox(height: 16),
                   Text(l10n.communityPublishDone, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
                   if (rejected.isNotEmpty) ...[
@@ -834,122 +801,167 @@ class _RecipeTitleList extends StatelessWidget {
 //  SUB-WIDGETS
 // ════════════════════════════════════════════
 
-class _CookbookSelectTile extends ConsumerWidget {
-  final Cookbook cookbook;
-  final VoidCallback onSelect;
+/// The cookbooks that can be shared, then the ones that still need recipes
+/// with the way to add them.
+class _CookbookChoices extends ConsumerStatefulWidget {
+  final List<Cookbook> cookbooks;
+  final ValueChanged<Cookbook> onSelect;
 
-  const _CookbookSelectTile({required this.cookbook, required this.onSelect});
+  const _CookbookChoices({required this.cookbooks, required this.onSelect});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+  ConsumerState<_CookbookChoices> createState() => _CookbookChoicesState();
+}
+
+class _CookbookChoicesState extends ConsumerState<_CookbookChoices> {
+  Map<String, int>? _counts;
+
+  @override
+  void initState() {
+    super.initState();
+    _count();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CookbookChoices oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _count();
+  }
+
+  Future<void> _count() async {
+    final dao = ref.read(recipeDaoProvider);
+    final counts = {
+      for (final cb in widget.cookbooks) cb.id: await dao.getRecipeCountForCookbook(cb.id),
+    };
+    if (mounted) setState(() => _counts = counts);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = _counts;
+    if (counts == null) {
+      return const Padding(
+        padding: EdgeInsets.all(Space.xxxl),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
+    int countOf(Cookbook cb) => counts[cb.id] ?? 0;
+    final ready = [for (final cb in widget.cookbooks) if (countOf(cb) >= kMinPublishRecipes) cb];
+    final short = [for (final cb in widget.cookbooks) if (countOf(cb) < kMinPublishRecipes) cb];
 
-    return FutureBuilder<int>(
-      future: ref.read(recipeDaoProvider).getRecipeCountForCookbook(cookbook.id),
-      builder: (context, snapshot) {
-        final count = snapshot.data ?? 0;
-        final canPublish = count >= kMinPublishRecipes;
-
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            leading: Icon(
-              Icons.menu_book,
-              color: canPublish ? theme.colorScheme.primary : theme.colorScheme.outline,
-            ),
-            title: Text(cookbook.name, style: const TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(
-              canPublish ? l10n.communityRecipeCount(count) : l10n.communityRecipeCountNeedMore(count),
-              style: TextStyle(
-                fontSize: 12,
-                color: canPublish ? theme.colorScheme.outline : theme.colorScheme.error,
-              ),
-            ),
-            trailing: Icon(
-              canPublish ? Icons.chevron_right : null,
-              color: theme.colorScheme.outline,
-            ),
-            onTap: canPublish ? onSelect : null,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ready.isNotEmpty)
+          TouchGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final cb in ready)
+                _CookbookRow(
+                  cookbook: cb,
+                  subtitle: l10n.communityReadyToPublish(l10n.countRecipes(countOf(cb))),
+                  onTap: () => widget.onSelect(cb),
+                  trailing: Icon(Icons.chevron_right_rounded, size: 20, color: c.textTertiary),
+                ),
+            ],
           ),
-        );
-      },
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _SummaryRow({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: theme.colorScheme.outline),
-          const SizedBox(width: 8),
-          Text(label, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface)),
-        ],
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════
-//  STEP INDICATOR
-// ════════════════════════════════════════════
-
-class _StepIndicator extends StatelessWidget {
-  final int currentStep;
-  final int totalSteps;
-  const _StepIndicator({required this.currentStep, required this.totalSteps});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
-      child: Row(
-        children: List.generate(totalSteps * 2 - 1, (i) {
-          if (i.isEven) {
-            final step = i ~/ 2 + 1;
-            final isActive = step <= currentStep;
-            final isCurrent = step == currentStep;
-            return Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: isActive ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest,
-                shape: BoxShape.circle,
-                border: isCurrent ? Border.all(color: theme.colorScheme.primary, width: 2) : null,
-              ),
-              child: Center(
-                child: Text(
-                  '$step',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: isActive ? theme.colorScheme.onPrimary : theme.colorScheme.outline,
+        if (short.isNotEmpty) ...[
+          Padding(
+            padding: EdgeInsets.only(top: ready.isEmpty ? 0 : Space.xxl),
+            child: Text(
+              l10n.communityNeedsMore,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: Space.md),
+            child: Text(
+              l10n.communityNeedsMoreHint(kMinPublishRecipes),
+              style: TextStyle(fontSize: 15, color: c.textTertiary),
+            ),
+          ),
+          TouchGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final cb in short)
+                _CookbookRow(
+                  cookbook: cb,
+                  subtitle: l10n.countRecipes(countOf(cb)),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      await context.push('/cookbook/${cb.id}/new-recipe');
+                      if (mounted) await _count();
+                    },
+                    child: Text(l10n.communityAddMore(kMinPublishRecipes - countOf(cb))),
                   ),
                 ),
+            ],
+          ),
+        ],
+        const SizedBox(height: Space.lg),
+        Text(
+          l10n.communityPublishSnapshot,
+          style: TextStyle(fontSize: 15, height: 1.45, color: c.textTertiary),
+        ),
+      ],
+    );
+  }
+}
+
+class _CookbookRow extends StatelessWidget {
+  final Cookbook cookbook;
+  final String subtitle;
+  final Widget trailing;
+  final VoidCallback? onTap;
+
+  const _CookbookRow({required this.cookbook, required this.subtitle, required this.trailing, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final path = cookbook.imagePath;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.md),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: Radii.lgAll,
+              child: SizedBox(
+                width: 56,
+                height: 56,
+                child: path != null && path.isNotEmpty && FileExistsCache.exists(path)
+                    ? buildFileImage(path, fit: BoxFit.cover, cacheHeight: 170)
+                    : const CookbookPlaceholderImage(width: 56, height: 56),
               ),
-            );
-          } else {
-            final beforeStep = i ~/ 2 + 1;
-            final isActive = beforeStep < currentStep;
-            return Expanded(
-              child: Container(
-                height: 2,
-                color: isActive ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest,
+            ),
+            const SizedBox(width: Space.md + 2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    cookbook.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600, color: c.textPrimary),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: TextStyle(fontSize: 14, height: 1.3, color: c.textTertiary)),
+                ],
               ),
-            );
-          }
-        }),
+            ),
+            const SizedBox(width: Space.sm),
+            trailing,
+          ],
+        ),
       ),
     );
   }

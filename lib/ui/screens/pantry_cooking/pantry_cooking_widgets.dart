@@ -98,7 +98,7 @@ IconData _reasonIcon(DinnerReasonKind kind) => switch (kind) {
       DinnerReasonKind.fromLibrary => Icons.menu_book_rounded,
     };
 
-/// The small "why" pill on a dinner suggestion.
+/// The short "why" under a dinner suggestion.
 class DinnerReasonChip extends StatelessWidget {
   final DinnerReason reason;
   const DinnerReasonChip({super.key, required this.reason});
@@ -107,33 +107,26 @@ class DinnerReasonChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    final favourite = reason.kind == DinnerReasonKind.favouriteNotLately ||
-        reason.kind == DinnerReasonKind.favourite;
-    final strong = favourite ||
-        reason.kind == DinnerReasonKind.allInPantry ||
-        reason.kind == DinnerReasonKind.almostInPantry;
-    final tone = favourite ? c.favorite : (strong ? c.accent : c.textSecondary);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 3),
-      decoration: BoxDecoration(
-        color: strong ? tone.withValues(alpha: 0.12) : c.textPrimary.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(_reasonIcon(reason.kind), size: 13, color: tone),
-          const SizedBox(width: Space.xs),
-          Flexible(
-            child: Text(
-              dinnerReasonLabel(l10n, reason),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: tone),
-            ),
+    return Row(
+      children: [
+        Icon(
+          _reasonIcon(reason.kind),
+          size: 15,
+          color: reason.kind == DinnerReasonKind.favouriteNotLately ||
+                  reason.kind == DinnerReasonKind.favourite
+              ? c.favorite
+              : c.textTertiary,
+        ),
+        const SizedBox(width: Space.xs + 1),
+        Flexible(
+          child: Text(
+            dinnerReasonLabel(l10n, reason),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13.5, height: 1.2, color: c.textTertiary),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -164,18 +157,13 @@ class DinnerSuggestionCard extends StatelessWidget {
         duration: Motion.fast,
         curve: Motion.standard,
         transform: Matrix4.translationValues(0, hovered ? -2 : 0, 0),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: Radii.lgAll,
-          border: Border.all(color: hovered ? c.textPrimary.withValues(alpha: 0.14) : c.hairline),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.lg - 1),
-          child: Column(
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              AspectRatio(
+              ClipRRect(
+                borderRadius: Radii.photoAll,
+                child: AspectRatio(
                 aspectRatio: 4 / 3,
                 child: ColoredBox(
                   color: c.surfaceHigh,
@@ -187,29 +175,27 @@ class DinnerSuggestionCard extends StatelessWidget {
                     category: recipe.categoryId,
                   ),
                 ),
+                ),
               ),
               SizedBox(
                 height: textBlockHeight,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.md, Space.sm + 2, Space.md, Space.sm),
+                  padding: const EdgeInsets.fromLTRB(2, Space.sm, 2, Space.xs),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        height: 36,
-                        child: Text(
+                      Text(
                           normalizeTitle(recipe.title).title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 14,
-                            height: 1.28,
+                            fontSize: 15.5,
+                            height: 1.25,
                             fontWeight: FontWeight.w600,
                             color: c.textPrimary,
                           ),
                         ),
-                      ),
-                      const Spacer(),
+                      const SizedBox(height: 4),
                       DinnerReasonChip(reason: suggestion.reason),
                     ],
                   ),
@@ -217,7 +203,6 @@ class DinnerSuggestionCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -309,7 +294,10 @@ class DinnerSuggestionsSection extends ConsumerWidget {
 /// pantry when it is empty.
 class PantryCookingHomeCard extends ConsumerWidget {
   final bool compact;
-  const PantryCookingHomeCard({super.key, this.compact = false});
+
+  /// A row of a [TouchGroup] instead of a card of its own (phone Home).
+  final bool row;
+  const PantryCookingHomeCard({super.key, this.compact = false, this.row = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -327,12 +315,21 @@ class PantryCookingHomeCard extends ConsumerWidget {
     } else {
       final ready = matches.where((m) => m.readyNow).length;
       final few = matches.where((m) => pantryFilterAccepts(PantryFilter.missingFew, m)).length;
-      subtitle = '${l10n.pantryCookHomeReady(ready)}  ·  ${l10n.pantryCookHomeFew(few)}';
+      subtitle = '${l10n.pantryCookHomeReady(ready)}, ${l10n.pantryCookHomeFew(few)}';
+    }
+
+    if (row) {
+      return TouchRow(
+        icon: Icons.kitchen_outlined,
+        title: l10n.pantryCookTitle,
+        subtitle: subtitle,
+        onTap: () => openPantryCooking(context),
+      );
     }
 
     return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: Radii.lgAll, side: BorderSide(color: c.hairline)),
+      color: c.card,
+      borderRadius: Radii.cardAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => openPantryCooking(context),
@@ -347,7 +344,7 @@ class PantryCookingHomeCard extends ConsumerWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(color: c.selectedFill, borderRadius: Radii.mdAll),
-                child: Icon(Icons.kitchen_rounded, size: 21, color: c.accent),
+                child: Icon(Icons.kitchen_rounded, size: 21, color: c.accentText),
               ),
               const SizedBox(width: Space.md),
               Expanded(
@@ -374,9 +371,9 @@ class PantryCookingHomeCard extends ConsumerWidget {
               const SizedBox(width: Space.sm),
               Text(
                 empty ? l10n.pantryCookHomeSetUp : l10n.pantryCookHomeOpen,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.accent),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.accentText),
               ),
-              Icon(Icons.chevron_right_rounded, size: 20, color: c.accent),
+              Icon(Icons.chevron_right_rounded, size: 20, color: c.accentText),
             ],
           ),
         ),
@@ -446,7 +443,7 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
               Expanded(
                 child: Text(
                   text,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
                 ),
               ),
               ?trailing,
@@ -455,12 +452,13 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
         );
 
     Widget addChip(String name) => ActionChip(
-          avatar: Icon(Icons.add_rounded, size: 16, color: c.accent),
+          avatar: Icon(Icons.add_rounded, size: 16, color: c.accentText),
           label: Text(name),
           visualDensity: VisualDensity.compact,
-          side: BorderSide(color: c.hairline),
-          backgroundColor: c.surface,
-          labelStyle: TextStyle(fontSize: 13, color: c.textPrimary),
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
+          backgroundColor: c.fill,
+          labelStyle: TextStyle(fontSize: 14.5, color: c.textPrimary),
           onPressed: () => notifier.add(name),
         );
 
@@ -485,7 +483,6 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
               icon: const Icon(Icons.check_rounded),
               onPressed: () => _submit(_controller.text),
             ),
-            border: OutlineInputBorder(borderRadius: Radii.mdAll),
           ),
           onSubmitted: _submit,
         ),
@@ -497,9 +494,9 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
             trailing: TextButton(
               onPressed: () => notifier.addAll(bought),
               style: TextButton.styleFrom(
-                foregroundColor: c.accent,
+                foregroundColor: c.accentText,
                 visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
               ),
               child: Text(l10n.pantryCookAddAll),
             ),
@@ -552,10 +549,10 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
       children: [
         Text(
           l10n.pantryCookAlwaysHave,
-          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
         ),
         const SizedBox(height: 2),
-        Text(l10n.pantryCookAlwaysHaveHint, style: TextStyle(fontSize: 12, color: c.textTertiary)),
+        Text(l10n.pantryCookAlwaysHaveHint, style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textTertiary)),
         const SizedBox(height: Space.sm),
         Wrap(
           spacing: Space.xs + 2,
@@ -581,12 +578,12 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
                   ),
                 ],
                 child: InputChip(
-                  avatar: Icon(Icons.push_pin_rounded, size: 14, color: c.accent),
                   label: Text(b),
                   visualDensity: VisualDensity.compact,
-                  side: BorderSide(color: c.hairline),
-                  backgroundColor: c.surface,
-                  labelStyle: TextStyle(fontSize: 13, color: c.textPrimary),
+                  side: BorderSide.none,
+                  shape: const StadiumBorder(),
+                  backgroundColor: c.fill,
+                  labelStyle: TextStyle(fontSize: 14.5, color: c.textPrimary),
                   deleteIcon: const Icon(Icons.close_rounded, size: 15),
                   deleteButtonTooltipMessage: l10n.actionRemove,
                   onDeleted: () => notifier.removeBasic(b),
@@ -603,7 +600,7 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
                   prefixIcon: Icon(Icons.add_rounded, size: 18, color: c.textTertiary),
                   prefixIconConstraints: const BoxConstraints(minWidth: 28),
                 ),
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 14.5),
                 onSubmitted: _add,
               ),
             ),

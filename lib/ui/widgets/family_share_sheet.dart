@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import 'app_snackbar.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════
 //  Permission labels
@@ -148,7 +149,7 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(children: [
-            Icon(Icons.share, color: theme.colorScheme.primary),
+            Icon(Icons.share, color: theme.accentText),
             const SizedBox(width: 12),
             Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,7 +386,7 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
+        Icon(icon, size: 20, color: theme.accentText),
         const SizedBox(width: 10),
         Expanded(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,14 +437,14 @@ class _UpgradeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.amber.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
           Row(children: [
-            const Icon(Icons.star, size: 20, color: Colors.amber),
+            Icon(Icons.star, size: 20, color: Theme.of(context).accentText),
             const SizedBox(width: 12),
             Expanded(child: Text(message, style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 13))),
           ]),
@@ -571,7 +572,7 @@ class _PermissionDropdown extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
-            Icon(Icons.lock_open_rounded, size: 18, color: theme.colorScheme.primary),
+            Icon(Icons.lock_open_rounded, size: 18, color: theme.accentText),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -627,7 +628,7 @@ class _ExistingShareTile extends StatelessWidget {
             itemBuilder: (ctx) => permOptions.map((p) => PopupMenuItem(
               value: p.$1,
               child: Row(children: [
-                if (p.$1 == share.permission) Icon(Icons.check, size: 16, color: theme.colorScheme.primary) else const SizedBox(width: 16),
+                if (p.$1 == share.permission) Icon(Icons.check, size: 16, color: theme.accentText) else const SizedBox(width: 16),
                 const SizedBox(width: 8),
                 Text(p.$2, style: const TextStyle(fontSize: 13)),
               ]),
@@ -639,8 +640,8 @@ class _ExistingShareTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(currentPerm.$2, style: TextStyle(fontSize: 11, color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
-                Icon(Icons.arrow_drop_down, size: 16, color: theme.colorScheme.primary),
+                Text(currentPerm.$2, style: TextStyle(fontSize: 11, color: theme.accentText, fontWeight: FontWeight.w600)),
+                Icon(Icons.arrow_drop_down, size: 16, color: theme.accentText),
               ]),
             ),
           ),

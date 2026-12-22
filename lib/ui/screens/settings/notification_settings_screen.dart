@@ -5,6 +5,9 @@ import '../../../providers/notification_provider.dart';
 import '../../../services/notification_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../widgets/app_controls.dart';
 
 /// Notification settings for this device. Only shown where push works
 /// (Android and iOS). The one notification the server sends is a download of
@@ -64,7 +67,7 @@ class _NotificationSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final prefs = ref.watch(notificationPrefsProvider);
     final blockedBySystem = prefs.communityUpdates && _systemAllowed == false;
@@ -73,79 +76,55 @@ class _NotificationSettingsScreenState
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsNotifications),
+    final note = Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm + 2, Space.xl, 0),
+      child: Text(
+        l10n.notifPermissionDenied,
+        style: TextStyle(color: c.textSecondary, fontSize: 14, height: 1.35),
       ),
-      body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: ListView(
-        children: [
-          // ── Community ──
-          _SectionHeader(title: l10n.settingsNotifCommunity, icon: Icons.people_outline),
-          SwitchListTile(
-            secondary: const Icon(Icons.download_outlined),
-            title: Text(l10n.settingsNotifNewDownloads),
-            subtitle: Text(l10n.settingsNotifNewDownloadsSubtitle),
-            value: prefs.communityUpdates && !blockedBySystem,
-            onChanged: _busy ? null : _setDownloads,
-          ),
-          if (blockedBySystem)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Text(
-                l10n.notifPermissionDenied,
-                style: TextStyle(color: theme.colorScheme.outline, fontSize: 13),
-              ),
-            ),
+    );
 
-          // ── Meal planner ──
-          _SectionHeader(title: l10n.plannerTitle, icon: Icons.calendar_month_outlined),
-          SwitchListTile(
-            key: const Key('prepRemindersSwitch'),
-            secondary: const Icon(Icons.kitchen_outlined),
-            title: Text(l10n.prepRemindersName),
-            subtitle: Text(l10n.prepRemindersDesc),
-            value: prefs.prepReminders,
-            onChanged: (v) => ref.read(notificationPrefsProvider.notifier).setPrepReminders(v),
-          ),
-          ListTile(
-            key: const Key('prepReminderTime'),
-            leading: const Icon(Icons.schedule),
-            title: Text(l10n.prepReminderTime),
-            trailing: Text(prepTime, style: theme.textTheme.bodyLarge),
-            enabled: prefs.prepReminders,
-            onTap: () => _pickPrepTime(prefs.prepReminderMinutes),
-          ),
-          if (prefs.prepReminders && _systemAllowed == false)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Text(
-                l10n.notifPermissionDenied,
-                style: TextStyle(color: theme.colorScheme.outline, fontSize: 13),
-              ),
+    return Scaffold(
+      backgroundColor: c.surface,
+      appBar: touchAppBar(context, l10n.settingsNotifications),
+      body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: ListView(
+        padding: const EdgeInsets.only(bottom: Space.huge),
+        children: [
+          TouchGroupLabel(l10n.plannerTitle),
+          TouchGroup(children: [
+            TouchSwitchRow(
+              key: const Key('prepRemindersSwitch'),
+              label: l10n.prepRemindersName,
+              detail: l10n.prepRemindersDesc,
+              value: prefs.prepReminders,
+              onChanged: (v) => ref.read(notificationPrefsProvider.notifier).setPrepReminders(v),
             ),
+            ListTile(
+              key: const Key('prepReminderTime'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 2),
+              title: Text(
+                l10n.prepReminderTime,
+                style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w500),
+              ),
+              trailing: Text(prepTime, style: const TextStyle(fontSize: 15)),
+              enabled: prefs.prepReminders,
+              onTap: () => _pickPrepTime(prefs.prepReminderMinutes),
+            ),
+          ]),
+          if (prefs.prepReminders && _systemAllowed == false) note,
+
+          TouchGroupLabel(l10n.navCommunity),
+          TouchGroup(children: [
+            TouchSwitchRow(
+              label: l10n.settingsNotifNewDownloads,
+              detail: l10n.settingsNotifNewDownloadsSubtitle,
+              value: prefs.communityUpdates && !blockedBySystem,
+              onChanged: _busy ? null : _setDownloads,
+            ),
+          ]),
+          if (blockedBySystem) note,
         ],
       )),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  const _SectionHeader({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        title,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
     );
   }
 }

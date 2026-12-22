@@ -9,6 +9,9 @@ import '../../../providers/database_provider.dart';
 import '../../widgets/app_refresh_indicator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../widgets/app_controls.dart';
 
 // Provider for deleted recipes
 final deletedRecipesProvider = StreamProvider<List<Recipe>>((ref) {
@@ -63,8 +66,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final deletedRecipesAsync = ref.watch(deletedRecipesProvider);
+    final c = context.appColors;
 
     return Scaffold(
+      backgroundColor: c.surface,
       appBar: AppBar(
         leading: _selectMode
             ? IconButton(
@@ -72,18 +77,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                 onPressed: _deselectAll,
               )
             : null,
-        title: deletedRecipesAsync.when(
-          loading: () => Text(l10n.trashTitle),
-          error: (_, __) => Text(l10n.trashTitle),
-          data: (recipes) {
-            if (_selectMode) {
-              return Text(l10n.trashSelectedCount(_selected.length));
-            }
-            return Text(recipes.isEmpty
-                ? l10n.trashTitle
-                : '${l10n.trashTitle} (${recipes.length})');
-          },
-        ),
+        backgroundColor: c.surface,
+        centerTitle: false,
+        titleSpacing: _selectMode || Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: TouchPageTitle(_selectMode ? l10n.trashSelectedCount(_selected.length) : l10n.trashTitle),
         actions: [
           if (_selectMode) ...[
             deletedRecipesAsync.whenOrNull(
@@ -116,21 +113,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               onPressed: _selected.isEmpty
                   ? null
                   : () => _showBulkDeleteConfirmation(context, ref),
-            ),
-          ] else ...[
-            deletedRecipesAsync.when(
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
-              data: (recipes) => recipes.isEmpty
-                  ? const SizedBox.shrink()
-                  : TextButton.icon(
-                      onPressed: () => _showEmptyTrashConfirmation(context, ref),
-                      icon: const Icon(Icons.delete_forever),
-                      label: Text(l10n.trashEmptyTrash),
-                      style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.error,
-                      ),
-                    ),
             ),
           ],
         ],
@@ -174,33 +156,59 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
 
           return AppRefreshIndicator(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: recipes.length,
-              itemBuilder: (context, index) {
-                final recipe = recipes[index];
-              final daysLeft = _daysUntilPermanentDelete(recipe.deletedAt);
-              final isSelected = _selected.contains(recipe.id);
-
-              return _DeletedRecipeCard(
-                recipe: recipe,
-                daysLeft: daysLeft,
-                isSelected: isSelected,
-                selectMode: _selectMode,
-                onTap: () {
-                  if (_selectMode) {
-                    _toggleSelect(recipe.id);
-                  } else {
-                    _showRecipeActions(context, ref, recipe);
-                  }
-                },
-                onLongPress: () {
-                  if (!_selectMode) {
-                    _enterSelectMode(recipe.id);
-                  }
-                },
-                onRestore: () => _restoreRecipe(context, ref, recipe),
-              );
-            },
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.huge),
+              // The line above the list and "Empty trash" below it.
+              itemCount: recipes.length + 2,
+              itemBuilder: (context, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.lg),
+                    child: Text(
+                      l10n.trashIntro,
+                      style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
+                    ),
+                  );
+                }
+                if (i == recipes.length + 1) {
+                  if (_selectMode) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: Space.lg),
+                    child: Center(
+                      child: TextButton(
+                        onPressed: () => _showEmptyTrashConfirmation(context, ref),
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.destructive,
+                          minimumSize: const Size(0, 48),
+                          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                        child: Text(l10n.trashEmptyTrash),
+                      ),
+                    ),
+                  );
+                }
+                final recipe = recipes[i - 1];
+                return TouchGroupItem(
+                  index: i - 1,
+                  count: recipes.length,
+                  child: _DeletedRecipeRow(
+                    recipe: recipe,
+                    daysLeft: _daysUntilPermanentDelete(recipe.deletedAt),
+                    isSelected: _selected.contains(recipe.id),
+                    selectMode: _selectMode,
+                    onTap: () {
+                      if (_selectMode) {
+                        _toggleSelect(recipe.id);
+                      } else {
+                        _showRecipeActions(context, ref, recipe);
+                      }
+                    },
+                    onLongPress: () {
+                      if (!_selectMode) _enterSelectMode(recipe.id);
+                    },
+                    onRestore: () => _restoreRecipe(context, ref, recipe),
+                  ),
+                );
+              },
             ),
           );
         },
@@ -392,7 +400,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   }
 }
 
-class _DeletedRecipeCard extends StatelessWidget {
+class _DeletedRecipeRow extends StatelessWidget {
   final Recipe recipe;
   final int daysLeft;
   final bool isSelected;
@@ -401,7 +409,7 @@ class _DeletedRecipeCard extends StatelessWidget {
   final VoidCallback onLongPress;
   final VoidCallback onRestore;
 
-  const _DeletedRecipeCard({
+  const _DeletedRecipeRow({
     required this.recipe,
     required this.daysLeft,
     required this.isSelected,
@@ -414,122 +422,86 @@ class _DeletedRecipeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final c = context.appColors;
     final hasImage = recipe.imagePath != null &&
         recipe.imagePath!.isNotEmpty &&
         FileExistsCache.exists(recipe.imagePath!);
+    final noPhoto = Icon(Icons.restaurant, color: c.textTertiary);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      color: isSelected
-          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.3)
-          : null,
+    return Ink(
+      color: isSelected ? c.selectedFill : null,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(Space.md),
           child: Row(
             children: [
               if (selectMode)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsetsDirectional.only(end: Space.md),
                   child: Icon(
-                    isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.outline,
+                    isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                    color: isSelected ? c.positive : c.textTertiary,
                   ),
                 ),
               Container(
                 width: 64,
                 height: 64,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                decoration: BoxDecoration(color: c.fill, borderRadius: Radii.lgAll),
                 clipBehavior: Clip.antiAlias,
                 child: hasImage
                     ? buildFileImage(
                         recipe.imagePath!,
                         fit: BoxFit.cover,
                         cacheHeight: 128,
-                        errorWidget: Icon(
-                          Icons.restaurant,
-                          color: theme.colorScheme.outline,
-                        ),
+                        errorWidget: noPhoto,
                       )
-                    : Icon(
-                        Icons.restaurant,
-                        color: theme.colorScheme.outline,
-                      ),
+                    : noPhoto,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: Space.lg - 2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       recipe.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        decoration: TextDecoration.lineThrough,
-                        color: theme.colorScheme.outline,
-                      ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        height: 1.25,
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
-                      _formatDeletedDate(recipe.deletedAt, l10n),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.outline,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: daysLeft <= 7
-                            ? theme.colorScheme.errorContainer
-                            : theme.colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        daysLeft <= 0
-                            ? l10n.trashExpiresToday
-                            : l10n.trashDaysLeft(daysLeft),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: daysLeft <= 7
-                              ? theme.colorScheme.error
-                              : theme.colorScheme.outline,
-                        ),
-                      ),
+                      daysLeft <= 0 ? l10n.trashExpiresToday : l10n.trashDaysLeft(daysLeft),
+                      style: TextStyle(fontSize: 14, color: daysLeft <= 7 ? c.destructive : c.textTertiary),
                     ),
                   ],
                 ),
               ),
-              if (!selectMode)
-                IconButton(
-                  icon: const Icon(Icons.restore),
-                  tooltip: l10n.trashRestore,
+              if (!selectMode) ...[
+                const SizedBox(width: Space.sm),
+                FilledButton(
                   onPressed: onRestore,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                    shape: const StadiumBorder(),
+                    elevation: 0,
+                    backgroundColor: c.fill,
+                    foregroundColor: c.textPrimary,
+                  ),
+                  child: Text(l10n.trashRestore),
                 ),
+              ],
             ],
           ),
         ),
       ),
     );
-  }
-
-  String _formatDeletedDate(DateTime? deletedAt, AppLocalizations l10n) {
-    if (deletedAt == null) return l10n.trashDeleted;
-    final now = DateTime.now();
-    final diff = now.difference(deletedAt);
-
-    if (diff.inDays == 0) return l10n.trashDeletedToday;
-    if (diff.inDays == 1) return l10n.trashDeletedYesterday;
-    if (diff.inDays < 7) return l10n.trashDeletedDaysAgo(diff.inDays);
-    return '${deletedAt.month}/${deletedAt.day}';
   }
 }

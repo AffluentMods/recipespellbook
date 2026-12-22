@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/course_category_data.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../providers/collab_provider.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart' show dinnerDay;
 import '../../../providers/quick_access_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
-import '../../../utils/planned_servings.dart' show plannedRecipeLocation;
-import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
-import '../../../utils/week_start.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
 import '../../widgets/new_cookbook_chooser.dart';
@@ -32,20 +24,17 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_cards.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/sheet_chrome.dart';
-import '../book_scan/book_scan_entry.dart';
 import '../cookbooks/cookbook_update_sheet.dart';
 import '../craving/craving_screen.dart';
 import '../pantry_cooking/pantry_cooking_widgets.dart';
-import '../planner/planner_screen.dart'
-    show selectedPlannerDateProvider, mealTypeLabel;
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
+import 'home_week.dart';
 
-/// The phone / tablet home: a dashboard in one scrolling column. A greeting
-/// with the cookbook switcher and search, the library one tap away, then what
-/// matters today — the week's meals and the shopping list — followed by
-/// recipe rows (jump back in, favourites), quick browse and the cookbook
-/// shelf. Same pieces and tones as the desktop dashboard, sized for touch.
+/// The phone / tablet home in one scrolling column: a greeting with the
+/// cookbook switcher and "Add", search and the library, then the next planned
+/// meal one tap from cooking, the week, and shopping and pantry in short form,
+/// followed by dinner ideas, recipe rows, quick browse and the cookbook shelf.
 class MobileHome extends ConsumerStatefulWidget {
   final Cookbook? cookbook;
   final String cookbookId;
@@ -65,30 +54,11 @@ class MobileHome extends ConsumerStatefulWidget {
 }
 
 class _MobileHomeState extends ConsumerState<MobileHome> {
-  /// The add button shows its label at the top of the page and folds to an
-  /// icon once the user scrolls into the content. Only the button listens:
-  /// folding it must not rebuild the dashboard in the middle of a scroll.
-  final _fabExtended = ValueNotifier<bool>(true);
-
-  @override
-  void dispose() {
-    _fabExtended.dispose();
-    super.dispose();
-  }
-
   String _greeting(AppLocalizations l10n) {
     final h = DateTime.now().hour;
     if (h < 12) return l10n.homeGreetingMorning;
     if (h < 18) return l10n.homeGreetingAfternoon;
     return l10n.homeGreetingEvening;
-  }
-
-  bool _onScroll(UserScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    final extend =
-        n.direction == ScrollDirection.forward || n.metrics.pixels < 40;
-    if (n.direction != ScrollDirection.idle) _fabExtended.value = extend;
-    return false;
   }
 
   @override
@@ -99,13 +69,14 @@ class _MobileHomeState extends ConsumerState<MobileHome> {
     final recipesAsync = ref.watch(recipesInCookbookProvider(cookbookId));
     final recipes = recipesAsync.valueOrNull ?? const <Recipe>[];
     final wide = Responsive.useNavRail(context);
-    final sideGutter = wide ? Space.xxl : Space.lg;
+    final sideGutter = wide ? Space.xxl : Space.xl;
     // Settings > Home screen: a section turned off is not built at all, so
     // it leaves no gap behind.
     final hidden = ref.watch(settingsProvider.select((s) => s.hiddenHomeSections));
     bool shows(HomeSection section) => !hidden.contains(section);
     final showWeek = shows(HomeSection.nextSevenDays);
     final showShopping = shows(HomeSection.shoppingList);
+    final showPantry = shows(HomeSection.whatCanIMake);
     final allHidden = HomeSection.values.every(hidden.contains);
 
     final body = LayoutBuilder(
@@ -123,9 +94,9 @@ class _MobileHomeState extends ConsumerState<MobileHome> {
             greeting: _greeting(l10n),
             cookbook: widget.cookbook,
             recipeCount: recipes.length,
-            showCraving:
-                recipes.isNotEmpty &&
-                ref.watch(settingsProvider.select((s) => s.showSurpriseMe)),
+            onAdd: recipes.isEmpty
+                ? null
+                : () => showNewRecipeDialog(context, cookbookId),
             padding: pad,
           ),
           if (recipesAsync.isLoading && recipes.isEmpty)
@@ -152,48 +123,20 @@ class _MobileHomeState extends ConsumerState<MobileHome> {
                 padding: EdgeInsets.symmetric(horizontal: side - Space.lg),
                 child: const BackupReminderBanner(),
               ),
-            if (showWeek || showShopping) ...[
-              const SizedBox(height: Space.lg),
-              Padding(
-                padding: pad,
-                child: !(showWeek && showShopping)
-                    ? (showWeek
-                        ? _WeekPanel(cookbookId: cookbookId)
-                        : const _ShoppingPanel())
-                    : wide
-                    ? IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: _WeekPanel(cookbookId: cookbookId),
-                            ),
-                            const SizedBox(width: Space.lg),
-                            const Expanded(flex: 2, child: _ShoppingPanel()),
-                          ],
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _WeekPanel(cookbookId: cookbookId),
-                          const SizedBox(height: Space.md),
-                          const _ShoppingPanel(),
-                        ],
-                      ),
+            if (showWeek) _WeekSection(side: side, wide: wide),
+            if (showShopping || showPantry)
+              TouchGroup(
+                margin: pad.copyWith(top: Space.lg),
+                children: [
+                  if (showShopping) const _ShoppingRow(),
+                  if (showPantry) const PantryCookingHomeCard(row: true),
+                ],
               ),
-            ],
             // New here? The how-to guides, until closed.
             if (shows(HomeSection.guidesTip))
               GuidesTipCard(padding: pad.copyWith(top: Space.md)),
-            // Deciding dinner: what the pantry covers, then a few
-            // suggestions with the reason for each.
-            if (shows(HomeSection.whatCanIMake))
-              Padding(
-                padding: pad.copyWith(top: Space.md),
-                child: const PantryCookingHomeCard(),
-              ),
+            // Deciding dinner: a few suggestions with the reason for each,
+            // or describe what you feel like.
             if (shows(HomeSection.dinnerIdeas))
               DinnerSuggestionsSection(
                 day: dinnerDay(),
@@ -205,6 +148,24 @@ class _MobileHomeState extends ConsumerState<MobileHome> {
                   onSeeAll: onShuffle,
                   actionLabel: l10n.dinnerShowOthers,
                 ),
+              ),
+            if (ref.watch(settingsProvider.select((s) => s.showSurpriseMe)))
+              TouchGroup(
+                margin: pad.copyWith(top: Space.lg),
+                children: [
+                  TouchRow(
+                    icon: Icons.auto_awesome_rounded,
+                    iconColor: c.accentText,
+                    title: l10n.cravingCardTitle,
+                    subtitle: l10n.cravingCardSubtitle,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        fullscreenDialog: true,
+                        builder: (_) => const CravingScreen(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             if (shows(HomeSection.jumpBackIn))
               _JumpBackInRow(cookbookId: cookbookId, side: side, wide: wide),
@@ -236,7 +197,7 @@ class _MobileHomeState extends ConsumerState<MobileHome> {
                 0,
               ),
             ),
-            const SizedBox(height: 112),
+            const SizedBox(height: Space.huge),
           ],
         ];
 
@@ -245,50 +206,35 @@ class _MobileHomeState extends ConsumerState<MobileHome> {
         // rebuilt them on the way back at their loading height (zero, or a
         // placeholder), so they grew a frame later and pushed the scroll
         // position against the finger.
-        return NotificationListener<UserScrollNotification>(
-          onNotification: _onScroll,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
-            ),
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         );
       },
     );
 
-    return Scaffold(
-      backgroundColor: c.surface,
-      body: body,
-      floatingActionButton: recipes.isEmpty
-          ? null
-          : ValueListenableBuilder<bool>(
-              valueListenable: _fabExtended,
-              builder: (context, extended, _) => AccentFab(
-                icon: Icons.add_rounded,
-                extended: extended,
-                label: l10n.recipeAdd,
-                onPressed: () => showNewRecipeDialog(context, cookbookId),
-              ),
-            ),
-    );
+    return Scaffold(backgroundColor: c.surface, body: body);
   }
 }
 
-// ── Header: greeting, cookbook switcher, craving, search ──
+// ── Header: greeting, cookbook switcher, add, search ──
 
 class _Header extends ConsumerWidget {
   final String greeting;
   final Cookbook? cookbook;
   final int recipeCount;
-  final bool showCraving;
+
+  /// Adds a recipe; null hides the button (the empty cookbook has its own).
+  final VoidCallback? onAdd;
   final EdgeInsets padding;
 
   const _Header({
     required this.greeting,
     required this.cookbook,
     required this.recipeCount,
-    required this.showCraving,
+    required this.onAdd,
     required this.padding,
   });
 
@@ -298,9 +244,6 @@ class _Header extends ConsumerWidget {
     final c = context.appColors;
     final t = Theme.of(context);
     final top = MediaQuery.paddingOf(context).top;
-    // Rebuild when sharing permissions change, so the scan button follows
-    // whether recipes can be added here.
-    ref.watch(collabRevisionProvider);
 
     return Padding(
       padding: padding.copyWith(top: top + Space.lg),
@@ -308,7 +251,6 @@ class _Header extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -316,7 +258,7 @@ class _Header extends ConsumerWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(left: Space.xxs),
-                      // Beside two header buttons a narrow phone has no room
+                      // Beside the button a narrow phone has no room
                       // for "Good afternoon" at full size: shrink it to fit
                       // rather than cut it short.
                       child: FittedBox(
@@ -368,11 +310,11 @@ class _Header extends ConsumerWidget {
                               Icon(
                                 Icons.expand_more_rounded,
                                 size: 18,
-                                color: c.accent,
+                                color: c.accentText,
                               ),
                               if (recipeCount > 0)
                                 Text(
-                                  ' · ${l10n.countRecipes(recipeCount)}',
+                                  ', ${l10n.countRecipes(recipeCount)}',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: c.textTertiary,
@@ -386,68 +328,15 @@ class _Header extends ConsumerWidget {
                   ],
                 ),
               ),
-              // Scan pages: photograph this cookbook's printed pages into
-              // recipes. Phones and tablets only, and only where recipes can
-              // be added.
-              if (supportsBookScan && cookbook != null && canAddRecipesTo(cookbook!.id))
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: Space.sm,
-                    top: Space.xxs,
-                  ),
-                  child: Tooltip(
-                    message: l10n.bookScanAction,
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: CircleBorder(side: BorderSide(color: c.hairline)),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => startBookScan(context, cookbookId: cookbook!.id),
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            Icons.document_scanner_outlined,
-                            size: 21,
-                            color: c.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              if (onAdd != null) ...[
+                const SizedBox(width: Space.md),
+                HeaderPill(
+                  icon: Icons.add_rounded,
+                  label: l10n.actionAdd,
+                  tooltip: l10n.recipeAdd,
+                  onPressed: onAdd,
                 ),
-              if (showCraving)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: Space.sm,
-                    top: Space.xxs,
-                  ),
-                  child: Tooltip(
-                    message: l10n.cravingCardTitle,
-                    child: Material(
-                      color: c.selectedFill,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => const CravingScreen(),
-                          ),
-                        ),
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 21,
-                            color: c.accent,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              ],
             ],
           ),
           const SizedBox(height: Space.lg),
@@ -473,16 +362,16 @@ class SearchFieldButton extends StatelessWidget {
       label: hint ?? l10n.searchRecipes,
       excludeSemantics: true,
       child: Material(
-        color: c.textPrimary.withValues(alpha: 0.045),
+        color: c.card,
         shape: RoundedRectangleBorder(
-          borderRadius: Radii.lgAll,
-          side: BorderSide(color: c.hairline),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          side: BorderSide(color: c.outline),
         ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: Radii.lgAll,
           onTap: () => context.push('/search'),
           child: SizedBox(
-            height: 46,
+            height: 50,
             child: Row(
               children: [
                 const SizedBox(width: Space.md + 2),
@@ -555,7 +444,7 @@ class _LibraryChips extends ConsumerWidget {
   }
 }
 
-/// Hairline-outlined chip: leading icon or emoji, label, quiet count.
+/// Soft pill: leading icon or emoji, label, quiet count.
 class _PillChip extends StatelessWidget {
   final IconData? icon;
   final String? emoji;
@@ -575,14 +464,11 @@ class _PillChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: Radii.mdAll,
-        side: BorderSide(color: c.hairline),
-      ),
+      color: c.fill,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: Radii.mdAll,
         highlightColor: c.pressedFill,
         splashColor: c.pressedFill,
         child: SizedBox(
@@ -618,71 +504,6 @@ class _PillChip extends StatelessWidget {
   }
 }
 
-// ── Panels ──
-
-class _Panel extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Widget? action;
-  final Widget child;
-
-  const _Panel({
-    required this.title,
-    required this.icon,
-    required this.child,
-    this.action,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: Radii.lgAll,
-        border: Border.all(color: c.hairline),
-      ),
-      padding: const EdgeInsets.fromLTRB(
-        Space.lg,
-        Space.sm,
-        Space.xs,
-        Space.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 40,
-            child: Row(
-              children: [
-                Icon(icon, size: 18, color: c.accent),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: c.textPrimary,
-                    ),
-                  ),
-                ),
-                ?action,
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: Space.md - Space.xs),
-            child: child,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _PanelAction extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
@@ -694,408 +515,90 @@ class _PanelAction extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: c.accent,
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
-        minimumSize: const Size(48, 40),
+        foregroundColor: c.accentText,
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        minimumSize: const Size(48, 44),
       ),
       child: Text(label),
     );
   }
 }
 
-// ── The week: seven day cells, and the chosen day's meals ──
+// ── The next meal, then the week ──
 
-class _WeekPanel extends ConsumerStatefulWidget {
-  final String cookbookId;
-  const _WeekPanel({required this.cookbookId});
-
-  @override
-  ConsumerState<_WeekPanel> createState() => _WeekPanelState();
-}
-
-class _WeekPanelState extends ConsumerState<_WeekPanel> {
-  int _day = 0;
-
-  /// The week's meals, watched from one stream for the life of the panel.
-  /// Made in build, every rebuild started a new stream that answered empty
-  /// first, so the panel shrank and grew again.
-  late DateTime _today;
-  late Stream<List<MealPlanWithRecipe>> _week;
-
-  @override
-  void initState() {
-    super.initState();
-    _watchWeek();
-  }
-
-  @override
-  void didUpdateWidget(covariant _WeekPanel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Left open past midnight: follow the new day.
-    final now = DateTime.now();
-    if (DateTime(now.year, now.month, now.day) != _today) _watchWeek();
-  }
-
-  void _watchWeek() {
-    final now = DateTime.now();
-    _today = DateTime(now.year, now.month, now.day);
-    _week = ref
-        .read(mealPlanDaoProvider)
-        .watchMealPlansWithRecipesForRange(_today, addDays(_today, 7));
-  }
-
-  void _openPlanner(DateTime date) {
-    ref.read(selectedPlannerDateProvider.notifier).state = date;
-    context.go('/planner');
-  }
+/// The next planned recipe of today or tomorrow, big and one tap from the
+/// recipe, over the seven days ahead with a photo for each day.
+class _WeekSection extends StatelessWidget {
+  final double side;
+  final bool wide;
+  const _WeekSection({required this.side, required this.wide});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    final today = _today;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    // Calendar days: `add(Duration(days: n))` adds 24 hour periods, which
-    // put a meal in the wrong cell around a daylight saving change.
-    final selectedDate = addDays(today, _day);
-
-    return _Panel(
-      title: l10n.homeNextSevenDays,
-      icon: Icons.calendar_today_rounded,
-      action: _PanelAction(
-        label: l10n.navPlanner,
-        onPressed: () => _openPlanner(today),
-      ),
-      child: StreamBuilder<List<MealPlanWithRecipe>>(
-        stream: _week,
-        builder: (context, snapshot) {
-          final byDay = <int, List<MealPlanWithRecipe>>{};
-          for (final p in snapshot.data ?? const <MealPlanWithRecipe>[]) {
-            final idx = calendarDaysBetween(today, p.mealPlan.date);
-            if (idx >= 0 && idx < 7) byDay.putIfAbsent(idx, () => []).add(p);
-          }
-          final meals = byDay[_day] ?? const <MealPlanWithRecipe>[];
-          final dayLabel = _day == 0
-              ? l10n.today
-              : DateFormat.MMMEd(locale).format(selectedDate);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: Space.xs),
-              Row(
-                children: [
-                  for (var i = 0; i < 7; i++)
-                    Expanded(
-                      child: _DayCell(
-                        date: addDays(today, i),
-                        locale: locale,
-                        isToday: i == 0,
-                        selected: i == _day,
-                        mealCount: byDay[i]?.length ?? 0,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _day = i);
-                        },
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: Space.md),
-              Divider(height: 1, thickness: 1, color: c.hairline),
-              const SizedBox(height: Space.sm),
-              Text(
-                dayLabel.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.7,
-                  color: c.textTertiary,
-                ),
-              ),
-              const SizedBox(height: Space.xs),
-              AnimatedSize(
-                duration: Motion.base,
-                curve: Motion.standard,
-                alignment: Alignment.topCenter,
-                child: meals.isEmpty
-                    ? _NothingPlanned(onPlan: () => _openPlanner(selectedDate))
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final m in meals)
-                            _MealRow(
-                              meal: m,
-                              onOpenPlanner: () => _openPlanner(selectedDate),
-                            ),
-                        ],
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _DayCell extends StatelessWidget {
-  final DateTime date;
-  final String locale;
-  final bool isToday;
-  final bool selected;
-  final int mealCount;
-  final VoidCallback onTap;
-
-  const _DayCell({
-    required this.date,
-    required this.locale,
-    required this.isToday,
-    required this.selected,
-    required this.mealCount,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    final weekday = DateFormat.E(locale).format(date);
-    final fg = selected
-        ? c.accent
-        : (isToday ? c.textPrimary : c.textSecondary);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: DateFormat.MMMMEEEEd(locale).format(date),
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: Motion.fast,
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
-          padding: const EdgeInsets.symmetric(vertical: Space.sm),
-          decoration: BoxDecoration(
-            color: selected ? c.selectedFill : Colors.transparent,
-            borderRadius: Radii.mdAll,
-          ),
-          child: Column(
-            children: [
-              Text(
-                weekday.length > 3 ? weekday.substring(0, 3) : weekday,
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
-                  color: selected ? c.accent : c.textTertiary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${date.day}',
-                style: TextStyle(
-                  fontFamily: 'Fraunces',
-                  fontSize: 20,
-                  height: 1.2,
-                  fontWeight: isToday || selected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  color: fg,
-                ),
-              ),
-              const SizedBox(height: 3),
-              SizedBox(
-                height: 5,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < mealCount.clamp(0, 3); i++)
-                      Container(
-                        width: 5,
-                        height: 5,
-                        margin: const EdgeInsets.symmetric(horizontal: 1),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: selected
-                              ? c.accent
-                              : c.textTertiary.withValues(alpha: 0.6),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MealRow extends StatelessWidget {
-  final MealPlanWithRecipe meal;
-  final VoidCallback onOpenPlanner;
-  const _MealRow({required this.meal, required this.onOpenPlanner});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    final recipe = meal.recipe;
-    final plan = meal.mealPlan;
-    final title = recipe != null
-        ? normalizeTitle(recipe.title).title
-        : (plan.customMeal ?? plan.name ?? mealTypeLabel(l10n, plan.mealType));
-    final tone = resolveMealCardColor(plan.cardColor, c, c.accent);
-    return InkWell(
-      borderRadius: Radii.mdAll,
-      onTap: recipe != null
-          ? () => context.push(plannedRecipeLocation(recipe.id, plan))
-          : onOpenPlanner,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.xs + 2),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: Radii.mdAll,
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: recipe != null
-                    ? ColoredBox(
-                        color: c.surfaceHigh,
-                        child: RecipeImage.thumbnail(
-                          imagePath: recipe.imagePath,
-                          recipeId: recipe.id,
-                          recipeName: recipe.title,
-                          course: recipe.courseId,
-                          category: recipe.categoryId,
-                          height: 44,
-                        ),
-                      )
-                    : ColoredBox(
-                        color: tone.withValues(alpha: 0.14),
-                        child: Icon(
-                          Icons.restaurant_rounded,
-                          size: 20,
-                          color: tone,
-                        ),
-                      ),
-              ),
+    return HomeWeek(
+      builder: (context, week) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (week.next != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(side, Space.lg, side, 0),
+              child: NextMealCard(week: week),
             ),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Column(
+          _SectionTitle(
+            title: l10n.homeNextSevenDays,
+            side: side,
+            onSeeAll: () => week.openPlanner(week.today),
+            actionLabel: l10n.navPlanner,
+          ),
+          if (wide)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: tone,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: Space.xs + 2),
-                      Text(
-                        mealTypeLabel(l10n, plan.mealType).toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: c.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: c.textPrimary,
-                    ),
-                  ),
+                  for (var i = 0; i < 7; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.md),
+                    Expanded(child: HomeDayTile(week: week, index: i)),
+                  ],
+                ],
+              ),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < 7; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.sm + 2),
+                    SizedBox(width: 76, child: HomeDayTile(week: week, index: i)),
+                  ],
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: c.textTertiary.withValues(alpha: 0.7),
-            ),
-          ],
-        ),
+        ],
       ),
-    );
-  }
-}
-
-class _NothingPlanned extends StatelessWidget {
-  final VoidCallback onPlan;
-  const _NothingPlanned({required this.onPlan});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            l10n.homeNothingPlanned,
-            style: TextStyle(fontSize: 14, color: c.textTertiary),
-          ),
-        ),
-        TextButton.icon(
-          onPressed: onPlan,
-          icon: const Icon(Icons.add_rounded, size: 18),
-          label: Text(l10n.homePlanAMeal),
-          style: TextButton.styleFrom(
-            foregroundColor: c.accent,
-            textStyle: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-            minimumSize: const Size(48, 40),
-          ),
-        ),
-      ],
     );
   }
 }
 
 // ── Shopping snapshot ──
 
-class _ShoppingPanel extends ConsumerStatefulWidget {
-  const _ShoppingPanel();
+/// "6 items to buy" with the first few named. Opens the list.
+class _ShoppingRow extends ConsumerStatefulWidget {
+  const _ShoppingRow();
 
   @override
-  ConsumerState<_ShoppingPanel> createState() => _ShoppingPanelState();
+  ConsumerState<_ShoppingRow> createState() => _ShoppingRowState();
 }
 
-class _ShoppingPanelState extends ConsumerState<_ShoppingPanel> {
-  String? _listId;
-
-  /// The list's items, one stream per list rather than a new one per build.
+class _ShoppingRowState extends ConsumerState<_ShoppingRow> {
+  /// The list's items, one stream for the life of the row rather than a new
+  /// one per build.
   Stream<List<ShoppingListItem>>? _items;
-  String? _itemsListId;
-
-  Stream<List<ShoppingListItem>> _itemsOf(String listId) {
-    if (_items == null || _itemsListId != listId) {
-      _itemsListId = listId;
-      _items = ref.read(shoppingDaoProvider).watchItemsInList(listId);
-    }
-    return _items!;
-  }
 
   @override
   void initState() {
@@ -1114,130 +617,28 @@ class _ShoppingPanelState extends ConsumerState<_ShoppingPanel> {
     if (id != null) list = await dao.getListById(id);
     list ??= await dao.getDefaultList();
     list ??= await dao.getListById('list_default');
-    if (mounted) setState(() => _listId = list?.id ?? 'list_default');
+    if (mounted) {
+      setState(() => _items = dao.watchItemsInList(list?.id ?? 'list_default'));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    final lists =
-        ref.watch(shoppingListsProvider).valueOrNull ?? const <ShoppingList>[];
-    final listId = _listId;
-    final list = lists.where((l) => l.id == listId).firstOrNull;
-
-    return _Panel(
-      title: list?.name ?? l10n.navShopping,
-      icon: Icons.shopping_basket_rounded,
-      action: _PanelAction(
-        label: l10n.homeOpenList,
-        onPressed: () => context.go('/shopping'),
-      ),
-      child: listId == null
-          ? const SizedBox(height: 80)
-          : StreamBuilder<List<ShoppingListItem>>(
-              stream: _itemsOf(listId),
-              builder: (context, snapshot) {
-                final unchecked = (snapshot.data ?? const <ShoppingListItem>[])
-                    .where((i) => !i.isChecked)
-                    .toList();
-                if (unchecked.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Space.md),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_outline_rounded,
-                          size: 20,
-                          color: c.textTertiary,
-                        ),
-                        const SizedBox(width: Space.sm),
-                        Text(
-                          l10n.homeAllCaughtUp,
-                          style: TextStyle(fontSize: 14, color: c.textTertiary),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                const shown = 4;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.homeToBuy(unchecked.length),
-                      style: TextStyle(fontSize: 13, color: c.textTertiary),
-                    ),
-                    const SizedBox(height: Space.xs),
-                    for (final item in unchecked.take(shown))
-                      _GlanceItem(
-                        item: item,
-                        onCheck: () {
-                          HapticFeedback.lightImpact();
-                          ref
-                              .read(shoppingDaoProvider)
-                              .toggleItemChecked(item.id, true);
-                        },
-                      ),
-                    if (unchecked.length > shown)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: Space.xs,
-                          left: Space.xxs,
-                        ),
-                        child: Text(
-                          l10n.homeAndMore(unchecked.length - shown),
-                          style: TextStyle(fontSize: 13, color: c.textTertiary),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-    );
-  }
-}
-
-class _GlanceItem extends StatelessWidget {
-  final ShoppingListItem item;
-  final VoidCallback onCheck;
-  const _GlanceItem({required this.item, required this.onCheck});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    final qty = [
-      item.quantity,
-      item.unit,
-    ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' ');
-    return InkWell(
-      onTap: onCheck,
-      borderRadius: Radii.mdAll,
-      child: SizedBox(
-        height: 42,
-        child: Row(
-          children: [
-            Icon(
-              Icons.radio_button_unchecked_rounded,
-              size: 21,
-              color: c.textTertiary,
-            ),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Text(
-                item.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 15, color: c.textPrimary),
-              ),
-            ),
-            if (qty.isNotEmpty) ...[
-              const SizedBox(width: Space.sm),
-              Text(qty, style: TextStyle(fontSize: 13, color: c.textTertiary)),
-            ],
-          ],
-        ),
-      ),
+    return StreamBuilder<List<ShoppingListItem>>(
+      stream: _items,
+      builder: (context, snapshot) {
+        final left = [
+          for (final i in snapshot.data ?? const <ShoppingListItem>[])
+            if (!i.isChecked) i.name,
+        ];
+        return TouchRow(
+          icon: Icons.shopping_basket_outlined,
+          title: left.isEmpty ? l10n.homeSectionShoppingList : l10n.homeToBuy(left.length),
+          subtitle: left.isEmpty ? l10n.homeAllCaughtUp : left.take(3).join(', '),
+          onTap: () => context.go('/shopping'),
+        );
+      },
     );
   }
 }
@@ -1264,10 +665,10 @@ class _SectionTitle extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        side + Space.xxs,
-        Space.xxl + 4,
+        side,
+        Space.xxl,
         side - Space.sm,
-        Space.sm,
+        Space.xs,
       ),
       child: Row(
         children: [
@@ -1277,7 +678,7 @@ class _SectionTitle extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: 20,
+                fontSize: 22,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
                 color: c.textPrimary,
@@ -1561,14 +962,11 @@ class _CookbookShelf extends ConsumerWidget {
               Container(
                 height: coverHeight,
                 decoration: BoxDecoration(
-                  borderRadius: Radii.mdAll,
-                  border: Border.all(
-                    color: active ? c.accent : c.hairline,
-                    width: active ? 2 : 1,
-                  ),
+                  borderRadius: const BorderRadius.all(Radius.circular(14)),
+                  border: active ? Border.all(color: c.accent, width: 3) : null,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Radii.md - 1),
+                  borderRadius: BorderRadius.circular(active ? 11 : 14),
                   child: SizedBox.expand(
                     child: hasImage
                         ? buildFileImage(
@@ -1587,7 +985,7 @@ class _CookbookShelf extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
@@ -1606,13 +1004,10 @@ class _CookbookShelf extends ConsumerWidget {
           SizedBox(
             height: coverHeight,
             child: Material(
-              color: c.textPrimary.withValues(alpha: 0.03),
-              shape: RoundedRectangleBorder(
-                borderRadius: Radii.mdAll,
-                side: BorderSide(color: c.hairline),
-              ),
+              color: c.fill,
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              clipBehavior: Clip.antiAlias,
               child: InkWell(
-                borderRadius: Radii.mdAll,
                 onTap: () => showNewCookbookChooser(context),
                 child: Center(
                   child: Icon(
@@ -1630,7 +1025,7 @@ class _CookbookShelf extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 15,
               fontWeight: FontWeight.w500,
               color: c.textTertiary,
             ),
@@ -1648,7 +1043,7 @@ class _CookbookShelf extends ConsumerWidget {
           onSeeAll: () => context.push('/cookbooks'),
         ),
         SizedBox(
-          height: coverHeight + Space.sm + 20,
+          height: coverHeight + Space.sm + MediaQuery.textScalerOf(context).scale(22),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: side),
@@ -1779,7 +1174,7 @@ void showCookbookPicker(BuildContext context, WidgetRef ref) {
                               if (cb.id == selectedId)
                                 Icon(
                                   Icons.check_rounded,
-                                  color: c.accent,
+                                  color: c.accentText,
                                   size: 22,
                                 ),
                               IconButton(
@@ -1847,14 +1242,14 @@ class _SheetAction extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: Space.xl + 6),
-            Icon(icon, size: 22, color: c.accent),
+            Icon(icon, size: 22, color: c.accentText),
             const SizedBox(width: Space.lg + 6),
             Text(
               label,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: c.accent,
+                color: c.accentText,
               ),
             ),
           ],

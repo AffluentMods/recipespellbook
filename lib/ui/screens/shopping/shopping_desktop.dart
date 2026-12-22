@@ -564,7 +564,7 @@ class _DesktopQuickAddState extends ConsumerState<_DesktopQuickAdd> {
               fillColor: c.textPrimary.withValues(alpha: 0.035),
               hintText: l10n.quickAddHint,
               hintStyle: TextStyle(color: c.textTertiary, fontSize: 14),
-              prefixIcon: Icon(Icons.add_rounded, size: 20, color: c.accent),
+              prefixIcon: Icon(Icons.add_rounded, size: 20, color: c.accentText),
               suffixIcon: Padding(
                 padding: const EdgeInsets.only(right: Space.sm),
                 child: Center(widthFactor: 1, child: Keycap(l10n.keyEnter, dense: true)),
@@ -790,7 +790,7 @@ class _DesktopItemsList extends ConsumerWidget {
                     icon: const Icon(Icons.kitchen_outlined, size: 16),
                     label: Text(l10n.shoppingPutAway),
                     style: TextButton.styleFrom(
-                      foregroundColor: c.accent,
+                      foregroundColor: c.accentText,
                       visualDensity: VisualDensity.compact,
                       textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                     ),
@@ -968,7 +968,7 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
                     child: Icon(
                       widget.selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
                       size: 18,
-                      color: widget.selected ? c.accent : c.textTertiary,
+                      color: widget.selected ? c.accentText : c.textTertiary,
                     ),
                   ),
                 SizedBox(width: 26, child: Text(emoji, style: const TextStyle(fontSize: 17))),

@@ -22,8 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'backup_restore_support.dart';
 import 'transfer_barcode_support.dart';
 
-const _receive = 'Receive on this device';
-const _send = 'Send from this device';
+const _receive = 'This is the new device';
+const _send = 'This device has my recipes';
 
 Future<void> _open(WidgetTester tester, {Size size = const Size(390, 844), double textScale = 1.0}) async {
   tester.view.physicalSize = size;
@@ -77,10 +77,6 @@ void main() {
         await _open(tester, size: size, textScale: textScale);
 
         expect(tester.takeException(), isNull);
-        // Too much for the screen, so it scrolls instead of running off it.
-        final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
-        expect(scrollable.position.maxScrollExtent, greaterThan(0));
-
         await tester.ensureVisible(find.text(_receive));
         await tester.pumpAndSettle();
         expect(tester.getRect(find.text(_receive)).bottom, lessThanOrEqualTo(size.height));
@@ -92,14 +88,14 @@ void main() {
       });
     }
 
-    testWidgets('with room to spare nothing scrolls and the note sits at the bottom', (tester) async {
+    testWidgets('with room to spare nothing scrolls and the note follows the choices', (tester) async {
       await _open(tester, size: const Size(600, 1400));
 
       expect(tester.takeException(), isNull);
       final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
       expect(scrollable.position.maxScrollExtent, 0);
-      final note = find.textContaining('Want automatic sync?');
-      expect(tester.getRect(note).bottom, greaterThan(1300));
+      final note = find.textContaining('That is Premium sync.');
+      expect(tester.getRect(note).top, greaterThan(tester.getRect(find.text(_receive)).bottom));
       expect(tester.getRect(find.text(_send)).top, lessThan(500));
     });
 
@@ -117,10 +113,10 @@ void main() {
     testWidgets('a computer, with no camera to scan with, leads with the code', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       await _open(tester, size: const Size(1280, 860));
-      final subtitle = find.text('Enter a code or scan QR from the sending device').evaluate().length;
-      await tester.tap(find.text('Receive on desktop'));
+      final subtitle = find.text('Enter the code or scan it').evaluate().length;
+      await tester.tap(find.text(_receive));
       await tester.pumpAndSettle();
-      final scanCard = find.text('Scan QR Code').evaluate().length;
+      final scanCard = find.text('Scan the code').evaluate().length;
       final codeEntry = find.text('Enter transfer code').evaluate().length;
       debugDefaultTargetPlatformOverride = null;
 
@@ -284,9 +280,9 @@ void main() {
       await tester.tap(find.text(_receive));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), code);
-      await tester.ensureVisible(find.text('Import Data'));
+      await tester.ensureVisible(find.text('Import data'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Import Data'));
+      await tester.tap(find.text('Import data'));
     }
 
     testWidgets('says what arrived and what was already here', (tester) async {

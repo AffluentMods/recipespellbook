@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 /// A widget that displays selected tags and allows adding/removing tags
 class TagPicker extends ConsumerStatefulWidget {
@@ -109,7 +110,7 @@ class _TagPickerState extends ConsumerState<TagPicker> {
                       ),
                       const SizedBox(width: 8),
                       Icon(Icons.add_circle_outline,
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                         size: 20,
                       ),
                     ],
@@ -452,7 +453,7 @@ class _TagSelectorSheetState extends ConsumerState<_TagSelectorSheet> {
       title: Text(
         '${l10n.tagsCreate} "${_searchController.text.trim()}"',
         style: TextStyle(
-          color: theme.colorScheme.primary,
+          color: theme.accentText,
           fontWeight: FontWeight.w600,
         ),
       ),
