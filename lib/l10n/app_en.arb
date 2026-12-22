@@ -9371,5 +9371,37 @@
   "familyDeleteEnds": "Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.",
   "@familyDeleteEnds": {
     "description": "What deleting the family ends."
+  },
+  "premiumGet": "Get Premium",
+  "@premiumGet": {
+    "description": "Button that buys Premium when the price is not known here."
+  },
+  "priceBeforePay": "You see the price before you pay.",
+  "@priceBeforePay": {
+    "description": "Shown instead of the price when it is not known here."
+  },
+  "priceLoadAgain": "Load the price again",
+  "@priceLoadAgain": {
+    "description": "Button that asks the store for the price again."
+  },
+  "purchaseNotAllowed": "Purchases are turned off on this device or for this store account. Check the store settings.",
+  "@purchaseNotAllowed": {
+    "description": "Purchases are turned off."
+  },
+  "purchaseUnavailable": "The store cannot sell Premium right now. Try again later.",
+  "@purchaseUnavailable": {
+    "description": "The store does not sell it now."
+  },
+  "purchaseOtherAccount": "This purchase belongs to another Recipe Spellbook account. Sign in with that one to use it.",
+  "@purchaseOtherAccount": {
+    "description": "The purchase was made with another account of this app."
+  },
+  "purchaseBusy": "Another purchase is still going on. Give it a moment.",
+  "@purchaseBusy": {
+    "description": "Another purchase is under way."
+  },
+  "purchaseDidNotGoThrough": "The purchase did not go through. Try again in a moment.",
+  "@purchaseDidNotGoThrough": {
+    "description": "The purchase failed for a reason the store did not explain."
   }
 }

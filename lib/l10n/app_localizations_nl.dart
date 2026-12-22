@@ -14464,4 +14464,28 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get familyDeleteEnds => 'Iedereen wordt verwijderd. De kookboeken en lijsten die jullie met elkaar delen en de gedeelde voorraadkast worden niet meer gedeeld, en de gezinscode werkt niet meer. Iedereen houdt de eigen recepten. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get premiumGet => 'Premium kopen';
+
+  @override
+  String get priceBeforePay => 'Je ziet de prijs voordat je betaalt.';
+
+  @override
+  String get priceLoadAgain => 'Prijs opnieuw laden';
+
+  @override
+  String get purchaseNotAllowed => 'Aankopen staan uit op dit apparaat of voor dit winkelaccount. Controleer de winkelinstellingen.';
+
+  @override
+  String get purchaseUnavailable => 'De winkel kan Premium nu niet verkopen. Probeer het later opnieuw.';
+
+  @override
+  String get purchaseOtherAccount => 'Deze aankoop hoort bij een ander Recipe Spellbook account. Log daarmee in om die te gebruiken.';
+
+  @override
+  String get purchaseBusy => 'Er loopt nog een andere aankoop. Wacht even.';
+
+  @override
+  String get purchaseDidNotGoThrough => 'De aankoop is niet gelukt. Probeer het zo nog eens.';
 }

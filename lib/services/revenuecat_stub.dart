@@ -58,11 +58,14 @@ class CustomerInfo {
 class Entitlements {
   Entitlements._();
   Map<String, EntitlementInfo> get active => {};
+  Map<String, EntitlementInfo> get all => {};
 }
 
 class EntitlementInfo {
   final DateTime? unsubscribeDetectedAt;
   final String? expirationDate;
+  bool get isActive => false;
+  String get productIdentifier => '';
   EntitlementInfo._() : unsubscribeDetectedAt = null, expirationDate = null;
 }
 
@@ -106,7 +109,10 @@ class PurchasesError implements Exception {
 
 enum PurchasesErrorCode {
   purchaseCancelledError, storeProblemError, unknownError, productAlreadyPurchasedError,
-  networkError, offlineConnectionError
+  networkError, offlineConnectionError, paymentPendingError, purchaseNotAllowedError,
+  insufficientPermissionsError, productNotAvailableForPurchaseError, receiptAlreadyInUseError,
+  receiptInUseByOtherSubscriberError, purchaseBelongsToOtherUser, operationAlreadyInProgressError,
+  productRequestTimeout
 }
 
 class PurchasesErrorHelper {

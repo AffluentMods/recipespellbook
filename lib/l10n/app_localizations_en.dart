@@ -14471,4 +14471,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyDeleteEnds => 'Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.';
+
+  @override
+  String get premiumGet => 'Get Premium';
+
+  @override
+  String get priceBeforePay => 'You see the price before you pay.';
+
+  @override
+  String get priceLoadAgain => 'Load the price again';
+
+  @override
+  String get purchaseNotAllowed => 'Purchases are turned off on this device or for this store account. Check the store settings.';
+
+  @override
+  String get purchaseUnavailable => 'The store cannot sell Premium right now. Try again later.';
+
+  @override
+  String get purchaseOtherAccount => 'This purchase belongs to another Recipe Spellbook account. Sign in with that one to use it.';
+
+  @override
+  String get purchaseBusy => 'Another purchase is still going on. Give it a moment.';
+
+  @override
+  String get purchaseDidNotGoThrough => 'The purchase did not go through. Try again in a moment.';
 }

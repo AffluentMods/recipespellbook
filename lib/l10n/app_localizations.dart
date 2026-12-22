@@ -24834,6 +24834,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.'**
   String get familyDeleteEnds;
+
+  /// Button that buys Premium when the price is not known here.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get premiumGet;
+
+  /// Shown instead of the price when it is not known here.
+  ///
+  /// In en, this message translates to:
+  /// **'You see the price before you pay.'**
+  String get priceBeforePay;
+
+  /// Button that asks the store for the price again.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the price again'**
+  String get priceLoadAgain;
+
+  /// Purchases are turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are turned off on this device or for this store account. Check the store settings.'**
+  String get purchaseNotAllowed;
+
+  /// The store does not sell it now.
+  ///
+  /// In en, this message translates to:
+  /// **'The store cannot sell Premium right now. Try again later.'**
+  String get purchaseUnavailable;
+
+  /// The purchase was made with another account of this app.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another Recipe Spellbook account. Sign in with that one to use it.'**
+  String get purchaseOtherAccount;
+
+  /// Another purchase is under way.
+  ///
+  /// In en, this message translates to:
+  /// **'Another purchase is still going on. Give it a moment.'**
+  String get purchaseBusy;
+
+  /// The purchase failed for a reason the store did not explain.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase did not go through. Try again in a moment.'**
+  String get purchaseDidNotGoThrough;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

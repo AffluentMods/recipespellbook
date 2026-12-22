@@ -14307,4 +14307,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get familyDeleteEnds => '모든 구성원이 제외됩니다. 서로 공유하던 요리책과 목록, 가족 팬트리이 더 이상 공유되지 않고 가족 코드도 작동을 멈춥니다. 각자의 레시피는 그대로 남습니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get premiumGet => '프리미엄 구매';
+
+  @override
+  String get priceBeforePay => '결제하기 전에 가격이 표시됩니다.';
+
+  @override
+  String get priceLoadAgain => '가격 다시 불러오기';
+
+  @override
+  String get purchaseNotAllowed => '이 기기 또는 스토어 계정에서 구매가 꺼져 있습니다. 스토어 설정을 확인하세요.';
+
+  @override
+  String get purchaseUnavailable => '지금은 스토어에서 프리미엄을 구매할 수 없습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get purchaseOtherAccount => '이 구매는 다른 Recipe Spellbook 계정에 속합니다. 사용하려면 해당 계정으로 로그인하세요.';
+
+  @override
+  String get purchaseBusy => '다른 구매가 진행 중입니다. 잠시 기다려 주세요.';
+
+  @override
+  String get purchaseDidNotGoThrough => '구매가 완료되지 않았습니다. 잠시 후 다시 시도하세요.';
 }

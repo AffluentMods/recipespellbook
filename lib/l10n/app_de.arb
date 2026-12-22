@@ -4894,5 +4894,13 @@
   "familyActionFailed": "Das hat nicht geklappt, nichts wurde geändert. Prüfe deine Verbindung und versuche es erneut.",
   "familyRemoveEnds": "{name} verliert die Kochbücher und Listen, die die Familie teilt, und die Familie verliert die von {name}. Auch die gemeinsame Vorratskammer endet. Der Familiencode ändert sich, für eine Rückkehr ist eine neue Einladung nötig.",
   "familyLeaveEnds": "Du verlierst die Kochbücher und Listen, die die Familie mit dir teilt, und sie verliert deine. Auch die gemeinsame Vorratskammer endet für dich. Deine eigenen Rezepte behältst du. Für eine Rückkehr brauchst du eine Einladung.",
-  "familyDeleteEnds": "Alle werden entfernt. Die gemeinsam genutzten Kochbücher und Listen und die gemeinsame Vorratskammer werden nicht mehr geteilt, und der Familiencode funktioniert nicht mehr. Alle behalten ihre eigenen Rezepte. Das lässt sich nicht rückgängig machen."
+  "familyDeleteEnds": "Alle werden entfernt. Die gemeinsam genutzten Kochbücher und Listen und die gemeinsame Vorratskammer werden nicht mehr geteilt, und der Familiencode funktioniert nicht mehr. Alle behalten ihre eigenen Rezepte. Das lässt sich nicht rückgängig machen.",
+  "premiumGet": "Premium holen",
+  "priceBeforePay": "Du siehst den Preis, bevor du bezahlst.",
+  "priceLoadAgain": "Preis erneut laden",
+  "purchaseNotAllowed": "Käufe sind auf diesem Gerät oder für dieses Store-Konto ausgeschaltet. Prüfe die Store-Einstellungen.",
+  "purchaseUnavailable": "Der Store kann Premium gerade nicht verkaufen. Versuche es später erneut.",
+  "purchaseOtherAccount": "Dieser Kauf gehört zu einem anderen Recipe Spellbook Konto. Melde dich dort an, um ihn zu nutzen.",
+  "purchaseBusy": "Ein anderer Kauf läuft noch. Warte einen Moment.",
+  "purchaseDidNotGoThrough": "Der Kauf hat nicht geklappt. Versuche es gleich noch einmal."
 }

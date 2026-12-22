@@ -14279,4 +14279,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get familyDeleteEnds => '全員が外れます。互いに共有しているレシピ本とリスト、家族のパントリーは共有されなくなり、ファミリーコードも使えなくなります。各自のレシピは残ります。この操作は取り消せません。';
+
+  @override
+  String get premiumGet => 'プレミアムを購入';
+
+  @override
+  String get priceBeforePay => 'お支払いの前に価格が表示されます。';
+
+  @override
+  String get priceLoadAgain => '価格を再読み込み';
+
+  @override
+  String get purchaseNotAllowed => 'この端末またはストアアカウントでは購入がオフになっています。ストアの設定を確認してください。';
+
+  @override
+  String get purchaseUnavailable => '現在ストアでプレミアムを購入できません。後でもう一度お試しください。';
+
+  @override
+  String get purchaseOtherAccount => 'この購入は別のRecipe Spellbookアカウントのものです。使うにはそのアカウントでサインインしてください。';
+
+  @override
+  String get purchaseBusy => '別の購入を処理中です。少しお待ちください。';
+
+  @override
+  String get purchaseDidNotGoThrough => '購入が完了しませんでした。少し待ってもう一度お試しください。';
 }

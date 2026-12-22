@@ -14455,4 +14455,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get familyDeleteEnds => 'Alle werden entfernt. Die gemeinsam genutzten Kochbücher und Listen und die gemeinsame Vorratskammer werden nicht mehr geteilt, und der Familiencode funktioniert nicht mehr. Alle behalten ihre eigenen Rezepte. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get premiumGet => 'Premium holen';
+
+  @override
+  String get priceBeforePay => 'Du siehst den Preis, bevor du bezahlst.';
+
+  @override
+  String get priceLoadAgain => 'Preis erneut laden';
+
+  @override
+  String get purchaseNotAllowed => 'Käufe sind auf diesem Gerät oder für dieses Store-Konto ausgeschaltet. Prüfe die Store-Einstellungen.';
+
+  @override
+  String get purchaseUnavailable => 'Der Store kann Premium gerade nicht verkaufen. Versuche es später erneut.';
+
+  @override
+  String get purchaseOtherAccount => 'Dieser Kauf gehört zu einem anderen Recipe Spellbook Konto. Melde dich dort an, um ihn zu nutzen.';
+
+  @override
+  String get purchaseBusy => 'Ein anderer Kauf läuft noch. Warte einen Moment.';
+
+  @override
+  String get purchaseDidNotGoThrough => 'Der Kauf hat nicht geklappt. Versuche es gleich noch einmal.';
 }

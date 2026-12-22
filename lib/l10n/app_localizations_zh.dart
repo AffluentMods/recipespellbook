@@ -14275,4 +14275,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get familyDeleteEnds => '所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。';
+
+  @override
+  String get premiumGet => '获取高级版';
+
+  @override
+  String get priceBeforePay => '付款前会显示价格。';
+
+  @override
+  String get priceLoadAgain => '重新加载价格';
+
+  @override
+  String get purchaseNotAllowed => '此设备或商店账户已关闭购买功能。请检查商店设置。';
+
+  @override
+  String get purchaseUnavailable => '商店目前无法出售高级版。请稍后再试。';
+
+  @override
+  String get purchaseOtherAccount => '此购买属于另一个 Recipe Spellbook 账户。请登录该账户使用。';
+
+  @override
+  String get purchaseBusy => '另一笔购买仍在进行中。请稍等。';
+
+  @override
+  String get purchaseDidNotGoThrough => '购买未完成。请稍后重试。';
 }

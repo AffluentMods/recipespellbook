@@ -5332,5 +5332,13 @@
   "familyActionFailed": "操作未成功，没有任何更改。请检查网络连接后重试。",
   "familyRemoveEnds": "{name} 将失去家庭共享的食谱书和清单，家人也会失去对方共享的内容。对方还会退出家庭储藏室。家庭代码会更改，重新加入需要新的邀请。",
   "familyLeaveEnds": "你将失去家庭与你共享的食谱书和清单，家人也会失去你共享的内容。你还会退出家庭储藏室。你自己的食谱会保留。重新加入需要邀请。",
-  "familyDeleteEnds": "所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。"
+  "familyDeleteEnds": "所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。",
+  "premiumGet": "获取高级版",
+  "priceBeforePay": "付款前会显示价格。",
+  "priceLoadAgain": "重新加载价格",
+  "purchaseNotAllowed": "此设备或商店账户已关闭购买功能。请检查商店设置。",
+  "purchaseUnavailable": "商店目前无法出售高级版。请稍后再试。",
+  "purchaseOtherAccount": "此购买属于另一个 Recipe Spellbook 账户。请登录该账户使用。",
+  "purchaseBusy": "另一笔购买仍在进行中。请稍等。",
+  "purchaseDidNotGoThrough": "购买未完成。请稍后重试。"
 }

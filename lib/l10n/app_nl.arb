@@ -5332,5 +5332,13 @@
   "familyActionFailed": "Dat is niet gelukt en er is niets veranderd. Controleer je verbinding en probeer het opnieuw.",
   "familyRemoveEnds": "{name} verliest de kookboeken en lijsten die het gezin deelt, en het gezin verliest die van {name}. Ook de gedeelde voorraadkast stopt. De gezinscode verandert, dus voor terugkeer is een nieuwe uitnodiging nodig.",
   "familyLeaveEnds": "Je verliest de kookboeken en lijsten die het gezin met je deelt, en zij verliezen die van jou. Ook de gedeelde voorraadkast stopt voor je. Je eigen recepten houd je. Om terug te komen heb je een uitnodiging nodig.",
-  "familyDeleteEnds": "Iedereen wordt verwijderd. De kookboeken en lijsten die jullie met elkaar delen en de gedeelde voorraadkast worden niet meer gedeeld, en de gezinscode werkt niet meer. Iedereen houdt de eigen recepten. Dit kan niet ongedaan worden gemaakt."
+  "familyDeleteEnds": "Iedereen wordt verwijderd. De kookboeken en lijsten die jullie met elkaar delen en de gedeelde voorraadkast worden niet meer gedeeld, en de gezinscode werkt niet meer. Iedereen houdt de eigen recepten. Dit kan niet ongedaan worden gemaakt.",
+  "premiumGet": "Premium kopen",
+  "priceBeforePay": "Je ziet de prijs voordat je betaalt.",
+  "priceLoadAgain": "Prijs opnieuw laden",
+  "purchaseNotAllowed": "Aankopen staan uit op dit apparaat of voor dit winkelaccount. Controleer de winkelinstellingen.",
+  "purchaseUnavailable": "De winkel kan Premium nu niet verkopen. Probeer het later opnieuw.",
+  "purchaseOtherAccount": "Deze aankoop hoort bij een ander Recipe Spellbook account. Log daarmee in om die te gebruiken.",
+  "purchaseBusy": "Er loopt nog een andere aankoop. Wacht even.",
+  "purchaseDidNotGoThrough": "De aankoop is niet gelukt. Probeer het zo nog eens."
 }

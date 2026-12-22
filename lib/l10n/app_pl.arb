@@ -5332,5 +5332,13 @@
   "familyActionFailed": "Nie udało się i nic się nie zmieniło. Sprawdź połączenie i spróbuj ponownie.",
   "familyRemoveEnds": "{name} straci książki kucharskie i listy udostępniane przez rodzinę, a rodzina straci te od tej osoby. Skończy się też wspólna spiżarnia. Kod rodziny się zmieni, więc do powrotu potrzebne będzie nowe zaproszenie.",
   "familyLeaveEnds": "Stracisz książki kucharskie i listy, które udostępnia ci rodzina, a ona straci twoje. Opuścisz też wspólną spiżarnię. Własne przepisy zostaną u ciebie. Aby wrócić, potrzebujesz zaproszenia.",
-  "familyDeleteEnds": "Wszyscy zostaną usunięci. Wspólne książki kucharskie, listy i spiżarnia przestaną być udostępniane, a kod rodziny przestanie działać. Każdy zachowa własne przepisy. Tego nie można cofnąć."
+  "familyDeleteEnds": "Wszyscy zostaną usunięci. Wspólne książki kucharskie, listy i spiżarnia przestaną być udostępniane, a kod rodziny przestanie działać. Każdy zachowa własne przepisy. Tego nie można cofnąć.",
+  "premiumGet": "Kup Premium",
+  "priceBeforePay": "Cenę zobaczysz przed zapłatą.",
+  "priceLoadAgain": "Wczytaj cenę ponownie",
+  "purchaseNotAllowed": "Zakupy są wyłączone na tym urządzeniu lub koncie sklepu. Sprawdź ustawienia sklepu.",
+  "purchaseUnavailable": "Sklep nie może teraz sprzedać Premium. Spróbuj później.",
+  "purchaseOtherAccount": "Ten zakup należy do innego konta Recipe Spellbook. Zaloguj się na nie, aby z niego skorzystać.",
+  "purchaseBusy": "Trwa inny zakup. Poczekaj chwilę.",
+  "purchaseDidNotGoThrough": "Zakup nie doszedł do skutku. Spróbuj ponownie za chwilę."
 }

@@ -167,6 +167,30 @@ class RCPackageInfo {
   });
 }
 
+/// Why a store call failed, for a message in plain words.
+enum StoreError {
+  /// The payment waits for approval (a parent, a cash payment, the bank).
+  pending,
+
+  /// The store or RevenueCat could not be reached.
+  network,
+
+  /// Purchases are turned off on this device or for this person.
+  notAllowed,
+
+  /// The product is not for sale here right now.
+  unavailable,
+
+  /// The purchase belongs to another account.
+  otherAccount,
+
+  /// Another purchase is still going on.
+  busy,
+
+  /// Anything else.
+  other,
+}
+
 // ════════════════════════════════════════════════════════════════
 //  REVENUECAT SERVICE
 // ════════════════════════════════════════════════════════════════
@@ -186,6 +210,15 @@ class RevenueCatService {
   bool _isCancelled = false;
   DateTime? _expirationDate;
   final _listeners = <void Function(SubscriptionTier)>[];
+
+  /// The account signed in to the app, and the one the store SDK works for
+  /// (null: nobody). While they differ, or a switch is under way, what the
+  /// SDK reports by itself belongs to someone else and is left out.
+  String? _account;
+  String? _sdkAccount;
+  int _switching = 0;
+
+  bool get _reportsThisAccount => _switching == 0 && _sdkAccount == _account;
 
   SubscriptionTier get currentTier => _currentTier;
 
@@ -245,6 +278,8 @@ class RevenueCatService {
       }
 
       await Purchases.configure(config);
+      _account = userId;
+      _sdkAccount = userId;
 
       // Listen for customer info changes
       Purchases.addCustomerInfoUpdateListener(_onCustomerInfoUpdated);
@@ -263,9 +298,12 @@ class RevenueCatService {
   /// Refresh subscription status from RevenueCat.
   Future<void> refreshStatus() async {
     if (!supportsRevenueCatSdk) return;
+    // The last sign-in did not reach the store: that comes first.
+    final account = _account;
+    if (account != null && _sdkAccount != account) return login(account);
     try {
       final info = await Purchases.getCustomerInfo();
-      _syncFromCustomerInfo(info);
+      _syncFrom(info, account);
     } catch (e) {
       debugPrint('[RevenueCat] Refresh failed: $e');
     }
@@ -273,26 +311,43 @@ class RevenueCatService {
 
   /// Identify user in RevenueCat (call after sign-in).
   Future<void> login(String userId) async {
+    if (_account != null && _account != userId) {
+      // The person before had this one; it says nothing about the next.
+      _storeTier = SubscriptionTier.free;
+      _resolveTier();
+    }
+    _account = userId;
     if (!_initialized || !supportsRevenueCatSdk) return;
+    _switching++;
+    CustomerInfo? info;
     try {
-      final result = await Purchases.logIn(userId);
-      _syncFromCustomerInfo(result.customerInfo);
+      info = (await Purchases.logIn(userId)).customerInfo;
+      _sdkAccount = userId;
       debugPrint('[RevenueCat] Logged in');
     } catch (e) {
       debugPrint('[RevenueCat] Login failed: $e');
+    } finally {
+      _switching--;
     }
+    if (info != null) _syncFrom(info, userId);
   }
 
   /// Log out of RevenueCat (call on sign-out). Creates anonymous user.
   Future<void> logout() async {
+    _account = null;
     if (!_initialized || !supportsRevenueCatSdk) return;
+    _switching++;
+    CustomerInfo? info;
     try {
-      final info = await Purchases.logOut();
-      _syncFromCustomerInfo(info);
+      info = await Purchases.logOut();
+      _sdkAccount = null;
       debugPrint('[RevenueCat] Logged out');
     } catch (e) {
       debugPrint('[RevenueCat] Logout failed: $e');
+    } finally {
+      _switching--;
     }
+    if (info != null) _syncFrom(info, null);
   }
 
   /// Update tier from the backend user profile. The backend tier is a
@@ -374,28 +429,36 @@ class RevenueCatService {
     }).toList();
   }
 
-  /// Purchase a specific package.
+  /// Purchase a specific package. Null when the store sheet was closed, or
+  /// when someone else signed in meanwhile (the purchase stays with the
+  /// account that made it). Throws what the store threw; see [errorKind].
   Future<SubscriptionTier?> purchasePackage(Package package) async {
     if (!supportsRevenueCatSdk) return null;
+    final account = _account;
+    if (account != null && _sdkAccount != account) {
+      // The store would book the purchase on someone else: sign in there first.
+      await login(account);
+      if (_sdkAccount != account || _account != account) throw PurchasesErrorCode.networkError;
+    }
     try {
       // purchases_flutter 9+ returns a PurchaseResult (customerInfo +
       // storeTransaction) instead of a bare CustomerInfo.
       final result = await Purchases.purchasePackage(package);
-      _syncFromCustomerInfo(result.customerInfo);
-      return _currentTier;
+      return _syncFrom(result.customerInfo, account) ? _currentTier : null;
     } catch (e) {
       // The platform throws a typed PurchasesErrorCode on some versions and a
       // PlatformException (whose text carries the readable code) on others —
       // handle both without importing PlatformException into this shared file.
       final msg = e.toString();
-      final cancelled = (e is PurchasesErrorCode && e == PurchasesErrorCode.purchaseCancelledError) ||
+      final code = _codeOf(e);
+      final cancelled = code == PurchasesErrorCode.purchaseCancelledError ||
           msg.contains('PurchaseCancelled') ||
           msg.contains('userCancelled: true');
       if (cancelled) {
         debugPrint('[RevenueCat] Purchase cancelled');
         return null;
       }
-      final alreadyOwned = (e is PurchasesErrorCode && e == PurchasesErrorCode.productAlreadyPurchasedError) ||
+      final alreadyOwned = code == PurchasesErrorCode.productAlreadyPurchasedError ||
           msg.contains('ProductAlreadyPurchased') ||
           msg.contains('already active for the user');
       if (alreadyOwned) {
@@ -446,9 +509,10 @@ class RevenueCatService {
   /// "no purchases found" (see [isNetworkError]).
   Future<SubscriptionTier> restorePurchases() async {
     if (!supportsRevenueCatSdk) return _currentTier;
+    final account = _account;
     try {
       final info = await Purchases.restorePurchases();
-      _syncFromCustomerInfo(info);
+      _syncFrom(info, account);
       return _currentTier;
     } catch (e) {
       debugPrint('[RevenueCat] Restore failed: $e');
@@ -456,19 +520,40 @@ class RevenueCatService {
     }
   }
 
+  /// RevenueCat's code for [e]; null when it is not one of its errors.
+  static PurchasesErrorCode? _codeOf(Object e) {
+    if (e is PurchasesErrorCode) return e;
+    if (e is! PlatformException) return null;
+    try {
+      return PurchasesErrorHelper.getErrorCode(e);
+    } catch (_) {
+      return null; // not a numeric RevenueCat code
+    }
+  }
+
+  /// What went wrong in a store call.
+  static StoreError errorKind(Object e) => switch (_codeOf(e)) {
+        PurchasesErrorCode.paymentPendingError => StoreError.pending,
+        PurchasesErrorCode.purchaseNotAllowedError ||
+        PurchasesErrorCode.insufficientPermissionsError =>
+          StoreError.notAllowed,
+        PurchasesErrorCode.productNotAvailableForPurchaseError => StoreError.unavailable,
+        PurchasesErrorCode.receiptAlreadyInUseError ||
+        PurchasesErrorCode.receiptInUseByOtherSubscriberError ||
+        PurchasesErrorCode.purchaseBelongsToOtherUser =>
+          StoreError.otherAccount,
+        PurchasesErrorCode.operationAlreadyInProgressError => StoreError.busy,
+        _ => isNetworkError(e) ? StoreError.network : StoreError.other,
+      };
+
   /// Whether [e], from a RevenueCat call, means the store or RevenueCat
   /// could not be reached.
   static bool isNetworkError(Object e) {
-    if (e is PurchasesErrorCode) {
-      return e == PurchasesErrorCode.networkError || e == PurchasesErrorCode.offlineConnectionError;
-    }
-    if (e is PlatformException) {
-      try {
-        final code = PurchasesErrorHelper.getErrorCode(e);
-        if (code == PurchasesErrorCode.networkError || code == PurchasesErrorCode.offlineConnectionError) {
-          return true;
-        }
-      } catch (_) {/* not a numeric RevenueCat code */}
+    final code = _codeOf(e);
+    if (code == PurchasesErrorCode.networkError ||
+        code == PurchasesErrorCode.offlineConnectionError ||
+        code == PurchasesErrorCode.productRequestTimeout) {
+      return true;
     }
     final msg = e.toString();
     return msg.contains('NETWORK_ERROR') ||
@@ -481,19 +566,34 @@ class RevenueCatService {
   // ── Internal ──
 
   void _onCustomerInfoUpdated(CustomerInfo info) {
+    if (_reportsThisAccount) _syncFromCustomerInfo(info);
+  }
+
+  /// Takes [info], asked for while [account] was signed in, unless someone
+  /// else is by now. Whether it was taken.
+  bool _syncFrom(CustomerInfo info, String? account) {
+    if (_account != account || _sdkAccount != account) {
+      debugPrint('[RevenueCat] The account changed meanwhile: result left out');
+      return false;
+    }
     _syncFromCustomerInfo(info);
+    return true;
   }
 
   void _syncFromCustomerInfo(CustomerInfo info) {
     final entitlements = info.entitlements.active;
-    // Products are ONE-TIME LIFETIME purchases, so a bought product stays in
-    // this list forever. Detection is deliberately lenient: there is effectively
-    // ONE paid tier now, so ANY active entitlement (whatever its identifier) or
-    // ownership of a known lifetime product grants Premium. This keeps the tier
-    // correct even when the RevenueCat entitlement identifier doesn't match the
-    // constant, or a Test-Store product is used — otherwise the store reports
-    // "already purchased" while the app still shows Free.
-    final owned = info.allPurchasedProductIdentifiers;
+    // An active entitlement (whatever its identifier) decides. Only the list
+    // of bought products says nothing about refunds: a product whose
+    // entitlement is there but no longer active was refunded, and does not
+    // count. A bought lifetime product no entitlement knows still does, so an
+    // owner whose product is not linked in RevenueCat (or was bought in the
+    // Test Store) does not see "already purchased" next to Free.
+    final refunded = {
+      for (final e in info.entitlements.all.values)
+        if (!e.isActive) e.productIdentifier.split(':').first,
+    }..removeAll([for (final e in entitlements.values) e.productIdentifier.split(':').first]);
+    final owned =
+        info.allPurchasedProductIdentifiers.where((id) => !refunded.contains(id.split(':').first)).toList();
     // Known paid lifetime product ids across App Store / Play / Test Store.
     // Match both exact IDs and Google Play base-plan suffixes (e.g. id:plan).
     final paidLifetimeIds = <String>[

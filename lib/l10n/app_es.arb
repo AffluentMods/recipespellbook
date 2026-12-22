@@ -4859,5 +4859,13 @@
   "familyActionFailed": "No funcionó y no cambió nada. Revisa tu conexión e inténtalo de nuevo.",
   "familyRemoveEnds": "{name} pierde los recetarios y las listas que comparte la familia, y la familia pierde los suyos. También deja la despensa familiar. El código de la familia cambia, así que necesitará una nueva invitación para volver.",
   "familyLeaveEnds": "Pierdes los recetarios y las listas que la familia comparte contigo, y ellos pierden los tuyos. También dejas la despensa familiar. Tus propias recetas se quedan contigo. Para volver necesitas una invitación.",
-  "familyDeleteEnds": "Se quita a todos. Los recetarios y las listas que comparten entre ustedes y la despensa familiar dejan de compartirse, y el código de la familia deja de funcionar. Cada persona conserva sus propias recetas. No se puede deshacer."
+  "familyDeleteEnds": "Se quita a todos. Los recetarios y las listas que comparten entre ustedes y la despensa familiar dejan de compartirse, y el código de la familia deja de funcionar. Cada persona conserva sus propias recetas. No se puede deshacer.",
+  "premiumGet": "Obtener Premium",
+  "priceBeforePay": "Verás el precio antes de pagar.",
+  "priceLoadAgain": "Volver a cargar el precio",
+  "purchaseNotAllowed": "Las compras están desactivadas en este dispositivo o en esta cuenta de la tienda. Revisa los ajustes de la tienda.",
+  "purchaseUnavailable": "La tienda no puede vender Premium ahora. Inténtalo más tarde.",
+  "purchaseOtherAccount": "Esta compra pertenece a otra cuenta de Recipe Spellbook. Inicia sesión con ella para usarla.",
+  "purchaseBusy": "Hay otra compra en curso. Espera un momento.",
+  "purchaseDidNotGoThrough": "La compra no se completó. Inténtalo de nuevo en un momento."
 }

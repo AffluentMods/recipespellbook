@@ -176,8 +176,10 @@ class AuthService {
   /// Returns the server's tier, or null when it couldn't be checked.
   Future<String?> verifySubscription() async {
     if (!isSignedIn) return null;
+    final askedFor = _currentUser?.id;
     try {
       final r = await post('/v1/subscription/verify', const {});
+      if (_currentUser?.id != askedFor) return null; // someone else signed in meanwhile
       if (r.statusCode != 200) return null;
       final tier = (jsonDecode(r.body) as Map<String, dynamic>)['tier'] as String?;
       final u = _currentUser;
@@ -211,6 +213,7 @@ class AuthService {
     final result = await _refreshUser(jwt, knownRole: _currentUser?.role);
     final user = result.user;
     if (user == null) return null;
+    if (_currentUser?.id != user.id) return null; // signed out or someone else meanwhile
     if (result.renewedToken != null) {
       _currentJwt = result.renewedToken;
       await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: result.renewedToken!));

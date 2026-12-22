@@ -4357,5 +4357,13 @@
   "familyActionFailed": "Cela n'a pas fonctionné et rien n'a changé. Vérifiez votre connexion et réessayez.",
   "familyRemoveEnds": "{name} perd les livres de recettes et les listes partagés par la famille, et la famille perd les siens. Cette personne quitte aussi le garde-manger familial. Le code de la famille change : il lui faudra une nouvelle invitation pour revenir.",
   "familyLeaveEnds": "Vous perdez les livres de recettes et les listes que la famille partage avec vous, et elle perd les vôtres. Vous quittez aussi le garde-manger familial. Vos propres recettes restent chez vous. Pour revenir, il vous faudra une invitation.",
-  "familyDeleteEnds": "Tout le monde est retiré. Les livres de recettes et les listes partagés entre vous et le garde-manger familial ne sont plus partagés, et le code de la famille cesse de fonctionner. Chacun garde ses propres recettes. Cette action est irréversible."
+  "familyDeleteEnds": "Tout le monde est retiré. Les livres de recettes et les listes partagés entre vous et le garde-manger familial ne sont plus partagés, et le code de la famille cesse de fonctionner. Chacun garde ses propres recettes. Cette action est irréversible.",
+  "premiumGet": "Obtenir Premium",
+  "priceBeforePay": "Le prix s'affiche avant le paiement.",
+  "priceLoadAgain": "Recharger le prix",
+  "purchaseNotAllowed": "Les achats sont désactivés sur cet appareil ou pour ce compte de la boutique. Vérifiez les réglages de la boutique.",
+  "purchaseUnavailable": "La boutique ne peut pas vendre Premium pour le moment. Réessayez plus tard.",
+  "purchaseOtherAccount": "Cet achat appartient à un autre compte Recipe Spellbook. Connectez-vous avec celui-ci pour l'utiliser.",
+  "purchaseBusy": "Un autre achat est en cours. Patientez un instant.",
+  "purchaseDidNotGoThrough": "L'achat n'a pas abouti. Réessayez dans un instant."
 }
