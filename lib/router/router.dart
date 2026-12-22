@@ -41,6 +41,7 @@ import '../ui/screens/settings/ingredient_layout_settings_screen.dart';
 import '../ui/screens/settings/notification_settings_screen.dart';
 import '../ui/screens/settings/account_screen.dart';
 import '../ui/screens/settings/blocked_people_screen.dart';
+import '../ui/screens/settings/shared_links_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
 import '../ui/screens/community/community_screen.dart';
 import '../ui/screens/community/community_detail_screen.dart';
@@ -448,6 +449,11 @@ final router = GoRouter(
           path: '/settings/account/blocked',
           name: 'blocked-people',
           builder: (context, state) => const BlockedPeopleScreen(),
+        ),
+        GoRoute(
+          path: '/settings/account/links',
+          name: 'shared-links',
+          builder: (context, state) => const SharedLinksScreen(),
         ),
         GoRoute(
           path: '/settings/tags',

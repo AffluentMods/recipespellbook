@@ -24672,6 +24672,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 is under review: {titles}} other{{count} are under review: {titles}}}'**
   String publicationsUpdateAllUnderReview(int count, String titles);
+
+  /// What a live share link is.
+  ///
+  /// In en, this message translates to:
+  /// **'People who join see your changes as you make them. The link works until you turn it off.'**
+  String get shareLiveExplained;
+
+  /// What a one-time share link is.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy as it is right now. Anyone with the link can open and save it for 24 hours. Later changes are not in it.'**
+  String get shareCopyExplained;
+
+  /// Under the switch to include own notes in a one-time link.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: your own notes stay with you. Your rating is never shared.'**
+  String get shareNotesHint;
+
+  /// Button that makes a share link stop working.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get shareTurnOff;
+
+  /// After turning a live link off.
+  ///
+  /// In en, this message translates to:
+  /// **'The link is off. People who already joined stay.'**
+  String get shareLiveLinkOff;
+
+  /// After turning a one-time link off.
+  ///
+  /// In en, this message translates to:
+  /// **'The link no longer works'**
+  String get shareCopyLinkOff;
+
+  /// Turning a link off did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not turn the link off. It still works. Check your connection and try again.'**
+  String get shareTurnOffFailed;
+
+  /// Button that ends all sharing of a cookbook or list.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get shareStop;
+
+  /// Question before ending all sharing. name: the cookbook or list.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing \"{name}\"?'**
+  String shareStopTitle(String name);
+
+  /// What ending all sharing does.
+  ///
+  /// In en, this message translates to:
+  /// **'The invite link stops working and everyone else loses access. Nothing is deleted from your own devices.'**
+  String get shareStopBody;
+
+  /// Ending all sharing did not fully go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not stop sharing completely. Someone may still have access. Check your connection and try again.'**
+  String get shareStopFailed;
+
+  /// Question before taking a person off something shared. name: the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String shareRemovePersonTitle(String name);
+
+  /// What taking a person off something shared does.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access. The invite link stops working too, so they cannot come back with it. Create a new link to invite others.'**
+  String get shareRemovePersonBody;
+
+  /// After taking a person off something shared. name: the person.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer has access'**
+  String sharePersonRemoved(String name);
+
+  /// Taking a person off something shared did not fully go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove them completely. Check your connection and try again.'**
+  String get shareRemoveFailed;
+
+  /// Changing what a person may do did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the permission. Try again.'**
+  String get sharePermissionFailed;
+
+  /// The people and links of something shared did not load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load who has access. Check your connection.'**
+  String get shareLoadFailed;
+
+  /// Time a one-time link still works.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Works for 1 more hour} other{Works for {count} more hours}}'**
+  String shareHoursLeft(int count);
+
+  /// Page with every share link that works now.
+  ///
+  /// In en, this message translates to:
+  /// **'My shared links'**
+  String get myShareLinks;
+
+  /// No share links work now.
+  ///
+  /// In en, this message translates to:
+  /// **'No links are out right now. Links you share show here, so you can turn them off.'**
+  String get myShareLinksEmpty;
+
+  /// Heading above live share links.
+  ///
+  /// In en, this message translates to:
+  /// **'Live links'**
+  String get myShareLinksLive;
+
+  /// Heading above one-time share links.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time links'**
+  String get myShareLinksCopies;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

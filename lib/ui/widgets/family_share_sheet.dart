@@ -15,6 +15,7 @@ import '../../services/revenuecat_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_snackbar.dart';
 import 'person_avatar.dart';
+import 'share_link_dialogs.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
@@ -96,6 +97,13 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
   late String _collabPermission; // default permission for new collab links
   bool _creatingCollab = false;
   bool _creatingLink = false;   // one-time link being made (photos going up)
+  bool _loadFailed = false;     // who has access is not known
+  bool _busy = false;           // access being changed or ended
+  bool _hasNotes = false;       // a recipe in the cookbook has own notes
+  bool _includeNotes = false;
+
+  /// The last live link was turned off here: the next one must be new.
+  bool _linkEnded = false;
 
   /// The shared list's id, which sharing can move (see createCollabLink).
   late String _resourceId = widget.resourceId;
@@ -117,21 +125,100 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
   }
 
   Future<void> _loadData() async {
-    setState(() => _loading = true);
-
-    // Load the people this resource is shared with — no family required (a
-    // collaboration is just per-resource FamilyShare grants created via link).
-    List<FamilyShareInfo> shares = [];
+    // Load the people this resource is shared with and its live link. No
+    // family required (a collaboration is just per-resource FamilyShare
+    // grants created via link).
+    List<FamilyShareInfo>? shares = [];
+    List<ShareLinkInfo>? links = [];
     if (_auth.isSignedIn) {
-      shares = await _family.getSharesForResource(widget.resourceType, _resourceId);
+      (shares, links) = await (
+        _family.loadShares(widget.resourceType, _resourceId),
+        _family.getMyShareLinks(),
+      ).wait;
+    }
+    var hasNotes = false;
+    if (_isCookbook && !widget.familyOnly) {
+      final recipes = await ref.read(recipeDaoProvider).getRecipesForCookbook(_resourceId);
+      hasNotes = recipes.any((r) => r.notes?.trim().isNotEmpty ?? false);
     }
 
     if (mounted) {
       setState(() {
-        _existingShares = shares;
+        _loadFailed = shares == null || links == null;
+        if (shares != null) _existingShares = shares;
+        if (links != null) {
+          final live = links.where((l) => l.isLive && l.isFor(widget.resourceType, _resourceId)).firstOrNull;
+          _collabLink = live;
+          final allowed = live?.permission;
+          if (_permOptions(AppLocalizations.of(context)!).any((o) => o.$1 == allowed)) _collabPermission = allowed!;
+        }
+        _hasNotes = hasNotes;
         _loading = false;
       });
     }
+  }
+
+  /// Runs a change to who has access, then shows how things stand now.
+  Future<void> _change(Future<bool> Function() action, {String? success, required String failure}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final ok = await action();
+    await _loadData();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok) {
+      AppSnackbar.error(context, failure);
+    } else if (success != null) {
+      AppSnackbar.success(context, success);
+    }
+  }
+
+  Future<void> _removePerson(FamilyShareInfo share) async {
+    final l10n = AppLocalizations.of(context)!;
+    final name = share.sharedWithName ?? share.sharedWithEmail ?? l10n.shareUnknownMember;
+    final sure = await confirmEndAccess(context,
+        title: l10n.shareRemovePersonTitle(name), body: l10n.shareRemovePersonBody, action: l10n.actionRemove);
+    if (!sure || !mounted) return;
+    _linkEnded = true;
+    await _change(() => _family.removePerson(share),
+        success: l10n.sharePersonRemoved(name), failure: l10n.shareRemoveFailed);
+  }
+
+  Future<void> _stopSharing() async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await confirmEndAccess(context,
+        title: l10n.shareStopTitle(widget.resourceName), body: l10n.shareStopBody, action: l10n.shareStop);
+    if (!sure || !mounted) return;
+    _linkEnded = true;
+    await _change(() => _family.stopSharing(widget.resourceType, _resourceId),
+        success: l10n.shoppingSharingStopped, failure: l10n.shareStopFailed);
+  }
+
+  Future<void> _turnOffLiveLink() async {
+    final off = await turnOffShareLink(context, _collabLink!);
+    if (off && mounted) {
+      setState(() {
+        _collabLink = null;
+        _linkEnded = true;
+      });
+    }
+  }
+
+  /// What people who join through the link may do. A link that is out
+  /// already changes with it.
+  Future<void> _setLinkPermission(String permission) async {
+    final before = _collabPermission;
+    if (permission == before && _collabLink?.permission != null) return;
+    setState(() => _collabPermission = permission);
+    if (_collabLink == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    await _change(() async {
+      final snapshot = _isCookbook ? null : await CollabService.instance.buildListSnapshot(_resourceId);
+      final link =
+          await _family.createCollabLink(widget.resourceType, _resourceId, permission, snapshot: snapshot);
+      if (link == null && mounted) setState(() => _collabPermission = before);
+      return link != null;
+    }, failure: l10n.sharePermissionFailed);
   }
 
   @override
@@ -180,6 +267,7 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
               _SectionHeader(
                 icon: Icons.groups_rounded,
                 title: l10n.familySheetCollaborateLive,
+                about: l10n.shareLiveExplained,
                 // Reflect the permission the user has actually selected below,
                 // so the copy never overstates access.
                 subtitle: _isCookbook
@@ -205,6 +293,14 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
               ] else if (!_auth.isSignedIn) ...[
                 _InfoCard(message: l10n.shareFamilySignIn, icon: Icons.login),
               ] else ...[
+                if (_loadFailed) ...[
+                  _InfoCard(message: l10n.shareLoadFailed, icon: Icons.cloud_off_rounded),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(onPressed: _busy ? null : _loadData, child: Text(l10n.actionRetry)),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 // People with access (owner + everyone who joined). Each row
                 // lets the owner change a member's permission or remove them.
                 if (_existingShares.isNotEmpty) ...[
@@ -215,15 +311,11 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
                   ..._existingShares.map((share) => _ExistingShareTile(
                     share: share,
                     permOptions: _permOptions(l10n),
-                    onPermissionChanged: (newPerm) async {
-                      await _family.updateSharePermission(share.id, newPerm);
-                      await _loadData();
-                    },
-                    onRevoke: () async {
-                      await _family.revokeShare(share.id);
-                      await _loadData();
-                      if (mounted) AppSnackbar.success(context, l10n.shareRevoked);
-                    },
+                    onPermissionChanged: (newPerm) => _change(
+                      () => _family.updateSharePermission(share.id, newPerm),
+                      failure: l10n.sharePermissionFailed,
+                    ),
+                    onRevoke: () => _removePerson(share),
                   )),
                   const SizedBox(height: 16),
                 ],
@@ -234,11 +326,11 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
                 _PermissionDropdown(
                   value: _collabPermission,
                   options: _permOptions(l10n),
-                  onChanged: (p) => setState(() => _collabPermission = p),
+                  onChanged: _setLinkPermission,
                 ),
                 const SizedBox(height: 10),
                 if (_collabLink != null)
-                  _LinkCard(link: _collabLink!, collab: true)
+                  _LinkCard(link: _collabLink!, onRevoke: _busy ? null : _turnOffLiveLink)
                 else
                   SizedBox(
                     width: double.infinity,
@@ -250,6 +342,15 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
                       label: Text(l10n.familySheetCreateInviteLink),
                     ),
                   ),
+                if (_collabLink != null || _existingShares.isNotEmpty)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _busy ? null : _stopSharing,
+                      style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                      child: Text(l10n.shareStop),
+                    ),
+                  ),
               ],
 
               const SizedBox(height: 28),
@@ -259,15 +360,20 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
                 _SectionHeader(
                   icon: Icons.content_copy_rounded,
                   title: l10n.familySheetSendCopy,
-                  subtitle: l10n.familySheetSendCopySubtitle,
+                  subtitle: l10n.shareCopyExplained,
                 ),
                 const SizedBox(height: 8),
                 if (_activeLink != null) ...[
                   _LinkCard(link: _activeLink!, onRevoke: () async {
-                    await _family.revokeShareLink(_activeLink!.code);
-                    setState(() => _activeLink = null);
+                    final off = await turnOffShareLink(context, _activeLink!);
+                    if (off && mounted) setState(() => _activeLink = null);
                   }),
                 ] else ...[
+                  if (_hasNotes)
+                    IncludeNotesSwitch(
+                      value: _includeNotes,
+                      onChanged: (v) => setState(() => _includeNotes = v),
+                    ),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -309,7 +415,8 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
       if (_isCookbook) {
         final cookbook = await ref.read(cookbookDaoProvider).getCookbookById(_resourceId);
         if (cookbook != null) {
-          final result = await createCookbookShareLink(ref.read(databaseProvider), cookbook);
+          final result = await createCookbookShareLink(ref.read(databaseProvider), cookbook,
+              includeNotes: _includeNotes);
           link = result.link;
           tooLarge = result.tooLarge;
           photosLeftOut = result.photosLeftOut;
@@ -344,7 +451,7 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
         : await CollabService.instance.buildListSnapshot(_resourceId);
     final link = await _family.createCollabLink(
         widget.resourceType, _resourceId, _collabPermission,
-        snapshot: snapshot);
+        snapshot: snapshot, rotate: _linkEnded);
     if (!mounted) return;
     if (link == null) {
       setState(() => _creatingCollab = false);
@@ -361,6 +468,7 @@ class _ResourceShareSheetState extends ConsumerState<_ResourceShareSheet> {
     if (!mounted) return;
     setState(() {
       _collabLink = link;
+      _linkEnded = false;
       _creatingCollab = false;
     });
     await _loadData(); // the owner now appears in "People with access"
@@ -379,7 +487,10 @@ class _SectionHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const _SectionHeader({required this.icon, required this.title, required this.subtitle});
+  /// How it works, in plain words.
+  final String? about;
+
+  const _SectionHeader({required this.icon, required this.title, required this.subtitle, this.about});
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +504,9 @@ class _SectionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            Text(subtitle, style: TextStyle(fontSize: 12, color: theme.colorScheme.outline)),
+            if (about != null)
+              Text(about!, style: TextStyle(fontSize: 13, height: 1.35, color: theme.colorScheme.outline)),
+            Text(subtitle, style: TextStyle(fontSize: 13, height: 1.35, color: theme.colorScheme.outline)),
           ],
         )),
       ],
@@ -467,15 +580,14 @@ class _UpgradeCard extends StatelessWidget {
 class _LinkCard extends StatelessWidget {
   final ShareLinkInfo link;
   final VoidCallback? onRevoke;
-  final bool collab;
 
-  const _LinkCard({required this.link, this.onRevoke, this.collab = false});
+  const _LinkCard({required this.link, this.onRevoke});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final hoursLeft = link.expiresAt.difference(DateTime.now()).inHours;
+    final collab = link.isLive;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -494,6 +606,7 @@ class _LinkCard extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.copy, size: 18),
+              tooltip: l10n.actionCopy,
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: link.url));
                 AppSnackbar.success(context, l10n.shareLinkCopied);
@@ -505,11 +618,14 @@ class _LinkCard extends StatelessWidget {
           Row(children: [
             Icon(collab ? Icons.groups_rounded : Icons.timer_outlined, size: 14, color: theme.colorScheme.outline),
             const SizedBox(width: 4),
-            Text(
-              collab ? l10n.familySheetAnyoneCanJoin : l10n.shareLinkExpiresIn(hoursLeft),
-              style: TextStyle(fontSize: 11, color: theme.colorScheme.outline),
+            Expanded(
+              child: Text(
+                collab ? l10n.familySheetAnyoneCanJoin : l10n.shareHoursLeft(shareHoursLeft(link)),
+                style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
+              ),
             ),
-            const Spacer(),
+          ]),
+          Wrap(children: [
             TextButton.icon(
               onPressed: () {
                 SharePlus.instance.share(ShareParams(
@@ -522,14 +638,13 @@ class _LinkCard extends StatelessWidget {
               label: Text(l10n.actionShare, style: const TextStyle(fontSize: 12)),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             ),
-            if (onRevoke != null)
-              TextButton(
+            TextButton(
                 onPressed: onRevoke,
                 style: TextButton.styleFrom(
                   foregroundColor: theme.colorScheme.error,
                   visualDensity: VisualDensity.compact,
                 ),
-                child: Text(l10n.shareRevoke, style: const TextStyle(fontSize: 12)),
+                child: Text(l10n.shareTurnOff, style: const TextStyle(fontSize: 12)),
               ),
           ]),
         ],
@@ -645,7 +760,7 @@ class _ExistingShareTile extends StatelessWidget {
             icon: Icon(Icons.remove_circle_outline, size: 18, color: theme.colorScheme.error),
             visualDensity: VisualDensity.compact,
             onPressed: onRevoke,
-            tooltip: l10n.shareRevoke,
+            tooltip: l10n.actionRemove,
           ),
         ],
       ),

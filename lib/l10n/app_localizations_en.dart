@@ -14371,4 +14371,87 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => 'People who join see your changes as you make them. The link works until you turn it off.';
+
+  @override
+  String get shareCopyExplained => 'A copy as it is right now. Anyone with the link can open and save it for 24 hours. Later changes are not in it.';
+
+  @override
+  String get shareNotesHint => 'Off: your own notes stay with you. Your rating is never shared.';
+
+  @override
+  String get shareTurnOff => 'Turn off';
+
+  @override
+  String get shareLiveLinkOff => 'The link is off. People who already joined stay.';
+
+  @override
+  String get shareCopyLinkOff => 'The link no longer works';
+
+  @override
+  String get shareTurnOffFailed => 'Could not turn the link off. It still works. Check your connection and try again.';
+
+  @override
+  String get shareStop => 'Stop sharing';
+
+  @override
+  String shareStopTitle(String name) {
+    return 'Stop sharing \"$name\"?';
+  }
+
+  @override
+  String get shareStopBody => 'The invite link stops working and everyone else loses access. Nothing is deleted from your own devices.';
+
+  @override
+  String get shareStopFailed => 'Could not stop sharing completely. Someone may still have access. Check your connection and try again.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'They lose access. The invite link stops working too, so they cannot come back with it. Create a new link to invite others.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name no longer has access';
+  }
+
+  @override
+  String get shareRemoveFailed => 'Could not remove them completely. Check your connection and try again.';
+
+  @override
+  String get sharePermissionFailed => 'Could not change the permission. Try again.';
+
+  @override
+  String get shareLoadFailed => 'Could not load who has access. Check your connection.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Works for $countString more hours',
+      one: 'Works for 1 more hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'My shared links';
+
+  @override
+  String get myShareLinksEmpty => 'No links are out right now. Links you share show here, so you can turn them off.';
+
+  @override
+  String get myShareLinksLive => 'Live links';
+
+  @override
+  String get myShareLinksCopies => 'One-time links';
 }

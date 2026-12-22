@@ -14180,4 +14180,86 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => '参加した人には変更がすぐに反映されます。リンクはオフにするまで使えます。';
+
+  @override
+  String get shareCopyExplained => '今の状態のコピーです。リンクを知っている人は24時間、開いて保存できます。後からの変更は含まれません。';
+
+  @override
+  String get shareNotesHint => 'オフの場合、自分のメモは共有されません。評価が共有されることはありません。';
+
+  @override
+  String get shareTurnOff => 'オフにする';
+
+  @override
+  String get shareLiveLinkOff => 'リンクをオフにしました。すでに参加している人はそのままです。';
+
+  @override
+  String get shareCopyLinkOff => 'リンクは使えなくなりました';
+
+  @override
+  String get shareTurnOffFailed => 'リンクをオフにできませんでした。まだ使える状態です。接続を確認してもう一度お試しください。';
+
+  @override
+  String get shareStop => '共有を停止';
+
+  @override
+  String shareStopTitle(String name) {
+    return '「$name」の共有を停止しますか？';
+  }
+
+  @override
+  String get shareStopBody => '招待リンクが使えなくなり、ほかの人はアクセスできなくなります。自分の端末からは何も削除されません。';
+
+  @override
+  String get shareStopFailed => '共有を完全には停止できませんでした。まだアクセスできる人がいる可能性があります。接続を確認してもう一度お試しください。';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '$nameさんを外しますか？';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'この人はアクセスできなくなります。戻ってこられないよう、招待リンクも使えなくなります。ほかの人を招待するには新しいリンクを作成してください。';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$nameさんはアクセスできなくなりました';
+  }
+
+  @override
+  String get shareRemoveFailed => '完全には外せませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get sharePermissionFailed => '権限を変更できませんでした。もう一度お試しください。';
+
+  @override
+  String get shareLoadFailed => 'アクセスできる人を読み込めませんでした。接続を確認してください。';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$countString時間使えます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => '共有中のリンク';
+
+  @override
+  String get myShareLinksEmpty => '今有効なリンクはありません。共有したリンクはここに表示され、オフにできます。';
+
+  @override
+  String get myShareLinksLive => 'ライブリンク';
+
+  @override
+  String get myShareLinksCopies => '一時リンク';
 }

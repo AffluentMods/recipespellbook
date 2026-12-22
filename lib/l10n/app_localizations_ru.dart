@@ -14597,4 +14597,88 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => 'Участники сразу видят ваши изменения. Ссылка работает, пока вы её не отключите.';
+
+  @override
+  String get shareCopyExplained => 'Копия в текущем виде. Любой, у кого есть ссылка, может открыть и сохранить её в течение 24 часов. Последующие изменения в неё не попадут.';
+
+  @override
+  String get shareNotesHint => 'Выключено: ваши заметки остаются у вас. Ваша оценка никогда не передаётся.';
+
+  @override
+  String get shareTurnOff => 'Отключить';
+
+  @override
+  String get shareLiveLinkOff => 'Ссылка отключена. Те, кто уже присоединился, остаются.';
+
+  @override
+  String get shareCopyLinkOff => 'Ссылка больше не работает';
+
+  @override
+  String get shareTurnOffFailed => 'Не удалось отключить ссылку, она ещё работает. Проверьте соединение и попробуйте снова.';
+
+  @override
+  String get shareStop => 'Прекратить доступ';
+
+  @override
+  String shareStopTitle(String name) {
+    return 'Прекратить доступ к «$name»?';
+  }
+
+  @override
+  String get shareStopBody => 'Ссылка-приглашение перестанет работать, и остальные потеряют доступ. На ваших устройствах ничего не удалится.';
+
+  @override
+  String get shareStopFailed => 'Не удалось полностью прекратить доступ. Возможно, у кого-то он ещё есть. Проверьте соединение и попробуйте снова.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return 'Убрать участника $name?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'Этот человек потеряет доступ. Ссылка-приглашение тоже перестанет работать, чтобы по ней нельзя было вернуться. Чтобы пригласить других, создайте новую ссылку.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return 'Доступ закрыт: $name';
+  }
+
+  @override
+  String get shareRemoveFailed => 'Не удалось полностью закрыть доступ. Проверьте соединение и попробуйте снова.';
+
+  @override
+  String get sharePermissionFailed => 'Не удалось изменить права. Попробуйте снова.';
+
+  @override
+  String get shareLoadFailed => 'Не удалось загрузить список тех, у кого есть доступ. Проверьте соединение.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Работает ещё $countString часов',
+      few: 'Работает ещё $countString часа',
+      one: 'Работает ещё $countString час',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'Мои ссылки';
+
+  @override
+  String get myShareLinksEmpty => 'Сейчас нет активных ссылок. Ссылки, которыми вы делитесь, появятся здесь, и их можно отключить.';
+
+  @override
+  String get myShareLinksLive => 'Постоянные ссылки';
+
+  @override
+  String get myShareLinksCopies => 'Временные ссылки';
 }

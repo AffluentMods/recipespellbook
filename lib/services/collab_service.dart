@@ -181,6 +181,15 @@ class CollabService {
     await _persistMembership(await SharedPreferences.getInstance());
   }
 
+  /// A list of mine is no longer shared: stop syncing it as one at once,
+  /// without waiting for a pull.
+  Future<void> unmarkCollab(String listId) async {
+    if (!_collabListIds.contains(listId)) return;
+    _collabListIds = {..._collabListIds}..remove(listId);
+    _permissions = {..._permissions}..remove(listId);
+    await _persistMembership(await SharedPreferences.getInstance());
+  }
+
   /// Register a cookbook as collaborative immediately (e.g. right after joining)
   /// so edit-gating is correct before the first shared pull returns.
   Future<void> markCollabCookbook(String cookbookId, String permission,

@@ -14349,4 +14349,87 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => 'Quien se une ve tus cambios al momento. El enlace funciona hasta que lo desactives.';
+
+  @override
+  String get shareCopyExplained => 'Una copia tal como está ahora. Cualquiera con el enlace puede abrirla y guardarla durante 24 horas. No incluye cambios posteriores.';
+
+  @override
+  String get shareNotesHint => 'Desactivado: tus notas se quedan contigo. Tu valoración nunca se comparte.';
+
+  @override
+  String get shareTurnOff => 'Desactivar';
+
+  @override
+  String get shareLiveLinkOff => 'El enlace está desactivado. Quienes ya se unieron siguen.';
+
+  @override
+  String get shareCopyLinkOff => 'El enlace ya no funciona';
+
+  @override
+  String get shareTurnOffFailed => 'No se pudo desactivar el enlace y sigue funcionando. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get shareStop => 'Dejar de compartir';
+
+  @override
+  String shareStopTitle(String name) {
+    return '¿Dejar de compartir \"$name\"?';
+  }
+
+  @override
+  String get shareStopBody => 'El enlace de invitación deja de funcionar y los demás pierden el acceso. No se borra nada de tus dispositivos.';
+
+  @override
+  String get shareStopFailed => 'No se pudo dejar de compartir del todo. Puede que alguien aún tenga acceso. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'Pierde el acceso. El enlace de invitación también deja de funcionar, para que no pueda volver con él. Crea uno nuevo para invitar a otros.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name ya no tiene acceso';
+  }
+
+  @override
+  String get shareRemoveFailed => 'No se pudo quitar el acceso por completo. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get sharePermissionFailed => 'No se pudo cambiar el permiso. Inténtalo de nuevo.';
+
+  @override
+  String get shareLoadFailed => 'No se pudo cargar quién tiene acceso. Revisa tu conexión.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Funciona $countString horas más',
+      one: 'Funciona 1 hora más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'Mis enlaces compartidos';
+
+  @override
+  String get myShareLinksEmpty => 'Ahora no hay enlaces activos. Los enlaces que compartas aparecen aquí para que puedas desactivarlos.';
+
+  @override
+  String get myShareLinksLive => 'Enlaces en vivo';
+
+  @override
+  String get myShareLinksCopies => 'Enlaces temporales';
 }

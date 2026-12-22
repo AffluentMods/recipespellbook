@@ -14364,4 +14364,87 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => 'Wie meedoet, ziet je wijzigingen meteen. De link werkt tot je hem uitzet.';
+
+  @override
+  String get shareCopyExplained => 'Een kopie zoals het nu is. Iedereen met de link kan die 24 uur openen en bewaren. Latere wijzigingen zitten er niet in.';
+
+  @override
+  String get shareNotesHint => 'Uit: je eigen notities blijven bij jou. Je beoordeling wordt nooit gedeeld.';
+
+  @override
+  String get shareTurnOff => 'Uitzetten';
+
+  @override
+  String get shareLiveLinkOff => 'De link staat uit. Wie al meedoet, blijft.';
+
+  @override
+  String get shareCopyLinkOff => 'De link werkt niet meer';
+
+  @override
+  String get shareTurnOffFailed => 'De link kon niet worden uitgezet en werkt nog. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get shareStop => 'Stoppen met delen';
+
+  @override
+  String shareStopTitle(String name) {
+    return 'Stoppen met delen van \"$name\"?';
+  }
+
+  @override
+  String get shareStopBody => 'De uitnodigingslink werkt niet meer en alle anderen verliezen toegang. Van je eigen apparaten wordt niets verwijderd.';
+
+  @override
+  String get shareStopFailed => 'Delen kon niet helemaal worden gestopt. Misschien heeft iemand nog toegang. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '$name verwijderen?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'Deze persoon verliest toegang. De uitnodigingslink werkt ook niet meer, zodat die er niet mee terug kan. Maak een nieuwe link om anderen uit te nodigen.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name heeft geen toegang meer';
+  }
+
+  @override
+  String get shareRemoveFailed => 'Deze persoon kon niet helemaal worden verwijderd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get sharePermissionFailed => 'De toestemming kon niet worden gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get shareLoadFailed => 'Kan niet laden wie toegang heeft. Controleer je verbinding.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Werkt nog $countString uur',
+      one: 'Werkt nog 1 uur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'Mijn gedeelde links';
+
+  @override
+  String get myShareLinksEmpty => 'Er zijn nu geen links actief. Links die je deelt staan hier, zodat je ze kunt uitzetten.';
+
+  @override
+  String get myShareLinksLive => 'Live links';
+
+  @override
+  String get myShareLinksCopies => 'Eenmalige links';
 }

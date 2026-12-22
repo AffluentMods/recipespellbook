@@ -695,6 +695,10 @@ class _CommunityRowsState extends State<_CommunityRows> {
             title: l10n.blockedPeople,
             onTap: () => context.push('/settings/account/blocked'),
           ),
+          TouchRow(
+            title: l10n.myShareLinks,
+            onTap: () => context.push('/settings/account/links'),
+          ),
         ]),
       ],
     );

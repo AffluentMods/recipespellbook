@@ -1231,9 +1231,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
               onPressed: () async {
                 Navigator.pop(ctx);
                 // Stop sharing but keep the list
-                final shares = await FamilyService.instance.getSharesForResource('shopping_list', list.id);
-                for (final s in shares) {
-                  await FamilyService.instance.revokeShare(s.id);
+                final stopped = await FamilyService.instance.stopSharing('shopping_list', list.id);
+                if (!stopped) {
+                  if (context.mounted) AppSnackbar.error(context, l10n.shareStopFailed);
+                  return;
                 }
                 if (mounted) setState(() => _sharedListCounts.remove(list.id));
                 if (context.mounted) AppSnackbar.success(context, l10n.shoppingSharingStopped);
@@ -1243,11 +1244,11 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           FilledButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              // If shared, revoke all shares first
-              if (isShared) {
-                final shares = await FamilyService.instance.getSharesForResource('shopping_list', list.id);
-                for (final s in shares) {
-                  await FamilyService.instance.revokeShare(s.id);
+              // Shared, or a live link is out: end that first
+              if (isShared || CollabService.instance.isCollab(list.id)) {
+                if (!await FamilyService.instance.stopSharing('shopping_list', list.id)) {
+                  if (context.mounted) AppSnackbar.error(context, l10n.shareStopFailed);
+                  return;
                 }
                 _sharedListCounts.remove(list.id);
               }

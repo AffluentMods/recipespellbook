@@ -14208,4 +14208,86 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => '참여한 사람은 변경 내용을 바로 볼 수 있습니다. 링크는 끌 때까지 사용할 수 있습니다.';
+
+  @override
+  String get shareCopyExplained => '지금 상태 그대로의 사본입니다. 링크가 있는 사람은 24시간 동안 열고 저장할 수 있습니다. 이후 변경 내용은 포함되지 않습니다.';
+
+  @override
+  String get shareNotesHint => '끄면 내 메모는 공유되지 않습니다. 내 평점은 절대 공유되지 않습니다.';
+
+  @override
+  String get shareTurnOff => '끄기';
+
+  @override
+  String get shareLiveLinkOff => '링크를 껐습니다. 이미 참여한 사람은 그대로 유지됩니다.';
+
+  @override
+  String get shareCopyLinkOff => '링크가 더 이상 작동하지 않습니다';
+
+  @override
+  String get shareTurnOffFailed => '링크를 끄지 못했습니다. 아직 작동합니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get shareStop => '공유 중지';
+
+  @override
+  String shareStopTitle(String name) {
+    return '\'$name\' 공유를 중지할까요?';
+  }
+
+  @override
+  String get shareStopBody => '초대 링크가 작동을 멈추고 다른 사람은 모두 접근할 수 없게 됩니다. 내 기기에서는 아무것도 삭제되지 않습니다.';
+
+  @override
+  String get shareStopFailed => '공유를 완전히 중지하지 못했습니다. 아직 접근할 수 있는 사람이 있을 수 있습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '$name 님을 제외할까요?';
+  }
+
+  @override
+  String get shareRemovePersonBody => '이 사람은 접근할 수 없게 됩니다. 다시 들어올 수 없도록 초대 링크도 작동을 멈춥니다. 다른 사람을 초대하려면 새 링크를 만드세요.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name 님은 더 이상 접근할 수 없습니다';
+  }
+
+  @override
+  String get shareRemoveFailed => '완전히 제외하지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get sharePermissionFailed => '권한을 변경하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get shareLoadFailed => '접근 권한이 있는 사람을 불러오지 못했습니다. 연결을 확인하세요.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString시간 더 사용할 수 있음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => '내 공유 링크';
+
+  @override
+  String get myShareLinksEmpty => '지금 사용 중인 링크가 없습니다. 공유한 링크가 여기에 표시되며 끌 수 있습니다.';
+
+  @override
+  String get myShareLinksLive => '실시간 링크';
+
+  @override
+  String get myShareLinksCopies => '일회용 링크';
 }

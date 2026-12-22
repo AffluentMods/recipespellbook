@@ -14176,4 +14176,86 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => '加入的人会实时看到你的更改。链接在你关闭之前一直有效。';
+
+  @override
+  String get shareCopyExplained => '当前内容的副本。任何拿到链接的人都可以在 24 小时内打开并保存。之后的更改不会包含在内。';
+
+  @override
+  String get shareNotesHint => '关闭时，你的笔记不会分享。你的评分永远不会分享。';
+
+  @override
+  String get shareTurnOff => '关闭';
+
+  @override
+  String get shareLiveLinkOff => '链接已关闭。已加入的人不受影响。';
+
+  @override
+  String get shareCopyLinkOff => '链接已失效';
+
+  @override
+  String get shareTurnOffFailed => '无法关闭链接，它仍然有效。请检查网络连接后重试。';
+
+  @override
+  String get shareStop => '停止分享';
+
+  @override
+  String shareStopTitle(String name) {
+    return '要停止分享“$name”吗？';
+  }
+
+  @override
+  String get shareStopBody => '邀请链接将失效，其他人都会失去访问权限。你自己的设备上不会删除任何内容。';
+
+  @override
+  String get shareStopFailed => '未能完全停止分享，可能仍有人可以访问。请检查网络连接后重试。';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '要移除 $name 吗？';
+  }
+
+  @override
+  String get shareRemovePersonBody => '对方将失去访问权限。邀请链接也会失效，以免对方再次加入。要邀请其他人，请创建新链接。';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name 已无法访问';
+  }
+
+  @override
+  String get shareRemoveFailed => '未能完全移除对方。请检查网络连接后重试。';
+
+  @override
+  String get sharePermissionFailed => '无法更改权限。请重试。';
+
+  @override
+  String get shareLoadFailed => '无法加载谁有访问权限。请检查网络连接。';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还可使用 $countString 小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => '我分享的链接';
+
+  @override
+  String get myShareLinksEmpty => '目前没有有效的链接。你分享的链接会显示在这里，方便你关闭。';
+
+  @override
+  String get myShareLinksLive => '实时链接';
+
+  @override
+  String get myShareLinksCopies => '一次性链接';
 }

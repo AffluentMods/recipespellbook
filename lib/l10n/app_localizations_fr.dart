@@ -14359,4 +14359,87 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareLiveExplained => 'Les personnes qui rejoignent voient vos modifications en direct. Le lien fonctionne jusqu\'à ce que vous le désactiviez.';
+
+  @override
+  String get shareCopyExplained => 'Une copie dans son état actuel. Toute personne ayant le lien peut l\'ouvrir et l\'enregistrer pendant 24 heures. Les modifications ultérieures n\'y figurent pas.';
+
+  @override
+  String get shareNotesHint => 'Désactivé : vos notes restent chez vous. Votre note en étoiles n\'est jamais partagée.';
+
+  @override
+  String get shareTurnOff => 'Désactiver';
+
+  @override
+  String get shareLiveLinkOff => 'Le lien est désactivé. Les personnes déjà présentes restent.';
+
+  @override
+  String get shareCopyLinkOff => 'Le lien ne fonctionne plus';
+
+  @override
+  String get shareTurnOffFailed => 'Impossible de désactiver le lien, il fonctionne toujours. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get shareStop => 'Arrêter le partage';
+
+  @override
+  String shareStopTitle(String name) {
+    return 'Arrêter de partager « $name » ?';
+  }
+
+  @override
+  String get shareStopBody => 'Le lien d\'invitation cesse de fonctionner et les autres perdent l\'accès. Rien n\'est supprimé de vos appareils.';
+
+  @override
+  String get shareStopFailed => 'Impossible d\'arrêter complètement le partage. Quelqu\'un a peut-être encore accès. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return 'Retirer $name ?';
+  }
+
+  @override
+  String get shareRemovePersonBody => 'Cette personne perd l\'accès. Le lien d\'invitation cesse aussi de fonctionner, pour qu\'elle ne puisse pas revenir. Créez un nouveau lien pour inviter d\'autres personnes.';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name n\'a plus accès';
+  }
+
+  @override
+  String get shareRemoveFailed => 'Impossible de retirer complètement cette personne. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get sharePermissionFailed => 'Impossible de modifier l\'autorisation. Réessayez.';
+
+  @override
+  String get shareLoadFailed => 'Impossible de charger la liste des personnes ayant accès. Vérifiez votre connexion.';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Valable encore $countString heures',
+      one: 'Valable encore 1 heure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => 'Mes liens partagés';
+
+  @override
+  String get myShareLinksEmpty => 'Aucun lien actif pour le moment. Les liens que vous partagez s\'affichent ici pour que vous puissiez les désactiver.';
+
+  @override
+  String get myShareLinksLive => 'Liens en direct';
+
+  @override
+  String get myShareLinksCopies => 'Liens temporaires';
 }
