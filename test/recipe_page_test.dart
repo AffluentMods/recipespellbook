@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recipespellbook/data/app_enums.dart';
+import 'package:recipespellbook/data/ingredient_images.dart';
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/models/recipe_extras.dart';
@@ -126,6 +127,18 @@ void main() {
     expect(find.byTooltip('More servings'), findsOneWidget);
     await _close(tester, db);
   }, timeout: timeout);
+
+  testWidgets('every ingredient has its picture, which a screen reader leaves out', (tester) async {
+    final handle = tester.ensureSemantics();
+    final db = await _db(tester);
+    await _show(tester, db);
+    final butter = IngredientImages.getEmoji('butter');
+    expect(find.text(butter), findsOneWidget);
+    expect(find.text(IngredientImages.getEmoji('apples')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(butter)), findsNothing);
+    await _close(tester, db);
+    handle.dispose();
+  });
 
   testWidgets('ticks are labelled checkboxes and the whole row is the target', (tester) async {
     final handle = tester.ensureSemantics();

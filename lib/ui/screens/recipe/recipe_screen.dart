@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 
 import '../../../data/app_enums.dart';
+import '../../../data/ingredient_images.dart';
 import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
 import '../../../utils/duration_format.dart' show formatDurationMinutes;
@@ -2861,6 +2862,13 @@ class _CheckableIngredientRow extends ConsumerWidget {
                       : null,
                 ),
               ),
+            ExcludeSemantics(
+              child: Opacity(
+                opacity: isChecked ? 0.5 : 1,
+                child: Text(IngredientImages.getEmoji(ingredient.name), style: const TextStyle(fontSize: 18)),
+              ),
+            ),
+            const SizedBox(width: 10),
             if (settings.ingredientLayout == IngredientLayout.columnar) ...[
               SizedBox(
                 width: 72,

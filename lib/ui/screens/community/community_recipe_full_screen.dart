@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data/ingredient_images.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -694,17 +695,31 @@ class _IngredientRow extends StatelessWidget {
         .join(' ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Text.rich(
-        TextSpan(
-          style: TextStyle(fontSize: 17, height: 1.35, color: c.textPrimary),
-          children: [
-            if (amount.isNotEmpty)
-              TextSpan(text: '$amount ', style: const TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: ingredient.name),
-            if (ingredient.notes != null && ingredient.notes!.isNotEmpty)
-              TextSpan(text: ', ${ingredient.notes!}', style: TextStyle(color: c.textTertiary)),
-          ],
-        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              IngredientImages.getEmoji(ingredient.name, unit: ingredient.unit),
+              style: const TextStyle(fontSize: 18),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                style: TextStyle(fontSize: 17, height: 1.35, color: c.textPrimary),
+                children: [
+                  if (amount.isNotEmpty)
+                    TextSpan(text: '$amount ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: ingredient.name),
+                  if (ingredient.notes != null && ingredient.notes!.isNotEmpty)
+                    TextSpan(text: ', ${ingredient.notes!}', style: TextStyle(color: c.textTertiary)),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
