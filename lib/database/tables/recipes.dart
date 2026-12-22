@@ -26,6 +26,10 @@ class Recipes extends Table {
   IntColumn get rating => integer().nullable()();
   TextColumn get notes => text().nullable()();
   TextColumn get nutritionJson => text().nullable()();
+
+  /// Everything optional a recipe can carry beyond its main fields, as JSON:
+  /// see [RecipeExtras] in models/recipe_extras.dart. Synced as one value.
+  TextColumn get extrasJson => text().nullable()();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
   DateTimeColumn get deletedAt => dateTime().nullable()();

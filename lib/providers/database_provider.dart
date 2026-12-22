@@ -164,3 +164,5 @@ final tagsForRecipeProvider = StreamProvider.autoDispose.family<List<Tag>, Strin
   final dao = ref.watch(tagsDaoProvider);
   return dao.watchTagsForRecipe(recipeId);
 });
+
+final userDocsDaoProvider = Provider<UserDocsDao>((ref) => ref.watch(databaseProvider).userDocsDao);

@@ -11,6 +11,7 @@ import 'daos/recipe_dao.dart';
 import 'daos/shopping_dao.dart';
 import 'daos/tags_dao.dart';
 import 'daos/usda_dao.dart';
+import 'daos/user_docs_dao.dart';
 import 'daos/user_ingredient_mappings_dao.dart';
 import 'tables/categories.dart';
 import 'tables/cookbooks.dart';
@@ -26,6 +27,7 @@ import 'tables/shopping_list_items.dart';
 import 'tables/shopping_lists.dart';
 import 'tables/steps.dart';
 import 'tables/usda_foods.dart';
+import 'tables/user_docs.dart';
 import 'tables/user_ingredient_mappings.dart';
 
 export 'daos/category_dao.dart';
@@ -34,6 +36,7 @@ export 'daos/meal_plan_dao.dart';
 export 'daos/recipe_dao.dart';
 export 'daos/shopping_dao.dart';
 export 'daos/usda_dao.dart';
+export 'daos/user_docs_dao.dart';
 
 part 'database.g.dart';
 
@@ -54,6 +57,7 @@ part 'database.g.dart';
     RecipeTags,
     RecipeLinks,
     UserIngredientMappings,
+    UserDocs,
     // USDA Nutrition Tables
     UsdaFoods,
     IngredientUsdaMappings,
@@ -68,6 +72,7 @@ part 'database.g.dart';
     TagsDao,
     UserIngredientMappingsDao,
     UsdaDao,
+    UserDocsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -78,7 +83,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
 
   // Accessors for DAOs
@@ -96,6 +101,8 @@ class AppDatabase extends _$AppDatabase {
   CustomTaxonomyDao get customTaxonomyDao => CustomTaxonomyDao(this);
   @override
   UsdaDao get usdaDao => UsdaDao(this);
+  @override
+  UserDocsDao get userDocsDao => UserDocsDao(this);
 
   @override
   MigrationStrategy get migration {
@@ -230,6 +237,18 @@ class AppDatabase extends _$AppDatabase {
           // Backfill indexes that previously only ran on upgrades from <5, plus
           // recipe_id / tag_id lookup indexes for fresh and upgraded installs.
           await _createIndexes();
+        }
+        if (from < 15) {
+          // Extra photos, video link and cooking log on a recipe, and the
+          // personal documents (menus, favorite items, saved filters).
+          // Safe to run twice.
+          final have = (await customSelect('PRAGMA table_info(recipes)').get())
+              .map((r) => r.read<String>('name'))
+              .toSet();
+          if (have.isNotEmpty && !have.contains('extras_json')) {
+            await customStatement('ALTER TABLE recipes ADD COLUMN extras_json TEXT');
+          }
+          await m.createTable(userDocs);
         }
       },
     );

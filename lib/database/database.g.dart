@@ -807,6 +807,12 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
   late final GeneratedColumn<String> nutritionJson = GeneratedColumn<String>(
       'nutrition_json', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _extrasJsonMeta =
+      const VerificationMeta('extrasJson');
+  @override
+  late final GeneratedColumn<String> extrasJson = GeneratedColumn<String>(
+      'extras_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _isFavoriteMeta =
       const VerificationMeta('isFavorite');
   @override
@@ -872,6 +878,7 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
         rating,
         notes,
         nutritionJson,
+        extrasJson,
         isFavorite,
         isPinned,
         deletedAt,
@@ -968,6 +975,12 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
           nutritionJson.isAcceptableOrUnknown(
               data['nutrition_json']!, _nutritionJsonMeta));
     }
+    if (data.containsKey('extras_json')) {
+      context.handle(
+          _extrasJsonMeta,
+          extrasJson.isAcceptableOrUnknown(
+              data['extras_json']!, _extrasJsonMeta));
+    }
     if (data.containsKey('is_favorite')) {
       context.handle(
           _isFavoriteMeta,
@@ -1035,6 +1048,8 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
       nutritionJson: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}nutrition_json']),
+      extrasJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}extras_json']),
       isFavorite: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_favorite'])!,
       isPinned: attachedDatabase.typeMapping
@@ -1080,6 +1095,10 @@ class Recipe extends DataClass implements Insertable<Recipe> {
   final int? rating;
   final String? notes;
   final String? nutritionJson;
+
+  /// Everything optional a recipe can carry beyond its main fields, as JSON:
+  /// see [RecipeExtras] in models/recipe_extras.dart. Synced as one value.
+  final String? extrasJson;
   final bool isFavorite;
   final bool isPinned;
   final DateTime? deletedAt;
@@ -1102,6 +1121,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       this.rating,
       this.notes,
       this.nutritionJson,
+      this.extrasJson,
       required this.isFavorite,
       required this.isPinned,
       this.deletedAt,
@@ -1149,6 +1169,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
     }
     if (!nullToAbsent || nutritionJson != null) {
       map['nutrition_json'] = Variable<String>(nutritionJson);
+    }
+    if (!nullToAbsent || extrasJson != null) {
+      map['extras_json'] = Variable<String>(extrasJson);
     }
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['is_pinned'] = Variable<bool>(isPinned);
@@ -1202,6 +1225,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       nutritionJson: nutritionJson == null && nullToAbsent
           ? const Value.absent()
           : Value(nutritionJson),
+      extrasJson: extrasJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extrasJson),
       isFavorite: Value(isFavorite),
       isPinned: Value(isPinned),
       deletedAt: deletedAt == null && nullToAbsent
@@ -1234,6 +1260,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       rating: serializer.fromJson<int?>(json['rating']),
       notes: serializer.fromJson<String?>(json['notes']),
       nutritionJson: serializer.fromJson<String?>(json['nutritionJson']),
+      extrasJson: serializer.fromJson<String?>(json['extrasJson']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       isPinned: serializer.fromJson<bool>(json['isPinned']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -1261,6 +1288,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       'rating': serializer.toJson<int?>(rating),
       'notes': serializer.toJson<String?>(notes),
       'nutritionJson': serializer.toJson<String?>(nutritionJson),
+      'extrasJson': serializer.toJson<String?>(extrasJson),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'isPinned': serializer.toJson<bool>(isPinned),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -1286,6 +1314,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           Value<int?> rating = const Value.absent(),
           Value<String?> notes = const Value.absent(),
           Value<String?> nutritionJson = const Value.absent(),
+          Value<String?> extrasJson = const Value.absent(),
           bool? isFavorite,
           bool? isPinned,
           Value<DateTime?> deletedAt = const Value.absent(),
@@ -1315,6 +1344,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
         notes: notes.present ? notes.value : this.notes,
         nutritionJson:
             nutritionJson.present ? nutritionJson.value : this.nutritionJson,
+        extrasJson: extrasJson.present ? extrasJson.value : this.extrasJson,
         isFavorite: isFavorite ?? this.isFavorite,
         isPinned: isPinned ?? this.isPinned,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1351,6 +1381,8 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       nutritionJson: data.nutritionJson.present
           ? data.nutritionJson.value
           : this.nutritionJson,
+      extrasJson:
+          data.extrasJson.present ? data.extrasJson.value : this.extrasJson,
       isFavorite:
           data.isFavorite.present ? data.isFavorite.value : this.isFavorite,
       isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
@@ -1381,6 +1413,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           ..write('rating: $rating, ')
           ..write('notes: $notes, ')
           ..write('nutritionJson: $nutritionJson, ')
+          ..write('extrasJson: $extrasJson, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isPinned: $isPinned, ')
           ..write('deletedAt: $deletedAt, ')
@@ -1408,6 +1441,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
         rating,
         notes,
         nutritionJson,
+        extrasJson,
         isFavorite,
         isPinned,
         deletedAt,
@@ -1434,6 +1468,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           other.rating == this.rating &&
           other.notes == this.notes &&
           other.nutritionJson == this.nutritionJson &&
+          other.extrasJson == this.extrasJson &&
           other.isFavorite == this.isFavorite &&
           other.isPinned == this.isPinned &&
           other.deletedAt == this.deletedAt &&
@@ -1458,6 +1493,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
   final Value<int?> rating;
   final Value<String?> notes;
   final Value<String?> nutritionJson;
+  final Value<String?> extrasJson;
   final Value<bool> isFavorite;
   final Value<bool> isPinned;
   final Value<DateTime?> deletedAt;
@@ -1481,6 +1517,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     this.rating = const Value.absent(),
     this.notes = const Value.absent(),
     this.nutritionJson = const Value.absent(),
+    this.extrasJson = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isPinned = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1505,6 +1542,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     this.rating = const Value.absent(),
     this.notes = const Value.absent(),
     this.nutritionJson = const Value.absent(),
+    this.extrasJson = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isPinned = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1531,6 +1569,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     Expression<int>? rating,
     Expression<String>? notes,
     Expression<String>? nutritionJson,
+    Expression<String>? extrasJson,
     Expression<bool>? isFavorite,
     Expression<bool>? isPinned,
     Expression<DateTime>? deletedAt,
@@ -1555,6 +1594,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       if (rating != null) 'rating': rating,
       if (notes != null) 'notes': notes,
       if (nutritionJson != null) 'nutrition_json': nutritionJson,
+      if (extrasJson != null) 'extras_json': extrasJson,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isPinned != null) 'is_pinned': isPinned,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1581,6 +1621,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       Value<int?>? rating,
       Value<String?>? notes,
       Value<String?>? nutritionJson,
+      Value<String?>? extrasJson,
       Value<bool>? isFavorite,
       Value<bool>? isPinned,
       Value<DateTime?>? deletedAt,
@@ -1604,6 +1645,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       rating: rating ?? this.rating,
       notes: notes ?? this.notes,
       nutritionJson: nutritionJson ?? this.nutritionJson,
+      extrasJson: extrasJson ?? this.extrasJson,
       isFavorite: isFavorite ?? this.isFavorite,
       isPinned: isPinned ?? this.isPinned,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -1662,6 +1704,9 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     if (nutritionJson.present) {
       map['nutrition_json'] = Variable<String>(nutritionJson.value);
     }
+    if (extrasJson.present) {
+      map['extras_json'] = Variable<String>(extrasJson.value);
+    }
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
     }
@@ -1704,6 +1749,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
           ..write('rating: $rating, ')
           ..write('notes: $notes, ')
           ..write('nutritionJson: $nutritionJson, ')
+          ..write('extrasJson: $extrasJson, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isPinned: $isPinned, ')
           ..write('deletedAt: $deletedAt, ')
@@ -7223,6 +7269,232 @@ class UserIngredientMappingsCompanion
   }
 }
 
+class $UserDocsTable extends UserDocs with TableInfo<$UserDocsTable, UserDoc> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserDocsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+      'key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+      'json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [key, json, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_docs';
+  @override
+  VerificationContext validateIntegrity(Insertable<UserDoc> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+          _jsonMeta, json.isAcceptableOrUnknown(data['json']!, _jsonMeta));
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  UserDoc map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserDoc(
+      key: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      json: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}json'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $UserDocsTable createAlias(String alias) {
+    return $UserDocsTable(attachedDatabase, alias);
+  }
+}
+
+class UserDoc extends DataClass implements Insertable<UserDoc> {
+  final String key;
+  final String json;
+  final DateTime updatedAt;
+  const UserDoc(
+      {required this.key, required this.json, required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['json'] = Variable<String>(json);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  UserDocsCompanion toCompanion(bool nullToAbsent) {
+    return UserDocsCompanion(
+      key: Value(key),
+      json: Value(json),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserDoc.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserDoc(
+      key: serializer.fromJson<String>(json['key']),
+      json: serializer.fromJson<String>(json['json']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'json': serializer.toJson<String>(json),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  UserDoc copyWith({String? key, String? json, DateTime? updatedAt}) => UserDoc(
+        key: key ?? this.key,
+        json: json ?? this.json,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  UserDoc copyWithCompanion(UserDocsCompanion data) {
+    return UserDoc(
+      key: data.key.present ? data.key.value : this.key,
+      json: data.json.present ? data.json.value : this.json,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserDoc(')
+          ..write('key: $key, ')
+          ..write('json: $json, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, json, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserDoc &&
+          other.key == this.key &&
+          other.json == this.json &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserDocsCompanion extends UpdateCompanion<UserDoc> {
+  final Value<String> key;
+  final Value<String> json;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const UserDocsCompanion({
+    this.key = const Value.absent(),
+    this.json = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserDocsCompanion.insert({
+    required String key,
+    required String json,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : key = Value(key),
+        json = Value(json);
+  static Insertable<UserDoc> custom({
+    Expression<String>? key,
+    Expression<String>? json,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (json != null) 'json': json,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserDocsCompanion copyWith(
+      {Value<String>? key,
+      Value<String>? json,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return UserDocsCompanion(
+      key: key ?? this.key,
+      json: json ?? this.json,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserDocsCompanion(')
+          ..write('key: $key, ')
+          ..write('json: $json, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $UsdaFoodsTable extends UsdaFoods
     with TableInfo<$UsdaFoodsTable, UsdaFood> {
   @override
@@ -8356,6 +8628,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecipeLinksTable recipeLinks = $RecipeLinksTable(this);
   late final $UserIngredientMappingsTable userIngredientMappings =
       $UserIngredientMappingsTable(this);
+  late final $UserDocsTable userDocs = $UserDocsTable(this);
   late final $UsdaFoodsTable usdaFoods = $UsdaFoodsTable(this);
   late final $IngredientUsdaMappingsTable ingredientUsdaMappings =
       $IngredientUsdaMappingsTable(this);
@@ -8370,6 +8643,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final UserIngredientMappingsDao userIngredientMappingsDao =
       UserIngredientMappingsDao(this as AppDatabase);
   late final UsdaDao usdaDao = UsdaDao(this as AppDatabase);
+  late final UserDocsDao userDocsDao = UserDocsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8390,6 +8664,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         recipeTags,
         recipeLinks,
         userIngredientMappings,
+        userDocs,
         usdaFoods,
         ingredientUsdaMappings
       ];
@@ -8678,6 +8953,7 @@ typedef $$RecipesTableCreateCompanionBuilder = RecipesCompanion Function({
   Value<int?> rating,
   Value<String?> notes,
   Value<String?> nutritionJson,
+  Value<String?> extrasJson,
   Value<bool> isFavorite,
   Value<bool> isPinned,
   Value<DateTime?> deletedAt,
@@ -8702,6 +8978,7 @@ typedef $$RecipesTableUpdateCompanionBuilder = RecipesCompanion Function({
   Value<int?> rating,
   Value<String?> notes,
   Value<String?> nutritionJson,
+  Value<String?> extrasJson,
   Value<bool> isFavorite,
   Value<bool> isPinned,
   Value<DateTime?> deletedAt,
@@ -8743,6 +9020,7 @@ class $$RecipesTableTableManager extends RootTableManager<
             Value<int?> rating = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<String?> nutritionJson = const Value.absent(),
+            Value<String?> extrasJson = const Value.absent(),
             Value<bool> isFavorite = const Value.absent(),
             Value<bool> isPinned = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -8767,6 +9045,7 @@ class $$RecipesTableTableManager extends RootTableManager<
             rating: rating,
             notes: notes,
             nutritionJson: nutritionJson,
+            extrasJson: extrasJson,
             isFavorite: isFavorite,
             isPinned: isPinned,
             deletedAt: deletedAt,
@@ -8791,6 +9070,7 @@ class $$RecipesTableTableManager extends RootTableManager<
             Value<int?> rating = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<String?> nutritionJson = const Value.absent(),
+            Value<String?> extrasJson = const Value.absent(),
             Value<bool> isFavorite = const Value.absent(),
             Value<bool> isPinned = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -8815,6 +9095,7 @@ class $$RecipesTableTableManager extends RootTableManager<
             rating: rating,
             notes: notes,
             nutritionJson: nutritionJson,
+            extrasJson: extrasJson,
             isFavorite: isFavorite,
             isPinned: isPinned,
             deletedAt: deletedAt,
@@ -8896,6 +9177,11 @@ class $$RecipesTableFilterComposer
 
   ColumnFilters<String> get nutritionJson => $state.composableBuilder(
       column: $state.table.nutritionJson,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get extrasJson => $state.composableBuilder(
+      column: $state.table.extrasJson,
       builder: (column, joinBuilders) =>
           ColumnFilters(column, joinBuilders: joinBuilders));
 
@@ -9012,6 +9298,11 @@ class $$RecipesTableOrderingComposer
 
   ColumnOrderings<String> get nutritionJson => $state.composableBuilder(
       column: $state.table.nutritionJson,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get extrasJson => $state.composableBuilder(
+      column: $state.table.extrasJson,
       builder: (column, joinBuilders) =>
           ColumnOrderings(column, joinBuilders: joinBuilders));
 
@@ -11331,6 +11622,100 @@ class $$UserIngredientMappingsTableOrderingComposer
           ColumnOrderings(column, joinBuilders: joinBuilders));
 }
 
+typedef $$UserDocsTableCreateCompanionBuilder = UserDocsCompanion Function({
+  required String key,
+  required String json,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+typedef $$UserDocsTableUpdateCompanionBuilder = UserDocsCompanion Function({
+  Value<String> key,
+  Value<String> json,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$UserDocsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UserDocsTable,
+    UserDoc,
+    $$UserDocsTableFilterComposer,
+    $$UserDocsTableOrderingComposer,
+    $$UserDocsTableCreateCompanionBuilder,
+    $$UserDocsTableUpdateCompanionBuilder> {
+  $$UserDocsTableTableManager(_$AppDatabase db, $UserDocsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$UserDocsTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$UserDocsTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> json = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UserDocsCompanion(
+            key: key,
+            json: json,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String key,
+            required String json,
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UserDocsCompanion.insert(
+            key: key,
+            json: json,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$UserDocsTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $UserDocsTable> {
+  $$UserDocsTableFilterComposer(super.$state);
+  ColumnFilters<String> get key => $state.composableBuilder(
+      column: $state.table.key,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get json => $state.composableBuilder(
+      column: $state.table.json,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$UserDocsTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $UserDocsTable> {
+  $$UserDocsTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get key => $state.composableBuilder(
+      column: $state.table.key,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get json => $state.composableBuilder(
+      column: $state.table.json,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
 typedef $$UsdaFoodsTableCreateCompanionBuilder = UsdaFoodsCompanion Function({
   Value<int> fdcId,
   required String description,
@@ -11773,6 +12158,8 @@ class $AppDatabaseManager {
   $$UserIngredientMappingsTableTableManager get userIngredientMappings =>
       $$UserIngredientMappingsTableTableManager(
           _db, _db.userIngredientMappings);
+  $$UserDocsTableTableManager get userDocs =>
+      $$UserDocsTableTableManager(_db, _db.userDocs);
   $$UsdaFoodsTableTableManager get usdaFoods =>
       $$UsdaFoodsTableTableManager(_db, _db.usdaFoods);
   $$IngredientUsdaMappingsTableTableManager get ingredientUsdaMappings =>
