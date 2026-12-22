@@ -100,11 +100,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
 
       final result = await _service.initialize();
-      state = result;
       if (result.isSignedIn) {
-        await _service.saveLastBoundUserId(result.user!.id);
-        await _ref.read(libraryProvider).claimFor(result.user!.id);
+        final userId = result.user!.id;
+        final library = _ref.read(libraryProvider);
+        final own = await library.libraryOf(userId);
+        if (own != null) {
+          await library.open(own);
+        } else if (await _othersThingsHere(userId) != null) {
+          // The app was closed while it asked what to do with somebody
+          // else's recipes: not decided.
+          await _service.signOut();
+          state = const AuthState.initial();
+          return;
+        }
+        await _service.saveLastBoundUserId(userId);
+        await library.claimFor(userId);
       }
+      state = result;
       _syncAuthToServices();
     } catch (e) {
       debugPrint('[Auth] Restoring the session failed: $e');
@@ -189,37 +201,50 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// the user says so.
   Future<void> _handleSignInResult(AuthState result) async {
     final newUserId = result.user!.id;
-    final lastBoundUserId = await _service.getLastBoundUserId();
+    final library = _ref.read(libraryProvider);
+    final previous = await _previousAccount();
+    // Also when no last account is known: "Delete everything" by somebody
+    // else forgets that one, but not whose library is whose.
+    final own = await library.libraryOf(newUserId);
 
-    if (lastBoundUserId != null && lastBoundUserId != newUserId) {
+    if (own != null) {
+      if (previous != newUserId) await _clearAuthFromServices();
+      await library.open(own);
+    } else if (previous != null && previous != newUserId) {
       // Different account — clear sync and cached per-account state so the new
       // account gets a full sync without inheriting the previous account's
       // permissions, family cache, or purchase flags. Local data is NEVER deleted.
       debugPrint('[Auth] Account switch (local data preserved)');
-      final library = _ref.read(libraryProvider);
-      final own = await library.libraryOf(newUserId);
-      if (own != null) {
-        await _clearAuthFromServices();
-        await library.open(own);
-      } else {
-        final recipes = await library.countOwnRecipes();
-        final choice = recipes == 0 ? LibraryChoice.add : await askAboutLibrary?.call(result.user!, recipes);
-        if (choice == null) {
-          // Not decided: as if they had never signed in.
-          await _service.signOut();
-          state = const AuthState.initial();
-          return;
-        }
-        await _clearAuthFromServices();
-        if (choice == LibraryChoice.separate) {
-          await library.claimFor(lastBoundUserId);
-          await library.openNewFor(newUserId);
-        }
-        await SyncService.instance.clearLastSyncAt();
+      final choice = await library.hasOwnThings()
+          ? await askAboutLibrary?.call(result.user!, await library.countOwnRecipes())
+          : LibraryChoice.add;
+      if (choice == null) {
+        // Not decided: as if they had never signed in.
+        await _service.signOut();
+        state = const AuthState.initial();
+        return;
       }
+      await _clearAuthFromServices();
+      if (choice == LibraryChoice.separate) {
+        await library.claimFor(previous);
+        await library.openNewFor(newUserId);
+      }
+      await SyncService.instance.clearLastSyncAt();
     }
 
     await _completeSignIn(result);
+  }
+
+  /// The account the open library was last used with.
+  Future<String?> _previousAccount() async =>
+      await _service.getLastBoundUserId() ?? await _ref.read(libraryProvider).ownerOfOpen();
+
+  /// The account that has things of its own in the open library, when that is
+  /// not [userId].
+  Future<String?> _othersThingsHere(String userId) async {
+    final previous = await _previousAccount();
+    if (previous == null || previous == userId) return null;
+    return await _ref.read(libraryProvider).hasOwnThings() ? previous : null;
   }
 
   /// Finish sign-in: save bound user ID, update state, sync services.
@@ -260,10 +285,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     String? email,
     String? avatarUrl,
   }) async {
-    final lastBound = await _service.getLastBoundUserId();
-    if (lastBound != null &&
-        lastBound != userId &&
-        await _ref.read(libraryProvider).countOwnRecipes() > 0) {
+    if (await _othersThingsHere(userId) != null) {
       // Another person's library is here, and what was transferred is in it
       // already. Signing in by hand asks what to do with it.
       return false;

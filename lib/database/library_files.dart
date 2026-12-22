@@ -13,6 +13,7 @@ abstract final class LibraryFiles {
   static const mainKey = 'main';
   static const _currentPref = 'library_current';
   static const _ownersPref = 'library_owners';
+  static const _knownPref = 'library_known';
   static const _stashPref = 'library_prefs_';
 
   /// Preferences that are really part of a library: they move with it.
@@ -37,26 +38,41 @@ abstract final class LibraryFiles {
 
   static Future<String?> ofUser(String userId) async => (await owners())[userId];
 
-  /// Every library on this device.
-  static Future<Set<String>> all() async => {mainKey, await current(), ...(await owners()).values};
+  /// Every library on this device, also one that is nobody's (its account
+  /// deleted everything in it).
+  static Future<Set<String>> all() async => {
+        mainKey,
+        await current(),
+        ...(await owners()).values,
+        ...?(await SharedPreferences.getInstance()).getStringList(_knownPref),
+      };
 
-  /// [key] belongs to [userId] from now on, and to nobody else.
+  /// [key] belongs to [userId] from now on, and to nobody else. Somebody who
+  /// has a library already keeps that one: it is the only way back to it.
   static Future<void> assign(String userId, String key) async {
     final next = await owners();
-    if (next[userId] == key) return;
+    if (next.containsKey(userId)) return;
     next
       ..removeWhere((_, k) => k == key)
       ..[userId] = key;
     await (await SharedPreferences.getInstance()).setString(_ownersPref, jsonEncode(next));
   }
 
-  /// A new, empty library for [userId]. The name says nothing about them.
+  /// A library for [userId]: one that is nobody's any more, else a new, empty
+  /// one. The name says nothing about them.
   static Future<String> createFor(String userId) async {
     final taken = await all();
+    final free = taken.difference({await current(), ...(await owners()).values}).firstOrNull;
+    if (free != null) {
+      await assign(userId, free);
+      return free;
+    }
     var n = 2;
     while (taken.contains('library$n')) {
       n++;
     }
+    await (await SharedPreferences.getInstance())
+        .setStringList(_knownPref, [...taken.where((k) => k != mainKey), 'library$n']);
     await assign(userId, 'library$n');
     return 'library$n';
   }
@@ -99,12 +115,14 @@ abstract final class LibraryFiles {
     final key = await current();
     final others = await owners()
       ..removeWhere((_, k) => k == key);
+    final known = (await all()).where((k) => k != mainKey).toList();
     final stashes = {
-      for (final k in others.values)
+      for (final k in {...known, mainKey}.difference({key}))
         if (prefs.getString('$_stashPref$k') case final String s) '$_stashPref$k': s,
     };
     return () async {
       if (key != mainKey) await prefs.setString(_currentPref, key);
+      if (known.isNotEmpty) await prefs.setStringList(_knownPref, known);
       if (others.isNotEmpty) await prefs.setString(_ownersPref, jsonEncode(others));
       for (final e in stashes.entries) {
         await prefs.setString(e.key, e.value);

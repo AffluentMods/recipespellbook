@@ -1,8 +1,11 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/library_files.dart';
 import '../database/safety_copies.dart';
+import '../database/seeded_defaults.dart';
+import '../models/user_doc_items.dart';
 import '../services/collab_service.dart';
 import '../services/pantry_service.dart';
 import '../services/sync_service.dart';
@@ -30,8 +33,14 @@ class LibrarySwitcher {
 
   Future<String?> libraryOf(String userId) => LibraryFiles.ofUser(userId);
 
-  /// The open library is [userId]'s.
+  /// The open library is [userId]'s, unless they have one already.
   Future<void> claimFor(String userId) async => LibraryFiles.assign(userId, await LibraryFiles.current());
+
+  /// Who the open library belongs to, as far as this device knows.
+  Future<String?> ownerOfOpen() async {
+    final open = await LibraryFiles.current();
+    return (await LibraryFiles.owners()).entries.where((e) => e.value == open).firstOrNull?.key;
+  }
 
   /// How many recipes here somebody added or changed. The starter recipes of
   /// a new install and cookbooks shared by others are nobody's own.
@@ -41,6 +50,36 @@ class LibrarySwitcher {
         "WHERE r.deleted_at IS NULL AND c.shared_owner_id IS NULL AND NOT (r.id LIKE 'default\\_%' ESCAPE '\\' "
         'AND ABS(r.updated_at - r.created_at) < 60)').getSingle();
     return rows.read<int>('n');
+  }
+
+  /// Whether there is anything here somebody made: recipes, but also lists,
+  /// planned meals, the pantry and so on. What every install starts with and
+  /// cookbooks shared by others do not count.
+  Future<bool> hasOwnThings() async {
+    if (await countOwnRecipes() > 0) return true;
+    final db = _ref.read(databaseProvider);
+    final found = await db.customSelect(
+        'SELECT EXISTS (SELECT 1 FROM recipes r LEFT JOIN cookbooks c ON c.id = r.cookbook_id '
+        '  WHERE r.deleted_at IS NOT NULL AND c.shared_owner_id IS NULL) '
+        'OR EXISTS (SELECT 1 FROM cookbooks WHERE shared_owner_id IS NULL AND (id <> ?1 OR name <> ?2)) '
+        'OR EXISTS (SELECT 1 FROM shopping_list_items) '
+        'OR EXISTS (SELECT 1 FROM shopping_lists WHERE id <> ?3) '
+        'OR EXISTS (SELECT 1 FROM meal_plans) '
+        'OR EXISTS (SELECT 1 FROM custom_categories) '
+        'OR EXISTS (SELECT 1 FROM custom_courses) '
+        'OR EXISTS (SELECT 1 FROM tags WHERE is_built_in = 0) AS n',
+        variables: [
+          Variable.withString(SeededDefaults.starterCookbookId),
+          Variable.withString('My Recipes'),
+          Variable.withString(SeededDefaults.defaultListId),
+        ]).getSingle();
+    if (found.read<bool>('n')) return true;
+    for (final doc in await db.select(db.userDocs).get()) {
+      if (UserDocItems.decode(doc.json).any((i) => !i.deleted)) return true;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    return [for (final pref in const ['pantry_items', 'cook_history_v1']) prefs.get(pref)]
+        .any((v) => v is String && !const {'', '[]', '{}'}.contains(v));
   }
 
   Future<void> openNewFor(String userId) async => open(await LibraryFiles.createFor(userId));
