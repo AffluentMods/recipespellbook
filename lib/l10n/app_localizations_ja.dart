@@ -54,31 +54,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navShopping => '買い物';
 
   @override
-  String get navSettings => '設定';
-
-  @override
-  String get homeGreeting => 'おかえりなさい！';
-
-  @override
-  String get homeQuickAccess => 'クイックアクセス';
-
-  @override
-  String get homeMealPlan => '今日の食事';
-
-  @override
-  String get homePinnedRecipes => '固定レシピ';
-
-  @override
   String get homeRecentRecipes => '最近見たもの';
-
-  @override
-  String get homeNoMealsPlanned => '今日の食事が計画されていません';
-
-  @override
-  String get homeNoPinnedRecipes => '固定されたレシピがありません';
-
-  @override
-  String get homeNoRecentRecipes => '最近のレシピがありません';
 
   @override
   String get recipesTitle => 'レシピ';
@@ -96,12 +72,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recipeEdit => 'レシピを編集';
 
   @override
-  String get recipeDelete => 'レシピを削除';
-
-  @override
-  String get recipeDeleteConfirm => 'このレシピを削除してもよろしいですか？';
-
-  @override
   String get recipeFavorite => 'お気に入りに追加';
 
   @override
@@ -114,22 +84,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recipeUnpin => '固定を解除';
 
   @override
-  String get recipeShare => 'レシピを共有';
-
-  @override
-  String get recipePrint => 'レシピを印刷';
-
-  @override
   String get recipeDuplicate => 'レシピを複製';
 
   @override
-  String get recipeAddToMealPlan => '食事プランに追加';
-
-  @override
   String get recipeAddToShoppingList => '買い物リストに追加';
-
-  @override
-  String get recipeStartCooking => '調理を始める';
 
   @override
   String get recipeFieldTitle => 'タイトル';
@@ -153,15 +111,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recipeFieldServings => '人数';
 
   @override
-  String get recipeFieldPrepTime => '準備時間';
-
-  @override
-  String get recipeFieldCookTime => '調理時間';
-
-  @override
-  String get recipeFieldTotalTime => '合計時間';
-
-  @override
   String get recipeFieldSource => '出典';
 
   @override
@@ -172,27 +121,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get recipeFieldTags => 'タグ';
-
-  @override
-  String get recipeFieldRating => '評価';
-
-  @override
-  String get ratingCommon => 'コモン';
-
-  @override
-  String get ratingUncommon => 'アンコモン';
-
-  @override
-  String get ratingRare => 'レア';
-
-  @override
-  String get ratingEpic => 'エピック';
-
-  @override
-  String get ratingLegendary => 'レジェンダリー';
-
-  @override
-  String get ratingUnrated => '未評価';
 
   @override
   String get minutesAbbrev => '分';
@@ -210,9 +138,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ingredientsEmpty => '材料が追加されていません';
 
   @override
-  String get ingredientAdd => '材料を追加';
-
-  @override
   String get ingredientPlaceholder => '例：小麦粉 2カップ';
 
   @override
@@ -220,12 +145,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get instructionsEmpty => '手順が追加されていません';
-
-  @override
-  String get instructionAdd => 'ステップを追加';
-
-  @override
-  String get instructionPlaceholder => 'このステップを説明してください...';
 
   @override
   String stepNumber(int number) {
@@ -257,16 +176,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get isbnCreateBlankSubtitle => '空のコレクションから始める';
 
   @override
-  String get isbnPointCamera => '裏表紙のバーコードにカメラを向けてください';
-
-  @override
   String get isbnTypeLabel => 'ISBN';
 
   @override
   String get isbnTypeHint => '978-0-00-000000-0';
-
-  @override
-  String get isbnTypeHelp => 'またはバーコードの上に印刷されたISBNを入力';
 
   @override
   String get isbnLookUp => '検索';
@@ -682,23 +595,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recipeSourceOpen => '出典を開く';
 
   @override
-  String get cookbookEdit => 'レシピ本を編集';
-
-  @override
   String get cookbookDelete => 'レシピ本を削除';
 
   @override
   String get cookbookDeleteConfirm => 'このレシピ本とすべてのレシピを削除しますか？';
-
-  @override
-  String cookbookRecipeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のレシピ',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get shoppingDeli => 'デリ';
@@ -737,40 +637,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerTitle => '食事プランナー';
 
   @override
-  String get plannerEmpty => '食事が計画されていません';
-
-  @override
-  String get plannerEmptySubtitle => '＋をタップして食事を追加';
-
-  @override
   String get plannerAddMeal => '食事を追加';
 
   @override
-  String get plannerToday => '今日';
-
-  @override
-  String get plannerThisWeek => '今週';
-
-  @override
-  String get plannerBreakfast => '朝食';
-
-  @override
-  String get plannerLunch => '昼食';
-
-  @override
-  String get plannerDinner => '夕食';
-
-  @override
-  String get plannerSnack => 'おやつ';
-
-  @override
-  String get shoppingTitle => '買い物リスト';
-
-  @override
   String get addFirstItem => '最初のアイテムを追加';
-
-  @override
-  String get addAMeal => '食事を追加';
 
   @override
   String get clearFilters => 'フィルターをクリア';
@@ -785,19 +655,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shoppingAddItem => '商品を追加...';
 
   @override
-  String get shoppingCheckedItems => 'チェック済み商品';
-
-  @override
   String get shoppingClearChecked => 'チェック済みを削除';
-
-  @override
-  String get shoppingClearAll => 'すべて削除';
-
-  @override
-  String get shoppingCategories => '買い物カテゴリ';
-
-  @override
-  String get shoppingUncategorized => 'カテゴリなし';
 
   @override
   String shoppingItemCount(int count) {
@@ -825,9 +683,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsThemeMode => 'テーマモード';
 
   @override
-  String get settingsThemeModeSystem => 'システム';
-
-  @override
   String get settingsThemeModeLight => 'ライト';
 
   @override
@@ -846,12 +701,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMeasurementsMetric => 'メートル（ml、g）';
 
   @override
-  String get settingsKitchenBuddy => 'キッチンバディ';
-
-  @override
-  String get settingsKitchenBuddySubtitle => 'コインで着せ替えできる、かわいいシェフの相棒';
-
-  @override
   String get settingsRecipes => 'レシピ';
 
   @override
@@ -862,9 +711,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsManageTags => 'タグを管理';
-
-  @override
-  String get settingsData => 'データ';
 
   @override
   String get settingsExport => 'データをエクスポート';
@@ -879,12 +725,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsImportSubtitle => 'バックアップから復元';
 
   @override
-  String get settingsImportFromApps => '他のアプリからインポート';
-
-  @override
-  String get settingsImportFromAppsSubtitle => 'Paprika、Crouton、Melaなど';
-
-  @override
   String get settingsAbout => 'アプリについて';
 
   @override
@@ -893,37 +733,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => 'プライバシーポリシー';
-
-  @override
-  String get settingsTerms => '利用規約';
-
-  @override
-  String get settingsFeedback => 'フィードバックを送る';
-
-  @override
   String get importTitle => 'インポート';
 
   @override
-  String get importCreate => '作成';
-
-  @override
-  String get importCreateSubtitle => '自分のレシピを書く';
-
-  @override
-  String get importSubtitle => 'URL、画像またはファイルから';
-
-  @override
-  String get importChooseMethod => 'レシピをどのように追加しますか？';
-
-  @override
   String get importProgress => 'レシピをインポート中...';
-
-  @override
-  String get importFromURL => 'URLから';
-
-  @override
-  String get importFromImage => '画像から';
 
   @override
   String get importFromFile => 'ファイルから';
@@ -933,26 +746,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importProcessing => '処理中...';
-
-  @override
-  String get importSuccess => 'レシピを正常にインポートしました';
-
-  @override
-  String get importError => 'レシピのインポートに失敗しました';
-
-  @override
-  String get importBulkTitle => 'レシピをインポート';
-
-  @override
-  String importBulkFound(int count) {
-    return '$count件のレシピが見つかりました';
-  }
-
-  @override
-  String get importBulkImportAll => 'すべてインポート';
-
-  @override
-  String get importBulkImportFirst => '最初をインポート';
 
   @override
   String get searchTitle => '検索';
@@ -988,9 +781,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionClose => '閉じる';
 
   @override
-  String get actionConfirm => '確認';
-
-  @override
   String get actionUndo => '元に戻す';
 
   @override
@@ -1018,12 +808,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorNetwork => 'ネットワークエラー。接続を確認してください。';
 
   @override
-  String get errorNotFound => '見つかりません';
-
-  @override
-  String get errorInvalidURL => '無効なURL';
-
-  @override
   String get successSaved => '正常に保存しました';
 
   @override
@@ -1033,45 +817,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get successCopied => 'クリップボードにコピーしました';
 
   @override
-  String get confirmDeleteTitle => '削除の確認';
-
-  @override
   String get confirmDeleteMessage => 'この操作は取り消せません。';
 
   @override
   String get emptyStateTitle => 'まだ何もありません';
 
   @override
-  String get emptyStateSubtitle => '最初のアイテムを追加して始めましょう';
-
-  @override
-  String get dateToday => '今日';
-
-  @override
-  String get dateYesterday => '昨日';
-
-  @override
   String get dateTomorrow => '明日';
-
-  @override
-  String timeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count分',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count時間',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trashTitle => 'ゴミ箱';
@@ -1086,9 +838,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trashRestore => '復元';
 
   @override
-  String get trashRestored => '復元しました';
-
-  @override
   String get trashDeletePermanently => '完全に削除';
 
   @override
@@ -1101,29 +850,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trashEmptied => 'ゴミ箱を空にしました';
 
   @override
-  String get trashDeleted => '削除しました';
-
-  @override
-  String get trashDeletedToday => '今日削除';
-
-  @override
-  String get trashDeletedYesterday => '昨日削除';
-
-  @override
-  String trashDeletedDaysAgo(int days) {
-    return '$days日前に削除';
-  }
-
-  @override
   String get trashExpiresToday => '今日期限切れ';
 
   @override
   String trashDaysLeft(int days) {
     return '残り$days日';
   }
-
-  @override
-  String get cookingModeTitle => '調理モード';
 
   @override
   String get cookingSetTimer => 'タイマーを設定';
@@ -1133,15 +865,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cookingTimerFinished => 'タイマーが終了しました。';
-
-  @override
-  String get cookingExitTitle => '調理モードを終了しますか？';
-
-  @override
-  String get cookingExitMessage => '進捗が失われます。';
-
-  @override
-  String get cookingExit => '終了';
 
   @override
   String get cookingFinish => '完了';
@@ -1205,24 +928,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsQuickAccess => 'クイックアクセス';
 
   @override
-  String get settingsPlaceholders => 'デフォルト画像';
-
-  @override
   String get actionView => '表示';
 
   @override
   String get browseViewAll => 'すべてのレシピを表示';
-
-  @override
-  String browseRecipesTotal(int count) {
-    return '合計$count件のレシピ';
-  }
-
-  @override
-  String get browseCourses => 'コース';
-
-  @override
-  String get browseCategories => 'カテゴリ';
 
   @override
   String get browseNoCourse => 'コースなし';
@@ -1252,64 +961,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentEmptySubtitle => '見たレシピがここに表示されます';
 
   @override
-  String get recentJustNow => 'たった今';
-
-  @override
-  String recentMinutesAgo(int count) {
-    return '$count分前';
-  }
-
-  @override
-  String recentHoursAgo(int count) {
-    return '$count時間前';
-  }
-
-  @override
-  String get recentYesterday => '昨日';
-
-  @override
-  String recentDaysAgo(int count) {
-    return '$count日前';
-  }
-
-  @override
-  String get importFromUrl => 'URLからインポート';
-
-  @override
-  String get importUrlHint => 'レシピURL';
-
-  @override
-  String get importUrlPlaceholder => 'https://example.com/recipe';
-
-  @override
-  String get importFetch => 'レシピを取得';
-
-  @override
-  String get importFetching => '取得中...';
-
-  @override
   String get importPreview => 'プレビュー';
-
-  @override
-  String get importRecipeFound => 'レシピが見つかりました！';
-
-  @override
-  String get importReviewSave => '確認して保存';
-
-  @override
-  String get importEditBeforeSave => '保存前にレシピを編集できます';
-
-  @override
-  String get importSupportedSites => '対応サイト';
-
-  @override
-  String get importSupportedSitesInfo => 'ほとんどのレシピサイトに対応！';
-
-  @override
-  String get importFromScan => 'レシピをスキャン';
-
-  @override
-  String get importFromPdf => 'PDFからインポート';
 
   @override
   String get cookbookNew => '新しいレシピ本';
@@ -1321,39 +973,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cookbookNameHint => '例：家族のレシピ';
 
   @override
-  String get cookbookDescLabel => '説明';
-
-  @override
-  String get cookbookDescHint => 'レシピのコレクション...';
-
-  @override
-  String get cookbookAddCover => 'カバーを追加';
-
-  @override
-  String get cookbookTapToAdd => 'タップしてカバー画像を追加';
-
-  @override
-  String get cookbookDeleteTitle => 'レシピ本を削除しますか？';
-
-  @override
-  String cookbookDeleteMessage(int count) {
-    return 'このレシピ本には$count件のレシピがあります。ゴミ箱に移動されます。';
-  }
-
-  @override
   String get cookbookCannotDelete => '唯一のレシピ本は削除できません';
 
   @override
   String get fontSizeTitle => '文字サイズ';
-
-  @override
-  String get fontSizeReset => 'デフォルトに戻す';
-
-  @override
-  String get fontSizeSmaller => '文字を小さく';
-
-  @override
-  String get fontSizeLarger => '文字を大きく';
 
   @override
   String get defaultCookbookName => '私のレシピ';
@@ -1638,122 +1261,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get convertResetToOriginal => '元に戻す';
 
   @override
-  String get settingsRecipeLayout => 'レシピレイアウト';
-
-  @override
-  String get settingsRecipeLayoutDescription => '材料と手順の表示方法を選択';
-
-  @override
-  String get settingsRecipeDisplay => 'レシピ表示';
-
-  @override
-  String get layoutStacked => 'スタック';
-
-  @override
-  String get layoutStackedDescription => 'すべてのコンテンツをスクロールリストで表示';
-
-  @override
-  String get layoutTabbed => 'タブ';
-
-  @override
-  String get layoutTabbedDescription => '材料と手順をスワイプで切り替え';
-
-  @override
-  String get recipeSwipeHint => 'スワイプしてセクションを切り替え';
-
-  @override
-  String get recipeIngredients => '材料';
-
-  @override
-  String get recipeInstructions => '手順';
-
-  @override
-  String get dateNextWeek => '来週';
-
-  @override
-  String get timeJustNow => 'たった今';
-
-  @override
-  String timeMinutesAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count分前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count時間前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count日前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count週間前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countヶ月前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count年前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeInMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count分後',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeInHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count時間後',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String durationMinutes(int count) {
     return '$count分';
   }
@@ -1804,58 +1311,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String countItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String countSelected(int count) {
     return '$count件選択中';
   }
 
   @override
-  String get errorGenericTitle => 'エラー';
-
-  @override
   String get errorGenericMessage => 'エラーが発生しました。再試行してください。';
 
   @override
-  String get errorNetworkTitle => '接続エラー';
-
-  @override
   String get errorNetworkMessage => 'インターネット接続を確認して再試行してください。';
-
-  @override
-  String get errorNotFoundTitle => '見つかりません';
-
-  @override
-  String get errorNotFoundMessage => '要求されたコンテンツが見つかりませんでした。';
-
-  @override
-  String get errorInvalidUrlTitle => '無効なURL';
-
-  @override
-  String get errorInvalidUrlMessage => 'http://またはhttps://で始まる有効なURLを入力してください';
-
-  @override
-  String get errorPermissionDenied => 'アクセスが拒否されました';
-
-  @override
-  String get errorStorageFull => 'ストレージが満杯です';
-
-  @override
-  String get errorFileNotFound => 'ファイルが見つかりません';
-
-  @override
-  String get errorUnsupportedFormat => 'サポートされていないファイル形式';
-
-  @override
-  String get errorParsingFailed => 'コンテンツの処理に失敗しました';
 
   @override
   String get errorSaveFailed => '保存に失敗しました';
@@ -1864,19 +1328,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorLoadFailed => '読み込みに失敗しました';
 
   @override
-  String get errorDeleteFailed => '削除に失敗しました';
-
-  @override
-  String get errorImportFailed => 'インポートに失敗しました';
-
-  @override
   String get errorExportFailed => 'エクスポートに失敗しました';
-
-  @override
-  String get errorCameraAccess => 'カメラにアクセスできません';
-
-  @override
-  String get errorGalleryAccess => 'ギャラリーにアクセスできません';
 
   @override
   String get errorTimeout => 'タイムアウト';
@@ -1885,93 +1337,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorServerError => 'サーバーエラー。後でもう一度お試しください。';
 
   @override
-  String get errorNoRecipeFound => 'このページにレシピが見つかりません';
-
-  @override
-  String get errorInvalidRecipe => '無効なレシピデータ';
-
-  @override
-  String get errorDuplicateRecipe => 'このレシピはすでに存在します';
-
-  @override
-  String get validationRequired => 'このフィールドは必須です';
-
-  @override
-  String validationTooShort(int min) {
-    return '$min文字以上必要です';
-  }
-
-  @override
-  String validationTooLong(int max) {
-    return '$max文字未満にしてください';
-  }
-
-  @override
-  String get validationInvalidEmail => '有効なメールアドレスを入力してください';
-
-  @override
-  String get validationInvalidUrl => '有効なURLを入力してください';
-
-  @override
-  String get validationInvalidNumber => '有効な数値を入力してください';
-
-  @override
-  String validationMinValue(int min) {
-    return '$min以上にしてください';
-  }
-
-  @override
-  String validationMaxValue(int max) {
-    return '$max以下にしてください';
-  }
-
-  @override
   String get photoTakePhoto => '写真を撮る';
 
   @override
   String get photoChooseFromGallery => 'ギャラリーから選択';
 
   @override
-  String get photoRemoveImage => '画像を削除';
-
-  @override
   String get shareAsText => 'テキスト';
 
   @override
-  String get shareAsImage => '画像';
-
-  @override
   String get shareAsFile => 'ファイルとして共有';
-
-  @override
-  String get shareQrCode => 'レシピQRコード';
-
-  @override
-  String get languageSystem => 'システムデフォルト';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageSpanish => 'Español';
-
-  @override
-  String get languageGerman => 'Deutsch';
-
-  @override
-  String get scalingOriginal => 'オリジナル';
-
-  @override
-  String get scalingHalf => '半量';
-
-  @override
-  String get scalingDouble => '2倍';
-
-  @override
-  String get scalingTriple => '3倍';
-
-  @override
-  String get scalingCustom => 'カスタム';
 
   @override
   String scalingServings(int count) {
@@ -1985,27 +1360,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importRecipe => 'レシピをインポート';
-
-  @override
-  String get importFile => 'ファイル';
-
-  @override
-  String get importImage => '画像';
-
-  @override
-  String get importPaste => '貼り付け';
-
-  @override
-  String get importPasteUrl => 'レシピのURLを貼り付け';
-
-  @override
-  String get importOr => 'OR';
-
-  @override
-  String get importSupportsFormats => 'Paprika、Mela、JSON、ZIP形式のエクスポートに対応';
-
-  @override
-  String get importFromSocialMedia => 'SNSやウェブサイトからレシピをインポートできます。';
 
   @override
   String get tagsTitle => 'タグ';
@@ -2024,18 +1378,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tagsEnterName => 'タグ名';
-
-  @override
-  String get tagsSearch => 'タグを検索...';
-
-  @override
-  String get tagsSuggested => 'おすすめのタグ';
-
-  @override
-  String get tagsRecent => '最近使用';
-
-  @override
-  String get tagsAll => 'すべてのタグ';
 
   @override
   String get tagVegetarian => 'ベジタリアン';
@@ -2140,21 +1482,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagSpring => '春';
 
   @override
-  String get settingsImagePlaceholders => 'デフォルト画像';
-
-  @override
-  String get settingsImagePlaceholdersSubtitle => '画像がない時に表示するものを選択';
-
-  @override
-  String get settingsQuickAccessSubtitle => 'クイックアクセスを設定';
-
-  @override
-  String get settingsManageCoursesSubtitle => 'コースの追加、編集、削除';
-
-  @override
-  String get settingsManageCategoriesSubtitle => 'カテゴリの追加、編集、削除';
-
-  @override
   String get settingsShoppingCategories => '買い物カテゴリ';
 
   @override
@@ -2162,11 +1489,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shoppingIngredientMappings => '材料マッピング';
-
-  @override
-  String shoppingPriority(int priority) {
-    return '優先度：$priority';
-  }
 
   @override
   String get shoppingAddCategory => 'カテゴリを追加';
@@ -2199,33 +1521,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String shoppingMovedTo(String ingredient, String category) {
-    return '「$ingredient」を$categoryに移動しました';
-  }
-
-  @override
-  String shoppingResetToDefault(String ingredient) {
-    return '「$ingredient」をデフォルトにリセットしました';
-  }
-
-  @override
   String get actionReset => 'リセット';
 
   @override
-  String shoppingMappingMoved(String ingredient, String category) {
-    return '「$ingredient」を$categoryに移動しました';
-  }
-
-  @override
-  String shoppingMappingReset(String ingredient) {
-    return '「$ingredient」をデフォルトにリセットしました';
-  }
-
-  @override
   String get addPhoto => '写真を追加';
-
-  @override
-  String get addPhotoSubtitle => 'タップしてギャラリーまたはカメラから選択';
 
   @override
   String get viewAllRecipes => 'すべてのレシピを表示';
@@ -2305,25 +1604,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get categoryVegetable => '野菜';
 
   @override
-  String get or => 'または';
-
-  @override
-  String get and => 'と';
-
-  @override
-  String get wordOf => 'の';
-
-  @override
-  String get items => '個';
-
-  @override
   String get more => 'もっと';
 
   @override
   String get moreLabel => 'その他';
-
-  @override
-  String get less => '少なく';
 
   @override
   String get all => 'すべて';
@@ -2338,31 +1622,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get custom => 'カスタム';
 
   @override
-  String get defaultValue => 'デフォルト';
-
-  @override
-  String get required => '必須';
-
-  @override
-  String get optional => '任意';
-
-  @override
   String get photoChooseGallery => 'ギャラリーから選択';
-
-  @override
-  String get importFirstRecipe => '最初のレシピをインポート';
-
-  @override
-  String get importAllRecipes => 'すべてインポート';
 
   @override
   String get parseRecipe => 'レシピを解析';
 
   @override
   String get shareRecipe => 'レシピを共有';
-
-  @override
-  String get shareExport => 'エクスポート';
 
   @override
   String shareServings(int count) {
@@ -2383,38 +1649,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareFromApp => 'Recipe Spellbookから共有 ✨';
 
   @override
-  String get shareCreatingCard => 'レシピカードを作成中...';
-
-  @override
-  String shareCheckRecipe(String title) {
-    return 'このレシピを見てください：$title';
-  }
-
-  @override
-  String shareErrorImage(String error) {
-    return '画像作成エラー：$error';
-  }
-
-  @override
-  String get editItem => '商品を編集';
-
-  @override
   String get selectAll => 'すべて選択';
 
   @override
-  String get selectNone => '選択解除';
-
-  @override
-  String get viewPlanner => 'プランナーを見る';
-
-  @override
-  String get planNow => '今すぐ計画';
-
-  @override
   String get loadingText => '読み込み中...';
-
-  @override
-  String get errorText => 'エラー';
 
   @override
   String get errorLoadingMeals => '食事の読み込みエラー';
@@ -2426,19 +1664,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get parsingRecipe => 'レシピを処理中...';
 
   @override
-  String get noTextInImage => '画像にテキストが見つかりません';
-
-  @override
   String failedProcessImage(String error) {
     return '画像の処理に失敗しました：$error';
-  }
-
-  @override
-  String get cookingModeExit => '調理モードを終了';
-
-  @override
-  String cookingModeStep(int current, int total) {
-    return 'ステップ $current / $total';
   }
 
   @override
@@ -2448,43 +1675,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cookingModeNext => '次へ';
 
   @override
-  String get cookingModeFinish => '完了';
-
-  @override
-  String get cookingModeCompleted => 'レシピ完成！';
-
-  @override
-  String get cookingModeGreatJob => 'お疲れ様でした！いただきます。';
-
-  @override
-  String get mealPlanBreakfast => '朝食';
-
-  @override
-  String get mealPlanLunch => '昼食';
-
-  @override
-  String get mealPlanDinner => '夕食';
-
-  @override
-  String get mealPlanSnack => 'おやつ';
-
-  @override
-  String get mealPlanAddMeal => '食事を追加';
-
-  @override
-  String get mealPlanRemove => 'プランから削除';
-
-  @override
-  String get mealPlanNoMeals => '食事が計画されていません';
-
-  @override
-  String get mealPlanTapToAdd => '＋をタップして食事を追加';
-
-  @override
   String get thisWeek => '今週';
-
-  @override
-  String get itemName => '商品名';
 
   @override
   String get addToShoppingList => '買い物リストに追加';
@@ -2498,30 +1689,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get scanToImport => 'スキャンしてレシピをインポート';
-
-  @override
-  String xOfY(int current, int total) {
-    return '$total件中$current件';
-  }
-
-  @override
-  String addItems(int count) {
-    return '$count個追加';
-  }
-
-  @override
-  String failedToParse(String error) {
-    return '処理に失敗しました：$error';
-  }
-
-  @override
   String failedToImport(String error) {
     return 'インポートに失敗しました：$error';
   }
-
-  @override
-  String get groupBy => 'グループ化';
 
   @override
   String get cookbookHint => 'タップして選択 • 長押しで編集';
@@ -2530,73 +1700,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rename => '名前変更';
 
   @override
-  String get renameCookbook => 'レシピ本の名前を変更';
-
-  @override
   String get seeAll => 'すべて見る';
-
-  @override
-  String get imagePlaceholders => 'デフォルト画像';
-
-  @override
-  String get imagePlaceholdersSubtitle => '画像がないときに表示するものを選択';
-
-  @override
-  String get homeScreenSection => 'ホーム画面';
-
-  @override
-  String get quickAccessSubtitle => 'クイックアクセスに表示する内容を設定';
-
-  @override
-  String get manageCoursesSubtitle => 'コースの追加、編集、削除';
-
-  @override
-  String get manageCategoriesSubtitle => 'カテゴリの追加、編集、削除';
-
-  @override
-  String get shoppingCategoriesSubtitle => '売り場ごとにアイテムを整理';
-
-  @override
-  String get syncSection => '同期';
 
   @override
   String get cloudSync => 'クラウド同期';
 
   @override
-  String get comingSoon => '近日公開';
-
-  @override
   String get resetApp => 'アプリをリセット';
-
-  @override
-  String get resetAppSubtitle => 'すべてのデータを完全に削除';
 
   @override
   String get trashSubtitle => '削除されたレシピ（30日間保持）';
 
   @override
-  String get importRecipeTitle => 'レシピをインポート';
-
-  @override
-  String get importSocialMedia => 'SNSや任意のサイトからレシピをインポート。';
-
-  @override
-  String get pasteRecipeUrl => 'レシピURLを貼り付け';
-
-  @override
   String get orDivider => 'または';
-
-  @override
-  String get fileOption => 'ファイル';
-
-  @override
-  String get imageOption => '画像';
-
-  @override
-  String get pasteOption => '貼り付け';
-
-  @override
-  String get supportedFormats => 'Paprika、Mela、JSON、ZIPに対応';
 
   @override
   String get pasteRecipeTitle => 'レシピを貼り付け';
@@ -2605,47 +1721,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pasteRecipeHint => 'ここにレシピを貼り付けてください...';
 
   @override
-  String get quickAccessHelpIntro => 'これらのバッジはレシピがここに表示される理由を示します：';
-
-  @override
-  String get quickAccessHelpMealPlan => '今日の計画';
-
-  @override
-  String get quickAccessHelpPinned => 'このレシピを固定しました';
-
-  @override
-  String get quickAccessHelpRecent => '最近見た';
-
-  @override
-  String get openCalendar => 'カレンダーを開く';
-
-  @override
-  String get editNotes => 'メモを編集';
-
-  @override
-  String get addNotesHint => 'メモを追加...';
-
-  @override
-  String get moveToAnotherDay => '別の日に移動';
-
-  @override
-  String get addToPlan => 'プランに追加';
-
-  @override
-  String importBulkQuestion(int count) {
-    return '$count件のレシピをすべてインポートしますか、それとも個別に選択しますか？';
-  }
-
-  @override
   String get importingRecipes => 'レシピをインポート中...';
-
-  @override
-  String importedRecipesCount(int count) {
-    return '$count件のレシピをインポートしました';
-  }
-
-  @override
-  String get extractingArchive => 'アーカイブを展開中...';
 
   @override
   String get themeSpellbook => 'スペルブック';
@@ -2666,91 +1742,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeRose => 'ローズ';
 
   @override
-  String get colorTheme => 'カラーテーマ';
-
-  @override
-  String get colorThemeSubtitle => 'カラーパレットを選択';
-
-  @override
-  String get preview => 'プレビュー';
-
-  @override
-  String get previewPrimary => 'プライマリ';
-
-  @override
-  String get previewSecondary => 'セカンダリ';
-
-  @override
-  String get previewTertiary => 'ターシャリ';
-
-  @override
-  String get previewError => 'エラー';
-
-  @override
-  String get placeholderDescription => 'レシピやレシピ本に画像がない時に表示するものを選択。';
-
-  @override
-  String get recipePlaceholders => 'レシピ画像';
-
-  @override
-  String get cookbookPlaceholders => 'レシピ本画像';
-
-  @override
-  String get defaultImages => 'デフォルト画像';
-
-  @override
-  String get defaultImagesDescription => 'レシピとレシピ本のデフォルト画像';
-
-  @override
-  String get themeBased => 'テーマベース';
-
-  @override
-  String get themeBasedDescription => 'テーマに合ったロゴ入りグラデーション';
-
-  @override
-  String get groupBySection => '通路別';
-
-  @override
-  String get groupByRecipe => 'レシピ別';
-
-  @override
-  String get groupByUngrouped => 'グループなし';
-
-  @override
-  String get copyAsText => 'テキストとしてコピー';
-
-  @override
-  String get printList => 'リストを印刷';
-
-  @override
-  String get manageLists => 'リストを管理';
-
-  @override
   String get newList => '新規';
 
   @override
-  String get newShoppingList => '新しい買い物リスト';
-
-  @override
-  String get listNameHint => 'リスト名';
-
-  @override
-  String get recipeLayoutSetting => 'レイアウト';
-
-  @override
-  String get recipeLayoutSettingSubtitle => 'レシピの表示方法を選択';
-
-  @override
-  String get layoutTabbedOption => 'タブ表示';
-
-  @override
-  String get layoutStackedOption => 'スタック表示';
-
-  @override
   String get nutrientsTitle => '栄養素';
-
-  @override
-  String get nutrientsSubtitle => '1人分の栄養情報';
 
   @override
   String get addNutrients => '栄養情報を追加';
@@ -2798,18 +1793,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get perServing => '1人分あたり';
 
   @override
-  String get calculatingNutrients => '栄養素を計算中...';
-
-  @override
   String get nutrientsCalculated => '栄養素を計算しました';
-
-  @override
-  String nutrientsFailed(String error) {
-    return '栄養素の計算に失敗しました：$error';
-  }
-
-  @override
-  String get premiumFeature => 'プレミアム機能';
 
   @override
   String get exportCurrentCookbook => '現在のレシピ本をエクスポート';
@@ -2818,22 +1802,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exporting => 'エクスポート中...';
 
   @override
-  String get exportAllCookbooks => 'すべてのレシピ本をエクスポート';
-
-  @override
   String get importing => 'インポート中...';
-
-  @override
-  String get importFromJson => 'JSONからインポート';
-
-  @override
-  String get importFromJsonSubtitle => 'バックアップファイルを選択';
-
-  @override
-  String get aboutDescription => '美味しい食事を整理、計画、調理するための魔法のパートナー。';
-
-  @override
-  String get madeWithLove => '世界中の料理好きに❤️を込めて';
 
   @override
   String get resetAppWarning => 'すべてのレシピ、食事プラン、買い物リスト、設定が完全に削除されます。';
@@ -2854,55 +1823,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resetScopeLocal => 'ローカルデータ';
 
   @override
-  String get resetScopeCloud => 'クラウドデータ';
-
-  @override
   String get resetScopeAll => 'すべてのデータと設定';
-
-  @override
-  String get resetEverything => 'すべてリセット';
-
-  @override
-  String get resettingApp => 'リセット中...';
-
-  @override
-  String get appResetSuccess => 'アプリをリセットしました';
-
-  @override
-  String get resetFailed => 'リセットに失敗しました';
-
-  @override
-  String get successAdded => '正常に追加しました';
-
-  @override
-  String get selectToday => '今日を選択';
-
-  @override
-  String get selectTomorrow => '明日を選択';
-
-  @override
-  String get addedManually => '手動で追加';
-
-  @override
-  String get unknownRecipe => '不明なレシピ';
-
-  @override
-  String get shoppingListEmpty => '買い物リストが空です';
-
-  @override
-  String get shoppingListEmptyHint => '商品を追加するかレシピからインポートしてください';
-
-  @override
-  String get settingsKitchenBuddyActive => 'キッチンバディは料理の準備ができています！';
 
   @override
   String get shoppingCheckAll => 'すべてチェック';
 
   @override
   String get shoppingUncheckAll => 'チェックを外す';
-
-  @override
-  String get shoppingManageLists => 'リストを管理';
 
   @override
   String get shoppingNewList => '新しい買い物リスト';
@@ -2920,51 +1847,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shoppingDeleteList => 'リストを削除しますか？';
 
   @override
-  String get categoryProduce => '野菜・果物';
-
-  @override
-  String get categoryDairy => '乳製品';
-
-  @override
-  String get categoryMeat => '肉類';
-
-  @override
-  String get categoryBakery => 'ベーカリー';
-
-  @override
-  String get categoryFrozen => '冷凍食品';
-
-  @override
-  String get categoryBeverages => '飲み物';
-
-  @override
-  String get categoryPantry => '食料品';
-
-  @override
-  String get categorySpices => 'スパイス';
-
-  @override
-  String get categoryInternational => '輸入食品';
-
-  @override
-  String get categorySnacks => 'スナック';
-
-  @override
-  String get categoryOther => 'その他';
-
-  @override
-  String get from => 'から';
-
-  @override
-  String get deleted => '削除済み';
-
-  @override
-  String get currently => '現在';
-
-  @override
-  String get autoDetect => '自動検出';
-
-  @override
   String get category => 'カテゴリ';
 
   @override
@@ -2980,9 +1862,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagsSearchOrCreate => 'タグを検索または作成...';
 
   @override
-  String get tagsNoResults => 'タグが見つかりません';
-
-  @override
   String get color => 'カラー';
 
   @override
@@ -2993,12 +1872,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nutritionEmpty => '栄養データがありません';
-
-  @override
-  String get nutritionEmptyHint => 'レシピを編集して材料から栄養素を計算してください';
-
-  @override
-  String get scaled => 'スケール済み';
 
   @override
   String get nutritionCalculate => '栄養素を計算';
@@ -3027,16 +1900,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionIngredientBreakdown => '材料別内訳';
 
   @override
-  String get nutritionIngredientsMatched => '照合済み材料';
-
-  @override
   String nutritionMatchedCount(int matched, int total) {
     return '$total件中$matched件照合済み';
-  }
-
-  @override
-  String nutritionUncertainCount(int count) {
-    return '$count件を確認';
   }
 
   @override
@@ -3049,19 +1914,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionRecalculate => '再計算';
 
   @override
-  String get nutritionOverwriteTitle => '栄養データを上書きしますか？';
-
-  @override
-  String get nutritionOverwriteMessage => 'このレシピにはすでに栄養データがあります。再計算しますか？';
-
-  @override
   String get nutritionCalculated => '栄養素の計算が完了しました';
 
   @override
   String get nutritionSave => '栄養素を保存';
-
-  @override
-  String get nutritionSelectFood => 'USDA食品を選択';
 
   @override
   String get nutritionSearchFood => '食品を検索...';
@@ -3118,12 +1974,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionVitaminD => 'ビタミンD';
 
   @override
-  String get layoutInfoText => '栄養データは両方のレイアウトで表示されます。';
-
-  @override
-  String get settingsManageTagsSubtitle => 'タグの作成と整理';
-
-  @override
   String get nutritionTotal => '合計';
 
   @override
@@ -3175,57 +2025,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionMatchRate => '照合率';
 
   @override
-  String get allergySettingsTitle => 'アレルギー設定';
-
-  @override
-  String get allergyInfoText => 'アレルゲンを選択してください。Recipe Spellbookがレシピに含まれる場合に警告します。';
-
-  @override
-  String allergySelectedCount(int count) {
-    return '$count個のアレルゲンを選択中';
-  }
-
-  @override
-  String get allergySelectAll => 'すべて選択';
-
-  @override
   String get allergyClearAll => 'すべてクリア';
-
-  @override
-  String get allergyMajorTitle => '主要アレルゲン';
-
-  @override
-  String get allergyMajorSubtitle => 'FDA認定の食品アレルゲン';
 
   @override
   String get allergyAdditionalTitle => '追加アレルゲン';
 
   @override
-  String get allergyAdditionalSubtitle => 'その他の一般的な食物過敏症';
-
-  @override
-  String get allergyWillWarn => 'このアレルゲンについて警告されます';
-
-  @override
   String get allergyWarningTitle => '⚠️ アレルギー警告';
 
   @override
-  String get allergyWarningTitlePossible => '⚠️ アレルゲンの可能性';
-
-  @override
-  String get allergyContains => '含む：';
-
-  @override
-  String get allergyMayContain => '含む可能性：';
-
-  @override
-  String get allergyContainsAllergens => 'アレルゲンを含む';
-
-  @override
   String get allergyManageSettings => 'アレルギー設定を管理';
-
-  @override
-  String get allergyDetailsTitle => 'アレルゲン詳細';
 
   @override
   String get settingsAllergies => 'アレルギー';
@@ -3285,16 +2094,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionCopyFromAuto => '自動計算からコピー';
 
   @override
-  String get nutritionEstimatedDisclaimer => 'USDAデータに基づく推定値';
-
-  @override
   String get actionDiscard => '破棄';
 
   @override
   String get unsavedChangesTitle => '保存されていない変更';
-
-  @override
-  String get unsavedChangesMessage => '保存されていない変更があります。保存しますか？';
 
   @override
   String get tagsEmptyTitle => 'タグなし';
@@ -3329,12 +2132,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagsColorLabel => 'カラー';
 
   @override
-  String get settingsKitchenBuddyEnabled => 'コインを集めて相棒を着せ替えしよう！';
-
-  @override
-  String get settingsRecipeLayoutSubtitle => 'レシピ表示のカスタマイズ';
-
-  @override
   String get shareLink => 'リンク';
 
   @override
@@ -3344,28 +2141,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sharePrint => '印刷';
 
   @override
-  String get shareLinkDescription => 'リンクを共有して他の人がこのレシピを見られるようにします。';
-
-  @override
-  String get shareLinkNote => '受信者はRecipe Spellbookが必要か、ウェブで閲覧できます。';
-
-  @override
   String get shareCreatingDocument => 'ドキュメントを作成中...';
-
-  @override
-  String get editLayoutTitle => '編集レイアウト';
-
-  @override
-  String get editLayoutStacked => 'スタック';
-
-  @override
-  String get editLayoutTabbed => 'タブ';
-
-  @override
-  String get editLayoutStackedDesc => 'すべてのセクションをスクロールビューで';
-
-  @override
-  String get editLayoutTabbedDesc => '詳細、材料、手順を別々のタブで';
 
   @override
   String get tabDetails => '詳細';
@@ -3377,120 +2153,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tabInstructions => '手順';
 
   @override
-  String get stepImageAdd => '画像を追加';
-
-  @override
-  String get stepImageChange => '画像を変更';
-
-  @override
-  String get stepImageRemove => '画像を削除';
-
-  @override
-  String get stepTimer => 'タイマー';
-
-  @override
-  String stepTimerMinutes(int minutes) {
-    return '$minutes分';
-  }
-
-  @override
-  String get recipeAddToCookbook => 'レシピ本に追加';
-
-  @override
-  String get recipeMoveToTrash => 'ゴミ箱に移動';
-
-  @override
-  String get tagsEmpty => 'タグなし';
-
-  @override
   String get nutritionPerServingLabel => '1人分あたり';
 
   @override
   String get nutritionTotalLabel => 'レシピ全体';
 
   @override
-  String get trendingRecipes => '人気レシピ';
-
-  @override
-  String get addShortcut => 'Recipe Spellbookのショートカットを追加';
-
-  @override
-  String get addShortcutSubtitle => 'ジェスチャーでレシピをインポート';
-
-  @override
   String get importGuides => 'インポートガイドを読む';
-
-  @override
-  String get useOnDesktop => 'パソコンでRecipe Spellbookを使用';
 
   @override
   String get inviteFriends => '友だちを招待';
 
   @override
-  String get inviteFriendsTitle => 'Recipe Spellbookをシェア';
-
-  @override
-  String get inviteFriendsSubtitle => '友だちや家族を一緒に料理に招待しましょう！';
-
-  @override
-  String get shareApp => 'アプリをシェア';
-
-  @override
-  String get maybeLater => '後で';
-
-  @override
-  String get createAccount => 'アカウントを作成';
-
-  @override
-  String get upgradeToPremium => 'プレミアムにアップグレード';
-
-  @override
-  String get premiumSubtitle => '同期、無制限レシピなどをアンロック';
-
-  @override
-  String get leaderboards => 'ランキング';
-
-  @override
-  String get achievements => '実績';
-
-  @override
-  String get cookingStats => '調理統計';
-
-  @override
-  String get stepByStepGuides => 'ステップバイステップガイド';
-
-  @override
-  String get importGuidesSubtitle => 'お気に入りのアプリとサイトからのインポート方法を学ぶ';
-
-  @override
-  String get importFromOtherApps => '他のアプリからインポート';
-
-  @override
-  String get orderOnline => 'オンラインで注文';
-
-  @override
   String get helpTitle => 'ヘルプ';
 
   @override
-  String get navMenu => 'メニュー';
-
-  @override
-  String get mealPlanTitle => '私の食事プラン';
-
-  @override
   String get noRecipesYet => 'レシピがありません';
-
-  @override
-  String get breakfast => '朝食';
-
-  @override
-  String get lunch => '昼食';
-
-  @override
-  String get dinner => '夕食';
-
-  @override
-  String get snack => 'おやつ';
 
   @override
   String get allergenGluten => 'グルテン';
@@ -3556,31 +2234,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allergyWarningContains => '含む';
 
   @override
-  String get allergyDismissForRecipe => 'このレシピでは非表示';
-
-  @override
-  String get allergyDismissUndo => '元に戻す';
-
-  @override
-  String get allergyWarningDismissed => 'このレシピの警告を非表示にしました';
-
-  @override
   String get scaleCustom => 'カスタム';
 
   @override
-  String get scaleCustomTitle => 'カスタム倍率';
-
-  @override
-  String get scaleCustomHint => '数値を入力（例：¾は0.75、2½は2.5）';
-
-  @override
-  String get scaleApply => '適用';
-
-  @override
   String get addStep => 'ステップを追加';
-
-  @override
-  String get noInstructionsYet => '手順がありません';
 
   @override
   String get addFirstStep => '最初のステップを追加';
@@ -3589,16 +2246,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enterInstruction => '手順を入力...';
 
   @override
-  String get addStepImage => 'ステップに画像を追加';
-
-  @override
-  String get removeStep => 'ステップを削除';
-
-  @override
   String get plannerNoMeals => '食事が計画されていません';
-
-  @override
-  String get plannerAddMealHint => '＋をタップして食事を追加';
 
   @override
   String plannerMealAdded(String recipe, String mealType) {
@@ -3606,28 +2254,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get plannerShareMealPlan => '食事プランを共有';
-
-  @override
-  String get plannerAddWeekToShopping => '今週を買い物リストに追加';
-
-  @override
-  String get plannerClearWeek => '今週をクリア';
-
-  @override
-  String get plannerClearWeekConfirm => '今週の計画された食事がすべて削除されます。';
-
-  @override
   String get plannerWeekCleared => '今週をクリアしました';
 
   @override
-  String get plannerGoToToday => '今日に移動';
-
-  @override
   String get plannerAddAnother => '別の食事を追加';
-
-  @override
-  String get plannerSearchRecipes => 'レシピを検索...';
 
   @override
   String get mealTypeBreakfast => '朝食';
@@ -3658,9 +2288,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shoppingByRecipe => 'レシピ別';
 
   @override
-  String get shoppingUngrouped => 'グループなし';
-
-  @override
   String get shoppingOrderOnline => 'オンラインで注文';
 
   @override
@@ -3676,95 +2303,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shoppingAddedManually => '手動で追加';
 
   @override
-  String get shoppingEmptyList => 'リストが空です';
-
-  @override
-  String get shoppingEmptyHint => '＋をタップして商品を追加';
-
-  @override
   String get shoppingAddHint => 'Enterで追加、次を入力';
-
-  @override
-  String get categoryDeli => '惣菜・デリ';
-
-  @override
-  String get categoryBreakfast => '朝食・シリアル';
-
-  @override
-  String get categoryCanned => '缶詰・スープ';
-
-  @override
-  String get categoryCondiments => '調味料・ソース・スパイス';
-
-  @override
-  String get categoryAlcohol => 'ビール・ワイン・酒類';
-
-  @override
-  String get categoryBaby => 'ベビー用品';
-
-  @override
-  String get categoryBeauty => '美容・パーソナルケア';
-
-  @override
-  String get categoryHousehold => '日用品';
-
-  @override
-  String get categoryPet => 'ペット用品';
-
-  @override
-  String importFromPlatform(String platform) {
-    return '$platformからインポート';
-  }
-
-  @override
-  String importFromApp(String app) {
-    return '$appからインポート';
-  }
-
-  @override
-  String get helpAddingRecipes => 'レシピの追加';
-
-  @override
-  String get helpAddingRecipesDesc => '任意のレシピ本で＋をタップしてレシピを追加。';
-
-  @override
-  String get helpImporting => 'アプリからのインポート';
-
-  @override
-  String get helpImportingDesc => 'Instagram、TikTok、またはウェブサイトからレシピを共有。';
-
-  @override
-  String get helpMealPlanning => '食事計画';
-
-  @override
-  String get helpMealPlanningDesc => 'プランナータブをタップして週の食事を計画。';
-
-  @override
-  String get helpShopping => '買い物リスト';
-
-  @override
-  String get helpShoppingDesc => 'リストに材料を追加。商品は通路別に整理されます。';
-
-  @override
-  String get helpSyncing => '同期';
-
-  @override
-  String get helpSyncingDesc => 'クラウド同期は近日公開！';
-
-  @override
-  String get helpContactUs => 'お問い合わせ';
-
-  @override
-  String get helpContactUsDesc => 'ご質問はsupport@recipespellbook.appまで。';
 
   @override
   String get navCommunity => 'コミュニティ';
 
   @override
   String get navMore => 'その他';
-
-  @override
-  String get navComingSoon => '近日公開';
 
   @override
   String get keyCtrl => 'Ctrl';
@@ -3991,9 +2536,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeNothingPlanned => '予定なし';
 
   @override
-  String get homePlanAMeal => '食事を計画';
-
-  @override
   String get homeJumpBackIn => '続きから';
 
   @override
@@ -4027,12 +2569,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get groceriesButton => '買い物';
 
   @override
-  String get shareButton => '共有';
-
-  @override
-  String get scaleRecipeButton => 'スケール';
-
-  @override
   String get convertUnitsButton => '単位変換';
 
   @override
@@ -4060,18 +2596,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteRecipeConfirm => 'このレシピを削除してもよろしいですか？ゴミ箱に移動されます。';
 
   @override
-  String get addToShoppingListTitle => '買い物リストに追加';
-
-  @override
   String get viewList => 'リストを見る';
-
-  @override
-  String get selectItems => '商品を選択';
-
-  @override
-  String addToListCount(int count) {
-    return '$count個追加';
-  }
 
   @override
   String get yes => 'はい';
@@ -4086,13 +2611,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get delete => '削除';
 
   @override
-  String get save => '保存';
-
-  @override
   String get restore => '復元';
-
-  @override
-  String get unselectAll => '選択解除';
 
   @override
   String get deleteStep => 'ステップを削除';
@@ -4101,32 +2620,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteSteps => 'ステップを削除';
 
   @override
-  String get deleteStepConfirm => 'このステップを削除しますか？';
-
-  @override
-  String deleteStepsConfirm(int count) {
-    return '$countステップを削除しますか？';
-  }
-
-  @override
-  String stepSelected(int count) {
-    return '$count件選択';
-  }
-
-  @override
-  String get selectAllSteps => 'すべて選択';
-
-  @override
-  String get gradientBased => 'グラデーションベース';
-
-  @override
-  String get gradientBasedDescription => 'テーマのカラーグラデーション';
-
-  @override
   String get startCooking => '調理を始める';
-
-  @override
-  String get fontSizeLabel => '文字サイズ';
 
   @override
   String get krogerLoginDenied => 'Krogerログインが拒否されました。';
@@ -4292,9 +2786,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importFileUnreadable => 'そのファイルを読み込めませんでした。';
 
   @override
-  String get importPdfMobileOnly => 'PDFはモバイルアプリでのみ読み取れます。この端末では、レシピのテキストをコピーしてテキストとして貼り付けてください。';
-
-  @override
   String get importPdfScanMobileOnly => 'このPDFはスキャン（ページの画像）なので、モバイルアプリでしか読み取れません。この端末ではレシピの文章をコピーして「テキストを貼り付け」を使ってください。';
 
   @override
@@ -4305,11 +2796,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get productNotFound => '商品が見つかりません';
-
-  @override
-  String barcodeNotFound(String barcode) {
-    return 'バーコードの商品が見つかりません：\n$barcode';
-  }
 
   @override
   String get manualEntryHint => '商品名を手動で入力できます。';
@@ -4354,9 +2840,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scanAnother => '別のものをスキャン';
 
   @override
-  String get exportFormat => 'エクスポート形式';
-
-  @override
   String get gotIt => 'わかりました';
 
   @override
@@ -4366,31 +2849,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get today => '今日';
 
   @override
-  String get shareMealPlan => '食事プランを共有';
-
-  @override
   String get addWeekToShoppingList => '今週をリストに追加';
 
   @override
   String get clearThisWeek => '今週をクリアしますか？';
 
   @override
-  String get clearWeekWarning => '今週の計画された食事がすべて削除されます。';
-
-  @override
-  String get goToToday => '今日に移動';
-
-  @override
-  String get addAnotherMeal => '別の食事を追加';
-
-  @override
   String get meal => '食事';
-
-  @override
-  String get noMealsPlanned => '食事が計画されていません';
-
-  @override
-  String get tapToAddMeal => '＋をタップして追加';
 
   @override
   String get addMeal => '食事を追加';
@@ -4414,21 +2879,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shoppingListGenerator => '買い物リストジェネレーター';
-
-  @override
-  String reviewAndAdd(int count) {
-    return '確認して追加（$count個）';
-  }
-
-  @override
-  String addItemsToList(int count) {
-    return 'リストに$count個追加';
-  }
-
-  @override
-  String addedItemsToShoppingList(int count) {
-    return '買い物リストに$count個追加しました';
-  }
 
   @override
   String get createNewList => '新しいリストを作成';
@@ -4485,14 +2935,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get localNoCloudWarning => 'クラウド同期を利用していないため、復元できるバックアップはありません';
 
   @override
-  String permanentDeleteWarning(String scope) {
-    return '$scopeが完全に削除されます。この操作は取り消せません。';
-  }
-
-  @override
-  String get dataResetComplete => 'データをリセットしました';
-
-  @override
   String get noThanks => 'いいえ、結構です';
 
   @override
@@ -4501,40 +2943,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get yesAddThem => 'はい、追加する';
-
-  @override
   String get nutritionDisplay => '栄養表示';
 
   @override
   String get nutritionDisplaySubtitle => 'グラフスタイル、表示する栄養素';
 
   @override
-  String get storeIntegrations => 'ストア連携';
-
-  @override
-  String get instacart => 'Instacart';
-
-  @override
   String get kroger => 'Kroger';
 
   @override
   String get connected => '接続済み';
-
-  @override
-  String get setCustomApiKey => 'カスタムAPIキーを設定';
-
-  @override
-  String get useOwnInstacartKey => '独自のInstacart Connectキーを使用';
-
-  @override
-  String get instacartApiKey => 'Instacart APIキー';
-
-  @override
-  String get resetToDefaultKey => 'デフォルトキーにリセット';
-
-  @override
-  String get removeCustomKey => 'カスタムキーを削除';
 
   @override
   String get signInToKroger => 'Krogerにサインイン';
@@ -4552,9 +2970,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get disconnect => '切断';
 
   @override
-  String get apiKeySaved => 'APIキーを保存しました';
-
-  @override
   String get findYourKrogerStore => 'Krogerの店舗を探す';
 
   @override
@@ -4566,111 +2981,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get menuImportSubtitle => 'Instagram、TikTok、ウェブサイト...';
-
-  @override
-  String get menuSyncToMobile => 'モバイルに同期';
-
-  @override
-  String get menuSyncToDesktop => 'パソコンに同期';
-
-  @override
-  String get menuTransferToPhone => 'スマートフォンにデータ転送';
-
-  @override
-  String get menuTransferToDevice => '別のデバイスにデータ転送';
-
-  @override
-  String get menuProfile => 'プロフィール';
-
-  @override
-  String get menuProfileSubtitle => '統計と進捗を表示';
-
-  @override
-  String get menuAchievementsSubtitle => '報酬をアンロック';
-
-  @override
-  String get menuCosmetics => 'コスメティクス';
-
-  @override
-  String get menuCosmeticsSubtitle => '外観をカスタマイズ';
-
-  @override
-  String get menuLeaderboardsSubtitle => '他のユーザーと競争';
-
-  @override
-  String get menuBossBattles => 'ボス戦';
-
-  @override
-  String get menuBossBattlesSubtitle => '壮大な料理チャレンジ';
-
-  @override
-  String get menuImportRecipes => 'レシピをインポート';
-
-  @override
   String get menuHelpSupport => 'ヘルプ・サポート';
-
-  @override
-  String menuAppVersion(String version) {
-    return 'Recipe Spellbook v$version';
-  }
-
-  @override
-  String get menuShareApp => 'Recipe Spellbookをシェア';
-
-  @override
-  String get menuShareSubtitle => '友だちや家族を一緒に料理に招待しましょう！';
 
   @override
   String get menuShareMessage => 'Recipe Spellbookをぜひチェックしてみてください。最高のレシピアプリです！ https://recipespellbook.app/get';
 
   @override
   String get signIn => 'サインイン';
-
-  @override
-  String get helpFromWebsite => 'ウェブサイトから';
-
-  @override
-  String get helpFromWebsiteDesc => '任意のレシピ本で＋をタップして、レシピURLを貼り付けてください。';
-
-  @override
-  String get helpFromSocial => 'InstagramまたはTikTokから';
-
-  @override
-  String get helpFromSocialDesc => 'レシピ投稿のリンクをコピーして、＋をタップして貼り付けてください。';
-
-  @override
-  String get helpFromPhoto => '写真から';
-
-  @override
-  String get helpFromPhotoDesc => '本のレシピを写真に撮ってください。＋をタップして画像を選択。';
-
-  @override
-  String get helpFromPdf => 'PDFから';
-
-  @override
-  String get helpFromPdfDesc => '＋をタップしてファイルを選択してPDFをインポート。';
-
-  @override
-  String get helpFromText => 'テキストから';
-
-  @override
-  String get helpFromTextDesc => 'レシピのテキストをコピーして、＋をタップして貼り付け。';
-
-  @override
-  String get helpFromPaprika => 'Paprikaから';
-
-  @override
-  String get helpFromPaprikaDesc => 'Paprikaでエクスポートに移動してHTML形式を選択。';
-
-  @override
-  String get helpFromOtherApps => '他のアプリから';
-
-  @override
-  String get helpFromOtherAppsDesc => 'ほとんどのレシピアプリはHTMLまたはテキストでエクスポートできます。';
-
-  @override
-  String get helpCloudSync => 'クラウド同期';
 
   @override
   String get accountTitle => 'アカウント';
@@ -4682,12 +2999,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountSyncNow => '今すぐ同期';
 
   @override
-  String get accountIntegrations => '連携';
-
-  @override
-  String get accountDangerZone => '危険ゾーン';
-
-  @override
   String get purchasesRestored => '購入を正常に復元しました！';
 
   @override
@@ -4695,9 +3006,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreFailed => '復元に失敗しました。もう一度お試しください。';
-
-  @override
-  String get restorePurchasesLong => '購入を復元';
 
   @override
   String get cancelled => 'キャンセル済み';
@@ -4709,22 +3017,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get renews => '更新日';
 
   @override
-  String get plan => 'プラン';
-
-  @override
-  String get upgradeDescription => 'クラウド同期、スマートインポートなどをアンロック。';
-
-  @override
   String get syncDescription => 'デバイス間でレシピを同期します。';
 
   @override
-  String get sync => '同期';
-
-  @override
   String get signInToSync => '同期するにはサインイン';
-
-  @override
-  String get signInSyncDesc => 'レシピをバックアップし、複数のデバイスで同期し、プレミアム機能をアンロック。';
 
   @override
   String get continueWithGoogle => 'Googleで続ける';
@@ -4736,37 +3032,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signOut => 'サインアウト';
 
   @override
-  String get signOutQuestion => 'サインアウトしますか？';
-
-  @override
-  String get signOutDesc => 'レシピはこのデバイスに残ります。';
-
-  @override
   String get deleteAccount => 'アカウントを削除';
 
   @override
-  String get deleteAccountQuestion => 'アカウントを削除しますか？';
-
-  @override
-  String get deleteAccountDesc => 'アカウントとすべての同期データが完全に削除されます。\n\nローカルに保存されたレシピは削除されません。';
-
-  @override
-  String get deletePermanently => '完全に削除';
-
-  @override
   String get deleteAccountFailed => 'アカウントの削除に失敗しました。';
-
-  @override
-  String get signInToApp => 'Recipe Spellbookにサインイン';
-
-  @override
-  String get signInSyncLong => 'レシピを同期し、クラウドバックアップをアンロックし、Pro機能にアクセス。';
-
-  @override
-  String get recipesStayOnDevice => 'レシピはアカウントなしでもこのデバイスに残ります。';
-
-  @override
-  String get upgradeToPro => 'Proにアップグレード';
 
   @override
   String get affluentLabsPro => 'Affluent Labs Pro';
@@ -4788,29 +3057,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get manageSubscription => 'サブスクリプションを管理';
 
   @override
-  String get tierPremium => 'プレミアム';
-
-  @override
-  String get tierStandard => 'スタンダード';
-
-  @override
-  String get tierBasic => 'ベーシック';
-
-  @override
-  String get tierFree => '無料';
-
-  @override
-  String tierPlan(String tier) {
-    return '$tierプラン';
-  }
-
-  @override
-  String get upgradeArrow => 'アップグレード →';
-
-  @override
-  String get syncNow => '今すぐ同期';
-
-  @override
   String get syncing => '同期中...';
 
   @override
@@ -4819,16 +3065,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notYetSynced => 'まだ同期していません';
-
-  @override
-  String get cloudSyncSection => 'クラウド同期';
-
-  @override
   String get noRecipesPlannedThisWeek => '今週計画されたレシピがありません';
-
-  @override
-  String get todayBadge => '今日';
 
   @override
   String get noCourseAssigned => 'コースなし';
@@ -4844,17 +3081,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get greatJobOrganizing => 'よく整理されています！';
-
-  @override
-  String countOfTotal(int count, int total) {
-    return '$total件中$count件';
-  }
-
-  @override
-  String get tapToAssignCourse => 'タップしてコースを割り当て';
-
-  @override
-  String get tapToAssignCategory => 'タップしてカテゴリを割り当て';
 
   @override
   String deleteCountRecipes(int count) {
@@ -4881,16 +3107,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setCategory => 'カテゴリを設定';
-
-  @override
-  String courseSetForCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のレシピ',
-    );
-    return '$_temp0にコースを設定しました';
-  }
 
   @override
   String categorySetForCount(int count) {
@@ -4922,36 +3138,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bulkFavorite => 'お気に入り';
 
   @override
-  String get aiImportTitle => 'AIでインポート';
-
-  @override
   String get aiCopyPrompt => 'プロンプトをコピー';
 
   @override
-  String get aiCopyPromptSubtitle => 'これをChatGPT、Claude、Geminiなど任意のAIにレシピと一緒に貼り付けてください。';
-
-  @override
   String get aiCopied => 'コピーしました！';
-
-  @override
-  String get aiCopyToClipboard => 'プロンプトをコピー';
-
-  @override
-  String get aiPreviewPrompt => 'プロンプトをプレビュー';
-
-  @override
-  String get aiPasteOutput => 'AI出力を貼り付け';
-
-  @override
-  String get aiPasteSubtitle => 'AIのJSONを貼り付けるか.jsonファイルをインポートしてください。';
-
-  @override
-  String get aiPasteFirst => '最初にJSONを貼り付けるか読み込んでください。';
-
-  @override
-  String aiFailedReadFile(String error) {
-    return 'ファイルの読み込みに失敗しました：$error';
-  }
 
   @override
   String get aiUntitledRecipe => '無題のレシピ';
@@ -4961,9 +3151,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiImportToCookbook => 'レシピ本にインポート';
-
-  @override
-  String get aiImportSuccess => 'レシピのインポートに成功しました！';
 
   @override
   String aiImportedInto(int count, String cookbook) {
@@ -4980,31 +3167,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiNoCookbook => 'インポート先のレシピ本がありません。先にレシピ本を追加してください。';
 
   @override
-  String get aiPreviewImport => 'プレビューしてインポート';
-
-  @override
-  String get aiPromptCopied => 'プロンプトをコピーしました！レシピと一緒に任意のAIに貼り付けてください。';
-
-  @override
   String get aiLoadJsonFile => '.jsonファイルを読み込む';
 
   @override
-  String get aiPaste => '貼り付け';
-
-  @override
   String get aiTipsTitle => 'ヒント';
-
-  @override
-  String get aiTip1 => 'ChatGPT、Claude、Gemini、Copilotなど任意のAIで動作';
-
-  @override
-  String get aiTip2 => 'レシピの写真を撮ってプロンプトと一緒に貼り付けることもできます';
-
-  @override
-  String get aiTip3 => 'AIは手書き、印刷、またはウェブのレシピを変換します';
-
-  @override
-  String get aiTip4 => 'JSONにエラーがある場合は、AIに修正を依頼してください';
 
   @override
   String aiServingsLabel(int count) {
@@ -5047,44 +3213,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allWarningsRestored => 'すべての警告を復元しました';
 
   @override
-  String dismissedWarnings(int count) {
-    return '$count件非表示';
-  }
-
-  @override
   String get restoringPurchases => '購入を復元中...';
-
-  @override
-  String get restorePurchases => '復元';
-
-  @override
-  String get compareAllPlans => 'すべてのプランを比較';
-
-  @override
-  String get oneTimeTab => '一回払い';
-
-  @override
-  String get payOnceKeepForever => '一度払えばずっと使える';
-
-  @override
-  String get cloudSyncFreeTrial => '1週間無料でお試し';
-
-  @override
-  String get cloudSyncFeature => 'Cloud Sync';
-
-  @override
-  String get cloudSyncFamilyFeature => 'Cloud Sync+';
 
   @override
   String get unableToLoadProducts => '製品を読み込めません。';
 
   @override
   String get noOfferingsAvailable => '利用可能なオファーがありません。';
-
-  @override
-  String purchaseFailed(String error) {
-    return '購入に失敗しました：$error';
-  }
 
   @override
   String get hintProductExample => '例：有機トマトソース';
@@ -5108,25 +3243,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get removeImage => '画像を削除';
 
   @override
-  String get tipsPlaceholder => 'ヒント、バリエーション、保存方法...';
-
-  @override
   String get totalCalories => '合計カロリー';
 
   @override
   String get caloriesPerServing => 'カロリー/人分';
 
   @override
-  String get totalNutrition => '合計';
-
-  @override
   String get linkRecipe => 'レシピをリンク';
-
-  @override
-  String get addIngredient => '材料を追加';
-
-  @override
-  String get searchRecipesToLink => 'リンクするレシピを検索...';
 
   @override
   String linkToIngredient(String name) {
@@ -5137,14 +3260,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String errorSavingRecipe(String error) {
     return '保存エラー：$error';
   }
-
-  @override
-  String deleteSelectedCount(int count) {
-    return '$count件削除';
-  }
-
-  @override
-  String get takeAPhoto => '写真を撮る';
 
   @override
   String get defaultLabel => 'デフォルト';
@@ -5159,113 +3274,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get badgePinned => '固定';
 
   @override
-  String get badgeRecentlyViewed => '最近見た';
-
-  @override
-  String get displayOptions => '表示オプション';
-
-  @override
-  String get showMealPlan => '食事プランを表示';
-
-  @override
-  String get showMealPlanSubtitle => '今日の計画されたレシピを表示';
-
-  @override
-  String get showPinnedRecipes => '固定レシピを表示';
-
-  @override
-  String get showPinnedSubtitle => '固定レシピを表示';
-
-  @override
-  String get showRecentHistory => '最近の履歴を表示';
-
-  @override
-  String get showRecentSubtitle => '最近見たレシピを表示';
-
-  @override
-  String versionLabel(String version) {
-    return 'バージョン $version';
-  }
-
-  @override
-  String get measurementsUS => 'カップ、スプーン、オンス、°F';
-
-  @override
-  String get measurementsMetric => 'ミリリットル、グラム、°C';
-
-  @override
-  String defaultRecipesImported(int count) {
-    return '$count件のデフォルトレシピをインポートしました！';
-  }
-
-  @override
-  String get shoppingListGeneratorTitle => '買い物リストジェネレーター';
-
-  @override
-  String get exitShoppingListGeneratorQuestion => 'ジェネレーターを終了しますか？';
-
-  @override
   String reviewAndAddItems(int count) {
     return '確認して追加（$count個）';
   }
-
-  @override
-  String addedTotalItemsToList(int count) {
-    return 'リストに$count個追加しました';
-  }
-
-  @override
-  String scaleMultiplier(String scale) {
-    return '$scale倍';
-  }
-
-  @override
-  String get printIngredients => '材料';
-
-  @override
-  String get printInstructions => '手順';
-
-  @override
-  String get printNotes => 'メモ';
-
-  @override
-  String printPrep(int minutes) {
-    return '準備：$minutes分';
-  }
-
-  @override
-  String printCook(int minutes) {
-    return '調理：$minutes分';
-  }
-
-  @override
-  String get printFooter => 'Recipe Spellbookより印刷';
-
-  @override
-  String printPage(int current, int total) {
-    return '$current/$totalページ';
-  }
-
-  @override
-  String get menuNavigation => 'ナビゲーション';
-
-  @override
-  String get menuImport => 'インポート';
-
-  @override
-  String get menuKitchenBuddyMode => 'キッチンバディ';
-
-  @override
-  String get menuSocial => 'ソーシャル';
-
-  @override
-  String get menuApp => 'アプリ';
-
-  @override
-  String get historyCount => '履歴件数';
-
-  @override
-  String get historyCountSubtitle => '表示する最近のレシピの最大数';
 
   @override
   String get restoreAllWarningsDesc => 'これによりすべてのレシピのアレルギー警告が再有効化されます。';
@@ -5275,12 +3286,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get signInForPurchaseDesc => '購入前にアカウントが必要です。';
-
-  @override
-  String get menuAchievements => '実績';
-
-  @override
-  String get menuLeaderboards => 'ランキング';
 
   @override
   String get requiresPremium => 'プレミアムが必要です';
@@ -5336,18 +3341,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signInDescription => 'レシピを保存し、複数のデバイスで同期。';
 
   @override
-  String get signOutConfirmTitle => 'サインアウトしますか？';
-
-  @override
-  String get signOutConfirmMessage => 'レシピはこのデバイスに残ります。';
-
-  @override
-  String get deleteAccountConfirmTitle => 'アカウントを削除しますか？';
-
-  @override
-  String get deleteAccountConfirmMessage => 'アカウントが完全に削除されます。\n\nローカルレシピは削除されません。';
-
-  @override
   String planLabel(String label) {
     return '$labelプラン';
   }
@@ -5358,104 +3351,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String recipesMovedToTrash(int count) {
-    return '$count件のレシピをゴミ箱に移動しました';
-  }
-
-  @override
   String recipesFavorited(int count) {
     return '$count件のレシピをお気に入りに追加しました';
   }
 
   @override
-  String get upgradeRecipeSpellbook => 'Recipe Spellbookをアップグレード';
-
-  @override
-  String get choosePlanSubtitle => 'あなたのキッチンに合ったプランを選んでください';
-
-  @override
-  String get bestValue => 'ベストバリュー';
-
-  @override
-  String get save16Badge => '16%節約';
-
-  @override
-  String get monthly => '月払い';
-
-  @override
   String get signInRequiredBeforePurchase => '購入前にサインインが必要です';
 
   @override
-  String get terms => '利用規約';
-
-  @override
-  String get privacy => 'プライバシー';
-
-  @override
-  String get comparePlans => 'プランを比較';
-
-  @override
-  String get featureCloudSyncPersonal => 'クラウド同期（個人）';
-
-  @override
-  String get featurePhotosOnSteps => 'ステップに写真';
-
-  @override
-  String get featureCloudStorageLimited => 'クラウドストレージ：制限あり';
-
-  @override
-  String get featureFamilySharing5 => 'ファミリー共有（30名）';
-
-  @override
-  String get featureCloudStorage => 'クラウドストレージ';
-
-  @override
-  String get featureSharedLists => '共有買い物リスト';
-
-  @override
-  String get featureSharedCookbooks => '共有レシピ本';
-
-  @override
-  String get featureSharedMealPlan => '共有食事プラン';
-
-  @override
-  String get featureAutoBackups => '自動バックアップ';
-
-  @override
-  String get featureFamilySharing10 => 'ファミリー共有（10名）';
-
-  @override
-  String get featurePrioritySync => '優先同期';
-
-  @override
-  String get featureFutureAdvanced => '将来の高度な機能を含む';
-
-  @override
-  String get tierCloudSync => 'Cloud\nSync';
-
-  @override
-  String get tierCloudSyncPlus => 'Cloud\nSync+';
-
-  @override
-  String get comparePrice => '価格';
-
-  @override
-  String get compareDeviceTransfer => 'デバイス転送';
-
-  @override
-  String get qrCode => 'QRコード';
-
-  @override
-  String get cloud => 'クラウド';
-
-  @override
-  String get comparePhotoStorage => '写真ストレージ';
-
-  @override
   String get compareStepPhotos => 'ステップ写真';
-
-  @override
-  String get compareFamilySharing => 'ファミリー共有';
 
   @override
   String get compareSharedLists => '共有リスト';
@@ -5470,28 +3374,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get compareBackups => 'バックアップ';
 
   @override
-  String get compareCloudStorage => 'クラウドストレージ';
-
-  @override
-  String get compareCloudStorageBasic => 'ベーシック';
-
-  @override
-  String get compareCloudStorageStandard => 'スタンダード';
-
-  @override
-  String get compareCloudStorageExtended => '拡張';
-
-  @override
-  String get printOf => '/';
-
-  @override
   String get printRecipe => '印刷';
-
-  @override
-  String get stackedLayout => 'スタックレイアウト';
-
-  @override
-  String get tabbedLayout => 'タブレイアウト';
 
   @override
   String get printLabelIngredients => '材料';
@@ -5536,9 +3419,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get learnMore => '詳細を見る';
 
   @override
-  String get retry => '再試行';
-
-  @override
   String get upgrade => 'アップグレード';
 
   @override
@@ -5548,21 +3428,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mealTypeDessert => 'デザート';
 
   @override
-  String get noContentToSave => '保存するコンテンツがありません';
-
-  @override
-  String get recipeSaved => 'レシピを保存しました！';
-
-  @override
   String get qrScanningMobileOnly => 'QRスキャンはモバイルのみ利用可能です。';
-
-  @override
-  String get communityComingSoon => 'コミュニティ機能は近日公開！';
-
-  @override
-  String somethingWentWrong(String error) {
-    return 'エラーが発生しました：$error';
-  }
 
   @override
   String starterRecipesAdded(int count) {
@@ -5585,9 +3451,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addDayToShoppingList => '今日をリストに追加';
-
-  @override
-  String get sendDayToShoppingList => '今日をリストに送る';
 
   @override
   String get sectionSchedule => 'スケジュール';
@@ -5643,9 +3506,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerMoveToDate => '別の日に移動';
 
   @override
-  String get weekStartsOn => '週の始まり';
-
-  @override
   String get monday => '月曜日';
 
   @override
@@ -5667,58 +3527,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSurpriseMe => '「おまかせ」カードを表示';
 
   @override
-  String get settingsSurpriseMeSubtitle => 'ホーム画面にレシピ提案カードを表示';
-
-  @override
   String get settingsNotifications => '通知';
 
   @override
-  String get settingsNotifCooking => '料理リマインダー';
-
-  @override
-  String get settingsNotifCookingSubtitle => '食事計画のアラートと料理リマインダー';
-
-  @override
   String get settingsNotifCommunity => 'コミュニティ更新';
-
-  @override
-  String get settingsNotifCommunitySubtitle => 'あなたのレシピへのダウンロード、評価、コメント';
-
-  @override
-  String get settingsNotifAchievements => '実績';
-
-  @override
-  String get settingsNotifAchievementsSubtitle => '実績解除とマイルストーンアラート';
-
-  @override
-  String get settingsNotifBuddy => 'バディのリマインダー';
-
-  @override
-  String get settingsNotifBuddySubtitle => 'キッチンバディの連続ログインとコインボーナス';
-
-  @override
-  String get settingsNotifManagePreferences => '通知設定を管理';
 
   @override
   String get settingsNotifNewDownloads => '新しいダウンロード';
 
   @override
   String get settingsNotifNewDownloadsSubtitle => '公開したレシピを誰かがダウンロードした時';
-
-  @override
-  String get settingsNotifRatingUpdates => '評価の更新';
-
-  @override
-  String get settingsNotifRatingUpdatesSubtitle => '公開したレシピに新しい評価がついた時';
-
-  @override
-  String get settingsNotifComments => 'コメント';
-
-  @override
-  String get settingsNotifCommentsSubtitle => 'レシピに誰かがコメントした時';
-
-  @override
-  String get settingsNotifSyncNote => '通知設定はアカウントと同期されます。';
 
   @override
   String get tuesday => '火曜日';
@@ -5748,18 +3566,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String shoppingAddError(String message) {
-    return 'エラー：$message';
-  }
-
-  @override
   String get editCookbook => 'レシピ本を編集';
 
   @override
   String get newCookbook => '新しいレシピ本';
-
-  @override
-  String get tapToAddCoverImage => 'タップしてカバー画像を追加';
 
   @override
   String get cookbookDescriptionLabel => '説明';
@@ -5813,28 +3623,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareCookbook => 'レシピ本を共有';
 
   @override
-  String get cookbookEmpty => 'このレシピ本には共有するレシピがありません';
-
-  @override
-  String get recipes => 'レシピ';
-
-  @override
-  String get sendSuggestion => '提案を送る';
-
-  @override
-  String get sendSuggestionSubtitle => 'Recipe Spellbookの改善にご協力ください';
-
-  @override
-  String get reportBug => 'バグを報告';
-
-  @override
-  String get reportBugSubtitle => 'うまく動作しないことがありますか？';
-
-  @override
   String get joinDiscord => 'Discordに参加';
-
-  @override
-  String get joinDiscordSubtitle => 'サポートを受けてレシピを共有';
 
   @override
   String get mealTypeAppetizer => '前菜';
@@ -5873,16 +3662,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutPrivacyPolicy => 'プライバシーポリシー';
 
   @override
-  String get aboutPrivacyPolicySub => 'データの取り扱い方';
-
-  @override
   String get aboutTermsOfService => '利用規約';
-
-  @override
-  String get aboutTermsOfServiceSub => '利用条件';
-
-  @override
-  String get aboutCommunity => 'コミュニティ';
 
   @override
   String get aboutCommunitySub => 'Discordサーバーに参加';
@@ -5891,25 +3671,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutReportBug => 'バグを報告';
 
   @override
-  String get aboutReportBugSub => 'アプリの改善にご協力ください';
-
-  @override
   String get aboutRateApp => 'アプリを評価';
-
-  @override
-  String get aboutRateAppSub => 'ストアにレビューを残す';
 
   @override
   String get aboutLicenses => 'オープンソースライセンス';
 
   @override
-  String get aboutLicensesSub => '使用しているサードパーティソフトウェア';
-
-  @override
   String get sortOrder => '並び順';
-
-  @override
-  String get ingredientAddHeader => '見出しを追加';
 
   @override
   String get saveAsRecipe => 'レシピとして保存';
@@ -5936,15 +3704,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportCourses => 'カスタムコース';
 
   @override
-  String get createRecipeManually => 'またはレシピを手動で作成';
-
-  @override
-  String get transferYourRecipes => 'レシピを転送';
-
-  @override
-  String get transferUpgradeBanner => '自動同期をご希望ですか？プレミアムにアップグレードしてすべてのデバイスでクラウド同期。';
-
-  @override
   String get transferCodeLength => 'コードは6文字でなければなりません';
 
   @override
@@ -5960,19 +3719,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transferItemShoppingLists => '買い物リスト';
 
   @override
-  String get transferItemSettings => 'アプリ設定';
-
-  @override
-  String get transferItemAccount => 'アカウントサインイン（送信者がログインしている場合）';
-
-  @override
   String get codeCopied => 'コードをコピーしました！';
 
   @override
   String get transferTitle => 'データ転送';
-
-  @override
-  String get transferReceiveSubtitle => '送信デバイスのコードを入力するかQRをスキャン';
 
   @override
   String get transferPreparing => 'データを準備中...';
@@ -6085,40 +3835,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transferPointCamera => '送信デバイスのQRコードにカメラを向けてください';
 
   @override
-  String get labelPrepMin => '準備（分）';
-
-  @override
-  String get labelCookMin => '調理（分）';
-
-  @override
-  String get labelTotalCal => '合計カロリー';
-
-  @override
-  String get labelCalPerServing => 'カロリー/1人分';
-
-  @override
   String get tooltipViewSize => '表示サイズ';
-
-  @override
-  String get pantryClearTitle => 'パントリーをクリアしますか？';
 
   @override
   String get pantryAddHint => 'パントリーに商品を追加...';
 
   @override
-  String get pantryAddStaples => 'すべての定番を追加';
-
-  @override
   String get pantrySearchHint => 'パントリーを検索...';
-
-  @override
-  String get settingsRecipesShopping => 'レシピと買い物';
-
-  @override
-  String get settingsAdvanced => '詳細設定';
-
-  @override
-  String get settingsAdvancedSubtitle => 'タグ、コース、カテゴリなど';
 
   @override
   String get settingsRestoreDefaults => 'スターターレシピを復元';
@@ -6136,19 +3859,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDeleteDataSubtitle => 'アプリまたはクラウドデータを消去';
 
   @override
-  String get settingsUpgradeSubtitle => 'クラウド同期、写真など';
-
-  @override
   String get settingsTextSizeSubtitle => 'アプリ全体のテキストサイズを調整';
 
   @override
-  String get settingsGoogleOrApple => 'GoogleまたはApple';
-
-  @override
   String get alwaysVisible => '常に表示';
-
-  @override
-  String get chartNumbers => '数字';
 
   @override
   String get chartDonut => 'ドーナツ';
@@ -6163,9 +3877,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionCustomScale => 'カスタムスケール';
 
   @override
-  String get nutritionScaleLabel => '倍率';
-
-  @override
   String get nutritionScaleHint => '例：0.5、1.5、3.0';
 
   @override
@@ -6176,9 +3887,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get calAbbrev => 'kcal';
-
-  @override
-  String get nutritionServingSizeHint => '例：1カップ、100g';
 
   @override
   String get shoppingExportList => 'リストをエクスポート';
@@ -6259,31 +3967,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mealPlanThisWeekend => '今週末';
 
   @override
-  String get menuKitchenBuddy => 'キッチンバディ';
-
-  @override
-  String get menuTools => 'ツール';
-
-  @override
-  String get menuSupport => 'サポート';
-
-  @override
-  String get menuHowCanWeHelp => 'お手伝いしましょうか？';
-
-  @override
-  String get menuGetInTouch => 'お問い合わせやガイドの閲覧。';
-
-  @override
   String get menuVisitWebsite => 'ウェブサイトを見る';
-
-  @override
-  String get feedbackTitleLabel => 'タイトル';
-
-  @override
-  String get feedbackDetailsLabel => '詳細';
-
-  @override
-  String get feedbackDescriptionLabel => '説明';
 
   @override
   String get menuSigningIn => 'サインイン中…';
@@ -6295,9 +3979,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagsSave => 'タグを保存';
 
   @override
-  String get recipeFieldCategories => 'カテゴリ';
-
-  @override
   String get selectCategories => 'カテゴリを選択';
 
   @override
@@ -6307,34 +3988,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noMatchesFound => '一致するものが見つかりません';
 
   @override
-  String get taxonomyAddCategoryNew => '新しいカテゴリとして追加';
-
-  @override
-  String get ingredientSubstitutionsTitle => '食材の代替品';
-
-  @override
   String get ingredientSubstitutionsSearch => '食材を検索...';
 
   @override
   String get ingredientSubstitutionsSearchAll => 'すべての代替品を検索';
-
-  @override
-  String get ingredientName => '食材名';
-
-  @override
-  String get ingredientNameHint => '例：ターメリック、タヒニ、味噌';
-
-  @override
-  String get ingredientBulkHint => '1行に1つの食材を入力：\n\n小麦粉2カップ\n塩小さじ1\n卵3個';
-
-  @override
-  String get viewPlans => 'プランを見る';
-
-  @override
-  String get renewsLabel => '更新日';
-
-  @override
-  String get upgradeToProUnlock => 'Proにアップグレードしてアンロック';
 
   @override
   String get kitchenBuddyTitle => 'キッチンバディ';
@@ -6428,39 +4085,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textSizeExtraLarge => '特大';
 
   @override
-  String get resetDataClearedDesc => 'すべてのデータが正常にクリアされました。\n\nデフォルトのスターターレシピ10件をインポートしますか？';
-
-  @override
-  String get yesImport => 'はい、インポート';
-
-  @override
-  String get importingDefaultRecipes => 'デフォルトレシピをインポート中...';
-
-  @override
-  String get checking => '確認中...';
-
-  @override
-  String get connectedTapToManage => '接続済み • タップして管理';
-
-  @override
-  String get notConnected => '未接続';
-
-  @override
-  String get tapToSignIn => 'タップしてサインイン';
-
-  @override
-  String get noneSelected => '未選択';
-
-  @override
-  String get partialBackup => '部分バックアップ';
-
-  @override
-  String get settingsShopping => '買い物と計画';
-
-  @override
-  String get settingsManage => '管理';
-
-  @override
   String get manageTags => 'タグを管理';
 
   @override
@@ -6483,9 +4107,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get communityMyPublications => 'マイ出版物';
-
-  @override
-  String get communitySearchCookbooks => 'レシピ本を検索...';
 
   @override
   String get communitySortRecent => '新着';
@@ -6511,16 +4132,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityPublish => '公開';
 
   @override
-  String communityByPublisher(String name) {
-    return '$name作';
-  }
-
-  @override
-  String communityRecipeCount(int count) {
-    return '$count件のレシピ';
-  }
-
-  @override
   String get communityPublishCookbook => 'レシピ本を公開';
 
   @override
@@ -6536,36 +4147,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityNoCookbooksToPublish => '公開するレシピ本がありません';
 
   @override
-  String get communityPublishInfo => 'レシピ本には公開に5件以上のレシピが必要です。レシピはスナップショットとして共有され、更新は同期されません。';
-
-  @override
-  String get communitySelectCookbook => '公開するレシピ本を選択';
-
-  @override
   String communityNeedMinRecipes(int count) {
     return '公開には5件以上のレシピが必要です（現在$count件）';
   }
 
   @override
-  String get communityPublishConfirmTitle => 'コミュニティに公開しますか？';
-
-  @override
-  String communityPublishConfirmMessage(String name, int count) {
-    return '「$name」（$count件のレシピ）が公開されます。誰でも閲覧・ダウンロードできます。\n\nいつでも公開を取り消せます。';
-  }
-
-  @override
-  String communityPublishSuccess(String name) {
-    return '「$name」をコミュニティに公開しました！';
-  }
-
-  @override
   String get communityPublishFailed => '公開に失敗しました';
-
-  @override
-  String communityRecipeCountNeedMore(int count) {
-    return '$count件のレシピ（5件以上必要）';
-  }
 
   @override
   String get communityNoPublicationsYet => 'まだ出版物がありません';
@@ -6577,28 +4164,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityUnpublish => '公開を取り消す';
 
   @override
-  String get communityUnpublishConfirmTitle => '公開を取り消しますか？';
-
-  @override
-  String communityUnpublishConfirmMessage(String title) {
-    return '「$title」をコミュニティから削除しますか？すでにダウンロードした人のコピーは残ります。';
-  }
-
-  @override
   String communityUnpublishSuccess(String title) {
     return '「$title」の公開を取り消しました';
   }
 
   @override
   String get communityUnpublishFailed => '公開取り消しに失敗しました';
-
-  @override
-  String get communityRemovedByModeration => 'モデレーションにより削除されました';
-
-  @override
-  String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount件のレシピ、$downloadCountダウンロード、$timeAgo';
-  }
 
   @override
   String get communityPublicationNotFound => '出版物が見つかりません';
@@ -6622,9 +4193,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityReportOther => 'その他';
 
   @override
-  String get communityReportSuccess => '報告を送信しました。ありがとうございます！';
-
-  @override
   String get communitySignInToReport => 'コンテンツを報告するにはサインイン';
 
   @override
@@ -6634,22 +4202,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String communityDownloadSuccess(String title, int count) {
     return '「$title」をダウンロード, $count件のレシピを追加！';
   }
-
-  @override
-  String communityDownloadFailedError(String error) {
-    return 'ダウンロードに失敗しました：$error';
-  }
-
-  @override
-  String communityDownloadCount(int count) {
-    return '$countダウンロード';
-  }
-
-  @override
-  String get communityDownloading => 'ダウンロード中...';
-
-  @override
-  String get communityDownloadToMyCookbooks => 'マイレシピ本にダウンロード';
 
   @override
   String communityPrepTime(int minutes) {
@@ -6702,12 +4254,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savingLabel => '保存中...';
 
   @override
-  String get emptyHeader => '（空の見出し）';
-
-  @override
-  String get emptyIngredient => '（空の材料）';
-
-  @override
   String get recipeUpdated => 'レシピを更新しました！';
 
   @override
@@ -6753,9 +4299,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get instructionsAddStepsGuide => 'レシピのガイドとなるステップを追加';
 
   @override
-  String get pinchToZoomPreview => 'ピンチでズーム。写真の仕上がりプレビュー';
-
-  @override
   String ingredientCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6771,12 +4314,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ingredientTip => 'ヒント：1行に1つの材料を入力してください。各材料の後にEnterを押してください。';
-
-  @override
-  String get cookbookEditSubtitle => '名前変更、カバー写真';
-
-  @override
-  String get shareCookbookSubtitle => 'リンク、ファミリー、またはコミュニティ';
 
   @override
   String shareNamedCookbook(String name) {
@@ -6839,22 +4376,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get upgradeButton => 'アップグレード';
 
   @override
-  String publishMinRecipes(int count) {
-    return '公開には10件以上のレシピが必要です（現在$count件）';
-  }
-
-  @override
-  String get publishConfirmTitle => 'コミュニティに投稿しますか？';
-
-  @override
-  String publishConfirmMessage(String name, int count) {
-    return '「$name」（$count件のレシピ）が公開されます。誰でも閲覧・ダウンロードできます。\n\nコミュニティ → マイ出版物からいつでも削除できます。';
-  }
-
-  @override
-  String get publishButton => '公開';
-
-  @override
   String get selectCourse => 'コースを選択';
 
   @override
@@ -6895,11 +4416,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importingRecipe => 'レシピをインポート中…';
 
   @override
-  String errorWithMessage(String message) {
-    return 'エラー：$message';
-  }
-
-  @override
   String get minutesPrepSuffix => '分準備';
 
   @override
@@ -6917,9 +4433,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get familyCopyLink => 'リンクをコピー';
 
   @override
-  String get familyCreate => 'ファミリーを作成';
-
-  @override
   String get familyCreateFailed => 'ファミリーの作成に失敗しました';
 
   @override
@@ -6932,28 +4445,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get familyDelete => 'ファミリーを削除';
 
   @override
-  String get familyDeleteConfirm => 'このファミリーを削除してもよろしいですか？すべてのメンバーが削除されます。';
-
-  @override
   String get familyDeleted => 'ファミリーを削除しました';
-
-  @override
-  String get familyEnterInviteCode => '招待コードを入力';
 
   @override
   String get familyInvite => 'メンバーを招待';
 
   @override
-  String get familyJoinAction => '参加';
-
-  @override
   String get familyJoinFailed => 'ファミリーへの参加に失敗しました';
-
-  @override
-  String get familyJoinTitle => 'ファミリーに参加';
-
-  @override
-  String get familyJoinWithCode => 'コードで参加';
 
   @override
   String familyJoined(String familyName) {
@@ -6965,9 +4463,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get familyLeaveAction => '脱退';
-
-  @override
-  String get familyLeaveConfirm => 'このファミリーを脱退してもよろしいですか？';
 
   @override
   String get familyLeft => 'ファミリーを脱退しました';
@@ -6998,18 +4493,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get familyNewCodeGenerated => '新しい招待コードを生成しました';
 
   @override
-  String get familyOwner => 'オーナー';
-
-  @override
   String get familyRegenerateCode => 'コードを再生成';
 
   @override
   String get familyRemoveMember => 'メンバーを削除';
-
-  @override
-  String familyRemoveMemberConfirm(String displayName) {
-    return '$displayNameをファミリーから削除しますか？';
-  }
 
   @override
   String get familyRename => 'ファミリー名を変更';
@@ -7057,19 +4544,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get integrationsConnectedManage => '接続済み：タップして管理';
 
   @override
-  String get integrationsNotConnected => '未接続';
-
-  @override
   String get integrationsTapToSignIn => 'タップしてサインイン';
 
   @override
   String get nutritionCalculateFromEdit => '編集画面から計算';
-
-  @override
-  String get nutritionCaloriesAlwaysShow => '常にカロリーを表示';
-
-  @override
-  String get nutritionChartStyle => 'チャートスタイル';
 
   @override
   String get nutritionResetDefaults => 'デフォルトに戻す';
@@ -7081,35 +4559,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutritionTapToCalculate => 'タップして栄養素を計算';
 
   @override
-  String get nutritionVisibleNutrients => '表示する栄養素';
-
-  @override
-  String pantryAddedStaples(int count) {
-    return 'パントリーに$count個の定番を追加しました';
-  }
-
-  @override
-  String get pantryClearAll => 'すべてクリア';
-
-  @override
-  String get pantryClearMessage => 'パントリーからすべての商品を削除しますか？';
-
-  @override
-  String get pantryCommonStaples => '一般的な定番';
-
-  @override
-  String get pantryEmpty => 'パントリーが空です';
-
-  @override
-  String get pantryEmptySubtitle => '常備している商品を追加してください';
-
-  @override
   String get pantryInfoMessage => 'パントリーの商品は、レシピの材料を追加する際に買い物リストから除外されます。';
-
-  @override
-  String pantryItemCount(int count) {
-    return '$count個の商品';
-  }
 
   @override
   String get mealPlanAddTitle => '食事プランに追加';
@@ -7223,16 +4673,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String countPhotos(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count枚の写真',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String durationPrep(String duration) {
     return '準備 $duration';
   }
@@ -7260,17 +4700,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get previewSavedRecipe => '保存済み';
 
   @override
-  String cookbookDownloadAll(int count) {
-    return '全$count件のレシピをダウンロード';
-  }
-
-  @override
-  String get cookbookChooseRecipes => 'レシピを選ぶ';
-
-  @override
-  String get cookbookInside => 'このレシピ本の内容';
-
-  @override
   String cookbookSize(String size) {
     return '$size MB';
   }
@@ -7288,9 +4717,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get publicationPushUpdate => '更新を公開';
-
-  @override
-  String get publicationChanged => '変更あり';
 
   @override
   String publicationsChangedCount(int count) {
@@ -7403,23 +4829,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get publicationNotRated => '評価なし';
 
   @override
-  String get publicationStatRecipes => 'レシピ';
-
-  @override
-  String get publicationStatSaves => '保存';
-
-  @override
-  String get publicationStatRating => '評価';
-
-  @override
-  String unpublishConfirmTitle(String name) {
-    return '$nameを非公開にしますか?';
-  }
-
-  @override
-  String get unpublishCancel => '公開を続ける';
-
-  @override
   String get communityKindRecipe => 'レシピ';
 
   @override
@@ -7429,25 +4838,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preparationTitle => '作り方';
 
   @override
-  String get settingsBrowseCommunity => 'コミュニティを閲覧';
-
-  @override
-  String get settingsBrowseCommunitySubtitle => '公開レシピ本を発見';
-
-  @override
-  String get settingsCommunity => 'コミュニティ';
-
-  @override
   String get settingsFamily => 'ファミリー';
-
-  @override
-  String get settingsIntegrations => '連携';
-
-  @override
-  String get settingsMyPublications => 'マイ出版物';
-
-  @override
-  String get settingsMyPublicationsSubtitle => '公開したレシピ本を管理';
 
   @override
   String get settingsShoppingPlanning => '買い物と計画';
@@ -7522,12 +4913,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String shoppingExportTitle(String name) {
     return '「$name」をエクスポート';
   }
-
-  @override
-  String get shoppingFamilyShare => 'ファミリー共有';
-
-  @override
-  String get shoppingFamilyShareSubtitle => '家族またはワンタイムリンクでリストを共有';
 
   @override
   String get shoppingFromPhoto => '写真から';
@@ -7622,9 +5007,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shoppingTapToCreateShoppableList => 'タップして買い物リストを作成';
 
   @override
-  String get swipeToSwitch => 'スワイプしてセクションを切り替え';
-
-  @override
   String get syncFailed => '同期に失敗しました';
 
   @override
@@ -7651,20 +5033,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textSizePreview => 'プレビュー';
 
   @override
-  String get transferDeviceDesktop => 'パソコン';
-
-  @override
-  String get transferDeviceMobileApp => 'モバイルアプリ';
-
-  @override
-  String get transferDeviceThisDevice => 'このデバイス';
-
-  @override
-  String transferExplanation(String currentDevice, String targetDevice) {
-    return '$currentDeviceから$targetDeviceへすべてのレシピ、レシピ本、食事プランを移動します。これは一度きりのコピーであり、同期ではありません。';
-  }
-
-  @override
   String transferImportedSuccess(int count) {
     return '$count個のアイテムを正常にインポートしました。';
   }
@@ -7673,67 +5041,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transferOr => 'または';
 
   @override
-  String transferReceiveOn(String device) {
-    return '$deviceで受信';
-  }
-
-  @override
-  String transferSendFrom(String device) {
-    return '$deviceから送信';
-  }
-
-  @override
-  String transferSendSubtitle(String device) {
-    return '$deviceが受信するためのコードを生成';
-  }
-
-  @override
   String get importGuidesTitle => 'インポートガイド';
 
   @override
   String get importGuidesOpenInBrowser => 'ガイドをブラウザで開く';
 
   @override
-  String get importGuideHeroTitle => 'どこからでもレシピを取り込む';
-
-  @override
-  String get importGuideHeroSubtitle => '下のガイドをタップしてスクリーンショット付きの手順を確認。';
-
-  @override
-  String get importGuideQuickTipLabel => 'ヒント';
-
-  @override
-  String get importGuideQuickTipText => 'いちばん早い方法は？レシピのリンクをコピーして、Recipe Spellbookに共有することです。ほぼすべてのアプリで使えます。';
-
-  @override
-  String get importGuideWebButton => 'ウェブ';
-
-  @override
   String get importGuideFollowInBrowser => 'ブラウザで手順を確認';
-
-  @override
-  String get importGuideTagPopular => '人気';
-
-  @override
-  String get importGuideTagEasiest => '最も簡単';
-
-  @override
-  String get importGuideDifficultyEasy => '簡単';
-
-  @override
-  String get importGuideDifficultyMedium => '普通';
-
-  @override
-  String get importGuideTime15Sec => '15秒';
-
-  @override
-  String get importGuideTime30Sec => '30秒';
-
-  @override
-  String get importGuideTime1Min => '1分';
-
-  @override
-  String get importGuideTime2To5Min => '2〜5分';
 
   @override
   String importGuideStepsCount(int count) {
@@ -7741,31 +5055,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get importGuideCategorySocial => 'ソーシャルメディア';
-
-  @override
-  String get importGuideCategoryWebsites => 'ウェブサイト';
-
-  @override
-  String get importGuideCategoryPhotos => '写真とファイル';
-
-  @override
   String get importGuideCategoryOtherApps => '他のレシピアプリ';
-
-  @override
-  String get importGuideCategoryAi => 'AIインポート';
-
-  @override
-  String get importGuideTagNew => '新機能';
-
-  @override
-  String get importGuideScreenshotNeeded => 'スクリーンショットが必要';
-
-  @override
-  String get importGuideGifNeeded => 'GIFが必要';
-
-  @override
-  String get importGuideVideoNeeded => '動画が必要';
 
   @override
   String get importGuideInstagramTitle => 'Instagram';
@@ -8155,12 +5445,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get faqTitle => 'FAQ';
 
   @override
-  String get faqHeroTitle => 'よくある質問';
-
-  @override
-  String get faqHeroSubtitle => 'よく使う機能の回答とステップバイステップガイドをご覧ください。';
-
-  @override
   String get faqHowToGuides => 'ハウツーガイド';
 
   @override
@@ -8419,14 +5703,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityDownloadTextOnlySubtitle => '高速ダウンロード、画像なし';
 
   @override
-  String get communityTapToPreview => 'レシピをタップしてプレビュー';
-
-  @override
-  String communityImageCountLabel(int count) {
-    return '$count枚の画像';
-  }
-
-  @override
   String get communityYourRating => 'あなたの評価：';
 
   @override
@@ -8454,18 +5730,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityNotes => 'メモ';
 
   @override
-  String get communityStatPrep => '下準備';
-
-  @override
-  String get communityStatCook => '調理';
-
-  @override
-  String get communityStatTotal => '合計';
-
-  @override
-  String get communityStatServings => '人前';
-
-  @override
   String communityStepDuration(int minutes) {
     return '$minutes分';
   }
@@ -8487,12 +5751,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get communityEditFailed => '公開情報の更新に失敗しました';
-
-  @override
-  String get communityNoRatingsYet => 'まだ評価がありません';
-
-  @override
-  String get communityStatusPublished => '公開中';
 
   @override
   String get communityStatusUnderReview => '審査中';
@@ -8521,17 +5779,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityPublishDone => '公開完了！';
 
   @override
-  String communityPublishImagesSkipped(int count) {
-    return '$count枚の画像がスキップされました（モデレーションにより拒否）';
-  }
-
-  @override
   String communityPublishRejected(int count) {
     return '$count件がモデレーションにより拒否';
   }
-
-  @override
-  String get communityConfigurePublication => '公開設定';
 
   @override
   String get communityPublishTitle => 'タイトル';
@@ -8555,32 +5805,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityPublishIncludeImagesSubtitle => 'このクックブックにレシピ画像をアップロードします。画像は安全性チェックされます。';
 
   @override
-  String get communityPublishSummary => '概要';
-
-  @override
-  String communityPublishRecipesSummary(int count) {
-    return '$count個のレシピ';
-  }
-
-  @override
-  String get communityPublishImagesWillUpload => '画像がアップロードされます';
-
-  @override
-  String get communityPublishTextOnlyNoImages => 'テキストのみ（画像なし）';
-
-  @override
   String get communityPublishTryAgain => '再試行';
 
   @override
   String communityPublishUploadInProgress(int current, int total) {
     return '公開中... ($current/$total枚の画像)';
   }
-
-  @override
-  String get surpriseMeTitle => 'おまかせ！';
-
-  @override
-  String get surpriseMeSubtitle => '何を作ろう？';
 
   @override
   String get hintNutritionCalculator => 'ご存知ですか？栄養アイコンをタップすると、レシピの栄養価を自動計算できます。';
@@ -8763,37 +5993,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareShoppingList => '買い物リストを共有';
 
   @override
-  String get shareOneTimeLink => 'ワンタイムリンク';
-
-  @override
-  String get shareOneTimeLinkSubtitle => '無料 • 24時間有効 • 閲覧/ダウンロードのみ';
-
-  @override
   String get shareGenerateLink => 'リンクを生成';
 
   @override
-  String get shareFamilyShare => 'ファミリー共有';
-
-  @override
-  String get shareFamilySyncSubtitle => 'リアルタイム同期、メンバーごとの権限';
-
-  @override
-  String get shareFamilyCreateJoin => '共有するには家族を作成または参加してください';
-
-  @override
-  String get shareFamilyUpgradeMessage => 'Cloud Syncにアップグレードして、レシピブックやリストを家族とリアルタイムで共有しましょう。';
-
-  @override
   String get shareFamilySignIn => 'ファミリー共有を利用するにはサインインしてください';
-
-  @override
-  String get shareFamilySetupInSettings => '設定 → ファミリー共有で家族を作成または参加';
-
-  @override
-  String get shareSharedWith => '共有先';
-
-  @override
-  String get shareRevoked => '共有を取り消しました';
 
   @override
   String get shareSignInRequired => '共有リンクを作成するにはサインインしてください';
@@ -8802,120 +6005,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareCreateFailed => 'リンクの作成に失敗しました';
 
   @override
-  String get shareNoFamilyMembers => '共有できる家族メンバーがいません';
-
-  @override
-  String get shareAddFamilyMembers => '家族メンバーを追加';
-
-  @override
-  String get shareWith => '共有先';
-
-  @override
-  String shareSharedWithMember(String name) {
-    return '$nameと共有中';
-  }
-
-  @override
-  String get shareShareFailed => '共有に失敗しました';
-
-  @override
   String get shareLinkCopied => 'リンクをコピーしました！';
-
-  @override
-  String shareLinkExpiresIn(int hours) {
-    return '$hours時間後に期限切れ';
-  }
-
-  @override
-  String get shareRevoke => '取り消し';
 
   @override
   String get shareUpgrade => 'アップグレード';
 
   @override
-  String get sharePermReadOnly => '読み取り専用';
-
-  @override
-  String get sharePermAddOnly => '追加のみ';
-
-  @override
-  String get sharePermFullEdit => '完全編集';
-
-  @override
-  String get sharePermFullAccess => 'フルアクセス';
-
-  @override
-  String get sharePermViewRecipes => 'レシピの閲覧が可能';
-
-  @override
-  String get sharePermAddRecipes => '新しいレシピの追加が可能';
-
-  @override
-  String get sharePermEditRecipes => 'すべてのレシピの編集が可能';
-
-  @override
-  String get sharePermViewItems => 'アイテムの閲覧が可能';
-
-  @override
-  String get sharePermAddItems => 'アイテムの追加、自分のものの編集が可能';
-
-  @override
-  String get sharePermEditItems => 'アイテムの編集と削除が可能';
-
-  @override
   String get shareUnknownMember => '不明';
-
-  @override
-  String get subscriptionTitle => 'サブスクリプション';
-
-  @override
-  String get subscriptionUpgradeToPro => 'Proにアップグレード';
-
-  @override
-  String get subscriptionUnlockFeatures => 'クラウド同期、スマートインポートなどを解除。';
-
-  @override
-  String get subscriptionViewPlans => 'プランを見る';
-
-  @override
-  String get subscriptionRestored => '購入の復元に成功しました！';
-
-  @override
-  String get subscriptionNoPurchases => '過去の購入が見つかりませんでした。';
-
-  @override
-  String subscriptionRestoreFailed(String error) {
-    return '復元に失敗しました: $error';
-  }
-
-  @override
-  String get subscriptionRestorePurchases => '購入を復元';
-
-  @override
-  String subscriptionCancelledUntil(String date) {
-    return 'キャンセル済み：$dateまでアクセス可能';
-  }
-
-  @override
-  String get subscriptionRenews => '更新日';
-
-  @override
-  String get subscriptionPlan => 'プラン';
-
-  @override
-  String get subscriptionLifetime => '永久：期限なし';
-
-  @override
-  String get subscriptionManage => 'サブスクリプション管理';
-
-  @override
-  String get subscriptionUnknownDate => '不明';
-
-  @override
-  String get subscriptionUpgradeToUnlock => 'Proにアップグレードして解除';
-
-  @override
-  String get subscriptionProBadge => 'PRO';
 
   @override
   String get customThemeTitle => 'カスタムテーマ';
@@ -8967,12 +6063,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customThemeLivePreview => 'ライブプレビュー';
 
   @override
-  String get settingsUserFallback => 'ユーザー';
-
-  @override
-  String get settingsManageSection => '管理';
-
-  @override
   String get settingsExportNone => '未選択';
 
   @override
@@ -8982,25 +6072,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSystemLanguage => 'システム';
 
   @override
-  String get tierFamily => 'ファミリー';
-
-  @override
-  String get tierCreator => 'クリエイター';
-
-  @override
   String get tierFreeName => '無料';
 
   @override
   String get tierPremiumName => 'プレミアム';
-
-  @override
-  String get tierCloudSyncName => 'Cloud Sync';
-
-  @override
-  String get tierCloudSyncFamilyName => 'Cloud Sync ファミリー';
-
-  @override
-  String get tierCreatorName => 'クリエイター';
 
   @override
   String get nutritionEstimated => '推定値';
@@ -9038,18 +6113,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nutrientSugar => '糖質';
 
   @override
-  String get appearanceCustomThemeRequiresPremium => 'カスタムテーマにはプレミアムが必要です';
-
-  @override
   String get appearancePremiumBadge => 'プレミアム';
 
   @override
   String get substitutionsAll => 'すべて';
-
-  @override
-  String substitutionsCount(int count, String category) {
-    return '$count件の代用品 • $category';
-  }
 
   @override
   String get colorPickerTitle => '色を選択';
@@ -9103,11 +6170,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagPickerExampleHint => '例: デートナイト';
 
   @override
-  String drawerProTier(String tier) {
-    return 'Pro、$tier';
-  }
-
-  @override
   String get accountStoreFallback => 'ストア';
 
   @override
@@ -9117,22 +6179,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityUnpublishDialogMessage => 'コミュニティから削除されます。レシピは影響を受けません。';
 
   @override
-  String get communityPublishAnotherCookbook => '+ 別のクックブックを公開';
-
-  @override
-  String get communityShareMoreWithCommunity => 'コミュニティとさらに共有';
-
-  @override
   String get communityUploading => 'アップロード中...';
-
-  @override
-  String get communityStatRecipes => 'レシピ';
-
-  @override
-  String get communityStatDownloads => 'ダウンロード';
-
-  @override
-  String get communityStatRating => '評価';
 
   @override
   String get communityRemovedByModerator => 'このクックブックはモデレーターにより削除されました。';
@@ -9154,16 +6201,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get communityPublishToShare => 'クックブックを公開してレシピを共有しましょう！';
-
-  @override
-  String communityFromCookbook(String name) {
-    return '$nameより';
-  }
-
-  @override
-  String communityIngredientsCount(int count) {
-    return '$count材料';
-  }
 
   @override
   String communitySaveRecipeTo(String title) {
@@ -9244,28 +6281,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityDeselectAllRecipes => 'すべて選択解除';
 
   @override
-  String communitySelectedOfTotal(int selected, int total) {
-    return '$selected/$totalを選択中';
-  }
-
-  @override
-  String communityDownloadRecipes(int count) {
-    return '$count件のレシピをダウンロード';
-  }
-
-  @override
-  String get communityNotCurrentlyRated => '未評価';
-
-  @override
   String get communityCannotRateOwnCookbook => '自分のクックブックは評価できません';
-
-  @override
-  String get communitySelectIndividualRecipes => '個別のレシピを選択';
-
-  @override
-  String communityWithImages(String size) {
-    return '$size（画像付き）';
-  }
 
   @override
   String get communitySaveRecipe => 'レシピを保存';
@@ -9285,18 +6301,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String communityFailedToSave(String error) {
-    return '保存に失敗: $error';
-  }
-
-  @override
-  String get communitySaveToMyCookbooks => 'マイクックブックに保存';
-
-  @override
   String get communityViewCookbook => 'クックブックを表示';
-
-  @override
-  String get communityPublishInProgress => '公開中, まずアップロードをキャンセルしてください';
 
   @override
   String get communityUnknownError => '不明なエラー';
@@ -9308,15 +6313,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityCancelUpload => 'アップロードをキャンセル';
 
   @override
-  String get communityCancelling => 'キャンセル中...';
-
-  @override
   String get communityPublishingFailed => '公開に失敗しました';
-
-  @override
-  String communityTagsSummary(int count) {
-    return '$countタグ';
-  }
 
   @override
   String get creatorNotFound => 'クリエイターが見つかりません';
@@ -9327,27 +6324,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get creatorStatRecipes => 'レシピ';
-
-  @override
-  String get creatorStatCookbooks => 'クックブック';
-
-  @override
-  String get creatorStatDownloads => 'ダウンロード';
-
-  @override
-  String get creatorStatAvgRating => '平均評価';
-
-  @override
-  String get creatorPublishedCookbooks => '公開クックブック';
-
-  @override
   String get creatorNoCookbooksYet => '公開済みクックブックはまだありません';
-
-  @override
-  String creatorRecipesCount(int count) {
-    return '$countレシピ';
-  }
 
   @override
   String get follow => 'フォロー';
@@ -9356,46 +6333,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get following => 'フォロー中';
 
   @override
-  String get unfollow => 'フォロー解除';
-
-  @override
   String get followers => 'フォロワー';
 
   @override
   String get followingLabel => 'フォロー中';
-
-  @override
-  String get cannotFollowSelf => '自分自身をフォローできません';
-
-  @override
-  String get paywallUpgradeTitle => 'Recipe Spellbookをアップグレード';
-
-  @override
-  String get paywallSubtitle => 'すべてのデバイスであなたのレシピを。\nずっと。';
-
-  @override
-  String get paywallPremiumTitle => 'プレミアム';
-
-  @override
-  String get paywallFamilyTitle => 'ファミリー';
-
-  @override
-  String get paywallPremiumFeature1 => 'すべてのデバイスでクラウド同期';
-
-  @override
-  String get paywallPremiumFeature2 => 'ステップ写真';
-
-  @override
-  String get paywallPremiumFeature3 => '自動バックアップ';
-
-  @override
-  String get paywallFamilyFeature1 => 'プレミアムのすべて';
-
-  @override
-  String get paywallFamilyFeature2 => '最大30人の家族で同期';
-
-  @override
-  String get paywallFamilyFeature3 => '共有クックブック＆買い物リスト';
 
   @override
   String paywallGetPlan(String planName, String planPrice) {
@@ -9403,46 +6344,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get paywallRestorePurchases => '購入を復元';
-
-  @override
   String get paywallCompleteYourPurchase => '購入を完了';
 
   @override
-  String get paywallCompleteMessage => '購入後、下の「更新」をタップして有効化してください。';
-
-  @override
   String get paywallRefresh => '更新';
-
-  @override
-  String get paywallYoureAllSet => '準備完了！';
 
   @override
   String get paywallPurchaseNotDetected => '購入がまだ検出されていません。もう一度更新してください。';
 
   @override
   String get paywallWebComingSoon => 'Web購入は近日公開';
-
-  @override
-  String get paywallWebMessage => 'AndroidまたはiOSでアップグレードすれば、すべてのデバイスに同期されます。';
-
-  @override
-  String get paywallFreeLabel => '無料';
-
-  @override
-  String get paywallPremiumLabel => 'プレミアム';
-
-  @override
-  String get paywallFamilyLabel => 'ファミリー';
-
-  @override
-  String get paywallUnlimitedRecipes => 'レシピ無制限';
-
-  @override
-  String get paywallCloudSync => 'クラウド同期';
-
-  @override
-  String get paywallFamilySharing => 'ファミリー共有';
 
   @override
   String get adminModerationPanel => 'モデレーションパネル';
@@ -9538,33 +6449,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountFailedToUploadImage => '画像のアップロードに失敗しました';
 
   @override
-  String get accountDisplayNameHint => '表示名';
-
-  @override
-  String get menuDrawerYourStuff => 'あなたのもの';
-
-  @override
-  String get menuDrawerOrganize => 'レシピコレクションを整理';
-
-  @override
-  String get menuDrawerImportSubtitle => 'URL、写真、ファイルから';
-
-  @override
-  String get menuDrawerTransferSubtitle => 'デバイス間でレシピを移動';
-
-  @override
-  String get menuDrawerApp => 'アプリ';
-
-  @override
-  String get menuDrawerSettingsSubtitle => 'テーマ、言語、環境設定';
-
-  @override
-  String get moreAddRecipes => 'レシピを追加';
-
-  @override
-  String get moreSharing => '共有とファミリー';
-
-  @override
   String get moreScanProduct => '商品のバーコードをスキャン';
 
   @override
@@ -9576,35 +6460,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String menuDrawerCouldNotOpenLink(String error) {
-    return 'リンクを開けませんでした: $error';
-  }
-
-  @override
   String get menuDrawerCouldNotOpenEmail => 'メールクライアントを開けませんでした';
-
-  @override
-  String menuDrawerCouldNotOpenEmailError(String error) {
-    return 'メールを開けませんでした: $error';
-  }
 
   @override
   String get menuDrawerGuest => 'ゲスト';
 
   @override
-  String get menuDrawerCommunity => 'コミュニティ';
-
-  @override
-  String get menuDrawerPublishToBuildStats => 'クックブックを公開して統計を始めましょう';
-
-  @override
-  String get menuDrawerRecipesUploaded => 'レシピ\nアップロード済み';
-
-  @override
   String get menuDrawerDownloads => 'ダウンロード';
-
-  @override
-  String get menuDrawerRating => '評価';
 
   @override
   String get recipeListCopyToCookbook => 'クックブックにコピー';
@@ -9623,52 +6485,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get recipeListCreateAnotherFirst => '先に別のクックブックを作成してください';
-
-  @override
-  String get recipeListSortNewest => '新しい順';
-
-  @override
-  String get recipeListSortOldest => '古い順';
-
-  @override
-  String get recipeListSortRating => '評価順';
-
-  @override
-  String get recipeListSortQuickest => '時間順';
-
-  @override
-  String get recipeListSizeSmall => '小';
-
-  @override
-  String get recipeListSizeMedium => '中';
-
-  @override
-  String get recipeListSizeLarge => '大';
-
-  @override
   String get recipeListPinned => 'ピン留め';
-
-  @override
-  String get recipeListDeselectAll => 'すべて選択解除';
-
-  @override
-  String get recipeListSelectAll => 'すべて選択';
-
-  @override
-  String get plannerPreviousWeek => '前の週';
 
   @override
   String get plannerNextWeek => '次の週';
 
   @override
   String get plannerMoreOptions => 'その他のオプション';
-
-  @override
-  String get homeScreenSwitchCookbook => 'クックブックを切替';
-
-  @override
-  String get homeScreenNewCookbook => '新しいクックブック';
 
   @override
   String get shareViewerSharedRecipe => '共有レシピ';
@@ -9687,31 +6510,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get importIssues => 'インポートの問題';
-
-  @override
-  String trashPermanentlyDeleteConfirm(int count) {
-    return '$count件のレシピを完全に削除しますか？取り消せません。';
-  }
-
-  @override
-  String trashDeletingRecipes(int count) {
-    return '$count件のレシピを削除中...';
-  }
-
-  @override
   String get trashDeletingAllRecipes => 'レシピを削除中...';
 
   @override
-  String cookbooksError(String error) {
-    return 'エラー: $error';
-  }
-
-  @override
   String get cookbooksShareFromApp => 'Recipe Spellbookから共有';
-
-  @override
-  String get cookbooksPublishFailed => '公開に失敗しました';
 
   @override
   String get displayName => '表示名';
@@ -9735,40 +6537,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communitySection => 'コミュニティ';
 
   @override
-  String get subscriptionSection => 'サブスクリプション';
-
-  @override
   String get integrationsSection => '連携';
-
-  @override
-  String get dangerZoneSection => '危険ゾーン';
-
-  @override
-  String get unlockPremium => 'プレミアムを解除';
-
-  @override
-  String get oneTimePurchaseDesc => '一回払い、永久にあなたのもの、サブスクなし';
-
-  @override
-  String get viewPlansPrice => 'プランを見る：\$6.99';
-
-  @override
-  String get premiumActive => 'プレミアム：有効';
-
-  @override
-  String get familyActive => 'ファミリー：有効';
 
   @override
   String get cloudSyncEnabled => 'クラウド同期が有効';
 
   @override
   String get sharedWithMembers => '最大30人と共有';
-
-  @override
-  String get yourForever => '永久にあなたのもの';
-
-  @override
-  String get publishCookbookToStart => 'クックブックを公開して統計を始めましょう';
 
   @override
   String get removePhoto => '写真を削除';
@@ -9815,9 +6590,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reportOther => 'その他';
 
   @override
-  String get submitReport => '報告を送信';
-
-  @override
   String get reportSubmitted => '報告ありがとうございます。まもなくレビューします。';
 
   @override
@@ -9830,13 +6602,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pendingAccountReports => 'アカウント報告';
 
   @override
-  String get accountReportsResolved => 'アカウント報告を解決しました';
-
-  @override
   String get accountReportDismissed => 'アカウント報告を却下しました';
-
-  @override
-  String get communityTrending => 'トレンド';
 
   @override
   String get communitySearchTags => 'タグを検索...';
@@ -9845,9 +6611,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String communityNoTagsFound(String query) {
     return '「$query」に一致するタグがありません';
   }
-
-  @override
-  String get communityConfirm => '確認';
 
   @override
   String get cravingCardTitle => '何が食べたい？';
@@ -10078,16 +6841,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPlanPremium => 'プレミアム';
 
   @override
-  String get paywallPricePremium => '\$6.99';
-
-  @override
-  String get paywallSublinePremium => '一回払い、ずっとあなたのもの';
-
-  @override
   String get paywallFeatureCloudSync => 'デバイス間クラウド同期';
-
-  @override
-  String get paywallFeatureStepPhotos => 'ステップ写真';
 
   @override
   String get paywallFeatureAutoBackups => '自動バックアップ';
@@ -10096,22 +6850,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPlanFamily => 'ファミリー';
 
   @override
-  String get paywallSublineFamily => '一回払い、30人でシェア';
-
-  @override
-  String get paywallFeatureEverythingPremium => 'プレミアムのすべて';
-
-  @override
   String get paywallFeatureFamilySync => '最大30人の家族で同期';
-
-  @override
-  String get paywallFeatureSharedCookbooks => '共有クックブック＆買い物リスト';
-
-  @override
-  String get paywallPriceAnchor => '他のレシピアプリは月5〜10ドル。これはそうじゃない。';
-
-  @override
-  String get paywallTrustLine => '一度の支払いで、永久にあなたのもの。';
 
   @override
   String get paywallPrivacyPolicy => 'プライバシーポリシー';
@@ -10127,18 +6866,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paywallWebComingSoonDesc => 'Web版のアプリ内購入は近日公開予定です。モバイルアプリからサブスクしてください。';
-
-  @override
-  String get paywallCompareFree => '無料';
-
-  @override
-  String get paywallCompareUnlimitedRecipes => 'レシピ無制限';
-
-  @override
-  String get paywallCompareCloudSync => 'クラウド同期';
-
-  @override
-  String get paywallCompareFamilySharing => 'ファミリー共有';
 
   @override
   String linkCurrentlyLinked(int count) {
@@ -10180,9 +6907,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bulkMoveLabel => '移動';
-
-  @override
-  String get bulkPinned => 'ピン留め';
 
   @override
   String get recipeListCreateCookbookFirst => '先に別のクックブックを作成してください';
@@ -10262,9 +6986,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shareViewerExpiredLabel => '期限切れ';
-
-  @override
-  String get shareViewerFailed => '共有レシピの読み込みに失敗しました';
 
   @override
   String get shareViewerNoConnection => 'インターネット接続がありません';
@@ -10393,12 +7114,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get communityDownload => 'ダウンロード';
 
   @override
-  String get exportFullZip => 'フルバックアップ (ZIP)';
-
-  @override
-  String get exportFullZipSubtitle => 'すべてのデータ+画像をまとめたアーカイブ';
-
-  @override
   String get importFromFileSubtitle => '.jsonと.zipバックアップに対応';
 
   @override
@@ -10426,16 +7141,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportJsonCustom => 'カスタムJSONエクスポート';
 
   @override
-  String get editAsText => 'テキストで編集';
-
-  @override
   String get editAsList => 'リストで編集';
 
   @override
   String get stepsBulkEditHint => '各手順は空行で区切ってください';
-
-  @override
-  String get stepsBulkEditImagesWarning => '手順の数を変更すると、一部の手順写真が失われる場合があります。';
 
   @override
   String get publishToCommunity => 'コミュニティに公開';
@@ -10444,19 +7153,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get publishSingleRecipeTitle => 'レシピを公開';
 
   @override
-  String get publishSingleRecipeBody => 'このレシピをコミュニティフィードに共有します。更新は同期されないため、変更を反映するには再公開してください。';
-
-  @override
-  String get publishSingleRecipeAction => '公開';
-
-  @override
-  String get publishSingleRecipeSuccess => '公開しました！';
-
-  @override
   String get creatorsYouFollow => 'フォロー中のクリエイター';
-
-  @override
-  String get noCreatorsYouFollow => 'クリエイターをフォローすると、最新の公開がここに表示されます。';
 
   @override
   String get shoppingAlsoAddToMealPlan => '献立にも追加';
@@ -10566,13 +7263,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get publicationUnpublished => '公開を取り消しました';
-
-  @override
   String get cookModeVoiceTitle => '音声操作';
-
-  @override
-  String get cookModeVoiceListening => '聞き取り中… 「next」「back」「pause」「set timer」と話してください';
 
   @override
   String get cookModeVoiceUnavailable => 'このデバイスでは音声操作を利用できません';
@@ -10647,12 +7338,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get communitySearchYourRecipes => '自分のレシピを検索…';
-
-  @override
-  String get chartCompactDonut => 'コンパクト';
-
-  @override
-  String get nutritionPaletteTitle => 'カラーパレット';
 
   @override
   String get paletteClassic => 'クラシック';
@@ -10798,9 +7483,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareViewerJoinFailed => '参加できませんでした。もう一度お試しください。';
 
   @override
-  String get familyJoinWithCodeOrLink => 'コードまたはリンクで参加';
-
-  @override
   String get familySignInToUse => 'ファミリーを作成または参加するにはサインインしてください。';
 
   @override
@@ -10883,9 +7565,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get familyErrorAlreadyInFamily => 'すでにファミリーに参加しています。別のファミリーに参加するには、先に脱退してください。';
-
-  @override
-  String get familyErrorInvalidCode => 'この招待コードは無効です。コードを確認するか、新しいリンクを頼んでください。';
 
   @override
   String get familyJoinScreenTitle => 'ファミリーへの招待';
@@ -11076,21 +7755,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addRecipeSheetTitle => 'レシピを追加';
 
   @override
-  String get addRecipeSheetSubtitle => 'Instagram、TikTok、ウェブサイトなど、どこからでもリンクを貼り付けてください。';
-
-  @override
-  String addRecipeSheetPlatformLink(String platform) {
-    return '$platformのリンク';
-  }
-
-  @override
   String get addRecipeSheetLinkHint => 'レシピのリンクを貼り付け…';
 
   @override
   String get addRecipeSheetPasteFromClipboard => 'クリップボードからリンクを貼り付け';
-
-  @override
-  String get addRecipeSheetImportFromLink => 'リンクからレシピをインポート';
 
   @override
   String addRecipeSheetImportFrom(String platform) {
@@ -11101,25 +7769,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addRecipeSheetImportRecipe => 'レシピをインポート';
 
   @override
-  String get addRecipeSheetOtherWay => 'または別の方法で';
-
-  @override
-  String get addRecipeSheetPhoto => '写真';
-
-  @override
-  String get addRecipeSheetPasteText => 'テキストを貼り付け';
-
-  @override
-  String get addRecipeSheetAi => 'AI';
-
-  @override
-  String get addRecipeSheetScan => 'スキャン';
-
-  @override
   String get addRecipeSheetHowToImport => 'インポート方法';
-
-  @override
-  String get addRecipeSheetTypeItIn => '手入力する';
 
   @override
   String addRecipeSheetGrabbing(String platform) {
@@ -11165,9 +7815,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String addRecipeAddToShoppingFailed(String error) {
     return '買い物リストに追加できませんでした：$error';
   }
-
-  @override
-  String get paywallHeadline => 'レシピやレシピ本などを\n家族と同期しよう';
 
   @override
   String get recipeEnhanceWithAi => 'AIで改善';
@@ -11243,9 +7890,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get familySheetSendCopy => 'コピーを送る';
-
-  @override
-  String get familySheetSendCopySubtitle => '相手がインポートできる1回限りのスナップショット（24時間で期限切れ）';
 
   @override
   String get familySheetInviteCopied => '招待リンクをコピーしました。誰にでも送れます。';
@@ -11575,12 +8219,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authSignedOut => 'サインアウトしました';
-
-  @override
-  String get accountStatFollowers => 'フォロワー';
-
-  @override
-  String get accountStatFollowing => 'フォロー中';
 
   @override
   String get settingsSwitchedToImported => 'インポートしたレシピ本に切り替えました';
@@ -11996,19 +8634,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pantryCookMissingLabel => '不足:';
-
-  @override
-  String pantryCookHaveIt(String item) {
-    return '$itemはありますか？タップしてパントリーに追加';
-  }
-
-  @override
-  String pantryCookMoreMissing(int count) {
-    return 'ほか$count品';
-  }
-
-  @override
   String get pantryCookAddMissing => '不足分を追加';
 
   @override
@@ -12294,12 +8919,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pantryMoveToNow => '今あるものに移動';
 
   @override
-  String get moreKitchen => 'キッチン';
-
-  @override
-  String get moreMyPantrySubtitle => '今あるものと常備品';
-
-  @override
   String get faqPantryTitle => 'パントリーの使い方';
 
   @override
@@ -12383,9 +9002,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guidesTipTitle => 'はじめての方へ';
-
-  @override
-  String get guidesTipBody => '画像付きの短いガイドで、すべての使い方がわかります。';
 
   @override
   String get guidesTipOpen => 'ガイドを見る';
@@ -12488,12 +9104,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bulkNutritionAllCookbooks => 'すべてのレシピ本';
-
-  @override
-  String get bulkNutritionLibraryTitle => 'すべてのレシピの栄養素を計算';
-
-  @override
-  String get bulkNutritionLibrarySubtitle => 'すべてのレシピ本のレシピに栄養価を入れます';
 
   @override
   String bulkNutritionMissing(int count) {
@@ -12644,11 +9254,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String pantryCookFromPantry(String items) {
     return 'パントリーから：$items';
-  }
-
-  @override
-  String pantryCookLineFrom(String ingredient, String items) {
-    return '$ingredient：$items';
   }
 
   @override
@@ -12858,9 +9463,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get barcodeRecordIncomplete => 'このデータは不完全なようです。一部の情報が欠けているか、古い可能性があります。';
-
-  @override
-  String get importGuidePopularTag => '人気';
 
   @override
   String get importGuideOpenInApp => 'Recipe Spellbookで開く';
@@ -13335,9 +9937,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsHomeScreenSubtitle => 'ホームに表示する内容を選択';
 
   @override
-  String get homeSettingsIntro => '使わないものをオフにして、ホームをすっきりさせましょう。あいさつ、検索バー、追加ボタンは常に表示されます。';
-
-  @override
   String get homeSettingsGroupPlanning => '計画';
 
   @override
@@ -13347,58 +9946,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeSectionLibraryChips => 'ライブラリのショートカット';
 
   @override
-  String get homeSectionLibraryChipsDesc => '検索バーの下の「すべてのレシピ」「お気に入り」「レシピ本」';
-
-  @override
-  String get homeSectionNextSevenDaysDesc => '今後1週間に予定した食事';
-
-  @override
   String get homeSectionShoppingList => '買い物リスト';
-
-  @override
-  String get homeSectionShoppingListDesc => 'まだ買うものの数';
-
-  @override
-  String get homeSectionWhatCanIMakeDesc => 'パントリーで作れるレシピの数';
-
-  @override
-  String get homeSectionDinnerDesc => '理由つきの夕食のアイデアをいくつか';
-
-  @override
-  String get homeSectionJumpBackInDesc => '今日の食事、ピン留めしたレシピ、最近見たレシピ';
-
-  @override
-  String get homeSectionFavoritesDesc => 'お気に入りのレシピを一列に';
 
   @override
   String get homeSectionBrowse => 'コースとカテゴリ';
 
   @override
-  String get homeSectionBrowseDesc => 'コースとカテゴリでレシピ本を見る';
-
-  @override
-  String get homeSectionCookbooksDesc => 'レシピ本の棚。タップで切り替え';
-
-  @override
-  String get homeSectionCravingDesc => '気分に合うレシピを提案します';
-
-  @override
   String get homeSectionGuides => 'ガイドのヒント';
-
-  @override
-  String get homeSectionGuidesDesc => 'はじめての方へ。閉じるまで表示される、使い方ガイドのカード';
 
   @override
   String get homeSectionBackup => 'バックアップのリマインダー';
 
   @override
-  String get homeSectionBackupDesc => 'クラウド同期がオフで、レシピがバックアップされていないときのお知らせ';
-
-  @override
   String get homeSectionCookbookUpdates => 'レシピ本の更新';
-
-  @override
-  String get homeSectionCookbookUpdatesDesc => 'コミュニティのレシピ本に更新があるときのお知らせ';
 
   @override
   String get homeJumpBackInMeals => '今日予定している食事';
@@ -14970,11 +11530,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitsChangeDefault => '設定で既定を変更';
 
   @override
-  String exampleValue(String example) {
-    return '例: $example';
-  }
-
-  @override
   String recipesMovedTo(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -15048,9 +11603,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importedFromWeb => 'ウェブからインポート';
-
-  @override
-  String get platformWeb => 'ウェブ';
 
   @override
   String get backupCollecting => 'データを集めています...';
