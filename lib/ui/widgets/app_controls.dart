@@ -796,8 +796,9 @@ AppBar touchAppBar(
   );
 }
 
-
 /// Title for touch app bars: the Fraunces page title at 26 px, one line.
+/// Where it does not fit beside the buttons (long words in other languages)
+/// it is set smaller, down to three quarters, before it is cut.
 /// Pair with `centerTitle: false` and the page tone as the bar colour.
 class TouchPageTitle extends StatelessWidget {
   final String text;
@@ -805,7 +806,7 @@ class TouchPageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    final title = Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -815,6 +816,18 @@ class TouchPageTitle extends StatelessWidget {
             letterSpacing: -0.3,
             color: context.appColors.textPrimary,
           ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth.isFinite
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth / 0.75),
+                child: title,
+              ),
+            )
+          : title,
     );
   }
 }

@@ -263,7 +263,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final recipeDao = ref.watch(recipeDaoProvider);
     final tagsDao = ref.watch(tagsDaoProvider);
@@ -355,15 +354,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
               backgroundColor: c.surface,
               centerTitle: false,
               titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
-              title: Text(
-                widget.title,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.3,
-                  color: c.textPrimary,
-                ),
-              ),
+              title: TouchPageTitle(widget.title),
               actions: [
                 PopupMenuButton<_ViewSize>(
                   icon: Icon(_viewSize.icon, color: c.textSecondary),
