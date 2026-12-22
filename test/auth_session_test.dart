@@ -75,6 +75,21 @@ void main() {
     expect(jsonDecode(_keychain['auth_user']!)['tier'], 'family');
   });
 
+  test('an account whose role the server leaves out keeps the one it had', () async {
+    _keychain
+      ..['auth_jwt'] = 'jwt'
+      ..['auth_user'] = jsonEncode({..._cook, 'role': 'admin'});
+    final kept = await http.runWithClient(AuthService.instance.initialize, () => _server(200));
+    expect(kept.user?.isAdmin, isTrue);
+
+    // What the server does say always wins.
+    final demoted = await http.runWithClient(
+      AuthService.instance.initialize,
+      () => _server(200, body: jsonEncode({'user': {..._cook, 'role': 'user'}})),
+    );
+    expect(demoted.user?.isAdmin, isFalse);
+  });
+
   test('a JSON 401 ends the session and forgets it', () async {
     _saveSession();
     final state = await http.runWithClient(AuthService.instance.initialize, () => _server(401, body: '{}'));

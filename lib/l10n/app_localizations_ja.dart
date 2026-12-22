@@ -7213,10 +7213,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count件の保存',
+      other: '$countString件の保存',
     );
     return '$_temp0';
   }
@@ -13666,20 +13669,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'フォロワー$count人',
+      other: 'フォロワー$countString人',
     );
     return '$_temp0';
   }
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '評価 $rating（$count人）',
+      other: '評価 $rating（$countString人）',
     );
     return '$_temp0';
   }
@@ -13691,10 +13700,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '公開中 $count件、合計 $saves',
+      other: '公開中 $countString件、合計 $saves',
     );
     return '$_temp0';
   }

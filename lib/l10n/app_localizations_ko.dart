@@ -7227,10 +7227,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '저장 $count회',
+      other: '저장 $countString회',
     );
     return '$_temp0';
   }
@@ -13694,20 +13697,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '팔로워 $count명',
+      other: '팔로워 $countString명',
     );
     return '$_temp0';
   }
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '평점 $rating ($count명)',
+      other: '평점 $rating ($countString명)',
     );
     return '$_temp0';
   }
@@ -13719,10 +13728,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '게시물 $count개, 총 $saves',
+      other: '게시물 $countString개, 총 $saves',
     );
     return '$_temp0';
   }

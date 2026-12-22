@@ -13,6 +13,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/family_invite_sheet.dart';
 import '../../widgets/join_with_link_dialog.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
@@ -413,13 +414,12 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm + 2, Space.sm, Space.sm + 2),
       child: Row(
         children: [
-          CircleAvatar(
+          PersonAvatar(
+            avatarUrl: member.avatarUrl,
+            name: member.displayName,
+            radius: 20,
             backgroundColor: c.selectedFill,
             foregroundColor: c.accentText,
-            backgroundImage: member.avatarUrl != null ? NetworkImage(member.avatarUrl!) : null,
-            child: member.avatarUrl == null && member.displayName.isNotEmpty
-                ? Text(member.displayName.characters.first.toUpperCase())
-                : null,
           ),
           const SizedBox(width: Space.md),
           Expanded(

@@ -22,6 +22,7 @@ import '../../widgets/community/community_recipe_preview_sheet.dart';
 import '../../widgets/community/community_recipe_save.dart';
 import 'community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
 import '../../widgets/placeholder_image.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/recipe_image.dart';
 import 'community_publish_screen.dart';
 import '../../widgets/sheet_chrome.dart';
@@ -1634,7 +1635,7 @@ class StarRating extends StatelessWidget {
         }),
         if (showCount && count > 0) ...[
           const SizedBox(width: 4),
-          Text('($count)', style: TextStyle(fontSize: size - 2, color: theme.colorScheme.outline)),
+          Text('(${MaterialLocalizations.of(context).formatDecimal(count)})', style: TextStyle(fontSize: size - 2, color: theme.colorScheme.outline)),
         ],
       ],
     );
@@ -1728,19 +1729,12 @@ class _CreatorChip extends StatelessWidget {
         width: 72,
         child: Column(
           children: [
-            CircleAvatar(
+            PersonAvatar(
+              avatarUrl: creator.avatarUrl,
+              name: creator.name,
               radius: 28,
               backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.18),
-              backgroundImage: creator.avatarUrl != null
-                  ? NetworkImage(creator.avatarUrl!)
-                  : null,
-              onBackgroundImageError: creator.avatarUrl != null ? (_, __) {} : null,
-              child: creator.avatarUrl == null
-                  ? Text(
-                      creator.name.isNotEmpty ? creator.name[0].toUpperCase() : '?',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.accentText),
-                    )
-                  : null,
+              foregroundColor: theme.accentText,
             ),
             const SizedBox(height: 4),
             Text(

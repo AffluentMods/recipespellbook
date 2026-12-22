@@ -7301,10 +7301,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count keer opgeslagen',
+      other: '$countString keer opgeslagen',
       one: '1 keer opgeslagen',
     );
     return '$_temp0';
@@ -13845,10 +13848,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count volgers',
+      other: '$countString volgers',
       one: '1 volger',
     );
     return '$_temp0';
@@ -13856,10 +13862,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'beoordeeld met $rating door $count mensen',
+      other: 'beoordeeld met $rating door $countString mensen',
       one: 'beoordeeld met $rating door 1 persoon',
     );
     return '$_temp0';
@@ -13872,10 +13881,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count gepubliceerd, $saves in totaal',
+      other: '$countString gepubliceerd, $saves in totaal',
     );
     return '$_temp0';
   }

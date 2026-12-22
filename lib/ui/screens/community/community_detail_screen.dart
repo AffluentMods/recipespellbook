@@ -19,6 +19,7 @@ import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/community_image.dart';
 import '../../widgets/community_tag_picker.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/sheet_chrome.dart';
 import 'community_recipe_full_screen.dart' show communityRecipeLocation;
 import 'community_recipe_preview_dialog.dart';
@@ -96,12 +97,6 @@ class CommunityDetailScreen extends ConsumerStatefulWidget {
 
 class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
   final _community = CommunityService.instance;
-
-  static String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) return avatarUrl;
-    const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
-  }
 
   CommunityDetail? _detail;
   bool _loading = true;
@@ -742,19 +737,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: Space.sm),
                       child: Row(
                         children: [
-                          CircleAvatar(
-                            radius: 14,
-                            backgroundColor: colors.fill,
-                            backgroundImage: d.publisher.avatarUrl != null
-                                ? NetworkImage(_resolveAvatarUrl(d.publisher.avatarUrl!))
-                                : null,
-                            // Only with an image: CircleAvatar asserts otherwise.
-                            onBackgroundImageError: d.publisher.avatarUrl != null ? (_, __) {} : null,
-                            child: d.publisher.avatarUrl == null && d.publisher.displayName.isNotEmpty
-                                ? Text(d.publisher.displayName[0].toUpperCase(),
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textSecondary))
-                                : null,
-                          ),
+                          PersonAvatar(avatarUrl: d.publisher.avatarUrl, name: d.publisher.displayName, radius: 14),
                           const SizedBox(width: Space.sm),
                           Flexible(
                             child: Text(

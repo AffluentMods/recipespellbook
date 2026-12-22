@@ -864,7 +864,7 @@ class _CookedToggleState extends ConsumerState<_CookedToggle> {
                 ),
                 if (_count > 0) ...[
                   const SizedBox(width: Space.sm),
-                  Text('$_count', style: TextStyle(fontSize: 14, color: c.textTertiary)),
+                  Text(MaterialLocalizations.of(context).formatDecimal(_count), style: TextStyle(fontSize: 14, color: c.textTertiary)),
                 ],
               ],
             ),

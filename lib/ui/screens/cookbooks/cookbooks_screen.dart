@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../utils/avatar_url.dart';
 import '../../../utils/native_file_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1434,7 +1435,8 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasImg = member.avatarUrl != null && member.avatarUrl!.isNotEmpty;
+    final picture = avatarImage(member.avatarUrl);
+    final hasImg = picture != null;
     return Container(
       width: size,
       height: size,
@@ -1443,7 +1445,7 @@ class _Avatar extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         border: Border.all(color: borderColor ?? theme.colorScheme.surface, width: 2),
         image: hasImg
-            ? DecorationImage(image: NetworkImage(member.avatarUrl!), fit: BoxFit.cover)
+            ? DecorationImage(image: picture, fit: BoxFit.cover)
             : null,
       ),
       alignment: Alignment.center,

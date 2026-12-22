@@ -14,6 +14,7 @@ import '../../services/collab_service.dart';
 import '../../services/revenuecat_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_snackbar.dart';
+import 'person_avatar.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
@@ -611,13 +612,7 @@ class _ExistingShareTile extends StatelessWidget {
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        radius: 18,
-        backgroundImage: share.sharedWithAvatarUrl != null ? NetworkImage(share.sharedWithAvatarUrl!) : null,
-        child: share.sharedWithAvatarUrl == null
-            ? Text((share.sharedWithName ?? '?')[0].toUpperCase(), style: const TextStyle(fontSize: 14))
-            : null,
-      ),
+      leading: PersonAvatar(avatarUrl: share.sharedWithAvatarUrl, name: share.sharedWithName ?? share.sharedWithEmail ?? ''),
       title: Text(share.sharedWithName ?? share.sharedWithEmail ?? l10n.shareUnknownMember, style: const TextStyle(fontSize: 14)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

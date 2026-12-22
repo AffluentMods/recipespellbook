@@ -10,6 +10,7 @@ import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/community/community_cookbook_card.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/sheet_chrome.dart';
 
 class CreatorProfileScreen extends StatefulWidget {
@@ -75,12 +76,6 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
     if (result == null) {
       AppSnackbar.error(context, AppLocalizations.of(context)!.communityFollowFailed);
     }
-  }
-
-  static String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) return avatarUrl;
-    final apiUrl = AuthService.instance.apiBaseUrl;
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
   }
 
   void _showReportSheet() {
@@ -155,7 +150,6 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
 
     final l10n = AppLocalizations.of(context)!;
     final p = _profile!;
-    final hasAvatar = p.avatarUrl != null && p.avatarUrl!.isNotEmpty;
 
     final c = context.appColors;
     final signedIn = AuthService.instance.currentUser != null;
@@ -187,18 +181,7 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundColor: c.fill,
-                backgroundImage: hasAvatar ? NetworkImage(_resolveAvatarUrl(p.avatarUrl!)) : null,
-                onBackgroundImageError: hasAvatar ? (_, __) {} : null,
-                child: hasAvatar
-                    ? null
-                    : Text(
-                        p.name.isNotEmpty ? p.name[0].toUpperCase() : '?',
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: c.textSecondary),
-                      ),
-              ),
+              PersonAvatar(avatarUrl: p.avatarUrl, name: p.name, radius: 34),
               const SizedBox(width: Space.lg),
               Expanded(
                 child: Column(

@@ -7289,10 +7289,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count salvamentos',
+      other: '$countString salvamentos',
       one: '1 salvamento',
     );
     return '$_temp0';
@@ -13820,10 +13823,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seguidores',
+      other: '$countString seguidores',
       one: '1 seguidor',
     );
     return '$_temp0';
@@ -13831,10 +13837,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'avaliado com $rating por $count pessoas',
+      other: 'avaliado com $rating por $countString pessoas',
       one: 'avaliado com $rating por 1 pessoa',
     );
     return '$_temp0';
@@ -13847,10 +13856,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count publicações, $saves no total',
+      other: '$countString publicações, $saves no total',
       one: '1 publicação, $saves no total',
     );
     return '$_temp0';

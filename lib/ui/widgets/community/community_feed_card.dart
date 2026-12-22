@@ -125,7 +125,7 @@ class CommunityFeedCard extends StatelessWidget {
                         MetaSeg(l10n.countServings(servingsInt)),
                       MetaSeg.maybe(
                         countOrNull(recipe.downloadCount, l10n.countSaves),
-                        boldPart: '${recipe.downloadCount}',
+                        boldPart: MaterialLocalizations.of(context).formatDecimal(recipe.downloadCount),
                       ),
                     ]),
                     if (recipe.isNewThisWeek) const _NewBadge(),

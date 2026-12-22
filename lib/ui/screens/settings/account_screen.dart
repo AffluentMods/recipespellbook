@@ -11,6 +11,7 @@ import '../../../services/grocery_service.dart';
 import '../../../services/image_service.dart';
 import '../../../services/revenuecat_service.dart';
 import '../../../services/sync_service.dart';
+import '../../../utils/avatar_url.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/sync_health_tile.dart';
@@ -248,16 +249,6 @@ class _ProfileHeader extends ConsumerStatefulWidget {
 class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
   bool _uploadingAvatar = false;
 
-  /// Resolve an avatar URL: if it's a full URL (Google, etc.) use as-is.
-  /// If it's a server storage path, construct the API proxy URL.
-  String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) {
-      return avatarUrl;
-    }
-    const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
-  }
-
   Future<void> _pickAvatarFromLibrary() async {
     final l10n = AppLocalizations.of(context)!;
     if (_uploadingAvatar) return;
@@ -481,10 +472,10 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
                 decoration: BoxDecoration(shape: BoxShape.circle, color: c.selectedFill),
                 child: _uploadingAvatar
                     ? const Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5)))
-                    : user.avatarUrl != null && user.avatarUrl!.isNotEmpty
+                    : resolveAvatarUrlOrNull(user.avatarUrl) != null
                         ? ClipOval(
                             child: Image.network(
-                              _resolveAvatarUrl(user.avatarUrl!),
+                              resolveAvatarUrl(user.avatarUrl!),
                               width: size,
                               height: size,
                               fit: BoxFit.cover,

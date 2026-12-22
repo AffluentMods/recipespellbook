@@ -704,10 +704,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String cookbookRecipeCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ricette',
+      other: '$countString ricette',
       one: '1 ricetta',
       zero: 'Nessuna ricetta',
     );
@@ -1796,10 +1799,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String countRecipes(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ricette',
+      other: '$countString ricette',
       one: '1 ricetta',
       zero: 'Nessuna ricetta',
     );
@@ -7295,10 +7301,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count salvataggi',
+      other: '$countString salvataggi',
       one: '1 salvataggio',
     );
     return '$_temp0';
@@ -13839,10 +13848,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count follower',
+      other: '$countString follower',
       one: '1 follower',
     );
     return '$_temp0';
@@ -13850,10 +13862,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'valutato $rating da $count persone',
+      other: 'valutato $rating da $countString persone',
       one: 'valutato $rating da 1 persona',
     );
     return '$_temp0';
@@ -13866,10 +13881,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pubblicazioni, $saves in totale',
+      other: '$countString pubblicazioni, $saves in totale',
       one: '1 pubblicazione, $saves in totale',
     );
     return '$_temp0';

@@ -7411,12 +7411,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count zapisu',
-      many: '$count zapisów',
-      few: '$count zapisy',
+      other: '$countString zapisu',
+      many: '$countString zapisów',
+      few: '$countString zapisy',
       one: '1 zapis',
     );
     return '$_temp0';
@@ -14087,10 +14090,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count obserwujących',
+      other: '$countString obserwujących',
       one: '1 obserwujący',
     );
     return '$_temp0';
@@ -14098,10 +14104,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ocena $rating od $count osób',
+      other: 'ocena $rating od $countString osób',
       one: 'ocena $rating od 1 osoby',
     );
     return '$_temp0';
@@ -14114,10 +14123,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Opublikowano: $count, łącznie $saves',
+      other: 'Opublikowano: $countString, łącznie $saves',
     );
     return '$_temp0';
   }

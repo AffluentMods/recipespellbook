@@ -7401,12 +7401,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String countSaves(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count сохранения',
-      many: '$count сохранений',
-      few: '$count сохранения',
+      other: '$countString сохранения',
+      many: '$countString сохранений',
+      few: '$countString сохранения',
       one: '1 сохранение',
     );
     return '$_temp0';
@@ -14079,23 +14082,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count подписчиков',
-      few: '$count подписчика',
-      one: '$count подписчик',
+      other: '$countString подписчиков',
+      few: '$countString подписчика',
+      one: '$countString подписчик',
     );
     return '$_temp0';
   }
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'оценка $rating от $count человек',
-      one: 'оценка $rating от $count человека',
+      other: 'оценка $rating от $countString человек',
+      one: 'оценка $rating от $countString человека',
     );
     return '$_temp0';
   }
@@ -14107,10 +14116,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Опубликовано: $count, всего $saves',
+      other: 'Опубликовано: $countString, всего $saves',
     );
     return '$_temp0';
   }
