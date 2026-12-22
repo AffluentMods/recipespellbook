@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import '../../models/recipe_extras.dart';
 import '../database.dart';
 import '../sync_journal.dart';
 import '../tables/ingredients.dart';
@@ -106,8 +107,9 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
   }
 
   /// Insert a recipe
-  Future<int> insertRecipe(RecipesCompanion recipe) {
-    return into(recipes).insert(recipe);
+  Future<int> insertRecipe(RecipesCompanion recipe) async {
+    final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.recipes, recipe.id.value);
+    return into(recipes).insert(at == null ? recipe : recipe.copyWith(updatedAt: Value(at)));
   }
 
   /// Update a recipe (full replace) — auto-stamps updatedAt
@@ -122,10 +124,14 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     return (update(recipes)..where((t) => t.id.equals(recipeId))).write(stamped);
   }
 
-  /// Update last viewed timestamp
-  Future<int> updateLastViewed(String recipeId) {
-    return (update(recipes)..where((t) => t.id.equals(recipeId)))
+  /// Update last viewed timestamp. Not an edit: it starts no sync.
+  Future<int> updateLastViewed(String recipeId) async {
+    SyncJournal.viewWrites++;
+    final rows = await (update(recipes)..where((t) => t.id.equals(recipeId)))
         .write(RecipesCompanion(lastViewedAt: Value(DateTime.now())));
+    // Nothing written, nothing announced.
+    if (rows == 0 && SyncJournal.viewWrites > 0) SyncJournal.viewWrites--;
+    return rows;
   }
 
   /// Toggle favorite status
@@ -310,8 +316,8 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
   }
 
   /// Restore a recipe from trash. Deleting a cookbook sends its recipes to
-  /// the trash and the cookbook itself is gone; a recipe restored into it
-  /// would show in no cookbook and the server would turn it down. Such a
+  /// the trash with it; a recipe restored on its own into such a cookbook
+  /// would show in no cookbook. Such a
   /// recipe goes into another cookbook of the user's (see [homeCookbookFor]).
   Future<int> restoreRecipe(String recipeId) => transaction(() async {
         final recipe = await (select(recipes)..where((r) => r.id.equals(recipeId))).getSingleOrNull();
@@ -374,9 +380,10 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     return query.watch();
   }
 
-  /// Empty trash (permanently delete all soft-deleted recipes)
+  /// Empty trash (permanently delete all soft-deleted recipes and cookbooks)
   Future<void> emptyTrash() async {
     await transaction(() async {
+      await attachedDatabase.cookbookDao.emptyCookbookTrash();
       final deletedRecipes = await (select(recipes)
         ..where((r) => r.deletedAt.isNotNull())).get();
 
@@ -386,10 +393,13 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     });
   }
 
-  /// Auto-cleanup: Delete recipes older than 30 days in trash
+  /// Auto-cleanup: Delete recipes and cookbooks older than 30 days in trash.
+  /// With a synced library only after a sync, so that what another device
+  /// restored is back first.
   Future<void> cleanupOldDeletedRecipes() async {
     await transaction(() async {
       final cutoffDate = DateTime.now().subtract(const Duration(days: 30));
+      await attachedDatabase.cookbookDao.emptyCookbookTrash(before: cutoffDate);
 
       final oldDeletedRecipes = await (select(recipes)
         ..where((r) => r.deletedAt.isNotNull())
@@ -514,6 +524,9 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
         rating: Value(recipe.rating),
         notes: Value(recipe.notes),
         nutritionJson: Value(recipe.nutritionJson),
+        imageServerPath: Value(recipe.imageServerPath),
+        // The cooking log stays with the recipe that was cooked.
+        extrasJson: Value(RecipeExtras.parse(recipe.extrasJson).copyWith(cookLog: const []).encode()),
         isFavorite: const Value(false),
         isPinned: const Value(false),
       ));
@@ -544,6 +557,7 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
           instruction: stp.instruction,
           durationMinutes: Value(stp.durationMinutes),
           imagePath: Value(stp.imagePath),
+          imageServerPath: Value(stp.imageServerPath),
           notes: Value(stp.notes),
         ));
       }

@@ -71,9 +71,12 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
     });
   }
 
-  Future<void> insertList(ShoppingListsCompanion list) {
-    return into(shoppingLists).insert(list);
-  }
+  /// Adds a list, or puts back one that was deleted (Undo).
+  Future<void> insertList(ShoppingListsCompanion list) => transaction(() async {
+        final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.shoppingLists, list.id.value,
+            again: list.updatedAt.present);
+        await into(shoppingLists).insert(at == null ? list : list.copyWith(updatedAt: Value(at)));
+      });
 
   Future<void> updateList(String id, ShoppingListsCompanion list) {
     return (update(shoppingLists)..where((t) => t.id.equals(id)))
@@ -140,9 +143,12 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
         .get();
   }
 
-  Future<void> insertItem(ShoppingListItemsCompanion item) {
-    return into(shoppingListItems).insert(item);
-  }
+  /// Adds an item, or puts back one that was deleted (Undo).
+  Future<void> insertItem(ShoppingListItemsCompanion item) => transaction(() async {
+        final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.shoppingListItems, item.id.value,
+            again: item.updatedAt.present || item.createdAt.present);
+        await into(shoppingListItems).insert(at == null ? item : item.copyWith(updatedAt: Value(at)));
+      });
 
   /// Update item - supports named parameters for convenience
   Future<void> updateItem(String id, {String? name, String? quantity, String? unit, String? note, String? shoppingCategoryId}) {
@@ -539,9 +545,11 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
     return (select(shoppingCategories)..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
-  Future<void> insertShoppingCategory(ShoppingCategoriesCompanion category) {
-    return into(shoppingCategories).insert(category);
-  }
+  Future<void> insertShoppingCategory(ShoppingCategoriesCompanion category) => transaction(() async {
+        await into(shoppingCategories).insert(category);
+        await SyncJournal.touchPutBack(attachedDatabase, SyncJournal.shoppingCategories, category.id.value,
+            again: category.createdAt.present);
+      });
 
   Future<void> updateShoppingCategoryName(String id, String name) async {
     await transaction(() async {

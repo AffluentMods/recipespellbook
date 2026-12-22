@@ -125,22 +125,62 @@ void main() {
   });
 
   group('deleting a cookbook of your own', () {
-    test('takes its categories and courses along, and the sync sends their deletion', () async {
+    Future<void> addBaking() async {
       await db.into(db.cookbooks).insert(CookbooksCompanion.insert(id: 'baking', name: 'Baking'));
       await addRecipe('bread', 'baking');
       await db.customTaxonomyDao.insertCustomCategory(
           CustomCategoriesCompanion.insert(id: 'cat_breads', cookbookId: 'baking', name: 'Breads'));
       await db.customTaxonomyDao.insertCustomCourse(
           CustomCoursesCompanion.insert(id: 'course_morning', cookbookId: 'baking', name: 'Morning'));
+    }
+
+    test('puts it in the trash with its recipes, and restoring it brings everything back', () async {
+      await addBaking();
+      await addRecipe('old_cake', 'baking');
+      // Thrown away on its own, a while before the cookbook.
+      final earlier = DateTime.now().subtract(const Duration(days: 2));
+      await (db.update(db.recipes)..where((r) => r.id.equals('old_cake')))
+          .write(RecipesCompanion(deletedAt: Value(earlier)));
 
       await db.cookbookDao.deleteCookbook('baking');
 
+      expect(await db.cookbookDao.getCookbookById('baking'), isNull);
+      final trashed = (await db.cookbookDao.watchDeletedCookbooks().first).single;
+      expect(await db.cookbookDao.countTrashedWith(trashed), 1);
+      expect(await SyncJournal.pendingDeletions(db), isEmpty, reason: 'it is in the trash, not gone');
+
+      await db.cookbookDao.restoreCookbook('baking');
+
+      expect(await db.cookbookDao.getCookbookById('baking'), isNotNull);
+      expect((await db.recipeDao.getRecipeById('bread'))?.cookbookId, 'baking');
+      expect(await db.recipeDao.getRecipeById('old_cake'), isNull, reason: 'this one was deleted on its own');
+      expect((await db.customTaxonomyDao.getCustomCategories('baking')).single.name, 'Breads');
+      expect((await db.customTaxonomyDao.getCustomCourses('baking')).single.name, 'Morning');
+    });
+
+    test('from the trash takes its categories and courses along, and the sync sends their deletion', () async {
+      await addBaking();
+      await db.cookbookDao.deleteCookbook('baking');
+      await db.recipeDao.emptyTrash();
+
       expect(await db.select(db.customCategories).get(), isEmpty);
       expect(await db.select(db.customCourses).get(), isEmpty);
-      final bread = await (db.select(db.recipes)..where((r) => r.id.equals('bread'))).getSingle();
-      expect(bread.deletedAt, isNotNull, reason: 'recipes go to the trash');
+      expect(await (db.select(db.recipes)..where((r) => r.id.equals('bread'))).get(), isEmpty);
       final deleted = {for (final d in await SyncJournal.pendingDeletions(db)) '${d.entity}/${d.id}'};
-      expect(deleted, containsAll(['customCategories/cat_breads', 'customCourses/course_morning', 'cookbooks/baking']));
+      expect(
+          deleted,
+          containsAll(
+              ['customCategories/cat_breads', 'customCourses/course_morning', 'cookbooks/baking', 'recipes/bread']));
+    });
+
+    test('leaves it in the trash for 30 days', () async {
+      await addBaking();
+      await db.cookbookDao.trashCookbook('baking', at: DateTime.now().subtract(const Duration(days: 29)));
+      await db.recipeDao.cleanupOldDeletedRecipes();
+      expect(await db.cookbookDao.watchDeletedCookbooks().first, hasLength(1));
+      await db.cookbookDao.trashCookbook('baking', at: DateTime.now().subtract(const Duration(days: 31)));
+      await db.recipeDao.cleanupOldDeletedRecipes();
+      expect(await db.cookbookDao.watchDeletedCookbooks().first, isEmpty);
     });
 
     test('moves the selection to another cookbook and remembers it', () async {
