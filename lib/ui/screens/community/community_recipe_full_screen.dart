@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data/ingredient_images.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -368,6 +369,7 @@ class _CommunityRecipeFullScreenState
                     ],
                     for (final lang in ordered)
                       ListTile(
+                        leading: LanguageFlag(lang.code),
                         title: Text(lang.nativeName),
                         subtitle: lang.nativeName == lang.englishName
                             ? null
@@ -694,17 +696,31 @@ class _IngredientRow extends StatelessWidget {
         .join(' ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Text.rich(
-        TextSpan(
-          style: TextStyle(fontSize: 17, height: 1.35, color: c.textPrimary),
-          children: [
-            if (amount.isNotEmpty)
-              TextSpan(text: '$amount ', style: const TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: ingredient.name),
-            if (ingredient.notes != null && ingredient.notes!.isNotEmpty)
-              TextSpan(text: ', ${ingredient.notes!}', style: TextStyle(color: c.textTertiary)),
-          ],
-        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              IngredientImages.getEmoji(ingredient.name, unit: ingredient.unit),
+              style: const TextStyle(fontSize: 18),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                style: TextStyle(fontSize: 17, height: 1.35, color: c.textPrimary),
+                children: [
+                  if (amount.isNotEmpty)
+                    TextSpan(text: '$amount ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: ingredient.name),
+                  if (ingredient.notes != null && ingredient.notes!.isNotEmpty)
+                    TextSpan(text: ', ${ingredient.notes!}', style: TextStyle(color: c.textTertiary)),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1006,12 +1022,8 @@ class _CommunityTranslateBar extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.translate_rounded,
-                          size: 18,
-                          color: theme.accentText,
-                        ),
-                        const SizedBox(width: 6),
+                        LanguageFlag(activeTargetLang, width: 22),
+                        const SizedBox(width: 8),
                         Text(
                           l10n.translatedToLanguage(
                             translationLanguageForCode(activeTargetLang)
@@ -1045,13 +1057,16 @@ class _CommunityTranslateBar extends StatelessWidget {
                 )
               : Row(
                   children: [
-                    Icon(
-                      Icons.translate_rounded,
-                      size: 18,
-                      color: highlighted
-                          ? theme.accentText
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
+                    if (languageMismatch)
+                      LanguageFlag(appLanguageCode, width: 22)
+                    else
+                      Icon(
+                        Icons.translate_rounded,
+                        size: 18,
+                        color: highlighted
+                            ? theme.accentText
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(

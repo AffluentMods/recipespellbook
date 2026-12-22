@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 
 import '../../../data/app_enums.dart';
+import '../../../data/ingredient_images.dart';
 import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
 import '../../../utils/duration_format.dart' show formatDurationMinutes;
@@ -440,6 +441,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                     ],
                     for (final lang in ordered)
                       ListTile(
+                        leading: LanguageFlag(lang.code),
                         title: Text(lang.nativeName),
                         subtitle: lang.nativeName == lang.englishName
                             ? null
@@ -2861,6 +2863,13 @@ class _CheckableIngredientRow extends ConsumerWidget {
                       : null,
                 ),
               ),
+            ExcludeSemantics(
+              child: Opacity(
+                opacity: isChecked ? 0.5 : 1,
+                child: Text(IngredientImages.getEmoji(ingredient.name), style: const TextStyle(fontSize: 18)),
+              ),
+            ),
+            const SizedBox(width: 10),
             if (settings.ingredientLayout == IngredientLayout.columnar) ...[
               SizedBox(
                 width: 72,
@@ -3521,12 +3530,8 @@ class _TranslateBanner extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.translate_rounded,
-                          size: 18,
-                          color: theme.accentText,
-                        ),
-                        const SizedBox(width: 6),
+                        LanguageFlag(activeTranslation!.targetLang, width: 22),
+                        const SizedBox(width: 8),
                         Text(
                           l10n.translatedToLanguage(
                             translationLanguageForCode(activeTranslation!.targetLang)
@@ -3569,13 +3574,16 @@ class _TranslateBanner extends StatelessWidget {
                 )
               : Row(
                   children: [
-                    Icon(
-                      Icons.translate_rounded,
-                      size: 18,
-                      color: highlighted
-                          ? theme.accentText
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
+                    if (languageMismatch)
+                      LanguageFlag(appLanguageCode, width: 22)
+                    else
+                      Icon(
+                        Icons.translate_rounded,
+                        size: 18,
+                        color: highlighted
+                            ? theme.accentText
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -840,6 +841,12 @@ void main() {
       await pumpRounds(tester, rounds: 3);
 
       await closeScreenAndDb(tester, container, db);
+    });
+
+    test('every language has its flag picture', () {
+      for (final lang in kTranslationLanguages) {
+        expect(File('assets/images/flags/${lang.code}.png').existsSync(), isTrue, reason: lang.code);
+      }
     });
 
     testWidgets('CommunityRecipeFullScreen translates and toggles original', (tester) async {
