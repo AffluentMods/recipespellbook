@@ -424,8 +424,15 @@ class _TabItem extends StatelessWidget {
     required this.onTap,
   });
 
+  /// The bar has room for five short words: like the system's own tab bars, it
+  /// grows with the text only so far.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Builder(builder: _buildItem),
+      );
+
+  Widget _buildItem(BuildContext context) {
     final c = context.appColors;
     final label = tab.label(AppLocalizations.of(context)!);
     Widget icon = Icon(

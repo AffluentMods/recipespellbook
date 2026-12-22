@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
@@ -17,6 +19,7 @@ import '../../../utils/meal_times.dart';
 import '../../../utils/planned_servings.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/week_start.dart';
 import '../../../services/recipe_search.dart';
 import '../../../services/shopping_list_generator.dart';
@@ -469,17 +472,21 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   },
                   child: _PlannerCard(
                     padding: const EdgeInsets.all(Space.xs),
-                    child: _WeekStrip(
-                      weekStart: _weekStart,
-                      selectedDate: selectedDate,
-                      mealCounts: mealCountsAsync.when(
-                        data: (counts) => counts,
-                        loading: () => {},
-                        error: (_, __) => {},
+                    // Seven days share the width: the numbers grow only so far.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: _WeekStrip(
+                        weekStart: _weekStart,
+                        selectedDate: selectedDate,
+                        mealCounts: mealCountsAsync.when(
+                          data: (counts) => counts,
+                          loading: () => {},
+                          error: (_, __) => {},
+                        ),
+                        onDateSelected: (date) {
+                          ref.read(selectedPlannerDateProvider.notifier).state = date;
+                        },
                       ),
-                      onDateSelected: (date) {
-                        ref.read(selectedPlannerDateProvider.notifier).state = date;
-                      },
                     ),
                   ),
                 ),
@@ -1504,16 +1511,18 @@ class _PlannerHeader extends ConsumerWidget {
                 borderRadius: Radii.mdAll,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Flexible(
-                        child: Text(
+                  // Shrinks on a narrow phone: the month is never cut off.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
                           compactLabel,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontSize: 28,
                             height: 1.15,
@@ -1522,14 +1531,14 @@ class _PlannerHeader extends ConsumerWidget {
                             color: colors.textPrimary,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Text(
-                        '${date.year}',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
-                      ),
-                      Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
-                    ],
+                        const SizedBox(width: Space.sm),
+                        Text(
+                          '${date.year}',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
+                        ),
+                        Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1995,11 +2004,17 @@ class _DayHeading extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final isToday = calendarDaysBetween(ref.watch(todayProvider), date) == 0;
     final hasRecipes = plans.any((p) => p.recipe != null);
+    // Large text: the shopping list button goes under the day, not beside it.
+    final large = textGrowth(context) > 1.2;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.sm, Space.xs),
-      child: Row(
+      child: Flex(
+        direction: large ? Axis.vertical : Axis.horizontal,
+        mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
+        crossAxisAlignment: large ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [
-          Expanded(
+          Flexible(
+            fit: large ? FlexFit.loose : FlexFit.tight,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2010,7 +2025,7 @@ class _DayHeading extends ConsumerWidget {
                   ),
                 Text(
                   DateFormat.MMMMEEEEd(locale).format(date),
-                  maxLines: 1,
+                  maxLines: large ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontSize: 19,
@@ -3162,6 +3177,17 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
   Widget _servingsRow(ThemeData theme, AppColors colors, AppLocalizations l10n,
       String mealId, String? recipeServings) {
     final asWritten = servingsLabel(l10n, recipeServings);
+    // Large text: the stepper goes under its label.
+    final large = textGrowth(context) > 1.2;
+    final stepper = PlannedServingsStepper(
+      value: _servings,
+      recipeServings: recipeServings,
+      onChanged: (v) {
+        setState(() => _servings = v);
+        ref.read(mealPlanDaoProvider).updateMealPlanServings(
+            mealId, normalizePlannedServings(v, recipeServings));
+      },
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
       child: Row(
@@ -3185,19 +3211,11 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: colors.textTertiary, fontSize: 12.5),
                   ),
+                if (large) FittedBox(fit: BoxFit.scaleDown, child: stepper),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          PlannedServingsStepper(
-            value: _servings,
-            recipeServings: recipeServings,
-            onChanged: (v) {
-              setState(() => _servings = v);
-              ref.read(mealPlanDaoProvider).updateMealPlanServings(
-                  mealId, normalizePlannedServings(v, recipeServings));
-            },
-          ),
+          if (!large) ...[const SizedBox(width: 8), stepper],
         ],
       ),
     );
@@ -3470,13 +3488,15 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
         color: theme.colorScheme.surface,
         borderRadius: SheetPresentation.surfaceRadius(context),
       ),
-      child: Material(type: MaterialType.transparency, child: Column(
+      child: Material(type: MaterialType.transparency, child: LayoutBuilder(builder: (context, box) => Column(
         children: [
           const SizedBox(height: 12),
           const SheetHandle(top: 0),
 
-          // Header
-          Padding(
+          // Header. With large text it scrolls, so the recipes keep their room.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: math.max(120, box.maxHeight - 160)),
+            child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3583,7 +3603,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                 ),
               ],
             ),
-          ),
+          )),
 
           const Divider(height: 1),
 
@@ -3650,7 +3670,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
             ),
           ),
         ],
-      )),
+      ))),
     );
   }
 

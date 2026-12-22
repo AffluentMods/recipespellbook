@@ -18,6 +18,7 @@ import '../../../utils/native_file_image.dart';
 import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/text_scale.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
 import '../../widgets/new_cookbook_chooser.dart';
@@ -246,15 +247,21 @@ class _Header extends ConsumerWidget {
     final c = context.appColors;
     final t = Theme.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final large = textGrowth(context) > 1.2;
 
     return Padding(
       padding: padding.copyWith(top: top + Space.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // Large text: the button goes under the greeting.
+          Flex(
+            direction: large ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
+            crossAxisAlignment: large ? CrossAxisAlignment.start : CrossAxisAlignment.center,
             children: [
-              Expanded(
+              Flexible(
+                fit: large ? FlexFit.loose : FlexFit.tight,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -294,29 +301,43 @@ class _Header extends ConsumerWidget {
                             Space.xs,
                             Space.xs,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Text(
-                                  cookbook?.name ?? l10n.appTitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: c.textSecondary,
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      cookbook?.name ?? l10n.appTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: c.textSecondary,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  Icon(
+                                    Icons.expand_more_rounded,
+                                    size: 18,
+                                    color: c.accentText,
+                                  ),
+                                  if (recipeCount > 0 && !large)
+                                    Text(
+                                      ', ${l10n.countRecipes(recipeCount)}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: c.textTertiary,
+                                      ),
+                                    ),
+                                ],
                               ),
-                              Icon(
-                                Icons.expand_more_rounded,
-                                size: 18,
-                                color: c.accentText,
-                              ),
-                              if (recipeCount > 0)
+                              // Large text: the count gets a line of its own.
+                              if (recipeCount > 0 && large)
                                 Text(
-                                  ', ${l10n.countRecipes(recipeCount)}',
+                                  l10n.countRecipes(recipeCount),
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: c.textTertiary,
@@ -331,7 +352,7 @@ class _Header extends ConsumerWidget {
                 ),
               ),
               if (onAdd != null) ...[
-                const SizedBox(width: Space.md),
+                const SizedBox(width: Space.md, height: Space.sm),
                 HeaderPill(
                   icon: Icons.add_rounded,
                   label: l10n.actionAdd,
@@ -665,6 +686,21 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
+    final large = textGrowth(context) > 1.2;
+    final heading = Text(
+      title,
+      maxLines: large ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        color: c.textPrimary,
+      ),
+    );
+    final action = onSeeAll == null
+        ? null
+        : _PanelAction(label: actionLabel ?? l10n.seeAll, onPressed: onSeeAll!);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         side,
@@ -672,25 +708,14 @@ class _SectionTitle extends StatelessWidget {
         side - Space.sm,
         Space.xs,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
-                color: c.textPrimary,
-              ),
-            ),
-          ),
-          if (onSeeAll != null)
-            _PanelAction(label: actionLabel ?? l10n.seeAll, onPressed: onSeeAll!),
-        ],
-      ),
+      // Large text: "See all" goes under a title it has no room beside.
+      child: large
+          ? Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [heading, ?action],
+            )
+          : Row(children: [Expanded(child: heading), ?action]),
     );
   }
 }

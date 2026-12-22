@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
+import '../../utils/text_scale.dart';
 import 'keycap.dart';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -327,7 +330,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: 36 + (subtitle != null ? 18 : 0),
+              height: scaledHeight(context, 36 + (subtitle != null ? 18 : 0)),
               child: Row(
                 children: [
                   if (leading != null) ...[
@@ -641,6 +644,8 @@ class TouchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final fg = destructive ? c.destructive : c.textPrimary;
+    // Large text: the value goes under the title, where both have room.
+    final valueBelow = value != null && textGrowth(context) > 1.3;
     return InkWell(
       onTap: onTap,
       highlightColor: c.pressedFill,
@@ -687,10 +692,14 @@ class TouchRow extends StatelessWidget {
                         ),
                       ),
                     ],
+                    if (valueBelow) ...[
+                      const SizedBox(height: 2),
+                      Text(value!, style: TextStyle(fontSize: 15, height: 1.25, color: c.textSecondary)),
+                    ],
                   ],
                 ),
               ),
-              if (value != null) ...[
+              if (value != null && !valueBelow) ...[
                 const SizedBox(width: Space.md),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 150),
@@ -886,8 +895,12 @@ class AccentFab extends StatelessWidget {
           child: AnimatedSize(
             duration: Motion.slow,
             curve: Motion.standard,
-            child: SizedBox(
-              height: 56,
+            child: ConstrainedBox(
+              // Large text wraps inside the pill instead of leaving the screen.
+              constraints: BoxConstraints(
+                minHeight: 56,
+                maxWidth: math.max(56, MediaQuery.sizeOf(context).width - 2 * Space.xl),
+              ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: extended ? Space.xl : Space.lg),
                 child: Row(
@@ -896,9 +909,11 @@ class AccentFab extends StatelessWidget {
                     Icon(icon, size: 24, color: c.onAccent),
                     if (extended) ...[
                       const SizedBox(width: Space.sm),
-                      Text(
-                        label,
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.onAccent),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.onAccent),
+                        ),
                       ),
                     ],
                   ],
@@ -965,7 +980,7 @@ class _TouchSearchFieldState extends State<TouchSearchField> {
       borderSide: BorderSide(color: c.outline),
     );
     return SizedBox(
-      height: 50,
+      height: scaledHeight(context, 50),
       child: TextField(
         controller: _controller,
         focusNode: widget.focusNode,
@@ -1050,7 +1065,7 @@ class TouchSegmented<T> extends StatelessWidget {
           },
           child: AnimatedContainer(
             duration: Motion.fast,
-            height: 36,
+            height: scaledHeight(context, 36),
             padding: const EdgeInsets.symmetric(horizontal: Space.md),
             decoration: BoxDecoration(
               color: on ? (dark ? c.surfaceHigh : c.surface) : Colors.transparent,
@@ -1066,14 +1081,17 @@ class TouchSegmented<T> extends StatelessWidget {
                   const SizedBox(width: 6),
                 ],
                 Flexible(
-                  child: Text(
-                    s.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                      color: on ? c.textPrimary : c.textSecondary,
+                  // Shrinks before it is cut off: every choice stays readable.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      s.label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                        color: on ? c.textPrimary : c.textSecondary,
+                      ),
                     ),
                   ),
                 ),
@@ -1082,7 +1100,7 @@ class TouchSegmented<T> extends StatelessWidget {
           ),
         ),
       );
-      return expand ? Expanded(child: child) : child;
+      return expand ? Expanded(child: child) : Flexible(child: child);
     }
 
     return Container(
@@ -1135,7 +1153,7 @@ class TouchTabs<T> extends StatelessWidget {
                   },
                   child: AnimatedContainer(
                     duration: Motion.fast,
-                    height: 48,
+                    height: scaledHeight(context, 48),
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                     decoration: BoxDecoration(
@@ -1148,18 +1166,20 @@ class TouchTabs<T> extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: Text(
-                      s.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: s.value == selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: s.value == selected
-                            ? c.textPrimary
-                            : c.textTertiary,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        s.label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: s.value == selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: s.value == selected
+                              ? c.textPrimary
+                              : c.textTertiary,
+                        ),
                       ),
                     ),
                   ),

@@ -12,6 +12,7 @@ import '../../../data/course_category_data.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/community_image.dart';
 import '../community/community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
@@ -880,9 +881,10 @@ class _ResultCard extends StatelessWidget {
     final servStr = result.servings;
     final course = result.courseId != null ? CourseData.getById(result.courseId!) : null;
     final category = result.categoryId != null ? CategoryData.getById(result.categoryId!) : null;
+    final names = TaxonomyTranslator.of(context);
     final tags = <({String emoji, String name})>[
-      if (course != null) (emoji: course.emoji, name: course.name),
-      if (category != null) (emoji: category.emoji, name: category.name),
+      if (course != null) (emoji: course.emoji, name: names.translateCourse(course.id)),
+      if (category != null) (emoji: category.emoji, name: names.translateCategory(category.id)),
     ];
 
     return AnimatedContainer(
