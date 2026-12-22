@@ -8433,5 +8433,66 @@
   "homeStartCooking": "Start cooking",
   "@homeStartCooking": {
     "description": "Button on the next planned meal on Home: opens its recipe in cooking mode"
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "Heading over recipes viewed yesterday"
+  },
+  "browseShowEmpty": "Show empty ones",
+  "@browseShowEmpty": {
+    "description": "Button on the Browse page that also shows courses or categories with no recipes"
+  },
+  "browseHideEmpty": "Hide empty ones",
+  "@browseHideEmpty": {
+    "description": "Button on the Browse page that hides courses or categories with no recipes"
+  },
+  "uncategorizedHint": "Tap a suggestion to file a recipe.",
+  "@uncategorizedHint": {
+    "description": "Above recipes without a category or course, each with one-tap suggestions"
+  },
+  "cookbookOpenNow": "{count}, open now",
+  "@cookbookOpenNow": {
+    "description": "Under the name of the cookbook that is currently open, after its recipe count",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "searchInPantry": "In my pantry",
+  "@searchInPantry": {
+    "description": "Search filter: recipes the pantry covers completely or almost"
+  },
+  "addSheetPhoto": "Scan a page or photo",
+  "@addSheetPhoto": {
+    "description": "Add a recipe: read it from a photo"
+  },
+  "addSheetPhotoSub": "Printed or handwritten",
+  "@addSheetPhotoSub": {
+    "description": "Under addSheetPhoto"
+  },
+  "addSheetText": "Paste recipe text",
+  "@addSheetText": {
+    "description": "Add a recipe: paste its text"
+  },
+  "addSheetTextSub": "From notes, email or a chat",
+  "@addSheetTextSub": {
+    "description": "Under addSheetText"
+  },
+  "addSheetFile": "Import a file",
+  "@addSheetFile": {
+    "description": "Add a recipe: import a file"
+  },
+  "addSheetFileSub": "From another recipe app or a backup",
+  "@addSheetFileSub": {
+    "description": "Under addSheetFile"
+  },
+  "addSheetWrite": "Write it yourself",
+  "@addSheetWrite": {
+    "description": "Add a recipe: type it in by hand"
+  },
+  "addSheetPaste": "Paste",
+  "@addSheetPaste": {
+    "description": "Button in the link field of the add sheet"
   }
 }

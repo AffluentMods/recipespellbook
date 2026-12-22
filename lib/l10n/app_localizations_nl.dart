@@ -13780,4 +13780,48 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get homeStartCooking => 'Koken';
+
+  @override
+  String get yesterday => 'Gisteren';
+
+  @override
+  String get browseShowEmpty => 'Lege tonen';
+
+  @override
+  String get browseHideEmpty => 'Lege verbergen';
+
+  @override
+  String get uncategorizedHint => 'Tik op een suggestie om een recept in te delen.';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count, nu open';
+  }
+
+  @override
+  String get searchInPantry => 'In mijn voorraad';
+
+  @override
+  String get addSheetPhoto => 'Pagina of foto scannen';
+
+  @override
+  String get addSheetPhotoSub => 'Gedrukt of handgeschreven';
+
+  @override
+  String get addSheetText => 'Recepttekst plakken';
+
+  @override
+  String get addSheetTextSub => 'Uit notities, e-mail of een chat';
+
+  @override
+  String get addSheetFile => 'Bestand importeren';
+
+  @override
+  String get addSheetFileSub => 'Uit een andere receptenapp of een back-up';
+
+  @override
+  String get addSheetWrite => 'Zelf schrijven';
+
+  @override
+  String get addSheetPaste => 'Plakken';
 }

@@ -5147,5 +5147,19 @@
   "cookingNextStep": "Volgende stap",
   "cookingUpNext": "Daarna: {step}",
   "homeChangeMeal": "Maaltijd wijzigen",
-  "homeStartCooking": "Koken"
+  "homeStartCooking": "Koken",
+  "yesterday": "Gisteren",
+  "browseShowEmpty": "Lege tonen",
+  "browseHideEmpty": "Lege verbergen",
+  "uncategorizedHint": "Tik op een suggestie om een recept in te delen.",
+  "cookbookOpenNow": "{count}, nu open",
+  "searchInPantry": "In mijn voorraad",
+  "addSheetPhoto": "Pagina of foto scannen",
+  "addSheetPhotoSub": "Gedrukt of handgeschreven",
+  "addSheetText": "Recepttekst plakken",
+  "addSheetTextSub": "Uit notities, e-mail of een chat",
+  "addSheetFile": "Bestand importeren",
+  "addSheetFileSub": "Uit een andere receptenapp of een back-up",
+  "addSheetWrite": "Zelf schrijven",
+  "addSheetPaste": "Plakken"
 }

@@ -374,12 +374,21 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(width: Space.xs),
+                if (canEditHere) ...[
+                  const SizedBox(width: Space.xs),
+                  HeaderPill(
+                    icon: Icons.add_rounded,
+                    label: l10n.actionAdd,
+                    tooltip: l10n.recipeAdd,
+                    onPressed: () => _showAddRecipeDialog(context),
+                  ),
+                ],
+                SizedBox(width: wide ? Space.xxl : Space.xl),
               ],
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(62),
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(wide ? Space.xxl : Space.lg, Space.xs, wide ? Space.xxl : Space.lg, Space.md),
+                  padding: EdgeInsets.fromLTRB(wide ? Space.xxl : Space.xl, Space.xs, wide ? Space.xxl : Space.xl, Space.md),
                   child: Row(
                     children: [
                       Expanded(
@@ -430,13 +439,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         onRefresh: _onRefresh,
         child: _recipesBody(recipeStream, tagsDao, effectiveCookbookId, (recipes) => _buildList(recipes, tagsDao)),
       ),
-      floatingActionButton: (_isSelecting || !canEditHere)
-          ? null
-          : AccentFab(
-              icon: Icons.add_rounded,
-              label: l10n.recipeAdd,
-              onPressed: () => _showAddRecipeDialog(context),
-            ),
     );
   }
 
@@ -671,11 +673,11 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.sm)),
           minimumSize: const WidgetStatePropertyAll(Size(36, 32)),
           shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: Radii.mdAll)),
-          side: WidgetStatePropertyAll(BorderSide(color: c.hairline)),
+          side: const WidgetStatePropertyAll(BorderSide.none),
           backgroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.selected) ? c.selectedFill : Colors.transparent),
+              (s) => s.contains(WidgetState.selected) ? c.selectedFill : c.fill),
           foregroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.selected) ? c.accent : c.textTertiary),
+              (s) => s.contains(WidgetState.selected) ? c.accentText : c.textSecondary),
         ),
         segments: [
           ButtonSegment(value: false, icon: const Icon(Icons.grid_view_rounded, size: 17), tooltip: l10n.viewSizeMedium),
@@ -1351,7 +1353,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   /// multi-select; while selecting a tap toggles.
   Widget _buildList(List<Recipe> recipes, TagsDao tagsDao) {
     final wide = Responsive.useNavRail(context);
-    final side = wide ? Space.xxl : Space.lg;
+    final side = wide ? Space.xxl : Space.xl;
     void tap(Recipe r) => _isSelecting ? _toggleSelection(r.id) : _openRecipe(context, r.id);
     void longPress(Recipe r) {
       if (_isSelecting) return;
@@ -1363,11 +1365,12 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       return ListView.builder(
         key: const PageStorageKey('recipe_list_small'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(side - Space.sm, Space.xs, side - Space.sm, 104),
+        padding: EdgeInsets.fromLTRB(side - Space.sm, Space.xs, side - Space.sm, Space.xxxl),
         itemCount: recipes.length,
         itemBuilder: (context, i) => RecipeListRow(
           key: ValueKey(recipes[i].id),
           recipe: recipes[i],
+          large: true,
           selecting: _isSelecting,
           selected: _selectedIds.contains(recipes[i].id),
           contextItems: _recipeContextItems(context, recipes[i]),
@@ -1382,7 +1385,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       maxTileWidth: _viewSize == _ViewSize.large ? 440 : (wide ? 230 : 250),
       gap: wide ? Space.lg : Space.md,
-      padding: EdgeInsets.fromLTRB(side, Space.xs, side, 104),
+      padding: EdgeInsets.fromLTRB(side, Space.xs, side, Space.xxxl),
       selecting: _isSelecting,
       selectedIds: _selectedIds,
       contextItemsBuilder: _recipeContextItems,

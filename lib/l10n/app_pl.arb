@@ -5147,5 +5147,19 @@
   "cookingNextStep": "Następny krok",
   "cookingUpNext": "Potem: {step}",
   "homeChangeMeal": "Zmień posiłek",
-  "homeStartCooking": "Gotuj"
+  "homeStartCooking": "Gotuj",
+  "yesterday": "Wczoraj",
+  "browseShowEmpty": "Pokaż puste",
+  "browseHideEmpty": "Ukryj puste",
+  "uncategorizedHint": "Dotknij sugestii, aby przypisać przepis.",
+  "cookbookOpenNow": "{count}, teraz otwarta",
+  "searchInPantry": "W mojej spiżarni",
+  "addSheetPhoto": "Zeskanuj stronę lub zdjęcie",
+  "addSheetPhotoSub": "Drukowana lub odręczna",
+  "addSheetText": "Wklej tekst przepisu",
+  "addSheetTextSub": "Z notatek, e-maila lub czatu",
+  "addSheetFile": "Importuj plik",
+  "addSheetFileSub": "Z innej aplikacji lub kopii zapasowej",
+  "addSheetWrite": "Napisz samodzielnie",
+  "addSheetPaste": "Wklej"
 }

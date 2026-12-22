@@ -5147,5 +5147,19 @@
   "cookingNextStep": "다음 단계",
   "cookingUpNext": "다음: {step}",
   "homeChangeMeal": "식사 변경",
-  "homeStartCooking": "요리 시작"
+  "homeStartCooking": "요리 시작",
+  "yesterday": "어제",
+  "browseShowEmpty": "빈 항목 표시",
+  "browseHideEmpty": "빈 항목 숨기기",
+  "uncategorizedHint": "제안을 탭하면 레시피가 분류됩니다.",
+  "cookbookOpenNow": "{count}, 현재 열림",
+  "searchInPantry": "내 식재료로",
+  "addSheetPhoto": "페이지나 사진 스캔",
+  "addSheetPhotoSub": "인쇄물이나 손글씨",
+  "addSheetText": "레시피 텍스트 붙여넣기",
+  "addSheetTextSub": "메모, 이메일, 채팅에서",
+  "addSheetFile": "파일 가져오기",
+  "addSheetFileSub": "다른 레시피 앱이나 백업에서",
+  "addSheetWrite": "직접 작성",
+  "addSheetPaste": "붙여넣기"
 }

@@ -13629,4 +13629,48 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeStartCooking => '요리 시작';
+
+  @override
+  String get yesterday => '어제';
+
+  @override
+  String get browseShowEmpty => '빈 항목 표시';
+
+  @override
+  String get browseHideEmpty => '빈 항목 숨기기';
+
+  @override
+  String get uncategorizedHint => '제안을 탭하면 레시피가 분류됩니다.';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count, 현재 열림';
+  }
+
+  @override
+  String get searchInPantry => '내 식재료로';
+
+  @override
+  String get addSheetPhoto => '페이지나 사진 스캔';
+
+  @override
+  String get addSheetPhotoSub => '인쇄물이나 손글씨';
+
+  @override
+  String get addSheetText => '레시피 텍스트 붙여넣기';
+
+  @override
+  String get addSheetTextSub => '메모, 이메일, 채팅에서';
+
+  @override
+  String get addSheetFile => '파일 가져오기';
+
+  @override
+  String get addSheetFileSub => '다른 레시피 앱이나 백업에서';
+
+  @override
+  String get addSheetWrite => '직접 작성';
+
+  @override
+  String get addSheetPaste => '붙여넣기';
 }

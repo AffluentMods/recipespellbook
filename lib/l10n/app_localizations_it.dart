@@ -13774,4 +13774,48 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get homeStartCooking => 'Cucina';
+
+  @override
+  String get yesterday => 'Ieri';
+
+  @override
+  String get browseShowEmpty => 'Mostra quelle vuote';
+
+  @override
+  String get browseHideEmpty => 'Nascondi quelle vuote';
+
+  @override
+  String get uncategorizedHint => 'Tocca un suggerimento per classificare una ricetta.';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count, aperto ora';
+  }
+
+  @override
+  String get searchInPantry => 'Nella mia dispensa';
+
+  @override
+  String get addSheetPhoto => 'Scansiona una pagina o una foto';
+
+  @override
+  String get addSheetPhotoSub => 'Stampata o scritta a mano';
+
+  @override
+  String get addSheetText => 'Incolla il testo della ricetta';
+
+  @override
+  String get addSheetTextSub => 'Da note, email o chat';
+
+  @override
+  String get addSheetFile => 'Importa un file';
+
+  @override
+  String get addSheetFileSub => 'Da un\'altra app di ricette o da un backup';
+
+  @override
+  String get addSheetWrite => 'Scrivila tu';
+
+  @override
+  String get addSheetPaste => 'Incolla';
 }

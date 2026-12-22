@@ -8,11 +8,9 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../theme/tokens.dart';
-import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/recipe_cards.dart';
-import '../../widgets/recipe_image.dart';
 
 /// Screen showing all quick access recipes (meal plan + pinned + recent)
 /// with filtering, sorting, and view size options
@@ -238,22 +236,83 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty
           ? _EmptyState(filter: _filter)
-          : touch
-          ? _buildTouchList(items)
-          : _buildList(items),
+          : _viewSize == _ViewSize.medium && _sort == _SortMode.priority
+          ? _buildSections(items)
+          : _buildFlat(items),
     );
   }
 
-  /// Touch layouts use the shared recipe rows and cards; a small marker on
-  /// the photo says why a recipe is here (planned today / pinned).
-  Widget _buildTouchList(List<_QuickRecipeItem> items) {
+  double _side(BuildContext context) => Responsive.isDesktopLayout(context)
+      ? Space.xxxl - 4
+      : Responsive.useNavRail(context)
+      ? Space.xxl
+      : Space.xl;
+
+  void _open(Recipe r) => context.push('/recipe/${r.id}');
+
+  Future<void> _toggleFavorite(Recipe r) async {
+    await ref.read(recipeDaoProvider).toggleFavorite(r.id, !r.isFavorite);
+    if (mounted) _loadItems();
+  }
+
+  /// The default view: why each recipe is here, said in a heading. Planned
+  /// and pinned recipes as photos, then the recent ones as rows.
+  Widget _buildSections(List<_QuickRecipeItem> items) {
+    final l10n = AppLocalizations.of(context)!;
+    final wide = Responsive.useNavRail(context) || Responsive.isDesktopLayout(context);
+    final side = _side(context);
+    List<Recipe> of(_Source source) => [
+      for (final i in items)
+        if (i.source == source) i.recipe,
+    ];
+    Widget heading(String text) => GroupLabel(
+      text,
+      large: true,
+      padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.sm + 2),
+    );
+    Widget grid(List<Recipe> recipes) => RecipeCardGrid(
+      recipes: recipes,
+      shrinkWrap: true,
+      maxTileWidth: wide ? 230 : 250,
+      gap: wide ? Space.lg : Space.md,
+      padding: EdgeInsets.symmetric(horizontal: side),
+      onTap: _open,
+      onToggleFavorite: _toggleFavorite,
+    );
+
+    final planned = of(_Source.mealPlan);
+    final pinned = of(_Source.pinned);
+    final recent = of(_Source.recent);
+    return ListView(
+      key: const PageStorageKey('quick_access_sections'),
+      padding: const EdgeInsets.only(bottom: Space.xxxl),
+      children: [
+        if (planned.isNotEmpty) ...[heading(l10n.homeJumpBackInMeals), grid(planned)],
+        if (pinned.isNotEmpty) ...[heading(l10n.homeJumpBackInPinned), grid(pinned)],
+        if (recent.isNotEmpty) ...[
+          heading(l10n.homeJumpBackInRecent),
+          if (wide)
+            grid(recent)
+          else
+            for (final r in recent)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: side - Space.lg),
+                child: RecipeListRow(key: ValueKey(r.id), recipe: r, large: true, onTap: () => _open(r)),
+              ),
+        ],
+      ],
+    );
+  }
+
+  /// Rows, or cards in the chosen order; a small marker on the photo says why
+  /// a recipe is here (planned today / pinned).
+  Widget _buildFlat(List<_QuickRecipeItem> items) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    final wide = Responsive.useNavRail(context);
-    final side = wide ? Space.xxl : Space.lg;
+    final wide = Responsive.useNavRail(context) || Responsive.isDesktopLayout(context);
+    final side = _side(context);
     final sources = {for (final i in items) i.recipe.id: i.source};
     final recipes = [for (final i in items) i.recipe];
-    void open(Recipe r) => context.push('/recipe/${r.id}');
 
     Widget? badge(Recipe r) => switch (sources[r.id]) {
           _Source.mealPlan => RecipeCardBadge(icon: Icons.calendar_today_rounded, color: c.accentText, tooltip: l10n.navPlanner),
@@ -264,14 +323,15 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
     if (_viewSize == _ViewSize.small) {
       return ListView.builder(
         key: const PageStorageKey('quick_access_rows'),
-        padding: EdgeInsets.fromLTRB(side - Space.sm, Space.xs, side - Space.sm, 104),
+        padding: EdgeInsets.fromLTRB(side - Space.sm, Space.xs, side - Space.sm, Space.xxxl),
         itemCount: recipes.length,
         itemBuilder: (context, i) {
           final b = badge(recipes[i]);
           return RecipeListRow(
             key: ValueKey(recipes[i].id),
             recipe: recipes[i],
-            onTap: () => open(recipes[i]),
+            large: true,
+            onTap: () => _open(recipes[i]),
             trailing: b == null ? null : Padding(padding: const EdgeInsets.only(left: Space.sm), child: b),
           );
         },
@@ -282,25 +342,11 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
       recipes: recipes,
       maxTileWidth: _viewSize == _ViewSize.large ? 440 : (wide ? 230 : 250),
       gap: wide ? Space.lg : Space.md,
-      padding: EdgeInsets.fromLTRB(side, Space.xs, side, 104),
-      onTap: open,
+      padding: EdgeInsets.fromLTRB(side, Space.xs, side, Space.xxxl),
+      onTap: _open,
       badgeBuilder: badge,
-      onToggleFavorite: (r) async {
-        await ref.read(recipeDaoProvider).toggleFavorite(r.id, !r.isFavorite);
-        if (mounted) _loadItems();
-      },
+      onToggleFavorite: _toggleFavorite,
     );
-  }
-
-  Widget _buildList(List<_QuickRecipeItem> items) {
-    switch (_viewSize) {
-      case _ViewSize.small:
-        return _SmallListView(items: items);
-      case _ViewSize.medium:
-        return _MediumGridView(items: items);
-      case _ViewSize.large:
-        return _LargeListView(items: items);
-    }
   }
 }
 
@@ -352,437 +398,6 @@ class _QuickRecipeItem {
   final DateTime? addedAt;
 
   _QuickRecipeItem({required this.recipe, required this.source, this.addedAt});
-}
-
-// ============ VIEW WIDGETS ============
-
-class _SmallListView extends StatelessWidget {
-  final List<_QuickRecipeItem> items;
-
-  const _SmallListView({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return ListTile(
-          leading: _SourceIcon(source: item.source),
-          title: Tooltip(
-            message: item.recipe.title,
-            child: Text(
-              normalizeTitle(item.recipe.title).title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          subtitle: Text(
-            _getSubtitle(context, item),
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (item.recipe.isFavorite)
-                Icon(Icons.favorite, color: context.appColors.favorite, size: 16),
-              const SizedBox(width: 4),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-          onTap: () => context.push('/recipe/${item.recipe.id}'),
-        );
-      },
-    );
-  }
-
-  String _getSubtitle(BuildContext context, _QuickRecipeItem item) {
-    final l10n = AppLocalizations.of(context)!;
-    switch (item.source) {
-      case _Source.mealPlan:
-        return l10n.quickAccessHelpMealPlan;
-      case _Source.pinned:
-        return l10n.badgePinned;
-      case _Source.recent:
-        return l10n.badgeRecentlyViewed;
-    }
-  }
-}
-
-class _MediumGridView extends StatelessWidget {
-  final List<_QuickRecipeItem> items;
-
-  const _MediumGridView({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final availableWidth = constraints.maxWidth;
-        int columns;
-        if (availableWidth >= 1200) {
-          columns = 5;
-        } else if (availableWidth >= 900) {
-          columns = 4;
-        } else if (availableWidth >= 600) {
-          columns = 3;
-        } else {
-          columns = 2;
-        }
-        return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(6, 4, 6, 80),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            childAspectRatio: 1.0,
-            crossAxisSpacing: 4,
-            mainAxisSpacing: 4,
-          ),
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            return _MediumCard(item: items[index]);
-          },
-        );
-      },
-    );
-  }
-}
-
-class _MediumCard extends StatelessWidget {
-  final _QuickRecipeItem item;
-
-  const _MediumCard({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final timeStr = _formatTime(item.recipe);
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: InkWell(
-        onTap: () => context.push('/recipe/${item.recipe.id}'),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Full image background
-            Container(
-              color: theme.colorScheme.primaryContainer,
-              child: RecipeImage.medium(
-                imagePath: item.recipe.imagePath,
-                recipeId: item.recipe.id,
-                recipeName: item.recipe.title,
-                course: item.recipe.courseId,
-                category: item.recipe.categoryId,
-              ),
-            ),
-            // Gradient at bottom
-            Positioned(
-              bottom: 0, left: 0, right: 0, height: 90,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.75)],
-                  ),
-                ),
-              ),
-            ),
-            // Source badge (top-left)
-            Positioned(
-              top: 6, left: 6,
-              child: _SourceBadge(source: item.source),
-            ),
-            // Favorite (top-right)
-            if (item.recipe.isFavorite)
-              Positioned(
-                top: 6, right: 6,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Icon(Icons.favorite, size: 12, color: context.appColors.favorite),
-                ),
-              ),
-            // Title + time at bottom
-            Positioned(
-              bottom: 8, left: 8, right: 8,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Tooltip(
-                    message: item.recipe.title,
-                    child: Text(
-                      normalizeTitle(item.recipe.title).title,
-                      style: const TextStyle(
-                        color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold,
-                        shadows: [Shadow(blurRadius: 4, color: Colors.black54)],
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (timeStr.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      timeStr,
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 10),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _formatTime(Recipe recipe) {
-    final total = (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
-    if (total == 0) return '';
-    if (total < 60) return '${total}m';
-    final hours = total ~/ 60;
-    final mins = total % 60;
-    return mins > 0 ? '${hours}h ${mins}m' : '${hours}h';
-  }
-}
-
-class _LargeListView extends StatelessWidget {
-  final List<_QuickRecipeItem> items;
-
-  const _LargeListView({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        return _LargeCard(item: items[index]);
-      },
-    );
-  }
-}
-
-class _LargeCard extends StatelessWidget {
-  final _QuickRecipeItem item;
-
-  const _LargeCard({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/recipe/${item.recipe.id}'),
-        child: SizedBox(
-          height: 120,
-          child: Row(
-            children: [
-              // Image
-              AspectRatio(
-                aspectRatio: 1,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(
-                      color: theme.colorScheme.primaryContainer,
-                      child: RecipeImage.thumbnail(
-                        imagePath: item.recipe.imagePath,
-                        recipeId: item.recipe.id,
-                        recipeName: item.recipe.title,
-                        course: item.recipe.courseId,
-                        category: item.recipe.categoryId,
-                        width: double.infinity,
-                        height: double.infinity,
-                      ),
-                    ),
-                    // Source badge
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: _SourceBadge(source: item.source),
-                    ),
-                  ],
-                ),
-              ),
-              // Content
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Title row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Tooltip(
-                              message: item.recipe.title,
-                              child: Text(
-                                normalizeTitle(item.recipe.title).title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                          if (item.recipe.isFavorite)
-                            Icon(Icons.favorite, color: context.appColors.favorite, size: 18),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      // Description
-                      if (item.recipe.description != null && item.recipe.description!.isNotEmpty)
-                        Expanded(
-                          child: Text(
-                            item.recipe.description!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                          ),
-                        )
-                      else
-                        const Spacer(),
-                      // Meta row
-                      Row(
-                        children: [
-                          if (item.recipe.prepTimeMinutes != null || item.recipe.cookTimeMinutes != null) ...[
-                            Icon(Icons.timer, size: 14, color: theme.colorScheme.outline),
-                            const SizedBox(width: 4),
-                            Text(
-                              _formatTime(item.recipe),
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                            ),
-                            const SizedBox(width: 12),
-                          ],
-                          if (item.recipe.servings != null) ...[
-                            Icon(Icons.restaurant, size: 14, color: theme.colorScheme.outline),
-                            const SizedBox(width: 4),
-                            Text(
-                              servingsLabel(AppLocalizations.of(context)!, item.recipe.servings) ?? '',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                            ),
-                          ],
-                          const Spacer(),
-                          if (item.recipe.rating != null && item.recipe.rating! > 0)
-                            Row(
-                              children: [
-                                Icon(Icons.star, size: 14, color: Theme.of(context).accentText),
-                                const SizedBox(width: 2),
-                                Text(
-                                  '${item.recipe.rating}',
-                                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _formatTime(Recipe recipe) {
-    final total = (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
-    if (total == 0) return '';
-    if (total < 60) return '$total min';
-    final hours = total ~/ 60;
-    final mins = total % 60;
-    return mins > 0 ? '${hours}h ${mins}m' : '${hours}h';
-  }
-}
-
-// ============ HELPER WIDGETS ============
-
-class _SourceIcon extends StatelessWidget {
-  final _Source source;
-
-  const _SourceIcon({required this.source});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    IconData icon;
-    Color color;
-
-    switch (source) {
-      case _Source.mealPlan:
-        icon = Icons.calendar_today;
-        color = theme.colorScheme.primary;
-        break;
-      case _Source.pinned:
-        icon = Icons.push_pin;
-        color = context.appColors.accent;
-        break;
-      case _Source.recent:
-        icon = Icons.history;
-        color = theme.colorScheme.outline;
-        break;
-    }
-
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, size: 20, color: color),
-    );
-  }
-}
-
-class _SourceBadge extends StatelessWidget {
-  final _Source source;
-
-  const _SourceBadge({required this.source});
-
-  @override
-  Widget build(BuildContext context) {
-    IconData icon;
-    Color color;
-
-    switch (source) {
-      case _Source.mealPlan:
-        icon = Icons.calendar_today;
-        color = Theme.of(context).colorScheme.primary;
-        break;
-      case _Source.pinned:
-        icon = Icons.push_pin;
-        color = context.appColors.accent;
-        break;
-      case _Source.recent:
-        icon = Icons.history;
-        color = Theme.of(context).colorScheme.outline;
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Icon(icon, size: 14, color: Colors.white),
-    );
-  }
 }
 
 class _EmptyState extends StatelessWidget {

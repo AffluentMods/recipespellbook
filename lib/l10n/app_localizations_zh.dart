@@ -13597,4 +13597,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeStartCooking => '开始烹饪';
+
+  @override
+  String get yesterday => '昨天';
+
+  @override
+  String get browseShowEmpty => '显示空的';
+
+  @override
+  String get browseHideEmpty => '隐藏空的';
+
+  @override
+  String get uncategorizedHint => '点一下建议即可归类食谱。';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count，当前打开';
+  }
+
+  @override
+  String get searchInPantry => '我的食材可做';
+
+  @override
+  String get addSheetPhoto => '扫描页面或照片';
+
+  @override
+  String get addSheetPhotoSub => '印刷或手写均可';
+
+  @override
+  String get addSheetText => '粘贴食谱文本';
+
+  @override
+  String get addSheetTextSub => '来自笔记、邮件或聊天';
+
+  @override
+  String get addSheetFile => '导入文件';
+
+  @override
+  String get addSheetFileSub => '来自其他食谱应用或备份';
+
+  @override
+  String get addSheetWrite => '自己写';
+
+  @override
+  String get addSheetPaste => '粘贴';
 }

@@ -5147,5 +5147,19 @@
   "cookingNextStep": "Следующий шаг",
   "cookingUpNext": "Далее: {step}",
   "homeChangeMeal": "Изменить блюдо",
-  "homeStartCooking": "Готовить"
+  "homeStartCooking": "Готовить",
+  "yesterday": "Вчера",
+  "browseShowEmpty": "Показать пустые",
+  "browseHideEmpty": "Скрыть пустые",
+  "uncategorizedHint": "Нажмите на вариант, чтобы распределить рецепт.",
+  "cookbookOpenNow": "{count}, открыта сейчас",
+  "searchInPantry": "Из моих запасов",
+  "addSheetPhoto": "Сканировать страницу или фото",
+  "addSheetPhotoSub": "Печатный или рукописный",
+  "addSheetText": "Вставить текст рецепта",
+  "addSheetTextSub": "Из заметок, письма или чата",
+  "addSheetFile": "Импортировать файл",
+  "addSheetFileSub": "Из другого приложения или резервной копии",
+  "addSheetWrite": "Написать самому",
+  "addSheetPaste": "Вставить"
 }

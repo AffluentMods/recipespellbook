@@ -5147,5 +5147,19 @@
   "cookingNextStep": "下一步",
   "cookingUpNext": "接下来：{step}",
   "homeChangeMeal": "更改餐食",
-  "homeStartCooking": "开始烹饪"
+  "homeStartCooking": "开始烹饪",
+  "yesterday": "昨天",
+  "browseShowEmpty": "显示空的",
+  "browseHideEmpty": "隐藏空的",
+  "uncategorizedHint": "点一下建议即可归类食谱。",
+  "cookbookOpenNow": "{count}，当前打开",
+  "searchInPantry": "我的食材可做",
+  "addSheetPhoto": "扫描页面或照片",
+  "addSheetPhotoSub": "印刷或手写均可",
+  "addSheetText": "粘贴食谱文本",
+  "addSheetTextSub": "来自笔记、邮件或聊天",
+  "addSheetFile": "导入文件",
+  "addSheetFileSub": "来自其他食谱应用或备份",
+  "addSheetWrite": "自己写",
+  "addSheetPaste": "粘贴"
 }

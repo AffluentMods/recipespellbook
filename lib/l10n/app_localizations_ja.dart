@@ -13601,4 +13601,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeStartCooking => '調理を始める';
+
+  @override
+  String get yesterday => '昨日';
+
+  @override
+  String get browseShowEmpty => '空の項目も表示';
+
+  @override
+  String get browseHideEmpty => '空の項目を隠す';
+
+  @override
+  String get uncategorizedHint => '候補をタップするとレシピを分類できます。';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count、使用中';
+  }
+
+  @override
+  String get searchInPantry => '手持ちの食材で';
+
+  @override
+  String get addSheetPhoto => 'ページや写真を読み取る';
+
+  @override
+  String get addSheetPhotoSub => '印刷でも手書きでも';
+
+  @override
+  String get addSheetText => 'レシピの文章を貼り付ける';
+
+  @override
+  String get addSheetTextSub => 'メモ、メール、チャットから';
+
+  @override
+  String get addSheetFile => 'ファイルを読み込む';
+
+  @override
+  String get addSheetFileSub => '別のレシピアプリやバックアップから';
+
+  @override
+  String get addSheetWrite => '自分で書く';
+
+  @override
+  String get addSheetPaste => '貼り付け';
 }

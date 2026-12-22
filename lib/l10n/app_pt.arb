@@ -5147,5 +5147,19 @@
   "cookingNextStep": "Próximo passo",
   "cookingUpNext": "Depois: {step}",
   "homeChangeMeal": "Trocar refeição",
-  "homeStartCooking": "Cozinhar"
+  "homeStartCooking": "Cozinhar",
+  "yesterday": "Ontem",
+  "browseShowEmpty": "Mostrar as vazias",
+  "browseHideEmpty": "Ocultar as vazias",
+  "uncategorizedHint": "Toque em uma sugestão para classificar uma receita.",
+  "cookbookOpenNow": "{count}, aberto agora",
+  "searchInPantry": "Na minha despensa",
+  "addSheetPhoto": "Digitalizar uma página ou foto",
+  "addSheetPhotoSub": "Impressa ou manuscrita",
+  "addSheetText": "Colar o texto da receita",
+  "addSheetTextSub": "De notas, e-mail ou conversa",
+  "addSheetFile": "Importar um arquivo",
+  "addSheetFileSub": "De outro app de receitas ou backup",
+  "addSheetWrite": "Escrever você mesmo",
+  "addSheetPaste": "Colar"
 }

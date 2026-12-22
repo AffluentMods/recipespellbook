@@ -14014,4 +14014,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeStartCooking => 'Готовить';
+
+  @override
+  String get yesterday => 'Вчера';
+
+  @override
+  String get browseShowEmpty => 'Показать пустые';
+
+  @override
+  String get browseHideEmpty => 'Скрыть пустые';
+
+  @override
+  String get uncategorizedHint => 'Нажмите на вариант, чтобы распределить рецепт.';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count, открыта сейчас';
+  }
+
+  @override
+  String get searchInPantry => 'Из моих запасов';
+
+  @override
+  String get addSheetPhoto => 'Сканировать страницу или фото';
+
+  @override
+  String get addSheetPhotoSub => 'Печатный или рукописный';
+
+  @override
+  String get addSheetText => 'Вставить текст рецепта';
+
+  @override
+  String get addSheetTextSub => 'Из заметок, письма или чата';
+
+  @override
+  String get addSheetFile => 'Импортировать файл';
+
+  @override
+  String get addSheetFileSub => 'Из другого приложения или резервной копии';
+
+  @override
+  String get addSheetWrite => 'Написать самому';
+
+  @override
+  String get addSheetPaste => 'Вставить';
 }

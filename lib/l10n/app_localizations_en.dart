@@ -13780,4 +13780,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeStartCooking => 'Start cooking';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get browseShowEmpty => 'Show empty ones';
+
+  @override
+  String get browseHideEmpty => 'Hide empty ones';
+
+  @override
+  String get uncategorizedHint => 'Tap a suggestion to file a recipe.';
+
+  @override
+  String cookbookOpenNow(String count) {
+    return '$count, open now';
+  }
+
+  @override
+  String get searchInPantry => 'In my pantry';
+
+  @override
+  String get addSheetPhoto => 'Scan a page or photo';
+
+  @override
+  String get addSheetPhotoSub => 'Printed or handwritten';
+
+  @override
+  String get addSheetText => 'Paste recipe text';
+
+  @override
+  String get addSheetTextSub => 'From notes, email or a chat';
+
+  @override
+  String get addSheetFile => 'Import a file';
+
+  @override
+  String get addSheetFileSub => 'From another recipe app or a backup';
+
+  @override
+  String get addSheetWrite => 'Write it yourself';
+
+  @override
+  String get addSheetPaste => 'Paste';
 }

@@ -163,6 +163,7 @@ void main() {
     final export = await exportedLasagna(tester, db);
     await openSheet(tester, db);
     await tester.enterText(find.byType(TextField), jsonEncode(export));
+    await tester.pump();
     await tester.tap(find.text('Import recipe'));
     await settleUntil(tester, previewOpen);
     await settle(tester);
@@ -300,6 +301,7 @@ void main() {
     final export = await exportedLasagna(tester, db);
     await openSheet(tester, db);
     await tester.enterText(find.byType(TextField), jsonEncode(export));
+    await tester.pump();
     await tester.tap(find.text('Import recipe'));
     await settleUntil(tester, previewOpen);
     await settle(tester);

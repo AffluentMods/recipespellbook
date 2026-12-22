@@ -3,10 +3,12 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/week_start.dart' show calendarDaysBetween;
 import '../../widgets/app_controls.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/recipe_cards.dart';
@@ -15,6 +17,21 @@ import '../../widgets/recipe_cards.dart';
 final allRecentRecipesProvider = StreamProvider<List<Recipe>>((ref) {
   return ref.watch(recipeDaoProvider).watchRecentlyViewedRecipes(limit: 100);
 });
+
+/// "Today", "Yesterday", the weekday within a week, then the date.
+String _dayLabel(BuildContext context, DateTime? viewed) {
+  if (viewed == null) return '';
+  final l10n = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final now = DateTime.now();
+  final days = calendarDaysBetween(viewed, now);
+  if (days <= 0) return l10n.today;
+  if (days == 1) return l10n.yesterday;
+  if (days < 7) return DateFormat.EEEE(locale).format(viewed);
+  return viewed.year == now.year
+      ? DateFormat.MMMMd(locale).format(viewed)
+      : DateFormat.yMMMMd(locale).format(viewed);
+}
 
 class RecentRecipesScreen extends ConsumerWidget {
   const RecentRecipesScreen({super.key});
@@ -52,7 +69,7 @@ class RecentRecipesScreen extends ConsumerWidget {
 
     final c = context.appColors;
     final wide = Responsive.useNavRail(context);
-    final side = wide ? Space.xxl : Space.lg;
+    final side = wide ? Space.xxl : Space.xl;
     return Scaffold(
       backgroundColor: c.surface,
       appBar: AppBar(
@@ -80,16 +97,32 @@ class RecentRecipesScreen extends ConsumerWidget {
               message: l10n.recentEmptySubtitle,
             );
           }
-          return RecipeCardGrid(
-            storageKey: 'recent_grid_touch',
-            recipes: recipes,
-            physics: const AlwaysScrollableScrollPhysics(),
-            maxTileWidth: wide ? 230 : 250,
-            gap: wide ? Space.lg : Space.md,
-            padding: EdgeInsets.fromLTRB(side, Space.xs, side, 104),
-            onTap: (r) => context.pushNamed('recipe', pathParameters: {'id': r.id}),
-            onToggleFavorite: (r) =>
-                ref.read(recipeDaoProvider).toggleFavorite(r.id, !r.isFavorite),
+          final rows = <Widget>[];
+          String? open;
+          for (final r in recipes) {
+            final label = _dayLabel(context, r.lastViewedAt);
+            if (label != open) {
+              open = label;
+              rows.add(GroupLabel(
+                label,
+                large: true,
+                padding: EdgeInsets.fromLTRB(Space.lg, rows.isEmpty ? Space.xs : Space.xl, Space.lg, Space.xs),
+              ));
+            }
+            rows.add(RecipeListRow(
+              key: ValueKey(r.id),
+              recipe: r,
+              large: true,
+              onTap: () => context.pushNamed('recipe', pathParameters: {'id': r.id}),
+            ));
+          }
+          return Responsive.constrainWidth(
+            context,
+            child: ListView(
+              key: const PageStorageKey('recent_rows'),
+              padding: EdgeInsets.fromLTRB(side - Space.lg, 0, side - Space.lg, Space.xxxl),
+              children: rows,
+            ),
           );
         },
       ),

@@ -12,6 +12,10 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../../utils/category_suggestions.dart';
+import '../../widgets/app_controls.dart';
+import '../../widgets/recipe_cards.dart' show recipeMetaLine;
 
 class UncategorizedRecipesScreen extends ConsumerStatefulWidget {
   const UncategorizedRecipesScreen({super.key});
@@ -28,8 +32,8 @@ class _UncategorizedRecipesScreenState
   final Set<String> _selectedIds = {};
 
   // ── Custom taxonomy ──
-  Set<String> _customCourseIds = {};
-  Set<String> _customCategoryIds = {};
+  List<CustomCourse> _customCourses = [];
+  List<CustomCategory> _customCategories = [];
 
   @override
   void initState() {
@@ -44,8 +48,8 @@ class _UncategorizedRecipesScreenState
     final categories = await dao.getCustomCategories(cookbookId);
     if (mounted) {
       setState(() {
-        _customCourseIds = courses.map((c) => c.id).toSet();
-        _customCategoryIds = categories.map((c) => c.id).toSet();
+        _customCourses = courses;
+        _customCategories = categories;
       });
     }
   }
@@ -93,6 +97,7 @@ class _UncategorizedRecipesScreenState
     final isCourse = type == 'course';
 
     return Scaffold(
+      backgroundColor: context.appColors.surface,
       appBar: _isSelecting
           ? AppBar(
         leading: IconButton(
@@ -100,18 +105,12 @@ class _UncategorizedRecipesScreenState
           onPressed: _exitSelection,
         ),
         title: Text(l10n.selectedCount(_selectedIds.length)),
-        actions: [
-          TextButton(
-            onPressed: () {
-              // Get current visible recipes from stream
-              // selectAll is called from the StreamBuilder below
-            },
-            child: Text(l10n.selectAll),
-          ),
-        ],
       )
           : AppBar(
-        title: Text(isCourse ? l10n.noCourseAssigned : l10n.uncategorized),
+        backgroundColor: context.appColors.surface,
+        centerTitle: false,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: TouchPageTitle(isCourse ? l10n.noCourseAssigned : l10n.uncategorized),
       ),
       body: Responsive.constrainWidth(context, child: StreamBuilder<List<Recipe>>(
         stream: recipeDao.watchRecipesForCookbook(cookbookId),
@@ -129,10 +128,13 @@ class _UncategorizedRecipesScreenState
           final knownCategoryIds = taxonomy.CategoryData.categories.map((c) => c.id).toSet();
           final knownCategoryNames = taxonomy.CategoryData.categories.map((c) => c.name.toLowerCase()).toSet();
 
+          final customCourseIds = {for (final e in _customCourses) e.id};
+          final customCategoryIds = {for (final e in _customCategories) e.id};
+
           bool matchesCourse(String? courseId) {
             if (courseId == null || courseId.isEmpty) return false;
             final lower = courseId.toLowerCase();
-            return knownCourseIds.contains(lower) || knownCourseNames.contains(lower) || _customCourseIds.contains(courseId);
+            return knownCourseIds.contains(lower) || knownCourseNames.contains(lower) || customCourseIds.contains(courseId);
           }
 
           bool matchesCategory(String? categoryId) {
@@ -141,7 +143,7 @@ class _UncategorizedRecipesScreenState
             final ids = categoryId.split(',').where((s) => s.isNotEmpty);
             for (final rawId in ids) {
               final lower = rawId.toLowerCase();
-              if (knownCategoryIds.contains(lower) || knownCategoryNames.contains(lower) || _customCategoryIds.contains(rawId)) {
+              if (knownCategoryIds.contains(lower) || knownCategoryNames.contains(lower) || customCategoryIds.contains(rawId)) {
                 return true;
               }
             }
@@ -215,10 +217,19 @@ class _UncategorizedRecipesScreenState
               // List
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: uncategorized.length,
+                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
+                  itemCount: uncategorized.length + 1,
                   itemBuilder: (context, index) {
-                    final recipe = uncategorized[index];
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: Space.md),
+                        child: Text(
+                          l10n.uncategorizedHint,
+                          style: TextStyle(fontSize: 15, color: context.appColors.textSecondary),
+                        ),
+                      );
+                    }
+                    final recipe = uncategorized[index - 1];
                     final isSelected = _selectedIds.contains(recipe.id);
 
                     return _RecipeListTile(
@@ -226,6 +237,8 @@ class _UncategorizedRecipesScreenState
                       isCourse: isCourse,
                       isSelecting: _isSelecting,
                       isSelected: isSelected,
+                      onFile: (id) => _file(recipe, id, isCourse: isCourse),
+                      onOther: () => _pickFor(recipe, isCourse: isCourse),
                       onTap: () {
                         if (_isSelecting) {
                           _toggleSelection(recipe.id);
@@ -250,8 +263,8 @@ class _UncategorizedRecipesScreenState
                   isCourse: isCourse,
                   onDelete: () =>
                       _bulkDelete(context, ref, uncategorized),
-                  onSetCourse: () => _bulkSetCourse(context, ref),
-                  onSetCategory: () => _bulkSetCategory(context, ref),
+                  onSetCourse: () => _bulkSet(course: true),
+                  onSetCategory: () => _bulkSet(course: false),
                   onFavorite: () => _bulkFavorite(ref),
                 ),
             ],
@@ -270,7 +283,7 @@ class _UncategorizedRecipesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.delete_outline, size: 32, color: Colors.red),
+        icon: Icon(Icons.delete_outline, size: 32, color: ctx.appColors.destructive),
         title: Text(l10n.deleteRecipesConfirm(count)),
         content: Text(l10n.deleteRecipesTrashMessage),
         actions: [
@@ -279,7 +292,7 @@ class _UncategorizedRecipesScreenState
               child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: ctx.appColors.destructive),
             child: Text(l10n.actionDelete),
           ),
         ],
@@ -299,102 +312,89 @@ class _UncategorizedRecipesScreenState
     }
   }
 
-  Future<void> _bulkSetCourse(BuildContext context, WidgetRef ref) async {
+  /// Files one recipe, with a way back.
+  Future<void> _file(Recipe recipe, String id, {required bool isCourse}) async {
     final l10n = AppLocalizations.of(context)!;
-    final translator = TaxonomyTranslator.of(context);
-    final courses = taxonomy.CourseData.courses;
-
-    final selected = await Responsive.showAdaptiveSheet<String>(
-      context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.setCourse,
-                  style: Theme.of(ctx)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: courses
-                    .map((c) => ListTile(
-                  leading: Text(c.emoji, style: const TextStyle(fontSize: 24)),
-                  title: Text(translator.translateCourse(c.name)),
-                  onTap: () => Navigator.pop(ctx, c.id),
-                ))
-                    .toList(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (selected == null) return;
-
     final dao = ref.read(recipeDaoProvider);
-    for (final id in _selectedIds) {
-      await dao.updateRecipeFields(id, RecipesCompanion(courseId: Value(selected)));
-    }
-
-    if (mounted) {
-      final count = _selectedIds.length;
-      AppSnackbar.info(context, l10n.courseSetForRecipes(count));
-      _exitSelection();
-    }
+    RecipesCompanion fields(String? value) =>
+        isCourse ? RecipesCompanion(courseId: Value(value)) : RecipesCompanion(categoryId: Value(value));
+    final before = isCourse ? recipe.courseId : recipe.categoryId;
+    await dao.updateRecipeFields(recipe.id, fields(id));
+    if (!mounted) return;
+    AppSnackbar.successWithAction(
+      context,
+      isCourse ? l10n.courseSetForRecipes(1) : l10n.categorySetForCount(1),
+      actionLabel: l10n.actionUndo,
+      onAction: () => dao.updateRecipeFields(recipe.id, fields(before)),
+    );
   }
 
-  Future<void> _bulkSetCategory(BuildContext context, WidgetRef ref) async {
+  Future<void> _pickFor(Recipe recipe, {required bool isCourse}) async {
+    final id = await _pick(course: isCourse);
+    if (id != null && mounted) await _file(recipe, id, isCourse: isCourse);
+  }
+
+  /// The full list of courses or categories, the user's own ones last.
+  Future<String?> _pick({required bool course}) {
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator.of(context);
-    final categories = taxonomy.CategoryData.categories;
-
-    final selected = await Responsive.showAdaptiveSheet<String>(
+    final options = course
+        ? [
+            for (final e in taxonomy.CourseData.courses) (e.id, e.emoji, translator.translateCourse(e.name)),
+            for (final e in _customCourses) (e.id, e.emoji, e.name),
+          ]
+        : [
+            for (final e in taxonomy.CategoryData.categories) (e.id, e.emoji, translator.translateCategory(e.name)),
+            for (final e in _customCategories) (e.id, e.emoji, e.name),
+          ];
+    return Responsive.showAdaptiveSheet<String>(
       context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.setCategory,
-                  style: Theme.of(ctx)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
+              padding: const EdgeInsets.all(Space.lg),
+              child: Text(course ? l10n.setCourse : l10n.setCategory, style: Theme.of(ctx).textTheme.titleLarge),
             ),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
-                children: categories
-                    .map((c) => ListTile(
-                  leading: Text(c.emoji, style: const TextStyle(fontSize: 24)),
-                  title: Text(translator.translateCategory(c.name)),
-                  onTap: () => Navigator.pop(ctx, c.id),
-                ))
-                    .toList(),
+                children: [
+                  for (final (id, emoji, name) in options)
+                    ListTile(
+                      leading: Text(emoji, style: const TextStyle(fontSize: 24)),
+                      title: Text(name),
+                      onTap: () => Navigator.pop(ctx, id),
+                    ),
+                ],
               ),
             ),
           ],
         ),
       ),
     );
+  }
 
+  Future<void> _bulkSet({required bool course}) async {
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await _pick(course: course);
     if (selected == null) return;
 
     final dao = ref.read(recipeDaoProvider);
-    for (final id in _selectedIds) {
-      await dao.updateRecipeFields(id, RecipesCompanion(categoryId: Value(selected)));
+    final ids = _selectedIds.toList();
+    for (final id in ids) {
+      await dao.updateRecipeFields(
+        id,
+        course ? RecipesCompanion(courseId: Value(selected)) : RecipesCompanion(categoryId: Value(selected)),
+      );
     }
 
     if (mounted) {
-      final count = _selectedIds.length;
-      AppSnackbar.info(context, l10n.categorySetForCount(count));
+      AppSnackbar.info(
+        context,
+        course ? l10n.courseSetForRecipes(ids.length) : l10n.categorySetForCount(ids.length),
+      );
       _exitSelection();
     }
   }
@@ -423,6 +423,12 @@ class _RecipeListTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
+  /// A suggestion was tapped, with its course or category id.
+  final ValueChanged<String> onFile;
+
+  /// "Other": pick from the whole list.
+  final VoidCallback onOther;
+
   const _RecipeListTile({
     required this.recipe,
     required this.isCourse,
@@ -430,137 +436,136 @@ class _RecipeListTile extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     required this.onLongPress,
+    required this.onFile,
+    required this.onOther,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    final course = recipe.courseId != null
-        ? taxonomy.CourseData.getById(recipe.courseId!)
-        : null;
-    final totalTime =
-        (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
+    final translator = TaxonomyTranslator.of(context);
+    final meta = recipeMetaLine(l10n, recipe);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      color: isSelected
-          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.4)
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              // Selection checkbox
-              if (isSelecting) ...[
-                Checkbox(
-                  value: isSelected,
-                  onChanged: (_) => onTap(),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4)),
-                ),
-                const SizedBox(width: 4),
-              ],
+    String nameOf(String id) => isCourse
+        ? translator.translateCourse(taxonomy.CourseData.courses.firstWhere((e) => e.id == id).name)
+        : translator.translateCategory(taxonomy.CategoryData.categories.firstWhere((e) => e.id == id).name);
 
-              // Thumbnail — matches recipe_list_screen pattern
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: course?.lightColor ??
-                      theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: RecipeImage.thumbnail(
-                  imagePath: recipe.imagePath,
-                  recipeId: recipe.id,
-                  recipeName: recipe.title,
-                  course: recipe.courseId,
-                  category: recipe.categoryId,
-                  width: 64,
-                  height: 64,
-                ),
-              ),
-              const SizedBox(width: 14),
-
-              // Content
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.md),
+      child: Material(
+        color: isSelected ? c.selectedFill : c.card,
+        borderRadius: Radii.cardAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      recipe.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                    if (isSelecting) ...[
+                      Icon(
+                        isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                        color: isSelected ? c.accentText : c.textTertiary,
+                      ),
+                      const SizedBox(width: Space.md),
+                    ],
+                    ClipRRect(
+                      borderRadius: Radii.lgAll,
+                      child: RecipeImage.thumbnail(
+                        imagePath: recipe.imagePath,
+                        recipeId: recipe.id,
+                        recipeName: recipe.title,
+                        course: recipe.courseId,
+                        category: recipe.categoryId,
+                        width: 64,
+                        height: 64,
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        if (totalTime > 0) ...[
-                          Icon(Icons.schedule,
-                              size: 14,
-                              color: theme.colorScheme.outline),
-                          const SizedBox(width: 3),
+                    const SizedBox(width: Space.md + 2),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            _formatTime(totalTime),
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: theme.colorScheme.outline),
+                            recipe.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              height: 1.25,
+                              fontWeight: FontWeight.w600,
+                              color: c.textPrimary,
+                            ),
                           ),
-                          const SizedBox(width: 10),
+                          if (meta.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(meta, style: TextStyle(fontSize: 14, color: c.textTertiary)),
+                          ],
                         ],
-                        if (recipe.rating != null && recipe.rating! > 0) ...[
-                          Icon(Icons.star,
-                              size: 14, color: Theme.of(context).accentText),
-                          const SizedBox(width: 2),
-                          Text(
-                            '${recipe.rating}',
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: theme.colorScheme.outline),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isCourse
-                          ? l10n.tapToAssignCourse
-                          : l10n.tapToAssignCategory,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.outline.withValues(alpha: 0.7),
-                        fontSize: 11,
                       ),
                     ),
                   ],
                 ),
-              ),
-
-              if (!isSelecting)
-                Icon(Icons.chevron_right,
-                    color: theme.colorScheme.outline),
-            ],
+                if (!isSelecting) ...[
+                  const SizedBox(height: Space.md),
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      for (final id in CategorySuggestions.forTitle(recipe.title, course: isCourse))
+                        _FilePill(label: nameOf(id), onTap: () => onFile(id)),
+                      _FilePill(label: l10n.other, quiet: true, onTap: onOther),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-
-  String _formatTime(int minutes) {
-    if (minutes < 60) return '$minutes min';
-    final hours = minutes ~/ 60;
-    final mins = minutes % 60;
-    if (mins == 0) return '$hours hr';
-    return '${hours}h ${mins}m';
-  }
 }
 
-// ── Bottom action bar ──
+/// A one-tap place for a recipe. [quiet] is the way to the whole list.
+class _FilePill extends StatelessWidget {
+  final String label;
+  final bool quiet;
+  final VoidCallback onTap;
+  const _FilePill({required this.label, this.quiet = false, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: c.fill,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 11),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: quiet ? FontWeight.w500 : FontWeight.w600,
+                color: quiet ? c.textSecondary : c.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _BulkActionBar extends StatelessWidget {
   final int selectedCount;
@@ -616,7 +621,7 @@ class _BulkActionBar extends StatelessWidget {
             icon: Icons.delete_outline,
             label: l10n.actionDelete,
             onTap: onDelete,
-            color: Colors.red,
+            color: context.appColors.destructive,
           ),
         ],
       ),

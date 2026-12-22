@@ -174,7 +174,7 @@ void main() {
       final db = await openDb(tester);
       filePicker.file = null;
       await openSheet(tester, db);
-      await tapTile(tester, 'File');
+      await tapTile(tester, 'Import a file');
       await settle(tester);
       expect(previewOpen(), isFalse);
       expect(sheetMessage(tester), isNull);
@@ -185,11 +185,11 @@ void main() {
       final db = await openDb(tester);
       filePicker.file = BrowserFile('pancakes.json', utf8.encode(_pancakesJson));
       await openSheet(tester, db);
-      await tapTile(tester, 'File');
+      await tapTile(tester, 'Import a file');
       // Away before the import is through, so the sheet is still on its way
       // out when the preview would take its place. Closing it then closed the
       // page under it instead: a blank screen on a phone.
-      Navigator.of(tester.element(find.text('File'))).pop();
+      Navigator.of(tester.element(find.text('Import a file'))).pop();
       for (var i = 0; i < 30; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
         await tester.pump();
@@ -690,7 +690,7 @@ void main() {
       fakePhotos({shot.path: cornbread});
       final db = await openDb(tester);
       await openSheet(tester, db);
-      await tapTile(tester, 'Photo');
+      await tapTile(tester, 'Scan a page or photo');
       await settle(tester);
       await tester.tap(find.byIcon(Icons.camera_alt));
       await sheetAnswered(tester);
@@ -720,7 +720,7 @@ void main() {
       });
       final db = await openDb(tester);
       await openSheet(tester, db);
-      await tapTile(tester, 'Photo');
+      await tapTile(tester, 'Scan a page or photo');
       await settle(tester);
       await tester.tap(find.byIcon(Icons.photo_library));
       await sheetAnswered(tester);
@@ -757,7 +757,7 @@ void main() {
     /// saved as a recipe.
     Future<void> saveProduct(WidgetTester tester, AppDatabase db, ProductInfo product) async {
       await openSheet(tester, db);
-      await tapTile(tester, 'Scan');
+      await tapTile(tester, 'Scan a product barcode');
       await settle(tester);
       expect(find.byType(BarcodeScannerScreen), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator)).pop({'action': 'saveAsRecipe', 'product': product});
@@ -968,7 +968,7 @@ void main() {
     testWidgets('a product with no name is not added to the shopping list', (tester) async {
       final db = await openDb(tester);
       await openSheet(tester, db);
-      await tapTile(tester, 'Scan');
+      await tapTile(tester, 'Scan a product barcode');
       await settle(tester);
       tester
           .state<NavigatorState>(find.byType(Navigator))

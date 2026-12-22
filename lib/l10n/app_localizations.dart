@@ -23724,6 +23724,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start cooking'**
   String get homeStartCooking;
+
+  /// Heading over recipes viewed yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// Button on the Browse page that also shows courses or categories with no recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Show empty ones'**
+  String get browseShowEmpty;
+
+  /// Button on the Browse page that hides courses or categories with no recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Hide empty ones'**
+  String get browseHideEmpty;
+
+  /// Above recipes without a category or course, each with one-tap suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a suggestion to file a recipe.'**
+  String get uncategorizedHint;
+
+  /// Under the name of the cookbook that is currently open, after its recipe count
+  ///
+  /// In en, this message translates to:
+  /// **'{count}, open now'**
+  String cookbookOpenNow(String count);
+
+  /// Search filter: recipes the pantry covers completely or almost
+  ///
+  /// In en, this message translates to:
+  /// **'In my pantry'**
+  String get searchInPantry;
+
+  /// Add a recipe: read it from a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a page or photo'**
+  String get addSheetPhoto;
+
+  /// Under addSheetPhoto
+  ///
+  /// In en, this message translates to:
+  /// **'Printed or handwritten'**
+  String get addSheetPhotoSub;
+
+  /// Add a recipe: paste its text
+  ///
+  /// In en, this message translates to:
+  /// **'Paste recipe text'**
+  String get addSheetText;
+
+  /// Under addSheetText
+  ///
+  /// In en, this message translates to:
+  /// **'From notes, email or a chat'**
+  String get addSheetTextSub;
+
+  /// Add a recipe: import a file
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file'**
+  String get addSheetFile;
+
+  /// Under addSheetFile
+  ///
+  /// In en, this message translates to:
+  /// **'From another recipe app or a backup'**
+  String get addSheetFileSub;
+
+  /// Add a recipe: type it in by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Write it yourself'**
+  String get addSheetWrite;
+
+  /// Button in the link field of the add sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get addSheetPaste;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

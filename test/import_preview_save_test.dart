@@ -372,6 +372,7 @@ void main() {
       final db = await openDb(tester);
       await openSheet(tester, db);
       await tester.enterText(find.byType(TextField), export);
+      await tester.pump();
       await tester.tap(find.text('Import recipe'));
       await settleUntil(tester, previewOpen);
       await settle(tester);
@@ -396,7 +397,7 @@ void main() {
       /// Add a recipe, Photo, Choose from gallery.
       Future<void> pickFromGallery(WidgetTester tester, AppDatabase db) async {
         await openSheet(tester, db);
-        await tester.tap(find.text('Photo'));
+        await tester.tap(find.text('Scan a page or photo'));
         await settle(tester);
         await tester.tap(find.byIcon(Icons.photo_library));
         await settle(tester, rounds: 8);

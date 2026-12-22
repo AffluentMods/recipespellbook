@@ -252,6 +252,9 @@ class RecipeCardGrid extends StatelessWidget {
   final double gap;
   final ScrollPhysics? physics;
 
+  /// Take the height of the cards, for a grid inside another scroll view.
+  final bool shrinkWrap;
+
   /// Optional marker over each card's photo (why it is in this list).
   final Widget? Function(Recipe recipe)? badgeBuilder;
 
@@ -269,6 +272,7 @@ class RecipeCardGrid extends StatelessWidget {
     this.onLongPress,
     this.gap = Space.lg,
     this.physics,
+    this.shrinkWrap = false,
     this.badgeBuilder,
   });
 
@@ -283,7 +287,8 @@ class RecipeCardGrid extends StatelessWidget {
       final tileHeight = tileWidth * 3 / 4 + RecipeGridCard.textBlockHeight + 2;
       return GridView.builder(
         key: storageKey == null ? null : PageStorageKey(storageKey),
-        physics: physics,
+        physics: shrinkWrap ? const NeverScrollableScrollPhysics() : physics,
+        shrinkWrap: shrinkWrap,
         padding: padding,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
@@ -324,6 +329,9 @@ class RecipeListRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onLongPress;
 
+  /// Finger-sized: a larger photo and text (phones and tablets).
+  final bool large;
+
   const RecipeListRow({
     super.key,
     required this.recipe,
@@ -334,9 +342,11 @@ class RecipeListRow extends StatelessWidget {
     this.selecting = false,
     this.trailing,
     this.onLongPress,
+    this.large = false,
   });
 
   static const double height = 60;
+  static const double largeHeight = 80;
 
   @override
   Widget build(BuildContext context) {
@@ -344,6 +354,7 @@ class RecipeListRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final meta = recipeMetaLine(l10n, recipe);
     final highlighted = active || selected;
+    final photo = large ? 64.0 : 44.0;
 
     return ContextMenuRegion(
       items: contextItems,
@@ -360,14 +371,14 @@ class RecipeListRow extends StatelessWidget {
             highlightColor: c.pressedFill,
             splashFactory: NoSplash.splashFactory,
             child: SizedBox(
-              height: height,
+              height: large ? largeHeight : height,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 44,
-                      height: 44,
+                      width: photo,
+                      height: photo,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -381,7 +392,7 @@ class RecipeListRow extends StatelessWidget {
                                 recipeName: recipe.title,
                                 course: recipe.courseId,
                                 category: recipe.categoryId,
-                                height: 44,
+                                height: photo,
                               ),
                             ),
                           ),
@@ -394,7 +405,7 @@ class RecipeListRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: Space.md),
+                    SizedBox(width: large ? Space.md + 2 : Space.md),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -402,11 +413,12 @@ class RecipeListRow extends StatelessWidget {
                         children: [
                           Text(
                             normalizeTitle(recipe.title).title,
-                            maxLines: 1,
+                            maxLines: large ? 2 : 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                              fontSize: large ? 16 : 13.5,
+                              height: large ? 1.25 : null,
+                              fontWeight: active || large ? FontWeight.w600 : FontWeight.w500,
                               color: c.textPrimary,
                             ),
                           ),
@@ -416,7 +428,7 @@ class RecipeListRow extends StatelessWidget {
                               meta,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: c.textTertiary),
+                              style: TextStyle(fontSize: large ? 14 : 12, color: c.textTertiary),
                             ),
                           ],
                         ],
@@ -425,7 +437,7 @@ class RecipeListRow extends StatelessWidget {
                     if (recipe.isFavorite)
                       Padding(
                         padding: const EdgeInsets.only(left: Space.sm),
-                        child: Icon(Icons.favorite_rounded, size: 14, color: c.favorite),
+                        child: Icon(Icons.favorite_rounded, size: large ? 18 : 14, color: c.favorite),
                       ),
                     if (trailing != null) trailing!,
                   ],

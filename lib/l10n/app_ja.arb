@@ -5147,5 +5147,19 @@
   "cookingNextStep": "次の手順",
   "cookingUpNext": "次: {step}",
   "homeChangeMeal": "食事を変更",
-  "homeStartCooking": "調理を始める"
+  "homeStartCooking": "調理を始める",
+  "yesterday": "昨日",
+  "browseShowEmpty": "空の項目も表示",
+  "browseHideEmpty": "空の項目を隠す",
+  "uncategorizedHint": "候補をタップするとレシピを分類できます。",
+  "cookbookOpenNow": "{count}、使用中",
+  "searchInPantry": "手持ちの食材で",
+  "addSheetPhoto": "ページや写真を読み取る",
+  "addSheetPhotoSub": "印刷でも手書きでも",
+  "addSheetText": "レシピの文章を貼り付ける",
+  "addSheetTextSub": "メモ、メール、チャットから",
+  "addSheetFile": "ファイルを読み込む",
+  "addSheetFileSub": "別のレシピアプリやバックアップから",
+  "addSheetWrite": "自分で書く",
+  "addSheetPaste": "貼り付け"
 }
