@@ -32,7 +32,7 @@ class CookingLog {
   /// Note that [recipeId] was cooked [at] (now by default).
   Future<CookEntry> add(String recipeId, {DateTime? at, String? note}) async {
     final entry = CookEntry(id: const Uuid().v4(), at: at ?? DateTime.now(), note: _clean(note));
-    await _change(recipeId, (log) => [...log, entry]);
+    await _change(recipeId, (log) => [...log, entry], adding: true);
     return entry;
   }
 
@@ -52,7 +52,11 @@ class CookingLog {
     return text.isEmpty ? null : text;
   }
 
-  Future<void> _change(String recipeId, List<CookEntry> Function(List<CookEntry>) change) async {
+  Future<void> _change(
+    String recipeId,
+    List<CookEntry> Function(List<CookEntry>) change, {
+    bool adding = false,
+  }) async {
     Recipe? recipe;
     var log = <CookEntry>[];
     await _dao.transaction(() async {
@@ -73,7 +77,12 @@ class CookingLog {
     if (log.isEmpty) {
       await CookHistoryService.forget(recipeId);
     } else {
-      await CookHistoryService.recordCooked(recipeId, at: log.last.at);
+      // The history may know of a later time than the log does (cooked before
+      // there was one): an entry for an earlier day leaves that alone.
+      final known = adding ? (await CookHistoryService.lastCooked())[recipeId] : null;
+      if (known == null || known.isBefore(log.last.at)) {
+        await CookHistoryService.recordCooked(recipeId, at: log.last.at);
+      }
     }
     onChanged?.call();
   }

@@ -192,10 +192,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     if (!mounted) return;
     final id = widget.recipeId;
     // A list's detail pane may show another recipe by the time this is read.
-    bool stale() => !mounted || id != widget.recipeId;
     final dao = ref.read(recipeDaoProvider);
     final recipe = await dao.getRecipeById(id);
-    if (stale()) return;
+    if (!mounted || id != widget.recipeId) return;
     if (recipe == null) {
       // In a list's detail pane, close the pane rather than the list page.
       if (widget.isDetailPane) {
@@ -221,7 +220,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       }
     }
 
-    if (stale()) return;
+    if (!mounted || id != widget.recipeId) return;
     setState(() {
       // Opened from the planner: start the scaler at the planned number of
       // people, once (a reload after an edit keeps whatever the user set).
