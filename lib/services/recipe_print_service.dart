@@ -5,7 +5,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../data/course_category_data.dart';
 import '../database/database.dart'; // Keep Step from here
-import '../utils/ingredient_utils.dart' show scaleQuantityString;
+import '../data/localized_units.dart';
+import '../utils/servings_label.dart';
+import '../utils/unit_conversion.dart';
 import 'pdf_fonts.dart';
 
 /// Strip emoji characters that even Unicode fonts struggle with in PDFs.
@@ -72,6 +74,8 @@ class RecipePrintLayout {
   RecipePrintLayout({
     required this.labels,
     this.scale = 1.0,
+    this.conversion = UnitConversion.none,
+    this.units,
     this.columnarLayout = false,
     this.formatTime,
     this.formatServes,
@@ -83,8 +87,14 @@ class RecipePrintLayout {
   /// instructions, notes, prep, cook, footer, page and of.
   final Map<String, String> labels;
 
-  /// Ingredient amounts are multiplied by this (and the heading says so).
+  /// Ingredient amounts are multiplied by this, and so are the servings.
   final double scale;
+
+  /// The units the recipe is read in, as chosen on its page.
+  final UnitConversion conversion;
+
+  /// Names of units in the app's language. As stored when not given.
+  final LocalizedUnits? units;
 
   /// Amounts in a column of their own, as the app's ingredient layout
   /// setting has it.
@@ -170,7 +180,7 @@ class RecipePrintLayout {
       ],
 
       // Ingredients
-      ..._buildIngredientsSection(ingredients),
+      ..._buildIngredientsSection(ingredients, recipe.servings),
       pw.SizedBox(height: 20),
 
       // Instructions
@@ -274,7 +284,8 @@ class RecipePrintLayout {
     // Servings
     final servings = recipe.servings;
     if (servings != null && servings.trim().isNotEmpty) {
-      items.add(_buildMetaItem(formatServes?.call(servings) ?? 'Serves $servings'));
+      final scaled = scaleServingsLabel(servings, scale);
+      items.add(_buildMetaItem(formatServes?.call(scaled) ?? 'Serves $scaled'));
     }
 
     // Prep time
@@ -307,7 +318,7 @@ class RecipePrintLayout {
 
   /// The heading, then the ingredients two to a line, with a section
   /// header ("For the sauce") above each of its parts.
-  List<pw.Widget> _buildIngredientsSection(List<Ingredient> ingredients) {
+  List<pw.Widget> _buildIngredientsSection(List<Ingredient> ingredients, String? servings) {
     pw.Widget items(List<Ingredient> list) => pw.Wrap(
           spacing: 16,
           runSpacing: 4,
@@ -338,7 +349,8 @@ class RecipePrintLayout {
               fontWeight: pw.FontWeight.bold,
             ),
           ),
-          if (scale != 1.0) ...[
+          // The servings above say it, unless the recipe does not have any.
+          if (scale != 1.0 && !servingsCanScale(servings)) ...[
             pw.SizedBox(width: 8),
             pw.Container(
               padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -347,7 +359,7 @@ class RecipePrintLayout {
                 borderRadius: pw.BorderRadius.circular(8),
               ),
               child: pw.Text(
-                '${scale}x',
+                scaleFactorLabel(scale),
                 style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
               ),
             ),
@@ -372,9 +384,10 @@ class RecipePrintLayout {
   }
 
   pw.Widget _buildIngredientItem(Ingredient ingredient) {
-    final scaledAmount = _scaleAmount(ingredient.amount, scale);
-    final amountUnit = '${scaledAmount ?? ''} ${ingredient.unit ?? ''}'.trim();
-    final name = stripPdfEmoji(ingredient.name);
+    final shown = shownQuantity(ingredient.amount, ingredient.unit,
+        scale: scale, conversion: conversion, units: units);
+    final amountUnit = '${shown.amount} ${shown.unit}'.trim();
+    final name = stripPdfEmoji(ingredientNameWithNote(ingredient));
     // Two to a line: no single ingredient may grow taller than a page.
     const nameLines = 30;
 
@@ -527,14 +540,6 @@ class RecipePrintLayout {
     if (mins == 0) return '$hours hr';
     return '$hours hr $mins min';
   }
-
-  static String? _scaleAmount(String? amount, double scale) {
-    if (amount == null) return null;
-    if (scale == 1.0) return amount;
-    // Range-aware ("3-4" scales both bounds) + fraction-aware single values.
-    // Unit is scaled separately by the caller, so pass '' here.
-    return scaleQuantityString(amount, '', scale).$1;
-  }
 }
 
 /// Service for printing recipes
@@ -545,6 +550,10 @@ class RecipePrintService {
     required List<Ingredient> ingredients,
     required List<Step> steps, // This now refers to Database Step
     double scale = 1.0,
+    UnitConversion conversion = UnitConversion.none,
+    LocalizedUnits? units,
+    String Function(int minutes)? formatTime,
+    String Function(String servings)? formatServes,
     bool includeImage = true,
     bool columnarLayout = false,
     required Map<String, String> labels,
@@ -554,6 +563,10 @@ class RecipePrintService {
       ingredients: ingredients,
       steps: steps,
       scale: scale,
+      conversion: conversion,
+      units: units,
+      formatTime: formatTime,
+      formatServes: formatServes,
       includeImage: includeImage,
       columnarLayout: columnarLayout,
       labels: labels,
@@ -571,6 +584,10 @@ class RecipePrintService {
     required List<Ingredient> ingredients,
     required List<Step> steps,
     double scale = 1.0,
+    UnitConversion conversion = UnitConversion.none,
+    LocalizedUnits? units,
+    String Function(int minutes)? formatTime,
+    String Function(String servings)? formatServes,
     bool includeImage = true,
     bool columnarLayout = false,
     required Map<String, String> labels,
@@ -580,7 +597,9 @@ class RecipePrintService {
       recipe.title,
       recipe.description ?? '',
       recipe.notes ?? '',
-      for (final i in ingredients) i.name,
+      for (final i in ingredients) '${i.name} ${ingredientNote(i) ?? ''} ${i.unit ?? ''}',
+      formatServes?.call('') ?? '',
+      if (units != null) ...[units.unitCup, units.unitTablespoonAbbrev, units.unitGramAbbrev],
       for (final s in steps) s.instruction,
       ...labels.values,
     ].join('\n'));
@@ -603,6 +622,10 @@ class RecipePrintService {
     final layout = RecipePrintLayout(
       labels: labels,
       scale: scale,
+      conversion: conversion,
+      units: units,
+      formatTime: formatTime,
+      formatServes: formatServes,
       columnarLayout: columnarLayout,
     );
     pdf.addPage(layout.page(

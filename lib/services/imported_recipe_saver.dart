@@ -174,13 +174,7 @@ class ImportedRecipeSaver {
           // "1 000 g" read as 1 and "000 g") is stored whole, as it was
           // written, instead of as a wrong amount and half a name. A zero in
           // front ("0 salt (to taste)") is no amount and is left out.
-          final split = (amount != null || parsed.unit != null || _zeroAmount.hasMatch(text)) &&
-              (amount == null || amount.isFinite) &&
-              name.isNotEmpty &&
-              name != text &&
-              !_cutMidway(text, name) &&
-              !_groupedThousands.hasMatch(text) &&
-              !(amount == null && _startsWithUnitSign(text, name));
+          final split = comesApart(text, parsed);
           final ingredientId = 'ing_${_uuid.v4()}';
           final linkedTitle = recipe.linkedTitles?[index];
           if (linkedTitle != null && linkedTitle.trim().isNotEmpty) {
@@ -655,6 +649,20 @@ class ImportedRecipeSaver {
     }
     if (start == 0 || end == line.length) return null;
     return line.substring(start, end).trim();
+  }
+
+  /// Whether [parsed] took the line [text] apart into amount, unit and name
+  /// without damage. The recipe editor asks the same.
+  static bool comesApart(String text, ParsedIngredient parsed) {
+    final name = parsed.name.trim();
+    final amount = parsed.amount;
+    return (amount != null || parsed.unit != null || _zeroAmount.hasMatch(text)) &&
+        (amount == null || amount.isFinite) &&
+        name.isNotEmpty &&
+        name != text &&
+        !_cutMidway(text, name) &&
+        !_groupedThousands.hasMatch(text) &&
+        !(amount == null && _startsWithUnitSign(text, name));
   }
 
   /// True when [name], the part of [line] the parser calls the ingredient

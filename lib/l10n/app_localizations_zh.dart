@@ -13986,4 +13986,96 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get recipeTitleMissing => '请先填写食谱标题';
+
+  @override
+  String get servingsFewer => '减少份量';
+
+  @override
+  String get servingsMore => '增加份量';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '做过$count次，最近一次是$date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => '烹饪记录';
+
+  @override
+  String get cookLogNote => '备注（可选）';
+
+  @override
+  String get cookLogNoteHint => '下次少放点盐';
+
+  @override
+  String get cookLogFinished => '请享用';
+
+  @override
+  String get cookLogFinishedBody => '已加入烹饪记录。有什么下次要记住的吗？';
+
+  @override
+  String get cookLogAdded => '已加入烹饪记录';
+
+  @override
+  String get cookLogDeleteConfirm => '要删除这条烹饪记录吗？';
+
+  @override
+  String cookLogDate(String date) {
+    return '烹饪日期：$date';
+  }
+
+  @override
+  String get morePhotosTitle => '更多照片';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return '第 $current 张，共 $total 张';
+  }
+
+  @override
+  String get videoLinkLabel => '视频链接';
+
+  @override
+  String get videoLinkInvalid => '这不是网页链接';
+
+  @override
+  String videoWatch(String site) {
+    return '在 $site 观看视频';
+  }
+
+  @override
+  String get videoOpenFailed => '无法打开视频';
+
+  @override
+  String get cookingReturn => '返回烹饪';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return '切换到$recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => '让计时器准时响起';
+
+  @override
+  String get exactAlarmBody => '手机休眠时，Android 可能会将计时器推迟几分钟。请在下一个屏幕上允许 Recipe Spellbook 使用闹钟和提醒，以便准时通知你。';
+
+  @override
+  String get exactAlarmAllow => '打开设置';
+
+  @override
+  String get cookModeVoiceHint => '正在聆听。请说“下一步”“返回”“停止”或“计时5分钟”';
 }

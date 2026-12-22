@@ -16,6 +16,8 @@ import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
 import '../../../utils/ingredient_utils.dart' show scaleInstructionText, scaleQuantityString;
 import '../../../utils/planned_servings.dart' show plannedServingsScale;
+import '../../../utils/servings_label.dart';
+import '../../../utils/unit_conversion.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -57,114 +59,6 @@ import '../../widgets/sheet_chrome.dart';
 
 final sessionDismissedWarningsProvider = StateProvider<Set<String>>((ref) => {});
 
-// ============ UNIT CONVERSION ============
-
-enum _UnitConversion { none, toImperial, toMetric }
-
-class _UnitConverter {
-  static const Map<String, _ConversionRule> _metricToImperial = {
-    'ml': _ConversionRule('fl oz', 0.033814),
-    'milliliter': _ConversionRule('fl oz', 0.033814),
-    'milliliters': _ConversionRule('fl oz', 0.033814),
-    'l': _ConversionRule('qt', 1.05669),
-    'liter': _ConversionRule('qt', 1.05669),
-    'liters': _ConversionRule('qt', 1.05669),
-    'g': _ConversionRule('oz', 0.035274),
-    'gram': _ConversionRule('oz', 0.035274),
-    'grams': _ConversionRule('oz', 0.035274),
-    'kg': _ConversionRule('lb', 2.20462),
-    'kilogram': _ConversionRule('lb', 2.20462),
-    'kilograms': _ConversionRule('lb', 2.20462),
-    'cm': _ConversionRule('in', 0.393701),
-    'mm': _ConversionRule('in', 0.0393701),
-  };
-  static const Map<String, _ConversionRule> _imperialToMetric = {
-    'oz': _ConversionRule('g', 28.3495),
-    'ounce': _ConversionRule('g', 28.3495),
-    'ounces': _ConversionRule('g', 28.3495),
-    'lb': _ConversionRule('kg', 0.453592),
-    'lbs': _ConversionRule('kg', 0.453592),
-    'pound': _ConversionRule('kg', 0.453592),
-    'pounds': _ConversionRule('kg', 0.453592),
-    'cup': _ConversionRule('ml', 236.588),
-    'cups': _ConversionRule('ml', 236.588),
-    'fl oz': _ConversionRule('ml', 29.5735),
-    'qt': _ConversionRule('l', 0.946353),
-    'quart': _ConversionRule('l', 0.946353),
-    'quarts': _ConversionRule('l', 0.946353),
-    'gal': _ConversionRule('l', 3.78541),
-    'gallon': _ConversionRule('l', 3.78541),
-    'gallons': _ConversionRule('l', 3.78541),
-    'tsp': _ConversionRule('ml', 4.92892),
-    'teaspoon': _ConversionRule('ml', 4.92892),
-    'teaspoons': _ConversionRule('ml', 4.92892),
-    'tbsp': _ConversionRule('ml', 14.7868),
-    'tablespoon': _ConversionRule('ml', 14.7868),
-    'tablespoons': _ConversionRule('ml', 14.7868),
-    'in': _ConversionRule('cm', 2.54),
-    'inch': _ConversionRule('cm', 2.54),
-    'inches': _ConversionRule('cm', 2.54),
-    'pt': _ConversionRule('ml', 473.176),
-    'pint': _ConversionRule('ml', 473.176),
-    'pints': _ConversionRule('ml', 473.176),
-  };
-
-  static ({String amount, String unit}) convert(
-      String amount, String unit, _UnitConversion mode,
-      ) {
-    if (mode == _UnitConversion.none || unit.isEmpty) {
-      return (amount: amount, unit: unit);
-    }
-
-    final rules = mode == _UnitConversion.toImperial
-        ? _metricToImperial
-        : _imperialToMetric;
-
-    final unitLower = unit.toLowerCase().trim();
-    final rule = rules[unitLower];
-    if (rule == null) return (amount: amount, unit: unit);
-
-    // Converting is scaling by the rule's factor, so the amount is read by the
-    // same reader scaling uses. It knows fractions, mixed numbers and ranges
-    // ("½", "1 1/2", "1-2"). It only asks for a number to be written when it
-    // could read one, so an amount like "a few" keeps its own unit.
-    var understood = false;
-    final (converted, _) = scaleQuantityString(amount, unit, rule.factor,
-        format: (value) {
-      understood = true;
-      return _formatConverted(value);
-    });
-    if (!understood) return (amount: amount, unit: unit);
-
-    return (amount: converted, unit: rule.targetUnit);
-  }
-
-  /// Format a converted amount with precision that scales to its size, so a
-  /// tiny weight (1 g → 0.035 oz) shows "0.035" instead of rounding to "0.0".
-  /// Trailing zeros are trimmed so normal values stay clean ("0.4", not "0.40").
-  static String _formatConverted(double v) {
-    if (v >= 10) return v.round().toString();
-    final int decimals = v >= 1
-        ? 1
-        : v >= 0.1
-            ? 2
-            : v >= 0.01
-                ? 3
-                : 4;
-    var s = v.toStringAsFixed(decimals);
-    if (s.contains('.')) {
-      s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-    }
-    return s;
-  }
-}
-
-class _ConversionRule {
-  final String targetUnit;
-  final double factor;
-  const _ConversionRule(this.targetUnit, this.factor);
-}
-
 // ============ MAIN SCREEN ============
 
 class RecipeScreen extends ConsumerStatefulWidget {
@@ -204,7 +98,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   double _scaleFactor = 1.0;
   bool _plannedScaleApplied = false;
   late bool _cookOnLoad = widget.startCooking;
-  _UnitConversion _unitConversion = _UnitConversion.none;
+  UnitConversion _unitConversion = UnitConversion.none;
 
   // On-demand recipe translation state
   String? _detectedLanguage;
@@ -246,11 +140,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     _viewTimer.start(widget.recipeId);
   }
 
-  _UnitConversion _defaultConversionFor(AppSettings settings) {
-    if (!settings.autoConvertUnits) return _UnitConversion.none;
+  UnitConversion _defaultConversionFor(AppSettings settings) {
+    if (!settings.autoConvertUnits) return UnitConversion.none;
     return settings.measurementSystem == MeasurementSystem.metric
-        ? _UnitConversion.toMetric
-        : _UnitConversion.toImperial;
+        ? UnitConversion.toMetric
+        : UnitConversion.toImperial;
   }
 
   Future<void> _openUnitSettings() async {
@@ -1130,8 +1024,8 @@ class _AmountsBar extends StatelessWidget {
   final double scale;
   final ValueChanged<double> onScaleChanged;
   final VoidCallback onOpenScaleSheet;
-  final _UnitConversion unitConversion;
-  final ValueChanged<_UnitConversion> onConversionChanged;
+  final UnitConversion unitConversion;
+  final ValueChanged<UnitConversion> onConversionChanged;
   final String defaultUnitSummary;
   final VoidCallback onOpenUnitSettings;
 
@@ -1239,7 +1133,7 @@ class _AmountsBar extends StatelessWidget {
           ),
           TextButton.icon(
             onPressed: () => _showConvertDialog(context),
-            style: unitConversion == _UnitConversion.none
+            style: unitConversion == UnitConversion.none
                 ? null
                 : TextButton.styleFrom(backgroundColor: c.selectedFill),
             icon: const Icon(Icons.swap_horiz_rounded, size: 20),
@@ -1271,32 +1165,32 @@ class _AmountsBar extends StatelessWidget {
             Text(units.convertUnitsTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             ListTile(
-              leading: Icon(Icons.straighten, color: unitConversion == _UnitConversion.toImperial ? theme.colorScheme.tertiary : null),
+              leading: Icon(Icons.straighten, color: unitConversion == UnitConversion.toImperial ? theme.colorScheme.tertiary : null),
               title: Text(units.convertMetricToImperial),
               subtitle: Text(units.convertMetricToImperialDesc),
-              trailing: unitConversion == _UnitConversion.toImperial ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
+              trailing: unitConversion == UnitConversion.toImperial ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
               onTap: () {
                 Navigator.pop(ctx);
-                onConversionChanged(unitConversion == _UnitConversion.toImperial ? _UnitConversion.none : _UnitConversion.toImperial);
+                onConversionChanged(unitConversion == UnitConversion.toImperial ? UnitConversion.none : UnitConversion.toImperial);
               },
             ),
             ListTile(
-              leading: Icon(Icons.square_foot, color: unitConversion == _UnitConversion.toMetric ? theme.colorScheme.tertiary : null),
+              leading: Icon(Icons.square_foot, color: unitConversion == UnitConversion.toMetric ? theme.colorScheme.tertiary : null),
               title: Text(units.convertImperialToMetric),
               subtitle: Text(units.convertImperialToMetricDesc),
-              trailing: unitConversion == _UnitConversion.toMetric ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
+              trailing: unitConversion == UnitConversion.toMetric ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
               onTap: () {
                 Navigator.pop(ctx);
-                onConversionChanged(unitConversion == _UnitConversion.toMetric ? _UnitConversion.none : _UnitConversion.toMetric);
+                onConversionChanged(unitConversion == UnitConversion.toMetric ? UnitConversion.none : UnitConversion.toMetric);
               },
             ),
-            if (unitConversion != _UnitConversion.none)
+            if (unitConversion != UnitConversion.none)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: TextButton(
                   onPressed: () {
                     Navigator.pop(ctx);
-                    onConversionChanged(_UnitConversion.none);
+                    onConversionChanged(UnitConversion.none);
                   },
                   child: Text(units.convertResetToOriginal),
                 ),
@@ -1320,36 +1214,6 @@ class _AmountsBar extends StatelessWidget {
   }
 }
 
-
-/// Scale a servings string by [scale].
-/// Handles formats like "4", "3-4", "6-8", "1 pizza", "~1 cup".
-String scaleServingsLabel(String servings, double scale) {
-  if (scale == 1.0) return servings;
-
-  // Try to find and scale numbers in the servings string
-  final numberPattern = RegExp(r'(\d+\.?\d*)');
-  final matches = numberPattern.allMatches(servings);
-
-  if (matches.isEmpty) return servings;
-
-  String result = servings;
-  // Process matches in reverse to preserve string indices
-  for (final match in matches.toList().reversed) {
-    final original = double.tryParse(match.group(0)!);
-    if (original != null) {
-      result = result.replaceRange(match.start, match.end, scaledServingsNumber(original * scale));
-    }
-  }
-  return result;
-}
-
-/// A scaled number of servings, whole when it rounds to one ("4", not the
-/// "4.0" that 6 servings scaled to a meal planned for 4 people, ×0.6667,
-/// comes to), else to one decimal ("2.5").
-String scaledServingsNumber(double scaled) {
-  final text = scaled.toStringAsFixed(1);
-  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
-}
 
 /// Bottom sheet for scaling a recipe. A slider on top gives fine control;
 /// quick-multiplier chips beneath (0.5×, 1×, 1.5×, 2×, 3×, Custom) jump to a
@@ -1858,14 +1722,14 @@ class _CollapsibleIngredientList extends ConsumerWidget {
   final List<Ingredient> ingredients;
   final String recipeId;
   final double scaleFactor;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
 
   const _CollapsibleIngredientList({
     required this.ingredients,
     required this.recipeId,
     required this.scaleFactor,
-    this.unitConversion = _UnitConversion.none,
+    this.unitConversion = UnitConversion.none,
     this.ingredientLinksMap = const {},
   });
 
@@ -1915,7 +1779,7 @@ class _IngredientSectionBox extends ConsumerWidget {
   final List<Ingredient> items;
   final String recipeId;
   final double scaleFactor;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
 
   const _IngredientSectionBox({
@@ -1972,7 +1836,7 @@ class _IngredientsTab extends ConsumerWidget {
   final double scaleFactor;
   final AppLocalizations l10n;
   final VoidCallback onAddToShopping;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
   /// Above the list: servings and units.
   final Widget? header;
@@ -1988,7 +1852,7 @@ class _IngredientsTab extends ConsumerWidget {
     required this.scaleFactor,
     required this.l10n,
     required this.onAddToShopping,
-    this.unitConversion = _UnitConversion.none,
+    this.unitConversion = UnitConversion.none,
     this.ingredientLinksMap = const {},
     this.header,
     this.footer,
@@ -3056,7 +2920,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
   final Ingredient ingredient;
   final String recipeId;
   final double scaleFactor;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final List<Recipe> linkedRecipes;
   /// Ids of every ingredient in this row's section + the section's header id,
   /// so checking the last one auto-collapses the header.
@@ -3066,7 +2930,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
     required this.ingredient,
     required this.recipeId,
     required this.scaleFactor,
-    this.unitConversion = _UnitConversion.none,
+    this.unitConversion = UnitConversion.none,
     this.linkedRecipes = const [],
     this.sectionItemIds = const [],
     this.headerId,
@@ -3109,8 +2973,8 @@ class _CheckableIngredientRow extends ConsumerWidget {
     }
 
     // Apply unit conversion
-    if (unitConversion != _UnitConversion.none && unit.isNotEmpty) {
-      final converted = _UnitConverter.convert(amount, unit, unitConversion);
+    if (unitConversion != UnitConversion.none && unit.isNotEmpty) {
+      final converted = UnitConverter.convert(amount, unit, unitConversion);
       amount = converted.amount;
       unit = converted.unit;
     }

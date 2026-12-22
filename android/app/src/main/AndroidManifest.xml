@@ -5,6 +5,11 @@
          app update clears scheduled alarms, and this lets
          flutter_local_notifications put them back. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Cooking timers ring on time while the phone sleeps. From Android 14
+         the cook has to allow it, asked the first time a timer starts;
+         without it the alert may come a little late. Not USE_EXACT_ALARM:
+         Google Play keeps that one for alarm clock and calendar apps. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Voice control in cooking mode (speech_to_text) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Android 11+ package visibility: needed to bind to the on-device

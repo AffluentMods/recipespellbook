@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// When the user last cooked each recipe, on this device: recorded when they
-/// finish cooking mode. Dinner suggestions read it (with past planner meals)
+/// finish cooking mode or log it. Dinner suggestions read it (with past planner meals)
 /// to bring back favourites that have not been made in a while.
 ///
 /// Kept in shared preferences, not the database: it is a small, per-device
@@ -31,6 +31,16 @@ class CookHistoryService {
       ..sort((a, b) => b.value.compareTo(a.value));
     await prefs.setString(_key, jsonEncode({
       for (final e in entries.take(maxEntries)) e.key: e.value.millisecondsSinceEpoch,
+    }));
+  }
+
+  /// The entries for [recipeId] were deleted from the cooking log.
+  static Future<void> forget(String recipeId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final history = _decode(prefs.getString(_key));
+    if (history.remove(recipeId) == null) return;
+    await prefs.setString(_key, jsonEncode({
+      for (final e in history.entries) e.key: e.value.millisecondsSinceEpoch,
     }));
   }
 

@@ -10,4 +10,8 @@ class CookingTimerAlerts {
   }) async {}
 
   static Future<void> cancel(int id) async {}
+
+  static Future<bool> shouldAskForExact() async => false;
+
+  static Future<bool> requestExact() async => false;
 }

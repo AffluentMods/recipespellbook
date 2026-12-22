@@ -14407,4 +14407,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Светлая или тёмная';
+
+  @override
+  String get recipeTitleMissing => 'Сначала дайте рецепту название';
+
+  @override
+  String get servingsFewer => 'Меньше порций';
+
+  @override
+  String get servingsMore => 'Больше порций';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Приготовлено $count раза, последний раз $date',
+      many: 'Приготовлено $count раз, последний раз $date',
+      few: 'Приготовлено $count раза, последний раз $date',
+      one: 'Приготовлено один раз, $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Журнал готовки';
+
+  @override
+  String get cookLogNote => 'Заметка (необязательно)';
+
+  @override
+  String get cookLogNoteHint => 'В следующий раз меньше соли';
+
+  @override
+  String get cookLogFinished => 'Приятного аппетита';
+
+  @override
+  String get cookLogFinishedBody => 'Запись добавлена в журнал готовки. Есть что запомнить на следующий раз?';
+
+  @override
+  String get cookLogAdded => 'Добавлено в журнал готовки';
+
+  @override
+  String get cookLogDeleteConfirm => 'Удалить эту запись из журнала готовки?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Приготовлено $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'Ещё фото';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count из $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Фото $current из $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Ссылка на видео';
+
+  @override
+  String get videoLinkInvalid => 'Это не ссылка на сайт';
+
+  @override
+  String videoWatch(String site) {
+    return 'Смотреть видео на $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'Не удалось открыть видео';
+
+  @override
+  String get cookingReturn => 'Вернуться к готовке';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Перейти к: $recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Чтобы таймеры звонили вовремя';
+
+  @override
+  String get exactAlarmBody => 'Когда телефон спит, Android может задержать таймер на несколько минут. Разрешите Recipe Spellbook будильники и напоминания на следующем экране, чтобы сигнал приходил вовремя.';
+
+  @override
+  String get exactAlarmAllow => 'Открыть настройки';
+
+  @override
+  String get cookModeVoiceHint => 'Слушаю. Скажите дальше, назад, стоп или таймер 5 минут';
 }

@@ -24396,6 +24396,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light or dark'**
   String get settingsLightOrDark;
+
+  /// Recipe editor: Save was pressed without a title; the title field gets the cursor.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the recipe a title first'**
+  String get recipeTitleMissing;
+
+  /// Recipe page: the minus button beside the servings.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer servings'**
+  String get servingsFewer;
+
+  /// Recipe page: the plus button beside the servings.
+  ///
+  /// In en, this message translates to:
+  /// **'More servings'**
+  String get servingsMore;
+
+  /// Recipe page: how often the recipe was cooked and when last. The date is short, such as May 3.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cooked once, on {date}} other{Cooked {count} times, last on {date}}}'**
+  String cookLogSummary(int count, String date);
+
+  /// Title of the list of times a recipe was cooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking log'**
+  String get cookLogTitle;
+
+  /// Cooking log: label of the optional note of an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get cookLogNote;
+
+  /// Cooking log: example inside the empty note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Less salt next time'**
+  String get cookLogNoteHint;
+
+  /// Dialog title after finishing cooking mode. The entry is already saved; a note can be added.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy your meal'**
+  String get cookLogFinished;
+
+  /// Dialog text after finishing cooking mode.
+  ///
+  /// In en, this message translates to:
+  /// **'This is now in your cooking log. Anything to remember for next time?'**
+  String get cookLogFinishedBody;
+
+  /// Message after an entry was added to the cooking log.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your cooking log'**
+  String get cookLogAdded;
+
+  /// Question before an entry is deleted from the cooking log.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry from the cooking log?'**
+  String get cookLogDeleteConfirm;
+
+  /// Cooking log: button that changes the date of an entry; the placeholder is the date.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked on {date}'**
+  String cookLogDate(String date);
+
+  /// Recipe editor: label above the further photos of a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'More photos'**
+  String get morePhotosTitle;
+
+  /// Recipe editor: how many further photos there are of the most there can be.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String morePhotosCount(int count, int max);
+
+  /// Which photo of the recipe is on screen, also for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {current} of {total}'**
+  String photoPosition(int current, int total);
+
+  /// Recipe editor: label of the field for a link to a video of the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Video link'**
+  String get videoLinkLabel;
+
+  /// Recipe editor: the text in the video link field is no web address.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a web link'**
+  String get videoLinkInvalid;
+
+  /// Recipe page: opens the video link in the browser or its app; the placeholder is the site, such as youtube.com.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the video on {site}'**
+  String videoWatch(String site);
+
+  /// The video link could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be opened'**
+  String get videoOpenFailed;
+
+  /// Bar with running timers on other screens: goes back to cooking mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to cooking'**
+  String get cookingReturn;
+
+  /// Cooking mode with several recipes open: switches to another one.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {recipe}'**
+  String cookingSwitchTo(String recipe);
+
+  /// Dialog the first time a cooking timer starts on Android, when the system may delay alarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Let timers ring on time'**
+  String get exactAlarmTitle;
+
+  /// Text of that dialog. The next screen is the Android setting "Alarms & reminders".
+  ///
+  /// In en, this message translates to:
+  /// **'When your phone sleeps, Android can hold back a timer by several minutes. Allow alarms and reminders for Recipe Spellbook on the next screen to be told on time.'**
+  String get exactAlarmBody;
+
+  /// Button of that dialog that opens the Android setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get exactAlarmAllow;
+
+  /// Cooking mode while listening: the words a cook can say, in the language of the app. They must be words the app understands (lib/utils/voice_commands.dart).
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Say next, back, stop, or timer 5 minutes'**
+  String get cookModeVoiceHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

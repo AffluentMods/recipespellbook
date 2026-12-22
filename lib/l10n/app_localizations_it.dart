@@ -14168,4 +14168,97 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Chiaro o scuro';
+
+  @override
+  String get recipeTitleMissing => 'Dai prima un titolo alla ricetta';
+
+  @override
+  String get servingsFewer => 'Meno porzioni';
+
+  @override
+  String get servingsMore => 'Più porzioni';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cucinata $count volte, l\'ultima il $date',
+      one: 'Cucinata una volta, il $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Diario di cucina';
+
+  @override
+  String get cookLogNote => 'Nota (facoltativa)';
+
+  @override
+  String get cookLogNoteHint => 'La prossima volta meno sale';
+
+  @override
+  String get cookLogFinished => 'Buon appetito';
+
+  @override
+  String get cookLogFinishedBody => 'Ora è nel tuo diario di cucina. Qualcosa da ricordare per la prossima volta?';
+
+  @override
+  String get cookLogAdded => 'Aggiunto al tuo diario di cucina';
+
+  @override
+  String get cookLogDeleteConfirm => 'Eliminare questa voce dal diario di cucina?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Cucinata il $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'Altre foto';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count di $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Foto $current di $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Link al video';
+
+  @override
+  String get videoLinkInvalid => 'Questo non è un link web';
+
+  @override
+  String videoWatch(String site) {
+    return 'Guarda il video su $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'Impossibile aprire il video';
+
+  @override
+  String get cookingReturn => 'Torna a cucinare';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Passa a $recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Fai suonare i timer in orario';
+
+  @override
+  String get exactAlarmBody => 'Quando il telefono è in standby, Android può ritardare un timer di diversi minuti. Consenti sveglie e promemoria per Recipe Spellbook nella schermata successiva per essere avvisato in orario.';
+
+  @override
+  String get exactAlarmAllow => 'Apri impostazioni';
+
+  @override
+  String get cookModeVoiceHint => 'In ascolto. Di\' avanti, indietro, ferma o timer 5 minuti';
 }

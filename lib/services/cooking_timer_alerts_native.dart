@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../utils/platform_utils.dart';
@@ -60,8 +61,8 @@ class CookingTimerAlerts {
       try {
         await zoned(AndroidScheduleMode.exactAllowWhileIdle);
       } on PlatformException {
-        // Exact alarms need a permission Android 12 and later do not give
-        // apps by default. A little late is better than not at all.
+        // Exact alarms are not allowed (see [shouldAskForExact]). A little
+        // late is better than not at all.
         await zoned(AndroidScheduleMode.inexactAllowWhileIdle);
       }
     } catch (e) {
@@ -74,6 +75,37 @@ class CookingTimerAlerts {
     try {
       await _plugin.cancel(id);
     } catch (_) {}
+  }
+
+  /// Set once the cook was asked about exact alarms, whatever the answer.
+  static const exactAskedPrefKey = 'cooking_timer_exact_alarm_asked';
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  /// Whether to ask, this once, for alarms that ring on time: Android may
+  /// hold the others back while the phone sleeps.
+  static Future<bool> shouldAskForExact() async {
+    if (!_supported) return false;
+    try {
+      if (await _android?.canScheduleExactNotifications() ?? true) return false;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(exactAskedPrefKey) ?? false) return false;
+      await prefs.setBool(exactAskedPrefKey, true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the Android page that allows exact alarms. Whether they are
+  /// allowed when the cook comes back.
+  static Future<bool> requestExact() async {
+    try {
+      return await _android?.requestExactAlarmsPermission() ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Notifications are off until allowed (Android 13+, iOS): ask once, the
