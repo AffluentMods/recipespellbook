@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "Wszystkie przepisy, Ulubione i Książki kucharskie pod paskiem wyszukiwania",
   "homeSectionNextSevenDaysDesc": "Posiłki zaplanowane na najbliższy tydzień",
   "homeSectionShoppingList": "Lista zakupów",
-  "homeSectionShoppingListDesc": "Co jeszcze kupić, odhaczane jednym dotknięciem",
+  "homeSectionShoppingListDesc": "Ile jeszcze trzeba kupić",
   "homeSectionWhatCanIMakeDesc": "Ile przepisów pokrywa twoja spiżarnia",
   "homeSectionDinnerDesc": "Kilka pomysłów na kolację, każdy z powodem",
   "homeSectionJumpBackInDesc": "Dzisiejsze posiłki, przypięte i ostatnio oglądane przepisy",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "Dania i kategorie",
   "homeSectionBrowseDesc": "Przeglądaj książkę według dań i kategorii",
   "homeSectionCookbooksDesc": "Półka z książkami kucharskimi, przełączanie jednym dotknięciem",
-  "homeSectionCravingDesc": "Przycisk obok powitania, który podsunie przepis na to, na co masz ochotę",
+  "homeSectionCravingDesc": "Podsuwa przepis na to, na co masz ochotę",
   "homeSectionGuides": "Wskazówka o przewodnikach",
   "homeSectionGuidesDesc": "Pierwszy raz tutaj? Karta z przewodnikami, dopóki jej nie zamkniesz",
   "homeSectionBackup": "Przypomnienie o kopii zapasowej",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "{time} przygotowania",
   "recipeTimeCook": "{time} gotowania",
   "cookingNextStep": "Następny krok",
-  "cookingUpNext": "Potem: {step}"
+  "cookingUpNext": "Potem: {step}",
+  "homeChangeMeal": "Zmień posiłek",
+  "homeStartCooking": "Gotuj"
 }

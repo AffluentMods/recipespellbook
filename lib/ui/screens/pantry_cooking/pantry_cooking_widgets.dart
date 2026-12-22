@@ -98,7 +98,7 @@ IconData _reasonIcon(DinnerReasonKind kind) => switch (kind) {
       DinnerReasonKind.fromLibrary => Icons.menu_book_rounded,
     };
 
-/// The small "why" pill on a dinner suggestion.
+/// The short "why" under a dinner suggestion.
 class DinnerReasonChip extends StatelessWidget {
   final DinnerReason reason;
   const DinnerReasonChip({super.key, required this.reason});
@@ -107,33 +107,26 @@ class DinnerReasonChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    final favourite = reason.kind == DinnerReasonKind.favouriteNotLately ||
-        reason.kind == DinnerReasonKind.favourite;
-    final strong = favourite ||
-        reason.kind == DinnerReasonKind.allInPantry ||
-        reason.kind == DinnerReasonKind.almostInPantry;
-    final tone = favourite ? c.favorite : (strong ? c.accent : c.textSecondary);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 3),
-      decoration: BoxDecoration(
-        color: strong ? tone.withValues(alpha: 0.12) : c.textPrimary.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(_reasonIcon(reason.kind), size: 13, color: tone),
-          const SizedBox(width: Space.xs),
-          Flexible(
-            child: Text(
-              dinnerReasonLabel(l10n, reason),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: tone),
-            ),
+    return Row(
+      children: [
+        Icon(
+          _reasonIcon(reason.kind),
+          size: 15,
+          color: reason.kind == DinnerReasonKind.favouriteNotLately ||
+                  reason.kind == DinnerReasonKind.favourite
+              ? c.favorite
+              : c.textTertiary,
+        ),
+        const SizedBox(width: Space.xs + 1),
+        Flexible(
+          child: Text(
+            dinnerReasonLabel(l10n, reason),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13.5, height: 1.2, color: c.textTertiary),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -164,18 +157,13 @@ class DinnerSuggestionCard extends StatelessWidget {
         duration: Motion.fast,
         curve: Motion.standard,
         transform: Matrix4.translationValues(0, hovered ? -2 : 0, 0),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: Radii.lgAll,
-          border: Border.all(color: hovered ? c.textPrimary.withValues(alpha: 0.14) : c.hairline),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.lg - 1),
-          child: Column(
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              AspectRatio(
+              ClipRRect(
+                borderRadius: Radii.photoAll,
+                child: AspectRatio(
                 aspectRatio: 4 / 3,
                 child: ColoredBox(
                   color: c.surfaceHigh,
@@ -187,29 +175,27 @@ class DinnerSuggestionCard extends StatelessWidget {
                     category: recipe.categoryId,
                   ),
                 ),
+                ),
               ),
               SizedBox(
                 height: textBlockHeight,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.md, Space.sm + 2, Space.md, Space.sm),
+                  padding: const EdgeInsets.fromLTRB(2, Space.sm, 2, Space.xs),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        height: 36,
-                        child: Text(
+                      Text(
                           normalizeTitle(recipe.title).title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 14,
-                            height: 1.28,
+                            fontSize: 15.5,
+                            height: 1.25,
                             fontWeight: FontWeight.w600,
                             color: c.textPrimary,
                           ),
                         ),
-                      ),
-                      const Spacer(),
+                      const SizedBox(height: 4),
                       DinnerReasonChip(reason: suggestion.reason),
                     ],
                   ),
@@ -217,7 +203,6 @@ class DinnerSuggestionCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -309,7 +294,10 @@ class DinnerSuggestionsSection extends ConsumerWidget {
 /// pantry when it is empty.
 class PantryCookingHomeCard extends ConsumerWidget {
   final bool compact;
-  const PantryCookingHomeCard({super.key, this.compact = false});
+
+  /// A row of a [TouchGroup] instead of a card of its own (phone Home).
+  final bool row;
+  const PantryCookingHomeCard({super.key, this.compact = false, this.row = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -327,12 +315,21 @@ class PantryCookingHomeCard extends ConsumerWidget {
     } else {
       final ready = matches.where((m) => m.readyNow).length;
       final few = matches.where((m) => pantryFilterAccepts(PantryFilter.missingFew, m)).length;
-      subtitle = '${l10n.pantryCookHomeReady(ready)}  ·  ${l10n.pantryCookHomeFew(few)}';
+      subtitle = '${l10n.pantryCookHomeReady(ready)}, ${l10n.pantryCookHomeFew(few)}';
+    }
+
+    if (row) {
+      return TouchRow(
+        icon: Icons.kitchen_outlined,
+        title: l10n.pantryCookTitle,
+        subtitle: subtitle,
+        onTap: () => openPantryCooking(context),
+      );
     }
 
     return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: Radii.lgAll, side: BorderSide(color: c.hairline)),
+      color: c.card,
+      borderRadius: Radii.cardAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => openPantryCooking(context),

@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "Все рецепты, Избранное и Кулинарные книги под строкой поиска",
   "homeSectionNextSevenDaysDesc": "Блюда, запланированные на неделю вперёд",
   "homeSectionShoppingList": "Список покупок",
-  "homeSectionShoppingListDesc": "Что ещё купить, отмечается одним касанием",
+  "homeSectionShoppingListDesc": "Сколько ещё нужно купить",
   "homeSectionWhatCanIMakeDesc": "Сколько рецептов покрывают продукты из кладовой",
   "homeSectionDinnerDesc": "Несколько идей для ужина, у каждой своя причина",
   "homeSectionJumpBackInDesc": "Блюда на сегодня, закреплённые и недавно просмотренные рецепты",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "Блюда и категории",
   "homeSectionBrowseDesc": "Просматривайте книгу по блюдам и категориям",
   "homeSectionCookbooksDesc": "Полка с вашими кулинарными книгами, переключение одним касанием",
-  "homeSectionCravingDesc": "Кнопка рядом с приветствием, которая предложит рецепт под настроение",
+  "homeSectionCravingDesc": "Предлагает рецепт под настроение",
   "homeSectionGuides": "Подсказка о руководствах",
   "homeSectionGuidesDesc": "Вы здесь впервые? Карточка с руководствами, пока вы её не закроете",
   "homeSectionBackup": "Напоминание о резервной копии",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "{time} подготовка",
   "recipeTimeCook": "{time} готовка",
   "cookingNextStep": "Следующий шаг",
-  "cookingUpNext": "Далее: {step}"
+  "cookingUpNext": "Далее: {step}",
+  "homeChangeMeal": "Изменить блюдо",
+  "homeStartCooking": "Готовить"
 }

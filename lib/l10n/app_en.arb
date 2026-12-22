@@ -8165,7 +8165,7 @@
   "@homeSectionShoppingList": {
     "description": "Home section switch: the shopping list at a glance."
   },
-  "homeSectionShoppingListDesc": "What is still to buy, ticked off with a tap",
+  "homeSectionShoppingListDesc": "How much is still to buy",
   "homeSectionWhatCanIMakeDesc": "How many recipes your pantry covers",
   "homeSectionDinnerDesc": "A few dinner ideas, each with a reason",
   "homeSectionJumpBackInDesc": "Today's meals, pinned and recently viewed recipes",
@@ -8176,7 +8176,7 @@
   },
   "homeSectionBrowseDesc": "Browse the cookbook by course and category",
   "homeSectionCookbooksDesc": "Your cookbook shelf, to switch with a tap",
-  "homeSectionCravingDesc": "A button by the greeting that suggests a recipe for your mood",
+  "homeSectionCravingDesc": "Suggests a recipe for your mood",
   "homeSectionGuides": "Guides tip",
   "@homeSectionGuides": {
     "description": "Home section switch: the New here? card that points to the how-to guides."
@@ -8425,5 +8425,13 @@
         "type": "String"
       }
     }
+  },
+  "homeChangeMeal": "Change meal",
+  "@homeChangeMeal": {
+    "description": "Button on the next planned meal on Home: opens the planner on that day to change it"
+  },
+  "homeStartCooking": "Start cooking",
+  "@homeStartCooking": {
+    "description": "Button on the next planned meal on Home: opens its recipe in cooking mode"
   }
 }

@@ -13385,7 +13385,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeSectionShoppingList => '쇼핑 목록';
 
   @override
-  String get homeSectionShoppingListDesc => '아직 살 것, 탭 한 번으로 체크';
+  String get homeSectionShoppingListDesc => '아직 살 것의 개수';
 
   @override
   String get homeSectionWhatCanIMakeDesc => '식료품 저장소로 만들 수 있는 레시피 수';
@@ -13409,7 +13409,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeSectionCookbooksDesc => '요리책 선반, 탭 한 번으로 전환';
 
   @override
-  String get homeSectionCravingDesc => '인사말 옆에서 기분에 맞는 레시피를 추천하는 버튼';
+  String get homeSectionCravingDesc => '기분에 맞는 레시피를 추천합니다';
 
   @override
   String get homeSectionGuides => '가이드 팁';
@@ -13623,4 +13623,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String cookingUpNext(String step) {
     return '다음: $step';
   }
+
+  @override
+  String get homeChangeMeal => '식사 변경';
+
+  @override
+  String get homeStartCooking => '요리 시작';
 }

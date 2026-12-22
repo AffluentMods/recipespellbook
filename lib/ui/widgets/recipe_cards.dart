@@ -17,7 +17,7 @@ String? servingsLabel(AppLocalizations l10n, String? servings) {
   return RegExp(r'[^\d\s.,/~\-–]').hasMatch(v) ? v : '$v ${l10n.servingsUnit}';
 }
 
-/// "25 min · 4 servings" — the one-line recipe summary used on cards/rows.
+/// "25 min, 4 servings": the one-line recipe summary used on cards/rows.
 String recipeMetaLine(AppLocalizations l10n, Recipe recipe) {
   final parts = <String>[
     if (formatTotalDuration(l10n, recipe.prepTimeMinutes, recipe.cookTimeMinutes)
@@ -25,13 +25,13 @@ String recipeMetaLine(AppLocalizations l10n, Recipe recipe) {
       t,
     ?servingsLabel(l10n, recipe.servings),
   ];
-  return parts.join(' · ');
+  return parts.join(', ');
 }
 
 /// Picture-first recipe card for pointer UIs (library grids, the desktop home
-/// dashboard). Image on top at a fixed aspect, then title and a quiet meta
-/// line on the page surface — not a text-over-photo overlay, so titles stay
-/// legible over any photo and in every palette.
+/// dashboard). A rounded photo at a fixed aspect, then title and a quiet meta
+/// line straight on the page: no box around them, and no text over the photo,
+/// so titles stay legible in every palette.
 ///
 /// Hover lifts the card and reveals the favourite toggle; right-click opens
 /// [contextItems]; [selected] (multi-select) and [active] (open in the detail
@@ -67,8 +67,8 @@ class RecipeGridCard extends StatefulWidget {
     this.onLongPress,
   });
 
-  /// Height of the text block under the image: a fixed two-line title area
-  /// plus the meta line, so every card in a row lines up.
+  /// Height of the text block under the image: room for a two-line title and
+  /// the meta line, so every card in a row lines up.
   static const double textBlockHeight = 82;
 
   @override
@@ -131,55 +131,54 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
       duration: Motion.fast,
       curve: Motion.standard,
       transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: Radii.lgAll,
-        border: Border.all(
-          color: ring ? c.accent : (_hovered ? c.textPrimary.withValues(alpha: 0.14) : c.hairline),
-          width: ring ? 2 : 1,
-        ),
-        boxShadow: [
-          if (_hovered)
-            BoxShadow(
-              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.10),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(ring ? Radii.lg - 2 : Radii.lg - 1),
-        child: Column(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            image,
+            AnimatedContainer(
+              duration: Motion.fast,
+              decoration: BoxDecoration(
+                borderRadius: Radii.photoAll,
+                boxShadow: [
+                  if (_hovered)
+                    BoxShadow(
+                      color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.16),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                ],
+              ),
+              foregroundDecoration: ring
+                  ? BoxDecoration(
+                      borderRadius: Radii.photoAll,
+                      border: Border.all(color: c.accent, width: 3),
+                    )
+                  : null,
+              child: ClipRRect(borderRadius: Radii.photoAll, child: image),
+            ),
             SizedBox(
               height: RecipeGridCard.textBlockHeight,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(Space.md, Space.sm + 2, Space.md, Space.sm),
+                padding: const EdgeInsets.fromLTRB(2, Space.sm, 2, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      height: 36,
-                      child: _ClampedTitle(
+                    _ClampedTitle(
                         normalizeTitle(recipe.title).title,
                         style: TextStyle(
-                          fontSize: 14,
-                          height: 1.28,
+                          fontSize: 15.5,
+                          height: 1.25,
                           fontWeight: FontWeight.w600,
                           color: c.textPrimary,
                         ),
                       ),
-                    ),
                     if (meta.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: c.textTertiary),
+                        style: TextStyle(fontSize: 13.5, color: c.textTertiary),
                       ),
                     ],
                   ],
@@ -188,7 +187,6 @@ class _RecipeGridCardState extends State<RecipeGridCard> {
             ),
           ],
         ),
-      ),
     );
 
     return ContextMenuRegion(

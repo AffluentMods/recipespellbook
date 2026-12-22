@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "검색창 아래의 모든 레시피, 즐겨찾기, 요리책",
   "homeSectionNextSevenDaysDesc": "앞으로 일주일 동안 계획한 식사",
   "homeSectionShoppingList": "쇼핑 목록",
-  "homeSectionShoppingListDesc": "아직 살 것, 탭 한 번으로 체크",
+  "homeSectionShoppingListDesc": "아직 살 것의 개수",
   "homeSectionWhatCanIMakeDesc": "식료품 저장소로 만들 수 있는 레시피 수",
   "homeSectionDinnerDesc": "이유와 함께 보여 주는 저녁 아이디어 몇 가지",
   "homeSectionJumpBackInDesc": "오늘의 식사, 고정한 레시피와 최근 본 레시피",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "코스와 카테고리",
   "homeSectionBrowseDesc": "코스와 카테고리별로 요리책 둘러보기",
   "homeSectionCookbooksDesc": "요리책 선반, 탭 한 번으로 전환",
-  "homeSectionCravingDesc": "인사말 옆에서 기분에 맞는 레시피를 추천하는 버튼",
+  "homeSectionCravingDesc": "기분에 맞는 레시피를 추천합니다",
   "homeSectionGuides": "가이드 팁",
   "homeSectionGuidesDesc": "처음이신가요? 닫을 때까지 보이는 사용법 가이드 카드",
   "homeSectionBackup": "백업 알림",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "준비 {time}",
   "recipeTimeCook": "조리 {time}",
   "cookingNextStep": "다음 단계",
-  "cookingUpNext": "다음: {step}"
+  "cookingUpNext": "다음: {step}",
+  "homeChangeMeal": "식사 변경",
+  "homeStartCooking": "요리 시작"
 }

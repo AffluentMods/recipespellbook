@@ -13357,7 +13357,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeSectionShoppingList => '買い物リスト';
 
   @override
-  String get homeSectionShoppingListDesc => 'まだ買うもの。タップでチェックできます';
+  String get homeSectionShoppingListDesc => 'まだ買うものの数';
 
   @override
   String get homeSectionWhatCanIMakeDesc => 'パントリーで作れるレシピの数';
@@ -13381,7 +13381,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeSectionCookbooksDesc => 'レシピ本の棚。タップで切り替え';
 
   @override
-  String get homeSectionCravingDesc => 'あいさつの横にある、気分に合うレシピを提案するボタン';
+  String get homeSectionCravingDesc => '気分に合うレシピを提案します';
 
   @override
   String get homeSectionGuides => 'ガイドのヒント';
@@ -13595,4 +13595,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String cookingUpNext(String step) {
     return '次: $step';
   }
+
+  @override
+  String get homeChangeMeal => '食事を変更';
+
+  @override
+  String get homeStartCooking => '調理を始める';
 }

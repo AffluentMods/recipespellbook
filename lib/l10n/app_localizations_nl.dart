@@ -13534,7 +13534,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeSectionShoppingList => 'Boodschappenlijst';
 
   @override
-  String get homeSectionShoppingListDesc => 'Wat je nog moet kopen, met één tik afgevinkt';
+  String get homeSectionShoppingListDesc => 'Hoeveel je nog moet kopen';
 
   @override
   String get homeSectionWhatCanIMakeDesc => 'Hoeveel recepten je voorraadkast dekt';
@@ -13558,7 +13558,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeSectionCookbooksDesc => 'Je kookboekenplank, om met één tik te wisselen';
 
   @override
-  String get homeSectionCravingDesc => 'Een knop bij de begroeting die een recept voorstelt waar je zin in hebt';
+  String get homeSectionCravingDesc => 'Stelt een recept voor waar je zin in hebt';
 
   @override
   String get homeSectionGuides => 'Tip over de handleidingen';
@@ -13774,4 +13774,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String cookingUpNext(String step) {
     return 'Daarna: $step';
   }
+
+  @override
+  String get homeChangeMeal => 'Maaltijd wijzigen';
+
+  @override
+  String get homeStartCooking => 'Koken';
 }

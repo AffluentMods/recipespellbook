@@ -4642,7 +4642,7 @@
   "homeSectionLibraryChipsDesc": "Alle Rezepte, Favoriten und Kochbücher unter der Suchleiste",
   "homeSectionNextSevenDaysDesc": "Die Mahlzeiten, die du für die nächste Woche geplant hast",
   "homeSectionShoppingList": "Einkaufsliste",
-  "homeSectionShoppingListDesc": "Was noch zu kaufen ist, mit einem Tipp abgehakt",
+  "homeSectionShoppingListDesc": "Wie viel noch zu kaufen ist",
   "homeSectionWhatCanIMakeDesc": "Wie viele Rezepte dein Vorrat abdeckt",
   "homeSectionDinnerDesc": "Ein paar Ideen fürs Abendessen, jede mit Grund",
   "homeSectionJumpBackInDesc": "Heutige Mahlzeiten, angepinnte und zuletzt angesehene Rezepte",
@@ -4650,7 +4650,7 @@
   "homeSectionBrowse": "Gänge und Kategorien",
   "homeSectionBrowseDesc": "Das Kochbuch nach Gang und Kategorie durchstöbern",
   "homeSectionCookbooksDesc": "Dein Kochbuchregal, zum Wechseln mit einem Tipp",
-  "homeSectionCravingDesc": "Eine Schaltfläche neben der Begrüßung, die ein Rezept nach deiner Lust vorschlägt",
+  "homeSectionCravingDesc": "Schlägt ein Rezept nach deiner Lust vor",
   "homeSectionGuides": "Hinweis auf die Anleitungen",
   "homeSectionGuidesDesc": "Neu hier? Eine Karte mit den Anleitungen, bis du sie schließt",
   "homeSectionBackup": "Backup-Erinnerung",
@@ -4707,5 +4707,7 @@
   "recipeTimePrep": "{time} Vorbereitung",
   "recipeTimeCook": "{time} Kochzeit",
   "cookingNextStep": "Nächster Schritt",
-  "cookingUpNext": "Danach: {step}"
+  "cookingUpNext": "Danach: {step}",
+  "homeChangeMeal": "Mahlzeit ändern",
+  "homeStartCooking": "Kochen"
 }

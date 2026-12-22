@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "検索バーの下の「すべてのレシピ」「お気に入り」「レシピ本」",
   "homeSectionNextSevenDaysDesc": "今後1週間に予定した食事",
   "homeSectionShoppingList": "買い物リスト",
-  "homeSectionShoppingListDesc": "まだ買うもの。タップでチェックできます",
+  "homeSectionShoppingListDesc": "まだ買うものの数",
   "homeSectionWhatCanIMakeDesc": "パントリーで作れるレシピの数",
   "homeSectionDinnerDesc": "理由つきの夕食のアイデアをいくつか",
   "homeSectionJumpBackInDesc": "今日の食事、ピン留めしたレシピ、最近見たレシピ",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "コースとカテゴリ",
   "homeSectionBrowseDesc": "コースとカテゴリでレシピ本を見る",
   "homeSectionCookbooksDesc": "レシピ本の棚。タップで切り替え",
-  "homeSectionCravingDesc": "あいさつの横にある、気分に合うレシピを提案するボタン",
+  "homeSectionCravingDesc": "気分に合うレシピを提案します",
   "homeSectionGuides": "ガイドのヒント",
   "homeSectionGuidesDesc": "はじめての方へ。閉じるまで表示される、使い方ガイドのカード",
   "homeSectionBackup": "バックアップのリマインダー",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "下準備 {time}",
   "recipeTimeCook": "調理 {time}",
   "cookingNextStep": "次の手順",
-  "cookingUpNext": "次: {step}"
+  "cookingUpNext": "次: {step}",
+  "homeChangeMeal": "食事を変更",
+  "homeStartCooking": "調理を始める"
 }

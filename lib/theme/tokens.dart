@@ -42,6 +42,9 @@ abstract final class Radii {
   /// Soft cards on the page.
   static const BorderRadius cardAll = BorderRadius.all(Radius.circular(18));
 
+  /// Photos of recipes and cookbooks in lists and grids.
+  static const photoAll = BorderRadius.all(Radius.circular(16));
+
   /// Top corners only — for surfaces presented as a bottom sheet.
   static const BorderRadius sheetTop = BorderRadius.vertical(
     top: Radius.circular(xxl),

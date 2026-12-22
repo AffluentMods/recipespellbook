@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "Alle recepten, Favorieten en Kookboeken onder de zoekbalk",
   "homeSectionNextSevenDaysDesc": "De maaltijden die je voor de komende week hebt gepland",
   "homeSectionShoppingList": "Boodschappenlijst",
-  "homeSectionShoppingListDesc": "Wat je nog moet kopen, met één tik afgevinkt",
+  "homeSectionShoppingListDesc": "Hoeveel je nog moet kopen",
   "homeSectionWhatCanIMakeDesc": "Hoeveel recepten je voorraadkast dekt",
   "homeSectionDinnerDesc": "Een paar ideeën voor het avondeten, elk met een reden",
   "homeSectionJumpBackInDesc": "Maaltijden van vandaag, vastgepinde en recent bekeken recepten",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "Gangen en categorieën",
   "homeSectionBrowseDesc": "Blader door het kookboek per gang en categorie",
   "homeSectionCookbooksDesc": "Je kookboekenplank, om met één tik te wisselen",
-  "homeSectionCravingDesc": "Een knop bij de begroeting die een recept voorstelt waar je zin in hebt",
+  "homeSectionCravingDesc": "Stelt een recept voor waar je zin in hebt",
   "homeSectionGuides": "Tip over de handleidingen",
   "homeSectionGuidesDesc": "Nieuw hier? Een kaart met de handleidingen, tot je hem sluit",
   "homeSectionBackup": "Back-upherinnering",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "{time} voorbereiding",
   "recipeTimeCook": "{time} kooktijd",
   "cookingNextStep": "Volgende stap",
-  "cookingUpNext": "Daarna: {step}"
+  "cookingUpNext": "Daarna: {step}",
+  "homeChangeMeal": "Maaltijd wijzigen",
+  "homeStartCooking": "Koken"
 }

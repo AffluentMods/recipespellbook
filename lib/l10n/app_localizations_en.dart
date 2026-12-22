@@ -13534,7 +13534,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSectionShoppingList => 'Shopping list';
 
   @override
-  String get homeSectionShoppingListDesc => 'What is still to buy, ticked off with a tap';
+  String get homeSectionShoppingListDesc => 'How much is still to buy';
 
   @override
   String get homeSectionWhatCanIMakeDesc => 'How many recipes your pantry covers';
@@ -13558,7 +13558,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSectionCookbooksDesc => 'Your cookbook shelf, to switch with a tap';
 
   @override
-  String get homeSectionCravingDesc => 'A button by the greeting that suggests a recipe for your mood';
+  String get homeSectionCravingDesc => 'Suggests a recipe for your mood';
 
   @override
   String get homeSectionGuides => 'Guides tip';
@@ -13774,4 +13774,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String cookingUpNext(String step) {
     return 'Next: $step';
   }
+
+  @override
+  String get homeChangeMeal => 'Change meal';
+
+  @override
+  String get homeStartCooking => 'Start cooking';
 }

@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "Todas as receitas, Favoritos e Livros de receitas abaixo da barra de pesquisa",
   "homeSectionNextSevenDaysDesc": "As refeições planejadas para a próxima semana",
   "homeSectionShoppingList": "Lista de compras",
-  "homeSectionShoppingListDesc": "O que falta comprar, marcado com um toque",
+  "homeSectionShoppingListDesc": "Quanto falta comprar",
   "homeSectionWhatCanIMakeDesc": "Quantas receitas sua despensa cobre",
   "homeSectionDinnerDesc": "Algumas ideias para o jantar, cada uma com um motivo",
   "homeSectionJumpBackInDesc": "Refeições de hoje, receitas fixadas e vistas recentemente",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "Tipos de prato e categorias",
   "homeSectionBrowseDesc": "Navegue pelo livro por tipo de prato e categoria",
   "homeSectionCookbooksDesc": "Sua estante de livros de receitas, para trocar com um toque",
-  "homeSectionCravingDesc": "Um botão ao lado da saudação que sugere uma receita para a sua vontade",
+  "homeSectionCravingDesc": "Sugere uma receita para a sua vontade",
   "homeSectionGuides": "Dica dos guias",
   "homeSectionGuidesDesc": "É novo por aqui? Um cartão com os guias, até você fechá-lo",
   "homeSectionBackup": "Lembrete de backup",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "{time} de preparo",
   "recipeTimeCook": "{time} de cozimento",
   "cookingNextStep": "Próximo passo",
-  "cookingUpNext": "Depois: {step}"
+  "cookingUpNext": "Depois: {step}",
+  "homeChangeMeal": "Trocar refeição",
+  "homeStartCooking": "Cozinhar"
 }

@@ -100,10 +100,10 @@ void main() {
   /// What each section puts on Home. Text that also shows elsewhere (the
   /// Favorites and Cookbooks chips on the phone) is counted, not required to
   /// vanish.
-  Map<HomeSection, Finder> sectionFinders() => {
+  Map<HomeSection, Finder> sectionFinders({required bool desktop}) => {
         HomeSection.libraryChips: find.text('All recipes', skipOffstage: false),
         HomeSection.nextSevenDays: find.text('Next 7 days', skipOffstage: false),
-        HomeSection.shoppingList: find.text('Open list', skipOffstage: false),
+        HomeSection.shoppingList: find.text(desktop ? 'Open list' : 'Shopping list', skipOffstage: false),
         HomeSection.whatCanIMake: find.byType(PantryCookingHomeCard, skipOffstage: false),
         HomeSection.dinnerIdeas: find.byType(DinnerSuggestionsSection, skipOffstage: false),
         HomeSection.jumpBackIn: find.text('Jump back in', skipOffstage: false),
@@ -121,7 +121,7 @@ void main() {
     testWidgets('$layout: each switch takes its section off Home and puts it back', (tester) async {
       final (db, container) = await open(tester, desktop: desktop);
       final notifier = container.read(settingsProvider.notifier);
-      final finders = sectionFinders();
+      final finders = sectionFinders(desktop: desktop);
 
       for (final section in HomeSection.values) {
         // The desktop has no library chips: the sidebar has those.
@@ -156,7 +156,7 @@ void main() {
         SettingsNotifier.homeHiddenSectionsKey: ['nextSevenDays'],
       });
       expect(find.text('Next 7 days', skipOffstage: false), findsNothing);
-      final list = find.text('Open list', skipOffstage: false);
+      final list = find.text(desktop ? 'Open list' : 'Shopping list', skipOffstage: false);
       expect(list, findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -168,13 +168,13 @@ void main() {
         SettingsNotifier.homeHiddenSectionsKey: [for (final s in HomeSection.values) s.name],
       });
 
-      for (final finder in sectionFinders().values) {
+      for (final finder in sectionFinders(desktop: desktop).values) {
         expect(finder, findsNothing);
       }
       expect(find.text('Every section of Home is turned off.'), findsOneWidget);
       // The greeting and the way to add a recipe stay.
       expect(find.textContaining('Good ', skipOffstage: false), findsWidgets);
-      expect(find.text('Add Recipe', skipOffstage: false), findsWidgets);
+      expect(find.text(desktop ? 'Add Recipe' : 'Add', skipOffstage: false), findsWidgets);
       if (!desktop) expect(find.text('Search recipes...'), findsOneWidget);
 
       await tester.tap(find.text('Edit Home screen'));

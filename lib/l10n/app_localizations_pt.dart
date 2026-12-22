@@ -13509,7 +13509,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeSectionShoppingList => 'Lista de compras';
 
   @override
-  String get homeSectionShoppingListDesc => 'O que falta comprar, marcado com um toque';
+  String get homeSectionShoppingListDesc => 'Quanto falta comprar';
 
   @override
   String get homeSectionWhatCanIMakeDesc => 'Quantas receitas sua despensa cobre';
@@ -13533,7 +13533,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeSectionCookbooksDesc => 'Sua estante de livros de receitas, para trocar com um toque';
 
   @override
-  String get homeSectionCravingDesc => 'Um botão ao lado da saudação que sugere uma receita para a sua vontade';
+  String get homeSectionCravingDesc => 'Sugere uma receita para a sua vontade';
 
   @override
   String get homeSectionGuides => 'Dica dos guias';
@@ -13749,4 +13749,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String cookingUpNext(String step) {
     return 'Depois: $step';
   }
+
+  @override
+  String get homeChangeMeal => 'Trocar refeição';
+
+  @override
+  String get homeStartCooking => 'Cozinhar';
 }

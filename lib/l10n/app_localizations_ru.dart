@@ -13764,7 +13764,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeSectionShoppingList => 'Список покупок';
 
   @override
-  String get homeSectionShoppingListDesc => 'Что ещё купить, отмечается одним касанием';
+  String get homeSectionShoppingListDesc => 'Сколько ещё нужно купить';
 
   @override
   String get homeSectionWhatCanIMakeDesc => 'Сколько рецептов покрывают продукты из кладовой';
@@ -13788,7 +13788,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeSectionCookbooksDesc => 'Полка с вашими кулинарными книгами, переключение одним касанием';
 
   @override
-  String get homeSectionCravingDesc => 'Кнопка рядом с приветствием, которая предложит рецепт под настроение';
+  String get homeSectionCravingDesc => 'Предлагает рецепт под настроение';
 
   @override
   String get homeSectionGuides => 'Подсказка о руководствах';
@@ -14008,4 +14008,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String cookingUpNext(String step) {
     return 'Далее: $step';
   }
+
+  @override
+  String get homeChangeMeal => 'Изменить блюдо';
+
+  @override
+  String get homeStartCooking => 'Готовить';
 }

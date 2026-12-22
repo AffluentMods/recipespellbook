@@ -13353,7 +13353,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSectionShoppingList => '购物清单';
 
   @override
-  String get homeSectionShoppingListDesc => '还要买的东西，点一下即可勾掉';
+  String get homeSectionShoppingListDesc => '还有多少东西要买';
 
   @override
   String get homeSectionWhatCanIMakeDesc => '储藏室能做多少道食谱';
@@ -13377,7 +13377,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSectionCookbooksDesc => '你的食谱书架，点一下即可切换';
 
   @override
-  String get homeSectionCravingDesc => '问候语旁的按钮，按你的心情推荐食谱';
+  String get homeSectionCravingDesc => '按你的心情推荐食谱';
 
   @override
   String get homeSectionGuides => '指南提示';
@@ -13591,4 +13591,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String cookingUpNext(String step) {
     return '接下来：$step';
   }
+
+  @override
+  String get homeChangeMeal => '更改餐食';
+
+  @override
+  String get homeStartCooking => '开始烹饪';
 }

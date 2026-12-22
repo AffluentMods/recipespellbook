@@ -177,12 +177,17 @@ class RecipeScreen extends ConsumerStatefulWidget {
   /// servings scaler starts there; the stored recipe is not changed.
   final int? plannedServings;
 
+  /// Go straight into cooking mode once the recipe is loaded ("Start cooking"
+  /// on Home). Closing it leaves the recipe open.
+  final bool startCooking;
+
   const RecipeScreen({
     super.key,
     required this.recipeId,
     this.isDetailPane = false,
     this.onClose,
     this.plannedServings,
+    this.startCooking = false,
   });
 
   @override
@@ -198,6 +203,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   bool _isLoading = true;
   double _scaleFactor = 1.0;
   bool _plannedScaleApplied = false;
+  late bool _cookOnLoad = widget.startCooking;
   _UnitConversion _unitConversion = _UnitConversion.none;
 
   // On-demand recipe translation state
@@ -349,6 +355,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       }
       _isLoading = false;
     });
+
+    if (_cookOnLoad) {
+      _cookOnLoad = false;
+      if (steps.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) launchCookingMode(context, widget.recipeId, scaleFactor: _scaleFactor);
+        });
+      }
+    }
   }
 
   Future<void> _translateTo(String targetLangCode) async {
@@ -2344,23 +2359,23 @@ class _RecipeAppBar extends StatelessWidget {
   }
 
   List<PopupMenuEntry<String>> _menuItems(BuildContext context, AppLocalizations l10n, bool readOnlyShared) => [
-              PopupMenuItem(value: 'cook', child: Row(children: [const Icon(Icons.local_fire_department_outlined), const SizedBox(width: 12), Text(l10n.cookingMode)])),
+              PopupMenuItem(value: 'cook', child: Row(children: [const Icon(Icons.local_fire_department_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.cookingMode))])),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'enhance', child: Row(children: [const Icon(Icons.auto_awesome_outlined), const SizedBox(width: 12), Text(l10n.recipeEnhanceWithAi)])),
-              PopupMenuItem(value: 'translate', child: Row(children: [const Icon(Icons.translate_rounded), const SizedBox(width: 12), Text(l10n.translateRecipe)])),
+                PopupMenuItem(value: 'enhance', child: Row(children: [const Icon(Icons.auto_awesome_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.recipeEnhanceWithAi))])),
+              PopupMenuItem(value: 'translate', child: Row(children: [const Icon(Icons.translate_rounded), const SizedBox(width: 12), Flexible(child: Text(l10n.translateRecipe))])),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'share', child: Row(children: [const Icon(Icons.share_outlined), const SizedBox(width: 12), Text(l10n.actionShare)])),
-              PopupMenuItem(value: 'print', child: Row(children: [const Icon(Icons.print_outlined), const SizedBox(width: 12), Text(l10n.printRecipe)])),
-              PopupMenuItem(value: 'pin', child: Row(children: [Icon(recipe.isPinned ? Icons.push_pin : Icons.push_pin_outlined), const SizedBox(width: 12), Text(recipe.isPinned ? l10n.recipeUnpin : l10n.recipePin)])),
+              PopupMenuItem(value: 'share', child: Row(children: [const Icon(Icons.share_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.actionShare))])),
+              PopupMenuItem(value: 'print', child: Row(children: [const Icon(Icons.print_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.printRecipe))])),
+              PopupMenuItem(value: 'pin', child: Row(children: [Icon(recipe.isPinned ? Icons.push_pin : Icons.push_pin_outlined), const SizedBox(width: 12), Flexible(child: Text(recipe.isPinned ? l10n.recipeUnpin : l10n.recipePin))])),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'duplicate', child: Row(children: [const Icon(Icons.copy), const SizedBox(width: 12), Text(l10n.recipeDuplicate)])),
-              PopupMenuItem(value: 'copy_to', child: Row(children: [const Icon(Icons.book_outlined), const SizedBox(width: 12), Text(l10n.copyToCookbook)])),
+                PopupMenuItem(value: 'duplicate', child: Row(children: [const Icon(Icons.copy), const SizedBox(width: 12), Flexible(child: Text(l10n.recipeDuplicate))])),
+              PopupMenuItem(value: 'copy_to', child: Row(children: [const Icon(Icons.book_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.copyToCookbook))])),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'move_to', child: Row(children: [const Icon(Icons.drive_file_move_outlined), const SizedBox(width: 12), Text(l10n.moveToCookbook)])),
-              PopupMenuItem(value: 'publish', child: Row(children: [const Icon(Icons.public_outlined), const SizedBox(width: 12), Text(l10n.publishToCommunity)])),
+                PopupMenuItem(value: 'move_to', child: Row(children: [const Icon(Icons.drive_file_move_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.moveToCookbook))])),
+              PopupMenuItem(value: 'publish', child: Row(children: [const Icon(Icons.public_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.publishToCommunity))])),
               if (!readOnlyShared) const PopupMenuDivider(),
               if (!readOnlyShared)
-                PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, color: context.appColors.destructive), const SizedBox(width: 12), Text(l10n.actionDelete, style: TextStyle(color: context.appColors.destructive))])),
+                PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, color: context.appColors.destructive), const SizedBox(width: 12), Flexible(child: Text(l10n.actionDelete, style: TextStyle(color: context.appColors.destructive)))])),
       ];
 
   /// Touch hero: the photo fills the top of the page with round, frosted

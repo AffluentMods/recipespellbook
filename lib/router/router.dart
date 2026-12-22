@@ -61,11 +61,13 @@ final shellNavigatorKey = GlobalKey<NavigatorState>();
 
 /// The recipe page for `/recipe/:id`. `?servings=N` means it was opened from
 /// a meal planned for N people: the page's servings scaler starts there.
+/// `?cook=1` goes straight into cooking mode.
 RecipeScreen recipeRouteScreen(GoRouterState state) {
   final planned = int.tryParse(state.uri.queryParameters['servings'] ?? '');
   return RecipeScreen(
     recipeId: state.pathParameters['id']!,
     plannedServings: planned != null && planned > 0 ? planned : null,
+    startCooking: state.uri.queryParameters['cook'] == '1',
   );
 }
 

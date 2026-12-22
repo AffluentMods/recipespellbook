@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
+import 'app_controls.dart';
 import '../screens/import/faq_screen.dart';
 
 /// A Home card pointing at the how-to guides, until it is closed or used.
@@ -43,50 +44,30 @@ class _GuidesTipCardState extends State<GuidesTipCard> {
       padding: widget.padding,
       child: Material(
         key: const ValueKey('guides-tip'),
-        color: c.selectedFill,
-        borderRadius: Radii.lgAll,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.xs, Space.sm),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(Icons.menu_book_rounded, size: 22, color: c.accentText),
+        color: c.card,
+        borderRadius: Radii.cardAll,
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            Expanded(
+              child: TouchRow(
+                icon: Icons.menu_book_outlined,
+                title: l10n.guidesTipTitle,
+                subtitle: l10n.guidesTipOpen,
+                chevron: false,
+                onTap: () {
+                  _dismiss();
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FaqScreen()));
+                },
               ),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.guidesTipTitle,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.textPrimary),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(l10n.guidesTipBody, style: TextStyle(fontSize: 13, color: c.textSecondary)),
-                    TextButton(
-                      onPressed: () {
-                        _dismiss();
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FaqScreen()));
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: c.accentText,
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      child: Text(l10n.guidesTipOpen),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.actionClose,
-                icon: Icon(Icons.close_rounded, size: 18, color: c.textTertiary),
-                onPressed: _dismiss,
-              ),
-            ],
-          ),
+            ),
+            IconButton(
+              tooltip: l10n.actionClose,
+              icon: Icon(Icons.close_rounded, size: 20, color: c.textTertiary),
+              onPressed: _dismiss,
+            ),
+            const SizedBox(width: Space.xs),
+          ],
         ),
       ),
     );

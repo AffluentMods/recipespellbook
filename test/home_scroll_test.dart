@@ -1,7 +1,7 @@
 // The phone Home dashboard keeps every section while scrolling. As a lazy
 // list it dropped the sections scrolled out of view and rebuilt them on the
 // way back at their loading height, so they grew a frame later and the page
-// jumped against the finger. Folding the add button must not rebuild the page.
+// jumped against the finger.
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +15,6 @@ import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/providers/settings_provider.dart';
 import 'package:recipespellbook/theme/app_theme.dart';
 import 'package:recipespellbook/ui/screens/home/home_mobile.dart';
-import 'package:recipespellbook/ui/widgets/app_controls.dart';
 import 'package:recipespellbook/ui/widgets/guides_tip_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -86,16 +85,13 @@ void main() {
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
     final position = scrollable.position;
     expect(position.maxScrollExtent, greaterThan(800), reason: 'a page taller than the screen');
-    bool fabExtended() => tester.widget<AccentFab>(find.byType(AccentFab)).extended;
-    expect(fabExtended(), isTrue);
 
-    // Down to the bottom with the finger: the add button folds.
+    // Down to the bottom with the finger.
     for (var i = 0; i < 12 && position.pixels < position.maxScrollExtent; i++) {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
       await _settle(tester, rounds: 2);
     }
     expect(position.pixels, position.maxScrollExtent);
-    expect(fabExtended(), isFalse);
     expect(tester.getRect(find.byType(GuidesTipCard)).bottom, lessThan(0), reason: 'scrolled out of view');
     expect(tester.state(find.byType(GuidesTipCard, skipOffstage: false)), same(tip),
         reason: 'kept, not rebuilt at zero height');
@@ -110,7 +106,6 @@ void main() {
       await _settle(tester, rounds: 3);
       expect(position.pixels, landed, reason: 'nothing grows under the finger and moves the page');
     }
-    expect(fabExtended(), isTrue);
     expect(tester.state(find.byType(GuidesTipCard)), same(tip));
     expect(tester.takeException(), isNull);
 

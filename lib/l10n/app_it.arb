@@ -4104,7 +4104,7 @@
   "homeSectionLibraryChipsDesc": "Tutte le ricette, Preferiti e Ricettari sotto la barra di ricerca",
   "homeSectionNextSevenDaysDesc": "I pasti pianificati per la settimana",
   "homeSectionShoppingList": "Lista della spesa",
-  "homeSectionShoppingListDesc": "Cosa resta da comprare, da spuntare con un tocco",
+  "homeSectionShoppingListDesc": "Quanto resta da comprare",
   "homeSectionWhatCanIMakeDesc": "Quante ricette copre la tua dispensa",
   "homeSectionDinnerDesc": "Qualche idea per cena, ognuna con il suo motivo",
   "homeSectionJumpBackInDesc": "Pasti di oggi, ricette fissate e viste di recente",
@@ -4112,7 +4112,7 @@
   "homeSectionBrowse": "Portate e categorie",
   "homeSectionBrowseDesc": "Sfoglia il ricettario per portata e categoria",
   "homeSectionCookbooksDesc": "Lo scaffale dei ricettari, per cambiare con un tocco",
-  "homeSectionCravingDesc": "Un pulsante accanto al saluto che suggerisce una ricetta secondo la tua voglia",
+  "homeSectionCravingDesc": "Suggerisce una ricetta secondo la tua voglia",
   "homeSectionGuides": "Suggerimento sulle guide",
   "homeSectionGuidesDesc": "Sei nuovo? Una scheda con le guide, finché non la chiudi",
   "homeSectionBackup": "Promemoria di backup",
@@ -4169,5 +4169,7 @@
   "recipeTimePrep": "{time} di preparazione",
   "recipeTimeCook": "{time} di cottura",
   "cookingNextStep": "Passo successivo",
-  "cookingUpNext": "Poi: {step}"
+  "cookingUpNext": "Poi: {step}",
+  "homeChangeMeal": "Cambia pasto",
+  "homeStartCooking": "Cucina"
 }

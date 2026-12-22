@@ -5080,7 +5080,7 @@
   "homeSectionLibraryChipsDesc": "搜索栏下方的所有食谱、收藏和食谱书",
   "homeSectionNextSevenDaysDesc": "未来一周计划的餐食",
   "homeSectionShoppingList": "购物清单",
-  "homeSectionShoppingListDesc": "还要买的东西，点一下即可勾掉",
+  "homeSectionShoppingListDesc": "还有多少东西要买",
   "homeSectionWhatCanIMakeDesc": "储藏室能做多少道食谱",
   "homeSectionDinnerDesc": "几个晚餐建议，各附理由",
   "homeSectionJumpBackInDesc": "今日餐食、置顶和最近浏览的食谱",
@@ -5088,7 +5088,7 @@
   "homeSectionBrowse": "菜品类型和类别",
   "homeSectionBrowseDesc": "按菜品类型和类别浏览食谱书",
   "homeSectionCookbooksDesc": "你的食谱书架，点一下即可切换",
-  "homeSectionCravingDesc": "问候语旁的按钮，按你的心情推荐食谱",
+  "homeSectionCravingDesc": "按你的心情推荐食谱",
   "homeSectionGuides": "指南提示",
   "homeSectionGuidesDesc": "第一次使用？显示使用指南的卡片，直到你关闭它",
   "homeSectionBackup": "备份提醒",
@@ -5145,5 +5145,7 @@
   "recipeTimePrep": "准备 {time}",
   "recipeTimeCook": "烹饪 {time}",
   "cookingNextStep": "下一步",
-  "cookingUpNext": "接下来：{step}"
+  "cookingUpNext": "接下来：{step}",
+  "homeChangeMeal": "更改餐食",
+  "homeStartCooking": "开始烹饪"
 }

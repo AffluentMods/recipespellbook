@@ -23320,7 +23320,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSectionShoppingListDesc.
   ///
   /// In en, this message translates to:
-  /// **'What is still to buy, ticked off with a tap'**
+  /// **'How much is still to buy'**
   String get homeSectionShoppingListDesc;
 
   /// No description provided for @homeSectionWhatCanIMakeDesc.
@@ -23368,7 +23368,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSectionCravingDesc.
   ///
   /// In en, this message translates to:
-  /// **'A button by the greeting that suggests a recipe for your mood'**
+  /// **'Suggests a recipe for your mood'**
   String get homeSectionCravingDesc;
 
   /// Home section switch: the New here? card that points to the how-to guides.
@@ -23712,6 +23712,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next: {step}'**
   String cookingUpNext(String step);
+
+  /// Button on the next planned meal on Home: opens the planner on that day to change it
+  ///
+  /// In en, this message translates to:
+  /// **'Change meal'**
+  String get homeChangeMeal;
+
+  /// Button on the next planned meal on Home: opens its recipe in cooking mode
+  ///
+  /// In en, this message translates to:
+  /// **'Start cooking'**
+  String get homeStartCooking;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
