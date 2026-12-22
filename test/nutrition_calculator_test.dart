@@ -313,4 +313,20 @@ void main() {
       expect(writtenWeightIn('cut into 1 in (2.5 cm) cubes'), isNull);
     });
   });
+
+  group('amounts read with their unit', () {
+    test('1,000 g is a kilo, and 1,5 kg one and a half', () async {
+      expect((await line('1,000', 'g', 'flour')).gramsUsed, closeTo(1000, 0.1));
+      expect((await line('1,5', 'kg', 'flour')).gramsUsed, closeTo(1500, 0.1));
+      final both = await line('500g', null, 'flour');
+      expect(both.gramsUsed, closeTo(500, 0.1));
+      expect(both.matchStatus, MatchStatus.matched);
+    });
+
+    test('an amount that cannot be read is a guess and says so', () async {
+      final r = await line('a few', null, 'flour');
+      expect(r.matchStatus, MatchStatus.uncertain);
+      expect(r.errorMessage, isNotNull);
+    });
+  });
 }
