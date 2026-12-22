@@ -9,5 +9,6 @@ String authErrorMessage(AppLocalizations l10n, AuthError error) => switch (error
       AuthError.server => l10n.errorServerError,
       AuthError.signInFailed => l10n.signInFailed,
       AuthError.transferExpired => l10n.signInTransferExpired,
+      AuthError.sessionEnded => l10n.sessionEndedMessage,
       AuthError.deleteFailed => l10n.deleteAccountFailed,
     };

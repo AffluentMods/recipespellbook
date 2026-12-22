@@ -378,6 +378,8 @@ class CollabService {
             'id': it.id, 'listId': it.listId, 'name': it.name,
             'quantity': it.quantity, 'unit': it.unit, 'isChecked': it.isChecked,
             'note': it.note, 'sortOrder': it.sortOrder,
+            // null clears a field for everyone, so "no aisle here" is not sent.
+            if (it.shoppingCategoryId != null) 'category': it.shoppingCategoryId,
             'updatedAt': _iso(it.updatedAt),
             if (it.deletedAt != null) 'deletedAt': _iso(it.deletedAt!),
           });
@@ -426,6 +428,8 @@ class CollabService {
     // A row taken from the server is dated before the overlap the next push
     // looks back over, so it is not sent back up as if edited here.
     final applied = pushStart.subtract(_pushOverlap + const Duration(seconds: 1));
+    // Everyone names their own aisles: one this device does not have is no use.
+    final aisles = (await db.select(db.shoppingCategories).get()).map((c) => c.id).toSet();
     await SyncService.instance.runAsRemote(() => db.transaction(() async {
       for (final raw in lists) {
         final l = raw as Map;
@@ -469,6 +473,7 @@ class CollabService {
           unit: Value(it['unit'] as String?),
           isChecked: Value(it['isChecked'] as bool? ?? false),
           note: Value(it['note'] as String?),
+          shoppingCategoryId: aisles.contains(it['category']) ? Value(it['category'] as String) : const Value.absent(),
           sortOrder: Value((it['sortOrder'] as num?)?.toInt() ?? 0),
           // Device time, before the next push's overlap, so a server-applied
           // row isn't re-pushed next cycle as a fake local edit.

@@ -25488,6 +25488,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get shoppingItemNote;
+
+  /// Shown when the server ended the login, so nothing syncs any more
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to keep syncing.'**
+  String get sessionEndedMessage;
+
+  /// Account page: button that ends the login on all other devices
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get signOutEverywhere;
+
+  /// Confirmation text for signing out everywhere
+  ///
+  /// In en, this message translates to:
+  /// **'This signs out every other phone, tablet and computer that uses your account. This device stays signed in.'**
+  String get signOutEverywhereBody;
+
+  /// Shown after signing out everywhere
+  ///
+  /// In en, this message translates to:
+  /// **'All your other devices are signed out.'**
+  String get signOutEverywhereDone;
+
+  /// Shown when signing out everywhere did not work
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Check your connection and try again.'**
+  String get signOutEverywhereFailed;
+
+  /// Title of the question asked when another account signs in on a device with recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Whose recipes are these?'**
+  String get accountSwitchTitle;
+
+  /// Under accountSwitchTitle: how many recipes of another account are here
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{There is 1 recipe from another account on this device.} other{There are {count} recipes from another account on this device.}}'**
+  String accountSwitchBody(int count);
+
+  /// Choice: the recipes on this device become part of the account signing in
+  ///
+  /// In en, this message translates to:
+  /// **'Add these recipes to this account'**
+  String get accountSwitchAdd;
+
+  /// Explains accountSwitchAdd
+  ///
+  /// In en, this message translates to:
+  /// **'They become part of your own recipes and sync with your other devices.'**
+  String get accountSwitchAddDetail;
+
+  /// Choice: the account signing in gets a library of its own on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them separate'**
+  String get accountSwitchSeparate;
+
+  /// Explains accountSwitchSeparate
+  ///
+  /// In en, this message translates to:
+  /// **'You get a library of your own here. Nothing is deleted: the other recipes come back when their account signs in again.'**
+  String get accountSwitchSeparateDetail;
+
+  /// Title of the page that shows what is synced and what is not
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get syncStatusTitle;
+
+  /// Subtitle of the row that opens the Sync status page
+  ///
+  /// In en, this message translates to:
+  /// **'See what is saved in the cloud and what is not'**
+  String get syncStatusDetail;
+
+  /// Label in front of the date of the last successful sync
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced'**
+  String get syncStatusLast;
+
+  /// Value when this device never synced, or never made a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get syncStatusNever;
+
+  /// Shown when nothing is refused or waiting
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is saved in the cloud.'**
+  String get syncStatusAllGood;
+
+  /// Shown on the Sync status page when this account does not sync
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync is off. Your recipes are only on this device.'**
+  String get syncStatusOff;
+
+  /// How many photos have not been uploaded yet
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo is not in the cloud yet} other{{count} photos are not in the cloud yet}}'**
+  String syncStatusPhotosWaiting(int count);
+
+  /// Heading over the recipes the server refused
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be synced'**
+  String get syncRefusedTitle;
+
+  /// Explains the list of refused recipes
+  ///
+  /// In en, this message translates to:
+  /// **'These are only on this device for now. Everything else keeps syncing.'**
+  String get syncRefusedIntro;
+
+  /// Why a recipe was refused; field is a word like Notes
+  ///
+  /// In en, this message translates to:
+  /// **'Too long: {field}. Shorten it and it will sync.'**
+  String syncRefusedTooLong(String field);
+
+  /// Why a recipe was refused; field is a word like Ingredients
+  ///
+  /// In en, this message translates to:
+  /// **'Something is not right here: {field}. Check it and save the recipe again.'**
+  String syncRefusedField(String field);
+
+  /// Why a recipe was refused
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe is too large to sync. Shorten it or split it in two.'**
+  String get syncRefusedTooLarge;
+
+  /// Why a recipe was refused, when nothing more is known
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this recipe. Open it, check it and save it again.'**
+  String get syncRefusedOther;
+
+  /// Refused things that are not recipes, such as shopping items or planned meals
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other item, like a shopping item or a planned meal, was not accepted} other{{count} other items, like shopping items or planned meals, were not accepted}}'**
+  String syncRefusedRows(int count);
+
+  /// Settings: automatic backups
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get autoBackupTitle;
+
+  /// Explains automatic backups
+  ///
+  /// In en, this message translates to:
+  /// **'A full copy of your recipes and photos, saved by itself'**
+  String get autoBackupDetail;
+
+  /// Heading over the choice daily or weekly
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get autoBackupHowOften;
+
+  /// Choice under autoBackupHowOften
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get autoBackupDaily;
+
+  /// Choice under autoBackupHowOften
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get autoBackupWeekly;
+
+  /// Heading over how many backups are kept; older ones are deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Backups to keep'**
+  String get autoBackupKeep;
+
+  /// Row: where backups are saved
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get autoBackupFolder;
+
+  /// Value of autoBackupFolder: kept inside the app
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the app'**
+  String get autoBackupInApp;
+
+  /// Under the folder choice when backups are kept inside the app
+  ///
+  /// In en, this message translates to:
+  /// **'Backups inside the app are lost when you uninstall it. Now and then, share one to keep it somewhere else.'**
+  String get autoBackupInAppHint;
+
+  /// Button: pick a folder for backups
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get autoBackupChooseFolder;
+
+  /// Button: keep backups inside the app again
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them inside the app'**
+  String get autoBackupUseApp;
+
+  /// Label in front of the date of the last backup
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get autoBackupLast;
+
+  /// Button: make a backup now
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get autoBackupNow;
+
+  /// Shown while a backup is made
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up...'**
+  String get autoBackupRunning;
+
+  /// Shown after a backup was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get autoBackupDone;
+
+  /// Shown when a backup could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved. Your older backups are still there.'**
+  String get autoBackupFailed;
+
+  /// Shown when there is no room for a backup
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough space for a backup. Free some up and try again.'**
+  String get autoBackupNoSpace;
+
+  /// Shown when the chosen backup folder cannot be written to
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot save to this folder. Choose another one.'**
+  String get autoBackupNoFolder;
+
+  /// Heading over the list of backups
+  ///
+  /// In en, this message translates to:
+  /// **'Saved backups'**
+  String get autoBackupList;
+
+  /// Title of the question before a backup is restored
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get autoBackupRestoreTitle;
+
+  /// Explains what restoring a backup does
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes that are missing here are added. Recipes that are newer here stay as they are. Nothing is deleted.'**
+  String get autoBackupRestoreBody;
+
+  /// Settings: copies of the library the app makes before risky changes
+  ///
+  /// In en, this message translates to:
+  /// **'Safety copies'**
+  String get safetyCopiesTitle;
+
+  /// Explains safety copies
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to how things were before an update, a restore or a reset'**
+  String get safetyCopiesDetail;
+
+  /// Shown when there are no safety copies
+  ///
+  /// In en, this message translates to:
+  /// **'No safety copies yet. The app makes one by itself before an update, a restore or a reset, and keeps the last three.'**
+  String get safetyCopiesEmpty;
+
+  /// Why a safety copy was made
+  ///
+  /// In en, this message translates to:
+  /// **'Before an app update'**
+  String get safetyCopyUpgrade;
+
+  /// Why a safety copy was made
+  ///
+  /// In en, this message translates to:
+  /// **'Before a restore'**
+  String get safetyCopyRestore;
+
+  /// Why a safety copy was made
+  ///
+  /// In en, this message translates to:
+  /// **'Before local data was deleted'**
+  String get safetyCopyReset;
+
+  /// Why a safety copy was made
+  ///
+  /// In en, this message translates to:
+  /// **'Before going back to a copy'**
+  String get safetyCopyGoBack;
+
+  /// Button: go back to this safety copy
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get safetyCopyUse;
+
+  /// Title of the question before going back to a safety copy
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to this copy?'**
+  String get safetyCopyUseTitle;
+
+  /// Explains going back to a safety copy
+  ///
+  /// In en, this message translates to:
+  /// **'Your recipes go back to how they were on {date}. How they are now is kept as a copy too, so you can undo this.'**
+  String safetyCopyUseBody(String date);
+
+  /// Shown after going back to a safety copy
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Your recipes are back.'**
+  String get safetyCopyUsed;
+
+  /// Shown when a safety copy cannot be used
+  ///
+  /// In en, this message translates to:
+  /// **'This copy could not be used. Nothing was changed.'**
+  String get safetyCopyFailed;
+
+  /// Heading over the deleted recipes in the trash, below the deleted cookbooks
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get trashRecipesHeading;
+
+  /// Question before a cookbook in the trash is deleted for good
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\" and all recipes in it for good? This cannot be undone.'**
+  String trashCookbookDelete(String name);
+
+  /// Shown while the app syncs before it deletes the data on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Saving everything to the cloud first...'**
+  String get resetSaving;
+
+  /// Warning before local data is deleted although the sync did not work
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be saved to the cloud. What is only on this device would be lost.'**
+  String get resetNotSaved;
+
+  /// After a restore: photos that could not be brought back
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo could not be restored.} other{{count} photos could not be restored.}}'**
+  String restorePhotosFailed(int count);
+
+  /// Shown when a restore stopped because the device is full
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough space on this device, so nothing was imported. Free some up and try again.'**
+  String get restoreDiskFull;
+
+  /// After a restore that found nothing new in the backup
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this backup is already here.'**
+  String get restoreAlreadyHere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

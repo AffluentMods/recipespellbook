@@ -9,12 +9,16 @@ import 'package:path_provider/path_provider.dart';
 import '../database/database.dart';
 import '../database/seeded_defaults.dart';
 import '../database/sync_journal.dart';
+import '../models/recipe_extras.dart';
 import '../services/auth_service.dart';
 import '../services/export_import_service.dart';
 import '../services/image_service.dart';
 import '../services/sync_service.dart';
+import '../utils/photo_paths.dart';
 import '../utils/platform_utils.dart';
+import 'backup_extras.dart';
 import 'pantry_service.dart';
+import 'recipe_photos.dart';
 
 // ════════════════════════════════════════════════════════════════
 //  TRANSFER RESULT
@@ -468,6 +472,16 @@ class TransferService {
         'recipeTags': (recipeTags[recipe.id] ?? const <RecipeTag>[]).map((rt) => {'tagId': rt.tagId}).toList(),
         'sourceLinks': (recipeLinks[recipe.id] ?? const <RecipeLink>[]).map(_serializeRecipeLink).toList(),
       };
+      final extras = RecipeExtras.parse(recipe.extrasJson).photos;
+      if (extras.isNotEmpty) {
+        final photoMaps = [
+          for (final photo in extras) <String, dynamic>{'id': photo.id, 'imagePath': _cloudPath(photo.serverPath)},
+        ];
+        map['extraPhotos'] = photoMaps;
+        for (final (i, photo) in extras.indexed) {
+          _offerPhoto(photos, photoMaps[i], photo.path, live ? _Photo.stepPhoto : _Photo.inTheTrash);
+        }
+      }
       recipeMaps.add(map);
       _offerPhoto(photos, map, recipe.imagePath, live ? _Photo.recipeCover : _Photo.inTheTrash);
     }
@@ -510,6 +524,7 @@ class TransferService {
       'shoppingCategories': [
         for (final c in shoppingCategories) _serializeShoppingCategory(c, editedShoppingCategories[c.id]),
       ],
+      'userDocs': [for (final d in await db.select(db.userDocs).get()) {'key': d.key, 'json': d.json}],
       'pantry': await _pantryDoc(),
     }, photos);
   }
@@ -647,6 +662,9 @@ class TransferService {
           for (final i in await db.select(db.shoppingListItems).get()) i.id: (i, _Stamps(i.createdAt, i.updatedAt)),
         },
       );
+      await BackupExtras.restoreDocs(db, data, recipeIds);
+      // What was deleted here before and came back is no deletion any more.
+      await SyncJournal.reviveLiving(db);
     });
 
     // The pantry is not a table: what the other device has joins this one.
@@ -752,8 +770,11 @@ class TransferService {
           stats.failed++;
           continue;
         }
-        final theirs = _toCookbookCompanion(d);
+        var theirs = _toCookbookCompanion(d);
         final local = mine[id];
+        // In the trash over there, in use here: here it may hold recipes
+        // the other device never had, so it stays out of the trash.
+        if (local != null && local.deletedAt == null) theirs = theirs.copyWith(deletedAt: const Value.absent());
         final seeded = SeededDefaults.cookbookRows;
         final takesOver = local == null ||
             _takesOver(
@@ -1201,6 +1222,7 @@ class TransferService {
     } else if (cloudCover != null && (local == null || await _photoMissing(local.imagePath))) {
       row = row.copyWith(imagePath: Value(cloudCover));
     }
+    row = row.copyWith(extrasJson: await _extrasOf(d, local, imagesDir));
     // Which recipe was opened last is this device's own history.
     if (local != null) row = row.copyWith(lastViewedAt: const Value.absent());
 
@@ -1297,6 +1319,26 @@ class TransferService {
     });
   }
 
+  /// Video link, extra photos and cooking log. Absent when the bundle says
+  /// nothing about them (a device that is not updated yet).
+  Future<Value<String?>> _extrasOf(Map<String, dynamic> d, Recipe? local, Directory? imagesDir) async {
+    final (carried, photos) = (d['extrasJson'], d['extraPhotos']);
+    if (carried is! String && photos is! List) return const Value.absent();
+    final merged = RecipeExtras.parse(RecipePhotos.fromServer(carried is String ? carried : null, local?.extrasJson));
+    final arrived = <String, RecipePhoto>{};
+    for (final photo in (photos is List ? photos : const []).whereType<Map>()) {
+      final id = photo['id'];
+      final path = await _savePhoto(photo['imageBase64'], imagesDir);
+      if (id is String && path != null) {
+        arrived[id] = RecipePhoto(id: id, path: path, serverPath: _cloudPath(photo['imagePath']));
+      }
+    }
+    return Value(merged.copyWith(photos: [
+      for (final photo in merged.photos) arrived.remove(photo.id) ?? photo,
+      ...arrived.values,
+    ]).encode());
+  }
+
   /// Puts the rating, the heart and the pin of the recipe from the bundle
   /// onto the same recipe here: a heart or a pin if either device gave one,
   /// and the other device's rating where this one has none. Says whether
@@ -1349,6 +1391,7 @@ class TransferService {
         imagePath: _cloudPath(d['imagePath']) != null ? Value(d['imagePath'] as String) : const Value.absent(),
         createdAt: createdAt != null ? Value(createdAt) : const Value.absent(),
         updatedAt: Value(_parseDateNullable(d['updatedAt'])),
+        deletedAt: d.containsKey('deletedAt') ? Value(_parseDateNullable(d['deletedAt'])) : const Value.absent(),
       );
   }
 
@@ -1517,7 +1560,7 @@ class TransferService {
   Map<String, dynamic> _serializeCookbook(Cookbook cb) => {
     'id': cb.id, 'name': cb.name, 'description': cb.description,
     'imagePath': _cloudCopy(cb.imagePath), 'createdAt': _iso(cb.createdAt),
-    'updatedAt': _iso(cb.updatedAt),
+    'updatedAt': _iso(cb.updatedAt), 'deletedAt': _iso(cb.deletedAt),
   };
 
   Map<String, dynamic> _serializeRecipe(Recipe r) => {
@@ -1528,6 +1571,7 @@ class TransferService {
     'courseId': r.courseId, 'categoryId': r.categoryId,
     'rating': r.rating, 'notes': r.notes,
     'nutritionJson': r.nutritionJson, 'isFavorite': r.isFavorite,
+    if (r.extrasJson != null) 'extrasJson': RecipePhotos.forServer(r.extrasJson),
     'isPinned': r.isPinned, 'deletedAt': _iso(r.deletedAt),
     'lastViewedAt': _iso(r.lastViewedAt), 'createdAt': _iso(r.createdAt),
     'updatedAt': _iso(r.updatedAt),
@@ -1644,15 +1688,11 @@ class TransferService {
     return !await File(path).exists();
   }
 
-  /// What the server calls a photo: the id of an account, a slash and a
-  /// file name, with nothing in either that a path could be made of.
-  static final _cloudPhoto = RegExp(r'^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$');
-
   /// [value] if it is the path of a photo in the cloud, which any device
   /// can load. A file path of the sending device is not, and neither is
   /// one made to look like a place on this device ("../cover.jpg").
   String? _cloudPath(Object? value) =>
-      value is String && !value.contains('..') && _cloudPhoto.hasMatch(value) ? value : null;
+      value is String && isServerPhotoPath(value) ? value : null;
 
   String? _text(Object? value) => value is String ? value : null;
 

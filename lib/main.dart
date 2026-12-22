@@ -28,9 +28,12 @@ import 'ui/shell/desktop_title_bar.dart';
 import 'ui/widgets/command_palette.dart';
 import 'ui/widgets/shortcuts_cheat_sheet.dart';
 import 'package:app_links/app_links.dart';
+import 'services/auto_backup_service.dart';
+import 'services/feature_gate.dart';
 import 'services/ingredient_suggestion_service.dart';
 import 'services/notification_service.dart';
 import 'services/shared_import.dart';
+import 'services/photo_cleanup.dart';
 import 'services/desktop_window_service.dart';
 import 'services/grocery_service.dart' show kGroceryIntegrationsEnabled;
 import 'services/home_widget_service.dart';
@@ -42,6 +45,7 @@ import 'services/photo_path_repair.dart';
 import 'services/prep_reminder_service.dart';
 import 'theme/app_theme.dart';
 import 'ui/screens/import/open_shared_import.dart';
+import 'ui/widgets/account_switch_dialog.dart';
 import 'ui/widgets/app_shortcuts.dart';
 
 /// Scroll behaviour: touch, stylus and trackpad drag-scroll everywhere. A
@@ -278,6 +282,7 @@ class _AppLifecycleManager extends ConsumerStatefulWidget {
 class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     with WidgetsBindingObserver {
   bool _initialized = false;
+  Timer? _backupTimer;
 
   @override
   void initState() {
@@ -308,6 +313,10 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     _initShareHandler();
 
     // 1. Wire services to database
+    ref.read(authProvider.notifier).askAboutLibrary = (user, recipes) async {
+      final context = rootNavigatorKey.currentContext;
+      return context == null ? null : askWhoseRecipes(context, user, recipes);
+    };
     final db = ref.read(databaseProvider);
     try {
       SyncService.instance.setDatabase(db);
@@ -355,10 +364,32 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
 
     // 5. Auto-sync on launch if eligible (after subscription is resolved)
     ref.read(syncProvider.notifier).autoSync();
+    // A backup that is due waits until the app has settled.
+    _backupTimer = Timer(const Duration(seconds: 20), () {
+      _backUpIfDue();
+      if (mounted) PhotoCleanup.run(ref.read(databaseProvider));
+    });
 
-    // 6. Auto-cleanup trashed recipes older than 30 days
-    ref.read(recipeDaoProvider).cleanupOldDeletedRecipes().catchError((e) {
-      debugPrint('[Init] Trash cleanup failed: $e');
+    // 6. Auto-cleanup trashed recipes older than 30 days. With Cloud Sync the
+    //    sync does it, once it has heard from the other devices.
+    if (!(ref.read(authProvider).isSignedIn && ref.read(subscriptionProvider).tier.hasCloudSync)) {
+      ref.read(recipeDaoProvider).cleanupOldDeletedRecipes().catchError((e) {
+        debugPrint('[Init] Trash cleanup failed: $e');
+      });
+    }
+
+    // Another library was opened (LibrarySwitcher wires the sync services).
+    ref.listenManual(databaseProvider, (_, next) {
+      if (HomeWidgetService.isSupported) {
+        HomeWidgetService.instance.start(next, languageCode: () => ref.read(settingsProvider).languageCode);
+      }
+      if (PrepReminderService.isSupported) {
+        PrepReminderService.instance
+            .start(next, languageCode: () => ref.read(settingsProvider).languageCode)
+            .catchError((Object e) => debugPrint('[PrepReminders] start failed: $e'));
+      }
+      // Pages of the old library must not stay open.
+      router.go('/');
     });
 
     // 7. Have the creators of downloaded Community cookbooks changed them?
@@ -531,6 +562,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     if (state == AppLifecycleState.resumed && _initialized) {
       // Auto-sync when app comes back to foreground
       ref.read(syncProvider.notifier).autoSync();
+      _backUpIfDue();
     }
     // Home screen widgets: catch a new day on resume, and leave them current
     // (e.g. a different shopping list picked) as the app goes to the
@@ -542,9 +574,16 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     if (state == AppLifecycleState.resumed) PrepReminderService.instance.scheduleRefresh();
   }
 
+  void _backUpIfDue() {
+    if (!mounted) return;
+    AutoBackupService.instance.runIfDue(ref.read(databaseProvider),
+        unlocked: ref.read(subscriptionProvider).hasFeature(GatedFeature.backups));
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _backupTimer?.cancel();
     _deepLinkSub?.cancel();
     _shareMediaSub?.cancel();
     HomeWidgetService.instance.stop();

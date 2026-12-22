@@ -37,7 +37,9 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
   }
 
   /// Insert a cookbook
-  Future<int> insertCookbook(CookbooksCompanion cookbook) {
+  Future<int> insertCookbook(CookbooksCompanion cookbook) async {
+    final again = await SyncJournal.putBack(attachedDatabase, SyncJournal.cookbooks, cookbook.id.value);
+    if (again != null) cookbook = cookbook.copyWith(updatedAt: Value(again));
     // updatedAt drives the sync push; a null one meant new cookbooks never
     // reached the server while their recipes did.
     final stamped = cookbook.updatedAt.present && cookbook.updatedAt.value != null
@@ -69,40 +71,90 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
     ));
   }
 
-  /// Delete one of the user's own cookbooks: its recipes go to the trash,
-  /// and its own categories and courses go with it. The sync sends all of
-  /// it. A cookbook someone else shares with this account is only taken
-  /// off this device (see [removeSharedCookbookLocally]); leaving it is
-  /// CollabService.leaveSharedCookbook.
+  /// Delete one of the user's own cookbooks: it goes to the trash with its
+  /// recipes, its own categories and its courses, and [restoreCookbook]
+  /// brings all of it back. A cookbook someone else shares with this account
+  /// is only taken off this device (see [removeSharedCookbookLocally]);
+  /// leaving it is CollabService.leaveSharedCookbook.
   Future<void> deleteCookbook(String id) async {
     final cookbook = await getCookbookById(id);
     if (cookbook?.sharedOwnerId != null) return removeSharedCookbookLocally(id);
-    final db = attachedDatabase;
-    await transaction(() async {
-      // Soft-delete all recipes in this cookbook
-      await (update(recipes)..where((r) => r.cookbookId.equals(id)))
-          .write(RecipesCompanion(
-        deletedAt: Value(DateTime.now()),
-        updatedAt: Value(DateTime.now()),
-      ));
-      final categoryIds = await (selectOnly(db.customCategories)
-            ..addColumns([db.customCategories.id])
-            ..where(db.customCategories.cookbookId.equals(id)))
-          .map((row) => row.read(db.customCategories.id)!)
-          .get();
-      final courseIds = await (selectOnly(db.customCourses)
-            ..addColumns([db.customCourses.id])
-            ..where(db.customCourses.cookbookId.equals(id)))
-          .map((row) => row.read(db.customCourses.id)!)
-          .get();
-      await (delete(db.customCategories)..where((c) => c.cookbookId.equals(id))).go();
-      await (delete(db.customCourses)..where((c) => c.cookbookId.equals(id))).go();
-      await (delete(cookbooks)..where((c) => c.id.equals(id))).go();
-      await SyncJournal.recordDeletions(db, SyncJournal.customCategories, categoryIds);
-      await SyncJournal.recordDeletions(db, SyncJournal.customCourses, courseIds);
-      await SyncJournal.recordDeletion(db, SyncJournal.cookbooks, id);
-    });
+    await trashCookbook(id, at: DateTime.now());
   }
+
+  /// Puts a cookbook and the recipes in it that are not in the trash yet
+  /// there. They share one deletedAt, which is how a restore knows which
+  /// recipes went with it. [edited] is false for a deletion that came from
+  /// another device.
+  Future<void> trashCookbook(String id, {required DateTime at, bool edited = true}) => transaction(() async {
+        final updatedAt = edited ? Value(at) : const Value<DateTime>.absent();
+        await (update(recipes)..where((r) => r.cookbookId.equals(id) & r.deletedAt.isNull()))
+            .write(RecipesCompanion(deletedAt: Value(at), updatedAt: updatedAt));
+        await (update(cookbooks)..where((c) => c.id.equals(id)))
+            .write(CookbooksCompanion(deletedAt: Value(at), updatedAt: updatedAt));
+      });
+
+  /// Cookbooks in the trash, the last one deleted first.
+  Stream<List<Cookbook>> watchDeletedCookbooks() => (select(cookbooks)
+        ..where((c) => c.deletedAt.isNotNull())
+        ..orderBy([(c) => OrderingTerm.desc(c.deletedAt)]))
+      .watch();
+
+  /// The recipes that went to the trash together with [cookbook]. A few
+  /// seconds of room: a sync moves the two dates to another clock one by one.
+  Expression<bool> _trashedWith($RecipesTable r, Cookbook cookbook) {
+    final at = cookbook.deletedAt!;
+    return r.cookbookId.equals(cookbook.id) &
+        r.deletedAt.isBetweenValues(at.subtract(const Duration(seconds: 5)), at.add(const Duration(seconds: 5)));
+  }
+
+  /// How many recipes [restoreCookbook] would bring back.
+  Future<int> countTrashedWith(Cookbook cookbook) async =>
+      (await (select(recipes)..where((r) => _trashedWith(r, cookbook))).get()).length;
+
+  /// Brings a cookbook back from the trash with the recipes that went there
+  /// with it. Recipes deleted one by one before that stay in the trash.
+  Future<void> restoreCookbook(String id) => transaction(() async {
+        final cookbook = await (select(cookbooks)..where((c) => c.id.equals(id))).getSingleOrNull();
+        if (cookbook?.deletedAt == null) return;
+        final now = Value(DateTime.now());
+        await (update(recipes)..where((r) => _trashedWith(r, cookbook!)))
+            .write(RecipesCompanion(deletedAt: const Value(null), updatedAt: now));
+        await (update(cookbooks)..where((c) => c.id.equals(id)))
+            .write(CookbooksCompanion(deletedAt: const Value(null), updatedAt: now));
+      });
+
+  /// Deletes a cookbook in the trash for good, with the recipes in it.
+  Future<void> permanentlyDeleteCookbook(String id) => transaction(() async {
+        final db = attachedDatabase;
+        final recipeIds =
+            await (select(recipes)..where((r) => r.cookbookId.equals(id))).map((r) => r.id).get();
+        for (final recipeId in recipeIds) {
+          await db.recipeDao.permanentlyDeleteRecipe(recipeId);
+        }
+        final categoryIds =
+            await (select(db.customCategories)..where((c) => c.cookbookId.equals(id))).map((c) => c.id).get();
+        final courseIds =
+            await (select(db.customCourses)..where((c) => c.cookbookId.equals(id))).map((c) => c.id).get();
+        await (delete(db.customCategories)..where((c) => c.cookbookId.equals(id))).go();
+        await (delete(db.customCourses)..where((c) => c.cookbookId.equals(id))).go();
+        await (delete(cookbooks)..where((c) => c.id.equals(id))).go();
+        await SyncJournal.recordDeletions(db, SyncJournal.customCategories, categoryIds);
+        await SyncJournal.recordDeletions(db, SyncJournal.customCourses, courseIds);
+        await SyncJournal.recordDeletion(db, SyncJournal.cookbooks, id);
+      });
+
+  /// Deletes the cookbooks in the trash for good; with [before], only those
+  /// put there earlier than that.
+  Future<void> emptyCookbookTrash({DateTime? before}) => transaction(() async {
+        final ids = await (select(cookbooks)
+              ..where((c) => before == null ? c.deletedAt.isNotNull() : c.deletedAt.isSmallerThanValue(before)))
+            .map((c) => c.id)
+            .get();
+        for (final id in ids) {
+          await permanentlyDeleteCookbook(id);
+        }
+      });
 
   /// Take a cookbook someone else owns off this device, with everything in
   /// it. Nothing goes to the trash and nothing is recorded for the sync:

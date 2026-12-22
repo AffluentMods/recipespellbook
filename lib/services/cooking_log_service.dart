@@ -64,9 +64,11 @@ class CookingLog {
       if (recipe == null) return;
       final extras = RecipeExtras.parse(recipe!.extrasJson);
       log = change(extras.cookLog)..sort((a, b) => a.at.compareTo(b.at));
+      final kept = {for (final e in log) e.id};
+      final removed = [...extras.removedCooks, for (final e in extras.cookLog) if (!kept.contains(e.id)) e.id];
       await _dao.updateRecipeFields(
         recipeId,
-        RecipesCompanion(extrasJson: Value(extras.copyWith(cookLog: log).encode())),
+        RecipesCompanion(extrasJson: Value(extras.copyWith(cookLog: log, removedCooks: removed).encode())),
       );
     });
     if (recipe == null) return;

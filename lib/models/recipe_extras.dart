@@ -49,6 +49,10 @@ class RecipeExtras {
   final List<RecipePhoto> photos;
   final List<CookEntry> cookLog;
 
+  /// Ids of deleted [cookLog] entries, so that another device that still has
+  /// one does not bring it back.
+  final List<String> removedCooks;
+
   /// The recipe as it was before a translation was saved over it.
   final Map<String, dynamic>? original;
   final Map<String, dynamic> _unknown;
@@ -57,11 +61,12 @@ class RecipeExtras {
     this.videoUrl,
     this.photos = const [],
     this.cookLog = const [],
+    this.removedCooks = const [],
     this.original,
     Map<String, dynamic> unknown = const {},
   }) : _unknown = unknown;
 
-  static const _known = {'videoUrl', 'photos', 'cookLog', 'original'};
+  static const _known = {'videoUrl', 'photos', 'cookLog', 'removedCooks', 'original'};
 
   factory RecipeExtras.parse(String? source) {
     if (source == null || source.isEmpty) return const RecipeExtras();
@@ -71,11 +76,13 @@ class RecipeExtras {
       final video = json['videoUrl'];
       final photos = json['photos'];
       final log = json['cookLog'];
+      final removed = json['removedCooks'];
       final original = json['original'];
       return RecipeExtras(
         videoUrl: video is String && video.isNotEmpty ? video : null,
         photos: photos is List ? photos.map(RecipePhoto.fromJson).nonNulls.toList() : const [],
         cookLog: log is List ? log.map(CookEntry.fromJson).nonNulls.toList() : const [],
+        removedCooks: removed is List ? removed.whereType<String>().toList() : const [],
         original: original is Map<String, dynamic> ? original : null,
         unknown: {
           for (final e in json.entries)
@@ -88,7 +95,12 @@ class RecipeExtras {
   }
 
   bool get isEmpty =>
-      videoUrl == null && photos.isEmpty && cookLog.isEmpty && original == null && _unknown.isEmpty;
+      videoUrl == null &&
+      photos.isEmpty &&
+      cookLog.isEmpty &&
+      removedCooks.isEmpty &&
+      original == null &&
+      _unknown.isEmpty;
 
   /// Null when there is nothing to keep, which is what the column holds then.
   String? encode() => isEmpty
@@ -98,6 +110,7 @@ class RecipeExtras {
           if (videoUrl != null) 'videoUrl': videoUrl,
           if (photos.isNotEmpty) 'photos': [for (final p in photos) p.toJson()],
           if (cookLog.isNotEmpty) 'cookLog': [for (final c in cookLog) c.toJson()],
+          if (removedCooks.isNotEmpty) 'removedCooks': removedCooks,
           if (original != null) 'original': original,
         });
 
@@ -105,12 +118,14 @@ class RecipeExtras {
     String? Function()? videoUrl,
     List<RecipePhoto>? photos,
     List<CookEntry>? cookLog,
+    List<String>? removedCooks,
     Map<String, dynamic>? Function()? original,
   }) =>
       RecipeExtras(
         videoUrl: videoUrl != null ? videoUrl() : this.videoUrl,
         photos: photos ?? this.photos,
         cookLog: cookLog ?? this.cookLog,
+        removedCooks: removedCooks ?? this.removedCooks,
         original: original != null ? original() : this.original,
         unknown: _unknown,
       );

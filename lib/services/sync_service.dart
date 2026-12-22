@@ -3,14 +3,18 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/database.dart';
 import '../database/seeded_defaults.dart';
 import '../database/sync_journal.dart';
+import '../models/recipe_extras.dart';
+import '../models/user_doc_items.dart';
 import '../services/auth_service.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../utils/native_file_image.dart';
+import '../utils/photo_paths.dart';
 import '../utils/planned_servings.dart' show maxPlannedServings;
 import '../utils/platform_utils.dart';
 import 'collab_service.dart';
@@ -18,6 +22,8 @@ import 'family_service.dart';
 import 'image_service.dart';
 import 'pantry_service.dart';
 import 'pantry_sync.dart';
+import 'recipe_photos.dart';
+import 'sync_refusals.dart';
 
 // ════════════════════════════════════════════
 //  SYNC RESULT
@@ -132,6 +138,13 @@ class SyncService {
   static const _foreignPrefix = 'sync_foreign_ids';
   static const _collabMarkPrefix = 'sync_collab_cookbook_mark';
 
+  /// How far the server's clock was ahead of this one (ms) at the last sync.
+  static const _clockPrefix = 'sync_clock_offset';
+
+  /// Set once the server has taken recipe extras and personal documents from
+  /// this device. Until then its "none" only means it never got any.
+  static const _extrasPrefix = 'sync_extras_sent';
+
   /// Set (to when it was asked) while the next push has to send every row.
   /// For the device, not an account: whoever syncs next sends them.
   static const _pushAllKey = 'sync_push_all';
@@ -160,15 +173,25 @@ class SyncService {
     _photoRun?.cancel();
     _morePhotos = false;
     _photosStuck = false;
+    _filesChecked = false;
+    _trashCleaned = false;
+    _refusedAgain = false;
+    SyncJournal.viewWrites = 0;
+    _applyingUntil = null;
     _tableSub?.cancel();
     PantryService.onLocalChange = () => _localChanges.add(const {'pantry'});
     _tableSub = db
         .tableUpdates(TableUpdateQuery.onAllTables([
           db.cookbooks, db.recipes, db.ingredients, db.steps, db.recipeTags, db.recipeLinks,
           db.categories, db.customCategories, db.customCourses, db.tags, db.mealPlans,
-          db.shoppingLists, db.shoppingListItems, db.shoppingCategories,
+          db.shoppingLists, db.shoppingListItems, db.shoppingCategories, db.userDocs,
         ]))
         .listen((updates) {
+      // Opening a recipe only notes when: nothing to send right away.
+      if (SyncJournal.viewWrites > 0 && updates.every((u) => u.table == db.recipes.actualTableName)) {
+        SyncJournal.viewWrites--;
+        return;
+      }
       // Our own writes while applying a pull aren't local edits.
       if (_applyingUntil != null && DateTime.now().isBefore(_applyingUntil!)) return;
       _localChanges.add(updates.map((u) => u.table).toSet());
@@ -212,6 +235,17 @@ class SyncService {
 
   bool get isSyncing => _active != null;
 
+  /// Completes when no sync is running any more.
+  Future<void> idle() async {
+    _photoRun?.cancel();
+    while (_active != null) {
+      try {
+        await _active;
+      } catch (_) {}
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
   /// How the parts of the last syncs that fail on their own went.
   final health = ValueNotifier<SyncHealth>(const SyncHealth());
 
@@ -222,10 +256,14 @@ class SyncService {
   void reset() {
     _purchaseVerified = false;
     _photoRefused.clear();
+    _photoMissing.clear();
     _photoRun?.cancel();
     _photoRun = null;
     _morePhotos = false;
     _photosStuck = false;
+    _filesChecked = false;
+    _trashCleaned = false;
+    _refusedAgain = false;
     health.value = const SyncHealth();
   }
 
@@ -269,7 +307,8 @@ class SyncService {
   /// The next sync pushes everything local and pulls everything remote.
   Future<void> clearLastSyncAt() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final prefix in [_lastSyncKeyPrefix, _pushMarkPrefix, _familyCursorPrefix, _protocolPrefix, _collabMarkPrefix]) {
+    for (final prefix in [_lastSyncKeyPrefix, _pushMarkPrefix, _familyCursorPrefix, _protocolPrefix, _collabMarkPrefix,
+        _clockPrefix, _extrasPrefix, SyncRefusals.prefix]) {
       await prefs.remove(_key(prefix));
     }
     await prefs.remove(_legacyLastSyncKey);
@@ -372,6 +411,37 @@ class SyncService {
   /// sync is just as cheap now and never loses local edits.
   Future<SyncResult> pullOnly() => sync();
 
+  /// Whether refused rows were sent again since the app started. The server
+  /// may take today what it refused yesterday.
+  bool _refusedAgain = false;
+
+  /// What the server refuses, for the Sync status page. Rows deleted since
+  /// are dropped from the list.
+  Future<List<SyncRefusal>> refusals() async {
+    final db = _db;
+    final userId = _auth.currentUser?.id;
+    if (db == null || userId == null) return const [];
+    final refused = await SyncRefusals.of(userId);
+    final ids = refused.idsOf(SyncJournal.recipes);
+    if (ids.isNotEmpty) {
+      final here = (await (db.selectOnly(db.recipes)
+                ..addColumns([db.recipes.id])
+                ..where(db.recipes.id.isIn(ids)))
+              .map((r) => r.read(db.recipes.id)!)
+              .get())
+          .toSet();
+      await refused.forget(SyncJournal.recipes, ids.difference(here));
+    }
+    return [for (final r in refused.all) if (r.visible) r];
+  }
+
+  /// "Sync now" on the status page: refused rows and photos are tried again.
+  Future<SyncResult> syncNow() {
+    _refusedAgain = false;
+    _photoRefused.clear();
+    return sync();
+  }
+
   Future<SyncResult> _start(bool fullSync) {
     final run = _syncOnce(fullSync).whenComplete(() => _active = null);
     _active = run;
@@ -444,6 +514,17 @@ class SyncService {
 
     this.health.value = health;
 
+    // Old things leave the trash only once the other devices had their say:
+    // a recipe restored elsewhere last week must not be deleted here for good.
+    if (own.success && !_trashCleaned && _auth.currentUser?.id == userId) {
+      _trashCleaned = true;
+      try {
+        await _db!.recipeDao.cleanupOldDeletedRecipes();
+      } catch (e) {
+        debugPrint('[Sync] Trash cleanup failed (non-fatal): $e');
+      }
+    }
+
     if (own.success && _morePhotos) {
       _photoRun?.cancel();
       _photoRun = Timer(photoRunGap, () => unawaited(sync()));
@@ -465,9 +546,22 @@ class SyncService {
     );
   }
 
+  bool _trashCleaned = false;
+
+  /// Cookbooks marked as someone else's although the owner is this account
+  /// (joined under another account on the same device). They sync again.
+  Future<bool> _reclaimOwnCookbooks(AppDatabase db, String userId) async {
+    final mine = await (db.update(db.cookbooks)..where((c) => c.sharedOwnerId.equals(userId)))
+        .write(CookbooksCompanion(sharedOwnerId: const Value(null), updatedAt: Value(DateTime.now())));
+    return mine > 0;
+  }
+
   Future<SyncResult> _syncOwnData(String userId, bool fullSync, {int depth = 0}) async {
     final db = _db!;
     final prefs = await SharedPreferences.getInstance();
+    final reclaimed = await _reclaimOwnCookbooks(db, userId);
+    // A row that is here again wins over the record of its deletion.
+    await SyncJournal.reviveLiving(db);
 
     // First run of this protocol: push everything once. That repairs rows
     // older builds never managed to send (new cookbooks, checked items,
@@ -476,16 +570,25 @@ class SyncService {
     final full = fullSync || !upgraded;
     final pullCursor = full ? null : await getLastSyncAt(userId);
     final pushAllAsked = prefs.getString(_pushAllKey);
-    final pushMark = full || pushAllAsked != null ? null : await _readDate(_pushMarkPrefix, userId);
+    var pushMark =
+        full || reclaimed || pushAllAsked != null ? null : await _readDate(_pushMarkPrefix, userId);
+    // The clock was set back since: edits made now are dated before the mark.
+    if (pushMark != null && pushMark.isAfter(DateTime.now())) pushMark = null;
+    final extrasSent = prefs.getBool(_key(_extrasPrefix, userId)) ?? false;
+    final refusals = await SyncRefusals.of(userId);
+    final again = _refusedAgain ? const <String, Set<String>>{} : {
+      for (final entity in [SyncJournal.recipes, SyncJournal.cookbooks]) entity: refusals.idsOf(entity),
+    };
 
     _morePhotos = await _backfillImageUploads();
 
     final collectStart = DateTime.now();
     final foreign = await _foreignIds(userId);
-    final local = await _collectLocalData(pushMark?.subtract(_pushOverlap), foreign);
+    final local = await _collectLocalData(pushMark?.subtract(_pushOverlap), foreign, again: again);
+    final docs = await _docsToPush(extrasSent ? pushMark?.subtract(_pushOverlap) : null);
     final deletions = await SyncJournal.pendingDeletions(db);
 
-    final requests = _chunk(local, deletions);
+    final requests = _chunk(local, deletions, docs);
     final pushed = <String, Set<String>>{};
     for (final entry in local.entries) {
       if (entry.value is List) {
@@ -498,54 +601,103 @@ class SyncService {
 
     final conflicts = <String, Set<String>>{};
     final stale = <String, Set<String>>{};
-    final rejected = <Map<String, dynamic>>[];
+    final rejected = <SyncRefusal>[];
     final deletedElsewhere = <Map<String, dynamic>>[];
     Map<String, dynamic>? pulled;
 
-    for (var i = 0; i < requests.length; i++) {
-      final last = i == requests.length - 1;
-      Future<dynamic> send() => _auth.post('/v1/sync/push', {
-            'lastSyncAt': pullCursor?.toUtc().toIso8601String(),
-            'clientTime': DateTime.now().toUtc().toIso8601String(),
-            'pull': last,
-            ...requests[i],
-          }, timeout: _requestTimeout);
-      var response = await send();
+    /// Sends one request, without the rows the server cannot read. Null when
+    /// it went through, else why the sync ends here.
+    Future<SyncResult?> push(Map<String, dynamic> request, {required bool last}) async {
+      while (true) {
+        Future<http.Response> send() => _auth.post('/v1/sync/push', {
+              'lastSyncAt': pullCursor?.toUtc().toIso8601String(),
+              'clientTime': DateTime.now().toUtc().toIso8601String(),
+              'pull': last,
+              ...request,
+            }, timeout: _requestTimeout);
+        var response = await send();
 
-      if (response.statusCode == 403 && !_purchaseVerified) {
-        // Bought in the App Store / Play but the server hasn't heard yet:
-        // have it check with RevenueCat, then try once more.
-        _purchaseVerified = true;
-        final tier = await _auth.verifySubscription();
-        if (tier != null && tier != 'free') response = await send();
+        if (response.statusCode == 403 && !_purchaseVerified) {
+          // Bought in the App Store / Play but the server hasn't heard yet:
+          // have it check with RevenueCat, then try once more.
+          _purchaseVerified = true;
+          final tier = await _auth.verifySubscription();
+          if (tier != null && tier != 'free') response = await send();
+        }
+        if (response.statusCode == 403) {
+          return const SyncResult.failure('Cloud Sync is not included in your plan', notEntitled: true);
+        }
+        if (response.statusCode == 400 || response.statusCode == 413) {
+          // An older server turns the whole request down for one bad row. Take
+          // that row out, so the rest still syncs.
+          final bad = takeOutInvalidRows(response, request);
+          if (bad.isNotEmpty) {
+            debugPrint('[Sync] Left out ${bad.length} row(s) the server cannot take');
+            rejected.addAll(bad.where((r) => r.id.isNotEmpty));
+            continue;
+          }
+          // Too much at once: halve the recipes until it fits.
+          final recipes = response.statusCode == 413 ? request['recipes'] as List? ?? const [] : const [];
+          if (recipes.length > 1) {
+            final half = recipes.length ~/ 2;
+            const later = {'mealPlans', 'shoppingLists', 'shoppingListItems'};
+            final failed = await push({
+              for (final e in request.entries) if (!later.contains(e.key)) e.key: e.value,
+              'recipes': recipes.sublist(0, half),
+            }, last: false);
+            if (failed != null) return failed;
+            request = {
+              for (final e in request.entries) if (later.contains(e.key)) e.key: e.value,
+              'recipes': recipes.sublist(half),
+            };
+            continue;
+          }
+          if (recipes.length == 1) {
+            rejected.add(SyncRefusal(
+                entity: SyncJournal.recipes, id: (recipes.single as Map)['id'] as String, reason: 'too_large'));
+            request = {...request, 'recipes': const <Object>[]};
+            continue;
+          }
+        }
+        if (response.statusCode != 200) {
+          final msg = _parseError(response);
+          debugPrint('[Sync] Push failed: ${response.statusCode} $msg');
+          return SyncResult.failure('Sync failed: $msg');
+        }
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        _mergeIdMap(conflicts, body['conflicts']);
+        _mergeIdMap(stale, body['stale']);
+        rejected.addAll(((body['rejected'] as List?) ?? const []).map(SyncRefusal.fromJson).nonNulls);
+        deletedElsewhere.addAll(((body['deletedElsewhere'] as List?) ?? const []).cast<Map<String, dynamic>>());
+        if (last) pulled = body;
+        return null;
       }
-      if (response.statusCode == 403) {
-        return SyncResult.failure('Cloud Sync is not included in your plan', notEntitled: true);
-      }
-      if (response.statusCode != 200) {
-        final msg = _parseError(response);
-        debugPrint('[Sync] Push failed: ${response.statusCode} $msg');
-        return SyncResult.failure('Sync failed: $msg');
-      }
-      final body = jsonDecode(response.body) as Map<String, dynamic>;
-      _mergeIdMap(conflicts, body['conflicts']);
-      _mergeIdMap(stale, body['stale']);
-      rejected.addAll(((body['rejected'] as List?) ?? const []).cast<Map<String, dynamic>>());
-      deletedElsewhere.addAll(((body['deletedElsewhere'] as List?) ?? const []).cast<Map<String, dynamic>>());
-      if (last) pulled = body;
     }
+
+    for (var i = 0; i < requests.length; i++) {
+      final failed = await push(requests[i], last: i == requests.length - 1);
+      if (failed != null) return failed;
+    }
+    await refusals.update(pushed, rejected);
+    _refusedAgain = true;
 
     // Never apply a pulled row as if it were news when it's just our own push
     // coming back — unless the server kept its own newer copy (stale).
     final echo = <String, Set<String>>{
       for (final e in pushed.entries) e.key: e.value.difference(stale[e.key] ?? const {}),
     };
+    // A refused row exists only here: the server's older copy must not
+    // replace it.
+    for (final row in refusals.all) {
+      (echo[row.entity] ??= {}).add(row.id);
+    }
+    if (pulled != null && !extrasSent) pulled = {...pulled!, _keepExtras: true};
 
     var pulledCount = 0;
     if (pulled != null) {
-      pulledCount += await _applyServerData(pulled, skip: echo, inflightAfter: collectStart);
+      pulledCount += await _applyServerData(pulled!, skip: echo, inflightAfter: collectStart);
       // Page through the rest of a large pull.
-      var page = pulled;
+      var page = pulled!;
       var guard = 0;
       while (page['more'] == true && page['pageToken'] is String && guard++ < 200) {
         final token = Uri.encodeQueryComponent(page['pageToken'] as String);
@@ -553,20 +705,32 @@ class SyncService {
         if (r.statusCode != 200) {
           return SyncResult.failure('Sync failed: ${_parseError(r)}');
         }
-        page = jsonDecode(r.body) as Map<String, dynamic>;
+        page = {...jsonDecode(r.body) as Map<String, dynamic>, if (!extrasSent) _keepExtras: true};
         pulledCount += await _applyServerData(page, skip: echo, inflightAfter: collectStart);
       }
-      pulled = {...pulled, 'cursor': page['cursor'] ?? page['syncedAt']};
+      pulled = {...pulled!, 'cursor': page['cursor'] ?? page['syncedAt']};
     }
 
     if (deletedElsewhere.isNotEmpty) {
       await _applyDeletions(deletedElsewhere);
     }
     if (rejected.isNotEmpty) await _retryRejected(rejected);
+    await _resendWaitingMeals(refusals.all, pushed[SyncJournal.recipes] ?? const {});
 
     if (_auth.currentUser?.id != userId) {
       debugPrint('[Sync] Account switched during sync — discarding cursors');
       return const SyncResult.failure('Account changed during sync');
+    }
+
+    // How far the two clocks are apart. When this one was set back since the
+    // last sync, edits made in between are dated before the push mark and
+    // were passed over: send everything once.
+    final serverNow = DateTime.tryParse('${pulled?['serverTime']}');
+    if (serverNow != null) {
+      final offset = serverNow.difference(DateTime.now()).inMilliseconds;
+      final before = prefs.getInt(_key(_clockPrefix, userId));
+      if (before != null && offset - before > 10000 && pushMark != null) await pushEverythingNextSync();
+      await prefs.setInt(_key(_clockPrefix, userId), offset);
     }
 
     final cursorRaw = (pulled?['cursor'] ?? pulled?['syncedAt']) as String?;
@@ -583,12 +747,22 @@ class SyncService {
     // Done, unless it was asked for again while this push was on its way.
     if (pushAllAsked != null && prefs.getString(_pushAllKey) == pushAllAsked) await prefs.remove(_pushAllKey);
 
+    var once = false; // push once more, right away
     // Ids that turned out to belong to another account.
     final nonEmpty = {for (final e in conflicts.entries) if (e.value.isNotEmpty) e.key: e.value};
     if (nonEmpty.isNotEmpty) {
       final moved = await _resolveConflicts(userId, nonEmpty, foreign);
-      if (moved > 0 && depth < 2) {
-        debugPrint('[Sync] Re-keyed $moved row(s) that collided with another account; pushing again');
+      if (moved > 0) debugPrint('[Sync] Re-keyed $moved row(s) that collided with another account; pushing again');
+      once = moved > 0;
+    }
+    // The first sync with a server that keeps recipe extras: the ones made
+    // while it did not are here only.
+    if (!extrasSent && pulled?['userDocs'] is List) {
+      await prefs.setBool(_key(_extrasPrefix, userId), true);
+      if (!full && await _resendExtras(db)) once = true;
+    }
+    if (once || (prefs.containsKey(_pushAllKey) && depth == 0)) {
+      if (depth < 2) {
         final again = await _syncOwnData(userId, false, depth: depth + 1);
         if (again.success) {
           return SyncResult(
@@ -609,7 +783,8 @@ class SyncService {
   /// recipes. Parents go first (cookbooks, tags… with the first batch) and
   /// rows that reference recipes (meal plans, shopping items) go last, so the
   /// server has every recipe they point at by the time it sees them.
-  List<Map<String, dynamic>> _chunk(Map<String, dynamic> local, List<JournalEntry> deletions) {
+  List<Map<String, dynamic>> _chunk(
+      Map<String, dynamic> local, List<JournalEntry> deletions, List<Map<String, dynamic>> docs) {
     final recipes = (local['recipes'] as List).cast<Map<String, dynamic>>();
     final head = <String, dynamic>{
       for (final k in ['cookbooks', 'categories', 'customCategories', 'customCourses', 'tags', 'shoppingCategories'])
@@ -617,6 +792,7 @@ class SyncService {
       'deletions': [
         for (final d in deletions) {'entity': d.entity, 'id': d.id, 'deletedAt': _iso(d.at)},
       ],
+      if (docs.isNotEmpty) 'userDocs': docs,
     };
     final tail = <String, dynamic>{
       for (final k in ['mealPlans', 'shoppingLists', 'shoppingListItems']) k: local[k],
@@ -634,6 +810,55 @@ class SyncService {
           if (i == batches.length - 1) ...tail,
         },
     ];
+  }
+
+  /// Marks a pull whose missing extras say nothing (see [_extrasPrefix]).
+  static const _keepExtras = 'keepLocalExtras';
+
+  /// Personal documents changed since [since]; all of them with null.
+  Future<List<Map<String, dynamic>>> _docsToPush(DateTime? since) async {
+    final db = _db!;
+    final rows = await (db.select(db.userDocs)
+          ..where((d) => since == null ? const Constant(true) : d.updatedAt.isBiggerThanValue(since)))
+        .get();
+    return [for (final d in rows) {'key': d.key, 'json': d.json}];
+  }
+
+  /// Makes the recipes with extras count as edited. Whether there were any.
+  Future<bool> _resendExtras(AppDatabase db) async {
+    final now = DateTime.now().add(const Duration(seconds: 1));
+    final rows = await (db.update(db.recipes)
+          ..where((r) =>
+              r.extrasJson.isNotNull() &
+              r.cookbookId.isNotInQuery(db.selectOnly(db.cookbooks)
+                ..addColumns([db.cookbooks.id])
+                ..where(db.cookbooks.sharedOwnerId.isNotNull()))))
+        .write(RecipesCompanion(updatedAt: Value(now)));
+    return rows > 0;
+  }
+
+  /// Merges personal documents entry by entry; what this device alone has
+  /// goes up with the next push.
+  Future<int> _mergeUserDocs(dynamic data, _ApplyCtx ctx) async {
+    final db = _db!;
+    var n = 0;
+    for (final d in _rows(data)) {
+      final key = d['key'];
+      if (key is! String || d['json'] is! String) continue;
+      final here = await db.userDocsDao.getItems(key, withDeleted: true);
+      final incoming = UserDocItems.decode(d['json'] as String);
+      final merged = UserDocItems.merge(here, incoming);
+      String same(List<UserDocItem> items) =>
+          UserDocItems.encode([...items]..sort((a, b) => a.id.compareTo(b.id)));
+      if (same(merged) == same(here)) continue;
+      await db.into(db.userDocs).insertOnConflictUpdate(UserDocsCompanion.insert(
+            key: key,
+            json: UserDocItems.encode(merged),
+            updatedAt: Value(same(merged) == same(incoming) ? ctx.clampAt : DateTime.now()),
+          ));
+      n++;
+    }
+    return n;
   }
 
   static void _mergeIdMap(Map<String, Set<String>> into, dynamic raw) {
@@ -730,7 +955,45 @@ class SyncService {
   /// over quota or rate limited, those wait for the next regular sync.
   Future<bool> _backfillImageUploads({int limit = 6}) async {
     if (!supportsLocalFileSystem) return false;
-    final db = _db!;
+    final queue = await _photoQueue(_db!);
+    final candidates = [
+      ...queue.where((photo) => !_photoRefused.contains(photo.key)),
+      ...queue.where((photo) => _photoRefused.contains(photo.key)),
+    ];
+    var uploaded = 0;
+    var more = false;
+    for (final photo in candidates) {
+      if (!photo.isHere) continue;
+      if (uploaded >= limit) {
+        more = true;
+        break;
+      }
+      final result = await ImageService.instance.uploadFile(File(photo.path));
+      if (result == null) {
+        // Offline, over quota, or a photo the server will not take: try
+        // again next sync, with the others ahead of this one.
+        _photoRefused.add(photo.key);
+        if (ImageService.instance.lastUploadRefused) _photosStuck = true;
+        break;
+      }
+      _photoRefused.remove(photo.key);
+      _photosStuck = false;
+      await photo.uploaded(result.path);
+      uploaded++;
+    }
+    if (uploaded > 0) debugPrint('[Sync] Uploaded $uploaded photo(s) for sync');
+    return more;
+  }
+
+  /// How many photos are on this device only.
+  Future<int> photosWaiting() async {
+    final db = _db;
+    if (db == null || !supportsLocalFileSystem) return 0;
+    return (await _photoQueue(db)).where((photo) => photo.isHere).length;
+  }
+
+  /// The photos with no cloud copy, in the order they go up.
+  Future<List<_PhotoWaiting>> _photoQueue(AppDatabase db) async {
     final recipes = db.recipes;
     // Covers first: there are few of them, and they show on every cookbook tile.
     // A cover of a cookbook shared with this account is its owner's to send.
@@ -765,6 +1028,13 @@ class SyncService {
       }
     }
 
+    // Further photos of a recipe live in one column of it.
+    final withExtras = await (db.selectOnly(recipes)
+          ..addColumns([recipes.id, recipes.cookbookId, recipes.extrasJson])
+          ..where(recipes.extrasJson.like('%"photos"%') & recipes.deletedAt.isNull())
+          ..orderBy([OrderingTerm.desc(recipes.createdAt)]))
+        .get();
+
     final queue = <_PhotoWaiting>[
       for (final cb in covers)
         _PhotoWaiting('cookbook:${cb.id}', cb.imagePath!, (serverPath) async {
@@ -792,36 +1062,16 @@ class SyncService {
               .write(RecipesCompanion(updatedAt: Value(DateTime.now())));
           await sendRecipeAgain(recipeId, row.read(recipes.cookbookId)!);
         }),
+      for (final row in withExtras)
+        for (final extra in RecipeExtras.parse(row.read(recipes.extrasJson)).photos)
+          if (RecipePhotos.isWaiting(extra))
+            _PhotoWaiting('extra:${row.read(recipes.id)}:${extra.id}', extra.path!, (serverPath) async {
+              final id = row.read(recipes.id)!;
+              await _updateExtraPhoto(db, id, extra.id, serverPath: serverPath, edited: true);
+              await sendRecipeAgain(id, row.read(recipes.cookbookId)!);
+            }),
     ];
-    final candidates = [
-      ...queue.where((photo) => !_photoRefused.contains(photo.key)),
-      ...queue.where((photo) => _photoRefused.contains(photo.key)),
-    ];
-    var uploaded = 0;
-    var more = false;
-    for (final photo in candidates) {
-      final path = photo.path;
-      if (ImageService.isServerPath(path) || path.startsWith('http') || path.startsWith('assets/')) continue;
-      if (!localFileExists(path)) continue;
-      if (uploaded >= limit) {
-        more = true;
-        break;
-      }
-      final result = await ImageService.instance.uploadFile(File(path));
-      if (result == null) {
-        // Offline, over quota, or a photo the server will not take: try
-        // again next sync, with the others ahead of this one.
-        _photoRefused.add(photo.key);
-        if (ImageService.instance.lastUploadRefused) _photosStuck = true;
-        break;
-      }
-      _photoRefused.remove(photo.key);
-      _photosStuck = false;
-      await photo.uploaded(result.path);
-      uploaded++;
-    }
-    if (uploaded > 0) debugPrint('[Sync] Uploaded $uploaded photo(s) for sync');
-    return more;
+    return queue;
   }
 
   /// Fetch covers that came from another device, so that the cookbook tiles
@@ -853,51 +1103,118 @@ class SyncService {
     }
   }
 
-  /// Fetch recipe photos that came from another device, saving them locally so
-  /// scrolling and offline viewing use local files with zero server lookups.
+  /// Changes one further photo of a recipe, as it is stored now.
+  Future<void> _updateExtraPhoto(AppDatabase db, String recipeId, String photoId,
+          {String? path, String? serverPath, bool edited = false}) =>
+      db.transaction(() async {
+        final recipe = await (db.select(db.recipes)..where((r) => r.id.equals(recipeId))).getSingleOrNull();
+        if (recipe == null) return;
+        final extras = RecipeExtras.parse(recipe.extrasJson);
+        await (db.update(db.recipes)..where((r) => r.id.equals(recipeId))).write(RecipesCompanion(
+          extrasJson: Value(extras.copyWith(photos: [
+            for (final p in extras.photos)
+              p.id == photoId ? RecipePhoto(id: p.id, path: path ?? p.path, serverPath: serverPath ?? p.serverPath) : p,
+          ]).encode()),
+          updatedAt: edited ? Value(DateTime.now()) : const Value.absent(),
+        ));
+      });
+
+  /// Whether the photo files of this library were looked for since the start.
+  bool _filesChecked = false;
+
+  /// Photos whose file has gone from the device (cleared by the system, moved
+  /// away) go back to their cloud copy, so the download below fetches them.
+  /// Looks at every file, hence once per start and off the UI thread.
+  Future<void> _forgetLostFiles(AppDatabase db) async {
+    if (_filesChecked) return;
+    _filesChecked = true;
+    for (final (table, info) in <(String, TableInfo<Table, dynamic>)>[('recipes', db.recipes), ('steps', db.steps)]) {
+      final rows = await db
+          .customSelect('SELECT id, image_path AS path FROM $table WHERE image_server_path IS NOT NULL '
+              "AND image_path IS NOT NULL AND image_path <> image_server_path AND image_path NOT LIKE 'http%'")
+          .get();
+      if (rows.isEmpty) continue;
+      final here = await compute(_filesHere, [for (final r in rows) r.read<String>('path')]);
+      final lost = [for (final (i, r) in rows.indexed) if (!here[i]) r.read<String>('id')];
+      if (lost.isEmpty) continue;
+      await runAsRemote(() => db.transaction(() async {
+            for (final id in lost) {
+              await db.customUpdate('UPDATE $table SET image_path = image_server_path WHERE id = ?',
+                  variables: [Variable.withString(id)], updates: <TableInfo<Table, dynamic>>{info});
+            }
+          }));
+    }
+  }
+
+  final _photoMissing = <String>{};
+
+  static List<bool> _filesHere(List<String> paths) => [for (final path in paths) localFileExists(path)];
+
+  /// Fetch photos of recipes, steps and further photos that came from another
+  /// device, saving them locally so scrolling and offline viewing use local
+  /// files with zero server lookups. Only rows without a file are read.
   /// Resolves presigned URLs in one batch request (up to [limit] per sync) and
   /// returns true when more photos remain for the next background pass.
   Future<bool> _downloadRecipeImages({int limit = 60}) async {
     if (!supportsLocalFileSystem) return false;
     final db = _db!;
-    final waiting = await (db.select(db.recipes)
-          ..where((r) => r.imageServerPath.isNotNull() & r.deletedAt.isNull()))
-        .get();
+    await _forgetLostFiles(db);
+    const missing = "image_server_path IS NOT NULL AND (image_path IS NULL OR image_path = '' "
+        "OR image_path = image_server_path OR image_path LIKE 'http%')";
+    Future<void> store(TableInfo<Table, dynamic> table, String id, String local) => db.customUpdate(
+        'UPDATE ${table.actualTableName} SET image_path = ? WHERE id = ?',
+        variables: [Variable.withString(local), Variable.withString(id)],
+        updates: {table});
 
-    final needed = <Recipe>[];
-    for (final r in waiting) {
-      final path = r.imagePath;
-      final cloud = r.imageServerPath!;
-      final hasFile = path != null &&
-          !ImageService.isServerPath(path) &&
-          !path.startsWith('http') &&
-          localFileExists(path);
-      if (hasFile || !ImageService.isServerPath(cloud)) continue;
-      needed.add(r);
+    final needed = <({String cloud, String name, Future<void> Function(String local) store})>[];
+    for (final row in await db
+        .customSelect('SELECT id, image_server_path AS cloud FROM recipes WHERE deleted_at IS NULL AND $missing')
+        .get()) {
+      final id = row.read<String>('id');
+      needed.add((cloud: row.read('cloud'), name: 'recipe', store: (local) => store(db.recipes, id, local)));
     }
+    for (final row in await db
+        .customSelect('SELECT id, image_server_path AS cloud FROM steps WHERE $missing '
+            'AND recipe_id IN (SELECT id FROM recipes WHERE deleted_at IS NULL)')
+        .get()) {
+      final id = row.read<String>('id');
+      needed.add((cloud: row.read('cloud'), name: 'step', store: (local) => store(db.steps, id, local)));
+    }
+    for (final row in await db
+        .customSelect('SELECT id, extras_json AS extras FROM recipes WHERE deleted_at IS NULL '
+            "AND extras_json LIKE '%\"photos\"%'")
+        .get()) {
+      final id = row.read<String>('id');
+      for (final photo in RecipeExtras.parse(row.read<String>('extras')).photos) {
+        final cloud = photo.serverPath;
+        if (!isServerPhotoPath(cloud) || RecipePhotos.hasFile(photo)) continue;
+        needed.add((cloud: cloud!, name: 'extra', store: (local) => _updateExtraPhoto(db, id, photo.id, path: local)));
+      }
+    }
+    needed.removeWhere((photo) => !isServerPhotoPath(photo.cloud));
     if (needed.isEmpty) return false;
+    // Ones that could not be fetched before must not keep the rest waiting.
+    needed.sort((a, b) => (_photoMissing.contains(a.cloud) ? 1 : 0) - (_photoMissing.contains(b.cloud) ? 1 : 0));
 
     final batch = needed.take(limit).toList();
     final hasMore = needed.length > batch.length;
-    final cloudPaths = [for (final r in batch) r.imageServerPath!];
-    final urls = await ImageService.instance.getImageUrls(cloudPaths);
+    final urls = await ImageService.instance.getImageUrls([for (final photo in batch) photo.cloud]);
     if (urls.isEmpty) return false;
 
     var downloaded = 0;
     const concurrency = 4;
     for (var i = 0; i < batch.length; i += concurrency) {
-      final chunk = batch.skip(i).take(concurrency).toList();
-      await Future.wait(chunk.map((r) async {
-        final cloud = r.imageServerPath!;
-        final url = urls[cloud];
-        if (url == null) return;
-        final local = await ImageService.instance.downloadAndSaveImage(
-          url,
-          'recipe_${cloud.split('/').last}',
-        );
-        if (local == null) return;
-        await runAsRemote(() => (db.update(db.recipes)..where((t) => t.id.equals(r.id)))
-            .write(RecipesCompanion(imagePath: Value(local))));
+      await Future.wait(batch.skip(i).take(concurrency).map((photo) async {
+        final url = urls[photo.cloud];
+        final local = url == null
+            ? null
+            : await ImageService.instance.downloadAndSaveImage(url, '${photo.name}_${photo.cloud.split('/').last}');
+        if (local == null) {
+          _photoMissing.add(photo.cloud);
+          return;
+        }
+        _photoMissing.remove(photo.cloud);
+        await runAsRemote(() => photo.store(local));
         downloaded++;
       }));
     }
@@ -916,19 +1233,21 @@ class SyncService {
     final isServer = ImageService.isServerPath(incoming);
     // Older versions send the path of the file on the device that has it,
     // which means nothing here. Older data on the server holds the same.
-    if (incoming != null && !isServer && !incoming.startsWith('http')) {
+    if (incoming != null && safeIncomingPhoto(incoming) == null) {
       return (path: hereAlive || hereIsRemote ? herePath : null, server: here?.imageServerPath);
     }
     final keep = hereAlive &&
         ((isServer && incoming == here?.imageServerPath) || (incoming == null && here?.imageServerPath == null));
-    return (path: keep ? herePath : incoming, server: isServer ? incoming : (keep ? here?.imageServerPath : null));
+    return (path: keep ? herePath : safeIncomingPhoto(incoming), server: isServer ? incoming : (keep ? here?.imageServerPath : null));
   }
 
   // ════════════════════════════════════════════
   //  COLLECT LOCAL DATA FOR PUSH
   // ════════════════════════════════════════════
 
-  Future<Map<String, dynamic>> _collectLocalData(DateTime? since, Map<String, Set<String>> foreign) async {
+  /// [again]: rows per entity that go whatever their date.
+  Future<Map<String, dynamic>> _collectLocalData(DateTime? since, Map<String, Set<String>> foreign,
+      {Map<String, Set<String>> again = const {}}) async {
     final db = _db!;
     final changed = since;
 
@@ -943,7 +1262,8 @@ class SyncService {
             if (changed != null) {
               w = w &
                   (cb.updatedAt.isBiggerThanValue(changed) |
-                      (cb.updatedAt.isNull() & cb.createdAt.isBiggerThanValue(changed)));
+                      (cb.updatedAt.isNull() & cb.createdAt.isBiggerThanValue(changed)) |
+                      cb.id.isIn(again[SyncJournal.cookbooks] ?? const {}));
             }
             return w;
           }))
@@ -962,7 +1282,9 @@ class SyncService {
 
     // ── Recipes ──
     var recipes = await (db.select(db.recipes)
-          ..where((r) => changed == null ? const Constant(true) : r.updatedAt.isBiggerThanValue(changed)))
+          ..where((r) => changed == null
+              ? const Constant(true)
+              : r.updatedAt.isBiggerThanValue(changed) | r.id.isIn(again[SyncJournal.recipes] ?? const {})))
         .get();
     final foreignRecipes = foreign['recipes'] ?? const <String>{};
     recipes = recipes
@@ -1111,6 +1433,7 @@ class SyncService {
       skip: skip,
       inflightAfter: inflightAfter,
       skew: serverNow == null ? Duration.zero : serverNow.difference(DateTime.now()),
+      keepExtras: data[_keepExtras] == true,
       clampAt: (inflightAfter ?? DateTime.now()).subtract(_pushOverlap + const Duration(seconds: 1)),
     );
     if (inflightAfter != null) {
@@ -1136,6 +1459,7 @@ class SyncService {
           count += await _upsertMealPlans(data['mealPlans'], ctx);
           count += await _upsertShoppingLists(data['shoppingLists'], ctx);
           count += await _upsertShoppingListItems(data['shoppingListItems'], ctx);
+          count += await _mergeUserDocs(data['userDocs'], ctx);
           final deletions = data['deletions'];
           if (deletions is List && deletions.isNotEmpty) {
             count += await _applyDeletionsInTx(deletions.cast<Map<String, dynamic>>());
@@ -1164,7 +1488,12 @@ class SyncService {
       n++;
       switch (entity) {
         case SyncJournal.cookbooks:
-          // Same as deleting it here: recipes go to the trash, not oblivion.
+          final cookbook = await (db.select(db.cookbooks)..where((t) => t.id.equals(id))).getSingleOrNull();
+          if (cookbook != null && cookbook.sharedOwnerId == null && cookbook.deletedAt == null) {
+            // Same as deleting it here: to the trash, not to oblivion.
+            await db.cookbookDao.trashCookbook(id, at: DateTime.now(), edited: false);
+            continue;
+          }
           await (db.update(db.recipes)..where((r) => r.cookbookId.equals(id) & r.deletedAt.isNull()))
               .write(RecipesCompanion(deletedAt: Value(DateTime.now())));
           await (db.delete(db.cookbooks)..where((t) => t.id.equals(id))).go();
@@ -1201,15 +1530,33 @@ class SyncService {
     return n;
   }
 
+  /// A planned meal is refused as long as its recipe is. It goes again once
+  /// that recipe, one of [sentRecipes], is through.
+  Future<void> _resendWaitingMeals(List<SyncRefusal> refused, Set<String> sentRecipes) async {
+    final db = _db!;
+    final meals = {for (final r in refused) if (r.reason == 'missing_recipe') r.id};
+    final accepted = sentRecipes.difference({
+      for (final r in refused) if (r.entity == SyncJournal.recipes) r.id,
+    });
+    if (meals.isEmpty || accepted.isEmpty) return;
+    for (final meal in await (db.select(db.mealPlans)..where((t) => t.id.isIn(meals))).get()) {
+      if (!accepted.contains(meal.recipeId)) continue;
+      await (db.update(db.mealPlans)..where((t) => t.id.equals(meal.id)))
+          .write(MealPlansCompanion(updatedAt: Value(DateTime.now().add(const Duration(seconds: 1)))));
+    }
+  }
+
   /// The server couldn't place these rows (their parent isn't there yet).
   /// Make the parent and the row look freshly edited so both go next time.
-  Future<void> _retryRejected(List<Map<String, dynamic>> rejected) async {
+  Future<void> _retryRejected(List<SyncRefusal> rejected) async {
     final db = _db!;
     final now = DateTime.now().add(const Duration(seconds: 1));
     for (final r in rejected) {
-      final id = r['id'] as String?;
-      if (id == null) continue;
-      switch (r['entity']) {
+      // A retry would end the same. A server that gives no reason only ever
+      // refuses for a missing parent.
+      if (r.reason.isNotEmpty && !r.reason.startsWith('missing_')) continue;
+      final id = r.id;
+      switch (r.entity) {
         case 'recipes':
           final recipe = await (db.select(db.recipes)..where((t) => t.id.equals(id))).getSingleOrNull();
           if (recipe == null) continue;
@@ -1425,7 +1772,8 @@ class SyncService {
       final owner = s['owner'] as Map<String, dynamic>?;
       final ownerId = owner?['id'] as String?;
       final resourceId = s['resourceId'] as String?;
-      if (ownerId != null && resourceId != null) map[resourceId] = ownerId;
+      // One's own cookbook is never someone else's.
+      if (ownerId != null && resourceId != null && ownerId != _auth.currentUser?.id) map[resourceId] = ownerId;
     }
     return map;
   }
@@ -1566,8 +1914,16 @@ class SyncService {
       // Stored times have whole seconds: an edit in the second the push
       // started looks the same as the copy that went out, so it stays dirty.
       final startSecond = _wholeSecond(startedAt);
+      // A recipe the server will not take stays marked, so that the pull
+      // leaves the edit alone. One it passed over (a newer copy is there, or
+      // the owner took the right to edit away) gets the owner's copy back.
+      final refused = ((resp['rejected'] as List?) ?? const []).map(SyncRefusal.fromJson).nonNulls.toList();
+      await (await SyncRefusals.of(userId)).update({SyncJournal.recipes: pushIds.toSet()}, refused);
+      final refusedIds = {for (final r in refused) r.id};
+      if ((resp['skipped'] as List?)?.isNotEmpty ?? false) _sharedFromScratch = true;
       final clear = <String>[];
       for (final id in pushIds) {
+        if (refusedIds.contains(id)) continue;
         final current = await (db.select(db.recipes)..where((r) => r.id.equals(id))).getSingleOrNull();
         if (current == null ||
             (current.updatedAt == pushedStamp[id] && current.updatedAt.isBefore(startSecond))) {
@@ -1592,8 +1948,7 @@ class SyncService {
   String? _sharedCover(Cookbook cb) {
     final path = cb.imagePath;
     if (cb.imageServerPath != null) return cb.imageServerPath;
-    if (path != null && (ImageService.isServerPath(path) || path.startsWith('http'))) return path;
-    return null;
+    return safeIncomingPhoto(path);
   }
 
   Map<String, dynamic> _serializeCookbook(Cookbook cb) => {
@@ -1625,6 +1980,7 @@ class SyncService {
     'rating': r.rating,
     'notes': r.notes,
     'nutritionJson': r.nutritionJson,
+    'extrasJson': RecipePhotos.forServer(r.extrasJson),
     'isFavorite': r.isFavorite,
     'isPinned': r.isPinned,
     'deletedAt': _iso(r.deletedAt),
@@ -1906,10 +2262,17 @@ class SyncService {
     for (final d in rows) {
       final id = d['id'] as String;
       if (!_accept(ctx, SyncJournal.cookbooks, id, local)) continue;
-      if (_isTombstone(d)) {
+      final shared = sharedOwners?[id] != null || here[id]?.sharedOwnerId != null;
+      final deletedAt = _parseDateNullable(d['deletedAt']);
+      if (deletedAt != null && shared) {
         await _applyDeletionsInTx([{'entity': SyncJournal.cookbooks, 'id': id}]);
         n++;
         continue;
+      }
+      // In the trash on another device: into the trash here too, with what is
+      // in it. Its recipes that arrive with it carry their own date.
+      if (deletedAt != null && here[id] != null && here[id]!.deletedAt == null) {
+        await db.cookbookDao.trashCookbook(id, at: deletedAt, edited: false);
       }
       final name = (d['name'] as String?)?.trim();
       if (name == null || name.isEmpty) continue;
@@ -1927,7 +2290,7 @@ class SyncService {
           imageServerPath: Value(cover.server),
           createdAt: Value(_parseDate(d['createdAt'])),
           updatedAt: Value(ctx.localizeNullable(_parseDateNullable(d['updatedAt']))),
-          deletedAt: const Value(null),
+          deletedAt: Value(deletedAt),
           sharedOwnerId: owner != null ? Value(owner) : const Value.absent(),
         ),
       );
@@ -2121,6 +2484,7 @@ class SyncService {
     // Every row goes in one batch: a pull of a few hundred recipes wrote
     // each ingredient, step, tag and link with a statement of its own.
     var n = 0;
+    final editedShared = <String>[];
     await db.batch((batch) {
       for (final d in rows) {
         final recipeId = d['id'] as String;
@@ -2132,7 +2496,7 @@ class SyncService {
         final title = d['title'] as String?;
         if (cookbookId == null || title == null) continue;
 
-        final incomingImage = d['imagePath'] as String?;
+        final incomingImage = safeIncomingPhoto(d['imagePath']);
         final incomingIsServer = ImageService.isServerPath(incomingImage);
         final ex = existingById[recipeId];
         final exLocal = ex?.imagePath;
@@ -2149,6 +2513,20 @@ class SyncService {
         final viewed = exViewed != null && (incomingViewed == null || exViewed.isAfter(incomingViewed))
             ? exViewed
             : incomingViewed;
+
+        // No extras in the payload says nothing about the ones here.
+        final hasExtras = d.containsKey('extrasJson') && !(d['extrasJson'] == null && ctx.keepExtras);
+        final extras = hasExtras ? RecipePhotos.fromServer(d['extrasJson'] as String?, ex?.extrasJson) : null;
+        // A cooking log put together here goes up with the next sync. In a
+        // cookbook this person can only look at it stays on this device.
+        var updatedAt = ctx.localize(_parseDate(d['updatedAt']));
+        if (hasExtras && d['deletedAt'] == null && RecipePhotos.logGoesUp(d['extrasJson'] as String?, extras)) {
+          if (!(sharedCookbooks?.contains(cookbookId) ?? false)) {
+            updatedAt = DateTime.now().add(const Duration(seconds: 1));
+          } else if (CollabService.instance.canEditCookbook(cookbookId)) {
+            editedShared.add(recipeId);
+          }
+        }
 
         batch.insertAllOnConflictUpdate(db.recipes, [
           RecipesCompanion(
@@ -2167,12 +2545,13 @@ class SyncService {
             rating: Value((d['rating'] as num?)?.toInt()),
             notes: Value(d['notes'] as String?),
             nutritionJson: Value(d['nutritionJson'] as String?),
+            extrasJson: hasExtras ? Value(extras) : const Value.absent(),
             isFavorite: Value(d['isFavorite'] as bool? ?? false),
             isPinned: Value(d['isPinned'] as bool? ?? false),
             deletedAt: Value(_parseDateNullable(d['deletedAt'])),
             lastViewedAt: Value(viewed),
             createdAt: Value(_parseDate(d['createdAt'])),
-            updatedAt: Value(ctx.localize(_parseDate(d['updatedAt']))),
+            updatedAt: Value(updatedAt),
           ),
         ]);
         n++;
@@ -2230,7 +2609,7 @@ class SyncService {
             final instruction = s['instruction'] as String?;
             if (stepId == null || instruction == null) continue;
             final sort = (s['sortOrder'] as num?)?.toInt() ?? order;
-            final sImg = s['imagePath'] as String?;
+            final sImg = safeIncomingPhoto(s['imagePath']);
             final sIsServer = ImageService.isServerPath(sImg);
             batch.insertAllOnConflictUpdate(db.steps, [
               StepsCompanion.insert(
@@ -2287,6 +2666,7 @@ class SyncService {
         }
       }
     });
+    if (editedShared.isNotEmpty) await CollabService.instance.markRecipesDirty(editedShared);
     return n;
   }
 
@@ -2463,7 +2843,16 @@ class _ApplyCtx {
   final DateTime clampAt;
   final Map<String, Map<String, DateTime>> touched = {};
 
-  _ApplyCtx({required this.skip, required this.inflightAfter, required this.skew, required this.clampAt});
+  /// A recipe without extras in the payload keeps the ones it has here.
+  final bool keepExtras;
+
+  _ApplyCtx({
+    required this.skip,
+    required this.inflightAfter,
+    required this.skew,
+    required this.clampAt,
+    this.keepExtras = false,
+  });
 
   /// Server timestamp → device clock, never later than [clampAt].
   DateTime localize(DateTime serverTime) {
@@ -2481,4 +2870,7 @@ class _PhotoWaiting {
   final String key;
   final String path;
   final Future<void> Function(String serverPath) uploaded;
+
+  /// A file on this device: not a web address, and not gone.
+  bool get isHere => !path.startsWith('assets/') && safeIncomingPhoto(path) == null && localFileExists(path);
 }

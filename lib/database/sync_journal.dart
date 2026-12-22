@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:drift/drift.dart';
 
@@ -77,17 +78,89 @@ class SyncJournal {
     }
   }
 
-  static Future<void> touch(DatabaseConnectionUser db, String entity, String id) async {
+  static Future<void> touch(DatabaseConnectionUser db, String entity, String id, {DateTime? at}) async {
     if (_suppressed) return;
     await db.customStatement(
       'INSERT OR REPLACE INTO sync_touched (entity, entity_id, touched_at) VALUES (?, ?, ?)',
-      [entity, id, DateTime.now().millisecondsSinceEpoch],
+      [entity, id, (at ?? DateTime.now()).millisecondsSinceEpoch],
     );
   }
 
   /// A row that comes back (re-created, restored) is no longer deleted.
   static Future<void> forgetDeletion(DatabaseConnectionUser db, String entity, String id) =>
       db.customStatement('DELETE FROM sync_tombstones WHERE entity = ? AND entity_id = ?', [entity, id]);
+
+  /// Call before inserting a row under an id it may have had before (Undo,
+  /// a restore). Forgets the recorded deletion and returns when the row must
+  /// count as edited, or null for a row that is simply new. [again] says the
+  /// caller knows the row existed: its deletion may have reached the server
+  /// already, and only an edit later than the deletion brings it back there.
+  /// Rows are stored in whole seconds and the server takes edits less than two
+  /// seconds apart for the same moment, hence [_afterDeletion].
+  static Future<DateTime?> putBack(DatabaseConnectionUser db, String entity, String id, {bool again = false}) async {
+    if (_suppressed) return null;
+    final deleted = await db.customSelect(
+      'SELECT deleted_at FROM sync_tombstones WHERE entity = ? AND entity_id = ?',
+      variables: [Variable.withString(entity), Variable.withString(id)],
+    ).get();
+    if (deleted.isEmpty && !again) return null;
+    await forgetDeletion(db, entity, id);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final at = deleted.isEmpty ? now : max(now, deleted.first.read<int>('deleted_at'));
+    return DateTime.fromMillisecondsSinceEpoch(at).add(_afterDeletion);
+  }
+
+  static const _afterDeletion = Duration(seconds: 3);
+
+  /// [putBack] for the tables without an updatedAt: the edit goes in the
+  /// journal instead of the row.
+  static Future<void> touchPutBack(DatabaseConnectionUser db, String entity, String id, {bool again = false}) async {
+    final at = await putBack(db, entity, id, again: again);
+    if (at != null) await touch(db, entity, id, at: at);
+  }
+
+  static const _tables = {
+    cookbooks: 'cookbooks',
+    recipes: 'recipes',
+    categories: 'categories',
+    customCategories: 'custom_categories',
+    customCourses: 'custom_courses',
+    tags: 'tags',
+    mealPlans: 'meal_plans',
+    shoppingLists: 'shopping_lists',
+    shoppingListItems: 'shopping_list_items',
+    shoppingCategories: 'shopping_categories',
+  };
+  static const _undated = {categories, customCategories, customCourses, tags, shoppingCategories};
+
+  /// Rows that are here again although their deletion is still recorded
+  /// (written back by an import or a transfer): the row wins and counts as
+  /// edited now, so the deletion does not take it away again.
+  static Future<void> reviveLiving(DatabaseConnectionUser db) async {
+    final deleted = await db.customSelect('SELECT DISTINCT entity FROM sync_tombstones').get();
+    final now = DateTime.now().add(_afterDeletion).millisecondsSinceEpoch;
+    for (final row in deleted) {
+      final entity = row.read<String>('entity');
+      final table = _tables[entity];
+      if (table == null) continue;
+      final living = 'SELECT t.id FROM $table t JOIN sync_tombstones s ON s.entity_id = t.id AND s.entity = ?';
+      if (_undated.contains(entity)) {
+        await db.customStatement(
+            'INSERT OR REPLACE INTO sync_touched (entity, entity_id, touched_at) '
+            'SELECT ?, t.id, ? FROM $table t JOIN sync_tombstones s ON s.entity_id = t.id AND s.entity = ?',
+            [entity, now, entity]);
+      } else {
+        await db.customStatement('UPDATE $table SET updated_at = ? WHERE id IN ($living)', [now ~/ 1000, entity]);
+      }
+      await db.customStatement(
+          'DELETE FROM sync_tombstones WHERE entity = ? AND entity_id IN (SELECT id FROM $table)', [entity]);
+    }
+  }
+
+  /// Writes of "last opened" that are on their way through the table update
+  /// stream. Opening a recipe is not an edit and must not start a sync (see
+  /// SyncService.setDatabase).
+  static int viewWrites = 0;
 
   static Future<List<JournalEntry>> pendingDeletions(DatabaseConnectionUser db) async {
     final rows =

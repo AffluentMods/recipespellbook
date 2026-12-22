@@ -73,9 +73,12 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
         .get();
   }
 
-  Future<void> insertMealPlan(MealPlansCompanion mealPlan) {
-    return into(mealPlans).insert(mealPlan);
-  }
+  /// Adds a meal, or puts back one that was deleted (Undo).
+  Future<void> insertMealPlan(MealPlansCompanion mealPlan) => transaction(() async {
+        final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.mealPlans, mealPlan.id.value,
+            again: mealPlan.updatedAt.present);
+        await into(mealPlans).insert(at == null ? mealPlan : mealPlan.copyWith(updatedAt: Value(at)));
+      });
 
   /// Plans several meals at once.
   Future<void> insertMealPlans(Iterable<MealPlansCompanion> meals) =>

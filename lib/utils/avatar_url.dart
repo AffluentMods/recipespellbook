@@ -5,13 +5,16 @@ const _apiUrl = String.fromEnvironment(
   defaultValue: 'https://api.recipespellbook.app',
 );
 
+/// Where a picture that came with a Google or Apple account lives.
+const _pictureHosts = ['googleusercontent.com', 'ggpht.com', 'apple.com', 'icloud.com', 'mzstatic.com'];
+
 /// An uploaded avatar as the API names it: "userId/file.jpg".
 final _storageKey = RegExp(r'^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$');
 
 /// Resolve a user's `avatarUrl` to something loadable, or null when there is
-/// none to load: https URLs pass through; bare storage keys (what the API
+/// none to load: the picture of a Google or Apple account passes through; bare storage keys (what the API
 /// returns for uploaded avatars) are served from the web avatar endpoint.
-/// Anything else (plain http, other schemes, odd paths) is refused, so the
+/// Anything else (other sites, plain http, other schemes, odd paths) is refused, so the
 /// person's initial shows instead.
 String? resolveAvatarUrlOrNull(String? avatarUrl) {
   final value = avatarUrl?.trim() ?? '';
@@ -19,7 +22,9 @@ String? resolveAvatarUrlOrNull(String? avatarUrl) {
   final uri = Uri.tryParse(value);
   if (uri == null) return null;
   if (uri.hasScheme) {
-    return uri.isScheme('https') && uri.host.isNotEmpty ? value : null;
+    final known = value.startsWith('$_apiUrl/') ||
+        (uri.isScheme('https') && _pictureHosts.any((h) => uri.host == h || uri.host.endsWith('.$h')));
+    return known ? value : null;
   }
   if (!_storageKey.hasMatch(value)) return null;
   return '$_apiUrl/v1/web/avatar/$value';

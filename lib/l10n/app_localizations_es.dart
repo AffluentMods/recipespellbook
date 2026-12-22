@@ -14861,4 +14861,239 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shoppingItemNote => 'Nota';
+
+  @override
+  String get sessionEndedMessage => 'Vuelve a iniciar sesión para seguir sincronizando.';
+
+  @override
+  String get signOutEverywhere => 'Cerrar sesión en todas partes';
+
+  @override
+  String get signOutEverywhereBody => 'Se cerrará la sesión en los demás teléfonos, tabletas y ordenadores que usan tu cuenta. Este dispositivo seguirá conectado.';
+
+  @override
+  String get signOutEverywhereDone => 'Se ha cerrado la sesión en tus demás dispositivos.';
+
+  @override
+  String get signOutEverywhereFailed => 'No ha funcionado. Comprueba tu conexión y vuelve a intentarlo.';
+
+  @override
+  String get accountSwitchTitle => '¿De quién son estas recetas?';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay $count recetas de otra cuenta en este dispositivo.',
+      one: 'Hay 1 receta de otra cuenta en este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => 'Añadir estas recetas a esta cuenta';
+
+  @override
+  String get accountSwitchAddDetail => 'Pasan a formar parte de tus recetas y se sincronizan con tus otros dispositivos.';
+
+  @override
+  String get accountSwitchSeparate => 'Mantenerlas separadas';
+
+  @override
+  String get accountSwitchSeparateDetail => 'Tendrás aquí tu propia colección. No se borra nada: las otras recetas vuelven cuando su cuenta inicie sesión de nuevo.';
+
+  @override
+  String get syncStatusTitle => 'Estado de la sincronización';
+
+  @override
+  String get syncStatusDetail => 'Mira qué está guardado en la nube y qué no';
+
+  @override
+  String get syncStatusLast => 'Última sincronización';
+
+  @override
+  String get syncStatusNever => 'Todavía no';
+
+  @override
+  String get syncStatusAllGood => 'Todo está guardado en la nube.';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync está desactivado. Tus recetas solo están en este dispositivo.';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos aún no están en la nube',
+      one: '1 foto aún no está en la nube',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => 'No se pudo sincronizar';
+
+  @override
+  String get syncRefusedIntro => 'Por ahora solo están en este dispositivo. Lo demás se sigue sincronizando.';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return 'Demasiado largo: $field. Acórtalo y se sincronizará.';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return 'Algo no está bien aquí: $field. Revísalo y guarda la receta de nuevo.';
+  }
+
+  @override
+  String get syncRefusedTooLarge => 'Esta receta es demasiado grande para sincronizarla. Acórtala o divídela en dos.';
+
+  @override
+  String get syncRefusedOther => 'El servidor no aceptó esta receta. Ábrela, revísala y guárdala de nuevo.';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se aceptaron $count elementos más, como artículos de la compra o comidas planificadas',
+      one: 'No se aceptó 1 elemento más, como un artículo de la compra o una comida planificada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => 'Copias de seguridad automáticas';
+
+  @override
+  String get autoBackupDetail => 'Una copia completa de tus recetas y fotos, guardada sin que hagas nada';
+
+  @override
+  String get autoBackupHowOften => 'Con qué frecuencia';
+
+  @override
+  String get autoBackupDaily => 'Cada día';
+
+  @override
+  String get autoBackupWeekly => 'Cada semana';
+
+  @override
+  String get autoBackupKeep => 'Copias que se conservan';
+
+  @override
+  String get autoBackupFolder => 'Carpeta';
+
+  @override
+  String get autoBackupInApp => 'Dentro de la app';
+
+  @override
+  String get autoBackupInAppHint => 'Las copias dentro de la app se pierden al desinstalarla. De vez en cuando, comparte una para guardarla en otro sitio.';
+
+  @override
+  String get autoBackupChooseFolder => 'Elegir una carpeta';
+
+  @override
+  String get autoBackupUseApp => 'Guardarlas dentro de la app';
+
+  @override
+  String get autoBackupLast => 'Última copia';
+
+  @override
+  String get autoBackupNow => 'Hacer copia ahora';
+
+  @override
+  String get autoBackupRunning => 'Haciendo la copia...';
+
+  @override
+  String get autoBackupDone => 'Copia guardada.';
+
+  @override
+  String get autoBackupFailed => 'No se pudo guardar la copia. Las copias anteriores siguen ahí.';
+
+  @override
+  String get autoBackupNoSpace => 'No hay espacio suficiente para una copia. Libera espacio e inténtalo de nuevo.';
+
+  @override
+  String get autoBackupNoFolder => 'La app no puede guardar en esta carpeta. Elige otra.';
+
+  @override
+  String get autoBackupList => 'Copias guardadas';
+
+  @override
+  String get autoBackupRestoreTitle => '¿Restaurar esta copia?';
+
+  @override
+  String get autoBackupRestoreBody => 'Se añaden las recetas que faltan aquí. Las que son más recientes aquí se quedan como están. No se borra nada.';
+
+  @override
+  String get safetyCopiesTitle => 'Copias de seguridad previas';
+
+  @override
+  String get safetyCopiesDetail => 'Vuelve a como estaba todo antes de una actualización, una restauración o un borrado';
+
+  @override
+  String get safetyCopiesEmpty => 'Aún no hay copias. La app crea una por sí sola antes de una actualización, una restauración o un borrado, y conserva las tres últimas.';
+
+  @override
+  String get safetyCopyUpgrade => 'Antes de una actualización';
+
+  @override
+  String get safetyCopyRestore => 'Antes de una restauración';
+
+  @override
+  String get safetyCopyReset => 'Antes de borrar los datos locales';
+
+  @override
+  String get safetyCopyGoBack => 'Antes de volver a una copia';
+
+  @override
+  String get safetyCopyUse => 'Volver';
+
+  @override
+  String get safetyCopyUseTitle => '¿Volver a esta copia?';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return 'Tus recetas vuelven a como estaban el $date. También se guarda una copia de como están ahora, así que puedes deshacerlo.';
+  }
+
+  @override
+  String get safetyCopyUsed => 'Listo. Tus recetas han vuelto.';
+
+  @override
+  String get safetyCopyFailed => 'No se pudo usar esta copia. No se ha cambiado nada.';
+
+  @override
+  String get trashRecipesHeading => 'Recetas';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return '¿Eliminar para siempre \"$name\" y todas sus recetas? No se puede deshacer.';
+  }
+
+  @override
+  String get resetSaving => 'Guardando antes todo en la nube...';
+
+  @override
+  String get resetNotSaved => 'No se pudo guardar todo en la nube. Lo que solo está en este dispositivo se perdería.';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron restaurar $count fotos.',
+      one: 'No se pudo restaurar 1 foto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => 'No hay espacio suficiente en este dispositivo, así que no se importó nada. Libera espacio e inténtalo de nuevo.';
+
+  @override
+  String get restoreAlreadyHere => 'Todo lo de esta copia de seguridad ya está aquí.';
 }

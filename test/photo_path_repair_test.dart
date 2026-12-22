@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:recipespellbook/database/database.dart';
+import 'package:recipespellbook/models/recipe_extras.dart';
 import 'package:recipespellbook/services/photo_path_repair.dart';
 
 void main() {
@@ -57,6 +58,44 @@ void main() {
     expect(step.imagePath, p.join(docs.path, 'images', 'imported', 'step.jpg'));
 
     expect(await PhotoPathRepair.run(db, documentsDir: docs.path), 0, reason: 'nothing left to fix');
+  });
+
+  test('addresses the app would not accept today are removed, own photos stay', () async {
+    final db0 = db;
+    await db0.into(db0.cookbooks).insert(CookbooksCompanion.insert(
+        id: 'theirs', name: 'Theirs', sharedOwnerId: const Value('other'), imagePath: const Value(r'\\host\share\a.jpg')));
+    Future<void> recipe(String id, String image, {String cookbook = 'cb', String? cloud, String? extras}) =>
+        db0.into(db0.recipes).insert(RecipesCompanion.insert(
+            id: id,
+            cookbookId: cookbook,
+            title: id,
+            imagePath: Value(image),
+            imageServerPath: Value(cloud),
+            extrasJson: Value(extras)));
+    await recipe('unc', r'\\host\share\a.jpg', cloud: '../x/y.jpg');
+    await recipe('up', '/data/images/../../secret.png');
+    await recipe('lan', 'http://192.168.1.1/a.jpg');
+    await recipe('web', 'http://example.com/a.jpg');
+    await recipe('own', r'D:\Pictures\soup.jpg');
+    await recipe('planted', r'C:\Users\me\Pictures\private.jpg', cookbook: 'theirs');
+    await recipe('extras', 'user1/a.jpg',
+        extras: const RecipeExtras(photos: [
+          RecipePhoto(id: 'p', path: r'\\host\share\b.jpg', serverPath: 'user1/b.jpg'),
+        ]).encode());
+
+    await PhotoPathRepair.run(db, documentsDir: docs.path);
+    expect(await imageOf('unc'), isNull);
+    expect((await db.recipeDao.getRecipeById('unc'))!.imageServerPath, isNull);
+    expect(await imageOf('up'), isNull);
+    expect(await imageOf('lan'), isNull);
+    expect(await imageOf('web'), 'https://example.com/a.jpg');
+    expect(await imageOf('own'), r'D:\Pictures\soup.jpg');
+    expect(await imageOf('planted'), isNull);
+    final photo = RecipeExtras.parse((await db.recipeDao.getRecipeById('extras'))!.extrasJson).photos.single;
+    expect(photo.path, isNull);
+    expect(photo.serverPath, 'user1/b.jpg');
+    final cover = await (db.select(db.cookbooks)..where((c) => c.id.equals('theirs'))).getSingle();
+    expect(cover.imagePath, isNull);
   });
 
   test('a large library is fixed in one go: one write, not one per photo', () async {

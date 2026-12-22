@@ -15133,4 +15133,241 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shoppingItemNote => 'Notatka';
+
+  @override
+  String get sessionEndedMessage => 'Zaloguj się ponownie, aby synchronizacja działała dalej.';
+
+  @override
+  String get signOutEverywhere => 'Wyloguj wszędzie';
+
+  @override
+  String get signOutEverywhereBody => 'Wszystkie inne telefony, tablety i komputery używające Twojego konta zostaną wylogowane. To urządzenie pozostanie zalogowane.';
+
+  @override
+  String get signOutEverywhereDone => 'Wszystkie inne Twoje urządzenia zostały wylogowane.';
+
+  @override
+  String get signOutEverywhereFailed => 'Nie udało się. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get accountSwitchTitle => 'Czyje są te przepisy?';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Na tym urządzeniu jest $count przepisów z innego konta.',
+      few: 'Na tym urządzeniu są $count przepisy z innego konta.',
+      one: 'Na tym urządzeniu jest 1 przepis z innego konta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => 'Dodaj te przepisy do tego konta';
+
+  @override
+  String get accountSwitchAddDetail => 'Staną się częścią Twoich przepisów i zsynchronizują się z innymi urządzeniami.';
+
+  @override
+  String get accountSwitchSeparate => 'Zachowaj osobno';
+
+  @override
+  String get accountSwitchSeparateDetail => 'Otrzymasz tu własną bibliotekę. Nic nie zostanie usunięte: pozostałe przepisy wrócą, gdy ich konto zaloguje się ponownie.';
+
+  @override
+  String get syncStatusTitle => 'Stan synchronizacji';
+
+  @override
+  String get syncStatusDetail => 'Zobacz, co jest zapisane w chmurze, a co nie';
+
+  @override
+  String get syncStatusLast => 'Ostatnia synchronizacja';
+
+  @override
+  String get syncStatusNever => 'Jeszcze nie';
+
+  @override
+  String get syncStatusAllGood => 'Wszystko jest zapisane w chmurze.';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync jest wyłączony. Twoje przepisy są tylko na tym urządzeniu.';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zdjęć nie jest jeszcze w chmurze',
+      few: '$count zdjęcia nie są jeszcze w chmurze',
+      one: '1 zdjęcie nie jest jeszcze w chmurze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => 'Nie udało się zsynchronizować';
+
+  @override
+  String get syncRefusedIntro => 'Na razie są tylko na tym urządzeniu. Wszystko inne nadal się synchronizuje.';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return 'Za długie: $field. Skróć to, a synchronizacja się powiedzie.';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return 'Coś się tu nie zgadza: $field. Sprawdź to i zapisz przepis ponownie.';
+  }
+
+  @override
+  String get syncRefusedTooLarge => 'Ten przepis jest za duży, aby go zsynchronizować. Skróć go lub podziel na dwa.';
+
+  @override
+  String get syncRefusedOther => 'Serwer nie przyjął tego przepisu. Otwórz go, sprawdź i zapisz ponownie.';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nie przyjęto $count innych elementów, np. produktów z listy zakupów lub zaplanowanych posiłków',
+      one: 'Nie przyjęto 1 innego elementu, np. produktu z listy zakupów lub zaplanowanego posiłku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => 'Automatyczne kopie zapasowe';
+
+  @override
+  String get autoBackupDetail => 'Pełna kopia przepisów i zdjęć, zapisywana samoczynnie';
+
+  @override
+  String get autoBackupHowOften => 'Jak często';
+
+  @override
+  String get autoBackupDaily => 'Codziennie';
+
+  @override
+  String get autoBackupWeekly => 'Co tydzień';
+
+  @override
+  String get autoBackupKeep => 'Ile kopii zachować';
+
+  @override
+  String get autoBackupFolder => 'Folder';
+
+  @override
+  String get autoBackupInApp => 'W aplikacji';
+
+  @override
+  String get autoBackupInAppHint => 'Kopie w aplikacji znikną po jej odinstalowaniu. Od czasu do czasu udostępnij jedną, aby zachować ją gdzie indziej.';
+
+  @override
+  String get autoBackupChooseFolder => 'Wybierz folder';
+
+  @override
+  String get autoBackupUseApp => 'Przechowuj w aplikacji';
+
+  @override
+  String get autoBackupLast => 'Ostatnia kopia';
+
+  @override
+  String get autoBackupNow => 'Utwórz kopię teraz';
+
+  @override
+  String get autoBackupRunning => 'Tworzenie kopii...';
+
+  @override
+  String get autoBackupDone => 'Kopia zapisana.';
+
+  @override
+  String get autoBackupFailed => 'Nie udało się zapisać kopii. Starsze kopie nadal są dostępne.';
+
+  @override
+  String get autoBackupNoSpace => 'Za mało miejsca na kopię. Zwolnij trochę i spróbuj ponownie.';
+
+  @override
+  String get autoBackupNoFolder => 'Aplikacja nie może zapisywać w tym folderze. Wybierz inny.';
+
+  @override
+  String get autoBackupList => 'Zapisane kopie';
+
+  @override
+  String get autoBackupRestoreTitle => 'Przywrócić tę kopię?';
+
+  @override
+  String get autoBackupRestoreBody => 'Brakujące przepisy zostaną dodane. Przepisy, które są tu nowsze, pozostaną bez zmian. Nic nie zostanie usunięte.';
+
+  @override
+  String get safetyCopiesTitle => 'Kopie bezpieczeństwa';
+
+  @override
+  String get safetyCopiesDetail => 'Wróć do stanu sprzed aktualizacji, przywracania lub kasowania';
+
+  @override
+  String get safetyCopiesEmpty => 'Nie ma jeszcze kopii. Aplikacja sama tworzy ją przed aktualizacją, przywracaniem lub kasowaniem i zachowuje trzy ostatnie.';
+
+  @override
+  String get safetyCopyUpgrade => 'Przed aktualizacją aplikacji';
+
+  @override
+  String get safetyCopyRestore => 'Przed przywracaniem';
+
+  @override
+  String get safetyCopyReset => 'Przed usunięciem danych lokalnych';
+
+  @override
+  String get safetyCopyGoBack => 'Przed powrotem do kopii';
+
+  @override
+  String get safetyCopyUse => 'Wróć';
+
+  @override
+  String get safetyCopyUseTitle => 'Wrócić do tej kopii?';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return 'Twoje przepisy wrócą do stanu z $date. Obecny stan też zostanie zachowany jako kopia, więc możesz to cofnąć.';
+  }
+
+  @override
+  String get safetyCopyUsed => 'Gotowe. Twoje przepisy wróciły.';
+
+  @override
+  String get safetyCopyFailed => 'Nie udało się użyć tej kopii. Nic nie zostało zmienione.';
+
+  @override
+  String get trashRecipesHeading => 'Przepisy';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return 'Usunąć na zawsze „$name” i wszystkie zawarte przepisy? Tego nie można cofnąć.';
+  }
+
+  @override
+  String get resetSaving => 'Najpierw zapisuję wszystko w chmurze...';
+
+  @override
+  String get resetNotSaved => 'Nie wszystko udało się zapisać w chmurze. To, co jest tylko na tym urządzeniu, zostałoby utracone.';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nie udało się przywrócić $count zdjęć.',
+      one: 'Nie udało się przywrócić 1 zdjęcia.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => 'Na tym urządzeniu jest za mało miejsca, więc nic nie zaimportowano. Zwolnij trochę i spróbuj ponownie.';
+
+  @override
+  String get restoreAlreadyHere => 'Wszystko z tej kopii zapasowej już tu jest.';
 }

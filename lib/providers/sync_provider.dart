@@ -238,7 +238,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   /// Run a sync if the user is eligible (signed in + cloud sync tier).
   /// Returns the result for callers that need it.
-  Future<SyncResult> sync({bool fullSync = false}) async {
+  /// With [retryRefused] it also tries again what the server refused before.
+  Future<SyncResult> sync({bool fullSync = false, bool retryRefused = false}) async {
     if (!_isSignedIn) {
       state = state.copyWith(
         status: SyncStatus.error,
@@ -258,7 +259,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
 
     state = state.copyWith(status: SyncStatus.syncing, error: null);
-    final result = await _service.sync(fullSync: fullSync);
+    final result = retryRefused ? await _service.syncNow() : await _service.sync(fullSync: fullSync);
     _apply(result);
     _syncCollab();
     return result;

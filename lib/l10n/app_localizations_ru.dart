@@ -15126,4 +15126,239 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingItemNote => 'Заметка';
+
+  @override
+  String get sessionEndedMessage => 'Войдите снова, чтобы синхронизация продолжалась.';
+
+  @override
+  String get signOutEverywhere => 'Выйти на всех устройствах';
+
+  @override
+  String get signOutEverywhereBody => 'Будет выполнен выход на всех других телефонах, планшетах и компьютерах с вашим аккаунтом. На этом устройстве вы останетесь в аккаунте.';
+
+  @override
+  String get signOutEverywhereDone => 'На всех других ваших устройствах выполнен выход.';
+
+  @override
+  String get signOutEverywhereFailed => 'Не получилось. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get accountSwitchTitle => 'Чьи это рецепты?';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'На этом устройстве $count рецептов из другого аккаунта.',
+      few: 'На этом устройстве $count рецепта из другого аккаунта.',
+      one: 'На этом устройстве $count рецепт из другого аккаунта.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => 'Добавить эти рецепты в этот аккаунт';
+
+  @override
+  String get accountSwitchAddDetail => 'Они станут частью ваших рецептов и будут синхронизироваться с другими устройствами.';
+
+  @override
+  String get accountSwitchSeparate => 'Хранить отдельно';
+
+  @override
+  String get accountSwitchSeparateDetail => 'У вас будет здесь своя библиотека. Ничего не удаляется: другие рецепты вернутся, когда их аккаунт войдёт снова.';
+
+  @override
+  String get syncStatusTitle => 'Состояние синхронизации';
+
+  @override
+  String get syncStatusDetail => 'Посмотрите, что сохранено в облаке, а что нет';
+
+  @override
+  String get syncStatusLast => 'Последняя синхронизация';
+
+  @override
+  String get syncStatusNever => 'Ещё не было';
+
+  @override
+  String get syncStatusAllGood => 'Всё сохранено в облаке.';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync выключен. Ваши рецепты есть только на этом устройстве.';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фото ещё не в облаке',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => 'Не удалось синхронизировать';
+
+  @override
+  String get syncRefusedIntro => 'Пока это есть только на этом устройстве. Всё остальное продолжает синхронизироваться.';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return 'Слишком длинно: $field. Сократите, и синхронизация пройдёт.';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return 'Здесь что-то не так: $field. Проверьте и сохраните рецепт ещё раз.';
+  }
+
+  @override
+  String get syncRefusedTooLarge => 'Этот рецепт слишком большой для синхронизации. Сократите его или разделите на два.';
+
+  @override
+  String get syncRefusedOther => 'Сервер не принял этот рецепт. Откройте его, проверьте и сохраните ещё раз.';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не принято ещё $count элементов, например покупки или запланированные блюда',
+      few: 'Не приняты ещё $count элемента, например покупки или запланированные блюда',
+      one: 'Не принят ещё $count элемент, например покупка или запланированное блюдо',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => 'Автоматические резервные копии';
+
+  @override
+  String get autoBackupDetail => 'Полная копия ваших рецептов и фото, сохраняется сама';
+
+  @override
+  String get autoBackupHowOften => 'Как часто';
+
+  @override
+  String get autoBackupDaily => 'Каждый день';
+
+  @override
+  String get autoBackupWeekly => 'Каждую неделю';
+
+  @override
+  String get autoBackupKeep => 'Сколько копий хранить';
+
+  @override
+  String get autoBackupFolder => 'Папка';
+
+  @override
+  String get autoBackupInApp => 'В приложении';
+
+  @override
+  String get autoBackupInAppHint => 'Копии в приложении исчезнут при его удалении. Время от времени отправляйте одну из них, чтобы хранить в другом месте.';
+
+  @override
+  String get autoBackupChooseFolder => 'Выбрать папку';
+
+  @override
+  String get autoBackupUseApp => 'Хранить в приложении';
+
+  @override
+  String get autoBackupLast => 'Последняя копия';
+
+  @override
+  String get autoBackupNow => 'Создать копию сейчас';
+
+  @override
+  String get autoBackupRunning => 'Создание копии...';
+
+  @override
+  String get autoBackupDone => 'Копия сохранена.';
+
+  @override
+  String get autoBackupFailed => 'Не удалось сохранить копию. Прежние копии на месте.';
+
+  @override
+  String get autoBackupNoSpace => 'Недостаточно места для копии. Освободите место и попробуйте ещё раз.';
+
+  @override
+  String get autoBackupNoFolder => 'Приложение не может сохранять в эту папку. Выберите другую.';
+
+  @override
+  String get autoBackupList => 'Сохранённые копии';
+
+  @override
+  String get autoBackupRestoreTitle => 'Восстановить эту копию?';
+
+  @override
+  String get autoBackupRestoreBody => 'Рецепты, которых здесь нет, будут добавлены. Те, что здесь новее, останутся как есть. Ничего не удаляется.';
+
+  @override
+  String get safetyCopiesTitle => 'Страховочные копии';
+
+  @override
+  String get safetyCopiesDetail => 'Вернуться к состоянию до обновления, восстановления или сброса';
+
+  @override
+  String get safetyCopiesEmpty => 'Пока копий нет. Приложение само создаёт их перед обновлением, восстановлением или сбросом и хранит последние три.';
+
+  @override
+  String get safetyCopyUpgrade => 'Перед обновлением приложения';
+
+  @override
+  String get safetyCopyRestore => 'Перед восстановлением';
+
+  @override
+  String get safetyCopyReset => 'Перед удалением данных с устройства';
+
+  @override
+  String get safetyCopyGoBack => 'Перед возвратом к копии';
+
+  @override
+  String get safetyCopyUse => 'Вернуться';
+
+  @override
+  String get safetyCopyUseTitle => 'Вернуться к этой копии?';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return 'Рецепты вернутся к состоянию на $date. Нынешнее состояние тоже сохранится как копия, так что это можно отменить.';
+  }
+
+  @override
+  String get safetyCopyUsed => 'Готово. Ваши рецепты вернулись.';
+
+  @override
+  String get safetyCopyFailed => 'Не удалось использовать эту копию. Ничего не изменилось.';
+
+  @override
+  String get trashRecipesHeading => 'Рецепты';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return 'Удалить «$name» и все рецепты в нём навсегда? Это нельзя отменить.';
+  }
+
+  @override
+  String get resetSaving => 'Сначала сохраняем всё в облаке...';
+
+  @override
+  String get resetNotSaved => 'Не всё удалось сохранить в облаке. То, что есть только на этом устройстве, пропадёт.';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не удалось восстановить $count фото.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => 'На устройстве недостаточно места, поэтому ничего не импортировано. Освободите место и попробуйте ещё раз.';
+
+  @override
+  String get restoreAlreadyHere => 'Всё из этой резервной копии уже есть здесь.';
 }

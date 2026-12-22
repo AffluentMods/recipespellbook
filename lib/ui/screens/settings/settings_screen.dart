@@ -6,8 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/ui/screens/settings/pantry_screen.dart';
+import 'package:recipespellbook/ui/screens/settings/auto_backup_screen.dart';
+import 'package:recipespellbook/ui/screens/settings/safety_copies_screen.dart';
+import 'package:recipespellbook/ui/screens/settings/sync_status_screen.dart';
 import '../../../data/app_enums.dart';
 import '../../../database/database.dart';
+import '../../../database/safety_copies.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 // TODO: Kitchen Buddy hidden for now
@@ -25,12 +29,13 @@ import '../../../providers/settings_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/auto_backup_service.dart';
+import '../../../services/local_reset.dart';
 import '../../../services/device_data_wiper.dart';
 import '../../../services/export_import_service.dart';
 import '../../../services/share_file.dart';
 import '../../../services/family_service.dart';
 import '../../../services/onboarding_service.dart';
-import '../../../services/sync_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/backup_restore.dart';
 import '../../../services/feature_gate.dart' show SubscriptionTierL10n;
@@ -304,6 +309,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: l10n.settingsImportSubtitle,
               chevron: false,
               onTap: () => _showImportOptions(context, ref),
+            ),
+          if (ref.watch(authProvider).isSignedIn && _m(l10n.syncStatusTitle, 'cloud sync photos'))
+            TouchRow(
+              icon: Icons.cloud_sync_outlined,
+              title: l10n.syncStatusTitle,
+              subtitle: l10n.syncStatusDetail,
+              onTap: () => _open(const SyncStatusScreen(), route: syncStatusPath),
+            ),
+          if (!kIsWeb && _m(l10n.autoBackupTitle, 'backup restore folder daily weekly'))
+            TouchRow(
+              icon: Icons.backup_outlined,
+              title: l10n.autoBackupTitle,
+              subtitle: l10n.autoBackupDetail,
+              onTap: () => _open(const AutoBackupScreen(), route: autoBackupPath),
+            ),
+          if (!kIsWeb && _m(l10n.safetyCopiesTitle, 'backup restore undo update'))
+            TouchRow(
+              icon: Icons.history_rounded,
+              title: l10n.safetyCopiesTitle,
+              subtitle: l10n.safetyCopiesDetail,
+              onTap: () => _open(const SafetyCopiesScreen(), route: safetyCopiesPath),
             ),
           if (_m(l10n.transferTitle, 'transfer move new device phone'))
             TouchRow(
@@ -893,21 +919,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   /// Local data deletion.
-  /// - With cloud sync: simple type-DELETE (data recoverable from cloud).
-  /// - Without cloud sync (free tier): double-checkbox warning first,
-  ///   because this is ALL their data with no way to get it back.
-  void _showLocalResetConfirmation(BuildContext context, WidgetRef ref) {
-    final hasCloud = ref.read(subscriptionProvider).hasCloudSync;
-    if (hasCloud) {
-      _showTypeDeleteConfirmation(context, ref, _ResetScope.local);
-    } else {
-      _showLocalNoCloudWarning(context, ref);
-    }
+  /// - With cloud sync: everything is synced first, then a simple type-DELETE
+  ///   (data recoverable from cloud).
+  /// - Without cloud sync (free tier), or when not all of it could be synced:
+  ///   double-checkbox warning first, because there is no way to get it back.
+  Future<void> _showLocalResetConfirmation(BuildContext context, WidgetRef ref) async {
+    if (!ref.read(subscriptionProvider).hasCloudSync) return _showLocalNoCloudWarning(context, ref);
+    final l10n = AppLocalizations.of(context)!;
+    AppSnackbar.loading(context, l10n.resetSaving);
+    final saved = await LocalReset.saveToCloud();
+    if (!context.mounted) return;
+    AppSnackbar.dismiss(context);
+    saved
+        ? _showTypeDeleteConfirmation(context, ref, _ResetScope.local)
+        : _showLocalNoCloudWarning(context, ref, notSaved: true);
   }
 
   /// Free-tier local delete — SCREEN 1: Checkbox acknowledgments.
   /// Without cloud sync this deletes everything with no recovery.
-  void _showLocalNoCloudWarning(BuildContext context, WidgetRef ref) {
+  void _showLocalNoCloudWarning(BuildContext context, WidgetRef ref, {bool notSaved = false}) {
     final l10n = AppLocalizations.of(context)!;
     final check1 = ValueNotifier(false);
     final check2 = ValueNotifier(false);
@@ -922,7 +952,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 6),
           _DeleteBullet(icon: Icons.settings, text: l10n.allDataWarningSettings),
           const SizedBox(height: 6),
-          _DeleteBullet(icon: Icons.cloud_off, text: l10n.localNoCloudWarning),
+          _DeleteBullet(icon: Icons.cloud_off, text: notSaved ? l10n.resetNotSaved : l10n.localNoCloudWarning),
           const SizedBox(height: 20),
           ValueListenableBuilder<bool>(valueListenable: check1, builder: (_, v, __) =>
             CheckboxListTile(
@@ -1087,8 +1117,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // running app holds (the web build does not restart).
         await settingsNotifier?.resetToDefaults();
       } else {
-        await db.deleteLocalRecipeData();
-        await SyncService.instance.clearLastSyncAt();
+        await LocalReset.deleteRecipes(db);
       }
     } catch (e) {
       // The wipe runs in a transaction — an exception means it ROLLED
@@ -1141,7 +1170,15 @@ Future<bool> deleteAccountThenData(AppDatabase db, {String? documentsDir, bool? 
   final photos = await DeviceDataWiper.photoPaths(db);
   // Throws (and rolls back) before anything else is touched.
   await db.deleteAllUserData();
-  await DeviceDataWiper.wipe(photoPaths: photos, documentsDir: documentsDir, sharedDocuments: sharedDocuments);
+  // The copies of what was just deleted. Libraries of other accounts stay.
+  try {
+    await SafetyCopies.deleteAll();
+    await AutoBackupService.instance.deleteInApp();
+  } catch (e) {
+    debugPrint('[Wipe] Copies and backups: $e');
+  }
+  final keep = kIsWeb ? const <String>{} : await SafetyCopies.photoPathsElsewhere();
+  await DeviceDataWiper.wipe(photoPaths: photos, keep: keep, documentsDir: documentsDir, sharedDocuments: sharedDocuments);
   return true;
 }
 

@@ -14684,4 +14684,235 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shoppingItemNote => 'メモ';
+
+  @override
+  String get sessionEndedMessage => '同期を続けるには、もう一度サインインしてください。';
+
+  @override
+  String get signOutEverywhere => 'すべての端末からサインアウト';
+
+  @override
+  String get signOutEverywhereBody => 'このアカウントを使っているほかのスマートフォン、タブレット、パソコンがすべてサインアウトされます。この端末はサインインしたままです。';
+
+  @override
+  String get signOutEverywhereDone => 'ほかの端末をすべてサインアウトしました。';
+
+  @override
+  String get signOutEverywhereFailed => 'うまくいきませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get accountSwitchTitle => 'これはどなたのレシピですか？';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この端末には別のアカウントのレシピが $count 件あります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => 'このアカウントにレシピを追加する';
+
+  @override
+  String get accountSwitchAddDetail => 'ご自分のレシピに加わり、ほかの端末とも同期されます。';
+
+  @override
+  String get accountSwitchSeparate => '別々にしておく';
+
+  @override
+  String get accountSwitchSeparateDetail => 'この端末にご自分専用のライブラリができます。何も削除されません。ほかのレシピは、そのアカウントでサインインすると戻ります。';
+
+  @override
+  String get syncStatusTitle => '同期の状態';
+
+  @override
+  String get syncStatusDetail => 'クラウドに保存済みのものとまだのものを確認できます';
+
+  @override
+  String get syncStatusLast => '最後の同期';
+
+  @override
+  String get syncStatusNever => 'まだありません';
+
+  @override
+  String get syncStatusAllGood => 'すべてクラウドに保存されています。';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync はオフです。レシピはこの端末にだけあります。';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'まだクラウドにない写真が $count 枚あります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => '同期できなかったもの';
+
+  @override
+  String get syncRefusedIntro => 'これらは今のところこの端末にだけあります。ほかのものは同期が続いています。';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return '長すぎます：$field。短くすると同期されます。';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return '問題のある箇所：$field。確認して、レシピをもう一度保存してください。';
+  }
+
+  @override
+  String get syncRefusedTooLarge => 'このレシピは大きすぎて同期できません。短くするか、2 つに分けてください。';
+
+  @override
+  String get syncRefusedOther => 'サーバーがこのレシピを受け付けませんでした。開いて確認し、もう一度保存してください。';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '買い物の品目や献立など、ほかの $count 件が受け付けられませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => '自動バックアップ';
+
+  @override
+  String get autoBackupDetail => 'レシピと写真をまるごと自動で保存します';
+
+  @override
+  String get autoBackupHowOften => '頻度';
+
+  @override
+  String get autoBackupDaily => '毎日';
+
+  @override
+  String get autoBackupWeekly => '毎週';
+
+  @override
+  String get autoBackupKeep => '残しておくバックアップの数';
+
+  @override
+  String get autoBackupFolder => 'フォルダー';
+
+  @override
+  String get autoBackupInApp => 'アプリの中';
+
+  @override
+  String get autoBackupInAppHint => 'アプリの中のバックアップは、アプリを削除すると失われます。ときどき共有して、別の場所にも保存してください。';
+
+  @override
+  String get autoBackupChooseFolder => 'フォルダーを選ぶ';
+
+  @override
+  String get autoBackupUseApp => 'アプリの中に保存する';
+
+  @override
+  String get autoBackupLast => '最後のバックアップ';
+
+  @override
+  String get autoBackupNow => '今すぐバックアップ';
+
+  @override
+  String get autoBackupRunning => 'バックアップ中...';
+
+  @override
+  String get autoBackupDone => 'バックアップを保存しました。';
+
+  @override
+  String get autoBackupFailed => 'バックアップを保存できませんでした。以前のバックアップは残っています。';
+
+  @override
+  String get autoBackupNoSpace => 'バックアップの空き容量が足りません。容量を空けて、もう一度お試しください。';
+
+  @override
+  String get autoBackupNoFolder => 'このフォルダーには保存できません。別のフォルダーを選んでください。';
+
+  @override
+  String get autoBackupList => '保存済みのバックアップ';
+
+  @override
+  String get autoBackupRestoreTitle => 'このバックアップを復元しますか？';
+
+  @override
+  String get autoBackupRestoreBody => 'ここにないレシピが追加されます。ここにあるほうが新しいレシピはそのままです。何も削除されません。';
+
+  @override
+  String get safetyCopiesTitle => '安全コピー';
+
+  @override
+  String get safetyCopiesDetail => '更新、復元、リセットの前の状態に戻せます';
+
+  @override
+  String get safetyCopiesEmpty => '安全コピーはまだありません。更新、復元、リセットの前にアプリが自動で作り、最新の 3 つを残します。';
+
+  @override
+  String get safetyCopyUpgrade => 'アプリの更新前';
+
+  @override
+  String get safetyCopyRestore => '復元の前';
+
+  @override
+  String get safetyCopyReset => '端末のデータを削除する前';
+
+  @override
+  String get safetyCopyGoBack => 'コピーに戻す前';
+
+  @override
+  String get safetyCopyUse => '戻す';
+
+  @override
+  String get safetyCopyUseTitle => 'このコピーに戻しますか？';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return 'レシピが $date の状態に戻ります。今の状態もコピーとして残るので、元に戻せます。';
+  }
+
+  @override
+  String get safetyCopyUsed => '完了しました。レシピが戻りました。';
+
+  @override
+  String get safetyCopyFailed => 'このコピーは使えませんでした。何も変更されていません。';
+
+  @override
+  String get trashRecipesHeading => 'レシピ';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return '「$name」と中のレシピをすべて完全に削除しますか？元に戻せません。';
+  }
+
+  @override
+  String get resetSaving => '先にすべてをクラウドに保存しています...';
+
+  @override
+  String get resetNotSaved => 'すべてをクラウドに保存できませんでした。この端末にだけあるものは失われます。';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真 $count 枚を復元できませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => 'この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。';
+
+  @override
+  String get restoreAlreadyHere => 'このバックアップの内容はすべて取り込み済みです。';
 }

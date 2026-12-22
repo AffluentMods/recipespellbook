@@ -83,7 +83,9 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => currentSchema;
+
+  static const currentSchema = 15;
 
 
   // Accessors for DAOs
@@ -115,6 +117,8 @@ class AppDatabase extends _$AppDatabase {
       beforeOpen: (details) async {
         await SyncJournal.ensureTables(this);
       },
+      // Every step is safe to run again: the app can be closed halfway and
+      // the new version is only recorded at the end.
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
           // RecipeLinks now includes ingredientId in primary key (per-ingredient linking)
@@ -127,9 +131,7 @@ class AppDatabase extends _$AppDatabase {
         } else if (from < 3) {
           // Only ALTER if the table wasn't just recreated above (v1→v3 already has scale)
           // Add scale column to recipe_links (default 1.0)
-          await customStatement(
-            'ALTER TABLE recipe_links ADD COLUMN scale REAL NOT NULL DEFAULT 1.0',
-          );
+          await _addColumn('recipe_links', 'scale REAL NOT NULL DEFAULT 1.0');
           // Update default links with proper scale values
           await _updateDefaultLinkScales();
         }
@@ -140,9 +142,7 @@ class AppDatabase extends _$AppDatabase {
             'tags', 'shopping_categories', 'shopping_lists', 'shopping_list_items', 'meal_plans',
           ];
           for (final table in tables) {
-            await customStatement(
-              'ALTER TABLE $table ADD COLUMN deleted_at INTEGER',
-            );
+            await _addColumn(table, 'deleted_at INTEGER');
           }
         }
         if (from < 5) {
@@ -151,32 +151,24 @@ class AppDatabase extends _$AppDatabase {
         if (from < 6) {
           // Section headers inside instructions: a step with notes == '__header__'
           // is a divider whose `instruction` holds the section title.
-          await customStatement(
-            'ALTER TABLE steps ADD COLUMN notes TEXT',
-          );
+          await _addColumn('steps', 'notes TEXT');
         }
         if (from < 7) {
           // Live cookbook collaboration: cookbooks pulled in via a share carry
           // the owner's user id so they're excluded from the owner-only sync push.
-          await customStatement(
-            'ALTER TABLE cookbooks ADD COLUMN shared_owner_id TEXT',
-          );
+          await _addColumn('cookbooks', 'shared_owner_id TEXT');
         }
         if (from < 8) {
           // Per-meal card colour override on the planner (nullable = meal-type
           // default). Stores a palette key, not a raw colour.
-          await customStatement(
-            'ALTER TABLE meal_plans ADD COLUMN card_color TEXT',
-          );
+          await _addColumn('meal_plans', 'card_color TEXT');
         }
         if (from < 9) {
           // Local-first images: image_path renders locally; the cloud copy
           // lives in image_server_path (sync-only). Seed the new column from
           // rows whose image_path is server-shaped ("userId/hash.ext" —
           // exactly one slash, not an absolute or Windows path).
-          await customStatement(
-            'ALTER TABLE recipes ADD COLUMN image_server_path TEXT',
-          );
+          await _addColumn('recipes', 'image_server_path TEXT');
           await customStatement(
             "UPDATE recipes SET image_server_path = image_path "
             "WHERE image_path IS NOT NULL "
@@ -189,9 +181,7 @@ class AppDatabase extends _$AppDatabase {
         if (from < 11) {
           // Cookbook covers join the local-first split. Seeded the same way
           // as recipes: only a server-shaped image_path is a cloud copy.
-          await customStatement(
-            'ALTER TABLE cookbooks ADD COLUMN image_server_path TEXT',
-          );
+          await _addColumn('cookbooks', 'image_server_path TEXT');
           await customStatement(
             "UPDATE cookbooks SET image_server_path = image_path "
             "WHERE image_path IS NOT NULL "
@@ -206,9 +196,7 @@ class AppDatabase extends _$AppDatabase {
           // cloud copy (sync-only) in image_server_path. No seed needed —
           // step images were never uploaded before, so no server-shaped
           // step paths exist.
-          await customStatement(
-            'ALTER TABLE steps ADD COLUMN image_server_path TEXT',
-          );
+          await _addColumn('steps', 'image_server_path TEXT');
         }
         if (from < 12) {
           await _addPlannedServings(m);
@@ -252,6 +240,16 @@ class AppDatabase extends _$AppDatabase {
         }
       },
     );
+  }
+
+  /// Adds a column unless the table has it already (or does not exist).
+  /// [definition] starts with the column's name.
+  Future<void> _addColumn(String table, String definition) async {
+    final columns = await customSelect("PRAGMA table_info('$table')").get();
+    if (columns.isEmpty) return;
+    final name = definition.split(' ').first;
+    if (columns.any((c) => c.read<String>('name') == name)) return;
+    await customStatement('ALTER TABLE $table ADD COLUMN $definition');
   }
 
   /// Creates all secondary indexes (idempotent; checks table existence so
@@ -408,6 +406,7 @@ class AppDatabase extends _$AppDatabase {
       await delete(customCategories).go();
       await delete(shoppingCategories).go();
       await delete(userIngredientMappings).go();
+      await delete(userDocs).go();
       // Note: UsdaFoods + IngredientUsdaMappings are reference data — keep them
 
       // Re-seed defaults so the app isn't empty
@@ -507,4 +506,4 @@ class AppDatabase extends _$AppDatabase {
   }
 }
 
-QueryExecutor _openConnection() => openConnection();
+QueryExecutor _openConnection() => openConnection(AppDatabase.currentSchema);

@@ -34,9 +34,11 @@ class CustomTaxonomyDao extends DatabaseAccessor<AppDatabase> with _$CustomTaxon
   }
 
   /// Insert a new custom course
-  Future<void> insertCustomCourse(CustomCoursesCompanion course) {
-    return into(customCourses).insert(course);
-  }
+  Future<void> insertCustomCourse(CustomCoursesCompanion course) => transaction(() async {
+        await into(customCourses).insert(course);
+        await SyncJournal.touchPutBack(attachedDatabase, SyncJournal.customCourses, course.id.value,
+            again: course.createdAt.present);
+      });
 
   /// Update a custom course
   Future<void> updateCustomCourse(String id, CustomCoursesCompanion data) async {
@@ -83,9 +85,11 @@ class CustomTaxonomyDao extends DatabaseAccessor<AppDatabase> with _$CustomTaxon
   }
 
   /// Insert a new custom category
-  Future<void> insertCustomCategory(CustomCategoriesCompanion category) {
-    return into(customCategories).insert(category);
-  }
+  Future<void> insertCustomCategory(CustomCategoriesCompanion category) => transaction(() async {
+        await into(customCategories).insert(category);
+        await SyncJournal.touchPutBack(attachedDatabase, SyncJournal.customCategories, category.id.value,
+            again: category.createdAt.present);
+      });
 
   /// Update a custom category
   Future<void> updateCustomCategory(String id, CustomCategoriesCompanion data) async {

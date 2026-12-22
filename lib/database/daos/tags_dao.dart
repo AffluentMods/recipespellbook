@@ -34,9 +34,11 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
   }
 
   /// Insert a new tag
-  Future<int> insertTag(TagsCompanion tag) {
-    return into(tags).insert(tag);
-  }
+  Future<int> insertTag(TagsCompanion tag) => transaction(() async {
+        final row = await into(tags).insert(tag);
+        await SyncJournal.touchPutBack(attachedDatabase, SyncJournal.tags, tag.id.value, again: tag.createdAt.present);
+        return row;
+      });
 
   /// Update a tag
   Future<bool> updateTag(Tag tag) async {
@@ -243,6 +245,8 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
         ),
         mode: InsertMode.insertOrIgnore,
       );
+      // Asked for again after they were deleted: here to stay.
+      if (!install) await SyncJournal.touchPutBack(attachedDatabase, SyncJournal.tags, id, again: true);
     }
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../utils/platform_utils.dart' show isDesktop, isIOS, isWeb;
 import 'desktop_google_auth.dart'
@@ -31,6 +32,9 @@ enum AuthError {
 
   /// The account could not be deleted.
   deleteFailed,
+
+  /// The server no longer accepts the saved sign-in: sign in again.
+  sessionEnded,
 }
 
 /// User model returned from the API after auth.
@@ -247,6 +251,7 @@ class AuthService {
   /// server, a server error, a rate limit, or storage that cannot be read
   /// keeps it for the next start.
   Future<AuthState> initialize() async {
+    _freshEnd = false;
     String? jwt;
     String? userJson;
     try {
@@ -258,7 +263,7 @@ class AuthService {
       debugPrint('[Auth] Could not read the saved session: $e');
       return const AuthState.initial();
     }
-    if (jwt == null) return const AuthState.initial();
+    if (jwt == null) return await _sessionHasEnded() ? _endedState : const AuthState.initial();
 
     AuthUser? savedUser;
     if (userJson != null) {
@@ -270,7 +275,12 @@ class AuthService {
     }
 
     // Validate the JWT is still good by calling the API
-    final result = await _refreshUser(jwt, knownRole: savedUser?.role);
+    var result = await _refreshUser(jwt, knownRole: savedUser?.role);
+    if (result.rejected) {
+      // An older server also says so when it has trouble of its own.
+      await Future<void>.delayed(confirmAfter);
+      result = await _refreshUser(jwt, knownRole: savedUser?.role);
+    }
     final user = result.user;
     if (user != null) {
       // Server confirmed the JWT is valid: use the refreshed user data (and any renewed token).
@@ -286,8 +296,8 @@ class AuthService {
 
     if (result.rejected) {
       // The server says the token is expired or revoked.
-      await _clearStorage();
-      return const AuthState.initial();
+      await _endSession();
+      return _endedState;
     }
 
     // Offline, or the server could not answer: keep the saved session.
@@ -296,6 +306,74 @@ class AuthService {
     _currentJwt = jwt;
     _currentUser = savedUser;
     return AuthState(user: savedUser, jwt: jwt);
+  }
+
+  // ── The server ended the session ──
+
+  static const _endedState = AuthState(error: AuthError.sessionEnded);
+  static const _endedPref = 'auth_session_ended';
+
+  /// How long after a refused sign-in it is checked once more.
+  @visibleForTesting
+  static Duration confirmAfter = const Duration(milliseconds: 1500);
+
+  /// Called when the session ends while the app runs.
+  void Function()? onSessionEnded;
+
+  /// Whether it ended in this run, so that it is announced once and not at
+  /// every start until the user signs in again.
+  bool get sessionJustEnded => _freshEnd;
+  bool _freshEnd = false;
+
+  Future<bool> _sessionHasEnded() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(_endedPref) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _noteEnded(bool ended) => _bestEffort('note how the session ended', () async {
+        final prefs = await SharedPreferences.getInstance();
+        ended ? await prefs.setBool(_endedPref, true) : await prefs.remove(_endedPref);
+      });
+
+  Future<void> _endSession() async {
+    _currentUser = null;
+    _currentJwt = null;
+    _freshEnd = true;
+    await _clearStorage();
+    await _noteEnded(true);
+  }
+
+  Future<void>? _confirming;
+
+  /// A request was answered 401. Whether that is about the sign-in is asked
+  /// at /me, twice: only then is the session over.
+  Future<void> _confirmRejected(String jwt) => _confirming ??= () async {
+        if (!(await _refreshUser(jwt)).rejected) return;
+        await Future<void>.delayed(confirmAfter);
+        if (_currentJwt != jwt || !(await _refreshUser(jwt)).rejected || _currentJwt != jwt) return;
+        await _endSession();
+        onSessionEnded?.call();
+      }()
+          .whenComplete(() => _confirming = null);
+
+  /// Ends the session on every other device. This one gets a new sign-in.
+  Future<bool> signOutEverywhere() async {
+    if (!isSignedIn) return false;
+    try {
+      final r = await post('/v1/auth/sign-out-all', const {});
+      if (r.statusCode != 200) return false;
+      final token = (jsonDecode(r.body) as Map<String, dynamic>)['token'];
+      if (token is! String || token.isEmpty) return false;
+      _currentJwt = token;
+      await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: token));
+      return true;
+    } catch (e) {
+      debugPrint('[Auth] Sign out everywhere: $e');
+      return false;
+    }
   }
 
   // ════════════════════════════════════════════
@@ -438,7 +516,9 @@ class AuthService {
 
     _currentUser = null;
     _currentJwt = null;
+    _freshEnd = false;
     await _clearStorage();
+    await _noteEnded(false);
   }
 
   // ════════════════════════════════════════════
@@ -683,7 +763,16 @@ class AuthService {
   }
 
   /// Make an authenticated HTTP request.
-  Future<http.Response> _authRequest(
+  Future<http.Response> _authRequest(String method, String path, {Map<String, dynamic>? body, Duration? timeout}) async {
+    final jwt = _currentJwt;
+    final response = await _send(method, path, body: body, timeout: timeout);
+    if (response.statusCode == 401 && jwt != null && jwt == _currentJwt && response.body.trimLeft().startsWith('{')) {
+      unawaited(_confirmRejected(jwt));
+    }
+    return response;
+  }
+
+  Future<http.Response> _send(
       String method,
       String path, {
         Map<String, dynamic>? body,
@@ -723,6 +812,8 @@ class AuthService {
   /// refuses (a macOS prompt that was denied, a locked Linux keyring) the
   /// user stays signed in for this run and signs in again next time.
   Future<void> _persistSession(String jwt, AuthUser user, String provider) async {
+    _freshEnd = false;
+    await _noteEnded(false);
     await _bestEffort('save the token', () => _storage.write(key: _keyJwt, value: jwt));
     await _bestEffort('save the account', () => _saveUser(user));
     await _bestEffort('save the provider', () => _storage.write(key: _keyProvider, value: provider));

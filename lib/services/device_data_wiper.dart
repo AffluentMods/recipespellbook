@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/database.dart';
+import '../database/library_files.dart';
+import '../models/recipe_extras.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../utils/platform_utils.dart';
 import 'auth_service.dart';
@@ -29,15 +31,28 @@ class DeviceDataWiper {
   static const appImageFolders = ['book_scan', 'community', 'imported', 'imported_pdf', 'transferred', 'steps'];
 
   /// Photos the app saves straight into `<documents>/images`.
-  static final _appImageName =
+  static final appImageName =
       RegExp(r'^(recipe|cookbook|step|cover|img)_.+\.(jpe?g|png|webp|heic|gif|bmp)$', caseSensitive: false);
 
   /// The photo paths the database points at. Read before the database is
   /// wiped: on Windows and Linux they tell the app's own photos apart.
-  static Future<Set<String>> photoPaths(AppDatabase db) async {
+  /// With [strict] one that cannot be read is an error, not left out.
+  static Future<Set<String>> photoPaths(AppDatabase db, {bool strict = false}) async {
     final paths = <String>{};
-    for (final table in ['recipes', 'steps', 'cookbooks']) {
+    for (final table in ['recipes', 'steps', 'cookbooks', 'extras_json']) {
       try {
+        if (table == 'extras_json') {
+          final rows = await (db.selectOnly(db.recipes)
+                ..addColumns([db.recipes.extrasJson])
+                ..where(db.recipes.extrasJson.isNotNull()))
+              .get();
+          for (final row in rows) {
+            for (final photo in RecipeExtras.parse(row.read(db.recipes.extrasJson)).photos) {
+              if (photo.path?.isNotEmpty ?? false) paths.add(photo.path!);
+            }
+          }
+          continue;
+        }
         final rows = await db
             .customSelect(
               'SELECT image_path AS path FROM $table WHERE image_path IS NOT NULL AND image_path != ?1',
@@ -46,6 +61,7 @@ class DeviceDataWiper {
             .get();
         paths.addAll(rows.map((r) => r.read<String>('path')));
       } catch (e) {
+        if (strict) rethrow;
         debugPrint('[Wipe] Could not read photo paths of $table: $e');
       }
     }
@@ -58,15 +74,20 @@ class DeviceDataWiper {
   /// [documentsDir] and [sharedDocuments] are for tests; by default the
   /// app's documents folder is used, which on Windows and Linux is the
   /// user's own Documents folder ([sharedDocuments]).
+  ///
+  /// [keep] are the photos of the libraries other accounts have on this
+  /// device. They stay, and so does what says whose library is whose. Null
+  /// when they could not be read: then only [photoPaths] go.
   static Future<void> wipe({
     Set<String> photoPaths = const {},
+    Set<String>? keep = const {},
     String? documentsDir,
     bool? sharedDocuments,
   }) async {
     if (supportsLocalFileSystem) {
       try {
         final docs = documentsDir ?? (await getApplicationDocumentsDirectory()).path;
-        await _wipePhotos(docs, photoPaths, shared: sharedDocuments ?? (isWindows || isLinux));
+        await _wipePhotos(docs, photoPaths, keep, shared: sharedDocuments ?? (isWindows || isLinux));
       } catch (e) {
         debugPrint('[Wipe] Photos: $e');
       }
@@ -91,7 +112,9 @@ class DeviceDataWiper {
     }
 
     try {
+      final putBack = await LibraryFiles.keepAcrossWipe();
       await (await SharedPreferences.getInstance()).clear();
+      await putBack();
     } catch (e) {
       debugPrint('[Wipe] Preferences: $e');
     }
@@ -118,7 +141,31 @@ class DeviceDataWiper {
     }
   }
 
-  static Future<void> _wipePhotos(String docs, Set<String> referenced, {required bool shared}) async {
+  static Future<void> _wipePhotos(String docs, Set<String> referenced, Set<String>? keep,
+      {required bool shared}) async {
+    if (keep == null || keep.isNotEmpty) {
+      // By name, as the folder in front can be an older one (iOS).
+      String nameOf(String path) => path.split(RegExp(r'[/\\]')).last;
+      final kept = {for (final path in keep ?? const <String>{}) nameOf(path)};
+      final images = p.join(docs, 'images');
+      final files = [
+        for (final path in referenced)
+          if (p.isWithin(docs, path)) File(path),
+        if (keep != null)
+          for (final folder in [
+            images,
+            for (final f in appImageFolders) p.join(images, f),
+            p.join(docs, ImportedRecipeSaver.imageFolder),
+          ])
+            if (Directory(folder).existsSync())
+              for (final entry in Directory(folder).listSync())
+                if (entry is File && (folder != images || appImageName.hasMatch(p.basename(entry.path)))) entry,
+      ];
+      for (final file in files) {
+        if (!kept.contains(nameOf(file.path))) await _delete(file);
+      }
+      return;
+    }
     await _delete(Directory(p.join(docs, ImportedRecipeSaver.imageFolder)));
     final images = Directory(p.join(docs, 'images'));
     if (!shared) {
@@ -137,7 +184,7 @@ class DeviceDataWiper {
       if (p.isWithin(images.path, path)) await _delete(File(path));
     }
     for (final entry in images.listSync()) {
-      if (entry is File && _appImageName.hasMatch(p.basename(entry.path))) await _delete(entry);
+      if (entry is File && appImageName.hasMatch(p.basename(entry.path))) await _delete(entry);
     }
     if (images.listSync().isEmpty) await _delete(images);
   }
