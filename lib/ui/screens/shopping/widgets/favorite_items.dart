@@ -58,7 +58,7 @@ class FavoriteItemControls extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.repeat_rounded),
             title: Text(l10n.shoppingRepeat),
-            trailing: RepeatChoice(favorite: favorite),
+            subtitle: RepeatChoice(favorite: favorite),
           ),
       ],
     );
@@ -77,10 +77,15 @@ class RepeatChoice extends ConsumerWidget {
     return DropdownButtonHideUnderline(
       child: DropdownButton<int>(
         value: days ?? 0,
+        // As wide as there is room for: some languages and text sizes need it.
+        isExpanded: true,
         items: [
-          DropdownMenuItem(value: 0, child: Text(l10n.shoppingRepeatNever)),
+          DropdownMenuItem(value: 0, child: Text(l10n.shoppingRepeatNever, overflow: TextOverflow.ellipsis)),
           for (final choice in {...repeatChoices, ?days}.toList()..sort())
-            DropdownMenuItem(value: choice, child: Text(l10n.shoppingRepeatEvery(choice))),
+            DropdownMenuItem(
+              value: choice,
+              child: Text(l10n.shoppingRepeatEvery(choice), overflow: TextOverflow.ellipsis),
+            ),
         ],
         onChanged: (choice) {
           if (choice == null) return;
@@ -177,11 +182,15 @@ class _FavoriteRow extends ConsumerWidget {
         child: DefaultTextStyle.merge(
           style: TextStyle(fontSize: 13, color: c.textTertiary),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.repeat_rounded, size: 15, color: c.textTertiary),
               const SizedBox(width: Space.sm),
-              RepeatChoice(favorite: favorite),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 240),
+                  child: RepeatChoice(favorite: favorite),
+                ),
+              ),
             ],
           ),
         ),
