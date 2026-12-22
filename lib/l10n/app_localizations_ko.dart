@@ -14110,4 +14110,102 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get blockedOnThisDevice => '지금은 이 기기에서만';
+
+  @override
+  String get adminOpenAndReview => '열어서 검토';
+
+  @override
+  String get adminBan => '이용 정지';
+
+  @override
+  String get adminWarn => '경고';
+
+  @override
+  String adminBanTitle(String name) {
+    return '$name 님을 이용 정지할까요?';
+  }
+
+  @override
+  String get adminBanBody => '모든 기기에서 로그아웃되고 다시 로그인할 수 없습니다. 게시한 내용은 커뮤니티에서 숨겨집니다. \'처리된 계정 신고\'에서 되돌릴 수 있습니다.';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '$name 님에게 경고할까요?';
+  }
+
+  @override
+  String get adminWarnBody => '경고를 기록하고 신고를 종료합니다. 계정과 게시한 내용은 그대로 유지됩니다.';
+
+  @override
+  String adminBanned(String name) {
+    return '$name 님을 이용 정지했습니다';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return '$name 님에 대한 경고를 기록했습니다';
+  }
+
+  @override
+  String get adminUnban => '이용 정지 해제';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name 님이 다시 로그인할 수 있습니다';
+  }
+
+  @override
+  String get adminUnbanFailed => '이용 정지를 해제하지 못했습니다. 서버가 아직 지원하지 않을 수 있습니다.';
+
+  @override
+  String get adminHandledReports => '처리된 계정 신고';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '\'$title\'을(를) 삭제할까요?';
+  }
+
+  @override
+  String get adminRemoveBody => '커뮤니티에서 모두에게 보이지 않게 됩니다. 이미 저장한 사본은 그대로 남습니다.';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '\'$title\'을(를) 게시했습니다';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '\'$title\'을(를) 삭제했습니다';
+  }
+
+  @override
+  String get adminLoadPartFailed => '일부를 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.';
+
+  @override
+  String get adminReasonNone => '사유 없음';
+
+  @override
+  String get adminReasonBadText => '허용되지 않을 수 있는 단어';
+
+  @override
+  String get adminReasonUserReport => '사용자가 신고함';
+
+  @override
+  String get adminReasonUnscanned => '사진이 자동으로 검사되지 않았습니다. 결정하기 전에 직접 확인하세요.';
+
+  @override
+  String get communityUpdateUnderReview => '저장했습니다. 변경 사항은 검토 중이며 승인되면 표시됩니다.';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString개 검토 중: $titles',
+    );
+    return '$_temp0';
+  }
 }

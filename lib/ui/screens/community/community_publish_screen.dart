@@ -481,13 +481,26 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (status == 'done') ...[
-                  Icon(Icons.check_circle, size: 64, color: theme.accentText),
+                  // Held for a look first: "Published!" would not be true.
+                  Icon(progress!.underReview ? Icons.hourglass_top_rounded : Icons.check_circle,
+                      size: 64, color: theme.accentText),
                   const SizedBox(height: 16),
-                  Text(l10n.communityPublishDone, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    progress.underReview ? l10n.communityStatusUnderReview : l10n.communityPublishDone,
+                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (progress.underReview) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _isRepublish ? l10n.communityUpdateUnderReview : l10n.communityPublishUnderReview,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   if (rejected.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(
-                      l10n.communityPublishPhotosRejected(progress!.skippedImages),
+                      l10n.communityPublishPhotosRejected(progress.skippedImages),
                       style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
@@ -504,12 +517,12 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
                     const SizedBox(height: 8),
                     _RecipeTitleList(titles: unsupported),
                   ],
-                  if ((progress?.droppedPhotos ?? 0) > 0) ...[
+                  if (progress.droppedPhotos > 0) ...[
                     // Photos the server did not keep: sent again with the
                     // next update.
                     const SizedBox(height: 12),
                     Text(
-                      l10n.communityPublishPhotosDropped(progress!.droppedPhotos),
+                      l10n.communityPublishPhotosDropped(progress.droppedPhotos),
                       style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
@@ -763,12 +776,10 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
 
     if (_isRepublish && !result.detailsSaved) {
       AppSnackbar.warning(context, l10n.communityRepublishDetailsNotSaved);
-    } else if (_isRepublish) {
+    } else if (_isRepublish && result.status != 'pending_review') {
       AppSnackbar.success(context, l10n.communityRepublishSuccess);
-    } else if (result.status == 'pending_review') {
-      // Show under-review notice if flagged
-      AppSnackbar.warning(context, l10n.communityPublishUnderReview);
     }
+    // One that is under review says so on the page itself.
   }
 }
 

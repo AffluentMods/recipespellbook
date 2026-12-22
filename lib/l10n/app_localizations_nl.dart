@@ -14265,4 +14265,103 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get blockedOnThisDevice => 'Voorlopig alleen op dit apparaat';
+
+  @override
+  String get adminOpenAndReview => 'Openen en bekijken';
+
+  @override
+  String get adminBan => 'Verbannen';
+
+  @override
+  String get adminWarn => 'Waarschuwen';
+
+  @override
+  String adminBanTitle(String name) {
+    return '$name verbannen?';
+  }
+
+  @override
+  String get adminBanBody => 'Deze persoon wordt overal uitgelogd en kan niet meer inloggen. Wat is gepubliceerd wordt verborgen in de Community. Je kunt dit ongedaan maken bij Afgehandelde accountmeldingen.';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '$name waarschuwen?';
+  }
+
+  @override
+  String get adminWarnBody => 'De melding wordt gesloten met een genoteerde waarschuwing. Het account en de publicaties blijven zoals ze zijn.';
+
+  @override
+  String adminBanned(String name) {
+    return '$name is verbannen';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return 'Waarschuwing genoteerd voor $name';
+  }
+
+  @override
+  String get adminUnban => 'Ban opheffen';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name kan weer inloggen';
+  }
+
+  @override
+  String get adminUnbanFailed => 'De ban kon niet worden opgeheven. Misschien ondersteunt de server dit nog niet.';
+
+  @override
+  String get adminHandledReports => 'Afgehandelde accountmeldingen';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '\"$title\" verwijderen?';
+  }
+
+  @override
+  String get adminRemoveBody => 'Het verdwijnt voor iedereen uit de Community. Al opgeslagen kopieën blijven bestaan.';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '\"$title\" is gepubliceerd';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '\"$title\" is verwijderd';
+  }
+
+  @override
+  String get adminLoadPartFailed => 'Een deel kon niet worden geladen. Vernieuw om het opnieuw te proberen.';
+
+  @override
+  String get adminReasonNone => 'Geen reden opgegeven';
+
+  @override
+  String get adminReasonBadText => 'Woorden die misschien niet mogen';
+
+  @override
+  String get adminReasonUserReport => 'Door iemand gemeld';
+
+  @override
+  String get adminReasonUnscanned => 'De foto\'s zijn niet automatisch gecontroleerd. Bekijk ze voordat je beslist.';
+
+  @override
+  String get communityUpdateUnderReview => 'Opgeslagen. Je wijziging wordt bekeken en verschijnt na goedkeuring.';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString worden bekeken: $titles',
+      one: '1 wordt bekeken: $titles',
+    );
+    return '$_temp0';
+  }
 }

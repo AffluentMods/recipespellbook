@@ -9092,5 +9092,150 @@
   "blockedOnThisDevice": "On this device only for now",
   "@blockedOnThisDevice": {
     "description": "Below a blocked person: the block is not saved to the account yet."
+  },
+  "adminOpenAndReview": "Open and review",
+  "@adminOpenAndReview": {
+    "description": "Moderation: button that opens what was published or the person's page."
+  },
+  "adminBan": "Ban",
+  "@adminBan": {
+    "description": "Moderation: button that bans an account."
+  },
+  "adminWarn": "Warn",
+  "@adminWarn": {
+    "description": "Moderation: button that records a warning for an account."
+  },
+  "adminBanTitle": "Ban {name}?",
+  "@adminBanTitle": {
+    "description": "Moderation: question before banning. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminBanBody": "They are signed out everywhere and cannot sign in again. What they published is hidden from the Community. You can undo this under Handled account reports.",
+  "@adminBanBody": {
+    "description": "Moderation: what a ban does."
+  },
+  "adminWarnTitle": "Warn {name}?",
+  "@adminWarnTitle": {
+    "description": "Moderation: question before recording a warning. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminWarnBody": "The report is closed with a warning on record. Their account and what they published stay as they are.",
+  "@adminWarnBody": {
+    "description": "Moderation: what a warning does."
+  },
+  "adminBanned": "{name} is banned",
+  "@adminBanned": {
+    "description": "Moderation: message after a ban. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminWarned": "Warning recorded for {name}",
+  "@adminWarned": {
+    "description": "Moderation: message after a warning. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUnban": "Lift ban",
+  "@adminUnban": {
+    "description": "Moderation: button that lifts a ban."
+  },
+  "adminUnbanned": "{name} can sign in again",
+  "@adminUnbanned": {
+    "description": "Moderation: message after a ban was lifted. name: the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUnbanFailed": "Could not lift the ban. The server may not support this yet.",
+  "@adminUnbanFailed": {
+    "description": "Moderation: lifting a ban did not go through."
+  },
+  "adminHandledReports": "Handled account reports",
+  "@adminHandledReports": {
+    "description": "Moderation: heading of the account reports that were closed."
+  },
+  "adminRemoveTitle": "Remove \"{title}\"?",
+  "@adminRemoveTitle": {
+    "description": "Moderation: question before removing a publication. title: its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRemoveBody": "It disappears from the Community for everyone. Copies people already saved stay with them.",
+  "@adminRemoveBody": {
+    "description": "Moderation: what removing a publication does."
+  },
+  "adminApprovedItem": "\"{title}\" is published",
+  "@adminApprovedItem": {
+    "description": "Moderation: message after approving. title: the publication.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRemovedItem": "\"{title}\" was removed",
+  "@adminRemovedItem": {
+    "description": "Moderation: message after removing. title: the publication.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLoadPartFailed": "Some of this could not be loaded. Refresh to try again.",
+  "@adminLoadPartFailed": {
+    "description": "Moderation: some of the lists did not load."
+  },
+  "adminReasonNone": "No reason given",
+  "@adminReasonNone": {
+    "description": "Moderation: a report without a reason."
+  },
+  "adminReasonBadText": "Words that may not be allowed",
+  "@adminReasonBadText": {
+    "description": "Moderation: why something was flagged: its words."
+  },
+  "adminReasonUserReport": "Reported by someone",
+  "@adminReasonUserReport": {
+    "description": "Moderation: why something was flagged: a person reported it."
+  },
+  "adminReasonUnscanned": "The photos were not checked automatically. Look at them before you decide.",
+  "@adminReasonUnscanned": {
+    "description": "Moderation: why something was flagged: the photo check did not run."
+  },
+  "communityUpdateUnderReview": "Saved. Your change is under review and shows once it is approved.",
+  "@communityUpdateUnderReview": {
+    "description": "After changing something you published, when the change is held until someone looked at it."
+  },
+  "publicationsUpdateAllUnderReview": "{count, plural, =1{1 is under review: {titles}} other{{count} are under review: {titles}}}",
+  "@publicationsUpdateAllUnderReview": {
+    "description": "Summary after updating all publications: how many are held for review, and their titles.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "titles": {
+        "type": "String"
+      }
+    }
   }
 }

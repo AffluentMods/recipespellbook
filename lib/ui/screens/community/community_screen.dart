@@ -159,11 +159,15 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       if (_adminTapCount >= 5) {
         _adminTapCount = 0;
         _adminTapStart = null;
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => const AdminModerationScreen(),
-        )).then((_) => _loadAdminCount());
+        _openModeration();
       }
     }
+  }
+
+  void _openModeration() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const AdminModerationScreen()))
+        .then((_) => _loadAdminCount());
   }
 
   Future<void> _loadViewMode() async {
@@ -391,6 +395,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             _saveViewMode(newMode);
           },
         ),
+        if (AdminService.instance.isAdmin)
+          ToolbarIconButton(
+            icon: Icons.shield_outlined,
+            tooltip: l10n.adminModerationPanel,
+            onPressed: _openModeration,
+          ),
         ToolbarTextButton(
           icon: Icons.inventory_2_outlined,
           label: l10n.communityMyPublications,
@@ -494,6 +504,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             tooltip: l10n.moreLabel,
             icon: Icon(Icons.more_horiz_rounded, color: context.appColors.textSecondary),
             onSelected: (value) {
+              if (value == 'admin') {
+                _openModeration();
+                return;
+              }
               if (value == 'mine') {
                 context.push('/community/my-publications').then((_) { if (mounted) _load(); });
                 return;
@@ -504,6 +518,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'mine', child: Text(l10n.communityMyPublications)),
+              if (AdminService.instance.isAdmin) PopupMenuItem(value: 'admin', child: Text(l10n.adminModerationPanel)),
               if (_browseMode == _BrowseMode.recipes)
                 PopupMenuItem(
                   value: 'view',

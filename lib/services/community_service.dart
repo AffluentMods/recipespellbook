@@ -670,6 +670,9 @@ class PublishProgress {
   final int droppedPhotos;
   final List<String> droppedRecipes;
 
+  /// With status 'done': it is held until someone looked at it.
+  final bool underReview;
+
   const PublishProgress({
     required this.status,
     this.uploadedImages = 0,
@@ -683,6 +686,7 @@ class PublishProgress {
     this.unsupportedRecipes = const [],
     this.droppedPhotos = 0,
     this.droppedRecipes = const [],
+    this.underReview = false,
   });
 
   PublishProgress copyWith({
@@ -711,6 +715,7 @@ class PublishProgress {
     unsupportedRecipes: unsupportedRecipes ?? this.unsupportedRecipes,
     droppedPhotos: droppedPhotos ?? this.droppedPhotos,
     droppedRecipes: droppedRecipes ?? this.droppedRecipes,
+    underReview: underReview,
   );
 }
 
@@ -1143,12 +1148,16 @@ class CommunityService {
   /// [replacePublicationRecipes], also telling a rate limit (429) apart:
   /// [retryAfter] is then how long until the server takes requests again.
   /// [dropped] holds the photo paths the server left out of the update.
-  Future<({bool ok, Duration? retryAfter, List<String> dropped})> replacePublicationRecipesResult(
+  /// [status] is where the publication stands now ('pending_review' when the
+  /// update is held). [clearCover] takes its public cover away; without an
+  /// [imagePath] it otherwise keeps the one it has.
+  Future<({bool ok, Duration? retryAfter, List<String> dropped, String? status})> replacePublicationRecipesResult(
     String publicationId, {
     required List<Map<String, dynamic>> recipes,
     int? imageCount,
     int? totalImageBytes,
     String? imagePath,
+    bool clearCover = false,
   }) async {
     try {
       final r = await _auth.put('/v1/community/${Uri.encodeComponent(publicationId)}/recipes', {
@@ -1156,21 +1165,34 @@ class CommunityService {
         if (imageCount != null) 'imageCount': imageCount,
         if (totalImageBytes != null) 'totalImageBytes': totalImageBytes,
         if (imagePath != null) 'imagePath': imagePath,
+        if (clearCover) 'clearCover': true,
       }, timeout: publishTimeout);
       if (r.statusCode == 200) {
-        return (ok: true, retryAfter: null, dropped: droppedImagePathsIn(r.body));
+        return (ok: true, retryAfter: null, dropped: droppedImagePathsIn(r.body), status: _statusIn(r.body));
       }
       if (r.statusCode == 429) {
         // Retry-After, else the standard RateLimit-Reset, else a minute.
         final seconds = int.tryParse(r.headers['retry-after']?.trim() ?? '') ??
             int.tryParse(r.headers['ratelimit-reset']?.trim() ?? '') ??
             60;
-        return (ok: false, retryAfter: Duration(seconds: seconds.clamp(1, 3600)), dropped: const <String>[]);
+        return (ok: false, retryAfter: Duration(seconds: seconds.clamp(1, 3600)), dropped: const <String>[], status: null);
       }
     } catch (e) {
       debugPrint('[Community] replacePublicationRecipes: $e');
     }
-    return (ok: false, retryAfter: null, dropped: const <String>[]);
+    return (ok: false, retryAfter: null, dropped: const <String>[], status: null);
+  }
+
+  /// The publication's status in an answer; null from a server that does not
+  /// say.
+  static String? _statusIn(String body) {
+    try {
+      final data = jsonDecode(body);
+      final status = data is Map ? data['status'] : null;
+      return status is String ? status : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The `droppedImagePaths` of a publish or update answer: photos the
@@ -1516,7 +1538,17 @@ class CommunityService {
   /// Update a publication's title, description and/or tags.
   /// Pass empty string for [tags] to clear all tags.
   /// Pass empty string for [description] to clear description.
-  Future<bool> updatePublication(String publicationId, {String? title, String? description, String? tags}) async {
+  Future<bool> updatePublication(String publicationId, {String? title, String? description, String? tags}) async =>
+      (await updatePublicationResult(publicationId, title: title, description: description, tags: tags)).ok;
+
+  /// [updatePublication], with where the publication stands now:
+  /// 'pending_review' when the change is held until someone looked at it.
+  Future<({bool ok, String? status})> updatePublicationResult(
+    String publicationId, {
+    String? title,
+    String? description,
+    String? tags,
+  }) async {
     try {
       final body = <String, dynamic>{};
       if (title != null) body['title'] = title;
@@ -1524,11 +1556,11 @@ class CommunityService {
       if (tags != null) body['tags'] = tags;
 
       final r = await _auth.patch('/v1/community/${Uri.encodeComponent(publicationId)}', body);
-      return r.statusCode == 200;
+      if (r.statusCode == 200) return (ok: true, status: _statusIn(r.body));
     } catch (e) {
       debugPrint('[Community] updatePublication: $e');
     }
-    return false;
+    return (ok: false, status: null);
   }
 
   // ────────────────────────────────────

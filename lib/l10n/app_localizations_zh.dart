@@ -14078,4 +14078,102 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get blockedOnThisDevice => '目前仅在此设备上';
+
+  @override
+  String get adminOpenAndReview => '打开并查看';
+
+  @override
+  String get adminBan => '封禁';
+
+  @override
+  String get adminWarn => '警告';
+
+  @override
+  String adminBanTitle(String name) {
+    return '要封禁 $name 吗？';
+  }
+
+  @override
+  String get adminBanBody => '对方将在所有设备上退出登录且无法再次登录，其发布的内容会在社区中隐藏。你可以在“已处理的账户举报”中撤销。';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '要警告 $name 吗？';
+  }
+
+  @override
+  String get adminWarnBody => '举报将以记录警告的方式结束。对方的账户和已发布内容保持不变。';
+
+  @override
+  String adminBanned(String name) {
+    return '已封禁 $name';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return '已记录对 $name 的警告';
+  }
+
+  @override
+  String get adminUnban => '解除封禁';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name 可以重新登录了';
+  }
+
+  @override
+  String get adminUnbanFailed => '无法解除封禁。服务器可能尚不支持此操作。';
+
+  @override
+  String get adminHandledReports => '已处理的账户举报';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '要移除“$title”吗？';
+  }
+
+  @override
+  String get adminRemoveBody => '它将对所有人从社区中消失。他人已保存的副本不受影响。';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '“$title”已发布';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '已移除“$title”';
+  }
+
+  @override
+  String get adminLoadPartFailed => '部分内容无法加载。请刷新重试。';
+
+  @override
+  String get adminReasonNone => '未说明原因';
+
+  @override
+  String get adminReasonBadText => '可能包含不允许的词语';
+
+  @override
+  String get adminReasonUserReport => '有人举报';
+
+  @override
+  String get adminReasonUnscanned => '照片未经自动检查。请先查看再做决定。';
+
+  @override
+  String get communityUpdateUnderReview => '已保存。你的更改正在审核，通过后即会显示。';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个正在审核：$titles',
+    );
+    return '$_temp0';
+  }
 }

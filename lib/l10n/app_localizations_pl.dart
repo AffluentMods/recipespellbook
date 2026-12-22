@@ -14507,4 +14507,103 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get blockedOnThisDevice => 'Na razie tylko na tym urządzeniu';
+
+  @override
+  String get adminOpenAndReview => 'Otwórz i sprawdź';
+
+  @override
+  String get adminBan => 'Zbanuj';
+
+  @override
+  String get adminWarn => 'Ostrzeż';
+
+  @override
+  String adminBanTitle(String name) {
+    return 'Zbanować: $name?';
+  }
+
+  @override
+  String get adminBanBody => 'Ta osoba zostanie wszędzie wylogowana i nie zaloguje się ponownie. Jej publikacje zostaną ukryte w Społeczności. Możesz to cofnąć w sekcji Rozpatrzone zgłoszenia kont.';
+
+  @override
+  String adminWarnTitle(String name) {
+    return 'Ostrzec: $name?';
+  }
+
+  @override
+  String get adminWarnBody => 'Zgłoszenie zostanie zamknięte z odnotowanym ostrzeżeniem. Konto i publikacje pozostaną bez zmian.';
+
+  @override
+  String adminBanned(String name) {
+    return 'Zbanowano: $name';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return 'Odnotowano ostrzeżenie: $name';
+  }
+
+  @override
+  String get adminUnban => 'Zdejmij bana';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name: logowanie znów możliwe';
+  }
+
+  @override
+  String get adminUnbanFailed => 'Nie udało się zdjąć bana. Serwer może jeszcze tego nie obsługiwać.';
+
+  @override
+  String get adminHandledReports => 'Rozpatrzone zgłoszenia kont';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return 'Usunąć „$title”?';
+  }
+
+  @override
+  String get adminRemoveBody => 'Zniknie ze Społeczności dla wszystkich. Zapisane już kopie pozostaną.';
+
+  @override
+  String adminApprovedItem(String title) {
+    return 'Opublikowano „$title”';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return 'Usunięto „$title”';
+  }
+
+  @override
+  String get adminLoadPartFailed => 'Części nie udało się wczytać. Odśwież, aby spróbować ponownie.';
+
+  @override
+  String get adminReasonNone => 'Nie podano powodu';
+
+  @override
+  String get adminReasonBadText => 'Słowa, które mogą być niedozwolone';
+
+  @override
+  String get adminReasonUserReport => 'Zgłoszone przez użytkownika';
+
+  @override
+  String get adminReasonUnscanned => 'Zdjęcia nie zostały sprawdzone automatycznie. Obejrzyj je przed podjęciem decyzji.';
+
+  @override
+  String get communityUpdateUnderReview => 'Zapisano. Zmiana czeka na sprawdzenie i pojawi się po zatwierdzeniu.';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString w trakcie sprawdzania: $titles',
+      one: '1 w trakcie sprawdzania: $titles',
+    );
+    return '$_temp0';
+  }
 }

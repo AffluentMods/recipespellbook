@@ -24528,6 +24528,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On this device only for now'**
   String get blockedOnThisDevice;
+
+  /// Moderation: button that opens what was published or the person's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open and review'**
+  String get adminOpenAndReview;
+
+  /// Moderation: button that bans an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban'**
+  String get adminBan;
+
+  /// Moderation: button that records a warning for an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn'**
+  String get adminWarn;
+
+  /// Moderation: question before banning. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban {name}?'**
+  String adminBanTitle(String name);
+
+  /// Moderation: what a ban does.
+  ///
+  /// In en, this message translates to:
+  /// **'They are signed out everywhere and cannot sign in again. What they published is hidden from the Community. You can undo this under Handled account reports.'**
+  String get adminBanBody;
+
+  /// Moderation: question before recording a warning. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn {name}?'**
+  String adminWarnTitle(String name);
+
+  /// Moderation: what a warning does.
+  ///
+  /// In en, this message translates to:
+  /// **'The report is closed with a warning on record. Their account and what they published stay as they are.'**
+  String get adminWarnBody;
+
+  /// Moderation: message after a ban. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is banned'**
+  String adminBanned(String name);
+
+  /// Moderation: message after a warning. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning recorded for {name}'**
+  String adminWarned(String name);
+
+  /// Moderation: button that lifts a ban.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift ban'**
+  String get adminUnban;
+
+  /// Moderation: message after a ban was lifted. name: the account.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can sign in again'**
+  String adminUnbanned(String name);
+
+  /// Moderation: lifting a ban did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not lift the ban. The server may not support this yet.'**
+  String get adminUnbanFailed;
+
+  /// Moderation: heading of the account reports that were closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Handled account reports'**
+  String get adminHandledReports;
+
+  /// Moderation: question before removing a publication. title: its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\"?'**
+  String adminRemoveTitle(String title);
+
+  /// Moderation: what removing a publication does.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the Community for everyone. Copies people already saved stay with them.'**
+  String get adminRemoveBody;
+
+  /// Moderation: message after approving. title: the publication.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is published'**
+  String adminApprovedItem(String title);
+
+  /// Moderation: message after removing. title: the publication.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" was removed'**
+  String adminRemovedItem(String title);
+
+  /// Moderation: some of the lists did not load.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of this could not be loaded. Refresh to try again.'**
+  String get adminLoadPartFailed;
+
+  /// Moderation: a report without a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason given'**
+  String get adminReasonNone;
+
+  /// Moderation: why something was flagged: its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Words that may not be allowed'**
+  String get adminReasonBadText;
+
+  /// Moderation: why something was flagged: a person reported it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by someone'**
+  String get adminReasonUserReport;
+
+  /// Moderation: why something was flagged: the photo check did not run.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos were not checked automatically. Look at them before you decide.'**
+  String get adminReasonUnscanned;
+
+  /// After changing something you published, when the change is held until someone looked at it.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Your change is under review and shows once it is approved.'**
+  String get communityUpdateUnderReview;
+
+  /// Summary after updating all publications: how many are held for review, and their titles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 is under review: {titles}} other{{count} are under review: {titles}}}'**
+  String publicationsUpdateAllUnderReview(int count, String titles);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

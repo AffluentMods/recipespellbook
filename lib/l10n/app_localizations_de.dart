@@ -14256,4 +14256,103 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blockedOnThisDevice => 'Vorerst nur auf diesem Gerät';
+
+  @override
+  String get adminOpenAndReview => 'Öffnen und prüfen';
+
+  @override
+  String get adminBan => 'Sperren';
+
+  @override
+  String get adminWarn => 'Verwarnen';
+
+  @override
+  String adminBanTitle(String name) {
+    return '$name sperren?';
+  }
+
+  @override
+  String get adminBanBody => 'Die Person wird überall abgemeldet und kann sich nicht mehr anmelden. Ihre Veröffentlichungen verschwinden aus der Community. Unter Erledigte Kontomeldungen kannst du das rückgängig machen.';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '$name verwarnen?';
+  }
+
+  @override
+  String get adminWarnBody => 'Die Meldung wird mit einer vermerkten Verwarnung geschlossen. Konto und Veröffentlichungen bleiben, wie sie sind.';
+
+  @override
+  String adminBanned(String name) {
+    return '$name ist gesperrt';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return 'Verwarnung für $name vermerkt';
+  }
+
+  @override
+  String get adminUnban => 'Sperre aufheben';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name kann sich wieder anmelden';
+  }
+
+  @override
+  String get adminUnbanFailed => 'Die Sperre konnte nicht aufgehoben werden. Der Server unterstützt das vielleicht noch nicht.';
+
+  @override
+  String get adminHandledReports => 'Erledigte Kontomeldungen';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '„$title“ entfernen?';
+  }
+
+  @override
+  String get adminRemoveBody => 'Sie verschwindet für alle aus der Community. Bereits gespeicherte Kopien bleiben erhalten.';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '„$title“ ist veröffentlicht';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '„$title“ wurde entfernt';
+  }
+
+  @override
+  String get adminLoadPartFailed => 'Ein Teil konnte nicht geladen werden. Aktualisiere, um es erneut zu versuchen.';
+
+  @override
+  String get adminReasonNone => 'Kein Grund angegeben';
+
+  @override
+  String get adminReasonBadText => 'Wörter, die vielleicht nicht erlaubt sind';
+
+  @override
+  String get adminReasonUserReport => 'Von jemandem gemeldet';
+
+  @override
+  String get adminReasonUnscanned => 'Die Fotos wurden nicht automatisch geprüft. Sieh sie dir an, bevor du entscheidest.';
+
+  @override
+  String get communityUpdateUnderReview => 'Gespeichert. Deine Änderung wird geprüft und erscheint, sobald sie freigegeben ist.';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString werden geprüft: $titles',
+      one: '1 wird geprüft: $titles',
+    );
+    return '$_temp0';
+  }
 }

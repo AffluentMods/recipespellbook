@@ -14082,4 +14082,102 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get blockedOnThisDevice => '今のところこの端末のみ';
+
+  @override
+  String get adminOpenAndReview => '開いて確認';
+
+  @override
+  String get adminBan => '利用停止';
+
+  @override
+  String get adminWarn => '警告';
+
+  @override
+  String adminBanTitle(String name) {
+    return '$nameさんを利用停止にしますか？';
+  }
+
+  @override
+  String get adminBanBody => 'すべての端末からサインアウトされ、再びサインインできなくなります。公開した内容はコミュニティで非表示になります。「対応済みのアカウント報告」から元に戻せます。';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '$nameさんに警告しますか？';
+  }
+
+  @override
+  String get adminWarnBody => '警告を記録して報告を完了します。アカウントと公開した内容はそのままです。';
+
+  @override
+  String adminBanned(String name) {
+    return '$nameさんを利用停止にしました';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return '$nameさんへの警告を記録しました';
+  }
+
+  @override
+  String get adminUnban => '利用停止を解除';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$nameさんは再びサインインできます';
+  }
+
+  @override
+  String get adminUnbanFailed => '利用停止を解除できませんでした。サーバーがまだ対応していない可能性があります。';
+
+  @override
+  String get adminHandledReports => '対応済みのアカウント報告';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '「$title」を削除しますか？';
+  }
+
+  @override
+  String get adminRemoveBody => 'コミュニティで誰にも表示されなくなります。すでに保存されたコピーは残ります。';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '「$title」を公開しました';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '「$title」を削除しました';
+  }
+
+  @override
+  String get adminLoadPartFailed => '一部を読み込めませんでした。更新してもう一度お試しください。';
+
+  @override
+  String get adminReasonNone => '理由の記載なし';
+
+  @override
+  String get adminReasonBadText => '許可されていない可能性のある言葉';
+
+  @override
+  String get adminReasonUserReport => 'ユーザーからの報告';
+
+  @override
+  String get adminReasonUnscanned => '写真は自動チェックされていません。判断する前に確認してください。';
+
+  @override
+  String get communityUpdateUnderReview => '保存しました。変更は審査中で、承認されると表示されます。';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件が審査中です：$titles',
+    );
+    return '$_temp0';
+  }
 }

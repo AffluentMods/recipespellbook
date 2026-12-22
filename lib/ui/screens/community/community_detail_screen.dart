@@ -549,7 +549,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                           final newDesc = descCtrl.text.trim();
                           final newTags = editTags.join(','); // empty string clears tags
 
-                          final success = await _community.updatePublication(
+                          final saved = await _community.updatePublicationResult(
                             d.id,
                             title: newTitle.isNotEmpty && newTitle != d.title ? newTitle : null,
                             description: newDesc != (d.description ?? '') ? newDesc : null,
@@ -557,8 +557,12 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                           );
 
                           if (mounted) {
-                            if (success) {
-                              AppSnackbar.success(context, l10n.communityCookbookUpdated);
+                            if (saved.ok) {
+                              if (saved.status == 'pending_review') {
+                                AppSnackbar.warning(context, l10n.communityUpdateUnderReview);
+                              } else {
+                                AppSnackbar.success(context, l10n.communityCookbookUpdated);
+                              }
                               _load(); // Refresh
                             } else {
                               AppSnackbar.error(context, l10n.communityFailedToUpdate);
