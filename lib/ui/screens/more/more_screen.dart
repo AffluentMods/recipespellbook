@@ -274,13 +274,13 @@ class _ProfileHeader extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: c.accent,
+                      color: c.accentText,
                     ),
                   )
                 : Icon(
                     Icons.person_outline_rounded,
                     size: 28,
-                    color: c.accent,
+                    color: c.accentText,
                   )),
     );
 
@@ -540,7 +540,7 @@ class _UpgradeRow extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.auto_awesome_rounded, color: c.accent, size: 22),
+                Icon(Icons.auto_awesome_rounded, color: c.accentText, size: 22),
                 const SizedBox(width: Space.lg - 1),
                 Expanded(
                   child: Column(
@@ -566,7 +566,7 @@ class _UpgradeRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: c.accent),
+                Icon(Icons.chevron_right_rounded, color: c.accentText),
               ],
             ),
           ),
@@ -588,7 +588,7 @@ class _PlanRow extends ConsumerWidget {
       children: [
         TouchRow(
           icon: Icons.workspace_premium_outlined,
-          iconColor: c.accent,
+          iconColor: c.accentText,
           title: status.tier.localizedName(l10n),
           subtitle: l10n.manageSubscription,
           chevron: false,
@@ -626,7 +626,7 @@ void showSubscriptionSheet(
             mainAxisSize: MainAxisSize.min,
             children: [
               const SheetHandle(top: Space.md, bottom: Space.xl),
-              Icon(Icons.workspace_premium_rounded, size: 40, color: c.accent),
+              Icon(Icons.workspace_premium_rounded, size: 40, color: c.accentText),
               const SizedBox(height: Space.md),
               Text(
                 l10n.affluentLabsPro,
@@ -653,7 +653,7 @@ void showSubscriptionSheet(
                 Text(
                   l10n.lifetimeNeverExpires,
                   style: TextStyle(
-                    color: c.accent,
+                    color: c.accentText,
                     fontWeight: FontWeight.w500,
                   ),
                 )

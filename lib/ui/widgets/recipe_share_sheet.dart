@@ -243,7 +243,7 @@ class _RecipeShareSheet extends StatelessWidget {
           children: [
             const SheetHandle(top: 0),
             const SizedBox(height: 24),
-            Icon(Icons.ios_share, size: 48, color: theme.colorScheme.primary),
+            Icon(Icons.ios_share, size: 48, color: theme.accentText),
             const SizedBox(height: 16),
             Text(l10n.signInToContinue, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),

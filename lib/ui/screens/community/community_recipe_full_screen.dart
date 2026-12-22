@@ -19,6 +19,7 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════
 //  FULL READ-ONLY RECIPE PREVIEW
@@ -276,7 +277,7 @@ class _CommunityRecipeFullScreenState
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
-                    Icon(Icons.translate_rounded, color: theme.colorScheme.primary),
+                    Icon(Icons.translate_rounded, color: theme.accentText),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -311,7 +312,7 @@ class _CommunityRecipeFullScreenState
                             ? null
                             : Text(lang.englishName),
                         trailing: activeLang == lang.code
-                            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                            ? Icon(Icons.check_rounded, color: theme.accentText)
                             : null,
                         onTap: () {
                           Navigator.pop(ctx);
@@ -501,7 +502,7 @@ class _CommunityRecipeFullScreenState
                           return Icon(
                             star <= recipe.rating! ? Icons.star : Icons.star_border,
                             size: 20,
-                            color: star <= recipe.rating! ? Colors.amber : theme.colorScheme.outline.withValues(alpha: 0.3),
+                            color: star <= recipe.rating! ? Theme.of(context).accentText : theme.colorScheme.outline.withValues(alpha: 0.3),
                           );
                         }),
                         const SizedBox(width: 8),
@@ -580,12 +581,12 @@ class _CommunityRecipeFullScreenState
                   if (recipe.sourceUrl != null && recipe.sourceUrl!.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(Icons.link, size: 14, color: theme.colorScheme.primary),
+                        Icon(Icons.link, size: 14, color: theme.accentText),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             recipe.sourceUrl!,
-                            style: TextStyle(fontSize: 12, color: theme.colorScheme.primary),
+                            style: TextStyle(fontSize: 12, color: theme.accentText),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -714,7 +715,7 @@ class _StatsBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: items.map((item) => Column(
           children: [
-            Icon(item.icon, size: 20, color: theme.colorScheme.primary),
+            Icon(item.icon, size: 20, color: theme.accentText),
             const SizedBox(height: 4),
             Text(item.value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
             Text(item.label, style: TextStyle(fontSize: 11, color: theme.colorScheme.outline)),
@@ -746,7 +747,7 @@ class _SectionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Icon(icon, size: 18, color: theme.colorScheme.primary),
+        Icon(icon, size: 18, color: theme.accentText),
         const SizedBox(width: 8),
         Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
       ],
@@ -774,7 +775,7 @@ class _IngredientRow extends StatelessWidget {
           ingredient.name,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: theme.colorScheme.primary,
+            color: theme.accentText,
           ),
         ),
       );
@@ -1044,7 +1045,7 @@ class _CookedToggleState extends ConsumerState<_CookedToggle> {
             Icon(
               _cooked ? Icons.local_fire_department : Icons.local_fire_department_outlined,
               size: 18,
-              color: _cooked ? theme.colorScheme.primary : theme.colorScheme.outline,
+              color: _cooked ? theme.accentText : theme.colorScheme.outline,
             ),
             const SizedBox(width: 6),
             Text(
@@ -1053,7 +1054,7 @@ class _CookedToggleState extends ConsumerState<_CookedToggle> {
                   : AppLocalizations.of(context)!.communityICookedThis,
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: _cooked ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                color: _cooked ? theme.accentText : theme.colorScheme.onSurface,
               ),
             ),
             if (_count > 0) ...[
@@ -1086,7 +1087,7 @@ class _StepSectionHeader extends StatelessWidget {
         title,
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w700,
-          color: theme.colorScheme.primary,
+          color: theme.accentText,
         ),
       ),
     );
@@ -1166,7 +1167,7 @@ class _CommunityTranslateBar extends StatelessWidget {
                         Icon(
                           Icons.translate_rounded,
                           size: 18,
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -1206,7 +1207,7 @@ class _CommunityTranslateBar extends StatelessWidget {
                       Icons.translate_rounded,
                       size: 18,
                       color: highlighted
-                          ? theme.colorScheme.primary
+                          ? theme.accentText
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
@@ -1225,7 +1226,7 @@ class _CommunityTranslateBar extends StatelessWidget {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: highlighted
-                                  ? theme.colorScheme.primary
+                                  ? theme.accentText
                                   : theme.colorScheme.onSurface,
                             ),
                           ),

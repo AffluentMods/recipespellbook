@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'contrast.dart';
+
 /// Shift a colour's lightness: lighten in dark mode, darken in light mode.
 /// Used to derive the raised/high surface tiers from a single base surface so
 /// every theme (including the user-built custom theme) gets consistent tiers.
@@ -26,6 +28,15 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color accent;
   final Color onAccent;
 
+  /// The accent when it is WORDS or a small icon on the page: links, text
+  /// buttons, the selected tab. Same hue as [accent], moved until it reads at
+  /// 4.5:1 on both the page and a card. Never use it as a fill.
+  final Color accentText;
+
+  /// "On" and "done": switches, ticks. Kept apart from [accent] so orange (or
+  /// whatever the theme uses) only ever means the main action or the selection.
+  final Color positive;
+
   /// Page background.
   final Color surface;
 
@@ -38,10 +49,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 100% text.
   final Color textPrimary;
 
-  /// ~72% — secondary text, section labels.
+  /// Secondary text, section labels. Always readable (at least 4.5:1).
   final Color textSecondary;
 
-  /// ~55% — metadata, captions, decorative icons.
+  /// Metadata, captions, decorative icons. Always readable (at least 4.5:1).
   final Color textTertiary;
 
   /// Border for INTERACTIVE elements only (inputs, outlined buttons).
@@ -57,6 +68,8 @@ class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
     required this.accent,
     required this.onAccent,
+    required this.accentText,
+    required this.positive,
     required this.surface,
     required this.surfaceRaised,
     required this.surfaceHigh,
@@ -76,19 +89,32 @@ class AppColors extends ThemeExtension<AppColors> {
     required Color onAccent,
     required Color surface,
     required Color onSurface,
-    required Color outline,
     required Color destructive,
+    Color? card,
   }) {
+    final grounds = [surface, card ?? surface];
+    final muted = mutedText(onSurface, grounds);
     return AppColors(
       accent: accent,
       onAccent: onAccent,
+      accentText: readableOn(accent, [
+        ...grounds,
+        // Selected rows and pills are tinted with the accent itself.
+        Color.lerp(surface, accent, 0.14)!,
+      ]),
+      positive: readableOn(
+        brightness == Brightness.dark
+            ? const Color(0xFFA5C49A)
+            : const Color(0xFF4E6B45),
+        grounds,
+      ),
       surface: surface,
       surfaceRaised: _shiftLightness(surface, brightness, 0.05),
       surfaceHigh: _shiftLightness(surface, brightness, 0.10),
       textPrimary: onSurface,
-      textSecondary: onSurface.withValues(alpha: 0.72),
-      textTertiary: onSurface.withValues(alpha: 0.55),
-      outline: outline,
+      textSecondary: mutedText(onSurface, grounds, strength: 0.8),
+      textTertiary: muted,
+      outline: mutedText(onSurface, grounds, strength: 0.4, target: 3),
       destructive: destructive,
       favorite: brightness == Brightness.dark
           ? const Color(0xFFE53935)
@@ -102,11 +128,9 @@ class AppColors extends ThemeExtension<AppColors> {
     return AppColors.fromRoles(
       brightness: brightness,
       accent: dark ? const Color(0xFFEA943A) : const Color(0xFFD4782A),
-      onAccent: Colors.white,
+      onAccent: const Color(0xFF1A1208),
       surface: dark ? const Color(0xFF1A140E) : const Color(0xFFFCEEDE),
       onSurface: dark ? const Color(0xFFF0E7DC) : const Color(0xFF3A2E24),
-      outline: (dark ? const Color(0xFFF0E7DC) : const Color(0xFF3A2E24))
-          .withValues(alpha: dark ? 0.4 : 0.3),
       destructive: dark ? const Color(0xFFCF6679) : const Color(0xFFB00020),
     );
   }
@@ -115,6 +139,8 @@ class AppColors extends ThemeExtension<AppColors> {
   AppColors copyWith({
     Color? accent,
     Color? onAccent,
+    Color? accentText,
+    Color? positive,
     Color? surface,
     Color? surfaceRaised,
     Color? surfaceHigh,
@@ -128,6 +154,8 @@ class AppColors extends ThemeExtension<AppColors> {
     return AppColors(
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
+      accentText: accentText ?? this.accentText,
+      positive: positive ?? this.positive,
       surface: surface ?? this.surface,
       surfaceRaised: surfaceRaised ?? this.surfaceRaised,
       surfaceHigh: surfaceHigh ?? this.surfaceHigh,
@@ -147,6 +175,8 @@ class AppColors extends ThemeExtension<AppColors> {
     return AppColors(
       accent: l(accent, other.accent),
       onAccent: l(onAccent, other.onAccent),
+      accentText: l(accentText, other.accentText),
+      positive: l(positive, other.positive),
       surface: l(surface, other.surface),
       surfaceRaised: l(surfaceRaised, other.surfaceRaised),
       surfaceHigh: l(surfaceHigh, other.surfaceHigh),
@@ -165,4 +195,10 @@ extension AppColorsContext on BuildContext {
   AppColors get appColors =>
       Theme.of(this).extension<AppColors>() ??
       AppColors.of(Theme.of(this).brightness);
+}
+
+/// Same roles from a [ThemeData] already in hand: `theme.accentText`.
+extension AppColorsTheme on ThemeData {
+  AppColors get roles => extension<AppColors>() ?? AppColors.of(brightness);
+  Color get accentText => roles.accentText;
 }

@@ -19,6 +19,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/bulk_nutrition_sheet.dart';
 import '../../widgets/cookbook_pdf_sheet.dart';
 import '../../widgets/leave_cookbook_dialog.dart';
+import '../../../theme/app_colors.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -301,7 +302,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
                             color: theme.colorScheme.surface.withValues(alpha: 0.9),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(Icons.edit, size: 20, color: theme.colorScheme.primary),
+                          child: Icon(Icons.edit, size: 20, color: theme.accentText),
                         ),
                       ),
                     ],
@@ -366,7 +367,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.restaurant_menu, color: theme.colorScheme.primary),
+                        Icon(Icons.restaurant_menu, color: theme.accentText),
                         const SizedBox(width: 12),
                         Text(
                           l10n.recipeCount(count),
@@ -382,7 +383,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
                 ListTile(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   tileColor: theme.colorScheme.surfaceContainerHighest,
-                  leading: Icon(Icons.calculate_outlined, color: theme.colorScheme.primary),
+                  leading: Icon(Icons.calculate_outlined, color: theme.accentText),
                   title: Text(l10n.bulkNutritionAction),
                   subtitle: Text(l10n.bulkNutritionCookbookSubtitle),
                   trailing: const Icon(Icons.chevron_right_rounded),
@@ -394,7 +395,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
                 ListTile(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   tileColor: theme.colorScheme.surfaceContainerHighest,
-                  leading: Icon(Icons.picture_as_pdf_outlined, color: theme.colorScheme.primary),
+                  leading: Icon(Icons.picture_as_pdf_outlined, color: theme.accentText),
                   title: Text(l10n.cookbookPdfAction),
                   subtitle: Text(l10n.cookbookPdfSubtitle),
                   trailing: const Icon(Icons.chevron_right_rounded),

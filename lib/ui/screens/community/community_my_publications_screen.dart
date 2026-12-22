@@ -544,7 +544,7 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: Colors.amber.withValues(alpha: 0.4),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
                           width: 1.5,
                         ),
                       ),
@@ -562,7 +562,7 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
                               ],
                             ),
                           ),
-                          Icon(Icons.arrow_forward_ios, size: 14, color: Colors.amber.shade600),
+                          Icon(Icons.arrow_forward_ios, size: 14, color: Theme.of(context).accentText),
                         ],
                       ),
                     ),
@@ -1059,7 +1059,7 @@ class _UpdateAllBar extends StatelessWidget {
 
     final text = Row(
       children: [
-        Icon(Icons.edit_note, size: 20, color: colors.accent),
+        Icon(Icons.edit_note, size: 20, color: colors.accentText),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -1228,7 +1228,7 @@ class _UpdateAllPanel extends StatelessWidget {
             Icon(
               s.stopped || s.stopReason != null ? Icons.info_outline : Icons.check_circle_outline,
               size: 20,
-              color: s.failed.isEmpty ? colors.accent : colors.destructive,
+              color: s.failed.isEmpty ? colors.accentText : colors.destructive,
             ),
             const SizedBox(width: 10),
             Expanded(

@@ -19,6 +19,7 @@ import '../../../services/imported_recipe_saver.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/app_colors.dart';
 
 /// What is wrong with a pasted AI answer, in the user's language.
 String aiImportErrorMessage(AiImportError e, AppLocalizations l10n) {
@@ -220,7 +221,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                 child: Row(
                   children: [
                     Icon(Icons.auto_awesome,
-                        color: theme.colorScheme.primary),
+                        color: theme.accentText),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -477,7 +478,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                   Icon(
                     Icons.auto_awesome,
                     size: 36,
-                    color: theme.colorScheme.primary,
+                    color: theme.accentText,
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -523,7 +524,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                         Text(
                           _showPromptPreview ? 'Hide prompt' : 'View prompt',
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.accentText,
                           ),
                         ),
                         Icon(
@@ -531,7 +532,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
                               ? Icons.expand_less
                               : Icons.expand_more,
                           size: 16,
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                       ],
                     ),
@@ -571,7 +572,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.tips_and_updates_outlined, color: theme.colorScheme.primary, size: 20),
+                  Icon(Icons.tips_and_updates_outlined, color: theme.accentText, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -917,7 +918,7 @@ class _AiRecipePreviewCardState extends State<_AiRecipePreviewCard> {
                     Text(
                       AppLocalizations.of(context)!.aiIngredientsCount(widget.ingredientCount),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -961,7 +962,7 @@ class _AiRecipePreviewCardState extends State<_AiRecipePreviewCard> {
                     Text(
                       AppLocalizations.of(context)!.aiStepsCount(steps.length),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

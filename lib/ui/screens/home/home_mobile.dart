@@ -368,7 +368,7 @@ class _Header extends ConsumerWidget {
                               Icon(
                                 Icons.expand_more_rounded,
                                 size: 18,
-                                color: c.accent,
+                                color: c.accentText,
                               ),
                               if (recipeCount > 0)
                                 Text(
@@ -441,7 +441,7 @@ class _Header extends ConsumerWidget {
                           child: Icon(
                             Icons.auto_awesome_rounded,
                             size: 21,
-                            color: c.accent,
+                            color: c.accentText,
                           ),
                         ),
                       ),
@@ -655,7 +655,7 @@ class _Panel extends StatelessWidget {
             height: 40,
             child: Row(
               children: [
-                Icon(icon, size: 18, color: c.accent),
+                Icon(icon, size: 18, color: c.accentText),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(
@@ -694,7 +694,7 @@ class _PanelAction extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: c.accent,
+        foregroundColor: c.accentText,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         padding: const EdgeInsets.symmetric(horizontal: Space.md),
         minimumSize: const Size(48, 40),
@@ -890,7 +890,7 @@ class _DayCell extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.2,
-                  color: selected ? c.accent : c.textTertiary,
+                  color: selected ? c.accentText : c.textTertiary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1060,7 +1060,7 @@ class _NothingPlanned extends StatelessWidget {
           icon: const Icon(Icons.add_rounded, size: 18),
           label: Text(l10n.homePlanAMeal),
           style: TextButton.styleFrom(
-            foregroundColor: c.accent,
+            foregroundColor: c.accentText,
             textStyle: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -1779,7 +1779,7 @@ void showCookbookPicker(BuildContext context, WidgetRef ref) {
                               if (cb.id == selectedId)
                                 Icon(
                                   Icons.check_rounded,
-                                  color: c.accent,
+                                  color: c.accentText,
                                   size: 22,
                                 ),
                               IconButton(
@@ -1847,14 +1847,14 @@ class _SheetAction extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: Space.xl + 6),
-            Icon(icon, size: 22, color: c.accent),
+            Icon(icon, size: 22, color: c.accentText),
             const SizedBox(width: Space.lg + 6),
             Text(
               label,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: c.accent,
+                color: c.accentText,
               ),
             ),
           ],

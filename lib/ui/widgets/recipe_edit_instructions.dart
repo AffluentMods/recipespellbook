@@ -853,7 +853,7 @@ class _StepCardState extends State<_StepCard> {
                   ),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: c.accent,
+                    color: c.accentText,
                   ),
                   onChanged: onTextChanged,
                 ),
@@ -1059,7 +1059,7 @@ class _StepCardState extends State<_StepCard> {
                     : step.instruction,
                 style: step.isHeader
                     ? theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700, color: c.accent)
+                        ?.copyWith(fontWeight: FontWeight.w700, color: c.accentText)
                     : theme.textTheme.bodyMedium?.copyWith(color: c.textPrimary),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -1186,14 +1186,14 @@ class _DashedAddButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: c.accent),
+              Icon(icon, size: 18, color: c.accentText),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: c.accent,
+                    color: c.accentText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

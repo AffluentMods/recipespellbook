@@ -3,6 +3,7 @@ import '../../database/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/food_portions.dart';
 import '../../utils/ingredient_utils.dart' show parseAmount;
+import '../../theme/app_colors.dart';
 
 /// Basic nutrition data for common ingredients (per 100g or per unit)
 /// In a real app, this would come from a nutrition API like USDA or Nutritionix
@@ -1720,7 +1721,7 @@ class NutritionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.local_fire_department, color: theme.colorScheme.primary),
+                Icon(Icons.local_fire_department, color: theme.accentText),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context)!.nutritionFactsTitle,

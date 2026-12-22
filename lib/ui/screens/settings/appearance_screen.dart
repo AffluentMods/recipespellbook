@@ -8,6 +8,7 @@ import '../../../providers/subscription_provider.dart';
 import '../../../services/revenuecat_service.dart';
 import '../../../utils/responsive_utils.dart';
 import 'custom_theme_screen.dart';
+import '../../../theme/app_colors.dart';
 
 class AppearanceScreen extends ConsumerWidget {
   const AppearanceScreen({super.key});
@@ -31,7 +32,7 @@ class AppearanceScreen extends ConsumerWidget {
             l10n.settingsThemeMode,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
+              color: theme.accentText,
             ),
           ),
           const SizedBox(height: 12),
@@ -46,7 +47,7 @@ class AppearanceScreen extends ConsumerWidget {
             l10n.colorTheme,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
+              color: theme.accentText,
             ),
           ),
           const SizedBox(height: 4),
@@ -68,7 +69,7 @@ class AppearanceScreen extends ConsumerWidget {
             l10n.preview,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
+              color: theme.accentText,
             ),
           ),
           const SizedBox(height: 16),
@@ -373,7 +374,7 @@ class _ColorThemeCard extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.check_circle,
-                      color: theme.colorScheme.primary,
+                      color: theme.accentText,
                       size: 22,
                     ),
                   ),
@@ -477,7 +478,7 @@ class _ThemePreview extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.menu_book, color: theme.colorScheme.primary),
+                  Icon(Icons.menu_book, color: theme.accentText),
                   const SizedBox(width: 8),
                   Text(
                     l10n.appTitle,

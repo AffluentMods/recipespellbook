@@ -292,7 +292,7 @@ class _SectionHeader extends StatelessWidget {
     }
     return Row(
       children: [
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
+        Icon(icon, size: 20, color: theme.accentText),
         const SizedBox(width: 8),
         Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
       ],

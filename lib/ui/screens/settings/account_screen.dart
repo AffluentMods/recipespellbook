@@ -17,6 +17,7 @@ import '../../widgets/sync_health_tile.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/auth_error_message.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════════════════════
 //  ACCOUNT SCREEN — Dedicated full-screen account management
@@ -87,7 +88,7 @@ class _SignedOutBody extends ConsumerWidget {
                 color: theme.colorScheme.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.account_circle_outlined, size: 48, color: theme.colorScheme.primary),
+              child: Icon(Icons.account_circle_outlined, size: 48, color: theme.accentText),
             ),
             const SizedBox(height: 20),
             Text(
@@ -465,8 +466,8 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
                               }
                             : null,
                         style: FilledButton.styleFrom(
-                          backgroundColor: Colors.amber.shade700,
-                          foregroundColor: Colors.white,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          foregroundColor: Theme.of(context).colorScheme.onPrimary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
@@ -551,7 +552,7 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(width: 6),
-                Icon(Icons.edit, size: 18, color: Colors.amber.shade700),
+                Icon(Icons.edit, size: 18, color: Theme.of(context).accentText),
               ],
             ),
           ),
@@ -581,7 +582,7 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
     return Center(
       child: Text(
         initial,
-        style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
+        style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: theme.accentText),
       ),
     );
   }
@@ -601,7 +602,7 @@ class _TierBadge extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final (label, color, icon) = switch (tier) {
-      'creator' || 'admin' => (l10n.tierCreatorName, Colors.amber.shade700, Icons.star),
+      'creator' || 'admin' => (l10n.tierCreatorName, Theme.of(context).accentText, Icons.star),
       'cloudSyncFamily' => (l10n.tierCloudSyncFamilyName, Colors.deepPurple, Icons.family_restroom),
       'cloudSync' => (l10n.tierCloudSyncName, Colors.blue, Icons.cloud_sync),
       'premium' => (l10n.tierPremiumName, Colors.green, Icons.check_circle_outline),
@@ -712,11 +713,11 @@ class _CommunityStatsCardState extends ConsumerState<_CommunityStatsCard> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.amber.shade600, width: 1.5, strokeAlign: BorderSide.strokeAlignInside),
+                    border: Border.all(color: Theme.of(context).accentText, width: 1.5, strokeAlign: BorderSide.strokeAlignInside),
                   ),
                   child: Column(
                     children: [
-                      Icon(Icons.menu_book_outlined, size: 28, color: Colors.amber.shade700),
+                      Icon(Icons.menu_book_outlined, size: 28, color: Theme.of(context).accentText),
                       const SizedBox(height: 8),
                       Text(
                         l10n.publishCookbookToStart,
@@ -803,7 +804,7 @@ class _SubscriptionCard extends ConsumerWidget {
                   children: [
                     Text(
                       '\u2726 ',
-                      style: TextStyle(fontSize: 18, color: Colors.amber.shade700),
+                      style: TextStyle(fontSize: 18, color: Theme.of(context).accentText),
                     ),
                     Expanded(
                       child: Text(
@@ -872,9 +873,9 @@ class _SubscriptionCard extends ConsumerWidget {
             margin: const EdgeInsets.all(14),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.08),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+              border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
             ),
             child: Column(children: [
               Text(
@@ -893,8 +894,8 @@ class _SubscriptionCard extends ConsumerWidget {
                 child: FilledButton(
                   onPressed: () => context.push('/upgrade'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.amber.shade700,
-                    foregroundColor: Colors.white,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -970,7 +971,7 @@ class _CloudSyncCardState extends ConsumerState<_CloudSyncCard> {
         ListTile(
           leading: Icon(
             _syncing ? Icons.sync : Icons.cloud_sync,
-            color: theme.colorScheme.primary,
+            color: theme.accentText,
           ),
           title: Text(l10n.accountSyncNow),
           subtitle: Text(
@@ -1349,12 +1350,12 @@ class _CardSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
           child: Row(children: [
-            Icon(icon, size: 16, color: theme.colorScheme.primary),
+            Icon(icon, size: 16, color: theme.accentText),
             const SizedBox(width: 6),
             Text(
               title,
               style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.primary,
+                color: theme.accentText,
                 fontWeight: FontWeight.w600,
               ),
             ),

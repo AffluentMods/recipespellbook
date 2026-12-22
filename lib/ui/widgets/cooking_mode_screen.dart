@@ -498,7 +498,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
                 color: context.appColors.accent.withValues(alpha: 0.18),
                 child: Row(
                   children: [
-                    Icon(Icons.graphic_eq, size: 14, color: context.appColors.accent),
+                    Icon(Icons.graphic_eq, size: 14, color: context.appColors.accentText),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -661,7 +661,7 @@ class _TopBar extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.local_fire_department,
-                color: showNutrition ? context.appColors.accent : context.appColors.textSecondary,
+                color: showNutrition ? context.appColors.accentText : context.appColors.textSecondary,
               ),
               tooltip: l10n.nutritionTitle,
               isSelected: showNutrition,
@@ -671,7 +671,7 @@ class _TopBar extends StatelessWidget {
             IconButton(
               icon: Icon(
                 voiceListening ? Icons.mic : Icons.mic_none,
-                color: voiceListening ? context.appColors.accent : context.appColors.textSecondary,
+                color: voiceListening ? context.appColors.accentText : context.appColors.textSecondary,
               ),
               tooltip: l10n.cookModeVoiceTitle,
               onPressed: onToggleVoice,
@@ -686,7 +686,7 @@ class _TopBar extends StatelessWidget {
           IconButton(
             icon: Icon(
               showIngredients ? Icons.format_list_numbered : Icons.list,
-              color: showIngredients ? context.appColors.accent : context.appColors.textSecondary,
+              color: showIngredients ? context.appColors.accentText : context.appColors.textSecondary,
             ),
             tooltip: showIngredients ? l10n.instructionsTitle : l10n.ingredientsTitle,
             onPressed: onToggleIngredients,
@@ -1084,7 +1084,7 @@ class _StepView extends ConsumerWidget {
                         child: Text(
                           label,
                           style: TextStyle(
-                            color: context.appColors.accent,
+                            color: context.appColors.accentText,
                             fontSize: 13 * fontScale,
                             fontWeight: FontWeight.w500,
                           ),
@@ -1129,7 +1129,7 @@ class _StepView extends ConsumerWidget {
                     Tooltip(
                       message: l10n.cookingStartTimerFor(formatTimerLength(l10n, seconds)),
                       child: ActionChip(
-                        avatar: Icon(Icons.timer_outlined, size: 18, color: context.appColors.accent),
+                        avatar: Icon(Icons.timer_outlined, size: 18, color: context.appColors.accentText),
                         label: Text(formatTimerLength(l10n, seconds)),
                         onPressed: () => onStartTimer(seconds),
                       ),
@@ -1178,7 +1178,7 @@ class _IngredientsView extends ConsumerWidget {
               decoration: BoxDecoration(color: context.appColors.surfaceRaised.withValues(alpha: isChecked ? 0.5 : 1.0), borderRadius: BorderRadius.circular(8)),
               child: Row(
                 children: [
-                  Icon(isChecked ? Icons.check_circle : Icons.circle_outlined, color: isChecked ? context.appColors.accent : context.appColors.textTertiary),
+                  Icon(isChecked ? Icons.check_circle : Icons.circle_outlined, color: isChecked ? context.appColors.accentText : context.appColors.textTertiary),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(

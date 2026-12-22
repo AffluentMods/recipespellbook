@@ -41,6 +41,7 @@ import '../../../providers/navigation_guard_provider.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../../theme/app_colors.dart';
 
 // ============ IMAGE PREVIEW/CONFIRM HELPER ============
 
@@ -1062,7 +1063,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             leading: ing.isHeader
-                ? Icon(Icons.menu, size: 18, color: theme.colorScheme.primary)
+                ? Icon(Icons.menu, size: 18, color: theme.accentText)
                 : Container(
               width: 8, height: 8,
               decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
@@ -1072,7 +1073,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: ing.isHeader ? FontWeight.w700 : FontWeight.normal,
-                color: ing.isHeader ? theme.colorScheme.primary : null,
+                color: ing.isHeader ? theme.accentText : null,
                 fontStyle: ing.text.isEmpty ? FontStyle.italic : null,
               ),
               maxLines: 1,
@@ -1877,7 +1878,7 @@ class _SummaryItem extends StatelessWidget {
               icon,
               size: 16,
               color: isPrimary
-                  ? theme.colorScheme.primary
+                  ? theme.accentText
                   : theme.colorScheme.outline,
             ),
             const SizedBox(width: 4),
@@ -1885,7 +1886,7 @@ class _SummaryItem extends StatelessWidget {
               value,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: isPrimary ? theme.colorScheme.primary : null,
+                color: isPrimary ? theme.accentText : null,
               ),
             ),
           ],
@@ -2384,7 +2385,7 @@ class _CalculateNutritionCard extends StatelessWidget {
                     l10n.nutritionCalculate,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: theme.accentText,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -2397,7 +2398,7 @@ class _CalculateNutritionCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: theme.colorScheme.primary),
+            Icon(Icons.chevron_right, color: theme.accentText),
           ],
         ),
       ),
@@ -2437,9 +2438,9 @@ class _PhotoPicker extends StatelessWidget {
         decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.colorScheme.outlineVariant, width: 1), image: decorationImage),
         child: !showImage
             ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(width: 64, height: 64, decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.1), shape: BoxShape.circle), child: Icon(Icons.add_photo_alternate_outlined, size: 32, color: theme.colorScheme.primary)),
+          Container(width: 64, height: 64, decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.1), shape: BoxShape.circle), child: Icon(Icons.add_photo_alternate_outlined, size: 32, color: theme.accentText)),
           const SizedBox(height: 12),
-          Text(l10n.addPhoto, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
+          Text(l10n.addPhoto, style: theme.textTheme.titleMedium?.copyWith(color: theme.accentText)),
           const SizedBox(height: 4),
           Text(l10n.tapToSelectPhoto, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
         ])
@@ -2503,7 +2504,7 @@ class _RatingSelector extends StatelessWidget {
       Row(children: List.generate(5, (index) {
         final starIndex = index + 1;
         final isSelected = starIndex <= rating;
-        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Colors.amber : theme.colorScheme.outline, size: 36)));
+        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
       })),
     ]);
   }
@@ -2537,7 +2538,7 @@ class _SectionTitleWithAdd extends StatelessWidget {
         Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(width: 4),
         PopupMenuButton<String>(
-          icon: Icon(Icons.add_circle_outline, color: theme.colorScheme.primary, size: 22),
+          icon: Icon(Icons.add_circle_outline, color: theme.accentText, size: 22),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
           tooltip: l10n.addIngredient,
@@ -2549,7 +2550,7 @@ class _SectionTitleWithAdd extends StatelessWidget {
             PopupMenuItem(
               value: 'ingredient',
               child: Row(children: [
-                Icon(Icons.add, size: 18, color: theme.colorScheme.primary),
+                Icon(Icons.add, size: 18, color: theme.accentText),
                 const SizedBox(width: 10),
                 Text(l10n.addIngredient),
               ]),
@@ -2557,7 +2558,7 @@ class _SectionTitleWithAdd extends StatelessWidget {
             PopupMenuItem(
               value: 'header',
               child: Row(children: [
-                Icon(Icons.menu, size: 18, color: theme.colorScheme.primary),
+                Icon(Icons.menu, size: 18, color: theme.accentText),
                 const SizedBox(width: 10),
                 Text(l10n.ingredientAddHeader),
               ]),
@@ -2626,7 +2627,7 @@ class _IngredientRow extends StatelessWidget {
                 PopupMenuItem(
                   value: 'link_recipe',
                   child: Row(children: [
-                    Icon(Icons.link, size: 18, color: theme.colorScheme.primary),
+                    Icon(Icons.link, size: 18, color: theme.accentText),
                     const SizedBox(width: 8),
                     Text(l10n.linkRecipe),
                   ]),
@@ -2664,7 +2665,7 @@ class _IngredientRow extends StatelessWidget {
           padding: const EdgeInsets.only(left: 20, top: 4),
           child: Row(
             children: [
-              Icon(Icons.subdirectory_arrow_right, size: 14, color: theme.colorScheme.primary),
+              Icon(Icons.subdirectory_arrow_right, size: 14, color: theme.accentText),
               const SizedBox(width: 6),
               // Recipe image thumbnail
               ClipRRect(
@@ -2675,7 +2676,7 @@ class _IngredientRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   recipe.title,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.accentText),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2714,7 +2715,7 @@ class _AddIngredientButton extends StatelessWidget {
           child: GestureDetector(onTap: onTap, child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(border: Border.all(color: theme.colorScheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add, color: theme.colorScheme.primary, size: 20), const SizedBox(width: 8), Text(l10n.addIngredient, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary))]),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add, color: theme.accentText, size: 20), const SizedBox(width: 8), Text(l10n.addIngredient, style: theme.textTheme.labelLarge?.copyWith(color: theme.accentText))]),
           )),
         ),
         if (onAddHeader != null) ...[
@@ -2731,9 +2732,9 @@ class _AddIngredientButton extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.menu, color: theme.colorScheme.primary, size: 18),
+                    Icon(Icons.menu, color: theme.accentText, size: 18),
                     const SizedBox(width: 6),
-                    Text(l10n.ingredientAddHeader, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+                    Text(l10n.ingredientAddHeader, style: theme.textTheme.labelLarge?.copyWith(color: theme.accentText)),
                   ],
                 ),
               ),
@@ -2765,7 +2766,7 @@ class _IngredientHeaderRow extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     return Padding(padding: const EdgeInsets.only(bottom: 8, top: 8), child: Row(children: [
-      Icon(Icons.menu, size: 18, color: theme.colorScheme.primary),
+      Icon(Icons.menu, size: 18, color: theme.accentText),
       const SizedBox(width: 10),
       Expanded(child: TextFormField(
         initialValue: ingredient.text,
@@ -2778,7 +2779,7 @@ class _IngredientHeaderRow extends StatelessWidget {
         style: TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 14,
-          color: theme.colorScheme.primary,
+          color: theme.accentText,
           letterSpacing: 0.3,
         ),
         textCapitalization: TextCapitalization.sentences,
@@ -2863,7 +2864,7 @@ class _NutritionSection extends StatelessWidget {
           // Header with calories
           Row(
             children: [
-              Icon(Icons.local_fire_department, color: theme.colorScheme.primary),
+              Icon(Icons.local_fire_department, color: theme.accentText),
               const SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context)!.nutritionCalCount(nutrition!.calories?.toInt() ?? 0),
@@ -3024,13 +3025,13 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Row(
                 children: [
-                  Icon(Icons.link, size: 18, color: theme.colorScheme.primary),
+                  Icon(Icons.link, size: 18, color: theme.accentText),
                   const SizedBox(width: 8),
                   Text(
                     l10n.linkCurrentlyLinked(_linked.length),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: theme.accentText,
                     ),
                   ),
                 ],
@@ -3323,7 +3324,7 @@ class _AvailableRecipeCard extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.amber.shade600,
+                          color: Theme.of(context).accentText,
                           fontStyle: FontStyle.italic,
                         ),
                         maxLines: 1,
@@ -3368,7 +3369,7 @@ class _AvailableRecipeCard extends StatelessWidget {
                 child: Icon(
                   Icons.add_link,
                   size: 20,
-                  color: theme.colorScheme.primary,
+                  color: theme.accentText,
                 ),
               ),
             ],

@@ -1522,16 +1522,16 @@ class _ActiveFilterChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: theme.colorScheme.primary),
+            Icon(icon, size: 12, color: theme.accentText),
             const SizedBox(width: 4),
           ],
-          Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.primary, fontWeight: FontWeight.w500)),
+          Text(label, style: TextStyle(fontSize: 11, color: theme.accentText, fontWeight: FontWeight.w500)),
           InkWell(
             onTap: onRemove,
             borderRadius: BorderRadius.circular(10),
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: Icon(Icons.close, size: 12, color: theme.colorScheme.primary),
+              child: Icon(Icons.close, size: 12, color: theme.accentText),
             ),
           ),
         ],
@@ -1606,9 +1606,9 @@ class StarRating extends StatelessWidget {
         ...List.generate(5, (i) {
           final starValue = i + 1;
           if (rating >= starValue) {
-            return Icon(Icons.star, size: size, color: Colors.amber);
+            return Icon(Icons.star, size: size, color: Theme.of(context).accentText);
           } else if (rating >= starValue - 0.5) {
-            return Icon(Icons.star_half, size: size, color: Colors.amber);
+            return Icon(Icons.star_half, size: size, color: Theme.of(context).accentText);
           }
           return Icon(Icons.star_border, size: size, color: theme.colorScheme.outline.withValues(alpha: 0.3));
         }),
@@ -1718,7 +1718,7 @@ class _CreatorChip extends StatelessWidget {
               child: creator.avatarUrl == null
                   ? Text(
                       creator.name.isNotEmpty ? creator.name[0].toUpperCase() : '?',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.accentText),
                     )
                   : null,
             ),

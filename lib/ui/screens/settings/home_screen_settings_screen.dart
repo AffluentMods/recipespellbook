@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../theme/app_colors.dart';
 
 /// Where Settings > Home screen lives. The old Quick Access address opens
 /// it too.
@@ -156,7 +157,7 @@ class _SectionHeader extends StatelessWidget {
         title,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).accentText,
             ),
       ),
     );

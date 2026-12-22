@@ -185,7 +185,7 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
                   ),
                   TextButton(
                     onPressed: () => showPantrySheet(context),
-                    style: TextButton.styleFrom(foregroundColor: c.accent),
+                    style: TextButton.styleFrom(foregroundColor: c.accentText),
                     child: Text(l10n.pantryCookEditPantry),
                   ),
                 ],
@@ -205,15 +205,15 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
                     child: Row(
                       children: [
-                        Icon(Icons.schedule_rounded, size: 18, color: c.accent),
+                        Icon(Icons.schedule_rounded, size: 18, color: c.accentText),
                         const SizedBox(width: Space.sm),
                         Expanded(
                           child: Text(
                             '${l10n.pantryStillHaveTitle}  ·  ${l10n.pantryItemsToCheck(pantry.dueAt(DateTime.now()).length)}',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.accent),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.accentText),
                           ),
                         ),
-                        Icon(Icons.chevron_right_rounded, size: 20, color: c.accent),
+                        Icon(Icons.chevron_right_rounded, size: 20, color: c.accentText),
                       ],
                     ),
                   ),
@@ -279,7 +279,7 @@ class _EmptyPantry extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(color: c.selectedFill, shape: BoxShape.circle),
-            child: Icon(Icons.kitchen_rounded, size: 34, color: c.accent),
+            child: Icon(Icons.kitchen_rounded, size: 34, color: c.accentText),
           ),
         ),
         const SizedBox(height: Space.lg),
@@ -513,7 +513,7 @@ class _MenuChip<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final check = Icon(Icons.check_rounded, size: 18, color: c.accent);
+    final check = Icon(Icons.check_rounded, size: 18, color: c.accentText);
     final chipPicture = active ? leading?.call(value, _chipPicture) : null;
     return MenuAnchor(
       style: MenuStyle(
@@ -526,7 +526,7 @@ class _MenuChip<T> extends StatelessWidget {
           MenuItemButton(
             leadingIcon: leading != null
                 ? leading!(v, _entryPicture)
-                : Icon(v == value ? Icons.check_rounded : null, size: 18, color: c.accent),
+                : Icon(v == value ? Icons.check_rounded : null, size: 18, color: c.accentText),
             trailingIcon: leading != null && v == value ? check : null,
             onPressed: () => onSelected(v),
             child: Text(text),
@@ -556,10 +556,10 @@ class _MenuChip<T> extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active ? c.accent : c.textSecondary,
+                    color: active ? c.accentText : c.textSecondary,
                   ),
                 ),
-                Icon(Icons.expand_more_rounded, size: 18, color: active ? c.accent : c.textTertiary),
+                Icon(Icons.expand_more_rounded, size: 18, color: active ? c.accentText : c.textTertiary),
               ],
             ),
           ),
@@ -634,7 +634,7 @@ class _MatchTile extends ConsumerWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: ready ? FontWeight.w700 : FontWeight.w500,
-              color: ready ? c.accent : c.textSecondary,
+              color: ready ? c.accentText : c.textSecondary,
             ),
           ),
         ),
@@ -717,7 +717,7 @@ class _MatchTile extends ConsumerWidget {
     final Widget action = missing.isEmpty
         ? Padding(
             padding: const EdgeInsets.all(Space.sm),
-            child: Icon(Icons.check_circle_rounded, color: c.accent, size: 22),
+            child: Icon(Icons.check_circle_rounded, color: c.accentText, size: 22),
           )
         : desktop
             ? OutlinedButton.icon(
@@ -725,7 +725,7 @@ class _MatchTile extends ConsumerWidget {
                 icon: const Icon(Icons.add_shopping_cart_rounded, size: 17),
                 label: Text(l10n.pantryCookAddMissing),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: c.accent,
+                  foregroundColor: c.accentText,
                   side: BorderSide(color: c.accent.withValues(alpha: 0.4)),
                   visualDensity: VisualDensity.compact,
                   textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -734,7 +734,7 @@ class _MatchTile extends ConsumerWidget {
             : IconButton(
                 tooltip: l10n.pantryCookAddMissingTooltip,
                 onPressed: () => addMissingToShoppingList(context, ref, match),
-                icon: Icon(Icons.add_shopping_cart_rounded, color: c.accent),
+                icon: Icon(Icons.add_shopping_cart_rounded, color: c.accentText),
               );
 
     return Material(

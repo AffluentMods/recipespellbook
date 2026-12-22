@@ -824,7 +824,7 @@ class _SearchResultCard extends ConsumerWidget {
                 if (isSelecting) ...[
                   Icon(
                     isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                    color: isSelected ? c.accent : c.textTertiary,
+                    color: isSelected ? c.accentText : c.textTertiary,
                     size: 22,
                   ),
                   const SizedBox(width: Space.md),

@@ -11,6 +11,7 @@ import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../theme/app_colors.dart';
 
 class UncategorizedRecipesScreen extends ConsumerStatefulWidget {
   const UncategorizedRecipesScreen({super.key});
@@ -163,7 +164,7 @@ class _UncategorizedRecipesScreenState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.check_circle_outline,
-                        size: 64, color: theme.colorScheme.primary),
+                        size: 64, color: theme.accentText),
                     const SizedBox(height: 16),
                     Text(
                       isCourse
@@ -515,8 +516,8 @@ class _RecipeListTile extends StatelessWidget {
                           const SizedBox(width: 10),
                         ],
                         if (recipe.rating != null && recipe.rating! > 0) ...[
-                          const Icon(Icons.star,
-                              size: 14, color: Colors.amber),
+                          Icon(Icons.star,
+                              size: 14, color: Theme.of(context).accentText),
                           const SizedBox(width: 2),
                           Text(
                             '${recipe.rating}',

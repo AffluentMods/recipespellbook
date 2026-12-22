@@ -60,7 +60,7 @@ class PantryScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
-                          Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
+                          Icon(Icons.info_outline, size: 20, color: theme.accentText),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -76,7 +76,7 @@ class PantryScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(Icons.family_restroom, size: 18, color: theme.colorScheme.primary),
+                        Icon(Icons.family_restroom, size: 18, color: theme.accentText),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -100,15 +100,15 @@ class PantryScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         child: Row(
                           children: [
-                            Icon(Icons.restaurant_menu_rounded, size: 20, color: c.accent),
+                            Icon(Icons.restaurant_menu_rounded, size: 20, color: c.accentText),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 l10n.pantryCookSeeRecipes,
-                                style: TextStyle(fontWeight: FontWeight.w600, color: c.accent),
+                                style: TextStyle(fontWeight: FontWeight.w600, color: c.accentText),
                               ),
                             ),
-                            Icon(Icons.chevron_right_rounded, color: c.accent),
+                            Icon(Icons.chevron_right_rounded, color: c.accentText),
                           ],
                         ),
                       ),

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../theme/app_colors.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // CONSTANTS
@@ -1412,7 +1413,7 @@ class _HeroBanner extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.auto_awesome, size: 36, color: theme.colorScheme.primary),
+          Icon(Icons.auto_awesome, size: 36, color: theme.accentText),
           const SizedBox(height: 12),
           Text(
             l10n.importGuideHeroTitle,
@@ -1445,9 +1446,9 @@ class _QuickTipCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.amber.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.2)),
+        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -1455,10 +1456,10 @@ class _QuickTipCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.15),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.lightbulb_outline, size: 20, color: Colors.amber),
+            child: Icon(Icons.lightbulb_outline, size: 20, color: Theme.of(context).accentText),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1467,7 +1468,7 @@ class _QuickTipCard extends StatelessWidget {
               children: [
                 Text(l10n.importGuideQuickTipLabel,
                     style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600, color: Colors.amber.shade800)),
+                        fontWeight: FontWeight.w600, color: Theme.of(context).accentText)),
                 const SizedBox(height: 2),
                 Text(
                   l10n.importGuideQuickTipText,
@@ -1515,7 +1516,7 @@ class _TransferCard extends StatelessWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.sync_alt, size: 20, color: theme.colorScheme.primary),
+                child: Icon(Icons.sync_alt, size: 20, color: theme.accentText),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1526,7 +1527,7 @@ class _TransferCard extends StatelessWidget {
                       'Transfer / Backup',
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1948,14 +1949,14 @@ class _StepCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha: 0.08),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.amber.withValues(alpha: 0.15)),
+                        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.lightbulb_outline, size: 16, color: Colors.amber),
+                          Icon(Icons.lightbulb_outline, size: 16, color: Theme.of(context).accentText),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(step.tip!,

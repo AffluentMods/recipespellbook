@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/hint_provider.dart';
+import '../../theme/app_colors.dart';
 // ============ HINT BANNER ============
 
 /// A dismissible banner that shows contextual hints on key screens.
@@ -123,7 +124,7 @@ class _HintCardState extends State<_HintCard> with SingleTickerProviderStateMixi
                   child: Icon(
                           Icons.lightbulb_outline,
                           size: 20,
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                 ),
                 const SizedBox(width: 10),

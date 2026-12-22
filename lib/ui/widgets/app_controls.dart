@@ -146,7 +146,7 @@ class RowCount extends StatelessWidget {
       style: TextStyle(
         fontSize: 12,
         fontWeight: emphasized ? FontWeight.w600 : FontWeight.w500,
-        color: emphasized ? c.accent : c.textTertiary,
+        color: emphasized ? c.accentText : c.textTertiary,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
@@ -925,7 +925,7 @@ class TouchSegmented<T> extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (s.icon != null) ...[
-                  Icon(s.icon, size: 16, color: on ? c.accent : c.textTertiary),
+                  Icon(s.icon, size: 16, color: on ? c.accentText : c.textTertiary),
                   const SizedBox(width: 6),
                 ],
                 Flexible(
@@ -989,7 +989,7 @@ class TouchChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? c.accent : c.textSecondary,
+                color: selected ? c.accentText : c.textSecondary,
               ),
             ),
           ),
@@ -1020,7 +1020,7 @@ class TouchFieldButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    Widget iconWidget = Icon(icon, size: 21, color: active ? c.accent : c.textSecondary);
+    Widget iconWidget = Icon(icon, size: 21, color: active ? c.accentText : c.textSecondary);
     if (badge > 0) {
       iconWidget = Badge(
         label: Text('$badge'),

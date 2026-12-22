@@ -295,7 +295,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.keyboard_outlined, size: 18, color: c.accent),
+                  Icon(Icons.keyboard_outlined, size: 18, color: c.accentText),
                   const SizedBox(width: Space.sm),
                   Expanded(
                     child: Text(
@@ -586,7 +586,7 @@ class _IconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(color: c.accent.withValues(alpha: 0.12), shape: BoxShape.circle),
-      child: Icon(icon, size: size * 0.46, color: c.accent),
+      child: Icon(icon, size: size * 0.46, color: c.accentText),
     );
   }
 }
@@ -640,7 +640,7 @@ class _Cover extends StatelessWidget {
           colors: [c.accent.withValues(alpha: 0.22), c.accent.withValues(alpha: 0.10)],
         ),
       ),
-      child: Center(child: Icon(Icons.menu_book_rounded, size: 40, color: c.accent)),
+      child: Center(child: Icon(Icons.menu_book_rounded, size: 40, color: c.accentText)),
     );
     return Container(
       width: 104,
@@ -697,7 +697,7 @@ class _Notice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: c.accent),
+          Icon(icon, size: 20, color: c.accentText),
           const SizedBox(width: Space.md),
           Expanded(
             child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: c.textPrimary)),

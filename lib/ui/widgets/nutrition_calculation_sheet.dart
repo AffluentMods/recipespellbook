@@ -307,7 +307,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
                       color: c.accent.withValues(alpha: 0.12),
                       borderRadius: Radii.mdAll,
                     ),
-                    child: Icon(Icons.calculate_outlined, size: 20, color: c.accent),
+                    child: Icon(Icons.calculate_outlined, size: 20, color: c.accentText),
                   ),
                   const SizedBox(width: Space.md),
                   Expanded(
@@ -674,7 +674,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
                   Text(
                     '${_editedIngredients.length} manually edited',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: c.accent,
+                      color: c.accentText,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -931,7 +931,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
     final c = context.appColors;
     return _Note(
       icon: Icons.lightbulb_outline,
-      iconColor: c.accent,
+      iconColor: c.accentText,
       background: c.accent.withValues(alpha: 0.08),
       text: AppLocalizations.of(context)!.nutriSheetTapIngredientHint,
       textColor: c.textPrimary,
@@ -978,7 +978,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.edit_note, color: c.accent, size: 28),
+              Icon(Icons.edit_note, color: c.accentText, size: 28),
               const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
@@ -1205,7 +1205,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+        Icon(icon, size: 20, color: Theme.of(context).accentText),
         const SizedBox(width: 12),
         Expanded(child: Text(text)),
       ],
@@ -1560,7 +1560,7 @@ class _IngredientEditDialogState extends State<_IngredientEditDialog>
                         Text(
                           AppLocalizations.of(context)!.nutriSheetCalPerServing(food.calories!.round()),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.accentText,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1835,7 +1835,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
                       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(Icons.link, color: theme.colorScheme.primary, size: 20),
+                    child: Icon(Icons.link, color: theme.accentText, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -2017,7 +2017,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.local_fire_department, size: 18, color: theme.colorScheme.primary),
+                            Icon(Icons.local_fire_department, size: 18, color: theme.accentText),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -2040,7 +2040,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
                                   '${_scale}x',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: theme.colorScheme.primary,
+                                    color: theme.accentText,
                                   ),
                                 ),
                               ),
@@ -2183,7 +2183,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
             value,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
-              color: theme.colorScheme.primary,
+              color: theme.accentText,
             ),
           ),
           const SizedBox(width: 2),
@@ -2221,7 +2221,7 @@ class _LinkedRecipePickerSheetState extends State<_LinkedRecipePickerSheet> {
             label,
             style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-              color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+              color: isActive ? theme.accentText : theme.colorScheme.onSurface,
             ),
           ),
         ),

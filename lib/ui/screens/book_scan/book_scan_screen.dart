@@ -1397,7 +1397,7 @@ class _BookScanScreenState extends ConsumerState<BookScanScreen> {
                   width: 72,
                   height: 72,
                   decoration: BoxDecoration(color: c.selectedFill, shape: BoxShape.circle),
-                  child: Icon(Icons.document_scanner_outlined, size: 34, color: c.accent),
+                  child: Icon(Icons.document_scanner_outlined, size: 34, color: c.accentText),
                 ),
               ),
               const SizedBox(height: Space.xl),

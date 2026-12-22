@@ -110,7 +110,7 @@ class PantryStillHaveCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.schedule_rounded, size: 18, color: c.accent),
+              Icon(Icons.schedule_rounded, size: 18, color: c.accentText),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
@@ -143,7 +143,7 @@ class PantryStillHaveCard extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: () => notifier.keep([e.name]),
-                  style: TextButton.styleFrom(foregroundColor: c.accent, visualDensity: VisualDensity.compact),
+                  style: TextButton.styleFrom(foregroundColor: c.accentText, visualDensity: VisualDensity.compact),
                   child: Text(l10n.pantryKeep),
                 ),
                 IconButton(
@@ -274,7 +274,7 @@ class _PantryRow extends ConsumerWidget {
                 Text(entry.name, style: TextStyle(fontSize: 14, color: c.textPrimary)),
                 Text(
                   pantryAgeLabel(l10n, entry, now),
-                  style: TextStyle(fontSize: 11.5, color: due ? c.accent : c.textTertiary),
+                  style: TextStyle(fontSize: 11.5, color: due ? c.accentText : c.textTertiary),
                 ),
               ],
             ),
@@ -284,7 +284,7 @@ class _PantryRow extends ConsumerWidget {
             visualDensity: VisualDensity.compact,
             isSelected: entry.frozen,
             icon: Icon(Icons.ac_unit_rounded, size: 18, color: c.textTertiary),
-            selectedIcon: Icon(Icons.ac_unit_rounded, size: 18, color: c.accent),
+            selectedIcon: Icon(Icons.ac_unit_rounded, size: 18, color: c.accentText),
             onPressed: () => notifier.setFrozen(entry.name, !entry.frozen),
           ),
           IconButton(
@@ -322,10 +322,10 @@ class CommonIngredientsButton extends StatelessWidget {
     return OutlinedButton.icon(
       key: const ValueKey('pantry-common-button'),
       onPressed: () => showCommonIngredientsSheet(context),
-      icon: Icon(Icons.playlist_add_rounded, size: 20, color: c.accent),
+      icon: Icon(Icons.playlist_add_rounded, size: 20, color: c.accentText),
       label: Text(l10n.pantryCommonButton),
       style: OutlinedButton.styleFrom(
-        foregroundColor: c.accent,
+        foregroundColor: c.accentText,
         side: BorderSide(color: c.hairline),
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
         shape: RoundedRectangleBorder(borderRadius: Radii.mdAll),
@@ -478,7 +478,7 @@ class _CommonIngredientsSheetState extends ConsumerState<_CommonIngredientsSheet
                                       }
                                     }),
                                     style: TextButton.styleFrom(
-                                      foregroundColor: c.accent,
+                                      foregroundColor: c.accentText,
                                       visualDensity: VisualDensity.compact,
                                     ),
                                     child: Text(allPicked ? l10n.pantryCommonSelectNone : l10n.pantryCommonSelectAll),

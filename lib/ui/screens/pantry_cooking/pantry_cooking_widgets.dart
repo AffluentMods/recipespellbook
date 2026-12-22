@@ -347,7 +347,7 @@ class PantryCookingHomeCard extends ConsumerWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(color: c.selectedFill, borderRadius: Radii.mdAll),
-                child: Icon(Icons.kitchen_rounded, size: 21, color: c.accent),
+                child: Icon(Icons.kitchen_rounded, size: 21, color: c.accentText),
               ),
               const SizedBox(width: Space.md),
               Expanded(
@@ -374,9 +374,9 @@ class PantryCookingHomeCard extends ConsumerWidget {
               const SizedBox(width: Space.sm),
               Text(
                 empty ? l10n.pantryCookHomeSetUp : l10n.pantryCookHomeOpen,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.accent),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.accentText),
               ),
-              Icon(Icons.chevron_right_rounded, size: 20, color: c.accent),
+              Icon(Icons.chevron_right_rounded, size: 20, color: c.accentText),
             ],
           ),
         ),
@@ -455,7 +455,7 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
         );
 
     Widget addChip(String name) => ActionChip(
-          avatar: Icon(Icons.add_rounded, size: 16, color: c.accent),
+          avatar: Icon(Icons.add_rounded, size: 16, color: c.accentText),
           label: Text(name),
           visualDensity: VisualDensity.compact,
           side: BorderSide(color: c.hairline),
@@ -497,7 +497,7 @@ class _PantryQuickAddState extends ConsumerState<PantryQuickAdd> {
             trailing: TextButton(
               onPressed: () => notifier.addAll(bought),
               style: TextButton.styleFrom(
-                foregroundColor: c.accent,
+                foregroundColor: c.accentText,
                 visualDensity: VisualDensity.compact,
                 textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
@@ -581,7 +581,7 @@ class _PantryBasicsEditorState extends ConsumerState<PantryBasicsEditor> {
                   ),
                 ],
                 child: InputChip(
-                  avatar: Icon(Icons.push_pin_rounded, size: 14, color: c.accent),
+                  avatar: Icon(Icons.push_pin_rounded, size: 14, color: c.accentText),
                   label: Text(b),
                   visualDensity: VisualDensity.compact,
                   side: BorderSide(color: c.hairline),

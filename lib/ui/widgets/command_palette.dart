@@ -715,7 +715,7 @@ class _PaletteRow extends StatelessWidget {
               Icon(
                 item.icon,
                 size: 17,
-                color: selected ? colors.accent : colors.textTertiary,
+                color: selected ? colors.accentText : colors.textTertiary,
               ),
               const SizedBox(width: Space.md),
               Expanded(

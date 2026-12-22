@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/ai_import_service.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../../theme/app_colors.dart';
 
 /// "Enhance with AI" — the zero-server "Use Your Own AI" path. The user copies
 /// a prompt+recipe blob into any AI, pastes the returned JSON back, previews the
@@ -382,13 +383,13 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           theme.colorScheme.tertiary));
     }
     if (_recipe!.courseId == null && ((e['course'] as String?)?.trim().isNotEmpty ?? false)) {
-      chips.add(_summaryChip(theme, Icons.restaurant_menu, _l10n.enhanceCourseAdded, theme.colorScheme.primary));
+      chips.add(_summaryChip(theme, Icons.restaurant_menu, _l10n.enhanceCourseAdded, theme.accentText));
     }
     if (_recipe!.categoryId == null && ((e['category'] as String?)?.trim().isNotEmpty ?? false)) {
-      chips.add(_summaryChip(theme, Icons.category_outlined, _l10n.enhanceCategoryAdded, theme.colorScheme.primary));
+      chips.add(_summaryChip(theme, Icons.category_outlined, _l10n.enhanceCategoryAdded, theme.accentText));
     }
     if (chips.isEmpty) {
-      chips.add(_summaryChip(theme, Icons.check_circle_outline, _l10n.enhanceFormattingRefined, theme.colorScheme.primary));
+      chips.add(_summaryChip(theme, Icons.check_circle_outline, _l10n.enhanceFormattingRefined, theme.accentText));
     }
 
     return Column(
@@ -554,7 +555,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
             op.text,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: op.header ? FontWeight.w700 : FontWeight.normal,
-              color: removed ? theme.colorScheme.outline : (op.header ? theme.colorScheme.primary : null),
+              color: removed ? theme.colorScheme.outline : (op.header ? theme.accentText : null),
               decoration: removed ? TextDecoration.lineThrough : null,
             ),
           ),
@@ -583,7 +584,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           padding: const EdgeInsets.only(top: 12, bottom: 4),
           child: Text((ing['name'] as String?) ?? '',
               style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.primary)),
+                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText)),
         ));
       } else {
         final amount = (ing['amount'] as String?)?.trim() ?? '';

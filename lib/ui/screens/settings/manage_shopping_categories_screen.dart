@@ -7,6 +7,7 @@ import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../utils/ingredient_utils.dart';
+import '../../../theme/app_colors.dart';
 
 class ManageShoppingCategoriesScreen extends ConsumerStatefulWidget {
   const ManageShoppingCategoriesScreen({super.key});
@@ -507,7 +508,7 @@ class _MappingsTabState extends ConsumerState<_MappingsTab> {
                 leading: Text(emoji, style: const TextStyle(fontSize: 20)),
                 title: Text(mapping.ingredient),
                 subtitle: !mapping.isBuiltIn
-                    ? Text(l10n.custom, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary))
+                    ? Text(l10n.custom, style: theme.textTheme.labelSmall?.copyWith(color: theme.accentText))
                     : null,
                 trailing: InkWell(
                   onTap: () => _showCategoryPicker(mapping),
@@ -668,7 +669,7 @@ class _MappingsTabState extends ConsumerState<_MappingsTab> {
                       child: Text(getCategoryEmoji(cat)),
                     ),
                     title: Text(formatCategoryDisplayName(cat, l10n)),
-                    trailing: isSelected ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
+                    trailing: isSelected ? Icon(Icons.check, color: Theme.of(context).accentText) : null,
                     onTap: () {
                       Navigator.pop(ctx);
                       _updateMapping(mapping, cat);

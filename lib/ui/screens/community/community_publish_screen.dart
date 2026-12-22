@@ -17,6 +17,7 @@ import '../../../utils/platform_utils.dart' show supportsFirebaseMessaging;
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/community_tag_picker.dart';
 import '../../widgets/sub_recipe_selection_sheet.dart';
+import '../../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════
 //  PUBLISH SCREEN — Select cookbook → Configure → Publish
@@ -290,7 +291,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
+                  Icon(Icons.info_outline, size: 20, color: theme.accentText),
                   const SizedBox(width: 12),
                   Expanded(child: Text(
                     l10n.communityPublishInfo,
@@ -514,7 +515,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (status == 'done') ...[
-                  Icon(Icons.check_circle, size: 64, color: theme.colorScheme.primary),
+                  Icon(Icons.check_circle, size: 64, color: theme.accentText),
                   const SizedBox(height: 16),
                   Text(l10n.communityPublishDone, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
                   if (rejected.isNotEmpty) ...[
@@ -856,7 +857,7 @@ class _CookbookSelectTile extends ConsumerWidget {
           child: ListTile(
             leading: Icon(
               Icons.menu_book,
-              color: canPublish ? theme.colorScheme.primary : theme.colorScheme.outline,
+              color: canPublish ? theme.accentText : theme.colorScheme.outline,
             ),
             title: Text(cookbook.name, style: const TextStyle(fontWeight: FontWeight.w500)),
             subtitle: Text(

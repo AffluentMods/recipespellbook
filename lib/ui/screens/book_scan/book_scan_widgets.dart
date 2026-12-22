@@ -606,7 +606,7 @@ class ScanTip extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: c.selectedFill, shape: BoxShape.circle),
-            child: Icon(icon, size: 19, color: c.accent),
+            child: Icon(icon, size: 19, color: c.accentText),
           ),
           const SizedBox(width: Space.md),
           Expanded(

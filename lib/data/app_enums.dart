@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../theme/contrast.dart';
+
+export '../theme/contrast.dart' show contrastRatio;
+
 /// All app color themes with detailed palette definitions
 enum AppColorTheme {
   // ── Original 6 ──
@@ -12,24 +16,24 @@ enum AppColorTheme {
       background: Color(0xFFFCEEDE),       // Warm peach cream — more tinted
       surface: Color(0xFFFFF6EE),           // Warm off-white cards
       primary: Color(0xFFD4782A),           // Warm amber-orange
-      primaryContainer: Color(0xFFFDE8D0),  // Light peach/orange tint
+      primaryContainer: Color(0xFFF9DFC2),  // Light peach/orange tint
       secondary: Color(0xFFA08E7E),         // Warm taupe
-      secondaryContainer: Color(0xFFF5E6D6),// Soft beige
+      secondaryContainer: Color(0xFFF6E2CC),// Soft beige
       accent: Color(0xFFE8882A),            // Warm orange pop
       onBackground: Color(0xFF2C2018),      // Warm dark brown
-      onSurface: Color(0xFF3A2E24),         // Rich brown text
+      onSurface: Color(0xFF2C2018),         // Rich brown text
       onPrimary: Color(0xFFFFFFFF),
     ),
     dark: ThemePalette(
       background: Color(0xFF131110),        // Deep warm dark
-      surface: Color(0xFF1E1B18),           // Slightly lifted warm surface
+      surface: Color(0xFF211D19),           // Slightly lifted warm surface
       primary: Color(0xFFEA943A),           // Orange — slightly brighter for dark
       primaryContainer: Color(0xFF3D2A14),  // Deep warm brown
       secondary: Color(0xFFB8A898),         // Warm taupe
-      secondaryContainer: Color(0xFF2C2620),// Dark beige-brown
+      secondaryContainer: Color(0xFF30281F),// Dark beige-brown
       accent: Color(0xFFF0A04A),            // Brighter warm gold
       onBackground: Color(0xFFF0E8DC),      // Warm cream text
-      onSurface: Color(0xFFE4DCD0),         // Lighter cream
+      onSurface: Color(0xFFF0E8DC),         // Warm cream
       onPrimary: Color(0xFF1A1208),
     ),
   ),
@@ -465,15 +469,6 @@ class ThemePalette {
       onPrimary: onPrim,
     );
   }
-}
-
-/// WCAG relative-contrast ratio between two colours (1..21).
-double contrastRatio(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final hi = la > lb ? la : lb;
-  final lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
 }
 
 /// Return [fg] unchanged if it already meets [target] contrast against [bg],

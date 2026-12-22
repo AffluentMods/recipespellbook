@@ -431,7 +431,7 @@ class _TabItem extends StatelessWidget {
     Widget icon = Icon(
       selected ? tab.selectedIcon : tab.icon,
       size: 22,
-      color: selected ? c.accent : c.textTertiary,
+      color: selected ? c.accentText : c.textTertiary,
     );
     if (badge > 0) {
       icon = Badge(

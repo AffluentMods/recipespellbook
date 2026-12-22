@@ -189,7 +189,7 @@ class _SaveButton extends StatelessWidget {
               child: Icon(
                 saved ? Icons.bookmark : Icons.bookmark_outline,
                 size: 20,
-                color: saved ? colors.accent : Colors.white,
+                color: saved ? colors.accentText : Colors.white,
               ),
             ),
           ),

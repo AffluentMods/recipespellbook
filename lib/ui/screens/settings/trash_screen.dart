@@ -9,6 +9,7 @@ import '../../../providers/database_provider.dart';
 import '../../widgets/app_refresh_indicator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../../theme/app_colors.dart';
 
 // Provider for deleted recipes
 final deletedRecipesProvider = StreamProvider<List<Recipe>>((ref) {
@@ -438,7 +439,7 @@ class _DeletedRecipeCard extends StatelessWidget {
                   child: Icon(
                     isSelected ? Icons.check_circle : Icons.circle_outlined,
                     color: isSelected
-                        ? theme.colorScheme.primary
+                        ? theme.accentText
                         : theme.colorScheme.outline,
                   ),
                 ),

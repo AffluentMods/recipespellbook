@@ -479,7 +479,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
-                    Icon(Icons.translate_rounded, color: theme.colorScheme.primary),
+                    Icon(Icons.translate_rounded, color: theme.accentText),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -514,7 +514,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                             ? null
                             : Text(lang.englishName),
                         trailing: activeLang == lang.code
-                            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                            ? Icon(Icons.check_rounded, color: theme.accentText)
                             : null,
                         onTap: () {
                           Navigator.pop(ctx);
@@ -1068,7 +1068,7 @@ class _RecipeActionBar extends StatelessWidget {
             child: OutlinedButton(
               onPressed: onTap,
               style: OutlinedButton.styleFrom(
-                foregroundColor: active ? c.accent : c.textPrimary,
+                foregroundColor: active ? c.accentText : c.textPrimary,
                 backgroundColor: active ? c.selectedFill : Colors.transparent,
                 side: BorderSide(color: active ? c.accent.withValues(alpha: 0.5) : c.textPrimary.withValues(alpha: 0.14)),
                 minimumSize: const Size(0, 46),
@@ -1078,7 +1078,7 @@ class _RecipeActionBar extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 18, color: c.accent),
+                  Icon(icon, size: 18, color: c.accentText),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
@@ -1106,7 +1106,7 @@ class _RecipeActionBar extends StatelessWidget {
       final c = context.appColors;
       final converting = unitConversion != _UnitConversion.none;
       ButtonStyle style({bool active = false}) => OutlinedButton.styleFrom(
-            foregroundColor: active ? c.accent : c.textPrimary,
+            foregroundColor: active ? c.accentText : c.textPrimary,
             backgroundColor: active ? c.selectedFill : Colors.transparent,
             side: BorderSide(color: active ? c.accent.withValues(alpha: 0.5) : c.textPrimary.withValues(alpha: 0.16)),
             minimumSize: const Size(0, 34),
@@ -1121,19 +1121,19 @@ class _RecipeActionBar extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onAddToMealPlan,
             style: style(),
-            icon: Icon(Icons.calendar_month_outlined, size: 17, color: c.accent),
+            icon: Icon(Icons.calendar_month_outlined, size: 17, color: c.accentText),
             label: Text(l10n.mealPlanButton),
           ),
           OutlinedButton.icon(
             onPressed: onAddToShopping,
             style: style(),
-            icon: Icon(Icons.add_shopping_cart_rounded, size: 17, color: c.accent),
+            icon: Icon(Icons.add_shopping_cart_rounded, size: 17, color: c.accentText),
             label: Text(l10n.groceriesButton),
           ),
           OutlinedButton.icon(
             onPressed: () => _showConvertDialog(context),
             style: style(active: converting),
-            icon: Icon(Icons.swap_horiz_rounded, size: 17, color: c.accent),
+            icon: Icon(Icons.swap_horiz_rounded, size: 17, color: c.accentText),
             label: Text(l10n.convertUnitsButton),
           ),
         ],
@@ -1358,10 +1358,10 @@ class _RecipeMetaInfoCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w600,
-                        color: onTap != null && scaleFactor != 1.0 ? c.accent : c.textPrimary,
+                        color: onTap != null && scaleFactor != 1.0 ? c.accentText : c.textPrimary,
                       )),
                 ),
-                if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.tune_rounded, size: 14, color: c.accent)],
+                if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.tune_rounded, size: 14, color: c.accentText)],
               ]),
             ],
           ),
@@ -1401,7 +1401,7 @@ class _RecipeMetaInfoCard extends StatelessWidget {
         final child = Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 18, color: onTap != null ? c.accent : c.textTertiary),
+            Icon(icon, size: 18, color: onTap != null ? c.accentText : c.textTertiary),
             const SizedBox(width: 8),
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -1412,7 +1412,7 @@ class _RecipeMetaInfoCard extends StatelessWidget {
                 const SizedBox(height: 1),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.textPrimary)),
-                  if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.tune_rounded, size: 13, color: c.accent)],
+                  if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.tune_rounded, size: 13, color: c.accentText)],
                 ]),
               ],
             ),
@@ -1764,7 +1764,7 @@ class _LargeAddToShoppingButton extends StatelessWidget {
           label: Text(l10n.recipeAddToShoppingList),
           style: FilledButton.styleFrom(
             backgroundColor: c.selectedFill,
-            foregroundColor: c.accent,
+            foregroundColor: c.accentText,
             minimumSize: const Size(0, 48),
             maximumSize: const Size(double.infinity, 48),
             textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -2181,7 +2181,7 @@ class _IngredientSectionBox extends ConsumerWidget {
                     const SizedBox(width: 10),
                     if (allChecked) ...[
                       Icon(Icons.check_circle,
-                          size: 16, color: theme.colorScheme.primary),
+                          size: 16, color: theme.accentText),
                       const SizedBox(width: 6),
                     ],
                     Expanded(
@@ -3221,7 +3221,7 @@ class _TouchSection extends StatelessWidget {
                 child: Row(
                   children: [
                     if (done) ...[
-                      Icon(Icons.check_circle_rounded, size: 18, color: c.accent),
+                      Icon(Icons.check_circle_rounded, size: 18, color: c.accentText),
                       const SizedBox(width: Space.sm),
                     ],
                     Expanded(
@@ -3356,7 +3356,7 @@ class _CookBar extends StatelessWidget {
                                     fontSize: 14.5,
                                     height: 1.1,
                                     fontWeight: FontWeight.w700,
-                                    color: scaled ? c.accent : c.textPrimary,
+                                    color: scaled ? c.accentText : c.textPrimary,
                                   ),
                                 ),
                                 Text(
@@ -3656,7 +3656,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                 child: Row(
                   children: [
                     Icon(Icons.subdirectory_arrow_right,
-                        size: 14, color: theme.colorScheme.primary),
+                        size: 14, color: theme.accentText),
                     const SizedBox(width: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
@@ -3681,7 +3681,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                         child: Text(
                           normalizeTitle(linkedRecipe.title).title,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.accentText,
                             decoration: TextDecoration.underline,
                             decorationColor: theme.colorScheme.primary,
                           ),
@@ -3692,7 +3692,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Icon(Icons.open_in_new,
-                        size: 12, color: theme.colorScheme.primary),
+                        size: 12, color: theme.accentText),
                   ],
                 ),
               ),
@@ -4116,7 +4116,7 @@ class _TranslateBanner extends StatelessWidget {
                         Icon(
                           Icons.translate_rounded,
                           size: 18,
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -4165,7 +4165,7 @@ class _TranslateBanner extends StatelessWidget {
                       Icons.translate_rounded,
                       size: 18,
                       color: highlighted
-                          ? theme.colorScheme.primary
+                          ? theme.accentText
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
@@ -4184,7 +4184,7 @@ class _TranslateBanner extends StatelessWidget {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: highlighted
-                                  ? theme.colorScheme.primary
+                                  ? theme.accentText
                                   : theme.colorScheme.onSurface,
                             ),
                           ),

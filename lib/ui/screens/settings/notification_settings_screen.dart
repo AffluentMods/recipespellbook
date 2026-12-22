@@ -5,6 +5,7 @@ import '../../../providers/notification_provider.dart';
 import '../../../services/notification_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../../theme/app_colors.dart';
 
 /// Notification settings for this device. Only shown where push works
 /// (Android and iOS). The one notification the server sends is a download of
@@ -142,7 +143,7 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         title,
         style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.primary,
+          color: theme.accentText,
           fontWeight: FontWeight.bold,
         ),
       ),

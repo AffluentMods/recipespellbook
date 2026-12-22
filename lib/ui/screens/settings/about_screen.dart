@@ -6,6 +6,7 @@ import '../../../providers/settings_provider.dart';
 import '../../../services/feedback_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../theme/app_colors.dart';
 
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
@@ -86,7 +87,7 @@ class AboutScreen extends ConsumerWidget {
               child: Text(
                 'v$appVersion',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.primary,
+                  color: theme.accentText,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -292,7 +293,7 @@ class _AboutTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: theme.colorScheme.primary),
+            Icon(icon, size: 22, color: theme.accentText),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

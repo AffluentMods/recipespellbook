@@ -367,7 +367,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                     return PopupMenuItem(
                       value: size,
                       child: Row(children: [
-                        Icon(size.icon, size: 20, color: _viewSize == size ? c.accent : c.textTertiary),
+                        Icon(size.icon, size: 20, color: _viewSize == size ? c.accentText : c.textTertiary),
                         const SizedBox(width: Space.md),
                         Text(size.label(l10n)),
                       ]),
@@ -406,7 +406,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                           return PopupMenuItem(
                             value: sort,
                             child: Row(children: [
-                              Icon(sort.icon, size: 20, color: _sort == sort ? c.accent : c.textTertiary),
+                              Icon(sort.icon, size: 20, color: _sort == sort ? c.accentText : c.textTertiary),
                               const SizedBox(width: Space.md),
                               Text(sort.label(l10n)),
                             ]),
@@ -640,7 +640,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           value: sort,
           height: 36,
           child: Row(children: [
-            Icon(sort.icon, size: 18, color: _sort == sort ? c.accent : c.textTertiary),
+            Icon(sort.icon, size: 18, color: _sort == sort ? c.accentText : c.textTertiary),
             const SizedBox(width: Space.md),
             Text(sort.label(l10n), style: theme.textTheme.bodyMedium),
           ]),

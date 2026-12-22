@@ -11,6 +11,7 @@ import '../../../services/revenuecat_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/app_colors.dart';
 
 /// Paywall — one focused, warm plan: a single lifetime unlock that turns on
 /// cloud sync + family sharing of recipes & cookbooks. Price is shown live from
@@ -93,7 +94,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final isDark = theme.brightness == Brightness.dark;
-    final accent = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
+    final accent = theme.accentText;
     final authState = ref.watch(authProvider);
     ref.watch(subscriptionProvider);
 
@@ -230,7 +231,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
   Widget _buildCTA(ThemeData theme, bool isDark, AuthState authState, AppLocalizations l10n) {
     final planName = l10n.paywallPlanPremium;
     final planPrice = _livePrice ?? l10n.paywallPricePremium;
-    final accentColor = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
+    final fill = theme.colorScheme.primary;
+    final onFill = theme.colorScheme.onPrimary;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
@@ -262,23 +264,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
                   duration: const Duration(milliseconds: 200),
                   child: Material(
                     key: ValueKey(_purchasing),
-                    color: accentColor,
+                    color: fill,
                     borderRadius: BorderRadius.circular(16),
-                    elevation: 2,
-                    shadowColor: accentColor.withValues(alpha: 0.4),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
                       onTap: _purchasing ? null : () => _handlePurchase(authState),
                       child: Center(
                         child: _purchasing
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 24, height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                                child: CircularProgressIndicator(strokeWidth: 2.5, color: onFill),
                               )
                             : Text(
                                 l10n.paywallGetPlan(planName, planPrice),
                                 style: TextStyle(
-                                  color: isDark ? Colors.black : Colors.white,
+                                  color: onFill,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 16,
                                 ),
@@ -457,7 +457,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
       builder: (ctx) {
         _checkoutDialogContext = ctx;
         return AlertDialog(
-          icon: Icon(Icons.open_in_new, size: 40, color: theme.colorScheme.primary),
+          icon: Icon(Icons.open_in_new, size: 40, color: theme.accentText),
           title: Text(l10n.paywallCompleteYourPurchase),
           content: Text(l10n.paywallCheckoutOpened),
           actions: [
@@ -507,7 +507,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: Icon(Icons.info_outline, size: 40, color: Theme.of(ctx).colorScheme.primary),
+        icon: Icon(Icons.info_outline, size: 40, color: Theme.of(ctx).accentText),
         title: Text(l10n.paywallWebComingSoon),
         content: Text(l10n.paywallWebComingSoonDesc),
         actions: [
@@ -531,7 +531,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
           children: [
             const SheetHandle(top: 0),
             const SizedBox(height: 24),
-            Icon(Icons.account_circle, size: 48, color: theme.colorScheme.primary),
+            Icon(Icons.account_circle, size: 48, color: theme.accentText),
             const SizedBox(height: 16),
             Text(l10n.signInToContinue, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
@@ -601,8 +601,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = theme.brightness == Brightness.dark;
-    final accentColor = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
+    final accentColor = theme.accentText;
 
     return GestureDetector(
       onTap: onTap,
@@ -691,7 +690,7 @@ class _MiniCompare extends StatelessWidget {
             children: [
               const Expanded(flex: 3, child: SizedBox()),
               cell(Text(l10n.paywallCompareFree, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: muted))),
-              cell(Text(l10n.paywallPlanPremium, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.amber.shade700))),
+              cell(Text(l10n.paywallPlanPremium, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Theme.of(context).accentText))),
             ],
           ),
           Divider(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4), height: 16),

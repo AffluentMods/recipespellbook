@@ -179,7 +179,7 @@ class NutritionSettingsScreen extends ConsumerWidget {
         children: [
           // ─── FILL IN NUTRITION ACROSS THE LIBRARY ───
           ListTile(
-            leading: Icon(Icons.calculate_outlined, color: context.appColors.accent),
+            leading: Icon(Icons.calculate_outlined, color: context.appColors.accentText),
             title: Text(l10n.bulkNutritionLibraryTitle),
             subtitle: Text(l10n.bulkNutritionLibrarySubtitle),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -368,7 +368,7 @@ class _SectionTitle extends StatelessWidget {
             child: Text(
               text,
               style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
+                color: theme.accentText,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -547,7 +547,7 @@ class _NutritionWidgetState extends State<NutritionWidget> {
               color: c.accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.local_fire_department_outlined, size: 26, color: c.accent),
+            child: Icon(Icons.local_fire_department_outlined, size: 26, color: c.accentText),
           ),
           const SizedBox(height: Space.md),
           Text(

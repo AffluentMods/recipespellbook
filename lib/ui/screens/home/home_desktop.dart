@@ -101,7 +101,7 @@ class DesktopHome extends ConsumerWidget {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(fullscreenDialog: true, builder: (_) => const CravingScreen()),
               ),
-              icon: Icon(Icons.auto_awesome_rounded, size: 17, color: c.accent),
+              icon: Icon(Icons.auto_awesome_rounded, size: 17, color: c.accentText),
               label: Text(l10n.cravingCardTitle),
               style: TextButton.styleFrom(
                 foregroundColor: c.textSecondary,
@@ -113,7 +113,7 @@ class DesktopHome extends ConsumerWidget {
           if (canScan)
             TextButton.icon(
               onPressed: () => startBookScan(context, cookbookId: cookbook!.id),
-              icon: Icon(Icons.document_scanner_outlined, size: 17, color: c.accent),
+              icon: Icon(Icons.document_scanner_outlined, size: 17, color: c.accentText),
               label: Text(l10n.bookScanAction),
               style: TextButton.styleFrom(
                 foregroundColor: c.textSecondary,
@@ -326,7 +326,7 @@ class _Panel extends StatelessWidget {
             height: 30,
             child: Row(
               children: [
-                Icon(icon, size: 17, color: c.accent),
+                Icon(icon, size: 17, color: c.accentText),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(
@@ -379,7 +379,7 @@ class _SectionTitle extends StatelessWidget {
             TextButton(
               onPressed: onSeeAll,
               style: TextButton.styleFrom(
-                foregroundColor: c.accent,
+                foregroundColor: c.accentText,
                 visualDensity: VisualDensity.compact,
                 textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
@@ -436,7 +436,7 @@ class _WeekGlanceCardState extends ConsumerState<_WeekGlanceCard> {
       action: TextButton(
         onPressed: () => goToDestination(ref, ShellDestination.planner),
         style: TextButton.styleFrom(
-          foregroundColor: c.accent,
+          foregroundColor: c.accentText,
           visualDensity: VisualDensity.compact,
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
@@ -512,7 +512,7 @@ class _DayColumn extends ConsumerWidget {
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.6,
-                color: isToday ? c.accent : c.textTertiary,
+                color: isToday ? c.accentText : c.textTertiary,
               ),
             ),
             Text(
@@ -522,7 +522,7 @@ class _DayColumn extends ConsumerWidget {
                 fontSize: 22,
                 height: 1.25,
                 fontWeight: FontWeight.w600,
-                color: isToday ? c.accent : c.textPrimary,
+                color: isToday ? c.accentText : c.textPrimary,
               ),
             ),
             const SizedBox(height: Space.xs),
@@ -656,7 +656,7 @@ class _ShoppingGlanceCardState extends ConsumerState<_ShoppingGlanceCard> {
       action: TextButton(
         onPressed: () => goToDestination(ref, ShellDestination.shopping),
         style: TextButton.styleFrom(
-          foregroundColor: c.accent,
+          foregroundColor: c.accentText,
           visualDensity: VisualDensity.compact,
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),

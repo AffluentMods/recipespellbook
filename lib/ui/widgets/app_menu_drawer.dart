@@ -91,7 +91,7 @@ class HelpSupportScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Icon(Icons.support_agent_rounded, size: 48, color: theme.colorScheme.primary),
+                Icon(Icons.support_agent_rounded, size: 48, color: theme.accentText),
                 const SizedBox(height: 12),
                 Text(l10n.menuHowCanWeHelp, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
@@ -112,14 +112,14 @@ class HelpSupportScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _SupportCard(
-            icon: Icons.email_rounded, iconColor: theme.colorScheme.primary,
+            icon: Icons.email_rounded, iconColor: theme.accentText,
             title: l10n.helpContactUs,
             subtitle: _supportEmail,
             onTap: () => _launchMailto(context, FeedbackService.email('Recipe Spellbook support request')),
           ),
           const SizedBox(height: 10),
           _SupportCard(
-            icon: Icons.menu_book_rounded, iconColor: context.appColors.accent,
+            icon: Icons.menu_book_rounded, iconColor: context.appColors.accentText,
             title: l10n.importGuides,
             subtitle: l10n.stepByStepGuides,
             onTap: () {
@@ -128,7 +128,7 @@ class HelpSupportScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _SupportCard(
-            icon: Icons.help_outline_rounded, iconColor: context.appColors.accent,
+            icon: Icons.help_outline_rounded, iconColor: context.appColors.accentText,
             title: l10n.faqTitle,
             subtitle: l10n.faqHeroSubtitle,
             onTap: () {
@@ -137,7 +137,7 @@ class HelpSupportScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _SupportCard(
-            icon: Icons.language_rounded, iconColor: context.appColors.accent,
+            icon: Icons.language_rounded, iconColor: context.appColors.accentText,
             title: l10n.menuVisitWebsite,
             subtitle: _websiteUrl,
             onTap: () => _launchExternalUrl(context, _websiteUrl),
@@ -150,7 +150,7 @@ class HelpSupportScreen extends StatelessWidget {
                   color: theme.colorScheme.outline, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
           const SizedBox(height: 10),
           _SupportCard(
-            icon: Icons.lightbulb_outline, iconColor: context.appColors.accent,
+            icon: Icons.lightbulb_outline, iconColor: context.appColors.accentText,
             title: l10n.sendSuggestion,
             subtitle: l10n.sendSuggestionSubtitle,
             onTap: () => _sendSuggestion(context),
@@ -195,7 +195,7 @@ class HelpSupportScreen extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(color: c.selectedFill, shape: BoxShape.circle),
-                    child: Icon(Icons.support_agent_rounded, color: c.accent, size: 26),
+                    child: Icon(Icons.support_agent_rounded, color: c.accentText, size: 26),
                   ),
                   const SizedBox(width: Space.lg),
                   Expanded(

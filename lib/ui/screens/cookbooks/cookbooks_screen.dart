@@ -581,7 +581,7 @@ class _CookbookGrid extends ConsumerWidget {
               subtitle: Text(l10n.familyShareDescription),
               trailing: _isFamilyTierUnlocked(ref)
                   ? null
-                  : Icon(Icons.star, size: 16, color: Colors.amber.shade600),
+                  : Icon(Icons.star, size: 16, color: Theme.of(context).accentText),
               onTap: () {
                 Navigator.pop(ctx);
                 if (!_isFamilyTierUnlocked(ref)) {
@@ -739,7 +739,7 @@ class _CookbookGrid extends ConsumerWidget {
             children: [
               const SheetHandle(top: 0),
               const SizedBox(height: 24),
-              const Icon(Icons.star, size: 48, color: Colors.amber),
+              Icon(Icons.star, size: 48, color: Theme.of(context).accentText),
               const SizedBox(height: 16),
               Text(l10n.unlockFeature(featureName),
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
@@ -1134,7 +1134,7 @@ class _MergeCookbooksSheetState extends State<_MergeCookbooksSheet> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
             child: Row(
               children: [
-                Icon(Icons.merge_type, color: theme.colorScheme.primary),
+                Icon(Icons.merge_type, color: theme.accentText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

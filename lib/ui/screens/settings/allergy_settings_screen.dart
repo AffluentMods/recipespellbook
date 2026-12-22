@@ -8,6 +8,7 @@ import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../../theme/app_colors.dart';
 
 /// Provider for dismissed allergy warnings
 /// Stores recipe IDs where user has permanently dismissed warnings
@@ -272,7 +273,7 @@ class _AllergySettingsScreenState extends ConsumerState<AllergySettingsScreen>
             children: [
               Icon(
                 Icons.info_outline,
-                color: theme.colorScheme.primary,
+                color: theme.accentText,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -341,7 +342,7 @@ class _AllergySettingsScreenState extends ConsumerState<AllergySettingsScreen>
             title,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
+              color: theme.accentText,
             ),
           ),
           const SizedBox(height: 4),
@@ -741,7 +742,7 @@ class _DisabledRecipeTile extends ConsumerWidget {
                   onPressed: onRestore,
                   icon: Icon(
                     Icons.restore,
-                    color: theme.colorScheme.primary,
+                    color: theme.accentText,
                   ),
                   tooltip: l10n.restoreAllWarnings,
                 ),

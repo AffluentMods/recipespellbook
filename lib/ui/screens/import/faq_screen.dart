@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../theme/app_colors.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // FAQ SCREEN
@@ -589,7 +590,7 @@ class _HeroBanner extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.help_outline_rounded, size: 36, color: theme.colorScheme.primary),
+          Icon(Icons.help_outline_rounded, size: 36, color: theme.accentText),
           const SizedBox(height: 12),
           Text(l10n.faqHeroTitle,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -954,14 +955,14 @@ class _StepCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha: 0.08),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.amber.withValues(alpha: 0.15)),
+                        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.lightbulb_outline, size: 16, color: Colors.amber),
+                          Icon(Icons.lightbulb_outline, size: 16, color: Theme.of(context).accentText),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(step.tip!,

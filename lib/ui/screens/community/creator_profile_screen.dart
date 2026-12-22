@@ -236,7 +236,7 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen> {
                                 icon: const Icon(Icons.person_add_alt_1, size: 16),
                                 label: Text(l10n.follow),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: context.appColors.accent,
+                                  foregroundColor: context.appColors.accentText,
                                   side: BorderSide(color: context.appColors.accent),
                                   minimumSize: const Size(120, 36),
                                   padding: const EdgeInsets.symmetric(horizontal: 16),

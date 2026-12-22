@@ -3,6 +3,7 @@ import '../../../data/ingredient_substitutions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../../theme/app_colors.dart';
 
 /// Standalone ingredient substitutions screen
 /// Accessible from drawer menu and from long-pressing ingredients in recipes
@@ -362,7 +363,7 @@ void showIngredientSubsSheet(BuildContext context, String ingredientName) {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Row(
                 children: [
-                  Icon(Icons.swap_horiz, color: theme.colorScheme.primary),
+                  Icon(Icons.swap_horiz, color: theme.accentText),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

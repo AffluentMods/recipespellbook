@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/community_service.dart';
 import '../../widgets/community_image.dart';
 import 'community_recipe_full_screen.dart' show communityRecipeLocation;
+import '../../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════
 //  QUICK-GLANCE RECIPE PREVIEW DIALOG
@@ -172,7 +173,7 @@ class CommunityRecipePreviewDialog extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 4, bottom: 3),
                               child: Text(
                                 ing.name,
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: theme.colorScheme.primary),
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: theme.accentText),
                               ),
                             )
                           : Padding(
@@ -180,7 +181,7 @@ class CommunityRecipePreviewDialog extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('•  ', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+                            Text('•  ', style: TextStyle(color: theme.accentText, fontWeight: FontWeight.bold)),
                             Expanded(
                               child: Text(
                                 _formatIngredient(ing),
@@ -302,7 +303,7 @@ class _MiniRating extends StatelessWidget {
           return Icon(
             star <= rating ? Icons.star : Icons.star_border,
             size: 14,
-            color: star <= rating ? Colors.amber : theme.colorScheme.outline.withValues(alpha: 0.3),
+            color: star <= rating ? Theme.of(context).accentText : theme.colorScheme.outline.withValues(alpha: 0.3),
           );
         }),
       ],
@@ -321,7 +322,7 @@ class _MiniStat extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: theme.colorScheme.primary),
+        Icon(icon, size: 14, color: theme.accentText),
         const SizedBox(width: 4),
         Text(label, style: TextStyle(fontSize: 12, color: theme.colorScheme.outline)),
       ],

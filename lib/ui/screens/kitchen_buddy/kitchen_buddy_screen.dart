@@ -9,6 +9,7 @@ import '../../../data/rpg/rpg_achievements.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/kitchen_buddy_provider.dart';
 import '../../widgets/kitchen_buddy/kitchen_buddy_widget.dart';
+import '../../../theme/app_colors.dart';
 
 class KitchenBuddyScreen extends ConsumerStatefulWidget {
   const KitchenBuddyScreen({super.key});
@@ -166,7 +167,7 @@ class _ClosetTab extends ConsumerWidget {
                 return ActionChip(
                   label: Text(item.name),
                   avatar: isEquipped
-                      ? Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 18)
+                      ? Icon(Icons.check_circle, color: theme.accentText, size: 18)
                       : null,
                   backgroundColor: isEquipped
                       ? theme.colorScheme.primaryContainer
@@ -259,7 +260,7 @@ class _ShopTab extends ConsumerWidget {
                 child: ListTile(
                   leading: isLocked
                       ? const Icon(Icons.lock_outline, color: Colors.grey)
-                      : Icon(Icons.shopping_bag, color: theme.colorScheme.primary),
+                      : Icon(Icons.shopping_bag, color: theme.accentText),
                   title: Text(item.name),
                   subtitle: Text(
                     isLocked

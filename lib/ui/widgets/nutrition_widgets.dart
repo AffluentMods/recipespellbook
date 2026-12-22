@@ -4,6 +4,7 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../data/nutrition_data.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 /// Displays nutrition information in a compact card format
 class NutritionCard extends StatelessWidget {
@@ -38,7 +39,7 @@ class NutritionCard extends StatelessWidget {
             Row(
               children: [
                 Icon(Icons.local_fire_department,
-                    color: theme.colorScheme.primary, size: 20),
+                    color: theme.accentText, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   l10n.nutrientsTitle,
@@ -396,7 +397,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Icon(Icons.local_fire_department, color: theme.colorScheme.primary),
+                    Icon(Icons.local_fire_department, color: theme.accentText),
                     const SizedBox(width: 12),
                     Text(
                       l10n.addNutrients,
@@ -484,7 +485,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                     Text(
                       l10n.mainNutrients,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -512,7 +513,7 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
                     Text(
                       l10n.additionalNutrients,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: theme.accentText,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -659,7 +660,7 @@ class AddNutritionButton extends StatelessWidget {
                       Text(
                         '${currentData!.calories!.round()} ${l10n.calories}',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: theme.accentText,
                         ),
                       )
                     else

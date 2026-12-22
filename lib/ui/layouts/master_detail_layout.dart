@@ -197,7 +197,7 @@ class _DefaultPlaceholder extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: c.hairline),
             ),
-            child: Icon(Icons.auto_stories_outlined, size: 40, color: c.accent),
+            child: Icon(Icons.auto_stories_outlined, size: 40, color: c.accentText),
           ),
           const SizedBox(height: Space.xl),
           Text(

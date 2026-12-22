@@ -62,7 +62,7 @@ class RecipeSourceLine extends StatelessWidget {
               fontSize: 13.5,
               height: 1.35,
               fontWeight: uri == null ? FontWeight.w400 : FontWeight.w600,
-              color: uri == null ? c.textSecondary : c.accent,
+              color: uri == null ? c.textSecondary : c.accentText,
             ),
           ),
         ),

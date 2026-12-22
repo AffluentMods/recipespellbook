@@ -12,6 +12,7 @@ import '../../../services/transfer_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/scanner_error_view.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
 
 /// One-time device transfer screen for free users.
 ///
@@ -125,7 +126,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       child: Column(
         children: [
           const SizedBox(height: 24),
-          Icon(Icons.swap_horiz_rounded, size: 64, color: theme.colorScheme.primary),
+          Icon(Icons.swap_horiz_rounded, size: 64, color: theme.accentText),
           const SizedBox(height: 20),
           Text(
             l10n.transferYourRecipes,
@@ -161,13 +162,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.08),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+              border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.cloud_sync, size: 20, color: Colors.amber),
+                Icon(Icons.cloud_sync, size: 20, color: Theme.of(context).accentText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -436,7 +437,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   Widget _dataStat(IconData icon, String count, String label, ThemeData theme) {
     return Column(
       children: [
-        Icon(icon, size: 24, color: theme.colorScheme.primary),
+        Icon(icon, size: 24, color: theme.accentText),
         const SizedBox(height: 4),
         Text(count, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
@@ -486,10 +487,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.account_circle, size: 16, color: theme.colorScheme.primary),
+                    Icon(Icons.account_circle, size: 16, color: theme.accentText),
                     const SizedBox(width: 6),
                     Text(l10n.transferAccountSynced,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.accentText)),
                   ],
                 ),
               ],
@@ -524,7 +525,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 12),
-                      Icon(Icons.qr_code_scanner, size: 56, color: theme.colorScheme.primary),
+                      Icon(Icons.qr_code_scanner, size: 56, color: theme.accentText),
                       const SizedBox(height: 12),
                       Text(l10n.transferScanQr,
                           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -635,7 +636,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: theme.colorScheme.primary),
+          Icon(icon, size: 16, color: theme.accentText),
           const SizedBox(width: 10),
           Expanded(child: Text(label, style: theme.textTheme.bodySmall)),
         ],

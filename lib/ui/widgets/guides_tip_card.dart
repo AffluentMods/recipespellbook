@@ -52,7 +52,7 @@ class _GuidesTipCardState extends State<GuidesTipCard> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(Icons.menu_book_rounded, size: 22, color: c.accent),
+                child: Icon(Icons.menu_book_rounded, size: 22, color: c.accentText),
               ),
               const SizedBox(width: Space.md),
               Expanded(
@@ -71,7 +71,7 @@ class _GuidesTipCardState extends State<GuidesTipCard> {
                         Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FaqScreen()));
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: c.accent,
+                        foregroundColor: c.accentText,
                         padding: EdgeInsets.zero,
                         visualDensity: VisualDensity.compact,
                       ),

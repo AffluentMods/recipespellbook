@@ -202,7 +202,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ) : null,
         _m('Auto-convert recipe units', 'convert units original metric imperial default') ? SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          secondary: _SettingIcon(Icons.swap_horiz, color: Theme.of(context).colorScheme.primary),
+          secondary: _SettingIcon(Icons.swap_horiz, color: Theme.of(context).accentText),
           title: const Text('Auto-convert recipe units', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
           subtitle: Text(
             s.autoConvertUnits
@@ -546,7 +546,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               onBackgroundImageError: hasAvatar ? (_, _) {} : null,
                               child: hasAvatar
                                   ? null
-                                  : Icon(Icons.person_outline_rounded, size: 18, color: c.accent),
+                                  : Icon(Icons.person_outline_rounded, size: 18, color: c.accentText),
                             ),
                             const SizedBox(width: Space.md),
                             Expanded(
@@ -1097,7 +1097,7 @@ class _AccountCard extends ConsumerWidget {
 
   Widget _avatar(ThemeData theme, String? name) {
     return Center(child: Text((name != null && name.isNotEmpty) ? name[0].toUpperCase() : '?',
-        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.colorScheme.primary)));
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.accentText)));
   }
 }
 
@@ -1109,7 +1109,7 @@ class _TierBadge extends ConsumerWidget {
     final tier = ref.watch(subscriptionProvider).tier;
     final (label, color) = switch (tier) {
       SubscriptionTier.free => (l10n.tierFree, Theme.of(context).colorScheme.outline),
-      SubscriptionTier.premium => (l10n.tierPremium, Colors.amber.shade700),
+      SubscriptionTier.premium => (l10n.tierPremium, Theme.of(context).accentText),
       SubscriptionTier.family => (l10n.tierFamily, Colors.deepPurple),
     };
     return Container(
@@ -1328,7 +1328,7 @@ class _TextScaleTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.text_fields_rounded, color: theme.colorScheme.primary),
+      leading: _SettingIcon(Icons.text_fields_rounded, color: theme.accentText),
       title: Text(l10n.textSize, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text(_label(l10n), style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
       trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
@@ -1368,7 +1368,7 @@ class _TextScaleTile extends StatelessWidget {
             Text('A', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: theme.colorScheme.outline)),
           ]),
           const SizedBox(height: 4),
-          Text('${(temp * 100).round()}%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: theme.colorScheme.primary)),
+          Text('${(temp * 100).round()}%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: theme.accentText)),
           const SizedBox(height: 16),
         ]),
       )),
@@ -1409,7 +1409,7 @@ class _ThemeSelectionTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.palette_outlined, color: theme.colorScheme.primary),
+      leading: _SettingIcon(Icons.palette_outlined, color: theme.accentText),
       title: Text(l10n.settingsTheme, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text('${currentTheme.emoji} ${_name(context, currentTheme)}', style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
       trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
@@ -1522,7 +1522,7 @@ class _ThemeModeTile extends StatelessWidget {
     };
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(icon, color: theme.colorScheme.primary),
+      leading: _SettingIcon(icon, color: theme.accentText),
       title: Text(l10n.settingsThemeMode, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text(subtitle, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
       trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
@@ -1533,7 +1533,7 @@ class _ThemeModeTile extends StatelessWidget {
             ListTile(
               leading: Icon(switch (m) { ThemeMode.system => Icons.brightness_auto, ThemeMode.light => Icons.light_mode, ThemeMode.dark => Icons.dark_mode }),
               title: Text(switch (m) { ThemeMode.system => l10n.settingsThemeModeSystem, ThemeMode.light => l10n.settingsThemeModeLight, ThemeMode.dark => l10n.settingsThemeModeDark }),
-              trailing: currentMode == m ? Icon(Icons.check, color: theme.colorScheme.primary) : null,
+              trailing: currentMode == m ? Icon(Icons.check, color: theme.accentText) : null,
               onTap: () { onModeSelected(m); Navigator.pop(context); },
             ),
           const SizedBox(height: 16),
@@ -1558,15 +1558,15 @@ class _MeasurementSystemTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.straighten, color: theme.colorScheme.primary),
+      leading: _SettingIcon(Icons.straighten, color: theme.accentText),
       title: Text(l10n.settingsMeasurements, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text(currentSystem.displayName, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
       trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsMeasurements, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-          ListTile(leading: const Text('\u{1F1FA}\u{1F1F8}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsUS), subtitle: Text(l10n.usUnits), trailing: currentSystem == MeasurementSystem.us ? Icon(Icons.check, color: theme.colorScheme.primary) : null, onTap: () { onSystemSelected(MeasurementSystem.us); Navigator.pop(context); }),
-          ListTile(leading: const Text('\u{1F30D}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsMetric), subtitle: Text(l10n.metricUnits), trailing: currentSystem == MeasurementSystem.metric ? Icon(Icons.check, color: theme.colorScheme.primary) : null, onTap: () { onSystemSelected(MeasurementSystem.metric); Navigator.pop(context); }),
+          ListTile(leading: const Text('\u{1F1FA}\u{1F1F8}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsUS), subtitle: Text(l10n.usUnits), trailing: currentSystem == MeasurementSystem.us ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.us); Navigator.pop(context); }),
+          ListTile(leading: const Text('\u{1F30D}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsMetric), subtitle: Text(l10n.metricUnits), trailing: currentSystem == MeasurementSystem.metric ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.metric); Navigator.pop(context); }),
           const SizedBox(height: 16),
         ])));
       },
@@ -1594,7 +1594,7 @@ class _WeekStartDayTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.calendar_today, color: theme.colorScheme.primary),
+      leading: _SettingIcon(Icons.calendar_today, color: theme.accentText),
       title: Text(l10n.settingsWeekStartDay, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text(_name(context, currentDay), style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
       trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
@@ -1602,7 +1602,7 @@ class _WeekStartDayTile extends StatelessWidget {
         Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(padding: const EdgeInsets.all(16), child: Text(l10n.settingsWeekStartDay, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
           for (final d in [1,2,3,4,5,6,7])
-            ListTile(title: Text(_name(context, d)), trailing: currentDay == d ? Icon(Icons.check, color: theme.colorScheme.primary) : null, onTap: () { onDaySelected(d); Navigator.pop(context); }),
+            ListTile(title: Text(_name(context, d)), trailing: currentDay == d ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onDaySelected(d); Navigator.pop(context); }),
           const SizedBox(height: 16),
         ])));
       },
@@ -1627,7 +1627,7 @@ class _HouseholdServingsTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.people_alt_outlined, color: theme.colorScheme.primary),
+      leading: _SettingIcon(Icons.people_alt_outlined, color: theme.accentText),
       title: Text(l10n.settingsHouseholdServings, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text(
         people > 0 ? l10n.plannedServingsPeople(people) : l10n.settingsHouseholdServingsUnset,
@@ -1702,7 +1702,7 @@ class _LanguageTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: _SettingIcon(Icons.language, color: theme.colorScheme.primary),
+      leading: _SettingIcon(Icons.language, color: theme.accentText),
       title: Text(l10n.settingsLanguage, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       subtitle: Text(_currentName ?? '\u{1F310} ${l10n.settingsSystemLanguage}', style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
       trailing: Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.outline.withValues(alpha: 0.5)),
@@ -1717,7 +1717,7 @@ class _LanguageTile extends StatelessWidget {
               ...supportedLanguages.map((lang) => ListTile(
                 leading: Text(lang.flag, style: const TextStyle(fontSize: 24)),
                 title: Text(lang.nativeName), subtitle: Text(lang.name),
-                trailing: currentLanguage == lang.code ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
+                trailing: currentLanguage == lang.code ? Icon(Icons.check, color: Theme.of(context).accentText) : null,
                 onTap: () { onLanguageSelected(lang.code); Navigator.pop(context); },
               )),
               const SizedBox(height: 16),

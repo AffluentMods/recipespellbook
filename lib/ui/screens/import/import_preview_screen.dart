@@ -17,6 +17,7 @@ import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/platform_brand.dart';
+import '../../../theme/app_colors.dart';
 
 /// Full-screen import preview — lets users review, select/deselect, and spot
 /// duplicates before committing recipes to a cookbook.
@@ -741,7 +742,7 @@ class _SummaryBar extends StatelessWidget {
                   children: [
                     Text(
                       l10n.countSelected(selected),
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.accentText),
                     ),
                     if (checkedDuplicates && duplicates > 0) ...[
                       Text(' · ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
@@ -1013,19 +1014,19 @@ class _RecipePreviewCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.12),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                  border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, size: 18, color: Colors.amber[700]),
+                    Icon(Icons.warning_amber_rounded, size: 18, color: Theme.of(context).accentText),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         l10n.importNeedsReview,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.amber[800],
+                          color: Theme.of(context).accentText,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -1163,13 +1164,13 @@ class _ExpandedContent extends StatelessWidget {
           if (ingredients.isNotEmpty) ...[
             Row(
               children: [
-                Icon(Icons.egg_outlined, size: 16, color: theme.colorScheme.primary),
+                Icon(Icons.egg_outlined, size: 16, color: theme.accentText),
                 const SizedBox(width: 6),
                 Text(
                   l10n.ingredientsTitle,
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
+                    color: theme.accentText,
                   ),
                 ),
               ],
@@ -1213,13 +1214,13 @@ class _ExpandedContent extends StatelessWidget {
           if (steps.isNotEmpty) ...[
             Row(
               children: [
-                Icon(Icons.format_list_numbered, size: 16, color: theme.colorScheme.primary),
+                Icon(Icons.format_list_numbered, size: 16, color: theme.accentText),
                 const SizedBox(width: 6),
                 Text(
                   l10n.instructionsTitle,
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
+                    color: theme.accentText,
                   ),
                 ),
               ],
@@ -1539,7 +1540,7 @@ class _CategoryChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: theme.colorScheme.primary),
+          Icon(icon, size: 12, color: theme.accentText),
           const SizedBox(width: 4),
           Text(
             label,
@@ -1645,7 +1646,7 @@ class _LoadingOverlay extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.restaurant_menu, size: 40, color: theme.colorScheme.primary),
+                Icon(Icons.restaurant_menu, size: 40, color: theme.accentText),
                 const SizedBox(height: 20),
                 Text(
                   l10n.importingRecipes,

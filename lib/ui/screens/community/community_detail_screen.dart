@@ -766,7 +766,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                           onBackgroundImageError: d.publisher.avatarUrl != null ? (_, __) {} : null,
                           child: d.publisher.avatarUrl == null
                               ? Text(d.publisher.displayName[0].toUpperCase(),
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent))
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accentText))
                               : null,
                         ),
                         const SizedBox(width: 8),
@@ -1048,7 +1048,7 @@ class _RatingSection extends StatelessWidget {
                       child: Icon(
                         star <= myRating ? Icons.star : Icons.star_border,
                         size: 28,
-                        color: star <= myRating ? context.appColors.accent : theme.colorScheme.outline.withValues(alpha: 0.4),
+                        color: star <= myRating ? context.appColors.accentText : theme.colorScheme.outline.withValues(alpha: 0.4),
                       ),
                     ),
                   );
@@ -1251,7 +1251,7 @@ class _RecipePreviewCard extends StatelessWidget {
                 if (selectMode) ...[
                   Icon(
                     isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outline,
+                    color: isSelected ? theme.accentText : theme.colorScheme.outline,
                     size: 22,
                   ),
                   const SizedBox(width: 10),
@@ -1287,7 +1287,7 @@ class _RecipePreviewCard extends StatelessWidget {
                     child: Icon(
                       isSubRecipe ? Icons.link : Icons.restaurant,
                       size: isSubRecipe ? 12 : 14,
-                      color: isSubRecipe ? theme.colorScheme.outline : theme.colorScheme.primary,
+                      color: isSubRecipe ? theme.colorScheme.outline : theme.accentText,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1341,7 +1341,7 @@ class _RecipePreviewCard extends StatelessWidget {
                               return Icon(
                                 star <= recipe.rating! ? Icons.star : Icons.star_border,
                                 size: 14,
-                                color: star <= recipe.rating! ? context.appColors.accent : theme.colorScheme.outline.withValues(alpha: 0.3),
+                                color: star <= recipe.rating! ? context.appColors.accentText : theme.colorScheme.outline.withValues(alpha: 0.3),
                               );
                             }),
                           ),

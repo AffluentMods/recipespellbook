@@ -983,7 +983,7 @@ class _DayColumn extends ConsumerWidget {
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: isToday
-                        ? context.appColors.accent
+                        ? context.appColors.accentText
                         : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -1017,7 +1017,7 @@ class _DayColumn extends ConsumerWidget {
                       DateFormat.MMM(locale).format(date),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: isToday
-                            ? context.appColors.accent
+                            ? context.appColors.accentText
                             : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -1244,7 +1244,7 @@ class _CompactMealCard extends ConsumerWidget {
                   // for screen readers.
                   Semantics(
                     label: l10n.plannerPrepAhead,
-                    child: Icon(Icons.schedule, size: 14, color: context.appColors.accent),
+                    child: Icon(Icons.schedule, size: 14, color: context.appColors.accentText),
                   ),
                 ],
               ],
@@ -1463,7 +1463,7 @@ class _PlannerHeader extends StatelessWidget {
                         '${date.year}',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.textTertiary),
                       ),
-                      Icon(Icons.expand_more_rounded, size: 20, color: colors.accent),
+                      Icon(Icons.expand_more_rounded, size: 20, color: colors.accentText),
                     ],
                   ),
                 ),
@@ -1875,7 +1875,7 @@ class _WeekStrip extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.2,
-                        color: isSelected ? c.accent : c.textTertiary,
+                        color: isSelected ? c.accentText : c.textTertiary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1886,7 +1886,7 @@ class _WeekStrip extends StatelessWidget {
                         fontSize: 20,
                         height: 1.2,
                         fontWeight: isToday || isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? c.accent : (isToday ? c.textPrimary : c.textSecondary),
+                        color: isSelected ? c.accentText : (isToday ? c.textPrimary : c.textSecondary),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1945,7 +1945,7 @@ class _DayHeading extends ConsumerWidget {
                 if (isToday)
                   Text(
                     l10n.today.toUpperCase(),
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: c.accent),
+                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: c.accentText),
                   ),
                 Text(
                   DateFormat.MMMMEEEEd(locale).format(date),
@@ -1966,7 +1966,7 @@ class _DayHeading extends ConsumerWidget {
               icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
               label: Text(l10n.groceriesButton),
               style: TextButton.styleFrom(
-                foregroundColor: c.accent,
+                foregroundColor: c.accentText,
                 textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
@@ -2208,7 +2208,7 @@ class _DayTimeline extends ConsumerWidget {
                 label: Text(l10n.addDayToShoppingList),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: context.appColors.accent.withValues(alpha: 0.5)),
-                  foregroundColor: context.appColors.accent,
+                  foregroundColor: context.appColors.accentText,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
               ),
@@ -3452,7 +3452,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                                 ),
                                 TextButton(
                                   onPressed: onShuffle,
-                                  style: TextButton.styleFrom(foregroundColor: context.appColors.accent),
+                                  style: TextButton.styleFrom(foregroundColor: context.appColors.accentText),
                                   child: Text(l10n.dinnerShowOthers),
                                 ),
                               ],
@@ -3591,7 +3591,7 @@ class _RecipeSelectTile extends StatelessWidget {
         ].join(' • '),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
       ),
-      trailing: Icon(Icons.add_circle_outline, color: context.appColors.accent),
+      trailing: Icon(Icons.add_circle_outline, color: context.appColors.accentText),
       onTap: onTap,
     );
   }

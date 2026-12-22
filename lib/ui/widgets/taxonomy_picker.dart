@@ -9,6 +9,7 @@ import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
 import 'app_snackbar.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 /// A unified item that can be either a built-in or custom course/category
 class TaxonomyItem {
@@ -430,7 +431,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
                         Container(
                           width: 36, height: 36,
                           decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-                          child: Icon(Icons.add, color: theme.colorScheme.primary, size: 20),
+                          child: Icon(Icons.add, color: theme.accentText, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -471,7 +472,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
                               decoration: BoxDecoration(color: theme.colorScheme.outline.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                               child: Text(AppLocalizations.of(context)!.taxonomyCustom, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
                             ),
-                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 20)),
+                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.accentText, size: 20)),
                           ]),
                         ),
                       ),
@@ -649,7 +650,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
                         Container(
                           width: 36, height: 36,
                           decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-                          child: Icon(Icons.add, color: theme.colorScheme.primary, size: 20),
+                          child: Icon(Icons.add, color: theme.accentText, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -690,7 +691,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
                               decoration: BoxDecoration(color: theme.colorScheme.outline.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                               child: Text(AppLocalizations.of(context)!.taxonomyCustom, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
                             ),
-                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 20)),
+                            if (isSelected) Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.check_circle, color: theme.accentText, size: 20)),
                           ]),
                         ),
                       ),

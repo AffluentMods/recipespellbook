@@ -241,7 +241,7 @@ class _AddIngredientsToShoppingSheetState extends ConsumerState<AddIngredientsTo
                       ),
                       child: Icon(
                         Icons.add_shopping_cart,
-                        color: context.appColors.accent,
+                        color: context.appColors.accentText,
                         size: 24,
                       ),
                     ),

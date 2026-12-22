@@ -14,6 +14,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/family_invite_sheet.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../../theme/app_colors.dart';
 
 /// Full-screen family management page.
 /// Shows either "Create / Join" if not in a family, or family details + members.
@@ -198,7 +199,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Icon(Icons.family_restroom, size: 28, color: theme.colorScheme.primary),
+                    Icon(Icons.family_restroom, size: 28, color: theme.accentText),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(info.name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
@@ -394,10 +395,10 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.2),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(l10n.familyOwner, style: const TextStyle(fontSize: 10, color: Colors.amber, fontWeight: FontWeight.w600)),
+                          child: Text(l10n.familyOwner, style: TextStyle(fontSize: 10, color: Theme.of(context).accentText, fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ]),

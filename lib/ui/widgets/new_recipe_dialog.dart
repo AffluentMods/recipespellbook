@@ -41,6 +41,7 @@ import '../../services/barcode_scanner_service.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/text_normalize.dart';
 import 'sheet_chrome.dart';
+import '../../theme/app_colors.dart';
 
 /// Shows the MODERN add recipe dialog with 2 options
 Future<void> showNewRecipeDialog(BuildContext context, String cookbookId) {
@@ -1481,7 +1482,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
                           Navigator.pop(context);
                           startBookScan(root, cookbookId: widget.cookbookId);
                         }),
-                      _ImportOptionTile(icon: Icons.notes_rounded, label: l10n.addRecipeSheetPasteText, color: theme.colorScheme.primary, onTap: _importFromText),
+                      _ImportOptionTile(icon: Icons.notes_rounded, label: l10n.addRecipeSheetPasteText, color: theme.accentText, onTap: _importFromText),
                       _ImportOptionTile(icon: Icons.folder_open_rounded, label: l10n.importFile, color: theme.colorScheme.secondary, onTap: _importFromFile),
                       _ImportOptionTile(icon: Icons.auto_awesome_rounded, label: l10n.addRecipeSheetAi, color: theme.colorScheme.tertiary, onTap: () {
                         HapticFeedback.selectionClick();
@@ -1489,7 +1490,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
                         Navigator.push(context, MaterialPageRoute(builder: (_) => AiImportScreen(cookbookId: widget.cookbookId)));
                       }),
                       if (supportsBarcodeScanner)
-                        _ImportOptionTile(icon: Icons.qr_code_scanner_rounded, label: l10n.addRecipeSheetScan, color: theme.colorScheme.primary, onTap: _importFromBarcode),
+                        _ImportOptionTile(icon: Icons.qr_code_scanner_rounded, label: l10n.addRecipeSheetScan, color: theme.accentText, onTap: _importFromBarcode),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -1649,12 +1650,12 @@ class _MiniLink extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 18, color: theme.colorScheme.primary),
+                Icon(icon, size: 18, color: theme.accentText),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     label,
-                    style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                    style: theme.textTheme.labelLarge?.copyWith(color: theme.accentText),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

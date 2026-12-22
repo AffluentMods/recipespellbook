@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/color_picker_dialog.dart';
+import '../../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════════════════════
 //  CUSTOM THEME SCREEN
@@ -382,13 +383,13 @@ class _SectionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Icon(icon, size: 18, color: theme.colorScheme.primary),
+        Icon(icon, size: 18, color: theme.accentText),
         const SizedBox(width: 8),
         Text(
           label,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: theme.colorScheme.primary,
+            color: theme.accentText,
             letterSpacing: 0.3,
           ),
         ),

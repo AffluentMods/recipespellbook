@@ -68,7 +68,7 @@ class PlannedServingsStepper extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.people_alt_outlined, size: 17, color: changed ? c.accent : c.textTertiary),
+                  Icon(Icons.people_alt_outlined, size: 17, color: changed ? c.accentText : c.textTertiary),
                   const SizedBox(width: Space.xs + 2),
                   Flexible(
                     child: Text(
@@ -79,7 +79,7 @@ class PlannedServingsStepper extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: changed ? c.accent : c.textPrimary,
+                        color: changed ? c.accentText : c.textPrimary,
                       ),
                     ),
                   ),
@@ -137,7 +137,7 @@ class PlannedServingsUsualAction extends StatelessWidget {
     return TextButton(
       onPressed: () => onSave(people),
       style: TextButton.styleFrom(
-        foregroundColor: c.accent,
+        foregroundColor: c.accentText,
         visualDensity: VisualDensity.compact,
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),

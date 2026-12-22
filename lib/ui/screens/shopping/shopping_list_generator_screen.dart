@@ -1332,7 +1332,7 @@ class _RecipeCard extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: context.appColors.accent,
+                                    color: context.appColors.accentText,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -1369,7 +1369,7 @@ class _RecipeCard extends StatelessWidget {
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: selectedCount > 0
-                            ? context.appColors.accent
+                            ? context.appColors.accentText
                             : theme.colorScheme.outline,
                       ),
                     ),
@@ -1668,7 +1668,7 @@ class _ScaleSelector extends StatelessWidget {
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                     color: isActive
-                        ? context.appColors.accent
+                        ? context.appColors.accentText
                         : theme.colorScheme.outline,
                     fontSize: 11,
                   ),
@@ -1733,12 +1733,12 @@ class _LinkedIngredientRow extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.subdirectory_arrow_right,
-                            size: 14, color: theme.colorScheme.primary),
+                            size: 14, color: theme.accentText),
                         const SizedBox(width: 4),
                         Text(
                           AppLocalizations.of(context)!.listGenSeeBelow(linkedTitle),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.accentText,
                             decoration: TextDecoration.underline,
                             decorationColor: theme.colorScheme.primary,
                           ),
@@ -2009,7 +2009,7 @@ class _MealPlanToggleCard extends StatelessWidget {
                 children: [
                   Icon(
                     enabled ? Icons.event_available : Icons.event_outlined,
-                    color: enabled ? theme.colorScheme.primary : theme.colorScheme.outline,
+                    color: enabled ? theme.accentText : theme.colorScheme.outline,
                     size: 22,
                   ),
                   const SizedBox(width: 12),
@@ -2101,7 +2101,7 @@ class _MealPlanToggleCard extends StatelessWidget {
             return ListTile(
               leading: Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? Theme.of(ctx).colorScheme.primary : null,
+                color: selected ? Theme.of(ctx).accentText : null,
               ),
               title: Text(opt.$2),
               onTap: () => Navigator.pop(ctx, opt.$1),
@@ -2155,7 +2155,7 @@ class _MealPlanInlineButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: theme.colorScheme.primary),
+            Icon(icon, size: 16, color: theme.accentText),
             const SizedBox(width: 6),
             Flexible(
               child: Text(

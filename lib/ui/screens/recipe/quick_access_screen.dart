@@ -185,7 +185,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
                 value: size,
                 child: Row(
                   children: [
-                    Icon(size.icon, color: _viewSize == size ? theme.colorScheme.primary : null),
+                    Icon(size.icon, color: _viewSize == size ? theme.accentText : null),
                     const SizedBox(width: 12),
                     Text(size.label),
                   ],
@@ -206,7 +206,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
                 value: filter,
                 child: Row(
                   children: [
-                    Icon(filter.icon, color: _filter == filter ? theme.colorScheme.primary : null),
+                    Icon(filter.icon, color: _filter == filter ? theme.accentText : null),
                     const SizedBox(width: 12),
                     Text(filter.label),
                   ],
@@ -224,7 +224,7 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
                 value: sort,
                 child: Row(
                   children: [
-                    Icon(sort.icon, color: _sort == sort ? theme.colorScheme.primary : null),
+                    Icon(sort.icon, color: _sort == sort ? theme.accentText : null),
                     const SizedBox(width: 12),
                     Text(sort.label),
                   ],
@@ -256,8 +256,8 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
     void open(Recipe r) => context.push('/recipe/${r.id}');
 
     Widget? badge(Recipe r) => switch (sources[r.id]) {
-          _Source.mealPlan => RecipeCardBadge(icon: Icons.calendar_today_rounded, color: c.accent, tooltip: l10n.navPlanner),
-          _Source.pinned => RecipeCardBadge(icon: Icons.push_pin_rounded, color: c.accent, tooltip: l10n.recipeListPinned),
+          _Source.mealPlan => RecipeCardBadge(icon: Icons.calendar_today_rounded, color: c.accentText, tooltip: l10n.navPlanner),
+          _Source.pinned => RecipeCardBadge(icon: Icons.push_pin_rounded, color: c.accentText, tooltip: l10n.recipeListPinned),
           _ => null,
         };
 
@@ -677,7 +677,7 @@ class _LargeCard extends StatelessWidget {
                           if (item.recipe.rating != null && item.recipe.rating! > 0)
                             Row(
                               children: [
-                                const Icon(Icons.star, size: 14, color: Colors.amber),
+                                Icon(Icons.star, size: 14, color: Theme.of(context).accentText),
                                 const SizedBox(width: 2),
                                 Text(
                                   '${item.recipe.rating}',
