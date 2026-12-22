@@ -2,6 +2,8 @@
 // (BookIntroScreen recipe viewer). Catches RenderFlex overflows across phone,
 // compact-phone, and desktop/web widths, and produces goldens for visual
 // review with: flutter test test/onboarding_parchment_test.dart --update-goldens
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,10 +72,14 @@ void main() {
     final buttonSize = tester.getSize(primaryButton);
     expect(buttonSize.width, lessThanOrEqualTo(260));
 
-    await expectLater(
-      find.byType(BookIntroScreen),
-      matchesGoldenFile('goldens/$golden'),
-    );
+    // The pictures were drawn on Windows, and every system draws text a
+    // little differently. The layout checks above run everywhere.
+    if (Platform.isWindows) {
+      await expectLater(
+        find.byType(BookIntroScreen),
+        matchesGoldenFile('goldens/$golden'),
+      );
+    }
 
     // Tear down (cancels the auto-flip timer), then advance the clock past
     // the screen's 1.5s show-skip Future.delayed so no timers stay pending.
