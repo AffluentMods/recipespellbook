@@ -66,6 +66,13 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
     super.dispose();
   }
 
+  /// A category chosen for a mood that is no longer picked has no chip any
+  /// more, so it must not go on filtering unseen.
+  void _dropHiddenCategories() {
+    final offered = {for (final o in getCategoryOptionsForMoods(_selectedMoods)) o.id};
+    _selectedCategories.retainWhere(offered.contains);
+  }
+
   void _goToStep(int step) {
     setState(() => _currentStep = step);
     _pageController.animateToPage(
@@ -189,7 +196,13 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
     final l10n = AppLocalizations.of(context)!;
     final titles = [l10n.cravingStep1Title, l10n.cravingStep2Title, l10n.cravingStep3Title, l10n.cravingResultsTitle];
 
-    return Scaffold(
+    // The system back goes one step back, like the arrow at the top.
+    return PopScope(
+      canPop: _currentStep == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goToStep(_currentStep - 1);
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(titles[_currentStep]),
         leading: _currentStep == 0
@@ -215,6 +228,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
           _buildSourceStep(),
           _buildResultsPage(),
         ],
+      ),
       ),
     );
   }
@@ -274,6 +288,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                     onTap: () {
                       setState(() {
                         isSelected ? _selectedMoods.remove(mood) : _selectedMoods.add(mood);
+                        _dropHiddenCategories();
                       });
                     },
                   );
@@ -286,6 +301,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
           showSkip: true,
           onSkip: () {
             _selectedMoods.clear();
+            _dropHiddenCategories();
             _goToStep(1);
           },
           onNext: () => _goToStep(1),
@@ -451,12 +467,10 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                   child: Row(
                     children: [
                       ..._selectedMoods.map((m) => _FilterChip(label: _moodLabel(l10n, m))),
-                      ..._selectedCategories.map((c) {
-                        final course = CourseData.getById(c);
-                        final cat = CategoryData.getById(c);
-                        return _FilterChip(label: course?.name ?? cat?.name ?? c);
-                      }),
-                      if (_selectedSource != null) _FilterChip(label: _sourceLabels(l10n, _selectedSource!).title.split(' ').first),
+                      for (final option in getCategoryOptionsForMoods(_selectedMoods))
+                        if (_selectedCategories.contains(option.id))
+                          _FilterChip(label: _categoryLabel(l10n, option.labelKey)),
+                      if (_selectedSource != null) _FilterChip(label: _sourceLabels(l10n, _selectedSource!).title),
                     ],
                   ),
                 ),
