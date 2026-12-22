@@ -3967,8 +3967,8 @@
       }
     }
   },
-  "publicationStateLive": "LIVE",
-  "publicationStatePending": "IN REVIEW",
+  "publicationStateLive": "Live",
+  "publicationStatePending": "In review",
   "publicationUpdatedAgo": "Updated {relativeTime}",
   "@publicationUpdatedAgo": {
     "placeholders": {
@@ -8518,5 +8518,123 @@
   "editAllAsText": "Edit everything as text",
   "@editAllAsText": {
     "description": "Button under the steps: edit all of them in one text box"
+  },
+  "countFollowers": "{count, plural, =1{1 follower} other{{count} followers}}",
+  "@countFollowers": {
+    "description": "Followers of a Community creator",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityRatedBy": "{count, plural, =1{rated {rating} by 1 person} other{rated {rating} by {count} people}}",
+  "@communityRatedBy": {
+    "description": "Average rating of a published cookbook and how many people rated it",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityRatedShort": "Rated {rating}",
+  "@communityRatedShort": {
+    "description": "Average rating of your own published cookbook",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "communityPublishedTotal": "{count, plural, =1{1 published, {saves} in total} other{{count} published, {saves} in total}}",
+  "@communityPublishedTotal": {
+    "description": "Summary above your publications: how many, and all their saves (already formatted, for example 2,140 saves)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "saves": {
+        "type": "String"
+      }
+    }
+  },
+  "communityPublishLatest": "Publish your latest changes",
+  "@communityPublishLatest": {
+    "description": "Button on a publication whose cookbook changed since it was published"
+  },
+  "communityChooseSome": "Choose some",
+  "@communityChooseSome": {
+    "description": "Action beside the recipe list of a shared cookbook: pick only some recipes to save"
+  },
+  "communitySaveAll": "{count, plural, =1{Save this recipe} other{Save all {count} recipes}}",
+  "@communitySaveAll": {
+    "description": "Main button of a shared cookbook",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communitySaveToMine": "Save to my recipes",
+  "@communitySaveToMine": {
+    "description": "Main button of a shared recipe"
+  },
+  "communityPublishStep": "Step {current} of {total}.",
+  "@communityPublishStep": {
+    "description": "Progress line of the publish flow, followed by what to do",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "communityPublishPick": "Pick a cookbook to share.",
+  "@communityPublishPick": {
+    "description": "First step of publishing"
+  },
+  "communityPublishCheck": "Check how it will look.",
+  "@communityPublishCheck": {
+    "description": "Second step of publishing"
+  },
+  "communityReadyToPublish": "{recipes}, ready to publish",
+  "@communityReadyToPublish": {
+    "description": "Under a cookbook that can be published. {recipes} is already formatted, for example 18 recipes",
+    "placeholders": {
+      "recipes": {
+        "type": "String"
+      }
+    }
+  },
+  "communityNeedsMore": "Needs more recipes",
+  "@communityNeedsMore": {
+    "description": "Heading over cookbooks with too few recipes to publish"
+  },
+  "communityNeedsMoreHint": "A cookbook needs at least {count}.",
+  "@communityNeedsMoreHint": {
+    "description": "Why a cookbook cannot be published yet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityAddMore": "Add {count} more",
+  "@communityAddMore": {
+    "description": "Button that adds the recipes a cookbook still needs",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityPublishSnapshot": "People get a copy as it is today. You can publish changes later.",
+  "@communityPublishSnapshot": {
+    "description": "What publishing does, under the cookbook list"
   }
 }

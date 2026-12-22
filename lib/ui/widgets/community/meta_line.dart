@@ -23,7 +23,7 @@ class MetaSeg {
 
 /// The one metadata line for the Community tab (community handoff,
 /// foundations). Standard density for feed cards and detail rows, compact for
-/// cookbook card footers. Segments join with a middot; null segments drop out.
+/// cookbook card footers. Segments join with a comma; null segments drop out.
 class MetaLine extends StatelessWidget {
   final List<MetaSeg?> segments;
   final bool compact;
@@ -51,7 +51,7 @@ class MetaLine extends StatelessWidget {
 
     final spans = <InlineSpan>[];
     for (var i = 0; i < live.length; i++) {
-      if (i > 0) spans.add(TextSpan(text: '  ·  ', style: sep));
+      if (i > 0) spans.add(TextSpan(text: ', ', style: sep));
       final seg = live[i];
       final boldPart = seg.boldPart;
       final at = boldPart == null ? -1 : seg.text.indexOf(boldPart);

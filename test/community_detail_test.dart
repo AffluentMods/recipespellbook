@@ -280,8 +280,7 @@ void main() {
         await tester.scrollUntilVisible(find.text('Stock'), 300, scrollable: find.byType(Scrollable).first);
         expect(find.text('Used in 2 recipes'), findsOneWidget);
 
-        await tester.scrollUntilVisible(find.byIcon(Icons.download), -300, scrollable: find.byType(Scrollable).first);
-        await tester.tap(find.byIcon(Icons.download).first);
+        await tester.tap(find.text('Save all 5 recipes'));
         await settle(tester);
         await tester.tap(find.text('New Cookbook'));
         await settle(tester);

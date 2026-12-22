@@ -13691,4 +13691,90 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editAllAsText => '전체를 텍스트로 편집';
+
+  @override
+  String countFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '팔로워 $count명',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedBy(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '평점 $rating ($count명)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedShort(String rating) {
+    return '평점 $rating';
+  }
+
+  @override
+  String communityPublishedTotal(int count, String saves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '게시물 $count개, 총 $saves',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communityPublishLatest => '최신 변경 사항 게시';
+
+  @override
+  String get communityChooseSome => '골라서 저장';
+
+  @override
+  String communitySaveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '레시피 $count개 모두 저장',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communitySaveToMine => '내 레시피에 저장';
+
+  @override
+  String communityPublishStep(int current, int total) {
+    return '$current/$total단계.';
+  }
+
+  @override
+  String get communityPublishPick => '공유할 요리책을 고르세요.';
+
+  @override
+  String get communityPublishCheck => '어떻게 보일지 확인하세요.';
+
+  @override
+  String communityReadyToPublish(String recipes) {
+    return '$recipes, 게시 준비 완료';
+  }
+
+  @override
+  String get communityNeedsMore => '레시피가 더 필요해요';
+
+  @override
+  String communityNeedsMoreHint(int count) {
+    return '요리책에는 $count개 이상 있어야 해요.';
+  }
+
+  @override
+  String communityAddMore(int count) {
+    return '$count개 더 추가';
+  }
+
+  @override
+  String get communityPublishSnapshot => '오늘 상태 그대로의 사본이 공유돼요. 변경 사항은 나중에 게시할 수 있어요.';
 }

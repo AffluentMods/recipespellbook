@@ -66,7 +66,7 @@ Future<void> _openAndTap(WidgetTester tester, _Server server) async {
     ));
     await settle(tester);
     expect(find.text('I cooked this'), findsOneWidget);
-    expect(find.text('· 4'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
     await tester.tap(find.text('I cooked this'));
     await settle(tester);
   }, () => server.client);
@@ -128,7 +128,7 @@ void main() {
       await settle(tester);
       expect(find.text(_signInMessage), findsNothing);
       expect(find.text('I cooked this'), findsOneWidget);
-      expect(find.text('· 4'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
       expect(server.posts, isEmpty);
     });
 
@@ -143,7 +143,7 @@ void main() {
       expect(AuthService.instance.isSignedIn, isFalse, reason: 'the dead sign-in is cleared');
       // The optimistic +1 was undone.
       expect(find.text('I cooked this'), findsOneWidget);
-      expect(find.text('· 4'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
     });
 
     testWidgets('signed in, a tap marks the recipe', (tester) async {
@@ -154,7 +154,7 @@ void main() {
       expect(server.posts, hasLength(1));
       expect(find.text(_signInMessage), findsNothing);
       expect(find.text('Cooked'), findsOneWidget);
-      expect(find.text('· 5'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
     });
 
     testWidgets('signed in, a server error still says something went wrong', (tester) async {
@@ -166,7 +166,7 @@ void main() {
       expect(find.text(_signInMessage), findsNothing);
       expect(find.text('Something went wrong'), findsOneWidget);
       expect(find.text('I cooked this'), findsOneWidget);
-      expect(find.text('· 4'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
       // Let the error message time out and slide away.
       await tester.pump(const Duration(seconds: 6));
       await tester.pump(const Duration(seconds: 1));

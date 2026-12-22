@@ -1245,7 +1245,7 @@ class LabeledField extends StatelessWidget {
 class QuietPill extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   const QuietPill({super.key, required this.icon, required this.label, required this.onPressed});
 
   @override
@@ -1263,6 +1263,63 @@ class QuietPill extends StatelessWidget {
         backgroundColor: c.fill,
         foregroundColor: c.textPrimary,
         textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// The one main action of a page, pinned to its foot over a hairline.
+class BottomActionBar extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// Shows a small spinner before [label] while the action runs.
+  final bool busy;
+
+  const BottomActionBar({super.key, required this.label, required this.onPressed, this.busy = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: FilledButton(
+                onPressed: busy ? null : onPressed,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 52),
+                  maximumSize: Size.infinite,
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                child: busy
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: c.textTertiary),
+                          ),
+                          const SizedBox(width: Space.md),
+                          Flexible(child: text),
+                        ],
+                      )
+                    : text,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -5167,5 +5167,21 @@
   "addBarIngredient": "재료",
   "addBarStep": "단계",
   "stepPhoto": "사진",
-  "editAllAsText": "전체를 텍스트로 편집"
+  "editAllAsText": "전체를 텍스트로 편집",
+  "countFollowers": "{count, plural, other{팔로워 {count}명}}",
+  "communityRatedBy": "{count, plural, other{평점 {rating} ({count}명)}}",
+  "communityRatedShort": "평점 {rating}",
+  "communityPublishedTotal": "{count, plural, other{게시물 {count}개, 총 {saves}}}",
+  "communityPublishLatest": "최신 변경 사항 게시",
+  "communityChooseSome": "골라서 저장",
+  "communitySaveAll": "{count, plural, other{레시피 {count}개 모두 저장}}",
+  "communitySaveToMine": "내 레시피에 저장",
+  "communityPublishStep": "{current}/{total}단계.",
+  "communityPublishPick": "공유할 요리책을 고르세요.",
+  "communityPublishCheck": "어떻게 보일지 확인하세요.",
+  "communityReadyToPublish": "{recipes}, 게시 준비 완료",
+  "communityNeedsMore": "레시피가 더 필요해요",
+  "communityNeedsMoreHint": "요리책에는 {count}개 이상 있어야 해요.",
+  "communityAddMore": "{count}개 더 추가",
+  "communityPublishSnapshot": "오늘 상태 그대로의 사본이 공유돼요. 변경 사항은 나중에 게시할 수 있어요."
 }

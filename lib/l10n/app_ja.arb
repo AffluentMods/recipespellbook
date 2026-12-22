@@ -5167,5 +5167,21 @@
   "addBarIngredient": "材料",
   "addBarStep": "手順",
   "stepPhoto": "写真",
-  "editAllAsText": "すべてをテキストで編集"
+  "editAllAsText": "すべてをテキストで編集",
+  "countFollowers": "{count, plural, other{フォロワー{count}人}}",
+  "communityRatedBy": "{count, plural, other{評価 {rating}（{count}人）}}",
+  "communityRatedShort": "評価 {rating}",
+  "communityPublishedTotal": "{count, plural, other{公開中 {count}件、合計 {saves}}}",
+  "communityPublishLatest": "最新の変更を公開",
+  "communityChooseSome": "選んで保存",
+  "communitySaveAll": "{count, plural, other{{count}件のレシピをすべて保存}}",
+  "communitySaveToMine": "自分のレシピに保存",
+  "communityPublishStep": "ステップ {current}/{total}。",
+  "communityPublishPick": "共有するレシピ本を選んでください。",
+  "communityPublishCheck": "表示内容を確認してください。",
+  "communityReadyToPublish": "{recipes}、公開できます",
+  "communityNeedsMore": "レシピが足りません",
+  "communityNeedsMoreHint": "レシピ本には{count}件以上必要です。",
+  "communityAddMore": "あと{count}件追加",
+  "communityPublishSnapshot": "今の内容のコピーが共有されます。変更は後から公開できます。"
 }

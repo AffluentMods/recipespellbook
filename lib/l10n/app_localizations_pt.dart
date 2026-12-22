@@ -7353,10 +7353,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get publicationStateLive => 'PUBLICADO';
+  String get publicationStateLive => 'Publicado';
 
   @override
-  String get publicationStatePending => 'EM ANÁLISE';
+  String get publicationStatePending => 'Em análise';
 
   @override
   String publicationUpdatedAgo(String relativeTime) {
@@ -13817,4 +13817,94 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get editAllAsText => 'Editar tudo como texto';
+
+  @override
+  String countFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seguidores',
+      one: '1 seguidor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedBy(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'avaliado com $rating por $count pessoas',
+      one: 'avaliado com $rating por 1 pessoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedShort(String rating) {
+    return 'Avaliação: $rating';
+  }
+
+  @override
+  String communityPublishedTotal(int count, String saves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count publicações, $saves no total',
+      one: '1 publicação, $saves no total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communityPublishLatest => 'Publicar suas últimas alterações';
+
+  @override
+  String get communityChooseSome => 'Escolher algumas';
+
+  @override
+  String communitySaveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvar todas as $count receitas',
+      one: 'Salvar esta receita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communitySaveToMine => 'Salvar nas minhas receitas';
+
+  @override
+  String communityPublishStep(int current, int total) {
+    return 'Etapa $current de $total.';
+  }
+
+  @override
+  String get communityPublishPick => 'Escolha um livro de receitas para compartilhar.';
+
+  @override
+  String get communityPublishCheck => 'Confira como vai ficar.';
+
+  @override
+  String communityReadyToPublish(String recipes) {
+    return '$recipes, pronto para publicar';
+  }
+
+  @override
+  String get communityNeedsMore => 'Faltam receitas';
+
+  @override
+  String communityNeedsMoreHint(int count) {
+    return 'Um livro de receitas precisa de pelo menos $count.';
+  }
+
+  @override
+  String communityAddMore(int count) {
+    return 'Adicionar mais $count';
+  }
+
+  @override
+  String get communityPublishSnapshot => 'As pessoas recebem uma cópia como está hoje. Você pode publicar alterações depois.';
 }

@@ -13659,4 +13659,90 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editAllAsText => '以文本编辑全部';
+
+  @override
+  String countFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位粉丝',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedBy(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人评分，平均 $rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedShort(String rating) {
+    return '评分 $rating';
+  }
+
+  @override
+  String communityPublishedTotal(int count, String saves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已发布 $count 个，共 $saves',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communityPublishLatest => '发布最新更改';
+
+  @override
+  String get communityChooseSome => '选择部分';
+
+  @override
+  String communitySaveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保存全部 $count 个食谱',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communitySaveToMine => '保存到我的食谱';
+
+  @override
+  String communityPublishStep(int current, int total) {
+    return '第 $current 步，共 $total 步。';
+  }
+
+  @override
+  String get communityPublishPick => '选择要分享的食谱书。';
+
+  @override
+  String get communityPublishCheck => '检查显示效果。';
+
+  @override
+  String communityReadyToPublish(String recipes) {
+    return '$recipes，可以发布';
+  }
+
+  @override
+  String get communityNeedsMore => '还需要更多食谱';
+
+  @override
+  String communityNeedsMoreHint(int count) {
+    return '一本食谱书至少需要 $count 个。';
+  }
+
+  @override
+  String communityAddMore(int count) {
+    return '再添加 $count 个';
+  }
+
+  @override
+  String get communityPublishSnapshot => '大家会得到一份当前内容的副本。之后可以再发布更改。';
 }

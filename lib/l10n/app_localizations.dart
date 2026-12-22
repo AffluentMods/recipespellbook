@@ -13072,13 +13072,13 @@ abstract class AppLocalizations {
   /// No description provided for @publicationStateLive.
   ///
   /// In en, this message translates to:
-  /// **'LIVE'**
+  /// **'Live'**
   String get publicationStateLive;
 
   /// No description provided for @publicationStatePending.
   ///
   /// In en, this message translates to:
-  /// **'IN REVIEW'**
+  /// **'In review'**
   String get publicationStatePending;
 
   /// No description provided for @publicationUpdatedAgo.
@@ -23844,6 +23844,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit everything as text'**
   String get editAllAsText;
+
+  /// Followers of a Community creator
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 follower} other{{count} followers}}'**
+  String countFollowers(int count);
+
+  /// Average rating of a published cookbook and how many people rated it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{rated {rating} by 1 person} other{rated {rating} by {count} people}}'**
+  String communityRatedBy(String rating, int count);
+
+  /// Average rating of your own published cookbook
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating}'**
+  String communityRatedShort(String rating);
+
+  /// Summary above your publications: how many, and all their saves (already formatted, for example 2,140 saves)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 published, {saves} in total} other{{count} published, {saves} in total}}'**
+  String communityPublishedTotal(int count, String saves);
+
+  /// Button on a publication whose cookbook changed since it was published
+  ///
+  /// In en, this message translates to:
+  /// **'Publish your latest changes'**
+  String get communityPublishLatest;
+
+  /// Action beside the recipe list of a shared cookbook: pick only some recipes to save
+  ///
+  /// In en, this message translates to:
+  /// **'Choose some'**
+  String get communityChooseSome;
+
+  /// Main button of a shared cookbook
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save this recipe} other{Save all {count} recipes}}'**
+  String communitySaveAll(int count);
+
+  /// Main button of a shared recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my recipes'**
+  String get communitySaveToMine;
+
+  /// Progress line of the publish flow, followed by what to do
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}.'**
+  String communityPublishStep(int current, int total);
+
+  /// First step of publishing
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a cookbook to share.'**
+  String get communityPublishPick;
+
+  /// Second step of publishing
+  ///
+  /// In en, this message translates to:
+  /// **'Check how it will look.'**
+  String get communityPublishCheck;
+
+  /// Under a cookbook that can be published. {recipes} is already formatted, for example 18 recipes
+  ///
+  /// In en, this message translates to:
+  /// **'{recipes}, ready to publish'**
+  String communityReadyToPublish(String recipes);
+
+  /// Heading over cookbooks with too few recipes to publish
+  ///
+  /// In en, this message translates to:
+  /// **'Needs more recipes'**
+  String get communityNeedsMore;
+
+  /// Why a cookbook cannot be published yet
+  ///
+  /// In en, this message translates to:
+  /// **'A cookbook needs at least {count}.'**
+  String communityNeedsMoreHint(int count);
+
+  /// Button that adds the recipes a cookbook still needs
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} more'**
+  String communityAddMore(int count);
+
+  /// What publishing does, under the cookbook list
+  ///
+  /// In en, this message translates to:
+  /// **'People get a copy as it is today. You can publish changes later.'**
+  String get communityPublishSnapshot;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

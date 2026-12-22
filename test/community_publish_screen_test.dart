@@ -168,7 +168,7 @@ void main() {
         home: CommunityPublishScreen(singleRecipeId: 'r1'),
       ),
     ));
-    await settleUntil(tester, () => showing('Publish recipe'));
+    await settleUntil(tester, () => showing('Title'));
   }
 
   Future<void> tapPublish(WidgetTester tester) async {

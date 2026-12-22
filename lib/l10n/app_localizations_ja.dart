@@ -13663,4 +13663,90 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editAllAsText => 'すべてをテキストで編集';
+
+  @override
+  String countFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'フォロワー$count人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedBy(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '評価 $rating（$count人）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String communityRatedShort(String rating) {
+    return '評価 $rating';
+  }
+
+  @override
+  String communityPublishedTotal(int count, String saves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '公開中 $count件、合計 $saves',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communityPublishLatest => '最新の変更を公開';
+
+  @override
+  String get communityChooseSome => '選んで保存';
+
+  @override
+  String communitySaveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のレシピをすべて保存',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get communitySaveToMine => '自分のレシピに保存';
+
+  @override
+  String communityPublishStep(int current, int total) {
+    return 'ステップ $current/$total。';
+  }
+
+  @override
+  String get communityPublishPick => '共有するレシピ本を選んでください。';
+
+  @override
+  String get communityPublishCheck => '表示内容を確認してください。';
+
+  @override
+  String communityReadyToPublish(String recipes) {
+    return '$recipes、公開できます';
+  }
+
+  @override
+  String get communityNeedsMore => 'レシピが足りません';
+
+  @override
+  String communityNeedsMoreHint(int count) {
+    return 'レシピ本には$count件以上必要です。';
+  }
+
+  @override
+  String communityAddMore(int count) {
+    return 'あと$count件追加';
+  }
+
+  @override
+  String get communityPublishSnapshot => '今の内容のコピーが共有されます。変更は後から公開できます。';
 }
