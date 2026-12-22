@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../data/ingredient_substitutions.dart';
+import '../../../data/substitution_catalog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/sheet_chrome.dart';
@@ -21,7 +22,7 @@ class IngredientSubstitutionsScreen extends StatefulWidget {
 
 class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsScreen> {
   final _searchController = TextEditingController();
-  List<IngredientSubEntry> _results = allSubstitutions;
+  SubstitutionCatalog? _catalog;
   String? _selectedCategory;
 
   @override
@@ -29,8 +30,22 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
     super.initState();
     if (widget.initialSearch != null && widget.initialSearch!.isNotEmpty) {
       _searchController.text = widget.initialSearch!;
-      _results = searchSubstitutions(widget.initialSearch!);
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    if (_catalog?.languageCode == language) return;
+    _catalog = SubstitutionCatalog.cached(language);
+    if (_catalog == null) _load(language);
+  }
+
+  Future<void> _load(String language) async {
+    final catalog = await SubstitutionCatalog.load(language);
+    if (!mounted || Localizations.localeOf(context).languageCode != language) return;
+    setState(() => _catalog = catalog);
   }
 
   @override
@@ -40,21 +55,13 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
   }
 
   void _onSearch(String query) {
-    setState(() {
-      _selectedCategory = null;
-      _results = searchSubstitutions(query);
-    });
+    setState(() => _selectedCategory = null);
   }
 
   void _onCategoryTap(String? category) {
     setState(() {
       _selectedCategory = category;
       _searchController.clear();
-      if (category == null) {
-        _results = allSubstitutions;
-      } else {
-        _results = allSubstitutions.where((e) => e.category == category).toList();
-      }
     });
   }
 
@@ -62,6 +69,13 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
+    final catalog = _catalog;
+    final category = _selectedCategory;
+    final results = catalog == null
+        ? const <IngredientSubEntry>[]
+        : category == null
+            ? catalog.search(_searchController.text)
+            : catalog.entries.where((e) => e.category == category).toList();
 
     return Scaffold(
       backgroundColor: c.surface,
@@ -78,7 +92,7 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
           ),
 
           // Kinds of ingredient (only when not searching)
-          if (_searchController.text.isEmpty)
+          if (catalog != null && _searchController.text.isEmpty)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
@@ -92,7 +106,7 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
                   for (final cat in subsCategories) ...[
                     const SizedBox(width: Space.sm),
                     TouchChip(
-                      label: cat,
+                      label: catalog.categoryName(cat),
                       selected: _selectedCategory == cat,
                       onTap: () => _onCategoryTap(cat),
                     ),
@@ -102,7 +116,9 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
             ),
 
           Expanded(
-            child: _results.isEmpty
+            child: catalog == null
+                ? const SizedBox.shrink()
+                : results.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(Space.xxl),
@@ -126,10 +142,10 @@ class _IngredientSubstitutionsScreenState extends State<IngredientSubstitutionsS
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.huge),
-                    itemCount: _results.length,
+                    itemCount: results.length,
                     separatorBuilder: (_, _) => const SizedBox(height: Space.md),
                     itemBuilder: (context, index) {
-                      final entry = _results[index];
+                      final entry = results[index];
                       return _SubstitutionCard(key: ValueKey(entry.ingredient), entry: entry);
                     },
                   ),
@@ -248,8 +264,10 @@ class _SubstituteRow extends StatelessWidget {
 // ============================================================
 
 /// Shows substitution info as a bottom sheet when user long-presses an ingredient
-void showIngredientSubsSheet(BuildContext context, String ingredientName) {
-  final entry = findSubsFor(ingredientName);
+Future<void> showIngredientSubsSheet(BuildContext context, String ingredientName) async {
+  final catalog = await SubstitutionCatalog.load(Localizations.localeOf(context).languageCode);
+  if (!context.mounted) return;
+  final entry = catalog.find(ingredientName);
   final theme = Theme.of(context);
   final l10n = AppLocalizations.of(context)!;
 

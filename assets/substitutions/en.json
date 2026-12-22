@@ -1,0 +1,259 @@
+{
+ "match": {
+  "Butter": [
+   "Butter",
+   "unsalted butter",
+   "salted butter"
+  ],
+  "Milk": [
+   "Milk",
+   "whole milk",
+   "skim milk",
+   "semi-skimmed milk"
+  ],
+  "Heavy cream": [
+   "Heavy cream",
+   "cream",
+   "whipping cream",
+   "heavy whipping cream",
+   "double cream",
+   "thickened cream",
+   "single cream",
+   "light cream"
+  ],
+  "Sour cream": [
+   "Sour cream",
+   "soured cream"
+  ],
+  "Cream cheese": [
+   "Cream cheese",
+   "soft cheese"
+  ],
+  "Eggs": [
+   "Eggs",
+   "egg",
+   "egg whites",
+   "egg white",
+   "egg yolks",
+   "egg yolk"
+  ],
+  "Yogurt": [
+   "Yogurt",
+   "yoghurt",
+   "plain yogurt",
+   "natural yoghurt",
+   "greek yogurt"
+  ],
+  "Buttermilk": [
+   "Buttermilk"
+  ],
+  "Parmesan": [
+   "Parmesan",
+   "parmesan cheese",
+   "parmigiano",
+   "parmigiano reggiano"
+  ],
+  "Vegetable oil": [
+   "Vegetable oil",
+   "oil",
+   "neutral oil",
+   "canola oil",
+   "sunflower oil",
+   "rapeseed oil"
+  ],
+  "Olive oil": [
+   "Olive oil",
+   "extra virgin olive oil",
+   "extra-virgin olive oil"
+  ],
+  "White sugar": [
+   "White sugar",
+   "sugar",
+   "granulated sugar",
+   "caster sugar",
+   "superfine sugar"
+  ],
+  "Brown sugar": [
+   "Brown sugar",
+   "light brown sugar",
+   "dark brown sugar"
+  ],
+  "Honey": [
+   "Honey"
+  ],
+  "All-purpose flour": [
+   "All-purpose flour",
+   "flour",
+   "plain flour",
+   "ap flour",
+   "wheat flour"
+  ],
+  "Bread flour": [
+   "Bread flour",
+   "strong flour",
+   "strong white bread flour"
+  ],
+  "Cornstarch": [
+   "Cornstarch",
+   "corn starch",
+   "cornflour",
+   "corn flour"
+  ],
+  "Rice": [
+   "Rice",
+   "white rice",
+   "basmati rice",
+   "jasmine rice",
+   "long grain rice"
+  ],
+  "Pasta": [
+   "Pasta",
+   "spaghetti",
+   "penne",
+   "noodles",
+   "macaroni",
+   "fettuccine",
+   "linguine",
+   "tagliatelle",
+   "fusilli",
+   "rigatoni"
+  ],
+  "Baking powder": [
+   "Baking powder"
+  ],
+  "Baking soda": [
+   "Baking soda",
+   "bicarbonate of soda",
+   "bicarb soda",
+   "sodium bicarbonate"
+  ],
+  "Yeast": [
+   "Yeast",
+   "active dry yeast",
+   "instant yeast",
+   "dry yeast",
+   "fresh yeast"
+  ],
+  "Chicken breast": [
+   "Chicken breast",
+   "chicken breasts",
+   "chicken breast fillets",
+   "chicken"
+  ],
+  "Ground beef": [
+   "Ground beef",
+   "minced beef",
+   "beef mince",
+   "mince"
+  ],
+  "Bacon": [
+   "Bacon",
+   "streaky bacon"
+  ],
+  "Onion": [
+   "Onion",
+   "onions",
+   "yellow onion",
+   "red onion",
+   "white onion"
+  ],
+  "Garlic": [
+   "Garlic",
+   "garlic cloves",
+   "garlic clove"
+  ],
+  "Tomatoes (canned)": [
+   "Tomatoes",
+   "canned tomatoes",
+   "tinned tomatoes",
+   "chopped tomatoes",
+   "crushed tomatoes",
+   "diced tomatoes",
+   "tomato"
+  ],
+  "Spinach": [
+   "Spinach",
+   "baby spinach"
+  ],
+  "Fresh basil": [
+   "Fresh basil",
+   "basil",
+   "basil leaves"
+  ],
+  "Fresh cilantro": [
+   "Fresh cilantro",
+   "cilantro",
+   "fresh coriander",
+   "coriander leaves"
+  ],
+  "Cumin": [
+   "Cumin",
+   "ground cumin",
+   "cumin seeds"
+  ],
+  "Ginger (fresh)": [
+   "Ginger",
+   "fresh ginger",
+   "ginger root"
+  ],
+  "Soy sauce": [
+   "Soy sauce",
+   "soya sauce",
+   "dark soy sauce",
+   "light soy sauce"
+  ],
+  "Tomato paste": [
+   "Tomato paste",
+   "tomato puree",
+   "tomato purée",
+   "tomato concentrate"
+  ],
+  "Dijon mustard": [
+   "Dijon mustard",
+   "mustard"
+  ],
+  "Vinegar (white wine)": [
+   "Vinegar",
+   "white wine vinegar",
+   "white vinegar",
+   "wine vinegar"
+  ],
+  "Mayonnaise": [
+   "Mayonnaise",
+   "mayo"
+  ],
+  "Chicken broth": [
+   "Chicken broth",
+   "chicken stock",
+   "broth",
+   "stock",
+   "chicken bouillon"
+  ],
+  "Wine (red, for cooking)": [
+   "Red wine",
+   "dry red wine"
+  ],
+  "Wine (white, for cooking)": [
+   "White wine",
+   "dry white wine"
+  ],
+  "Peanut butter": [
+   "Peanut butter"
+  ],
+  "Almonds": [
+   "Almonds",
+   "almond",
+   "sliced almonds",
+   "flaked almonds"
+  ],
+  "Gelatin": [
+   "Gelatin",
+   "gelatine",
+   "powdered gelatin"
+  ],
+  "Xanthan gum": [
+   "Xanthan gum",
+   "xanthan"
+  ]
+ }
+}
