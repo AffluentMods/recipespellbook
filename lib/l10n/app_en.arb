@@ -4,7 +4,7 @@
   "convertToStep": "Convert to step",
   "addSection": "Add section",
   "sectionLabel": "Section",
-  "stepsSectionsCount": "{steps, plural, =1{1 step} other{{steps} steps}} · {sections, plural, =1{1 section} other{{sections} sections}}",
+  "stepsSectionsCount": "{steps, plural, =1{1 step} other{{steps} steps}}, {sections, plural, =1{1 section} other{{sections} sections}}",
   "@stepsSectionsCount": {
     "placeholders": {
       "steps": {
@@ -3473,7 +3473,7 @@
   },
   "communityUnpublishFailed": "Failed to unpublish",
   "communityRemovedByModeration": "Removed by moderation",
-  "communityPublicationStats": "{recipeCount} recipes · {downloadCount} downloads · {timeAgo}",
+  "communityPublicationStats": "{recipeCount} recipes, {downloadCount} downloads, {timeAgo}",
   "@communityPublicationStats": {
     "placeholders": {
       "recipeCount": {
@@ -3565,8 +3565,8 @@
   "prepMin": "Prep (min)",
   "cookMin": "Cook (min)",
   "hintNotes": "Tips, variations, storage instructions...",
-  "pinchToZoomCropped": "Pinch to zoom · Cropped area will be saved",
-  "pinchToZoomOrUseAsIs": "Pinch to zoom and crop · Or use as-is",
+  "pinchToZoomCropped": "Pinch to zoom. Cropped area will be saved",
+  "pinchToZoomOrUseAsIs": "Pinch to zoom and crop. Or use as-is",
   "savingLabel": "Saving...",
   "emptyHeader": "(empty header)",
   "emptyIngredient": "(empty ingredient)",
@@ -3602,7 +3602,7 @@
   },
   "instructionsNoSteps": "No instructions yet",
   "instructionsAddStepsGuide": "Add steps to guide through the recipe",
-  "pinchToZoomPreview": "Pinch to zoom · This is how your photo will look",
+  "pinchToZoomPreview": "Pinch to zoom. This is how your photo will look",
   "ingredientCount": "{count, plural, =1{1 ingredient} other{{count} ingredients}}",
   "@ingredientCount": {
     "placeholders": {
@@ -4372,7 +4372,7 @@
   "importGuideTime15Sec": "15 sec",
   "importGuideTime30Sec": "30 sec",
   "importGuideTime1Min": "1 min",
-  "importGuideTime2To5Min": "2–5 min",
+  "importGuideTime2To5Min": "2-5 min",
   "importGuideStepsCount": "{count} steps",
   "@importGuideStepsCount": {
     "placeholders": {
@@ -5021,7 +5021,7 @@
   "tagPickerOrganize": "Tags help you organize your recipes",
   "tagPickerLoadDefaults": "Load Default Tags",
   "tagPickerExampleHint": "e.g., Date Night",
-  "drawerProTier": "Pro · {tier}",
+  "drawerProTier": "Pro, {tier}",
   "@drawerProTier": {
     "placeholders": {
       "tier": {
@@ -5255,7 +5255,7 @@
   "adminContentRemovedResolved": "Content removed & report resolved",
   "adminReportDismissed": "Report dismissed",
   "adminFailedToResolveReport": "Failed to resolve report",
-  "adminByPublisher": "By {name} · {count} recipes",
+  "adminByPublisher": "By {name}, {count} recipes",
   "@adminByPublisher": {
     "placeholders": {
       "name": {
@@ -5425,7 +5425,7 @@
   "integrationsSection": "INTEGRATIONS",
   "dangerZoneSection": "DANGER ZONE",
   "unlockPremium": "Unlock Premium",
-  "oneTimePurchaseDesc": "One-time purchase · yours forever · no subscription",
+  "oneTimePurchaseDesc": "One-time purchase, yours forever, no subscription",
   "viewPlansPrice": "View Plans: $6.99",
   "premiumActive": "Premium: Active",
   "familyActive": "Family: Active",
@@ -5590,16 +5590,16 @@
   "hintCookbookSwitcher": "Tap the cookbook name at the top to switch between your cookbooks!",
   "paywallPlanPremium": "Premium",
   "paywallPricePremium": "$6.99",
-  "paywallSublinePremium": "one-time · yours forever",
+  "paywallSublinePremium": "one-time, yours forever",
   "paywallFeatureCloudSync": "Cloud sync across devices",
   "paywallFeatureStepPhotos": "Step-by-step photos",
   "paywallFeatureAutoBackups": "Automatic backups",
   "paywallPlanFamily": "Family",
-  "paywallSublineFamily": "one-time · share with 30 people",
+  "paywallSublineFamily": "one-time, share with 30 people",
   "paywallFeatureEverythingPremium": "Everything in Premium",
   "paywallFeatureFamilySync": "Up to 30 family members sync together",
   "paywallFeatureSharedCookbooks": "Shared cookbooks & shopping lists",
-  "paywallPriceAnchor": "Most recipe apps charge $5–10/month. This isn't that.",
+  "paywallPriceAnchor": "Most recipe apps charge $5-10/month. This isn't that.",
   "paywallTrustLine": "Pay once, yours forever.",
   "paywallPrivacyPolicy": "Privacy Policy",
   "paywallTerms": "Terms",
@@ -8022,11 +8022,11 @@
   "@barcodeAdditiveNotInDatabase": {
     "description": "Barcode result: an additive the app has no information on."
   },
-  "shoppingSharedCanTick": "Shared list · you can tick items off, but not add or remove them",
+  "shoppingSharedCanTick": "Shared list: you can tick items off, but not add or remove them",
   "@shoppingSharedCanTick": {
     "description": "Shopping list banner: a list shared with you where you may tick items but not add or remove them."
   },
-  "shoppingSharedViewOnly": "Shared list · view only",
+  "shoppingSharedViewOnly": "Shared list: view only",
   "@shoppingSharedViewOnly": {
     "description": "Shopping list banner: a list shared with you that you can only look at."
   },
@@ -8955,5 +8955,13 @@
   "pantryCookDetails": "See what it needs",
   "@pantryCookDetails": {
     "description": "Tooltip on the line that says what a recipe still needs"
+  },
+  "plannerSetTime": "Set a time",
+  "@plannerSetTime": {
+    "description": "Planner, adding a meal: button that picks a time of day for it, before one is set."
+  },
+  "settingsLightOrDark": "Light or dark",
+  "@settingsLightOrDark": {
+    "description": "Desktop settings: row label in front of the switch between the device setting, light and dark."
   }
 }

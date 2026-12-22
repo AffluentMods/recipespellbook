@@ -37,7 +37,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$sections sections',
       one: '1 section',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -6674,7 +6674,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount recettes · $downloadCount téléchargements · $timeAgo';
+    return '$recipeCount recettes, $downloadCount téléchargements, $timeAgo';
   }
 
   @override
@@ -6770,10 +6770,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hintNotes => 'Conseils, variantes, instructions de conservation...';
 
   @override
-  String get pinchToZoomCropped => 'Pincez pour zoomer · La zone recadrée sera enregistrée';
+  String get pinchToZoomCropped => 'Pincez pour zoomer. La zone recadrée sera enregistrée';
 
   @override
-  String get pinchToZoomOrUseAsIs => 'Pincez pour zoomer et recadrer · Ou utilisez tel quel';
+  String get pinchToZoomOrUseAsIs => 'Pincez pour zoomer et recadrer. Ou utilisez tel quel';
 
   @override
   String get savingLabel => 'Enregistrement...';
@@ -6830,7 +6830,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get instructionsAddStepsGuide => 'Ajoutez des étapes pour guider la recette';
 
   @override
-  String get pinchToZoomPreview => 'Pincez pour zoomer · Voici à quoi ressemblera votre photo';
+  String get pinchToZoomPreview => 'Pincez pour zoomer. Voici à quoi ressemblera votre photo';
 
   @override
   String ingredientCount(int count) {
@@ -7824,7 +7824,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importGuideTime1Min => '1 min';
 
   @override
-  String get importGuideTime2To5Min => '2–5 min';
+  String get importGuideTime2To5Min => '2-5 min';
 
   @override
   String importGuideStepsCount(int count) {
@@ -8872,7 +8872,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shareFamilyShare => 'Partage familial';
 
   @override
-  String get shareFamilySyncSubtitle => 'Synchronisation en temps réel · Permissions par membre';
+  String get shareFamilySyncSubtitle => 'Synchronisation en temps réel, Permissions par membre';
 
   @override
   String get shareFamilyCreateJoin => 'Créez ou rejoignez une famille pour partager';
@@ -9201,7 +9201,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro, $tier';
   }
 
   @override
@@ -9591,7 +9591,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return 'Par $name · $count recettes';
+    return 'Par $name, $count recettes';
   }
 
   @override
@@ -9850,7 +9850,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unlockPremium => 'Débloquer Premium';
 
   @override
-  String get oneTimePurchaseDesc => 'Achat unique · à vous pour toujours · sans abonnement';
+  String get oneTimePurchaseDesc => 'Achat unique, à vous pour toujours, sans abonnement';
 
   @override
   String get viewPlansPrice => 'Voir les offres : 6,99 \$';
@@ -10184,7 +10184,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paywallPricePremium => '6,99 \$';
 
   @override
-  String get paywallSublinePremium => 'achat unique · à vous pour toujours';
+  String get paywallSublinePremium => 'achat unique, à vous pour toujours';
 
   @override
   String get paywallFeatureCloudSync => 'Synchronisation cloud sur tous les appareils';
@@ -10199,7 +10199,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paywallPlanFamily => 'Famille';
 
   @override
-  String get paywallSublineFamily => 'achat unique · partagez avec 30 personnes';
+  String get paywallSublineFamily => 'achat unique, partagez avec 30 personnes';
 
   @override
   String get paywallFeatureEverythingPremium => 'Tout ce qui est dans Premium';
@@ -13406,10 +13406,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => 'Absent de la base de données';
 
   @override
-  String get shoppingSharedCanTick => 'Liste partagée · vous pouvez cocher des articles, mais pas en ajouter ni en retirer';
+  String get shoppingSharedCanTick => 'Liste partagée: vous pouvez cocher des articles, mais pas en ajouter ni en retirer';
 
   @override
-  String get shoppingSharedViewOnly => 'Liste partagée · lecture seule';
+  String get shoppingSharedViewOnly => 'Liste partagée: lecture seule';
 
   @override
   String shoppingImportedItems(int count) {
@@ -14156,4 +14156,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pantryCookDetails => 'Voir ce qu\'il manque';
+
+  @override
+  String get plannerSetTime => 'Choisir une heure';
+
+  @override
+  String get settingsLightOrDark => 'Clair ou sombre';
 }

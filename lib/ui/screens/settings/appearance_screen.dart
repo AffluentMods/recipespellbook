@@ -136,28 +136,98 @@ class AppearanceScreen extends ConsumerWidget {
   }
 }
 
+/// Every theme side by side with a ring on the one in use, and light or dark
+/// below them: the head of the desktop's "Look and text" page.
+class ThemePicker extends ConsumerWidget {
+  const ThemePicker({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(builder: (context, box) {
+          const gap = Space.md;
+          final columns = (box.maxWidth / 150).floor().clamp(3, 6);
+          final width = ((box.maxWidth - gap * (columns - 1)) / columns).floorToDouble();
+          return Wrap(
+            spacing: gap,
+            runSpacing: Space.md,
+            children: [
+              for (final t in AppColorTheme.values)
+                // An own theme is made on its page, and listed once in use.
+                if (!t.isCustom || t == settings.appTheme)
+                  SizedBox(
+                    width: width,
+                    child: _ThemeChoice(
+                      theme: t,
+                      name: appThemeName(l10n, t),
+                      selected: t == settings.appTheme,
+                      onTap: () => notifier.setAppTheme(t),
+                    ),
+                  ),
+            ],
+          );
+        }),
+        const SizedBox(height: Space.lg),
+        TouchGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            TouchRow(
+              icon: Icons.contrast_rounded,
+              title: l10n.settingsLightOrDark,
+              chevron: false,
+              trailing: TouchSegmented<ThemeMode>(
+                segments: [
+                  TouchSegment(value: ThemeMode.system, label: l10n.themeMatchDevice),
+                  TouchSegment(value: ThemeMode.light, label: l10n.settingsThemeModeLight),
+                  TouchSegment(value: ThemeMode.dark, label: l10n.settingsThemeModeDark),
+                ],
+                selected: settings.themeMode,
+                onChanged: notifier.setThemeMode,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// One of the other themes: its art, and the name below it where it is
 /// readable.
 class _ThemeChoice extends StatelessWidget {
   final AppColorTheme theme;
   final String name;
   final VoidCallback onTap;
-  const _ThemeChoice({required this.theme, required this.name, required this.onTap});
+  final bool selected;
+  const _ThemeChoice({required this.theme, required this.name, required this.onTap, this.selected = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
     return Semantics(
       button: true,
+      selected: selected,
       child: InkWell(
         onTap: onTap,
         borderRadius: Radii.lgAll,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: Radii.lgAll,
-              child: AspectRatio(aspectRatio: 1.4, child: _ThemeArt(theme)),
+            DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: Radii.lgAll,
+                border: selected ? Border.all(color: c.accent, width: 3) : null,
+              ),
+              child: ClipRRect(
+                borderRadius: Radii.lgAll,
+                child: AspectRatio(aspectRatio: 1.4, child: _ThemeArt(theme)),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(2, 6, 2, 2),
@@ -165,7 +235,7 @@ class _ThemeChoice extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: c.textPrimary),
+                style: TextStyle(fontSize: 14.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: c.textPrimary),
               ),
             ),
           ],

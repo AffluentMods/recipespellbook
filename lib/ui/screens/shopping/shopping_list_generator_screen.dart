@@ -1032,7 +1032,7 @@ class _ShoppingListGeneratorScreenState
           // Surface meal-plan additions in the same snackbar so users
           // know it actually happened and don't have to dig.
           final msg = mealPlansAdded > 0
-              ? '${l10n.addedItemsToList(totalAdded)} · ${l10n.shoppingMealPlanAddedCount(mealPlansAdded)}'
+              ? '${l10n.addedItemsToList(totalAdded)}. ${l10n.shoppingMealPlanAddedCount(mealPlansAdded)}'
               : l10n.addedItemsToList(totalAdded);
           AppSnackbar.successWithAction(
             context,

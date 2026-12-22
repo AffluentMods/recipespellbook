@@ -246,12 +246,11 @@ class _CheatSheetOverlayState extends ConsumerState<_CheatSheetOverlay>
                                               Space.xs + 2,
                                             ),
                                             child: Text(
-                                              g.title.toUpperCase(),
+                                              g.title,
                                               style: TextStyle(
-                                                color: c.textTertiary,
-                                                fontSize: 10.5,
+                                                color: c.textPrimary,
+                                                fontSize: 14,
                                                 fontWeight: FontWeight.w700,
-                                                letterSpacing: 0.8,
                                               ),
                                             ),
                                           ),

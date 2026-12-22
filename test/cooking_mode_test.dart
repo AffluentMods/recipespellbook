@@ -14,6 +14,7 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/theme/app_theme.dart';
 import 'package:recipespellbook/ui/widgets/cooking_mode_screen.dart';
+import 'package:recipespellbook/ui/screens/recipe/recipe_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _settle(WidgetTester tester, {int rounds = 4}) async {
@@ -58,7 +59,7 @@ Future<AppDatabase> _recipe(WidgetTester tester) async {
 }
 
 /// Home with a button into cooking mode, so Esc has somewhere to go back to.
-Future<void> _open(WidgetTester tester, AppDatabase db) async {
+Future<void> _open(WidgetTester tester, AppDatabase db, {Widget? home}) async {
   tester.view.physicalSize = const Size(1000, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -70,7 +71,7 @@ Future<void> _open(WidgetTester tester, AppDatabase db) async {
       theme: AppTheme.lightTheme(AppColorTheme.values.first),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
+      home: home ?? Builder(
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(onPressed: () => launchCookingMode(context, 'r'), child: const Text('Cook')),
@@ -79,6 +80,7 @@ Future<void> _open(WidgetTester tester, AppDatabase db) async {
       ),
     ),
   ));
+  if (home != null) return _settle(tester);
   await tester.tap(find.text('Cook'));
   for (var i = 0; i < 40 && find.text('Step 1 / 4').evaluate().isEmpty; i++) {
     await _settle(tester, rounds: 1);
@@ -136,7 +138,7 @@ void main() {
 
     await tester.tap(find.text('Start a 10 min timer'));
     await _settle(tester, rounds: 1);
-    expect(find.text('Step 3 · 10 min'), findsOneWidget);
+    expect(find.text('Step 3, 10 min'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^(10:00|09:5\d)$')), findsOneWidget);
 
     // A second one from the timer button, beside the first.
@@ -149,8 +151,48 @@ void main() {
     await tester.tap(find.byTooltip('Stop timer').first);
     await _settle(tester, rounds: 1);
     expect(find.byTooltip('Stop timer'), findsOneWidget);
-    expect(find.text('Step 3 · 10 min'), findsNothing);
+    expect(find.text('Step 3, 10 min'), findsNothing);
 
+    await _close(tester, db);
+  }, timeout: const Timeout(Duration(seconds: 120)));
+
+  for (final size in const [Size(1000, 900), Size(390, 844)]) {
+    testWidgets('a time tapped on the recipe page cooks from that step with its timer running, ${size.width.round()} wide',
+        (tester) async {
+      final db = await _recipe(tester);
+      await _open(tester, db, home: const RecipeScreen(recipeId: 'r'));
+      tester.view.physicalSize = size;
+      await _settle(tester);
+      if (find.byType(TabBar).evaluate().isNotEmpty) {
+        await tester.tap(find.text('Instructions'));
+        await _settle(tester);
+      }
+
+      final time = find.textRange.ofSubstring('10 minutes');
+      await tester.ensureVisible(find.textContaining('over low heat', findRichText: true).first);
+      await _settle(tester, rounds: 1);
+      await tester.tapOnText(time);
+      await _settle(tester);
+
+      expect(find.text('Step 3 / 4'), findsOneWidget);
+      expect(find.text('Step 3, 10 min'), findsOneWidget);
+      expect(find.byTooltip('Stop timer'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _close(tester, db);
+    }, timeout: const Timeout(Duration(seconds: 120)));
+  }
+
+  testWidgets('a recipe opened to be cooked goes straight into cooking mode, once', (tester) async {
+    final db = await _recipe(tester);
+    await _open(tester, db, home: const RecipeScreen(recipeId: 'r', startCooking: true));
+    await _settle(tester);
+    expect(find.text('Step 1 / 4'), findsOneWidget);
+
+    // Leaving it shows the recipe, not cooking mode again.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(find.text('Step 1 / 4'), findsNothing);
+    expect(find.byType(RecipeScreen), findsOneWidget);
     await _close(tester, db);
   }, timeout: const Timeout(Duration(seconds: 120)));
 

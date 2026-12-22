@@ -701,7 +701,7 @@ void main() {
       // App is English, recipe is English: nothing on the page, one tap away
       // in the menu.
       expect(find.text('Translate recipe'), findsNothing);
-      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
       await pumpRounds(tester, rounds: 3);
       expect(find.text('Translate recipe'), findsOneWidget);
       await tester.tapAt(const Offset(5, 1100));

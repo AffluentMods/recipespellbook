@@ -293,11 +293,10 @@ class _CookbookSwitcher extends ConsumerWidget {
             Space.xs + 2,
           ),
           child: Text(
-            l10n.sidebarSwitchCookbook.toUpperCase(),
+            l10n.sidebarSwitchCookbook,
             style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
               color: c.textTertiary,
             ),
           ),

@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$sections sections',
       one: '1 section',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -6686,7 +6686,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount recipes · $downloadCount downloads · $timeAgo';
+    return '$recipeCount recipes, $downloadCount downloads, $timeAgo';
   }
 
   @override
@@ -6782,10 +6782,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintNotes => 'Tips, variations, storage instructions...';
 
   @override
-  String get pinchToZoomCropped => 'Pinch to zoom · Cropped area will be saved';
+  String get pinchToZoomCropped => 'Pinch to zoom. Cropped area will be saved';
 
   @override
-  String get pinchToZoomOrUseAsIs => 'Pinch to zoom and crop · Or use as-is';
+  String get pinchToZoomOrUseAsIs => 'Pinch to zoom and crop. Or use as-is';
 
   @override
   String get savingLabel => 'Saving...';
@@ -6842,7 +6842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instructionsAddStepsGuide => 'Add steps to guide through the recipe';
 
   @override
-  String get pinchToZoomPreview => 'Pinch to zoom · This is how your photo will look';
+  String get pinchToZoomPreview => 'Pinch to zoom. This is how your photo will look';
 
   @override
   String ingredientCount(int count) {
@@ -7836,7 +7836,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importGuideTime1Min => '1 min';
 
   @override
-  String get importGuideTime2To5Min => '2–5 min';
+  String get importGuideTime2To5Min => '2-5 min';
 
   @override
   String importGuideStepsCount(int count) {
@@ -9213,7 +9213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro, $tier';
   }
 
   @override
@@ -9603,7 +9603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return 'By $name · $count recipes';
+    return 'By $name, $count recipes';
   }
 
   @override
@@ -9862,7 +9862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockPremium => 'Unlock Premium';
 
   @override
-  String get oneTimePurchaseDesc => 'One-time purchase · yours forever · no subscription';
+  String get oneTimePurchaseDesc => 'One-time purchase, yours forever, no subscription';
 
   @override
   String get viewPlansPrice => 'View Plans: \$6.99';
@@ -10196,7 +10196,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallPricePremium => '\$6.99';
 
   @override
-  String get paywallSublinePremium => 'one-time · yours forever';
+  String get paywallSublinePremium => 'one-time, yours forever';
 
   @override
   String get paywallFeatureCloudSync => 'Cloud sync across devices';
@@ -10211,7 +10211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallPlanFamily => 'Family';
 
   @override
-  String get paywallSublineFamily => 'one-time · share with 30 people';
+  String get paywallSublineFamily => 'one-time, share with 30 people';
 
   @override
   String get paywallFeatureEverythingPremium => 'Everything in Premium';
@@ -10223,7 +10223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallFeatureSharedCookbooks => 'Shared cookbooks & shopping lists';
 
   @override
-  String get paywallPriceAnchor => 'Most recipe apps charge \$5–10/month. This isn\'t that.';
+  String get paywallPriceAnchor => 'Most recipe apps charge \$5-10/month. This isn\'t that.';
 
   @override
   String get paywallTrustLine => 'Pay once, yours forever.';
@@ -13418,10 +13418,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => 'Not in database';
 
   @override
-  String get shoppingSharedCanTick => 'Shared list · you can tick items off, but not add or remove them';
+  String get shoppingSharedCanTick => 'Shared list: you can tick items off, but not add or remove them';
 
   @override
-  String get shoppingSharedViewOnly => 'Shared list · view only';
+  String get shoppingSharedViewOnly => 'Shared list: view only';
 
   @override
   String shoppingImportedItems(int count) {
@@ -14168,4 +14168,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pantryCookDetails => 'See what it needs';
+
+  @override
+  String get plannerSetTime => 'Set a time';
+
+  @override
+  String get settingsLightOrDark => 'Light or dark';
 }

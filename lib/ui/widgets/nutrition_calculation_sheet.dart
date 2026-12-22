@@ -754,7 +754,7 @@ class _NutritionCalculationSheetState extends ConsumerState<NutritionCalculation
           NutritionFactsTable(
             facts: facts,
             moreFacts: more,
-            moreLabel: '${l10n.nutrientCategoryMinerals} · ${l10n.nutrientCategoryVitamins}',
+            moreLabel: '${l10n.nutrientCategoryMinerals}, ${l10n.nutrientCategoryVitamins}',
           ),
         ],
       ),

@@ -66,6 +66,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   final Set<String> _selectedTags = {};
   bool _filterHasImages = false;
 
+  /// Desktop: the most loved cookbooks, over the recipes. Empty until loaded,
+  /// and when they cannot be.
+  List<CommunityListItem> _featured = const [];
+  bool _featuredAsked = false;
+
   /// Recipes saved this session — fills the card's bookmark in place.
   final Set<String> _savedRecipeIds = {};
 
@@ -81,6 +86,26 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     _load();
     _scrollController.addListener(_onScroll);
     _loadAdminCount();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_featuredAsked && Responsive.isDesktopLayout(context)) {
+      _featuredAsked = true;
+      _loadFeatured();
+    }
+  }
+
+  Future<void> _loadFeatured() async {
+    final result = await _community.browse(sort: 'popular', limit: 6);
+    if (!mounted || result == null) return;
+    setState(() => _featured = result.publications.where((p) => !p.isSingleRecipe).take(3).toList());
+  }
+
+  void _showMode(_BrowseMode mode) {
+    setState(() => _browseMode = mode);
+    _load();
   }
 
   @override
@@ -321,9 +346,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
           isLabelVisible: _selectedTags.isNotEmpty || _filterHasImages,
           label: Text('${_selectedTags.length + (_filterHasImages ? 1 : 0)}'),
           offset: const Offset(-2, 2),
-          child: ToolbarIconButton(
+          child: ToolbarTextButton(
             icon: Icons.label_outline_rounded,
-            tooltip: l10n.communityPublishTags,
+            label: l10n.communityPublishTags,
             selected: _selectedTags.isNotEmpty || _filterHasImages,
             onPressed: _showFilterSheet,
           ),
@@ -337,9 +362,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             _saveViewMode(newMode);
           },
         ),
-        ToolbarIconButton(
+        ToolbarTextButton(
           icon: Icons.inventory_2_outlined,
-          tooltip: l10n.communityMyPublications,
+          label: l10n.communityMyPublications,
           onPressed: () => context.push('/community/my-publications').then((_) { if (mounted) _load(); }),
         ),
         FilledButton.icon(
@@ -355,7 +380,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   Widget _desktopFilterRow(BuildContext context, AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xxxl - 4, 0, Space.xl, Space.xs),
-      child: Wrap(
+      child: SizedBox(width: double.infinity, child: Wrap(
         spacing: Space.md,
         runSpacing: Space.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -375,21 +400,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
               _load();
             },
           ),
-          SegmentedButton<_BrowseMode>(
+          TouchSegmented<_BrowseMode>(
             segments: [
-              ButtonSegment(value: _BrowseMode.recipes, label: Text(l10n.communityBrowseRecipes), icon: const Icon(Icons.restaurant_menu, size: 16)),
-              ButtonSegment(value: _BrowseMode.cookbooks, label: Text(l10n.communityBrowseCookbooks), icon: const Icon(Icons.book, size: 16)),
+              TouchSegment(value: _BrowseMode.recipes, label: l10n.communityBrowseRecipes),
+              TouchSegment(value: _BrowseMode.cookbooks, label: l10n.communityBrowseCookbooks),
             ],
-            selected: {_browseMode},
-            onSelectionChanged: (v) {
-              setState(() => _browseMode = v.first);
-              _load();
-            },
-            showSelectedIcon: false,
-            style: const ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
+            selected: _browseMode,
+            onChanged: _showMode,
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -404,7 +421,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -869,7 +886,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   // (community handoff, recipes feed).
 
   EdgeInsets _feedPadding(BuildContext context) => Responsive.isDesktopLayout(context)
-      ? const EdgeInsets.fromLTRB(16, 14, 16, 32)
+      ? const EdgeInsets.fromLTRB(Space.xxxl - 4, Space.md, Space.xxxl - 4, Space.xxxl)
       : const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxxl);
 
   CommunityFeedCard _feedCard(BuildContext context, CommunityRecipeFeedItem recipe, {required bool dense}) {
@@ -886,10 +903,20 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   }
 
   Widget _buildRecipeGridView(BuildContext context, ThemeData theme) {
-    final columns = Responsive.cookbookColumns(context).clamp(2, 4);
-    // Phones and tablets open on one large recipe, then the grid.
-    final lead = Responsive.isDesktopLayout(context) || _recipeItems.isEmpty ? 0 : 1;
-    final rows = ((_recipeItems.length - lead) / columns).ceil() + lead;
+    final desktop = Responsive.isDesktopLayout(context);
+    final columns = desktop
+        ? (Responsive.contentWidth(context) / 210).floor().clamp(3, 7)
+        : Responsive.cookbookColumns(context).clamp(2, 4);
+    // Phones and tablets open on one large recipe, then the grid. The desktop
+    // opens on a row of cookbooks, unless something is being looked for.
+    final featured = desktop && _featured.isNotEmpty && _query.isEmpty && _selectedTags.isEmpty && !_filterHasImages;
+    final lead = desktop
+        ? (featured ? 1 : 0)
+        : _recipeItems.isEmpty
+            ? 0
+            : 1;
+    final taken = desktop ? 0 : lead;
+    final rows = ((_recipeItems.length - taken) / columns).ceil() + lead;
     return ListView.builder(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -897,6 +924,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       itemCount: rows + (_showFeedFooter ? 1 : 0),
       itemBuilder: (context, row) {
         if (row >= rows) return _feedFooter();
+        if (row < lead && desktop) return _featuredRow(context);
         if (row < lead) {
           final recipe = _recipeItems.first;
           return Padding(
@@ -911,7 +939,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         }
         // Rows of intrinsic-height cells: the row sizes to its tallest card,
         // so long titles never overflow a fixed-aspect grid tile.
-        final start = lead + (row - lead) * columns;
+        final start = taken + (row - lead) * columns;
         return Padding(
           padding: const EdgeInsets.only(bottom: Space.xl),
           child: Row(
@@ -929,6 +957,56 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Three cookbooks across, then the heading of the recipes below them.
+  Widget _featuredRow(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    Widget title(String text, {VoidCallback? onSeeAll}) => Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: context.appColors.textPrimary,
+                    ),
+              ),
+            ),
+            if (onSeeAll != null) TextButton(onPressed: onSeeAll, child: Text(l10n.seeAll)),
+          ],
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title(l10n.communityBrowseCookbooks, onSeeAll: () => _showMode(_BrowseMode.cookbooks)),
+          const SizedBox(height: Space.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: Space.lg),
+                Expanded(
+                  child: i < _featured.length
+                      ? CommunityCookbookCard(
+                          item: _featured[i],
+                          onTap: () => context
+                              .push('/community/${_featured[i].id}')
+                              .then((_) { if (mounted) _load(); }),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: Space.xxl),
+          title(l10n.communityBrowseRecipes),
+        ],
+      ),
     );
   }
 
@@ -1256,7 +1334,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                     child: Row(
                       children: [
                         Text(
-                          isSearching ? l10n.communityPublishTags : l10n.communityTrending,
+                          isSearching ? l10n.communityPublishTags : l10n.communitySortPopular,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.outline,
                             fontWeight: FontWeight.w600,
@@ -1523,34 +1601,7 @@ class _SortChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isActive = value == selected;
-    final theme = Theme.of(context);
-    if (!Responsive.isDesktopLayout(context)) {
-      return TouchChip(label: label, selected: isActive, onTap: () => onSelected(value));
-    }
-
-    return GestureDetector(
-      onTap: () => onSelected(value),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive ? theme.colorScheme.primary : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-            color: isActive ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
+    return TouchChip(label: label, selected: value == selected, onTap: () => onSelected(value));
   }
 }
 

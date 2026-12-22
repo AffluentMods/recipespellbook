@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/course_category_data.dart';
-import '../../../database/daos/meal_plan_dao.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/collab_provider.dart';
@@ -15,13 +14,9 @@ import '../../../providers/pantry_cooking_provider.dart' show dinnerDay;
 import '../../../providers/quick_access_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
-import '../../../utils/planned_servings.dart' show plannedRecipeLocation;
-import '../../../utils/recipe_title.dart';
 import '../../../utils/taxonomy_translator.dart';
-import '../../../utils/week_start.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
@@ -36,10 +31,11 @@ import '../craving/craving_screen.dart';
 import '../pantry_cooking/pantry_cooking_widgets.dart';
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
+import 'home_week.dart';
 
 /// The desktop home: a dashboard that uses the width instead of stretching the
-/// phone stack. A glance row (the next seven days of meals beside the shopping
-/// list), then recipe rows (jump back in, favourites), quick browse chips and
+/// phone stack. The next meal beside the shopping list, the seven days ahead
+/// in photos, then recipe rows (jump back in, favourites), quick browse chips and
 /// the cookbook shelf. Tips and "what are you craving?" shrink to header
 /// actions.
 class DesktopHome extends ConsumerWidget {
@@ -88,7 +84,7 @@ class DesktopHome extends ConsumerWidget {
       cookbook?.name ?? l10n.appTitle,
       l10n.countRecipes(recipes.length),
       DateFormat.MMMMEEEEd(locale).format(DateTime.now()),
-    ].join('  ·  ');
+    ].join(', ');
 
     return Scaffold(
       backgroundColor: c.surface,
@@ -145,30 +141,16 @@ class DesktopHome extends ConsumerWidget {
                             padding: const EdgeInsets.only(bottom: Space.lg),
                           ),
                         if (shows(HomeSection.backupReminder)) const BackupReminderBanner(),
-                        if (showWeek && showShopping) ...[
-                          if (stackGlance) ...[
-                            SizedBox(height: 232, child: _WeekGlanceCard()),
-                            const SizedBox(height: Space.lg),
-                            const SizedBox(height: 232, child: _ShoppingGlanceCard()),
-                          ] else
-                            SizedBox(
-                              height: 244,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(flex: 3, child: _WeekGlanceCard()),
-                                  const SizedBox(width: Space.lg),
-                                  const Expanded(flex: 2, child: _ShoppingGlanceCard()),
-                                ],
-                              ),
+                        if (showWeek)
+                          HomeWeek(
+                            builder: (context, week) => _WeekAhead(
+                              week: week,
+                              stacked: stackGlance,
+                              showShopping: showShopping,
                             ),
-                        ] else if (showWeek)
-                          SizedBox(height: stackGlance ? 232 : 244, child: _WeekGlanceCard())
+                          )
                         else if (showShopping)
-                          SizedBox(height: stackGlance ? 232 : 244, child: const _ShoppingGlanceCard()),
-                        // New here? The how-to guides, until closed.
-                        if (shows(HomeSection.guidesTip))
-                          const GuidesTipCard(padding: EdgeInsets.only(top: Space.lg)),
+                          const _ShoppingGlanceCard(),
                         // Deciding dinner: what the pantry covers, then a few
                         // suggestions with the reason for each.
                         if (shows(HomeSection.whatCanIMake)) ...[
@@ -185,6 +167,9 @@ class DesktopHome extends ConsumerWidget {
                               actionLabel: l10n.dinnerShowOthers,
                             ),
                           ),
+                        // New here? The how-to guides, until closed.
+                        if (shows(HomeSection.guidesTip))
+                          const GuidesTipCard(padding: EdgeInsets.only(top: Space.xxl)),
                         // Same Quick Access sources and settings as the phone.
                         if (shows(HomeSection.jumpBackIn))
                           _RecipeRowSection(
@@ -302,52 +287,6 @@ class AddRecipeSplitButton extends StatelessWidget {
 
 // ── Shared dashboard pieces ──
 
-class _Panel extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Widget? action;
-  final Widget child;
-  const _Panel({required this.title, required this.icon, required this.child, this.action});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: Radii.lgAll,
-        border: Border.all(color: c.hairline),
-      ),
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.md, Space.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 30,
-            child: Row(
-              children: [
-                Icon(icon, size: 17, color: c.accentText),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.textPrimary),
-                  ),
-                ),
-                ?action,
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.sm),
-          Expanded(child: child),
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionTitle extends StatelessWidget {
   final String title;
   final VoidCallback? onSeeAll;
@@ -369,7 +308,7 @@ class _SectionTitle extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: 19,
+                    fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: c.textPrimary,
                   ),
@@ -393,206 +332,53 @@ class _SectionTitle extends StatelessWidget {
 
 // ── Next seven days ──
 
-class _WeekGlanceCard extends ConsumerStatefulWidget {
-  @override
-  ConsumerState<_WeekGlanceCard> createState() => _WeekGlanceCardState();
-}
-
-class _WeekGlanceCardState extends ConsumerState<_WeekGlanceCard> {
-  /// One stream for the life of the card, not a new one per build.
-  late DateTime _today;
-  late Stream<List<MealPlanWithRecipe>> _week;
-
-  @override
-  void initState() {
-    super.initState();
-    _watchWeek();
-  }
-
-  @override
-  void didUpdateWidget(covariant _WeekGlanceCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Left open past midnight: follow the new day.
-    final now = DateTime.now();
-    if (DateTime(now.year, now.month, now.day) != _today) _watchWeek();
-  }
-
-  void _watchWeek() {
-    final now = DateTime.now();
-    _today = DateTime(now.year, now.month, now.day);
-    _week = ref.read(mealPlanDaoProvider).watchMealPlansWithRecipesForRange(_today, addDays(_today, 7));
-  }
+/// The next meal in a big photo beside what is left to buy, over the seven
+/// days ahead.
+class _WeekAhead extends StatelessWidget {
+  final HomeWeekData week;
+  final bool stacked;
+  final bool showShopping;
+  const _WeekAhead({required this.week, required this.stacked, required this.showShopping});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    final today = _today;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-
-    return _Panel(
-      title: l10n.homeNextSevenDays,
-      icon: Icons.calendar_today_rounded,
-      action: TextButton(
-        onPressed: () => goToDestination(ref, ShellDestination.planner),
-        style: TextButton.styleFrom(
-          foregroundColor: c.accentText,
-          visualDensity: VisualDensity.compact,
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-        child: Text(l10n.navPlanner),
-      ),
-      child: StreamBuilder<List<MealPlanWithRecipe>>(
-        stream: _week,
-        builder: (context, snapshot) {
-          final plans = snapshot.data ?? const <MealPlanWithRecipe>[];
-          final byDay = <int, List<MealPlanWithRecipe>>{};
-          for (final p in plans) {
-            // Calendar days, not 24 hour periods (one short across a
-            // daylight saving change, which put meals in the wrong column).
-            final idx = calendarDaysBetween(today, p.mealPlan.date);
-            if (idx >= 0 && idx < 7) byDay.putIfAbsent(idx, () => []).add(p);
-          }
-          // As many days as fit legibly (≥ ~104 px each, so a meal title's
-          // longest word fits a chip line), up to a week.
-          return LayoutBuilder(builder: (context, constraints) {
-            final days = (constraints.maxWidth / 104).floor().clamp(3, 7);
-            return Row(
+    final next = week.next == null ? null : NextMealCard(week: week, photo: stacked ? 130 : 170);
+    const shopping = _ShoppingGlanceCard();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (next != null && showShopping && !stacked)
+          IntrinsicHeight(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < days; i++) ...[
-                  if (i > 0) const SizedBox(width: Space.xs + 2),
-                  Expanded(
-                    child: _DayColumn(
-                      date: addDays(today, i),
-                      isToday: i == 0,
-                      meals: byDay[i] ?? const [],
-                      locale: locale,
-                    ),
-                  ),
-                ],
+                Expanded(flex: 3, child: next),
+                const SizedBox(width: Space.lg),
+                const Expanded(flex: 2, child: shopping),
               ],
-            );
-          });
-        },
-      ),
-    );
-  }
-}
-
-class _DayColumn extends ConsumerWidget {
-  final DateTime date;
-  final bool isToday;
-  final List<MealPlanWithRecipe> meals;
-  final String locale;
-
-  const _DayColumn({required this.date, required this.isToday, required this.meals, required this.locale});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    return Clickable(
-      onTap: () => goToDestination(ref, ShellDestination.planner),
-      builder: (context, hovered) => AnimatedContainer(
-        duration: Motion.fast,
-        decoration: BoxDecoration(
-          color: isToday ? c.selectedFill : (hovered ? c.hoverFill : Colors.transparent),
-          borderRadius: Radii.mdAll,
+            ),
+          )
+        else ...[
+          ?next,
+          if (next != null && showShopping) const SizedBox(height: Space.lg),
+          if (showShopping) shopping,
+        ],
+        _SectionTitle(
+          title: l10n.homeNextSevenDays,
+          onSeeAll: () => week.openPlanner(week.today),
+          actionLabel: l10n.navPlanner,
         ),
-        padding: const EdgeInsets.fromLTRB(Space.xs + 2, Space.sm, Space.xs + 2, Space.xs),
-        child: Column(
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              (isToday ? l10n.today : DateFormat.E(locale).format(date)).toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.clip,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-                color: isToday ? c.accentText : c.textTertiary,
-              ),
-            ),
-            Text(
-              '${date.day}',
-              style: TextStyle(
-                fontFamily: 'Fraunces',
-                fontSize: 22,
-                height: 1.25,
-                fontWeight: FontWeight.w600,
-                color: isToday ? c.accentText : c.textPrimary,
-              ),
-            ),
-            const SizedBox(height: Space.xs),
-            Expanded(
-              child: meals.isEmpty
-                  ? Align(
-                      alignment: Alignment.topLeft,
-                      child: Text('—', style: TextStyle(color: c.textTertiary.withValues(alpha: 0.6))),
-                    )
-                  : ClipRect(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final m in meals.take(2)) _MealChip(meal: m),
-                          if (meals.length > 2)
-                            Text('+${meals.length - 2}',
-                                style: TextStyle(fontSize: 11, color: c.textTertiary)),
-                        ],
-                      ),
-                    ),
-            ),
+            for (var i = 0; i < 7; i++) ...[
+              if (i > 0) const SizedBox(width: Space.md),
+              Expanded(child: HomeDayTile(week: week, index: i, height: 88, showName: true)),
+            ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MealChip extends StatelessWidget {
-  final MealPlanWithRecipe meal;
-  const _MealChip({required this.meal});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    final recipe = meal.recipe;
-    final title = recipe != null
-        ? normalizeTitle(recipe.title).title
-        : (meal.mealPlan.customMeal ?? meal.mealPlan.name ?? meal.mealPlan.mealType);
-    final tone = resolveMealCardColor(meal.mealPlan.cardColor, c, c.accent);
-    // A calendar-event chip: tinted fill + a leading colour bar.
-    final chip = Padding(
-      padding: const EdgeInsets.only(bottom: Space.xs),
-      child: Container(
-        decoration: BoxDecoration(
-          color: tone.withValues(alpha: 0.12),
-          borderRadius: Radii.smAll,
-          border: Border(left: BorderSide(color: tone, width: 2.5)),
-        ),
-        padding: const EdgeInsets.fromLTRB(Space.xs + 2, Space.xs, Space.xs, Space.xs),
-        child: Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11.5, height: 1.3, color: c.textPrimary, fontWeight: FontWeight.w500),
-        ),
-      ),
-    );
-    if (recipe == null) return chip;
-    return Tooltip(
-      message: '${meal.mealPlan.mealType} · ${recipe.title}',
-      waitDuration: const Duration(milliseconds: 600),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => context.push(plannedRecipeLocation(recipe.id, meal.mealPlan)),
-          child: chip,
-        ),
-      ),
+      ],
     );
   }
 }
@@ -650,63 +436,63 @@ class _ShoppingGlanceCardState extends ConsumerState<_ShoppingGlanceCard> {
     final list = lists.where((l) => l.id == listId).firstOrNull;
     final dao = ref.watch(shoppingDaoProvider);
 
-    return _Panel(
-      title: list?.name ?? l10n.navShopping,
-      icon: Icons.shopping_basket_rounded,
-      action: TextButton(
-        onPressed: () => goToDestination(ref, ShellDestination.shopping),
-        style: TextButton.styleFrom(
-          foregroundColor: c.accentText,
-          visualDensity: VisualDensity.compact,
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-        child: Text(l10n.homeOpenList),
-      ),
-      child: listId == null
-          ? const SizedBox.shrink()
-          : StreamBuilder<List<ShoppingListItem>>(
-              stream: _itemsOf(listId),
-              builder: (context, snapshot) {
-                final unchecked = (snapshot.data ?? const <ShoppingListItem>[])
-                    .where((i) => !i.isChecked)
-                    .toList();
-                if (unchecked.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check_circle_outline_rounded, size: 28, color: c.textTertiary),
-                        const SizedBox(height: Space.sm),
-                        Text(l10n.homeAllCaughtUp, style: TextStyle(color: c.textTertiary)),
-                      ],
-                    ),
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Material(
+      color: c.card,
+      borderRadius: Radii.cardAll,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.md, Space.md),
+        child: StreamBuilder<List<ShoppingListItem>>(
+          stream: listId == null ? null : _itemsOf(listId),
+          builder: (context, snapshot) {
+            final unchecked = [
+              for (final i in snapshot.data ?? const <ShoppingListItem>[])
+                if (!i.isChecked) i,
+            ];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      l10n.homeToBuy(unchecked.length),
-                      style: TextStyle(fontSize: 12, color: c.textTertiary),
-                    ),
-                    const SizedBox(height: Space.xs),
                     Expanded(
-                      child: ClipRect(
-                        child: Column(
-                          children: [
-                            for (final item in unchecked.take(5))
-                              _GlanceItem(
-                                item: item,
-                                onCheck: () => dao.toggleItemChecked(item.id, true),
-                              ),
-                          ],
-                        ),
+                      child: Text(
+                        unchecked.isEmpty ? list?.name ?? l10n.navShopping : l10n.homeToBuy(unchecked.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: c.textPrimary,
+                            ),
                       ),
                     ),
+                    TextButton(
+                      onPressed: () => goToDestination(ref, ShellDestination.shopping),
+                      style: TextButton.styleFrom(
+                        foregroundColor: c.accentText,
+                        visualDensity: VisualDensity.compact,
+                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                      child: Text(l10n.homeOpenList),
+                    ),
                   ],
-                );
-              },
-            ),
+                ),
+                const SizedBox(height: Space.xs),
+                if (snapshot.hasData && unchecked.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                    child: Text(l10n.homeAllCaughtUp, style: TextStyle(fontSize: 15, color: c.textTertiary)),
+                  )
+                else
+                  for (final item in unchecked.take(5))
+                    _GlanceItem(
+                      item: item,
+                      onCheck: () => dao.toggleItemChecked(item.id, true),
+                    ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -727,18 +513,18 @@ class _GlanceItem extends StatelessWidget {
         borderRadius: Radii.smAll,
         hoverColor: c.hoverFill,
         child: SizedBox(
-          height: 30,
+          height: 38,
           child: Row(
             children: [
               const SizedBox(width: Space.xxs),
-              Icon(Icons.radio_button_unchecked_rounded, size: 17, color: c.textTertiary),
+              Icon(Icons.radio_button_unchecked_rounded, size: 20, color: c.textTertiary),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: c.textPrimary),
+                  style: TextStyle(fontSize: 15, color: c.textPrimary),
                 ),
               ),
             ],
@@ -866,11 +652,11 @@ class _BrowseChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: Radii.mdAll, side: BorderSide(color: c.hairline)),
+      color: c.fill,
+      shape: const StadiumBorder(),
       child: InkWell(
         onTap: onTap,
-        borderRadius: Radii.mdAll,
+        customBorder: const StadiumBorder(),
         hoverColor: c.hoverFill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),

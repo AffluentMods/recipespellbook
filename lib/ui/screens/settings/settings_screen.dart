@@ -565,6 +565,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
               child: TouchPageTitle(selected.title),
             ),
+            if (selected.id == SettingsGroup.look && _query.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+                child: ThemePicker(),
+              ),
             _GroupRows(selected),
           ],
         ),

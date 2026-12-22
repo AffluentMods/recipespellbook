@@ -148,7 +148,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepsSectionsCount.
   ///
   /// In en, this message translates to:
-  /// **'{steps, plural, =1{1 step} other{{steps} steps}} · {sections, plural, =1{1 section} other{{sections} sections}}'**
+  /// **'{steps, plural, =1{1 step} other{{steps} steps}}, {sections, plural, =1{1 section} other{{sections} sections}}'**
   String stepsSectionsCount(int steps, int sections);
 
   /// No description provided for @appTitle.
@@ -11932,7 +11932,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityPublicationStats.
   ///
   /// In en, this message translates to:
-  /// **'{recipeCount} recipes · {downloadCount} downloads · {timeAgo}'**
+  /// **'{recipeCount} recipes, {downloadCount} downloads, {timeAgo}'**
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo);
 
   /// No description provided for @communityPublicationNotFound.
@@ -12094,13 +12094,13 @@ abstract class AppLocalizations {
   /// No description provided for @pinchToZoomCropped.
   ///
   /// In en, this message translates to:
-  /// **'Pinch to zoom · Cropped area will be saved'**
+  /// **'Pinch to zoom. Cropped area will be saved'**
   String get pinchToZoomCropped;
 
   /// No description provided for @pinchToZoomOrUseAsIs.
   ///
   /// In en, this message translates to:
-  /// **'Pinch to zoom and crop · Or use as-is'**
+  /// **'Pinch to zoom and crop. Or use as-is'**
   String get pinchToZoomOrUseAsIs;
 
   /// No description provided for @savingLabel.
@@ -12190,7 +12190,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinchToZoomPreview.
   ///
   /// In en, this message translates to:
-  /// **'Pinch to zoom · This is how your photo will look'**
+  /// **'Pinch to zoom. This is how your photo will look'**
   String get pinchToZoomPreview;
 
   /// No description provided for @ingredientCount.
@@ -13768,7 +13768,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideTime2To5Min.
   ///
   /// In en, this message translates to:
-  /// **'2–5 min'**
+  /// **'2-5 min'**
   String get importGuideTime2To5Min;
 
   /// No description provided for @importGuideStepsCount.
@@ -16396,7 +16396,7 @@ abstract class AppLocalizations {
   /// No description provided for @drawerProTier.
   ///
   /// In en, this message translates to:
-  /// **'Pro · {tier}'**
+  /// **'Pro, {tier}'**
   String drawerProTier(String tier);
 
   /// No description provided for @accountStoreFallback.
@@ -17116,7 +17116,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminByPublisher.
   ///
   /// In en, this message translates to:
-  /// **'By {name} · {count} recipes'**
+  /// **'By {name}, {count} recipes'**
   String adminByPublisher(String name, int count);
 
   /// No description provided for @adminApprove.
@@ -17572,7 +17572,7 @@ abstract class AppLocalizations {
   /// No description provided for @oneTimePurchaseDesc.
   ///
   /// In en, this message translates to:
-  /// **'One-time purchase · yours forever · no subscription'**
+  /// **'One-time purchase, yours forever, no subscription'**
   String get oneTimePurchaseDesc;
 
   /// No description provided for @viewPlansPrice.
@@ -18208,7 +18208,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSublinePremium.
   ///
   /// In en, this message translates to:
-  /// **'one-time · yours forever'**
+  /// **'one-time, yours forever'**
   String get paywallSublinePremium;
 
   /// No description provided for @paywallFeatureCloudSync.
@@ -18238,7 +18238,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSublineFamily.
   ///
   /// In en, this message translates to:
-  /// **'one-time · share with 30 people'**
+  /// **'one-time, share with 30 people'**
   String get paywallSublineFamily;
 
   /// No description provided for @paywallFeatureEverythingPremium.
@@ -18262,7 +18262,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallPriceAnchor.
   ///
   /// In en, this message translates to:
-  /// **'Most recipe apps charge \$5–10/month. This isn\'t that.'**
+  /// **'Most recipe apps charge \$5-10/month. This isn\'t that.'**
   String get paywallPriceAnchor;
 
   /// No description provided for @paywallTrustLine.
@@ -23164,13 +23164,13 @@ abstract class AppLocalizations {
   /// Shopping list banner: a list shared with you where you may tick items but not add or remove them.
   ///
   /// In en, this message translates to:
-  /// **'Shared list · you can tick items off, but not add or remove them'**
+  /// **'Shared list: you can tick items off, but not add or remove them'**
   String get shoppingSharedCanTick;
 
   /// Shopping list banner: a list shared with you that you can only look at.
   ///
   /// In en, this message translates to:
-  /// **'Shared list · view only'**
+  /// **'Shared list: view only'**
   String get shoppingSharedViewOnly;
 
   /// Shopping: a shopping list file was imported with this many items.
@@ -24384,6 +24384,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See what it needs'**
   String get pantryCookDetails;
+
+  /// Planner, adding a meal: button that picks a time of day for it, before one is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a time'**
+  String get plannerSetTime;
+
+  /// Desktop settings: row label in front of the switch between the device setting, light and dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get settingsLightOrDark;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

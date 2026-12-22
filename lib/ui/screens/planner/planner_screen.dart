@@ -1007,7 +1007,7 @@ class _DayColumn extends ConsumerWidget {
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: isToday
-                              ? Colors.white
+                              ? context.appColors.onAccent
                               : theme.colorScheme.onSurface,
                         ),
                       ),
@@ -1592,12 +1592,11 @@ class _MonthView extends ConsumerWidget {
                 Expanded(
                   child: Center(
                     child: Text(
-                      w.toUpperCase(),
+                      w,
                       style: TextStyle(
                         color: c.textTertiary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -2568,7 +2567,7 @@ class _MealBlock extends ConsumerWidget {
     // The time stands beside the block, in the hour column.
     final subtitle = <String>[
       if (people != null) l10n.plannedServingsBadge(people) else ?servingsLabel(l10n, r?.servings),
-    ].join('  ·  ');
+    ].join(', ');
     final prep = _needsPrep(ref, r, base);
 
     return Padding(
@@ -2863,7 +2862,7 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
       mealTypeLabel(l10n, mp.mealType),
       currentTod.format(context),
       if (people != null) l10n.plannedServingsBadge(people) else ?servingsLabel(l10n, r?.servings),
-    ].join(' · ');
+    ].join(', ');
 
     return Container(
       decoration: BoxDecoration(
@@ -3053,19 +3052,19 @@ class _EditMealSheetState extends ConsumerState<_EditMealSheet> {
     );
   }
 
-  /// Uppercase, tracked group label (matches the section-label type role).
+  /// Quiet group label.
   Widget _sectionLabel(ThemeData theme, AppColors colors, String text) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
         child: Text(
-          text.toUpperCase(),
+          text,
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.textSecondary,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
+            fontSize: 14,
           ),
         ),
       ),
@@ -3477,12 +3476,12 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.schedule, size: 16, color: _selectedTime != null ? Colors.white : theme.colorScheme.onSurface),
+                          Icon(Icons.schedule, size: 16, color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface),
                           const SizedBox(width: 6),
                           Text(
-                            _selectedTime != null ? _selectedTime!.format(context) : 'Set time',
+                            _selectedTime != null ? _selectedTime!.format(context) : AppLocalizations.of(context)!.plannerSetTime,
                             style: TextStyle(
-                              color: _selectedTime != null ? Colors.white : theme.colorScheme.onSurface,
+                              color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface,
                               fontWeight: _selectedTime != null ? FontWeight.bold : FontWeight.normal,
                             ),
                           ),
@@ -3490,7 +3489,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
                             const SizedBox(width: 8),
                             GestureDetector(
                               onTap: () => setState(() => _selectedTime = null),
-                              child: const Icon(Icons.close, size: 15, color: Colors.white),
+                              child: Icon(Icons.close, size: 15, color: context.appColors.onAccent),
                             ),
                           ],
                         ],
@@ -3673,7 +3672,7 @@ class _MealTypeChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+                color: isSelected ? context.appColors.onAccent : theme.colorScheme.onSurface,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),

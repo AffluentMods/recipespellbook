@@ -1461,7 +1461,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         var message = _isEditing ? l10n.recipeUpdated : l10n.successSaved;
         // Append auto-link summary if anything got linked
         if (autoLinkResult != null && autoLinkResult.linkedTitles.isNotEmpty) {
-          message = '$message · ${l10n.autoLinkedSubRecipes(autoLinkResult.linkedTitles.length)}';
+          message = '$message. ${l10n.autoLinkedSubRecipes(autoLinkResult.linkedTitles.length)}';
         }
         final savedRecipeId = recipeId;
 

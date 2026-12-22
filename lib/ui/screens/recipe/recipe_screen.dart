@@ -698,7 +698,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       body: LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth >=
                 (Responsive.isDesktopLayout(context) ? 640 : 1000)
-            ? _buildTwoColumnLayout(theme, l10n)
+            ? _buildTwoColumnLayout(theme, l10n, constraints.maxWidth)
             : _buildTabbedLayout(theme, l10n),
       ),
     );
@@ -706,7 +706,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
 
   /// Title + rating + tags + description + meta + actions + allergy — shared by
   /// the tabbed (mobile/medium) header and the expanded two-column header.
-  Widget _recipeInfoBlock(ThemeData theme, AppLocalizations l10n) {
+  Widget _recipeInfoBlock(ThemeData theme, AppLocalizations l10n, {double titleSize = 28}) {
     final desktop = Responsive.isDesktopLayout(context);
     final c = context.appColors;
     final display = _displayRecipe;
@@ -728,17 +728,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                 message: display.title,
                 child: Text(
                   normalizeTitle(display.title).title,
-                  style: desktop
-                      ? theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        )
-                      : theme.textTheme.headlineSmall?.copyWith(
-                          fontSize: 28,
-                          height: 1.15,
-                          letterSpacing: -0.4,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                        ),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontSize: titleSize,
+                    height: 1.15,
+                    letterSpacing: -0.4,
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
                   maxLines: desktop ? 3 : 4,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -761,9 +757,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           const SizedBox(height: 12),
           Text(
             display.description!,
-            style: desktop
-                ? theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)
-                : theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.5, color: c.textSecondary),
+            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.5, color: c.textSecondary),
           ),
         ],
         if (_recipe!.sourceUrl != null && _recipe!.sourceUrl!.trim().isNotEmpty) ...[
@@ -775,7 +769,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         ],
         const SizedBox(height: 16),
         _RecipeActions(
-          compact: desktop,
+          // A phone has it in the bar at the foot of the page.
+          onCook: desktop || widget.isDetailPane
+              ? () => launchCookingMode(
+                    context,
+                    widget.recipeId,
+                    scaleFactor: _scaleFactor,
+                    translatedRecipe: _showTranslated ? _translation : null,
+                  )
+              : null,
           onAddToMealPlan: _showAddToMealPlanSheet,
           onAddToShopping: _showAddToShoppingSheet,
           onShare: desktop ? null : _showShareSheet,
@@ -827,11 +829,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         startTimerSeconds: seconds,
       );
 
-  /// Expanded (>1240) layout: hero + info full-width, then ingredients (~38%)
-  /// beside instructions (~62%). Reuses [_RecipeAppBar] (hero + every action)
-  /// and both panels in `sliverless` mode; the columns share the page scroll and
-  /// the content is width-capped so it never sprawls on ultra-wide monitors.
-  Widget _buildTwoColumnLayout(ThemeData theme, AppLocalizations l10n) {
+  /// The wide layout: photo, amounts and ingredients on the left, the title
+  /// and the steps on the right, under a plain toolbar with every action. Both
+  /// panels run in `sliverless` mode and share the page scroll; the content is
+  /// width-capped so it never sprawls on a very wide monitor.
+  Widget _buildTwoColumnLayout(ThemeData theme, AppLocalizations l10n, double width) {
+    final side = width < 900 ? Space.xl : Space.xxxl;
+    final gap = width < 900 ? Space.xxl : 40.0;
+    final left = (width * 0.36).clamp(240.0, 380.0);
+    final hasPhoto = _RecipePhoto.of(_displayRecipe);
     final nutritionFooter = Padding(
       padding: const EdgeInsets.only(top: 28),
       child: Column(
@@ -865,53 +871,69 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
           currentScale: _scaleFactor,
+          plain: true,
         ),
         SliverToBoxAdapter(
           child: Responsive.constrainWidth(
             context,
-            maxWidth: 1400,
+            maxWidth: 1240,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-              child: _recipeInfoBlock(theme, l10n),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Responsive.constrainWidth(
-            context,
-            maxWidth: 1400,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+              padding: EdgeInsets.fromLTRB(side, Space.xs, side, 40),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 40,
-                    child: _IngredientsTab(
-                      ingredients: _sortedIngredients,
-                      recipeId: widget.recipeId,
-                      scaleFactor: _scaleFactor,
-                      l10n: l10n,
-                      onAddToShopping: _showAddToShoppingSheet,
-                      unitConversion: _unitConversion,
-                      ingredientLinksMap: _ingredientLinksMap,
-                      header: _amountsBar(),
-                      footer: nutritionFooter,
-                      sliverless: true,
+                  SizedBox(
+                    width: left,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (hasPhoto) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: SizedBox(
+                              height: left * 0.77,
+                              child: _RecipePhoto(recipe: _displayRecipe),
+                            ),
+                          ),
+                          const SizedBox(height: Space.lg),
+                        ],
+                        _IngredientsTab(
+                          ingredients: _sortedIngredients,
+                          recipeId: widget.recipeId,
+                          scaleFactor: _scaleFactor,
+                          l10n: l10n,
+                          onAddToShopping: _showAddToShoppingSheet,
+                          unitConversion: _unitConversion,
+                          ingredientLinksMap: _ingredientLinksMap,
+                          header: _amountsBar(),
+                          footer: nutritionFooter,
+                          sliverless: true,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 24),
+                  SizedBox(width: gap),
                   Expanded(
-                    flex: 60,
-                    child: _InstructionsTab(
-                      steps: _displaySteps,
-                      recipeId: widget.recipeId,
-                      notes: _displayRecipe.notes,
-                      l10n: l10n,
-                      scaleFactor: _scaleFactor,
-                      ingredientNames: _ingredientNamesForScaling,
-                      onTimeTap: _cookFromStep,
-                      sliverless: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _recipeInfoBlock(theme, l10n, titleSize: width < 900 ? 28 : 38),
+                        const SizedBox(height: Space.md),
+                        ConstrainedBox(
+                          // Lines stay a readable length.
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          child: _InstructionsTab(
+                            steps: _displaySteps,
+                            recipeId: widget.recipeId,
+                            notes: _displayRecipe.notes,
+                            l10n: l10n,
+                            scaleFactor: _scaleFactor,
+                            ingredientNames: _ingredientNamesForScaling,
+                            onTimeTap: _cookFromStep,
+                            sliverless: true,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -1034,7 +1056,7 @@ class _RecipeMetaLine extends StatelessWidget {
     final times = [
       if (prep > 0) l10n.recipeTimePrep(_time(prep)),
       if (cook > 0) l10n.recipeTimeCook(_time(cook)),
-    ].join(' · ');
+    ].join(', ');
     if (times.isEmpty && rating <= 0) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -1059,13 +1081,15 @@ class _RecipeActions extends StatelessWidget {
 
   /// Null where the title row already has a share button.
   final VoidCallback? onShare;
-  final bool compact;
+
+  /// Null where the page has its own "Start cooking" bar.
+  final VoidCallback? onCook;
 
   const _RecipeActions({
     required this.onAddToMealPlan,
     required this.onAddToShopping,
     required this.onShare,
-    required this.compact,
+    this.onCook,
   });
 
   @override
@@ -1077,7 +1101,8 @@ class _RecipeActions extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: c.fill,
             foregroundColor: c.textPrimary,
-            minimumSize: Size(0, compact ? 36 : 44),
+            minimumSize: const Size(0, 44),
+            visualDensity: VisualDensity.standard,
             padding: const EdgeInsets.symmetric(horizontal: 15),
             textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             shape: const StadiumBorder(),
@@ -1089,6 +1114,7 @@ class _RecipeActions extends StatelessWidget {
       spacing: Space.sm,
       runSpacing: Space.sm,
       children: [
+        if (onCook != null) HeaderPill(label: l10n.startCooking, onPressed: onCook),
         pill(Icons.calendar_today_outlined, l10n.mealPlanButton, onAddToMealPlan),
         pill(Icons.shopping_basket_outlined, l10n.groceriesButton, onAddToShopping),
         if (onShare != null) pill(Icons.ios_share_rounded, l10n.actionShare, onShare!),
@@ -1171,39 +1197,46 @@ class _AmountsBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: Row(
         children: [
-          round(Icons.remove_rounded, canDecrease ? () => step(-1) : null),
-          Flexible(
-            child: InkWell(
-              onTap: onOpenScaleSheet,
-              borderRadius: Radii.mdAll,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 17,
-                        height: 1.15,
-                        fontWeight: FontWeight.w700,
-                        color: scaled ? c.accentText : c.textPrimary,
+          // The stepper takes what the unit switch leaves, so the words
+          // under the number are not cut off in a narrow column.
+          Expanded(
+            child: Row(
+              children: [
+                round(Icons.remove_rounded, canDecrease ? () => step(-1) : null),
+                Flexible(
+                  child: InkWell(
+                    onTap: onOpenScaleSheet,
+                    borderRadius: Radii.mdAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              height: 1.15,
+                              fontWeight: FontWeight.w700,
+                              color: scaled ? c.accentText : c.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            l10n.recipeFieldServings,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 12, height: 1.2, color: c.textTertiary),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      l10n.recipeFieldServings.toLowerCase(),
-                      maxLines: 1,
-                      style: TextStyle(fontSize: 12, height: 1.2, color: c.textTertiary),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                round(Icons.add_rounded, () => step(1)),
+              ],
             ),
           ),
-          round(Icons.add_rounded, () => step(1)),
-          const Spacer(),
           TextButton.icon(
             onPressed: () => _showConvertDialog(context),
             style: unitConversion == _UnitConversion.none
@@ -1459,7 +1492,7 @@ class _ScaleSheetState extends State<_ScaleSheet> {
           ),
           const SizedBox(height: 2),
           Text(
-            base != null ? '${_fmtScale(_scale)} · ${l10n.scaleOriginal(widget.servings!)}' : l10n.scaleAdjustQuantities,
+            base != null ? '${_fmtScale(_scale)}, ${l10n.scaleOriginal(widget.servings!)}' : l10n.scaleAdjustQuantities,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
           ),
           const SizedBox(height: 8),
@@ -2191,6 +2224,10 @@ class _RecipeAppBar extends StatelessWidget {
   final VoidCallback? onClose;
   final double currentScale;
 
+  /// A paper toolbar without the photo, for the wide layout that shows the
+  /// photo beside the steps.
+  final bool plain;
+
   const _RecipeAppBar({
     required this.recipe,
     required this.ref,
@@ -2203,6 +2240,7 @@ class _RecipeAppBar extends StatelessWidget {
     this.isDetailPane = false,
     this.onClose,
     this.currentScale = 1.0,
+    this.plain = false,
   });
 
   /// Close the recipe. A list's detail pane closes itself; a full page pops,
@@ -2218,20 +2256,17 @@ class _RecipeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isServer = ImageService.isServerPath(recipe.imagePath);
-    final hasImage = recipe.imagePath != null &&
-        (isServer || FileExistsCache.exists(recipe.imagePath!));
-    final defaultAsset = defaultRecipeImageAsset(recipe.id);
     // A recipe in a shared cookbook where I only have view access: hide the
     // edit + mutating menu actions (the server would reject the edit anyway).
     final readOnlyShared = CollabService.instance.isCollabCookbook(recipe.cookbookId) &&
         !CollabService.instance.canEditCookbook(recipe.cookbookId);
 
+    if (plain) return _buildPlain(context, l10n, readOnlyShared: readOnlyShared);
+
     // Phone / tablet: a photo that folds into a paper toolbar (see
     // [_buildTouch]). The desktop reading view keeps its compact header.
     if (!Responsive.isDesktopLayout(context) && !isDetailPane) {
-      return _buildTouch(context, l10n,
-          hasImage: hasImage, isServer: isServer, defaultAsset: defaultAsset, readOnlyShared: readOnlyShared);
+      return _buildTouch(context, l10n, readOnlyShared: readOnlyShared);
     }
 
     // Smaller hero image on desktop to avoid taking up half the screen
@@ -2283,7 +2318,7 @@ class _RecipeAppBar extends StatelessWidget {
                 fontWeight: FontWeight.w600),
           ),
         ),
-        background: _heroBackground(context, hasImage: hasImage, isServer: isServer, defaultAsset: defaultAsset),
+        background: _heroBackground(),
         );
       }),
       actions: [
@@ -2306,56 +2341,83 @@ class _RecipeAppBar extends StatelessWidget {
     );
   }
 
-  /// The hero photo (local file, cloud copy or bundled default) under a soft
-  /// scrim so the toolbar buttons stay legible on any photo.
-  Widget _heroBackground(BuildContext context, {required bool hasImage, required bool isServer, required String? defaultAsset}) {
+  /// The photo under a soft scrim so the toolbar buttons stay legible on it.
+  Widget _heroBackground() {
     return Stack(
-          fit: StackFit.expand,
-          children: [
-            // Image with optional rarity glow border
-            if (hasImage)
-              isServer
-                  // Server images resolve their presigned URL async; the tap
-                  // handler lives inside _ServerImage so the full-screen viewer
-                  // gets the resolved http URL (imagePath itself is a storage
-                  // path like "userId/hash.jpg", not a loadable URL).
-                  ? _ServerImage(
-                      path: recipe.imagePath!,
-                      heroTag: 'recipe_image_${recipe.id}',
-                    )
-                  : GestureDetector(
-                      onTap: () => _FullScreenImageViewer.show(
-                        context,
-                        imageProvider: buildFileImageProvider(recipe.imagePath!),
-                        heroTag: 'recipe_image_${recipe.id}',
-                      ),
-                      child: Hero(
-                        tag: 'recipe_image_${recipe.id}',
-                        child: buildFileImage(recipe.imagePath!, fit: BoxFit.cover,
-                            cacheHeight: (800 * MediaQuery.of(context).devicePixelRatio).toInt()),
-                      ),
-                    )
-            else if (defaultAsset != null)
-              Image.asset(defaultAsset, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const RecipePlaceholderImage(height: 300, width: double.infinity))
-            else
-              const RecipePlaceholderImage(height: 300, width: double.infinity),
-            // Gradient overlay
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.5),
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.5),
-                  ],
-                ),
+      fit: StackFit.expand,
+      children: [
+        _RecipePhoto(recipe: recipe),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.5),
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.5),
+                ],
               ),
             ),
-          ],
-        );
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The wide layout's toolbar. The recipe title joins it once the big one
+  /// has scrolled away.
+  Widget _buildPlain(BuildContext context, AppLocalizations l10n, {required bool readOnlyShared}) {
+    final c = context.appColors;
+    final labels = MaterialLocalizations.of(context);
+    return SliverLayoutBuilder(
+      builder: (context, constraints) => SliverAppBar(
+        pinned: true,
+        automaticallyImplyLeading: false,
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: Icon(isDetailPane ? Icons.close_rounded : Icons.arrow_back_rounded, color: c.textPrimary),
+          tooltip: isDetailPane ? labels.closeButtonTooltip : labels.backButtonTooltip,
+          onPressed: () => _leave(context),
+        ),
+        titleSpacing: Space.xs,
+        title: AnimatedOpacity(
+          duration: Motion.fast,
+          opacity: constraints.scrollOffset > 72 ? 1 : 0,
+          child: ExcludeSemantics(
+            child: Text(
+              normalizeTitle(recipe.title).title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
+            ),
+          ),
+        ),
+        actions: [
+          if (!readOnlyShared)
+            IconButton(
+              icon: Icon(Icons.edit_outlined, color: c.textSecondary),
+              tooltip: l10n.actionEdit,
+              onPressed: onEdit,
+            ),
+          PopupMenuButton<String>(
+            tooltip: l10n.moreLabel,
+            icon: Icon(Icons.more_horiz_rounded, color: c.textSecondary),
+            onSelected: (value) => _handleMenuAction(context, value),
+            itemBuilder: (context) => _menuItems(context, l10n, readOnlyShared),
+          ),
+          const SizedBox(width: Space.md),
+        ],
+      ),
+    );
   }
 
   List<PopupMenuEntry<String>> _menuItems(BuildContext context, AppLocalizations l10n, bool readOnlyShared) => [
@@ -2384,9 +2446,6 @@ class _RecipeAppBar extends StatelessWidget {
   Widget _buildTouch(
     BuildContext context,
     AppLocalizations l10n, {
-    required bool hasImage,
-    required bool isServer,
-    required String? defaultAsset,
     required bool readOnlyShared,
   }) {
     final c = context.appColors;
@@ -2410,7 +2469,7 @@ class _RecipeAppBar extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            _heroBackground(context, hasImage: hasImage, isServer: isServer, defaultAsset: defaultAsset),
+            _heroBackground(),
             if (fold < 1)
               Positioned(
                 left: 0,
@@ -3476,6 +3535,49 @@ class _FullScreenImageViewer extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The recipe's photo (local file, cloud copy or bundled default), filling the
+/// space it is given. A tap opens it full screen.
+class _RecipePhoto extends StatelessWidget {
+  final Recipe recipe;
+  const _RecipePhoto({required this.recipe});
+
+  static bool _hasOwn(Recipe recipe) {
+    final path = recipe.imagePath;
+    return path != null && (ImageService.isServerPath(path) || FileExistsCache.exists(path));
+  }
+
+  /// Whether there is a photo to show at all, not just the placeholder.
+  static bool of(Recipe recipe) => _hasOwn(recipe) || defaultRecipeImageAsset(recipe.id) != null;
+
+  @override
+  Widget build(BuildContext context) {
+    const placeholder = RecipePlaceholderImage(height: 300, width: double.infinity);
+    final heroTag = 'recipe_image_${recipe.id}';
+    if (_hasOwn(recipe)) {
+      final path = recipe.imagePath!;
+      // Server images resolve their presigned URL first; the tap handler lives
+      // inside _ServerImage so the full-screen viewer gets that URL (the path
+      // itself is a storage path like "userId/hash.jpg").
+      if (ImageService.isServerPath(path)) return _ServerImage(path: path, heroTag: heroTag);
+      return GestureDetector(
+        onTap: () => _FullScreenImageViewer.show(
+          context,
+          imageProvider: buildFileImageProvider(path),
+          heroTag: heroTag,
+        ),
+        child: Hero(
+          tag: heroTag,
+          child: buildFileImage(path, fit: BoxFit.cover,
+              cacheHeight: (800 * MediaQuery.of(context).devicePixelRatio).toInt()),
+        ),
+      );
+    }
+    final asset = defaultRecipeImageAsset(recipe.id);
+    if (asset == null) return placeholder;
+    return Image.asset(asset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder);
   }
 }
 

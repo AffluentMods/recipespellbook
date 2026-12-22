@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/tokens.dart';
 import '../../utils/responsive_utils.dart';
 import 'app_controls.dart';
 
@@ -54,7 +53,7 @@ class DesktopPage extends StatelessWidget {
         ),
       );
     }
-    // Desktop never shows a floating action button — put the primary action
+    // Desktop never shows a floating action button: put the primary action
     // in [actions] instead.
     return Scaffold(
       backgroundColor: c.surface,
@@ -69,7 +68,7 @@ class DesktopPage extends StatelessWidget {
   }
 }
 
-/// The standalone page header row — now the design language's [PageHeader].
+/// The standalone page header row, now the design language's [PageHeader].
 /// Kept as a named wrapper for screens with custom bodies.
 class DesktopHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -97,43 +96,4 @@ class DesktopHeaderBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => _header;
-}
-
-/// Shared left-aligned "LABEL ——— divider (+trailing)" section header for
-/// desktop pages.
-class DesktopSectionHeader extends StatelessWidget {
-  final String label;
-  final Widget? trailing;
-  final EdgeInsetsGeometry padding;
-
-  const DesktopSectionHeader({
-    super.key,
-    required this.label,
-    this.trailing,
-    this.padding = const EdgeInsets.fromLTRB(Space.xs, Space.xl, Space.xs, Space.sm),
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    return Padding(
-      padding: padding,
-      child: Row(
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 10.5,
-              color: c.textTertiary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
-            ),
-          ),
-          const SizedBox(width: Space.md),
-          Expanded(child: Divider(height: 1, thickness: 1, color: c.hairline)),
-          if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
-        ],
-      ),
-    );
-  }
 }

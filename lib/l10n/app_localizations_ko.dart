@@ -35,7 +35,7 @@ class AppLocalizationsKo extends AppLocalizations {
       locale: localeName,
       other: '$sections개 섹션',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -6613,7 +6613,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount개의 레시피 · $downloadCount회 다운로드 · $timeAgo';
+    return '$recipeCount개의 레시피, $downloadCount회 다운로드, $timeAgo';
   }
 
   @override
@@ -6709,10 +6709,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hintNotes => '팁, 변형, 보관 방법...';
 
   @override
-  String get pinchToZoomCropped => '핀치하여 확대 · 잘린 영역이 저장됩니다';
+  String get pinchToZoomCropped => '핀치하여 확대. 잘린 영역이 저장됩니다';
 
   @override
-  String get pinchToZoomOrUseAsIs => '핀치하여 확대 및 자르기 · 또는 그대로 사용';
+  String get pinchToZoomOrUseAsIs => '핀치하여 확대 및 자르기. 또는 그대로 사용';
 
   @override
   String get savingLabel => '저장 중...';
@@ -6769,7 +6769,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get instructionsAddStepsGuide => '레시피 안내를 위한 단계 추가';
 
   @override
-  String get pinchToZoomPreview => '핀치하여 확대 · 사진 완성 미리보기';
+  String get pinchToZoomPreview => '핀치하여 확대. 사진 완성 미리보기';
 
   @override
   String ingredientCount(int count) {
@@ -8788,7 +8788,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shareFamilyShare => '가족 공유';
 
   @override
-  String get shareFamilySyncSubtitle => '실시간 동기화 · 구성원별 권한';
+  String get shareFamilySyncSubtitle => '실시간 동기화, 구성원별 권한';
 
   @override
   String get shareFamilyCreateJoin => '공유하려면 가족을 만들거나 참여하세요';
@@ -9117,7 +9117,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro, $tier';
   }
 
   @override
@@ -9507,7 +9507,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name · 레시피 $count개';
+    return '$name, 레시피 $count개';
   }
 
   @override
@@ -9760,7 +9760,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unlockPremium => '프리미엄 잠금 해제';
 
   @override
-  String get oneTimePurchaseDesc => '일회성 구매 · 영원히 소유 · 구독 없음';
+  String get oneTimePurchaseDesc => '일회성 구매, 영원히 소유, 구독 없음';
 
   @override
   String get viewPlansPrice => '플랜 보기: \$6.99';
@@ -10094,7 +10094,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paywallPricePremium => '\$6.99';
 
   @override
-  String get paywallSublinePremium => '일회성 · 영원히 소유';
+  String get paywallSublinePremium => '일회성, 영원히 소유';
 
   @override
   String get paywallFeatureCloudSync => '기기 간 클라우드 동기화';
@@ -10109,7 +10109,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paywallPlanFamily => '패밀리';
 
   @override
-  String get paywallSublineFamily => '일회성 · 30명과 공유';
+  String get paywallSublineFamily => '일회성, 30명과 공유';
 
   @override
   String get paywallFeatureEverythingPremium => '프리미엄의 모든 기능';
@@ -13271,10 +13271,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => '데이터베이스에 없음';
 
   @override
-  String get shoppingSharedCanTick => '공유 목록 · 항목을 체크할 수는 있지만 추가하거나 삭제할 수는 없습니다';
+  String get shoppingSharedCanTick => '공유 목록: 항목을 체크할 수는 있지만 추가하거나 삭제할 수는 없습니다';
 
   @override
-  String get shoppingSharedViewOnly => '공유 목록 · 보기 전용';
+  String get shoppingSharedViewOnly => '공유 목록: 보기 전용';
 
   @override
   String shoppingImportedItems(int count) {
@@ -14012,4 +14012,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pantryCookDetails => '필요한 재료 보기';
+
+  @override
+  String get plannerSetTime => '시간 설정';
+
+  @override
+  String get settingsLightOrDark => '밝게 또는 어둡게';
 }

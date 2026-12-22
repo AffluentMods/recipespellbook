@@ -346,7 +346,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       id: timer.id,
       at: timer.endsAt,
       title: l10n.cookingTimerDone,
-      body: [?_recipe?.title, timer.label].join(' · '),
+      body: [?_recipe?.title, timer.label].join(', '),
     );
   }
 
@@ -409,7 +409,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
     final l10n = AppLocalizations.of(context)!;
     _startTimer(
       seconds,
-      label: '${l10n.stepNumber(stepIndex + 1)} · ${formatTimerLength(l10n, seconds)}',
+      label: '${l10n.stepNumber(stepIndex + 1)}, ${formatTimerLength(l10n, seconds)}',
     );
   }
 
@@ -1104,7 +1104,7 @@ class _StepView extends ConsumerWidget {
       if (section != null) section!,
       '${l10n.stepNumber(stepNumber)} / $totalSteps',
       if (scaleFactor != 1.0) '${scaleFactor}x',
-    ].join(' · ');
+    ].join(', ');
     // A paragraph-long step is set smaller, so it still fits the screen.
     final size = instruction.length > 260 ? 22.0 : instruction.length > 140 ? 26.0 : 30.0;
 

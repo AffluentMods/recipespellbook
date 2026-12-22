@@ -397,6 +397,40 @@ class HeaderBackButton extends StatelessWidget {
   }
 }
 
+/// A toolbar action with its name beside the icon, for tools an icon alone
+/// does not explain.
+class ToolbarTextButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+  const ToolbarTextButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: TextButton.styleFrom(
+        foregroundColor: selected ? c.accentText : c.textSecondary,
+        backgroundColor: selected ? c.selectedFill : null,
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
 /// A search field sized for toolbars (34 px) with a leading magnifier, an
 /// optional keycap hint and a clear button once text is entered.
 class ToolbarSearchField extends StatefulWidget {

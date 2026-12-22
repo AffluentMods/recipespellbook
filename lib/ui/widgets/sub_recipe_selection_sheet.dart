@@ -133,7 +133,7 @@ String? _buildSubtitle(Recipe r) {
   if (r.prepTimeMinutes != null) parts.add('${r.prepTimeMinutes}m prep');
   if (r.cookTimeMinutes != null) parts.add('${r.cookTimeMinutes}m cook');
   if (r.servings != null) parts.add('${r.servings} srv');
-  return parts.isEmpty ? null : parts.join(' · ');
+  return parts.isEmpty ? null : parts.join(', ');
 }
 
 class _SubRecipeSelectionContent extends StatefulWidget {

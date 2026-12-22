@@ -132,7 +132,7 @@ class AppSnackbar {
     // Navigator context after a pop).
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) {
-      debugPrint('[AppSnackbar] no Overlay for context — snackbar skipped');
+      debugPrint('[AppSnackbar] no Overlay for context, snackbar skipped');
       return;
     }
     final theme = Theme.of(context);

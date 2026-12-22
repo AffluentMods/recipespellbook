@@ -745,7 +745,7 @@ class _SummaryBar extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.accentText),
                     ),
                     if (checkedDuplicates && duplicates > 0) ...[
-                      Text(' · ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                      Text(', ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
                       Icon(Icons.copy, size: 12, color: theme.colorScheme.tertiary),
                       const SizedBox(width: 2),
                       Text(
@@ -754,7 +754,7 @@ class _SummaryBar extends StatelessWidget {
                       ),
                     ],
                     if (checkedDuplicates && duplicateCheckFailed) ...[
-                      Text(' · ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                      Text(', ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
                       Flexible(
                         child: Text(
                           l10n.importDuplicateCheckFailed,
@@ -764,7 +764,7 @@ class _SummaryBar extends StatelessWidget {
                       ),
                     ],
                     if (!checkedDuplicates) ...[
-                      Text(' · ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                      Text(', ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
                       SizedBox(
                         width: 10,
                         height: 10,

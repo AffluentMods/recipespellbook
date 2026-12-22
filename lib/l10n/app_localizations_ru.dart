@@ -41,7 +41,7 @@ class AppLocalizationsRu extends AppLocalizations {
       few: '$sections раздела',
       one: '1 раздел',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -4419,7 +4419,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importPdfMobileOnly => 'PDF можно прочитать только в мобильном приложении. На этом устройстве скопируйте текст рецепта и вставьте его как текст.';
 
   @override
-  String get importPdfScanMobileOnly => 'Этот PDF — скан (изображения страниц), его может прочитать только мобильное приложение. На этом устройстве скопируйте текст рецепта и используйте «Вставить текст».';
+  String get importPdfScanMobileOnly => 'Этот PDF - скан (изображения страниц), его может прочитать только мобильное приложение. На этом устройстве скопируйте текст рецепта и используйте «Вставить текст».';
 
   @override
   String get importPhotoMobileOnly => 'Фото можно прочитать только в мобильном приложении.';
@@ -6780,7 +6780,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount рецептов · $downloadCount скачиваний · $timeAgo';
+    return '$recipeCount рецептов, $downloadCount скачиваний, $timeAgo';
   }
 
   @override
@@ -6876,10 +6876,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hintNotes => 'Советы, варианты, инструкции хранения...';
 
   @override
-  String get pinchToZoomCropped => 'Сведите пальцы для увеличения · Обрезанная область будет сохранена';
+  String get pinchToZoomCropped => 'Сведите пальцы для увеличения. Обрезанная область будет сохранена';
 
   @override
-  String get pinchToZoomOrUseAsIs => 'Сведите пальцы для увеличения и обрезки · Или используйте как есть';
+  String get pinchToZoomOrUseAsIs => 'Сведите пальцы для увеличения и обрезки. Или используйте как есть';
 
   @override
   String get savingLabel => 'Сохранение...';
@@ -6938,7 +6938,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get instructionsAddStepsGuide => 'Добавьте шаги для пошагового руководства';
 
   @override
-  String get pinchToZoomPreview => 'Сведите пальцы для увеличения · Так будет выглядеть ваше фото';
+  String get pinchToZoomPreview => 'Сведите пальцы для увеличения. Так будет выглядеть ваше фото';
 
   @override
   String ingredientCount(int count) {
@@ -7947,7 +7947,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importGuideTime1Min => '1 мин';
 
   @override
-  String get importGuideTime2To5Min => '2–5 мин';
+  String get importGuideTime2To5Min => '2-5 мин';
 
   @override
   String importGuideStepsCount(int count) {
@@ -8989,7 +8989,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareFamilyShare => 'Семейный доступ';
 
   @override
-  String get shareFamilySyncSubtitle => 'Синхронизация в реальном времени · Права для каждого участника';
+  String get shareFamilySyncSubtitle => 'Синхронизация в реальном времени, Права для каждого участника';
 
   @override
   String get shareFamilyCreateJoin => 'Создайте семью или присоединитесь к ней для совместного доступа';
@@ -9318,7 +9318,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro, $tier';
   }
 
   @override
@@ -9708,7 +9708,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name · $count рецептов';
+    return '$name, $count рецептов';
   }
 
   @override
@@ -9961,7 +9961,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unlockPremium => 'Разблокировать Премиум';
 
   @override
-  String get oneTimePurchaseDesc => 'Разовая покупка · навсегда · без подписки';
+  String get oneTimePurchaseDesc => 'Разовая покупка, навсегда, без подписки';
 
   @override
   String get viewPlansPrice => 'Тарифы: \$6.99';
@@ -10295,7 +10295,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPricePremium => '\$6.99';
 
   @override
-  String get paywallSublinePremium => 'разовая · навсегда';
+  String get paywallSublinePremium => 'разовая, навсегда';
 
   @override
   String get paywallFeatureCloudSync => 'Облачная синхронизация между устройствами';
@@ -10310,7 +10310,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPlanFamily => 'Семейный';
 
   @override
-  String get paywallSublineFamily => 'разовая · для 30 человек';
+  String get paywallSublineFamily => 'разовая, для 30 человек';
 
   @override
   String get paywallFeatureEverythingPremium => 'Всё из Премиум';
@@ -10322,7 +10322,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallFeatureSharedCookbooks => 'Общие кулинарные книги и списки покупок';
 
   @override
-  String get paywallPriceAnchor => 'Большинство приложений с рецептами берут \$5–10/мес. Это не тот случай.';
+  String get paywallPriceAnchor => 'Большинство приложений с рецептами берут \$5-10/мес. Это не тот случай.';
 
   @override
   String get paywallTrustLine => 'Плати один раз, пользуйся всегда.';
@@ -13644,10 +13644,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => 'Нет в базе данных';
 
   @override
-  String get shoppingSharedCanTick => 'Общий список · можно отмечать позиции, но нельзя добавлять или удалять их';
+  String get shoppingSharedCanTick => 'Общий список: можно отмечать позиции, но нельзя добавлять или удалять их';
 
   @override
-  String get shoppingSharedViewOnly => 'Общий список · только просмотр';
+  String get shoppingSharedViewOnly => 'Общий список: только просмотр';
 
   @override
   String shoppingImportedItems(int count) {
@@ -14401,4 +14401,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pantryCookDetails => 'Посмотреть, что нужно';
+
+  @override
+  String get plannerSetTime => 'Выбрать время';
+
+  @override
+  String get settingsLightOrDark => 'Светлая или тёмная';
 }

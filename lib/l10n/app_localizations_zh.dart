@@ -35,7 +35,7 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '$sections 个小节',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0，$_temp1';
   }
 
   @override
@@ -6437,7 +6437,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checking => '检查中...';
 
   @override
-  String get connectedTapToManage => '已连接 · 点击管理';
+  String get connectedTapToManage => '已连接，点击管理';
 
   @override
   String get notConnected => '未连接';
@@ -6594,7 +6594,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount个食谱 · $downloadCount次下载 · $timeAgo';
+    return '$recipeCount个食谱，$downloadCount次下载，$timeAgo';
   }
 
   @override
@@ -6690,10 +6690,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hintNotes => '技巧、变化、保存说明...';
 
   @override
-  String get pinchToZoomCropped => '捏合缩放 · 裁剪区域将被保存';
+  String get pinchToZoomCropped => '捏合缩放，裁剪区域将被保存';
 
   @override
-  String get pinchToZoomOrUseAsIs => '捏合缩放裁剪 · 或直接使用';
+  String get pinchToZoomOrUseAsIs => '捏合缩放裁剪，或直接使用';
 
   @override
   String get savingLabel => '正在保存...';
@@ -6750,7 +6750,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get instructionsAddStepsGuide => '添加步骤来指导食谱制作';
 
   @override
-  String get pinchToZoomPreview => '捏合缩放 · 这是你的照片效果预览';
+  String get pinchToZoomPreview => '捏合缩放，这是你的照片效果预览';
 
   @override
   String ingredientCount(int count) {
@@ -6792,7 +6792,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get oneTimeLink => '一次性链接';
 
   @override
-  String get oneTimeLinkDescription => '免费 · 24小时过期 · 任何人可下载';
+  String get oneTimeLinkDescription => '免费，24小时过期，任何人可下载';
 
   @override
   String get familyShare => '家庭分享';
@@ -7727,7 +7727,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideTime1Min => '1分钟';
 
   @override
-  String get importGuideTime2To5Min => '2–5分钟';
+  String get importGuideTime2To5Min => '2-5分钟';
 
   @override
   String importGuideStepsCount(int count) {
@@ -8769,7 +8769,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareFamilyShare => '家庭共享';
 
   @override
-  String get shareFamilySyncSubtitle => '实时同步 · 按成员设置权限';
+  String get shareFamilySyncSubtitle => '实时同步，按成员设置权限';
 
   @override
   String get shareFamilyCreateJoin => '创建或加入家庭以共享';
@@ -9098,7 +9098,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro，$tier';
   }
 
   @override
@@ -9488,7 +9488,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name · $count 个食谱';
+    return '$name，$count 个食谱';
   }
 
   @override
@@ -9741,7 +9741,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockPremium => '解锁高级版';
 
   @override
-  String get oneTimePurchaseDesc => '一次性购买 · 永久拥有 · 无订阅';
+  String get oneTimePurchaseDesc => '一次性购买，永久拥有，无订阅';
 
   @override
   String get viewPlansPrice => '查看方案：\$6.99';
@@ -10075,7 +10075,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallPricePremium => '\$6.99';
 
   @override
-  String get paywallSublinePremium => '一次性 · 永久拥有';
+  String get paywallSublinePremium => '一次性，永久拥有';
 
   @override
   String get paywallFeatureCloudSync => '跨设备云同步';
@@ -10090,7 +10090,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallPlanFamily => '家庭版';
 
   @override
-  String get paywallSublineFamily => '一次性 · 与30人共享';
+  String get paywallSublineFamily => '一次性，与30人共享';
 
   @override
   String get paywallFeatureEverythingPremium => '包含高级版全部功能';
@@ -10102,7 +10102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallFeatureSharedCookbooks => '共享食谱书和购物清单';
 
   @override
-  String get paywallPriceAnchor => '大多数食谱应用每月收费 \$5–10。这个不一样。';
+  String get paywallPriceAnchor => '大多数食谱应用每月收费 \$5-10。这个不一样。';
 
   @override
   String get paywallTrustLine => '一次付款，永久拥有。';
@@ -13239,10 +13239,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => '不在数据库中';
 
   @override
-  String get shoppingSharedCanTick => '共享清单 · 你可以勾选项目，但不能添加或删除';
+  String get shoppingSharedCanTick => '共享清单：你可以勾选项目，但不能添加或删除';
 
   @override
-  String get shoppingSharedViewOnly => '共享清单 · 仅查看';
+  String get shoppingSharedViewOnly => '共享清单：仅查看';
 
   @override
   String shoppingImportedItems(int count) {
@@ -13980,4 +13980,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pantryCookDetails => '查看还缺什么';
+
+  @override
+  String get plannerSetTime => '设置时间';
+
+  @override
+  String get settingsLightOrDark => '浅色或深色';
 }

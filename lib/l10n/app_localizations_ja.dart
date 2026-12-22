@@ -35,7 +35,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$sections セクション',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0、$_temp1';
   }
 
   @override
@@ -6599,7 +6599,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount件のレシピ · $downloadCountダウンロード · $timeAgo';
+    return '$recipeCount件のレシピ、$downloadCountダウンロード、$timeAgo';
   }
 
   @override
@@ -6695,10 +6695,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hintNotes => 'ヒント、バリエーション、保存方法...';
 
   @override
-  String get pinchToZoomCropped => 'ピンチでズーム · トリミング部分が保存されます';
+  String get pinchToZoomCropped => 'ピンチでズーム。トリミング部分が保存されます';
 
   @override
-  String get pinchToZoomOrUseAsIs => 'ピンチでズームしてトリミング · またはそのまま使用';
+  String get pinchToZoomOrUseAsIs => 'ピンチでズームしてトリミング。またはそのまま使用';
 
   @override
   String get savingLabel => '保存中...';
@@ -6755,7 +6755,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get instructionsAddStepsGuide => 'レシピのガイドとなるステップを追加';
 
   @override
-  String get pinchToZoomPreview => 'ピンチでズーム · 写真の仕上がりプレビュー';
+  String get pinchToZoomPreview => 'ピンチでズーム。写真の仕上がりプレビュー';
 
   @override
   String ingredientCount(int count) {
@@ -8774,7 +8774,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareFamilyShare => 'ファミリー共有';
 
   @override
-  String get shareFamilySyncSubtitle => 'リアルタイム同期 · メンバーごとの権限';
+  String get shareFamilySyncSubtitle => 'リアルタイム同期、メンバーごとの権限';
 
   @override
   String get shareFamilyCreateJoin => '共有するには家族を作成または参加してください';
@@ -9103,7 +9103,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String drawerProTier(String tier) {
-    return 'Pro · $tier';
+    return 'Pro、$tier';
   }
 
   @override
@@ -9493,7 +9493,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String adminByPublisher(String name, int count) {
-    return '$name · $countレシピ';
+    return '$name、$countレシピ';
   }
 
   @override
@@ -9746,7 +9746,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unlockPremium => 'プレミアムを解除';
 
   @override
-  String get oneTimePurchaseDesc => '一回払い · 永久にあなたのもの · サブスクなし';
+  String get oneTimePurchaseDesc => '一回払い、永久にあなたのもの、サブスクなし';
 
   @override
   String get viewPlansPrice => 'プランを見る：\$6.99';
@@ -10080,7 +10080,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPricePremium => '\$6.99';
 
   @override
-  String get paywallSublinePremium => '一回払い · ずっとあなたのもの';
+  String get paywallSublinePremium => '一回払い、ずっとあなたのもの';
 
   @override
   String get paywallFeatureCloudSync => 'デバイス間クラウド同期';
@@ -10095,7 +10095,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallPlanFamily => 'ファミリー';
 
   @override
-  String get paywallSublineFamily => '一回払い · 30人でシェア';
+  String get paywallSublineFamily => '一回払い、30人でシェア';
 
   @override
   String get paywallFeatureEverythingPremium => 'プレミアムのすべて';
@@ -13243,10 +13243,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get barcodeAdditiveNotInDatabase => 'データベースにありません';
 
   @override
-  String get shoppingSharedCanTick => '共有リスト · アイテムにチェックは付けられますが、追加や削除はできません';
+  String get shoppingSharedCanTick => '共有リスト：アイテムにチェックは付けられますが、追加や削除はできません';
 
   @override
-  String get shoppingSharedViewOnly => '共有リスト · 閲覧のみ';
+  String get shoppingSharedViewOnly => '共有リスト：閲覧のみ';
 
   @override
   String shoppingImportedItems(int count) {
@@ -13984,4 +13984,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pantryCookDetails => '必要なものを見る';
+
+  @override
+  String get plannerSetTime => '時刻を設定';
+
+  @override
+  String get settingsLightOrDark => 'ライト / ダーク';
 }

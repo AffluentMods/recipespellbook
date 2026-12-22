@@ -382,7 +382,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
               const SizedBox(height: 4),
               Text(
                 '${AppLocalizations.of(context)!.shoppingItems(items.length)}'
-                '${isCollab ? ' · ${AppLocalizations.of(context)!.shareViewerLiveCollab}' : ''}',
+                '${isCollab ? ', ${AppLocalizations.of(context)!.shareViewerLiveCollab}' : ''}',
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
               ),
               const SizedBox(height: 16),

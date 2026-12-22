@@ -254,7 +254,7 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    count == null ? widget.cookbook.name : '${widget.cookbook.name} · ${l10n.recipeCount(count)}',
+                    count == null ? widget.cookbook.name : '${widget.cookbook.name}, ${l10n.recipeCount(count)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
@@ -400,7 +400,7 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${l10n.recipeCount(pdf.recipeCount)} · ${l10n.cookbookPdfPages(pdf.pageCount)} · $size',
+                      '${l10n.recipeCount(pdf.recipeCount)}, ${l10n.cookbookPdfPages(pdf.pageCount)}, $size',
                       style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
                     ),
                     if (pdf.leftOut.isNotEmpty) ...[

@@ -602,12 +602,11 @@ class _CommandPaletteOverlayState extends ConsumerState<_CommandPaletteOverlay>
                                                 _sectionLabel(
                                                   l10n,
                                                   item.section,
-                                                ).toUpperCase(),
+                                                ),
                                                 style: TextStyle(
                                                   color: c.textTertiary,
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.7,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
                                                 ),
                                               ),
                                             ),

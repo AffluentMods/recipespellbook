@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/course_category_data.dart';
@@ -13,14 +12,10 @@ import '../../../providers/pantry_cooking_provider.dart' show dinnerDay;
 import '../../../providers/quick_access_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
-import '../../../utils/planned_servings.dart' show plannedRecipeLocation;
-import '../../../utils/recipe_title.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
-import '../../../utils/week_start.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
 import '../../widgets/new_cookbook_chooser.dart';
@@ -32,10 +27,9 @@ import '../../widgets/sheet_chrome.dart';
 import '../cookbooks/cookbook_update_sheet.dart';
 import '../craving/craving_screen.dart';
 import '../pantry_cooking/pantry_cooking_widgets.dart';
-import '../planner/planner_screen.dart'
-    show selectedPlannerDateProvider, mealTypeLabel;
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
+import 'home_week.dart';
 
 /// The phone / tablet home in one scrolling column: a greeting with the
 /// cookbook switcher and "Add", search and the library, then the next planned
@@ -320,7 +314,7 @@ class _Header extends ConsumerWidget {
                               ),
                               if (recipeCount > 0)
                                 Text(
-                                  ' · ${l10n.countRecipes(recipeCount)}',
+                                  ', ${l10n.countRecipes(recipeCount)}',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: c.textTertiary,
@@ -533,399 +527,58 @@ class _PanelAction extends StatelessWidget {
 
 // ── The next meal, then the week ──
 
-/// Minutes after midnight a meal is planned for; the usual hour of its kind
-/// when it has no time.
-int _mealMinutes(MealPlan plan) {
-  final time = plan.time;
-  if (time != null) return time.hour * 60 + time.minute;
-  return switch (plan.mealType.toLowerCase()) {
-    'breakfast' => 8 * 60,
-    'snack' => 15 * 60,
-    'appetizer' => 17 * 60,
-    'dinner' => 18 * 60,
-    'dessert' => 19 * 60 + 30,
-    _ => 12 * 60,
-  };
-}
-
 /// The next planned recipe of today or tomorrow, big and one tap from the
 /// recipe, over the seven days ahead with a photo for each day.
-class _WeekSection extends ConsumerStatefulWidget {
+class _WeekSection extends StatelessWidget {
   final double side;
   final bool wide;
   const _WeekSection({required this.side, required this.wide});
 
   @override
-  ConsumerState<_WeekSection> createState() => _WeekSectionState();
-}
-
-class _WeekSectionState extends ConsumerState<_WeekSection> {
-  /// The week's meals, watched from one stream for the life of the section.
-  /// Made in build, every rebuild started a new stream that answered empty
-  /// first, so the page shrank and grew again.
-  late DateTime _today;
-  late Stream<List<MealPlanWithRecipe>> _week;
-
-  @override
-  void initState() {
-    super.initState();
-    _watchWeek();
-  }
-
-  @override
-  void didUpdateWidget(covariant _WeekSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Left open past midnight: follow the new day.
-    final now = DateTime.now();
-    if (DateTime(now.year, now.month, now.day) != _today) _watchWeek();
-  }
-
-  void _watchWeek() {
-    final now = DateTime.now();
-    _today = DateTime(now.year, now.month, now.day);
-    _week = ref
-        .read(mealPlanDaoProvider)
-        .watchMealPlansWithRecipesForRange(_today, addDays(_today, 7));
-  }
-
-  void _openPlanner(DateTime date) {
-    ref.read(selectedPlannerDateProvider.notifier).state = date;
-    context.go('/planner');
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final side = widget.side;
-    return StreamBuilder<List<MealPlanWithRecipe>>(
-      stream: _week,
-      builder: (context, snapshot) {
-        final byDay = <int, List<MealPlanWithRecipe>>{};
-        for (final p in snapshot.data ?? const <MealPlanWithRecipe>[]) {
-          // Calendar days: `add(Duration(days: n))` adds 24 hour periods,
-          // which put a meal on the wrong day around a clock change.
-          final idx = calendarDaysBetween(_today, p.mealPlan.date);
-          if (idx >= 0 && idx < 7) byDay.putIfAbsent(idx, () => []).add(p);
-        }
-        for (final meals in byDay.values) {
-          meals.sort(
-            (a, b) => _mealMinutes(a.mealPlan).compareTo(_mealMinutes(b.mealPlan)),
-          );
-        }
-
-        // A meal leads until an hour and a half after its time: late enough
-        // to still be cooking it.
-        final now = DateTime.now();
-        final soon = now.hour * 60 + now.minute - 90;
-        final next =
-            (byDay[0] ?? const [])
-                .where((m) => m.recipe != null && _mealMinutes(m.mealPlan) >= soon)
-                .firstOrNull ??
-            (byDay[1] ?? const []).where((m) => m.recipe != null).firstOrNull;
-
-        Widget day(int i) => _DayTile(
-          date: addDays(_today, i),
-          label: i == 0
-              ? l10n.today
-              : DateFormat.E(locale).format(addDays(_today, i)),
-          meals: byDay[i] ?? const [],
-          onTap: () => _openPlanner(addDays(_today, i)),
-        );
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (next != null)
-              Padding(
-                padding: EdgeInsets.fromLTRB(side, Space.lg, side, 0),
-                child: _NextMeal(
-                  meal: next,
-                  day: next.mealPlan.date,
-                  isToday: calendarDaysBetween(_today, next.mealPlan.date) == 0,
-                  onChange: () => _openPlanner(next.mealPlan.date),
-                ),
-              ),
-            _SectionTitle(
-              title: l10n.homeNextSevenDays,
-              side: side,
-              onSeeAll: () => _openPlanner(_today),
-              actionLabel: l10n.navPlanner,
-            ),
-            if (widget.wide)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: side),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < 7; i++) ...[
-                      if (i > 0) const SizedBox(width: Space.md),
-                      Expanded(child: day(i)),
-                    ],
-                  ],
-                ),
-              )
-            else
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: side),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < 7; i++) ...[
-                      if (i > 0) const SizedBox(width: Space.sm + 2),
-                      SizedBox(width: 76, child: day(i)),
-                    ],
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// The meal to cook next: its photo, when it is, and the way into it.
-class _NextMeal extends StatelessWidget {
-  final MealPlanWithRecipe meal;
-  final DateTime day;
-  final bool isToday;
-  final VoidCallback onChange;
-  const _NextMeal({
-    required this.meal,
-    required this.day,
-    required this.isToday,
-    required this.onChange,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final recipe = meal.recipe!;
-    final plan = meal.mealPlan;
-    final when = [
-      if (!isToday) DateFormat.EEEE(locale).format(day),
-      mealTypeLabel(l10n, plan.mealType),
-      if (plan.time != null) DateFormat.jm(locale).format(plan.time!),
-    ].join(', ');
-    void open() => context.push(plannedRecipeLocation(recipe.id, plan));
-    void cook() => context.push(
-      Uri.parse(plannedRecipeLocation(recipe.id, plan)).replace(
-        queryParameters: {
-          if (plan.servings != null) 'servings': '${plan.servings}',
-          'cook': '1',
-        },
-      ).toString(),
-    );
-
-    return Semantics(
-      container: true,
-      child: Material(
-        color: c.surfaceHigh,
-        borderRadius: Radii.cardAll,
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: RecipeImage.medium(
-                imagePath: recipe.imagePath,
-                recipeId: recipe.id,
-                recipeName: recipe.title,
-                course: recipe.courseId,
-                category: recipe.categoryId,
-              ),
-            ),
-            // Dark enough under the words for white text on any photo.
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x001A0F06), Color(0xB81A0F06), Color(0xF01A0F06)],
-                    stops: [0.1, 0.5, 1],
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: open),
-              ),
-            ),
-            // The words set the height, so large text never gets cut off.
+    return HomeWeek(
+      builder: (context, week) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (week.next != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, 96, Space.lg, Space.lg),
-              child: Column(
+              padding: EdgeInsets.fromLTRB(side, Space.lg, side, 0),
+              child: NextMealCard(week: week),
+            ),
+          _SectionTitle(
+            title: l10n.homeNextSevenDays,
+            side: side,
+            onSeeAll: () => week.openPlanner(week.today),
+            actionLabel: l10n.navPlanner,
+          ),
+          if (wide)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IgnorePointer(
-                    child: Text(
-                      when,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  IgnorePointer(
-                    child: Text(
-                      normalizeTitle(recipe.title).title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Fraunces',
-                        fontSize: 25,
-                        height: 1.15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: Space.md),
-                  Wrap(
-                    spacing: Space.sm + 2,
-                    runSpacing: Space.sm,
-                    children: [
-                      HeaderPill(label: l10n.homeStartCooking, onPressed: cook),
-                      FilledButton(
-                        onPressed: onChange,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                          shape: const StadiumBorder(),
-                          visualDensity: VisualDensity.standard,
-                          backgroundColor: Colors.white.withValues(alpha: 0.2),
-                          foregroundColor: Colors.white,
-                        ),
-                        child: Text(l10n.homeChangeMeal),
-                      ),
-                    ],
-                  ),
+                  for (var i = 0; i < 7; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.md),
+                    Expanded(child: HomeDayTile(week: week, index: i)),
+                  ],
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One day of the week ahead: its main meal's photo and how many more there
-/// are, or a "+" when nothing is planned. Opens the planner on that day.
-class _DayTile extends StatelessWidget {
-  final DateTime date;
-  final String label;
-  final List<MealPlanWithRecipe> meals;
-  final VoidCallback onTap;
-  const _DayTile({
-    required this.date,
-    required this.label,
-    required this.meals,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    // Dinner stands for the day, else the first meal with a recipe.
-    final shown =
-        meals
-            .where((m) => m.recipe != null && m.mealPlan.mealType.toLowerCase() == 'dinner')
-            .firstOrNull ??
-        meals.where((m) => m.recipe != null).firstOrNull ??
-        meals.firstOrNull;
-    final recipe = shown?.recipe;
-    final names = [
-      for (final m in meals)
-        m.recipe?.title ?? m.mealPlan.customMeal ?? m.mealPlan.name ?? mealTypeLabel(l10n, m.mealPlan.mealType),
-    ];
-    final tone = shown == null
-        ? c.textTertiary
-        : resolveMealCardColor(shown.mealPlan.cardColor, c, c.accent);
-
-    return Semantics(
-      button: true,
-      label: [
-        DateFormat.MMMMEEEEd(locale).format(date),
-        if (names.isEmpty) l10n.homeNothingPlanned else ...names,
-      ].join(', '),
-      excludeSemantics: true,
-      child: Column(
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: c.textTertiary,
-            ),
-          ),
-          const SizedBox(height: Space.xs + 1),
-          SizedBox(
-            height: 68,
-            width: double.infinity,
-            child: Material(
-              color: c.fill,
-              borderRadius: const BorderRadius.all(Radius.circular(14)),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (recipe != null)
-                    RecipeImage.thumbnail(
-                      imagePath: recipe.imagePath,
-                      recipeId: recipe.id,
-                      recipeName: recipe.title,
-                      course: recipe.courseId,
-                      category: recipe.categoryId,
-                      height: 68,
-                    )
-                  else if (shown != null)
-                    Icon(Icons.restaurant_rounded, size: 24, color: tone)
-                  else
-                    Icon(Icons.add_rounded, size: 24, color: c.textTertiary),
-                  if (meals.length > 1)
-                    Positioned(
-                      right: 5,
-                      bottom: 5,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: const ShapeDecoration(
-                          color: Color(0xD91A0F06),
-                          shape: StadiumBorder(),
-                        ),
-                        child: Text(
-                          '+${meals.length - 1}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(onTap: onTap),
-                  ),
+                  for (var i = 0; i < 7; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.sm + 2),
+                    SizedBox(width: 76, child: HomeDayTile(week: week, index: i)),
+                  ],
                 ],
               ),
             ),
-          ),
         ],
       ),
     );
