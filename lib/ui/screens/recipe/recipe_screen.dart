@@ -14,8 +14,14 @@ import '../../../data/allergen_data.dart';
 import '../../../data/app_enums.dart';
 import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
-import '../../../utils/ingredient_utils.dart' show scaleInstructionText, scaleQuantityString;
+import '../../../utils/duration_format.dart' show formatDurationMinutes;
+import '../../../utils/ingredient_utils.dart' show scaleInstructionText;
 import '../../../utils/planned_servings.dart' show plannedServingsScale;
+import '../../../utils/servings_label.dart';
+import '../../../utils/unit_conversion.dart';
+import '../../../utils/video_link.dart';
+import '../../../models/recipe_extras.dart';
+import '../../../services/cooking_log_service.dart' show cookingLogRevisionProvider;
 import '../../../utils/responsive_utils.dart';
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -38,8 +44,10 @@ import '../../shell/shell_navigation.dart';
 import '../../widgets/add_to_meal_plan_dialogue.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/cooking_log.dart';
 import '../../widgets/nutrition_calculation_sheet.dart';
 import '../../widgets/placeholder_image.dart';
+import '../../widgets/recipe_photo_gallery.dart';
 import '../../widgets/recipe_share_sheet.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/recipe_source_line.dart';
@@ -48,6 +56,7 @@ import '../../widgets/sub_recipe_selection_sheet.dart';
 // ============ DISMISSED ALLERGY WARNINGS ============
 // Canonical provider is in allergy_settings_screen.dart — imported via:
 import '../settings/allergy_settings_screen.dart' show dismissedAllergyWarningsProvider;
+import '../settings/ingredient_substitutions_screen.dart' show showIngredientSubsSheet;
 import '../settings/nutrition_settings_screen.dart';
 import '../community/community_publish_screen.dart';
 import 'recipe_enhance_screen.dart';
@@ -56,114 +65,6 @@ import '../../widgets/sheet_chrome.dart';
 // ============ SESSION DISMISSED WARNINGS (temporary) ============
 
 final sessionDismissedWarningsProvider = StateProvider<Set<String>>((ref) => {});
-
-// ============ UNIT CONVERSION ============
-
-enum _UnitConversion { none, toImperial, toMetric }
-
-class _UnitConverter {
-  static const Map<String, _ConversionRule> _metricToImperial = {
-    'ml': _ConversionRule('fl oz', 0.033814),
-    'milliliter': _ConversionRule('fl oz', 0.033814),
-    'milliliters': _ConversionRule('fl oz', 0.033814),
-    'l': _ConversionRule('qt', 1.05669),
-    'liter': _ConversionRule('qt', 1.05669),
-    'liters': _ConversionRule('qt', 1.05669),
-    'g': _ConversionRule('oz', 0.035274),
-    'gram': _ConversionRule('oz', 0.035274),
-    'grams': _ConversionRule('oz', 0.035274),
-    'kg': _ConversionRule('lb', 2.20462),
-    'kilogram': _ConversionRule('lb', 2.20462),
-    'kilograms': _ConversionRule('lb', 2.20462),
-    'cm': _ConversionRule('in', 0.393701),
-    'mm': _ConversionRule('in', 0.0393701),
-  };
-  static const Map<String, _ConversionRule> _imperialToMetric = {
-    'oz': _ConversionRule('g', 28.3495),
-    'ounce': _ConversionRule('g', 28.3495),
-    'ounces': _ConversionRule('g', 28.3495),
-    'lb': _ConversionRule('kg', 0.453592),
-    'lbs': _ConversionRule('kg', 0.453592),
-    'pound': _ConversionRule('kg', 0.453592),
-    'pounds': _ConversionRule('kg', 0.453592),
-    'cup': _ConversionRule('ml', 236.588),
-    'cups': _ConversionRule('ml', 236.588),
-    'fl oz': _ConversionRule('ml', 29.5735),
-    'qt': _ConversionRule('l', 0.946353),
-    'quart': _ConversionRule('l', 0.946353),
-    'quarts': _ConversionRule('l', 0.946353),
-    'gal': _ConversionRule('l', 3.78541),
-    'gallon': _ConversionRule('l', 3.78541),
-    'gallons': _ConversionRule('l', 3.78541),
-    'tsp': _ConversionRule('ml', 4.92892),
-    'teaspoon': _ConversionRule('ml', 4.92892),
-    'teaspoons': _ConversionRule('ml', 4.92892),
-    'tbsp': _ConversionRule('ml', 14.7868),
-    'tablespoon': _ConversionRule('ml', 14.7868),
-    'tablespoons': _ConversionRule('ml', 14.7868),
-    'in': _ConversionRule('cm', 2.54),
-    'inch': _ConversionRule('cm', 2.54),
-    'inches': _ConversionRule('cm', 2.54),
-    'pt': _ConversionRule('ml', 473.176),
-    'pint': _ConversionRule('ml', 473.176),
-    'pints': _ConversionRule('ml', 473.176),
-  };
-
-  static ({String amount, String unit}) convert(
-      String amount, String unit, _UnitConversion mode,
-      ) {
-    if (mode == _UnitConversion.none || unit.isEmpty) {
-      return (amount: amount, unit: unit);
-    }
-
-    final rules = mode == _UnitConversion.toImperial
-        ? _metricToImperial
-        : _imperialToMetric;
-
-    final unitLower = unit.toLowerCase().trim();
-    final rule = rules[unitLower];
-    if (rule == null) return (amount: amount, unit: unit);
-
-    // Converting is scaling by the rule's factor, so the amount is read by the
-    // same reader scaling uses. It knows fractions, mixed numbers and ranges
-    // ("½", "1 1/2", "1-2"). It only asks for a number to be written when it
-    // could read one, so an amount like "a few" keeps its own unit.
-    var understood = false;
-    final (converted, _) = scaleQuantityString(amount, unit, rule.factor,
-        format: (value) {
-      understood = true;
-      return _formatConverted(value);
-    });
-    if (!understood) return (amount: amount, unit: unit);
-
-    return (amount: converted, unit: rule.targetUnit);
-  }
-
-  /// Format a converted amount with precision that scales to its size, so a
-  /// tiny weight (1 g → 0.035 oz) shows "0.035" instead of rounding to "0.0".
-  /// Trailing zeros are trimmed so normal values stay clean ("0.4", not "0.40").
-  static String _formatConverted(double v) {
-    if (v >= 10) return v.round().toString();
-    final int decimals = v >= 1
-        ? 1
-        : v >= 0.1
-            ? 2
-            : v >= 0.01
-                ? 3
-                : 4;
-    var s = v.toStringAsFixed(decimals);
-    if (s.contains('.')) {
-      s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-    }
-    return s;
-  }
-}
-
-class _ConversionRule {
-  final String targetUnit;
-  final double factor;
-  const _ConversionRule(this.targetUnit, this.factor);
-}
 
 // ============ MAIN SCREEN ============
 
@@ -204,7 +105,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   double _scaleFactor = 1.0;
   bool _plannedScaleApplied = false;
   late bool _cookOnLoad = widget.startCooking;
-  _UnitConversion _unitConversion = _UnitConversion.none;
+  UnitConversion _unitConversion = UnitConversion.none;
 
   // On-demand recipe translation state
   String? _detectedLanguage;
@@ -246,11 +147,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     _viewTimer.start(widget.recipeId);
   }
 
-  _UnitConversion _defaultConversionFor(AppSettings settings) {
-    if (!settings.autoConvertUnits) return _UnitConversion.none;
+  UnitConversion _defaultConversionFor(AppSettings settings) {
+    if (!settings.autoConvertUnits) return UnitConversion.none;
     return settings.measurementSystem == MeasurementSystem.metric
-        ? _UnitConversion.toMetric
-        : _UnitConversion.toImperial;
+        ? UnitConversion.toMetric
+        : UnitConversion.toImperial;
   }
 
   Future<void> _openUnitSettings() async {
@@ -287,11 +188,15 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   }
 
   Future<void> _loadRecipe() async {
+    // Also called once something else is done, when the page may be gone.
+    if (!mounted) return;
+    final id = widget.recipeId;
+    // A list's detail pane may show another recipe by the time this is read.
     final dao = ref.read(recipeDaoProvider);
-    final recipe = await dao.getRecipeById(widget.recipeId);
+    final recipe = await dao.getRecipeById(id);
+    if (!mounted || id != widget.recipeId) return;
     if (recipe == null) {
       // In a list's detail pane, close the pane rather than the list page.
-      if (!mounted) return;
       if (widget.isDetailPane) {
         widget.onClose?.call();
       } else {
@@ -300,9 +205,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       return;
     }
 
-    final ingredients = await dao.getIngredientsForRecipe(widget.recipeId);
-    final steps = await dao.getStepsForRecipe(widget.recipeId);
-    final ingredientLinksMap = await dao.getIngredientLinksMap(widget.recipeId);
+    final ingredients = await dao.getIngredientsForRecipe(id);
+    final steps = await dao.getStepsForRecipe(id);
+    final ingredientLinksMap = await dao.getIngredientLinksMap(id);
 
     // Parse nutrition from nutritionJson field
     NutritionData? nutrition;
@@ -315,7 +220,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       }
     }
 
-    if (!mounted) return;
+    if (!mounted || id != widget.recipeId) return;
     setState(() {
       // Opened from the planner: start the scaler at the planned number of
       // people, once (a reload after an edit keeps whatever the user set).
@@ -360,7 +265,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       _cookOnLoad = false;
       if (steps.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) launchCookingMode(context, widget.recipeId, scaleFactor: _scaleFactor);
+          if (mounted) _cook();
         });
       }
     }
@@ -588,7 +493,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   Future<void> _toggleFavorite() async {
     if (_recipe == null) return;
     await ref.read(recipeDaoProvider).toggleFavorite(_recipe!.id, !_recipe!.isFavorite);
-    _loadRecipe();
+    await _loadRecipe();
   }
 
   Future<void> _showNutritionCalculation() async {
@@ -611,23 +516,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     if (result != null && mounted) {
       // Save nutrition directly to database
       final nutritionJson = jsonEncode(result.toJson());
+      final id = widget.recipeId;
       final dao = ref.read(recipeDaoProvider);
-      await dao.updateRecipeFields(widget.recipeId, RecipesCompanion(
+      await dao.updateRecipeFields(id, RecipesCompanion(
         nutritionJson: drift.Value(nutritionJson),
       ));
-      setState(() => _nutrition = result);
+      if (mounted && id == widget.recipeId) setState(() => _nutrition = result);
     }
-  }
-
-  List<Ingredient> get _sortedIngredients {
-    final active = _displayIngredients;
-    if (_ingredientLinksMap.isEmpty) return active;
-
-    bool isLinked(Ingredient ing) => _ingredientLinksMap.containsKey(ing.id);
-
-    final linked = active.where(isLinked).toList();
-    final rest = active.where((i) => !isLinked(i)).toList();
-    return [...linked, ...rest];
   }
 
   /// Ingredient names (excluding section headers) used to anchor bare counts
@@ -646,6 +541,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       ingredients: _displayIngredients,
       steps: _displaySteps,
       scale: _scaleFactor,
+      conversion: _unitConversion,
+      units: LocalizedUnits.of(context),
+      formatTime: (minutes) => formatDurationMinutes(l10n, minutes) ?? '',
+      formatServes: l10n.printLabelServes,
       columnarLayout: settings.ingredientLayout == IngredientLayout.columnar,
       labels: {
         'ingredients': l10n.printLabelIngredients,
@@ -667,6 +566,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     // Rebuild the app bar's edit/menu gating when my collab permission changes
     // (e.g. a background sync upgrades me from view-only to editor).
     ref.watch(collabRevisionProvider);
+    // Cooked, or the cooking log was edited.
+    ref.listen(cookingLogRevisionProvider, (_, _) => _loadRecipe());
 
     if (_isLoading || _recipe == null) {
       return Scaffold(
@@ -681,12 +582,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     return Scaffold(
       bottomNavigationBar: touchBar
           ? _CookBar(
-              onCook: () => launchCookingMode(
-                context,
-                widget.recipeId,
-                scaleFactor: _scaleFactor,
-                translatedRecipe: _showTranslated ? _translation : null,
-              ),
+              onCook: _cook,
             )
           : null,
       // Decide by the ACTUAL width this screen is given, not the whole window:
@@ -716,6 +612,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     final readOnlyShared =
         CollabService.instance.isCollabCookbook(_recipe!.cookbookId) &&
             !CollabService.instance.canEditCookbook(_recipe!.cookbookId);
+    final extras = RecipeExtras.parse(_recipe!.extrasJson);
+    final video = videoLinkOf(extras.videoUrl);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -767,17 +665,18 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             child: RecipeSourceLine(source: _recipe!.sourceUrl!),
           ),
         ],
+        if (video != null) ...[
+          const SizedBox(height: 4),
+          RecipeVideoLine(url: video),
+        ],
+        CookedLine(recipeId: widget.recipeId, entries: extras.cookLog),
         const SizedBox(height: 16),
         _RecipeActions(
           // A phone has it in the bar at the foot of the page.
           onCook: desktop || widget.isDetailPane
-              ? () => launchCookingMode(
-                    context,
-                    widget.recipeId,
-                    scaleFactor: _scaleFactor,
-                    translatedRecipe: _showTranslated ? _translation : null,
-                  )
+              ? _cook
               : null,
+          onCooked: () => addCookEntry(context, ref, widget.recipeId),
           onAddToMealPlan: _showAddToMealPlanSheet,
           onAddToShopping: _showAddToShoppingSheet,
           onShare: desktop ? null : _showShareSheet,
@@ -819,15 +718,20 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         onOpenUnitSettings: _openUnitSettings,
       );
 
-  /// A time named in a step was tapped: cook from that step, timer running.
-  void _cookFromStep(Step step, int seconds) => launchCookingMode(
+  /// Cook it the way it is shown: scaled, in these units and this language.
+  void _cook({String? startAtStepId, int? startTimerSeconds}) => launchCookingMode(
         context,
         widget.recipeId,
         scaleFactor: _scaleFactor,
+        conversion: _unitConversion,
         translatedRecipe: _showTranslated ? _translation : null,
-        startAtStepId: step.id,
-        startTimerSeconds: seconds,
+        startAtStepId: startAtStepId,
+        startTimerSeconds: startTimerSeconds,
       );
+
+  /// A time named in a step was tapped: cook from that step, timer running.
+  void _cookFromStep(Step step, int seconds) =>
+      _cook(startAtStepId: step.id, startTimerSeconds: seconds);
 
   /// The wide layout: photo, amounts and ingredients on the left, the title
   /// and the steps on the right, under a plain toolbar with every action. Both
@@ -867,10 +771,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onPrint: _printRecipe,
           onShare: _showShareSheet,
           onTranslate: _showTranslateLanguageSheet,
-          translatedRecipe: _showTranslated ? _translation : null,
+          onCook: _cook,
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
-          currentScale: _scaleFactor,
           plain: true,
         ),
         SliverToBoxAdapter(
@@ -898,7 +801,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                           const SizedBox(height: Space.lg),
                         ],
                         _IngredientsTab(
-                          ingredients: _sortedIngredients,
+                          ingredients: _displayIngredients,
                           recipeId: widget.recipeId,
                           scaleFactor: _scaleFactor,
                           l10n: l10n,
@@ -958,10 +861,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           onPrint: _printRecipe,
           onShare: _showShareSheet,
           onTranslate: _showTranslateLanguageSheet,
-          translatedRecipe: _showTranslated ? _translation : null,
+          onCook: _cook,
           isDetailPane: widget.isDetailPane,
           onClose: widget.onClose,
-          currentScale: _scaleFactor,
         ),
         SliverToBoxAdapter(
           child: Responsive.constrainWidth(context, maxWidth: 900, child: Padding(
@@ -997,7 +899,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         children: [
           // Ingredients tab (starts here) — nutrition now lives at the bottom.
           _IngredientsTab(
-            ingredients: _sortedIngredients,
+            ingredients: _displayIngredients,
             recipeId: widget.recipeId,
             scaleFactor: _scaleFactor,
             l10n: l10n,
@@ -1084,8 +986,10 @@ class _RecipeActions extends StatelessWidget {
 
   /// Null where the page has its own "Start cooking" bar.
   final VoidCallback? onCook;
+  final VoidCallback onCooked;
 
   const _RecipeActions({
+    required this.onCooked,
     required this.onAddToMealPlan,
     required this.onAddToShopping,
     required this.onShare,
@@ -1117,6 +1021,7 @@ class _RecipeActions extends StatelessWidget {
         if (onCook != null) HeaderPill(label: l10n.startCooking, onPressed: onCook),
         pill(Icons.calendar_today_outlined, l10n.mealPlanButton, onAddToMealPlan),
         pill(Icons.shopping_basket_outlined, l10n.groceriesButton, onAddToShopping),
+        pill(Icons.restaurant_rounded, l10n.communityICookedThis, onCooked),
         if (onShare != null) pill(Icons.ios_share_rounded, l10n.actionShare, onShare!),
       ],
     );
@@ -1130,8 +1035,8 @@ class _AmountsBar extends StatelessWidget {
   final double scale;
   final ValueChanged<double> onScaleChanged;
   final VoidCallback onOpenScaleSheet;
-  final _UnitConversion unitConversion;
-  final ValueChanged<_UnitConversion> onConversionChanged;
+  final UnitConversion unitConversion;
+  final ValueChanged<UnitConversion> onConversionChanged;
   final String defaultUnitSummary;
   final VoidCallback onOpenUnitSettings;
 
@@ -1181,9 +1086,9 @@ class _AmountsBar extends StatelessWidget {
 
     final canDecrease = base != null ? base * scale > 1.0001 : scale > 0.5001;
 
-    Widget round(IconData icon, VoidCallback? onTap) => IconButton.filled(
+    Widget round(IconData icon, String tooltip, VoidCallback? onTap) => IconButton.filled(
           onPressed: onTap,
-          tooltip: l10n.scaleRecipe,
+          tooltip: tooltip,
           icon: Icon(icon, size: 20),
           style: IconButton.styleFrom(
             backgroundColor: c.fill,
@@ -1202,7 +1107,7 @@ class _AmountsBar extends StatelessWidget {
           Expanded(
             child: Row(
               children: [
-                round(Icons.remove_rounded, canDecrease ? () => step(-1) : null),
+                round(Icons.remove_rounded, l10n.servingsFewer, canDecrease ? () => step(-1) : null),
                 Flexible(
                   child: InkWell(
                     onTap: onOpenScaleSheet,
@@ -1233,13 +1138,13 @@ class _AmountsBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                round(Icons.add_rounded, () => step(1)),
+                round(Icons.add_rounded, l10n.servingsMore, () => step(1)),
               ],
             ),
           ),
           TextButton.icon(
             onPressed: () => _showConvertDialog(context),
-            style: unitConversion == _UnitConversion.none
+            style: unitConversion == UnitConversion.none
                 ? null
                 : TextButton.styleFrom(backgroundColor: c.selectedFill),
             icon: const Icon(Icons.swap_horiz_rounded, size: 20),
@@ -1271,32 +1176,32 @@ class _AmountsBar extends StatelessWidget {
             Text(units.convertUnitsTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             ListTile(
-              leading: Icon(Icons.straighten, color: unitConversion == _UnitConversion.toImperial ? theme.colorScheme.tertiary : null),
+              leading: Icon(Icons.straighten, color: unitConversion == UnitConversion.toImperial ? theme.colorScheme.tertiary : null),
               title: Text(units.convertMetricToImperial),
               subtitle: Text(units.convertMetricToImperialDesc),
-              trailing: unitConversion == _UnitConversion.toImperial ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
+              trailing: unitConversion == UnitConversion.toImperial ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
               onTap: () {
                 Navigator.pop(ctx);
-                onConversionChanged(unitConversion == _UnitConversion.toImperial ? _UnitConversion.none : _UnitConversion.toImperial);
+                onConversionChanged(unitConversion == UnitConversion.toImperial ? UnitConversion.none : UnitConversion.toImperial);
               },
             ),
             ListTile(
-              leading: Icon(Icons.square_foot, color: unitConversion == _UnitConversion.toMetric ? theme.colorScheme.tertiary : null),
+              leading: Icon(Icons.square_foot, color: unitConversion == UnitConversion.toMetric ? theme.colorScheme.tertiary : null),
               title: Text(units.convertImperialToMetric),
               subtitle: Text(units.convertImperialToMetricDesc),
-              trailing: unitConversion == _UnitConversion.toMetric ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
+              trailing: unitConversion == UnitConversion.toMetric ? Icon(Icons.check_circle, color: theme.colorScheme.tertiary) : null,
               onTap: () {
                 Navigator.pop(ctx);
-                onConversionChanged(unitConversion == _UnitConversion.toMetric ? _UnitConversion.none : _UnitConversion.toMetric);
+                onConversionChanged(unitConversion == UnitConversion.toMetric ? UnitConversion.none : UnitConversion.toMetric);
               },
             ),
-            if (unitConversion != _UnitConversion.none)
+            if (unitConversion != UnitConversion.none)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: TextButton(
                   onPressed: () {
                     Navigator.pop(ctx);
-                    onConversionChanged(_UnitConversion.none);
+                    onConversionChanged(UnitConversion.none);
                   },
                   child: Text(units.convertResetToOriginal),
                 ),
@@ -1320,36 +1225,6 @@ class _AmountsBar extends StatelessWidget {
   }
 }
 
-
-/// Scale a servings string by [scale].
-/// Handles formats like "4", "3-4", "6-8", "1 pizza", "~1 cup".
-String scaleServingsLabel(String servings, double scale) {
-  if (scale == 1.0) return servings;
-
-  // Try to find and scale numbers in the servings string
-  final numberPattern = RegExp(r'(\d+\.?\d*)');
-  final matches = numberPattern.allMatches(servings);
-
-  if (matches.isEmpty) return servings;
-
-  String result = servings;
-  // Process matches in reverse to preserve string indices
-  for (final match in matches.toList().reversed) {
-    final original = double.tryParse(match.group(0)!);
-    if (original != null) {
-      result = result.replaceRange(match.start, match.end, scaledServingsNumber(original * scale));
-    }
-  }
-  return result;
-}
-
-/// A scaled number of servings, whole when it rounds to one ("4", not the
-/// "4.0" that 6 servings scaled to a meal planned for 4 people, ×0.6667,
-/// comes to), else to one decimal ("2.5").
-String scaledServingsNumber(double scaled) {
-  final text = scaled.toStringAsFixed(1);
-  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
-}
 
 /// Bottom sheet for scaling a recipe. A slider on top gives fine control;
 /// quick-multiplier chips beneath (0.5×, 1×, 1.5×, 2×, 3×, Custom) jump to a
@@ -1858,14 +1733,14 @@ class _CollapsibleIngredientList extends ConsumerWidget {
   final List<Ingredient> ingredients;
   final String recipeId;
   final double scaleFactor;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
 
   const _CollapsibleIngredientList({
     required this.ingredients,
     required this.recipeId,
     required this.scaleFactor,
-    this.unitConversion = _UnitConversion.none,
+    this.unitConversion = UnitConversion.none,
     this.ingredientLinksMap = const {},
   });
 
@@ -1915,7 +1790,7 @@ class _IngredientSectionBox extends ConsumerWidget {
   final List<Ingredient> items;
   final String recipeId;
   final double scaleFactor;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
 
   const _IngredientSectionBox({
@@ -1972,7 +1847,7 @@ class _IngredientsTab extends ConsumerWidget {
   final double scaleFactor;
   final AppLocalizations l10n;
   final VoidCallback onAddToShopping;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
   /// Above the list: servings and units.
   final Widget? header;
@@ -1988,7 +1863,7 @@ class _IngredientsTab extends ConsumerWidget {
     required this.scaleFactor,
     required this.l10n,
     required this.onAddToShopping,
-    this.unitConversion = _UnitConversion.none,
+    this.unitConversion = UnitConversion.none,
     this.ingredientLinksMap = const {},
     this.header,
     this.footer,
@@ -2219,10 +2094,9 @@ class _RecipeAppBar extends StatelessWidget {
   final VoidCallback? onPrint;
   final VoidCallback? onShare;
   final VoidCallback? onTranslate;
-  final TranslatedRecipe? translatedRecipe;
+  final VoidCallback onCook;
   final bool isDetailPane;
   final VoidCallback? onClose;
-  final double currentScale;
 
   /// A paper toolbar without the photo, for the wide layout that shows the
   /// photo beside the steps.
@@ -2236,10 +2110,9 @@ class _RecipeAppBar extends StatelessWidget {
     this.onPrint,
     this.onShare,
     this.onTranslate,
-    this.translatedRecipe,
+    required this.onCook,
     this.isDetailPane = false,
     this.onClose,
-    this.currentScale = 1.0,
     this.plain = false,
   });
 
@@ -2342,11 +2215,11 @@ class _RecipeAppBar extends StatelessWidget {
   }
 
   /// The photo under a soft scrim so the toolbar buttons stay legible on it.
-  Widget _heroBackground() {
+  Widget _heroBackground({double overlap = 0}) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _RecipePhoto(recipe: recipe),
+        _RecipePhoto(recipe: recipe, overlap: overlap),
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -2469,7 +2342,7 @@ class _RecipeAppBar extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            _heroBackground(),
+            _heroBackground(overlap: 25),
             if (fold < 1)
               Positioned(
                 left: 0,
@@ -2550,12 +2423,7 @@ class _RecipeAppBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     switch (action) {
       case 'cook':
-        launchCookingMode(
-          context,
-          recipe.id,
-          scaleFactor: currentScale,
-          translatedRecipe: translatedRecipe,
-        );
+        onCook();
         break;
       case 'enhance':
         final changed = await Navigator.of(context).push<bool>(
@@ -2769,6 +2637,7 @@ class _RecipeAppBar extends StatelessWidget {
         id: newId,
         name: name,
       ));
+      if (!context.mounted) return;
       // Refresh cookbooks provider so UI updates
       ref.invalidate(cookbooksProvider);
       final newCookbook = Cookbook(id: newId, name: name, createdAt: DateTime.now());
@@ -3056,7 +2925,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
   final Ingredient ingredient;
   final String recipeId;
   final double scaleFactor;
-  final _UnitConversion unitConversion;
+  final UnitConversion unitConversion;
   final List<Recipe> linkedRecipes;
   /// Ids of every ingredient in this row's section + the section's header id,
   /// so checking the last one auto-collapses the header.
@@ -3066,7 +2935,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
     required this.ingredient,
     required this.recipeId,
     required this.scaleFactor,
-    this.unitConversion = _UnitConversion.none,
+    this.unitConversion = UnitConversion.none,
     this.linkedRecipes = const [],
     this.sectionItemIds = const [],
     this.headerId,
@@ -3097,29 +2966,14 @@ class _CheckableIngredientRow extends ConsumerWidget {
         ref.watch(_checkedItemsProvider)[recipeId] ?? const <String>{};
     final isChecked = checkedSet.contains(ingredient.id);
 
-    String amount = ingredient.amount ?? '';
-    String unit = ingredient.unit ?? '';
-
-    // Apply scaling first (handles fractions "1/4", "½", "1 1/2" AND ranges
-    // like "3-4" → both bounds scale).
-    if (scaleFactor != 1.0 && amount.isNotEmpty) {
-      final (newAmt, newUnit) = scaleQuantityString(amount, unit, scaleFactor);
-      amount = newAmt;
-      unit = newUnit;
-    }
-
-    // Apply unit conversion
-    if (unitConversion != _UnitConversion.none && unit.isNotEmpty) {
-      final converted = _UnitConverter.convert(amount, unit, unitConversion);
-      amount = converted.amount;
-      unit = converted.unit;
-    }
-
-    // Localize unit for display (singular/plural, translated)
-    if (unit.isNotEmpty) {
-      final numAmount = double.tryParse(amount) ?? 1.0;
-      unit = LocalizedUnits.of(context).localizeUnit(unit, numAmount);
-    }
+    final (:amount, :unit) = shownQuantity(
+      ingredient.amount,
+      ingredient.unit,
+      scale: scaleFactor,
+      conversion: unitConversion,
+      units: LocalizedUnits.of(context),
+    );
+    final note = ingredientNote(ingredient);
 
     final detectedAllergens = AllergenData.detectAllergens(ingredient.name);
     final userAllergyKeys = userAllergies.map((a) => a.key).toSet();
@@ -3135,18 +2989,28 @@ class _CheckableIngredientRow extends ConsumerWidget {
       height: touch ? 1.35 : null,
     );
 
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: touch ? 9 : 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Checkbox — its own tap target so it doesn't fight SelectionArea's
-            // text selection. Tapping strikes the ingredient through.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _toggleChecked(ref),
-              child: Padding(
+    // The name, and after it the note ("softened"), a little quieter.
+    final nameSpans = [
+      TextSpan(text: ingredient.name),
+      if (note != null)
+        TextSpan(text: ' ($note)', style: isChecked ? null : TextStyle(color: c.textSecondary)),
+    ];
+    void showSubstitutes() => showIngredientSubsSheet(context, ingredient.name);
+
+    // The whole line ticks the ingredient off; held, it offers substitutes.
+    final row = Material(
+      type: MaterialType.transparency,
+      child: MergeSemantics(
+        child: Semantics(
+          checked: isChecked,
+          child: InkWell(
+            borderRadius: Radii.mdAll,
+            onTap: () => _toggleChecked(ref),
+            onLongPress: showSubstitutes,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: touch ? 10 : 5),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
                 padding: const EdgeInsets.only(right: 14),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
@@ -3166,7 +3030,6 @@ class _CheckableIngredientRow extends ConsumerWidget {
                       : null,
                 ),
               ),
-            ),
             if (settings.ingredientLayout == IngredientLayout.columnar) ...[
               SizedBox(
                 width: 72,
@@ -3184,7 +3047,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(ingredient.name, style: baseStyle)),
+              Expanded(child: Text.rich(TextSpan(style: baseStyle, children: nameSpans))),
             ] else
               Expanded(
                 child: Text.rich(
@@ -3196,7 +3059,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
                             text: '$amount ',
                             style: const TextStyle(fontWeight: FontWeight.w700)),
                       if (unit.isNotEmpty) TextSpan(text: '$unit ', style: const TextStyle(fontWeight: FontWeight.w700)),
-                      TextSpan(text: ingredient.name),
+                      ...nameSpans,
                     ],
                   ),
                 ),
@@ -3208,7 +3071,27 @@ class _CheckableIngredientRow extends ConsumerWidget {
                 child: Icon(Icons.warning_amber_rounded,
                     size: 18, color: theme.colorScheme.error),
               ),
-          ]),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: linkedRecipes.isEmpty ? EdgeInsets.zero : EdgeInsets.only(bottom: touch ? 9 : 5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (touch)
+            row
+          else
+            _HoverAction(
+              icon: Icons.swap_horiz_rounded,
+              tooltip: l10n.ingredientSubstitutesFor(ingredient.name),
+              onPressed: showSubstitutes,
+              child: row,
+            ),
           ...linkedRecipes.map((linkedRecipe) {
             return Padding(
               padding: const EdgeInsets.only(left: 42, top: 4),
@@ -3263,6 +3146,51 @@ class _CheckableIngredientRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A row with a small button at its end that shows while the mouse is over the
+/// row or the button has the keyboard focus.
+class _HoverAction extends StatefulWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Widget child;
+  const _HoverAction({required this.icon, required this.tooltip, required this.onPressed, required this.child});
+
+  @override
+  State<_HoverAction> createState() => _HoverActionState();
+}
+
+class _HoverActionState extends State<_HoverAction> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: Row(
+          children: [
+            Expanded(child: widget.child),
+            Opacity(
+              opacity: _hovered || _focused ? 1 : 0,
+              alwaysIncludeSemantics: true,
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onFocusChange: (focused) => setState(() => _focused = focused),
+                child: IconButton(
+                  icon: Icon(widget.icon, size: 18, color: context.appColors.textTertiary),
+                  tooltip: widget.tooltip,
+                  constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                  padding: EdgeInsets.zero,
+                  onPressed: widget.onPressed,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
 /// Step text whose times ("8 minutes") are underlined and start a timer.
@@ -3360,18 +3288,33 @@ class _InstructionStep extends ConsumerWidget {
         (stepImgIsServer || FileExistsCache.exists(step.imagePath!));
     final touch = !Responsive.isDesktopLayout(context);
     final c = context.appColors;
+    void toggle() => ref.read(_checkedItemsProvider.notifier).toggle(recipeId, step.id);
 
     return Padding(
       padding: EdgeInsets.only(bottom: touch ? 22 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // The step number doubles as the "done" toggle.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => ref.read(_checkedItemsProvider.notifier).toggle(recipeId, step.id),
-              child: SizedBox(
+          // A tap anywhere on the step ticks it off, except on a time. A
+          // screen reader finds the tick on the number, so the times in the
+          // text stay links of their own.
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: toggle,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(
+              container: true,
+              checked: isChecked,
+              label: AppLocalizations.of(context)!.stepNumber(stepNumber),
+              onTap: toggle,
+              excludeSemantics: true,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: Radii.mdAll,
+                  onTap: toggle,
+                  child: SizedBox(
                 width: 36,
                 child: isChecked
                     ? Align(
@@ -3388,6 +3331,8 @@ class _InstructionStep extends ConsumerWidget {
                           color: c.accentText,
                         ),
                       ),
+                  ),
+                ),
               ),
             ),
             Expanded(
@@ -3402,7 +3347,8 @@ class _InstructionStep extends ConsumerWidget {
                 onTimeTap: isChecked || onTimeTap == null ? null : (s) => onTimeTap!(step, s),
               ),
             ),
-          ]),
+            ]),
+          ),
           if (hasImage) ...[
             const SizedBox(height: 10),
             Padding(
@@ -3542,7 +3488,10 @@ class _FullScreenImageViewer extends StatelessWidget {
 /// space it is given. A tap opens it full screen.
 class _RecipePhoto extends StatelessWidget {
   final Recipe recipe;
-  const _RecipePhoto({required this.recipe});
+
+  /// Room the page takes from the foot of the photo.
+  final double overlap;
+  const _RecipePhoto({required this.recipe, this.overlap = 0});
 
   static bool _hasOwn(Recipe recipe) {
     final path = recipe.imagePath;
@@ -3550,11 +3499,16 @@ class _RecipePhoto extends StatelessWidget {
   }
 
   /// Whether there is a photo to show at all, not just the placeholder.
-  static bool of(Recipe recipe) => _hasOwn(recipe) || defaultRecipeImageAsset(recipe.id) != null;
+  static bool of(Recipe recipe) => recipePhotoSources(recipe).isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     const placeholder = RecipePlaceholderImage(height: 300, width: double.infinity);
+    final photos = recipePhotoSources(recipe);
+    if (photos.length > 1) return RecipePhotoPager(sources: photos, dotsBottom: Space.md + overlap);
+    if (photos.length == 1 && !_hasOwn(recipe) && defaultRecipeImageAsset(recipe.id) == null) {
+      return RecipePhotoPager(sources: photos);
+    }
     final heroTag = 'recipe_image_${recipe.id}';
     if (_hasOwn(recipe)) {
       final path = recipe.imagePath!;

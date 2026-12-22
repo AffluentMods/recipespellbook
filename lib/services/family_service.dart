@@ -655,17 +655,38 @@ class FamilyService {
     return null;
   }
 
+  /// Whether the server turned down shared items that name their aisle: it is
+  /// older than this app. Asked again when the app starts.
+  bool _aislesRefused = false;
+
   /// Posts edits to shared things. An older server turns down all of them for
   /// one row it cannot take; that row is left out and named in `rejected`.
   Future<Map<String, dynamic>?> _pushRows(String path, Map<String, dynamic> body) async {
     final refused = <SyncRefusal>[];
+    bool withoutAisles() {
+      var found = false;
+      for (final item in (body['items'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        if (item.containsKey('category')) {
+          item.remove('category');
+          found = true;
+        }
+      }
+      return found;
+    }
+
+    if (_aislesRefused) withoutAisles();
     while (true) {
       final r = await _auth.post(path, {'clientTime': DateTime.now().toUtc().toIso8601String(), ...body});
       if (r.statusCode == 200) {
         final answer = jsonDecode(r.body) as Map<String, dynamic>;
+        if (answer.containsKey('skipped')) _aislesRefused = false;
         return refused.isEmpty
             ? answer
             : {...answer, 'rejected': [...?(answer['rejected'] as List?), for (final row in refused) row.toJson()]};
+      }
+      if (r.statusCode == 400 && r.body.contains('category') && withoutAisles()) {
+        _aislesRefused = true;
+        continue;
       }
       final bad = r.statusCode == 400 ? takeOutInvalidRows(r, body) : const <SyncRefusal>[];
       if (bad.isEmpty) {

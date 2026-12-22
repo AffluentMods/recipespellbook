@@ -9,13 +9,16 @@ import '../../providers/auth_provider.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/subscription_provider.dart';
 import '../../providers/navigation_guard_provider.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
 import '../../utils/platform_utils.dart';
 import '../../utils/responsive_utils.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/auth_error_message.dart';
+import '../widgets/cooking_timer_bar.dart';
 import '../widgets/selection_action_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 import 'desktop_sidebar.dart';
 import 'shell_navigation.dart';
 // TODO: Kitchen Buddy hidden for now
@@ -121,7 +124,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         context,
         AppLocalizations.of(context)!.sessionEndedMessage,
         actionLabel: AppLocalizations.of(context)!.signIn,
-        onAction: () => promptSignIn(context, ref),
+        onAction: () => promptSignIn(context, ref, message: AppLocalizations.of(context)!.sessionEndedMessage),
         duration: const Duration(seconds: 10),
       );
 
@@ -191,7 +194,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && handlesBack) _onSystemBack();
       },
-      child: _buildLayout(context),
+      child: CookingTimerFrame(child: _buildLayout(context)),
     );
   }
 

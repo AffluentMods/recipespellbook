@@ -8963,5 +8963,440 @@
   "settingsLightOrDark": "Light or dark",
   "@settingsLightOrDark": {
     "description": "Desktop settings: row label in front of the switch between the device setting, light and dark."
+  },
+  "recipeTitleMissing": "Give the recipe a title first",
+  "@recipeTitleMissing": {
+    "description": "Recipe editor: Save was pressed without a title; the title field gets the cursor."
+  },
+  "servingsFewer": "Fewer servings",
+  "@servingsFewer": {
+    "description": "Recipe page: the minus button beside the servings."
+  },
+  "servingsMore": "More servings",
+  "@servingsMore": {
+    "description": "Recipe page: the plus button beside the servings."
+  },
+  "cookLogSummary": "{count, plural, =1{Cooked once, on {date}} other{Cooked {count} times, last on {date}}}",
+  "@cookLogSummary": {
+    "description": "Recipe page: how often the recipe was cooked and when last. The date is short, such as May 3.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cookLogTitle": "Cooking log",
+  "@cookLogTitle": {
+    "description": "Title of the list of times a recipe was cooked."
+  },
+  "cookLogNote": "Note (optional)",
+  "@cookLogNote": {
+    "description": "Cooking log: label of the optional note of an entry."
+  },
+  "cookLogNoteHint": "Less salt next time",
+  "@cookLogNoteHint": {
+    "description": "Cooking log: example inside the empty note field."
+  },
+  "cookLogFinished": "Enjoy your meal",
+  "@cookLogFinished": {
+    "description": "Dialog title after finishing cooking mode. The entry is already saved; a note can be added."
+  },
+  "cookLogFinishedBody": "This is now in your cooking log. Anything to remember for next time?",
+  "@cookLogFinishedBody": {
+    "description": "Dialog text after finishing cooking mode."
+  },
+  "cookLogAdded": "Added to your cooking log",
+  "@cookLogAdded": {
+    "description": "Message after an entry was added to the cooking log."
+  },
+  "cookLogDeleteConfirm": "Delete this entry from the cooking log?",
+  "@cookLogDeleteConfirm": {
+    "description": "Question before an entry is deleted from the cooking log."
+  },
+  "cookLogDate": "Cooked on {date}",
+  "@cookLogDate": {
+    "description": "Cooking log: button that changes the date of an entry; the placeholder is the date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "morePhotosTitle": "More photos",
+  "@morePhotosTitle": {
+    "description": "Recipe editor: label above the further photos of a recipe."
+  },
+  "morePhotosCount": "{count} of {max}",
+  "@morePhotosCount": {
+    "description": "Recipe editor: how many further photos there are of the most there can be.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photoPosition": "Photo {current} of {total}",
+  "@photoPosition": {
+    "description": "Which photo of the recipe is on screen, also for screen readers.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "videoLinkLabel": "Video link",
+  "@videoLinkLabel": {
+    "description": "Recipe editor: label of the field for a link to a video of the recipe."
+  },
+  "videoLinkInvalid": "This is not a web link",
+  "@videoLinkInvalid": {
+    "description": "Recipe editor: the text in the video link field is no web address."
+  },
+  "videoWatch": "Watch the video on {site}",
+  "@videoWatch": {
+    "description": "Recipe page: opens the video link in the browser or its app; the placeholder is the site, such as youtube.com.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "videoOpenFailed": "The video could not be opened",
+  "@videoOpenFailed": {
+    "description": "The video link could not be opened."
+  },
+  "cookingReturn": "Back to cooking",
+  "@cookingReturn": {
+    "description": "Bar with running timers on other screens: goes back to cooking mode."
+  },
+  "cookingSwitchTo": "Switch to {recipe}",
+  "@cookingSwitchTo": {
+    "description": "Cooking mode with several recipes open: switches to another one.",
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
+  "exactAlarmTitle": "Let timers ring on time",
+  "@exactAlarmTitle": {
+    "description": "Dialog the first time a cooking timer starts on Android, when the system may delay alarms."
+  },
+  "exactAlarmBody": "When your phone sleeps, Android can hold back a timer by several minutes. Allow alarms and reminders for Recipe Spellbook on the next screen to be told on time.",
+  "@exactAlarmBody": {
+    "description": "Text of that dialog. The next screen is the Android setting \"Alarms & reminders\"."
+  },
+  "exactAlarmAllow": "Open settings",
+  "@exactAlarmAllow": {
+    "description": "Button of that dialog that opens the Android setting."
+  },
+  "cookModeVoiceHint": "Listening. Say next, back, stop, or timer 5 minutes",
+  "@cookModeVoiceHint": {
+    "description": "Cooking mode while listening: the words a cook can say, in the language of the app. They must be words the app understands (lib/utils/voice_commands.dart)."
+  },
+  "sessionEndedMessage": "Please sign in again to keep syncing.",
+  "@sessionEndedMessage": {
+    "description": "Shown when the server ended the login, so nothing syncs any more"
+  },
+  "signOutEverywhere": "Sign out everywhere",
+  "@signOutEverywhere": {
+    "description": "Account page: button that ends the login on all other devices"
+  },
+  "signOutEverywhereBody": "This signs out every other phone, tablet and computer that uses your account. This device stays signed in.",
+  "@signOutEverywhereBody": {
+    "description": "Confirmation text for signing out everywhere"
+  },
+  "signOutEverywhereDone": "All your other devices are signed out.",
+  "@signOutEverywhereDone": {
+    "description": "Shown after signing out everywhere"
+  },
+  "signOutEverywhereFailed": "That did not work. Check your connection and try again.",
+  "@signOutEverywhereFailed": {
+    "description": "Shown when signing out everywhere did not work"
+  },
+  "accountSwitchTitle": "Whose recipes are these?",
+  "@accountSwitchTitle": {
+    "description": "Title of the question asked when another account signs in on a device with recipes"
+  },
+  "accountSwitchBody": "{count, plural, =1{There is 1 recipe from another account on this device.} other{There are {count} recipes from another account on this device.}}",
+  "@accountSwitchBody": {
+    "description": "Under accountSwitchTitle: how many recipes of another account are here",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSwitchAdd": "Add these recipes to this account",
+  "@accountSwitchAdd": {
+    "description": "Choice: the recipes on this device become part of the account signing in"
+  },
+  "accountSwitchAddDetail": "They become part of your own recipes and sync with your other devices.",
+  "@accountSwitchAddDetail": {
+    "description": "Explains accountSwitchAdd"
+  },
+  "accountSwitchSeparate": "Keep them separate",
+  "@accountSwitchSeparate": {
+    "description": "Choice: the account signing in gets a library of its own on this device"
+  },
+  "accountSwitchSeparateDetail": "You get a library of your own here. Nothing is deleted: the other recipes come back when their account signs in again.",
+  "@accountSwitchSeparateDetail": {
+    "description": "Explains accountSwitchSeparate"
+  },
+  "syncStatusTitle": "Sync status",
+  "@syncStatusTitle": {
+    "description": "Title of the page that shows what is synced and what is not"
+  },
+  "syncStatusDetail": "See what is saved in the cloud and what is not",
+  "@syncStatusDetail": {
+    "description": "Subtitle of the row that opens the Sync status page"
+  },
+  "syncStatusLast": "Last synced",
+  "@syncStatusLast": {
+    "description": "Label in front of the date of the last successful sync"
+  },
+  "syncStatusNever": "Not yet",
+  "@syncStatusNever": {
+    "description": "Value when this device never synced, or never made a backup"
+  },
+  "syncStatusAllGood": "Everything is saved in the cloud.",
+  "@syncStatusAllGood": {
+    "description": "Shown when nothing is refused or waiting"
+  },
+  "syncStatusOff": "Cloud Sync is off. Your recipes are only on this device.",
+  "@syncStatusOff": {
+    "description": "Shown on the Sync status page when this account does not sync"
+  },
+  "syncStatusPhotosWaiting": "{count, plural, =1{1 photo is not in the cloud yet} other{{count} photos are not in the cloud yet}}",
+  "@syncStatusPhotosWaiting": {
+    "description": "How many photos have not been uploaded yet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRefusedTitle": "Could not be synced",
+  "@syncRefusedTitle": {
+    "description": "Heading over the recipes the server refused"
+  },
+  "syncRefusedIntro": "These are only on this device for now. Everything else keeps syncing.",
+  "@syncRefusedIntro": {
+    "description": "Explains the list of refused recipes"
+  },
+  "syncRefusedTooLong": "Too long: {field}. Shorten it and it will sync.",
+  "@syncRefusedTooLong": {
+    "description": "Why a recipe was refused; field is a word like Notes",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRefusedField": "Something is not right here: {field}. Check it and save the recipe again.",
+  "@syncRefusedField": {
+    "description": "Why a recipe was refused; field is a word like Ingredients",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRefusedTooLarge": "This recipe is too large to sync. Shorten it or split it in two.",
+  "@syncRefusedTooLarge": {
+    "description": "Why a recipe was refused"
+  },
+  "syncRefusedOther": "The server did not accept this recipe. Open it, check it and save it again.",
+  "@syncRefusedOther": {
+    "description": "Why a recipe was refused, when nothing more is known"
+  },
+  "syncRefusedRows": "{count, plural, =1{1 other item, like a shopping item or a planned meal, was not accepted} other{{count} other items, like shopping items or planned meals, were not accepted}}",
+  "@syncRefusedRows": {
+    "description": "Refused things that are not recipes, such as shopping items or planned meals",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoBackupTitle": "Automatic backups",
+  "@autoBackupTitle": {
+    "description": "Settings: automatic backups"
+  },
+  "autoBackupDetail": "A full copy of your recipes and photos, saved by itself",
+  "@autoBackupDetail": {
+    "description": "Explains automatic backups"
+  },
+  "autoBackupHowOften": "How often",
+  "@autoBackupHowOften": {
+    "description": "Heading over the choice daily or weekly"
+  },
+  "autoBackupDaily": "Every day",
+  "@autoBackupDaily": {
+    "description": "Choice under autoBackupHowOften"
+  },
+  "autoBackupWeekly": "Every week",
+  "@autoBackupWeekly": {
+    "description": "Choice under autoBackupHowOften"
+  },
+  "autoBackupKeep": "Backups to keep",
+  "@autoBackupKeep": {
+    "description": "Heading over how many backups are kept; older ones are deleted"
+  },
+  "autoBackupFolder": "Folder",
+  "@autoBackupFolder": {
+    "description": "Row: where backups are saved"
+  },
+  "autoBackupInApp": "Inside the app",
+  "@autoBackupInApp": {
+    "description": "Value of autoBackupFolder: kept inside the app"
+  },
+  "autoBackupInAppHint": "Backups inside the app are lost when you uninstall it. Now and then, share one to keep it somewhere else.",
+  "@autoBackupInAppHint": {
+    "description": "Under the folder choice when backups are kept inside the app"
+  },
+  "autoBackupChooseFolder": "Choose a folder",
+  "@autoBackupChooseFolder": {
+    "description": "Button: pick a folder for backups"
+  },
+  "autoBackupUseApp": "Keep them inside the app",
+  "@autoBackupUseApp": {
+    "description": "Button: keep backups inside the app again"
+  },
+  "autoBackupLast": "Last backup",
+  "@autoBackupLast": {
+    "description": "Label in front of the date of the last backup"
+  },
+  "autoBackupNow": "Back up now",
+  "@autoBackupNow": {
+    "description": "Button: make a backup now"
+  },
+  "autoBackupRunning": "Backing up...",
+  "@autoBackupRunning": {
+    "description": "Shown while a backup is made"
+  },
+  "autoBackupDone": "Backup saved.",
+  "@autoBackupDone": {
+    "description": "Shown after a backup was saved"
+  },
+  "autoBackupFailed": "The backup could not be saved. Your older backups are still there.",
+  "@autoBackupFailed": {
+    "description": "Shown when a backup could not be made"
+  },
+  "autoBackupNoSpace": "There is not enough space for a backup. Free some up and try again.",
+  "@autoBackupNoSpace": {
+    "description": "Shown when there is no room for a backup"
+  },
+  "autoBackupNoFolder": "The app cannot save to this folder. Choose another one.",
+  "@autoBackupNoFolder": {
+    "description": "Shown when the chosen backup folder cannot be written to"
+  },
+  "autoBackupList": "Saved backups",
+  "@autoBackupList": {
+    "description": "Heading over the list of backups"
+  },
+  "autoBackupRestoreTitle": "Restore this backup?",
+  "@autoBackupRestoreTitle": {
+    "description": "Title of the question before a backup is restored"
+  },
+  "autoBackupRestoreBody": "Recipes that are missing here are added. Recipes that are newer here stay as they are. Nothing is deleted.",
+  "@autoBackupRestoreBody": {
+    "description": "Explains what restoring a backup does"
+  },
+  "safetyCopiesTitle": "Safety copies",
+  "@safetyCopiesTitle": {
+    "description": "Settings: copies of the library the app makes before risky changes"
+  },
+  "safetyCopiesDetail": "Go back to how things were before an update, a restore or a reset",
+  "@safetyCopiesDetail": {
+    "description": "Explains safety copies"
+  },
+  "safetyCopiesEmpty": "No safety copies yet. The app makes one by itself before an update, a restore or a reset, and keeps the last three.",
+  "@safetyCopiesEmpty": {
+    "description": "Shown when there are no safety copies"
+  },
+  "safetyCopyUpgrade": "Before an app update",
+  "@safetyCopyUpgrade": {
+    "description": "Why a safety copy was made"
+  },
+  "safetyCopyRestore": "Before a restore",
+  "@safetyCopyRestore": {
+    "description": "Why a safety copy was made"
+  },
+  "safetyCopyReset": "Before local data was deleted",
+  "@safetyCopyReset": {
+    "description": "Why a safety copy was made"
+  },
+  "safetyCopyGoBack": "Before going back to a copy",
+  "@safetyCopyGoBack": {
+    "description": "Why a safety copy was made"
+  },
+  "safetyCopyUse": "Go back",
+  "@safetyCopyUse": {
+    "description": "Button: go back to this safety copy"
+  },
+  "safetyCopyUseTitle": "Go back to this copy?",
+  "@safetyCopyUseTitle": {
+    "description": "Title of the question before going back to a safety copy"
+  },
+  "safetyCopyUseBody": "Your recipes go back to how they were on {date}. How they are now is kept as a copy too, so you can undo this.",
+  "@safetyCopyUseBody": {
+    "description": "Explains going back to a safety copy",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyCopyUsed": "Done. Your recipes are back.",
+  "@safetyCopyUsed": {
+    "description": "Shown after going back to a safety copy"
+  },
+  "safetyCopyFailed": "This copy could not be used. Nothing was changed.",
+  "@safetyCopyFailed": {
+    "description": "Shown when a safety copy cannot be used"
+  },
+  "trashRecipesHeading": "Recipes",
+  "@trashRecipesHeading": {
+    "description": "Heading over the deleted recipes in the trash, below the deleted cookbooks"
+  },
+  "trashCookbookDelete": "Delete \"{name}\" and all recipes in it for good? This cannot be undone.",
+  "@trashCookbookDelete": {
+    "description": "Question before a cookbook in the trash is deleted for good",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetSaving": "Saving everything to the cloud first...",
+  "@resetSaving": {
+    "description": "Shown while the app syncs before it deletes the data on this device"
+  },
+  "resetNotSaved": "Not everything could be saved to the cloud. What is only on this device would be lost.",
+  "@resetNotSaved": {
+    "description": "Warning before local data is deleted although the sync did not work"
+  },
+  "restorePhotosFailed": "{count, plural, =1{1 photo could not be restored.} other{{count} photos could not be restored.}}",
+  "@restorePhotosFailed": {
+    "description": "After a restore: photos that could not be brought back",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreDiskFull": "There is not enough space on this device, so nothing was imported. Free some up and try again.",
+  "@restoreDiskFull": {
+    "description": "Shown when a restore stopped because the device is full"
   }
 }

@@ -2465,6 +2465,7 @@ class SyncService {
     // Every row goes in one batch: a pull of a few hundred recipes wrote
     // each ingredient, step, tag and link with a statement of its own.
     var n = 0;
+    final editedShared = <String>[];
     await db.batch((batch) {
       for (final d in rows) {
         final recipeId = d['id'] as String;
@@ -2494,6 +2495,20 @@ class SyncService {
             ? exViewed
             : incomingViewed;
 
+        // No extras in the payload says nothing about the ones here.
+        final hasExtras = d.containsKey('extrasJson') && !(d['extrasJson'] == null && ctx.keepExtras);
+        final extras = hasExtras ? RecipePhotos.fromServer(d['extrasJson'] as String?, ex?.extrasJson) : null;
+        // A cooking log put together here goes up with the next sync. In a
+        // cookbook this person can only look at it stays on this device.
+        var updatedAt = ctx.localize(_parseDate(d['updatedAt']));
+        if (hasExtras && d['deletedAt'] == null && RecipePhotos.logGoesUp(d['extrasJson'] as String?, extras)) {
+          if (!(sharedCookbooks?.contains(cookbookId) ?? false)) {
+            updatedAt = DateTime.now().add(const Duration(seconds: 1));
+          } else if (CollabService.instance.canEditCookbook(cookbookId)) {
+            editedShared.add(recipeId);
+          }
+        }
+
         batch.insertAllOnConflictUpdate(db.recipes, [
           RecipesCompanion(
             id: Value(recipeId),
@@ -2511,15 +2526,13 @@ class SyncService {
             rating: Value((d['rating'] as num?)?.toInt()),
             notes: Value(d['notes'] as String?),
             nutritionJson: Value(d['nutritionJson'] as String?),
-            extrasJson: d.containsKey('extrasJson') && !(d['extrasJson'] == null && ctx.keepExtras)
-                ? Value(RecipePhotos.fromServer(d['extrasJson'] as String?, ex?.extrasJson))
-                : const Value.absent(),
+            extrasJson: hasExtras ? Value(extras) : const Value.absent(),
             isFavorite: Value(d['isFavorite'] as bool? ?? false),
             isPinned: Value(d['isPinned'] as bool? ?? false),
             deletedAt: Value(_parseDateNullable(d['deletedAt'])),
             lastViewedAt: Value(viewed),
             createdAt: Value(_parseDate(d['createdAt'])),
-            updatedAt: Value(ctx.localize(_parseDate(d['updatedAt']))),
+            updatedAt: Value(updatedAt),
           ),
         ]);
         n++;

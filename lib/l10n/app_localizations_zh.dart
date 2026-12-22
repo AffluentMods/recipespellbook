@@ -13986,4 +13986,324 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get recipeTitleMissing => '请先填写食谱标题';
+
+  @override
+  String get servingsFewer => '减少份量';
+
+  @override
+  String get servingsMore => '增加份量';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '做过$count次，最近一次是$date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => '烹饪记录';
+
+  @override
+  String get cookLogNote => '备注（可选）';
+
+  @override
+  String get cookLogNoteHint => '下次少放点盐';
+
+  @override
+  String get cookLogFinished => '请享用';
+
+  @override
+  String get cookLogFinishedBody => '已加入烹饪记录。有什么下次要记住的吗？';
+
+  @override
+  String get cookLogAdded => '已加入烹饪记录';
+
+  @override
+  String get cookLogDeleteConfirm => '要删除这条烹饪记录吗？';
+
+  @override
+  String cookLogDate(String date) {
+    return '烹饪日期：$date';
+  }
+
+  @override
+  String get morePhotosTitle => '更多照片';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return '第 $current 张，共 $total 张';
+  }
+
+  @override
+  String get videoLinkLabel => '视频链接';
+
+  @override
+  String get videoLinkInvalid => '这不是网页链接';
+
+  @override
+  String videoWatch(String site) {
+    return '在 $site 观看视频';
+  }
+
+  @override
+  String get videoOpenFailed => '无法打开视频';
+
+  @override
+  String get cookingReturn => '返回烹饪';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return '切换到$recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => '让计时器准时响起';
+
+  @override
+  String get exactAlarmBody => '手机休眠时，Android 可能会将计时器推迟几分钟。请在下一个屏幕上允许 Recipe Spellbook 使用闹钟和提醒，以便准时通知你。';
+
+  @override
+  String get exactAlarmAllow => '打开设置';
+
+  @override
+  String get cookModeVoiceHint => '正在聆听。请说“下一步”“返回”“停止”或“计时5分钟”';
+
+  @override
+  String get sessionEndedMessage => '请重新登录以继续同步。';
+
+  @override
+  String get signOutEverywhere => '在所有设备上退出登录';
+
+  @override
+  String get signOutEverywhereBody => '使用您账号的其他手机、平板和电脑都会退出登录。本设备保持登录。';
+
+  @override
+  String get signOutEverywhereDone => '您的其他设备均已退出登录。';
+
+  @override
+  String get signOutEverywhereFailed => '操作未成功。请检查网络连接后重试。';
+
+  @override
+  String get accountSwitchTitle => '这些食谱是谁的？';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本设备上有来自另一个账号的 $count 个食谱。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => '将这些食谱添加到此账号';
+
+  @override
+  String get accountSwitchAddDetail => '它们会成为您自己的食谱，并与您的其他设备同步。';
+
+  @override
+  String get accountSwitchSeparate => '分开保存';
+
+  @override
+  String get accountSwitchSeparateDetail => '您将在此设备上拥有自己的食谱库。不会删除任何内容：另一个账号重新登录后，其食谱会恢复显示。';
+
+  @override
+  String get syncStatusTitle => '同步状态';
+
+  @override
+  String get syncStatusDetail => '查看哪些内容已保存到云端，哪些还没有';
+
+  @override
+  String get syncStatusLast => '上次同步';
+
+  @override
+  String get syncStatusNever => '尚无';
+
+  @override
+  String get syncStatusAllGood => '所有内容都已保存到云端。';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync 已关闭。您的食谱仅保存在本设备上。';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 张照片未上传到云端',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => '无法同步';
+
+  @override
+  String get syncRefusedIntro => '这些内容目前仅保存在本设备上。其他内容会继续同步。';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return '内容过长：$field。缩短后即可同步。';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return '此处有问题：$field。请检查后重新保存食谱。';
+  }
+
+  @override
+  String get syncRefusedTooLarge => '此食谱过大，无法同步。请缩短或拆成两个。';
+
+  @override
+  String get syncRefusedOther => '服务器未接受此食谱。请打开检查后重新保存。';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 项内容（如购物项或计划餐食）未被接受',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => '自动备份';
+
+  @override
+  String get autoBackupDetail => '自动保存食谱和照片的完整副本';
+
+  @override
+  String get autoBackupHowOften => '频率';
+
+  @override
+  String get autoBackupDaily => '每天';
+
+  @override
+  String get autoBackupWeekly => '每周';
+
+  @override
+  String get autoBackupKeep => '保留的备份数量';
+
+  @override
+  String get autoBackupFolder => '文件夹';
+
+  @override
+  String get autoBackupInApp => '应用内';
+
+  @override
+  String get autoBackupInAppHint => '卸载应用后，应用内的备份会丢失。请不时分享一份，另存到其他地方。';
+
+  @override
+  String get autoBackupChooseFolder => '选择文件夹';
+
+  @override
+  String get autoBackupUseApp => '保存在应用内';
+
+  @override
+  String get autoBackupLast => '上次备份';
+
+  @override
+  String get autoBackupNow => '立即备份';
+
+  @override
+  String get autoBackupRunning => '正在备份...';
+
+  @override
+  String get autoBackupDone => '备份已保存。';
+
+  @override
+  String get autoBackupFailed => '无法保存备份。之前的备份仍然保留。';
+
+  @override
+  String get autoBackupNoSpace => '空间不足，无法备份。请释放空间后重试。';
+
+  @override
+  String get autoBackupNoFolder => '应用无法保存到此文件夹。请另选一个。';
+
+  @override
+  String get autoBackupList => '已保存的备份';
+
+  @override
+  String get autoBackupRestoreTitle => '恢复此备份？';
+
+  @override
+  String get autoBackupRestoreBody => '将添加此处缺少的食谱。此处较新的食谱保持不变。不会删除任何内容。';
+
+  @override
+  String get safetyCopiesTitle => '安全副本';
+
+  @override
+  String get safetyCopiesDetail => '回到更新、恢复或重置之前的状态';
+
+  @override
+  String get safetyCopiesEmpty => '还没有安全副本。应用会在更新、恢复或重置之前自动创建，并保留最近三份。';
+
+  @override
+  String get safetyCopyUpgrade => '应用更新前';
+
+  @override
+  String get safetyCopyRestore => '恢复前';
+
+  @override
+  String get safetyCopyReset => '删除本地数据前';
+
+  @override
+  String get safetyCopyGoBack => '回到副本前';
+
+  @override
+  String get safetyCopyUse => '回到此副本';
+
+  @override
+  String get safetyCopyUseTitle => '回到此副本？';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return '您的食谱将回到 $date 的状态。当前状态也会保留为副本，因此可以撤销。';
+  }
+
+  @override
+  String get safetyCopyUsed => '完成。您的食谱已恢复。';
+
+  @override
+  String get safetyCopyFailed => '无法使用此副本。未做任何更改。';
+
+  @override
+  String get trashRecipesHeading => '食谱';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return '要永久删除“$name”及其中的所有食谱吗？此操作无法撤销。';
+  }
+
+  @override
+  String get resetSaving => '正在先将所有内容保存到云端...';
+
+  @override
+  String get resetNotSaved => '未能将所有内容保存到云端。仅存于本设备的内容将会丢失。';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 张照片无法恢复。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => '本设备空间不足，因此未导入任何内容。请释放空间后重试。';
 }

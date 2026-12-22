@@ -40,7 +40,9 @@ import '../ui/screens/settings/home_screen_settings_screen.dart';
 import '../ui/screens/settings/ingredient_layout_settings_screen.dart';
 import '../ui/screens/settings/notification_settings_screen.dart';
 import '../ui/screens/settings/account_screen.dart';
+import '../ui/screens/settings/safety_copies_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
+import '../ui/screens/settings/sync_status_screen.dart';
 import '../ui/screens/community/community_screen.dart';
 import '../ui/screens/community/community_detail_screen.dart';
 import '../ui/screens/community/community_publish_screen.dart';
@@ -442,6 +444,16 @@ final router = GoRouter(
           path: '/settings/account',
           name: 'account',
           builder: (context, state) => const AccountScreen(),
+        ),
+        GoRoute(
+          path: syncStatusPath,
+          name: 'sync-status',
+          builder: (context, state) => const SyncStatusScreen(),
+        ),
+        GoRoute(
+          path: safetyCopiesPath,
+          name: 'safety-copies',
+          builder: (context, state) => const SafetyCopiesScreen(),
         ),
         GoRoute(
           path: '/settings/tags',

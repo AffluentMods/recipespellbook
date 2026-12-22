@@ -14173,4 +14173,329 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Licht of donker';
+
+  @override
+  String get recipeTitleMissing => 'Geef het recept eerst een titel';
+
+  @override
+  String get servingsFewer => 'Minder porties';
+
+  @override
+  String get servingsMore => 'Meer porties';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count keer gekookt, laatst op $date',
+      one: 'Eén keer gekookt, op $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Kooklogboek';
+
+  @override
+  String get cookLogNote => 'Notitie (optioneel)';
+
+  @override
+  String get cookLogNoteHint => 'Volgende keer minder zout';
+
+  @override
+  String get cookLogFinished => 'Eet smakelijk';
+
+  @override
+  String get cookLogFinishedBody => 'Dit staat nu in je kooklogboek. Iets om te onthouden voor de volgende keer?';
+
+  @override
+  String get cookLogAdded => 'Toegevoegd aan je kooklogboek';
+
+  @override
+  String get cookLogDeleteConfirm => 'Dit item uit het kooklogboek verwijderen?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Gekookt op $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'Meer foto\'s';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count van $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Foto $current van $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Videolink';
+
+  @override
+  String get videoLinkInvalid => 'Dit is geen weblink';
+
+  @override
+  String videoWatch(String site) {
+    return 'Bekijk de video op $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'De video kon niet worden geopend';
+
+  @override
+  String get cookingReturn => 'Terug naar koken';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Naar $recipe gaan';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Timers op tijd laten afgaan';
+
+  @override
+  String get exactAlarmBody => 'Als je telefoon slaapt, kan Android een timer enkele minuten vertragen. Sta op het volgende scherm wekkers en herinneringen toe voor Recipe Spellbook om op tijd een melding te krijgen.';
+
+  @override
+  String get exactAlarmAllow => 'Instellingen openen';
+
+  @override
+  String get cookModeVoiceHint => 'Ik luister. Zeg volgende, terug, stop of timer 5 minuten';
+
+  @override
+  String get sessionEndedMessage => 'Log opnieuw in om te blijven synchroniseren.';
+
+  @override
+  String get signOutEverywhere => 'Overal uitloggen';
+
+  @override
+  String get signOutEverywhereBody => 'Hiermee worden alle andere telefoons, tablets en computers met jouw account uitgelogd. Dit apparaat blijft ingelogd.';
+
+  @override
+  String get signOutEverywhereDone => 'Al je andere apparaten zijn uitgelogd.';
+
+  @override
+  String get signOutEverywhereFailed => 'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get accountSwitchTitle => 'Van wie zijn deze recepten?';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Op dit apparaat staan $count recepten van een ander account.',
+      one: 'Op dit apparaat staat 1 recept van een ander account.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => 'Deze recepten aan dit account toevoegen';
+
+  @override
+  String get accountSwitchAddDetail => 'Ze worden deel van je eigen recepten en synchroniseren met je andere apparaten.';
+
+  @override
+  String get accountSwitchSeparate => 'Apart houden';
+
+  @override
+  String get accountSwitchSeparateDetail => 'Je krijgt hier een eigen verzameling. Er wordt niets verwijderd: de andere recepten komen terug zodra dat account weer inlogt.';
+
+  @override
+  String get syncStatusTitle => 'Synchronisatiestatus';
+
+  @override
+  String get syncStatusDetail => 'Bekijk wat in de cloud staat en wat niet';
+
+  @override
+  String get syncStatusLast => 'Laatst gesynchroniseerd';
+
+  @override
+  String get syncStatusNever => 'Nog niet';
+
+  @override
+  String get syncStatusAllGood => 'Alles staat in de cloud.';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync staat uit. Je recepten staan alleen op dit apparaat.';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto\'s staan nog niet in de cloud',
+      one: '1 foto staat nog niet in de cloud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => 'Kon niet worden gesynchroniseerd';
+
+  @override
+  String get syncRefusedIntro => 'Deze staan voorlopig alleen op dit apparaat. De rest blijft synchroniseren.';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return 'Te lang: $field. Maak het korter, dan synchroniseert het wel.';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return 'Hier klopt iets niet: $field. Kijk het na en sla het recept opnieuw op.';
+  }
+
+  @override
+  String get syncRefusedTooLarge => 'Dit recept is te groot om te synchroniseren. Maak het korter of splits het in tweeën.';
+
+  @override
+  String get syncRefusedOther => 'De server heeft dit recept niet geaccepteerd. Open het, kijk het na en sla het opnieuw op.';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count andere items, zoals boodschappen of geplande maaltijden, zijn niet geaccepteerd',
+      one: '1 ander item, zoals een boodschap of een geplande maaltijd, is niet geaccepteerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => 'Automatische back-ups';
+
+  @override
+  String get autoBackupDetail => 'Een volledige kopie van je recepten en foto\'s, vanzelf bewaard';
+
+  @override
+  String get autoBackupHowOften => 'Hoe vaak';
+
+  @override
+  String get autoBackupDaily => 'Elke dag';
+
+  @override
+  String get autoBackupWeekly => 'Elke week';
+
+  @override
+  String get autoBackupKeep => 'Back-ups om te bewaren';
+
+  @override
+  String get autoBackupFolder => 'Map';
+
+  @override
+  String get autoBackupInApp => 'In de app';
+
+  @override
+  String get autoBackupInAppHint => 'Back-ups in de app gaan verloren als je de app verwijdert. Deel er af en toe een om die ergens anders te bewaren.';
+
+  @override
+  String get autoBackupChooseFolder => 'Kies een map';
+
+  @override
+  String get autoBackupUseApp => 'In de app bewaren';
+
+  @override
+  String get autoBackupLast => 'Laatste back-up';
+
+  @override
+  String get autoBackupNow => 'Nu een back-up maken';
+
+  @override
+  String get autoBackupRunning => 'Back-up maken...';
+
+  @override
+  String get autoBackupDone => 'Back-up opgeslagen.';
+
+  @override
+  String get autoBackupFailed => 'De back-up kon niet worden opgeslagen. Je oudere back-ups zijn er nog.';
+
+  @override
+  String get autoBackupNoSpace => 'Er is niet genoeg ruimte voor een back-up. Maak ruimte vrij en probeer het opnieuw.';
+
+  @override
+  String get autoBackupNoFolder => 'De app kan niet in deze map opslaan. Kies een andere.';
+
+  @override
+  String get autoBackupList => 'Opgeslagen back-ups';
+
+  @override
+  String get autoBackupRestoreTitle => 'Deze back-up terugzetten?';
+
+  @override
+  String get autoBackupRestoreBody => 'Recepten die hier ontbreken worden toegevoegd. Recepten die hier nieuwer zijn blijven zoals ze zijn. Er wordt niets verwijderd.';
+
+  @override
+  String get safetyCopiesTitle => 'Veiligheidskopieën';
+
+  @override
+  String get safetyCopiesDetail => 'Ga terug naar hoe het was voor een update, terugzetten of wissen';
+
+  @override
+  String get safetyCopiesEmpty => 'Nog geen veiligheidskopieën. De app maakt er zelf een voor een update, terugzetten of wissen, en bewaart de laatste drie.';
+
+  @override
+  String get safetyCopyUpgrade => 'Voor een app-update';
+
+  @override
+  String get safetyCopyRestore => 'Voor het terugzetten';
+
+  @override
+  String get safetyCopyReset => 'Voor het wissen van lokale gegevens';
+
+  @override
+  String get safetyCopyGoBack => 'Voor het teruggaan naar een kopie';
+
+  @override
+  String get safetyCopyUse => 'Teruggaan';
+
+  @override
+  String get safetyCopyUseTitle => 'Teruggaan naar deze kopie?';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return 'Je recepten worden weer zoals ze waren op $date. Hoe ze nu zijn wordt ook als kopie bewaard, dus je kunt dit ongedaan maken.';
+  }
+
+  @override
+  String get safetyCopyUsed => 'Klaar. Je recepten zijn terug.';
+
+  @override
+  String get safetyCopyFailed => 'Deze kopie kon niet worden gebruikt. Er is niets veranderd.';
+
+  @override
+  String get trashRecipesHeading => 'Recepten';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return '\"$name\" en alle recepten erin voorgoed verwijderen? Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String get resetSaving => 'Eerst alles in de cloud opslaan...';
+
+  @override
+  String get resetNotSaved => 'Niet alles kon in de cloud worden opgeslagen. Wat alleen op dit apparaat staat, zou verloren gaan.';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto\'s konden niet worden teruggezet.',
+      one: '1 foto kon niet worden teruggezet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => 'Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw.';
 }

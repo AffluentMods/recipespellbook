@@ -22,6 +22,9 @@ class _Server {
 
   /// Items with this name fail the whole push, like on an older server.
   String? badName;
+
+  /// An older server: an item that names its aisle fails the whole push.
+  bool refusesAisles = false;
   final clientTimes = <Object?>[];
 
   /// Items the server sends back with every shared-list push or pull.
@@ -46,6 +49,13 @@ class _Server {
           case '/v1/collab/push':
             final sent = jsonDecode(request.body) as Map<String, dynamic>;
             clientTimes.add(sent['clientTime']);
+            if (refusesAisles && (sent['items'] as List).any((i) => (i as Map).containsKey('category'))) {
+              return json({
+                'details': [
+                  {'path': 'items.0', 'message': 'Unrecognized key: "category"'},
+                ],
+              }, 400);
+            }
             final bad = (sent['items'] as List).indexWhere((i) => badName != null && (i as Map)['name'] == badName);
             if (bad >= 0) {
               return json({
@@ -195,6 +205,19 @@ void main() {
       expect(sent['quantity'], isNull);
       expect((await item('eggs')).shoppingCategoryId, 'produce');
       expect((await item('soap')).shoppingCategoryId, isNull);
+    }, () => server.client);
+  });
+
+  test('an older server that refuses aisles gets the items without them', () async {
+    await http.runWithClient(() async {
+      await shared(pushedAt: DateTime(2026, 2, 1));
+      await addItem('milk', 'Milk', updatedAt: DateTime.now());
+      await (db.update(db.shoppingListItems)..where((i) => i.id.equals('milk')))
+          .write(const ShoppingListItemsCompanion(shoppingCategoryId: Value('dairy')));
+      server.refusesAisles = true;
+      await CollabService.instance.syncNow();
+      expect(server.pushes.last.single['id'], 'milk');
+      expect(server.pushes.last.single.containsKey('category'), isFalse);
     }, () => server.client);
   });
 

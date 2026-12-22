@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:recipespellbook/providers/auth_provider.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/desktop_google_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
 
@@ -61,6 +62,8 @@ void main() {
     _keychain.clear();
     _broken = false;
     _installKeychain();
+    SharedPreferences.setMockInitialValues({});
+    AuthService.confirmAfter = Duration.zero;
     AuthService.instance.debugSetSession(null, null);
   });
 
@@ -82,6 +85,60 @@ void main() {
     expect(state.isSignedIn, isFalse);
     expect(_keychain.containsKey('auth_jwt'), isFalse);
     expect(_keychain.containsKey('auth_user'), isFalse);
+  });
+
+  test('a server in trouble that takes the token on the second try keeps it', () async {
+    _saveSession();
+    var calls = 0;
+    final state = await http.runWithClient(
+      AuthService.instance.initialize,
+      () => MockClient((_) async => calls++ == 0
+          ? http.Response('{"error":"Invalid token"}', 401)
+          : http.Response(jsonEncode({'user': _cook}), 200)),
+    );
+    expect(state.isSignedIn, isTrue);
+    expect(_keychain['auth_jwt'], 'jwt');
+  });
+
+  test('a session the server ended is said once at start, and again when it ends while the app runs', () async {
+    _saveSession();
+    await http.runWithClient(AuthService.instance.initialize, () => _server(401, body: '{}'));
+    expect(AuthService.instance.sessionJustEnded, isTrue);
+    final next = await http.runWithClient(AuthService.instance.initialize, () => _server(401, body: '{}'));
+    expect(next.isSignedIn, isFalse);
+    expect(AuthService.instance.sessionJustEnded, isFalse);
+
+    AuthService.instance.debugSetSession(const AuthUser(id: 'u1', email: 'cook@example.com'), 'jwt');
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(authProvider.notifier);
+    await http.runWithClient(() async {
+      await AuthService.instance.get('/v1/sync/pull');
+      for (var i = 0; i < 50 && AuthService.instance.isSignedIn; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }, () => _server(401, body: '{}'));
+    expect(AuthService.instance.isSignedIn, isFalse);
+    expect(container.read(authProvider).error, AuthError.sessionEnded);
+  });
+
+  test('signing out everywhere keeps this device signed in with the new token', () async {
+    AuthService.instance.debugSetSession(const AuthUser(id: 'u1', email: 'cook@example.com'), 'jwt');
+    final requests = <String>[];
+    await http.runWithClient(() async {
+      expect(await AuthService.instance.signOutEverywhere(), isTrue);
+    }, () => MockClient((r) async {
+          requests.add('${r.method} ${r.url.path}');
+          return http.Response('{"token":"jwt_new"}', 200);
+        }));
+    expect(requests, ['POST /v1/auth/sign-out-all']);
+    expect(AuthService.instance.currentJwt, 'jwt_new');
+    expect(_keychain['auth_jwt'], 'jwt_new');
+    // An older server does not know it.
+    await http.runWithClient(() async {
+      expect(await AuthService.instance.signOutEverywhere(), isFalse);
+    }, () => _server(404, body: '{"error":"Not found"}'));
+    expect(AuthService.instance.currentJwt, 'jwt_new');
   });
 
   test('a non-JSON 401 (proxy/WAF) keeps the saved session', () async {
@@ -208,7 +265,7 @@ void main() {
       await notifier.initialize();
     }, () => server);
 
-    expect(checks, 1);
+    expect(checks, 2, reason: 'a refusal is checked once more, whoever asks');
     final state = container.read(authProvider);
     expect((state.isLoading, state.isSignedIn), (false, false));
   });

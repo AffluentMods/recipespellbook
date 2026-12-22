@@ -63,7 +63,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Signs out every other device.
   Future<bool> signOutEverywhere() async {
     final done = await _service.signOutEverywhere();
-    if (done) state = state.copyWith(jwt: _service.currentJwt);
+    if (done) {
+      state = state.copyWith(jwt: _service.currentJwt);
+      // The server forgot every push token of the account, this one too.
+      if (supportsFirebaseMessaging) {
+        NotificationService.instance
+            .registerOnLogin(_service.currentJwt!)
+            .catchError((Object e) => debugPrint('[Auth] Push token: $e'));
+      }
+    }
     return done;
   }
 
@@ -172,6 +180,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(isLoading: false);
     }
   }
+
+  @visibleForTesting
+  Future<void> handleSignInResult(AuthState result) => _handleSignInResult(result);
 
   /// Core sign-in handler. Local data stays on the device whichever account
   /// signs in; the recipes of another account are only added to this one when

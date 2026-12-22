@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/ui/screens/settings/pantry_screen.dart';
+import 'package:recipespellbook/ui/screens/settings/safety_copies_screen.dart';
+import 'package:recipespellbook/ui/screens/settings/sync_status_screen.dart';
 import '../../../data/app_enums.dart';
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -304,6 +306,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: l10n.settingsImportSubtitle,
               chevron: false,
               onTap: () => _showImportOptions(context, ref),
+            ),
+          if (ref.watch(authProvider).isSignedIn && _m(l10n.syncStatusTitle, 'cloud sync photos'))
+            TouchRow(
+              icon: Icons.cloud_sync_outlined,
+              title: l10n.syncStatusTitle,
+              subtitle: l10n.syncStatusDetail,
+              onTap: () => _open(const SyncStatusScreen(), route: syncStatusPath),
+            ),
+          if (!kIsWeb && _m(l10n.safetyCopiesTitle, 'backup restore undo update'))
+            TouchRow(
+              icon: Icons.history_rounded,
+              title: l10n.safetyCopiesTitle,
+              subtitle: l10n.safetyCopiesDetail,
+              onTap: () => _open(const SafetyCopiesScreen(), route: safetyCopiesPath),
             ),
           if (_m(l10n.transferTitle, 'transfer move new device phone'))
             TouchRow(

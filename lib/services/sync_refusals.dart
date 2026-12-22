@@ -11,7 +11,8 @@ class SyncRefusal {
   final String id;
 
   /// A short code: `too_long:description`, `invalid:steps`, `too_large`,
-  /// `missing_cookbook`, `missing_list`, `invalid_date`.
+  /// `missing:title`, `too_many:steps`, `missing_cookbook`, `missing_list`,
+  /// `not_saved`.
   final String reason;
 
   /// How many syncs in a row refused it.
@@ -19,9 +20,9 @@ class SyncRefusal {
 
   const SyncRefusal({required this.entity, required this.id, required this.reason, this.times = 1});
 
-  /// The next sync puts a missing parent right by itself, so the first time
-  /// is nothing to tell anyone.
-  bool get visible => times > 1 || !reason.startsWith('missing_');
+  /// The next sync puts a missing parent right by itself, and most often a
+  /// row the server could not save, so the first time is nothing to tell.
+  bool get visible => times > 1 || !(reason.startsWith('missing_') || reason == 'not_saved');
 
   Map<String, dynamic> toJson() => {'entity': entity, 'id': id, 'reason': reason, 'times': times};
 

@@ -14018,4 +14018,324 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '밝게 또는 어둡게';
+
+  @override
+  String get recipeTitleMissing => '먼저 레시피 제목을 입력하세요';
+
+  @override
+  String get servingsFewer => '인분 줄이기';
+
+  @override
+  String get servingsMore => '인분 늘리기';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count번 요리함, 마지막은 $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => '요리 기록';
+
+  @override
+  String get cookLogNote => '메모 (선택)';
+
+  @override
+  String get cookLogNoteHint => '다음에는 소금을 덜 넣기';
+
+  @override
+  String get cookLogFinished => '맛있게 드세요';
+
+  @override
+  String get cookLogFinishedBody => '요리 기록에 추가했습니다. 다음을 위해 기억할 점이 있나요?';
+
+  @override
+  String get cookLogAdded => '요리 기록에 추가했습니다';
+
+  @override
+  String get cookLogDeleteConfirm => '이 기록을 삭제할까요?';
+
+  @override
+  String cookLogDate(String date) {
+    return '요리한 날: $date';
+  }
+
+  @override
+  String get morePhotosTitle => '사진 더 추가';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return '사진 $current / $total';
+  }
+
+  @override
+  String get videoLinkLabel => '동영상 링크';
+
+  @override
+  String get videoLinkInvalid => '웹 링크가 아닙니다';
+
+  @override
+  String videoWatch(String site) {
+    return '$site에서 동영상 보기';
+  }
+
+  @override
+  String get videoOpenFailed => '동영상을 열 수 없습니다';
+
+  @override
+  String get cookingReturn => '요리로 돌아가기';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return '$recipe(으)로 전환';
+  }
+
+  @override
+  String get exactAlarmTitle => '타이머가 제시간에 울리게 하기';
+
+  @override
+  String get exactAlarmBody => '휴대전화가 절전 상태이면 Android가 타이머 알림을 몇 분 늦출 수 있습니다. 다음 화면에서 Recipe Spellbook의 알람 및 리마인더를 허용하면 제시간에 알려 드립니다.';
+
+  @override
+  String get exactAlarmAllow => '설정 열기';
+
+  @override
+  String get cookModeVoiceHint => '듣고 있습니다. \"다음\", \"이전\", \"정지\", \"타이머 5분\"이라고 말하세요';
+
+  @override
+  String get sessionEndedMessage => '동기화를 계속하려면 다시 로그인하세요.';
+
+  @override
+  String get signOutEverywhere => '모든 기기에서 로그아웃';
+
+  @override
+  String get signOutEverywhereBody => '내 계정을 사용하는 다른 모든 휴대전화, 태블릿, 컴퓨터에서 로그아웃됩니다. 이 기기는 로그인된 상태로 유지됩니다.';
+
+  @override
+  String get signOutEverywhereDone => '다른 모든 기기에서 로그아웃했습니다.';
+
+  @override
+  String get signOutEverywhereFailed => '완료하지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get accountSwitchTitle => '누구의 레시피인가요?';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 기기에 다른 계정의 레시피가 $count개 있습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => '이 레시피를 이 계정에 추가';
+
+  @override
+  String get accountSwitchAddDetail => '내 레시피에 포함되고 다른 기기와 동기화됩니다.';
+
+  @override
+  String get accountSwitchSeparate => '따로 보관';
+
+  @override
+  String get accountSwitchSeparateDetail => '이 기기에 나만의 보관함이 만들어집니다. 아무것도 삭제되지 않으며, 다른 레시피는 해당 계정이 다시 로그인하면 돌아옵니다.';
+
+  @override
+  String get syncStatusTitle => '동기화 상태';
+
+  @override
+  String get syncStatusDetail => '클라우드에 저장된 항목과 저장되지 않은 항목 보기';
+
+  @override
+  String get syncStatusLast => '마지막 동기화';
+
+  @override
+  String get syncStatusNever => '아직 없음';
+
+  @override
+  String get syncStatusAllGood => '모든 항목이 클라우드에 저장되었습니다.';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync가 꺼져 있습니다. 레시피는 이 기기에만 있습니다.';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사진 $count장이 아직 클라우드에 없습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => '동기화하지 못한 항목';
+
+  @override
+  String get syncRefusedIntro => '이 항목은 지금은 이 기기에만 있습니다. 나머지는 계속 동기화됩니다.';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return '너무 깁니다: $field. 줄이면 동기화됩니다.';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return '문제가 있는 부분: $field. 확인한 후 레시피를 다시 저장하세요.';
+  }
+
+  @override
+  String get syncRefusedTooLarge => '이 레시피는 너무 커서 동기화할 수 없습니다. 줄이거나 둘로 나누세요.';
+
+  @override
+  String get syncRefusedOther => '서버가 이 레시피를 받지 않았습니다. 열어서 확인하고 다시 저장하세요.';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '쇼핑 항목이나 식단 같은 다른 항목 $count개가 거부되었습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => '자동 백업';
+
+  @override
+  String get autoBackupDetail => '레시피와 사진 전체를 자동으로 저장합니다';
+
+  @override
+  String get autoBackupHowOften => '빈도';
+
+  @override
+  String get autoBackupDaily => '매일';
+
+  @override
+  String get autoBackupWeekly => '매주';
+
+  @override
+  String get autoBackupKeep => '보관할 백업 수';
+
+  @override
+  String get autoBackupFolder => '폴더';
+
+  @override
+  String get autoBackupInApp => '앱 내부';
+
+  @override
+  String get autoBackupInAppHint => '앱 내부의 백업은 앱을 삭제하면 사라집니다. 가끔 공유해서 다른 곳에 보관하세요.';
+
+  @override
+  String get autoBackupChooseFolder => '폴더 선택';
+
+  @override
+  String get autoBackupUseApp => '앱 내부에 보관';
+
+  @override
+  String get autoBackupLast => '마지막 백업';
+
+  @override
+  String get autoBackupNow => '지금 백업';
+
+  @override
+  String get autoBackupRunning => '백업 중...';
+
+  @override
+  String get autoBackupDone => '백업을 저장했습니다.';
+
+  @override
+  String get autoBackupFailed => '백업을 저장하지 못했습니다. 이전 백업은 그대로 있습니다.';
+
+  @override
+  String get autoBackupNoSpace => '백업할 공간이 부족합니다. 공간을 확보한 후 다시 시도하세요.';
+
+  @override
+  String get autoBackupNoFolder => '이 폴더에는 저장할 수 없습니다. 다른 폴더를 선택하세요.';
+
+  @override
+  String get autoBackupList => '저장된 백업';
+
+  @override
+  String get autoBackupRestoreTitle => '이 백업을 복원할까요?';
+
+  @override
+  String get autoBackupRestoreBody => '여기에 없는 레시피가 추가됩니다. 여기에 있는 더 최신 레시피는 그대로 유지됩니다. 아무것도 삭제되지 않습니다.';
+
+  @override
+  String get safetyCopiesTitle => '안전 사본';
+
+  @override
+  String get safetyCopiesDetail => '업데이트, 복원 또는 초기화 이전 상태로 되돌립니다';
+
+  @override
+  String get safetyCopiesEmpty => '아직 안전 사본이 없습니다. 업데이트, 복원 또는 초기화 전에 앱이 자동으로 만들고 최근 3개를 보관합니다.';
+
+  @override
+  String get safetyCopyUpgrade => '앱 업데이트 전';
+
+  @override
+  String get safetyCopyRestore => '복원 전';
+
+  @override
+  String get safetyCopyReset => '로컬 데이터 삭제 전';
+
+  @override
+  String get safetyCopyGoBack => '사본으로 되돌리기 전';
+
+  @override
+  String get safetyCopyUse => '되돌리기';
+
+  @override
+  String get safetyCopyUseTitle => '이 사본으로 되돌릴까요?';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return '레시피가 $date 상태로 돌아갑니다. 현재 상태도 사본으로 보관되므로 되돌릴 수 있습니다.';
+  }
+
+  @override
+  String get safetyCopyUsed => '완료했습니다. 레시피가 돌아왔습니다.';
+
+  @override
+  String get safetyCopyFailed => '이 사본을 사용할 수 없습니다. 변경된 내용은 없습니다.';
+
+  @override
+  String get trashRecipesHeading => '레시피';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return '\"$name\" 및 안에 있는 모든 레시피를 완전히 삭제할까요? 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get resetSaving => '먼저 모든 항목을 클라우드에 저장하는 중...';
+
+  @override
+  String get resetNotSaved => '일부 항목을 클라우드에 저장하지 못했습니다. 이 기기에만 있는 내용은 사라집니다.';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사진 $count장을 복원하지 못했습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => '이 기기에 공간이 부족하여 아무것도 가져오지 않았습니다. 공간을 확보한 후 다시 시도하세요.';
 }

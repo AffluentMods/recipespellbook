@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../utils/avatar_url.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/subscription_provider.dart';
@@ -14,6 +15,7 @@ import '../../../services/sync_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/sync_health_tile.dart';
+import 'sync_status_screen.dart';
 import '../../widgets/auth_error_message.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
@@ -248,16 +250,6 @@ class _ProfileHeader extends ConsumerStatefulWidget {
 class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
   bool _uploadingAvatar = false;
 
-  /// Resolve an avatar URL: if it's a full URL (Google, etc.) use as-is.
-  /// If it's a server storage path, construct the API proxy URL.
-  String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) {
-      return avatarUrl;
-    }
-    const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
-  }
-
   Future<void> _pickAvatarFromLibrary() async {
     final l10n = AppLocalizations.of(context)!;
     if (_uploadingAvatar) return;
@@ -484,7 +476,7 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
                     : user.avatarUrl != null && user.avatarUrl!.isNotEmpty
                         ? ClipOval(
                             child: Image.network(
-                              _resolveAvatarUrl(user.avatarUrl!),
+                              resolveAvatarUrl(user.avatarUrl!),
                               width: size,
                               height: size,
                               fit: BoxFit.cover,
@@ -775,6 +767,11 @@ class _CloudSyncCardState extends ConsumerState<_CloudSyncCard> {
           ),
         // Shared cookbooks, shared lists and the pantry can fail on their own.
         if (!_syncing) const SyncHealthTiles(),
+        TouchRow(
+          title: l10n.syncStatusTitle,
+          subtitle: l10n.syncStatusDetail,
+          onTap: () => context.push(syncStatusPath),
+        ),
       ]),
     );
   }
@@ -1008,6 +1005,11 @@ class _SignOutRows extends ConsumerWidget {
           chevron: false,
           onTap: () => ref.read(authProvider.notifier).signOut(),
         ),
+        TouchRow(
+          title: l10n.signOutEverywhere,
+          chevron: false,
+          onTap: () => _signOutEverywhere(context, ref),
+        ),
         // Asks for DELETE to be typed first.
         TouchRow(
           title: l10n.deleteAccount,
@@ -1017,6 +1019,27 @@ class _SignOutRows extends ConsumerWidget {
         ),
       ]),
     );
+  }
+
+  Future<void> _signOutEverywhere(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.signOutEverywhere),
+        content: Text(l10n.signOutEverywhereBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.signOutEverywhere)),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    final done = await ref.read(authProvider.notifier).signOutEverywhere();
+    if (!context.mounted) return;
+    done
+        ? AppSnackbar.success(context, l10n.signOutEverywhereDone)
+        : AppSnackbar.error(context, l10n.signOutEverywhereFailed);
   }
 
   void _confirmDeleteAccount(BuildContext context, WidgetRef ref) {

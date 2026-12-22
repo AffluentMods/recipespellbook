@@ -14174,4 +14174,329 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => 'Light or dark';
+
+  @override
+  String get recipeTitleMissing => 'Give the recipe a title first';
+
+  @override
+  String get servingsFewer => 'Fewer servings';
+
+  @override
+  String get servingsMore => 'More servings';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cooked $count times, last on $date',
+      one: 'Cooked once, on $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => 'Cooking log';
+
+  @override
+  String get cookLogNote => 'Note (optional)';
+
+  @override
+  String get cookLogNoteHint => 'Less salt next time';
+
+  @override
+  String get cookLogFinished => 'Enjoy your meal';
+
+  @override
+  String get cookLogFinishedBody => 'This is now in your cooking log. Anything to remember for next time?';
+
+  @override
+  String get cookLogAdded => 'Added to your cooking log';
+
+  @override
+  String get cookLogDeleteConfirm => 'Delete this entry from the cooking log?';
+
+  @override
+  String cookLogDate(String date) {
+    return 'Cooked on $date';
+  }
+
+  @override
+  String get morePhotosTitle => 'More photos';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count of $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return 'Photo $current of $total';
+  }
+
+  @override
+  String get videoLinkLabel => 'Video link';
+
+  @override
+  String get videoLinkInvalid => 'This is not a web link';
+
+  @override
+  String videoWatch(String site) {
+    return 'Watch the video on $site';
+  }
+
+  @override
+  String get videoOpenFailed => 'The video could not be opened';
+
+  @override
+  String get cookingReturn => 'Back to cooking';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return 'Switch to $recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => 'Let timers ring on time';
+
+  @override
+  String get exactAlarmBody => 'When your phone sleeps, Android can hold back a timer by several minutes. Allow alarms and reminders for Recipe Spellbook on the next screen to be told on time.';
+
+  @override
+  String get exactAlarmAllow => 'Open settings';
+
+  @override
+  String get cookModeVoiceHint => 'Listening. Say next, back, stop, or timer 5 minutes';
+
+  @override
+  String get sessionEndedMessage => 'Please sign in again to keep syncing.';
+
+  @override
+  String get signOutEverywhere => 'Sign out everywhere';
+
+  @override
+  String get signOutEverywhereBody => 'This signs out every other phone, tablet and computer that uses your account. This device stays signed in.';
+
+  @override
+  String get signOutEverywhereDone => 'All your other devices are signed out.';
+
+  @override
+  String get signOutEverywhereFailed => 'That did not work. Check your connection and try again.';
+
+  @override
+  String get accountSwitchTitle => 'Whose recipes are these?';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'There are $count recipes from another account on this device.',
+      one: 'There is 1 recipe from another account on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => 'Add these recipes to this account';
+
+  @override
+  String get accountSwitchAddDetail => 'They become part of your own recipes and sync with your other devices.';
+
+  @override
+  String get accountSwitchSeparate => 'Keep them separate';
+
+  @override
+  String get accountSwitchSeparateDetail => 'You get a library of your own here. Nothing is deleted: the other recipes come back when their account signs in again.';
+
+  @override
+  String get syncStatusTitle => 'Sync status';
+
+  @override
+  String get syncStatusDetail => 'See what is saved in the cloud and what is not';
+
+  @override
+  String get syncStatusLast => 'Last synced';
+
+  @override
+  String get syncStatusNever => 'Not yet';
+
+  @override
+  String get syncStatusAllGood => 'Everything is saved in the cloud.';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync is off. Your recipes are only on this device.';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos are not in the cloud yet',
+      one: '1 photo is not in the cloud yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => 'Could not be synced';
+
+  @override
+  String get syncRefusedIntro => 'These are only on this device for now. Everything else keeps syncing.';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return 'Too long: $field. Shorten it and it will sync.';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return 'Something is not right here: $field. Check it and save the recipe again.';
+  }
+
+  @override
+  String get syncRefusedTooLarge => 'This recipe is too large to sync. Shorten it or split it in two.';
+
+  @override
+  String get syncRefusedOther => 'The server did not accept this recipe. Open it, check it and save it again.';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other items, like shopping items or planned meals, were not accepted',
+      one: '1 other item, like a shopping item or a planned meal, was not accepted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => 'Automatic backups';
+
+  @override
+  String get autoBackupDetail => 'A full copy of your recipes and photos, saved by itself';
+
+  @override
+  String get autoBackupHowOften => 'How often';
+
+  @override
+  String get autoBackupDaily => 'Every day';
+
+  @override
+  String get autoBackupWeekly => 'Every week';
+
+  @override
+  String get autoBackupKeep => 'Backups to keep';
+
+  @override
+  String get autoBackupFolder => 'Folder';
+
+  @override
+  String get autoBackupInApp => 'Inside the app';
+
+  @override
+  String get autoBackupInAppHint => 'Backups inside the app are lost when you uninstall it. Now and then, share one to keep it somewhere else.';
+
+  @override
+  String get autoBackupChooseFolder => 'Choose a folder';
+
+  @override
+  String get autoBackupUseApp => 'Keep them inside the app';
+
+  @override
+  String get autoBackupLast => 'Last backup';
+
+  @override
+  String get autoBackupNow => 'Back up now';
+
+  @override
+  String get autoBackupRunning => 'Backing up...';
+
+  @override
+  String get autoBackupDone => 'Backup saved.';
+
+  @override
+  String get autoBackupFailed => 'The backup could not be saved. Your older backups are still there.';
+
+  @override
+  String get autoBackupNoSpace => 'There is not enough space for a backup. Free some up and try again.';
+
+  @override
+  String get autoBackupNoFolder => 'The app cannot save to this folder. Choose another one.';
+
+  @override
+  String get autoBackupList => 'Saved backups';
+
+  @override
+  String get autoBackupRestoreTitle => 'Restore this backup?';
+
+  @override
+  String get autoBackupRestoreBody => 'Recipes that are missing here are added. Recipes that are newer here stay as they are. Nothing is deleted.';
+
+  @override
+  String get safetyCopiesTitle => 'Safety copies';
+
+  @override
+  String get safetyCopiesDetail => 'Go back to how things were before an update, a restore or a reset';
+
+  @override
+  String get safetyCopiesEmpty => 'No safety copies yet. The app makes one by itself before an update, a restore or a reset, and keeps the last three.';
+
+  @override
+  String get safetyCopyUpgrade => 'Before an app update';
+
+  @override
+  String get safetyCopyRestore => 'Before a restore';
+
+  @override
+  String get safetyCopyReset => 'Before local data was deleted';
+
+  @override
+  String get safetyCopyGoBack => 'Before going back to a copy';
+
+  @override
+  String get safetyCopyUse => 'Go back';
+
+  @override
+  String get safetyCopyUseTitle => 'Go back to this copy?';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return 'Your recipes go back to how they were on $date. How they are now is kept as a copy too, so you can undo this.';
+  }
+
+  @override
+  String get safetyCopyUsed => 'Done. Your recipes are back.';
+
+  @override
+  String get safetyCopyFailed => 'This copy could not be used. Nothing was changed.';
+
+  @override
+  String get trashRecipesHeading => 'Recipes';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return 'Delete \"$name\" and all recipes in it for good? This cannot be undone.';
+  }
+
+  @override
+  String get resetSaving => 'Saving everything to the cloud first...';
+
+  @override
+  String get resetNotSaved => 'Not everything could be saved to the cloud. What is only on this device would be lost.';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos could not be restored.',
+      one: '1 photo could not be restored.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => 'There is not enough space on this device, so nothing was imported. Free some up and try again.';
 }

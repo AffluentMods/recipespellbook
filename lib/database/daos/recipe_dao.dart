@@ -525,8 +525,8 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
         notes: Value(recipe.notes),
         nutritionJson: Value(recipe.nutritionJson),
         imageServerPath: Value(recipe.imageServerPath),
-        // The cooking log stays with the recipe that was cooked.
-        extrasJson: Value(RecipeExtras.parse(recipe.extrasJson).copyWith(cookLog: const []).encode()),
+        // The photos and the video come along; the copy was never cooked.
+        extrasJson: Value(RecipeExtras.parse(recipe.extrasJson).copyWith(cookLog: const [], removedCooks: const []).encode()),
         isFavorite: const Value(false),
         isPinned: const Value(false),
       ));

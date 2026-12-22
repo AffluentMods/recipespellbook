@@ -27,10 +27,18 @@ abstract final class RecipePhotos {
   }
 
   /// [incoming] as it is stored here. A photo whose file is on this device
-  /// keeps it, and one that has not reached the cloud yet stays.
+  /// keeps it, and one that has not reached the cloud yet stays. The cooking
+  /// logs are put together entry by entry: a recipe cooked on two devices
+  /// between syncs was cooked twice.
   static String? fromServer(String? incoming, String? here) {
     final theirs = RecipeExtras.parse(incoming);
-    final ours = {for (final p in RecipeExtras.parse(here).photos) p.id: p};
+    final mine = RecipeExtras.parse(here);
+    final ours = {for (final p in mine.photos) p.id: p};
+    final removed = {...theirs.removedCooks, ...mine.removedCooks};
+    final cooked = {
+      for (final e in [...mine.cookLog, ...theirs.cookLog])
+        if (!removed.contains(e.id)) e.id: e,
+    };
     final video = theirs.videoUrl;
     final photos = <RecipePhoto>[
       for (final p in theirs.photos)
@@ -42,9 +50,19 @@ abstract final class RecipePhotos {
     return theirs
         .copyWith(
           photos: photos,
+          cookLog: cooked.values.toList()..sort((a, b) => a.at.compareTo(b.at)),
+          removedCooks: removed.toList(),
           videoUrl: video != null && !RegExp(r'^https?://', caseSensitive: false).hasMatch(video) ? () => null : null,
         )
         .encode();
+  }
+
+  /// Whether the cooking log in [merged] says more than the server's
+  /// [incoming], so that the recipe has to go up again.
+  static bool logGoesUp(String? incoming, String? merged) {
+    Set<String> ids(RecipeExtras e) => {for (final c in e.cookLog) c.id, for (final id in e.removedCooks) '-$id'};
+    final theirs = ids(RecipeExtras.parse(incoming));
+    return !theirs.containsAll(ids(RecipeExtras.parse(merged)));
   }
 
   /// Whether [photo] still has to be uploaded: its file is here, no cloud copy.

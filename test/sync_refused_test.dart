@@ -130,6 +130,26 @@ void main() {
     expect(RecipeExtras.parse((await recipe('soup')).extrasJson).videoUrl, 'https://example.com/v');
   });
 
+  test('cooking logs of two devices are put together, and a deleted entry stays deleted', () async {
+    CookEntry entry(String id, int day) => CookEntry(id: id, at: DateTime.utc(2026, 1, day));
+    await addRecipe('soup', extras: RecipeExtras(cookLog: [entry('here', 2), entry('gone', 3)]).encode());
+    await db.customStatement("UPDATE recipes SET updated_at = 1767225600 WHERE id = 'soup'");
+    final theirs = RecipeExtras(cookLog: [entry('there', 1), entry('gone', 3)], removedCooks: const ['gone']).encode();
+    server.pushAnswer = (_) => {
+          'userDocs': <Object>[],
+          'recipes': [fromServer('soup', {'extrasJson': theirs})],
+          'stale': {'recipes': ['soup']},
+        };
+    await server.run(syncOk);
+    List<String> log(String? extras) => [for (final e in RecipeExtras.parse(extras).cookLog) e.id];
+    expect(log((await recipe('soup')).extrasJson), ['there', 'here']);
+    // What only this device had goes up.
+    server.pushAnswer = (_) => {};
+    await server.run(syncOk);
+    final sent = [for (final p in server.pushes) ?rowsOf(p, 'recipes')['soup']].last;
+    expect(log(sent['extrasJson'] as String?), ['there', 'here']);
+  });
+
   test('the first sync with a server that keeps extras sends them again, once', () async {
     await addRecipe('soup', extras: const RecipeExtras(videoUrl: 'https://example.com/v').encode());
     await server.run(syncOk); // older server
