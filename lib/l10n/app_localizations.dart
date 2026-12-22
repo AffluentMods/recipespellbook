@@ -24930,6 +24930,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is not enough space on this device, so nothing was imported. Free some up and try again.'**
   String get restoreDiskFull;
+
+  /// After a restore that found nothing new in the backup
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this backup is already here.'**
+  String get restoreAlreadyHere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -22,7 +22,7 @@ class SyncRefusal {
 
   /// The next sync puts a missing parent right by itself, and most often a
   /// row the server could not save, so the first time is nothing to tell.
-  bool get visible => times > 1 || !(reason.startsWith('missing_') || reason == 'not_saved');
+  bool get visible => times > 1 || !(reason.isEmpty || reason.startsWith('missing_') || reason == 'not_saved');
 
   Map<String, dynamic> toJson() => {'entity': entity, 'id': id, 'reason': reason, 'times': times};
 

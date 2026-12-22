@@ -5348,5 +5348,6 @@
   "resetSaving": "Najpierw zapisuję wszystko w chmurze...",
   "resetNotSaved": "Nie wszystko udało się zapisać w chmurze. To, co jest tylko na tym urządzeniu, zostałoby utracone.",
   "restorePhotosFailed": "{count, plural, =1{Nie udało się przywrócić 1 zdjęcia.} other{Nie udało się przywrócić {count} zdjęć.}}",
-  "restoreDiskFull": "Na tym urządzeniu jest za mało miejsca, więc nic nie zaimportowano. Zwolnij trochę i spróbuj ponownie."
+  "restoreDiskFull": "Na tym urządzeniu jest za mało miejsca, więc nic nie zaimportowano. Zwolnij trochę i spróbuj ponownie.",
+  "restoreAlreadyHere": "Wszystko z tej kopii zapasowej już tu jest."
 }

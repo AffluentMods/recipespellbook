@@ -124,8 +124,8 @@ void main() {
 
       expect((await phone.db.select(phone.db.mealPlans).getSingle()).recipeId, pieId);
       final apples = await (phone.db.select(phone.db.shoppingListItems)
-            ..where((t) => t.name.equals('Granny Smith apples') & t.listId.equals('list_default').not()))
-          .getSingle();
+            ..where((t) => t.name.equals('Granny Smith apples')))
+          .getSingle(); // and not a second time
       expect(apples.recipeId, pieId);
     });
 
@@ -148,7 +148,8 @@ void main() {
 
       final db = phone.db;
       final pie = await phone.recipeTitled('Deep-Dish Apple Pie');
-      final list = await (db.select(db.shoppingLists)..where((t) => t.id.equals('list_default').not())).getSingle();
+      // The list this phone starts with is empty, so it takes the items.
+      final list = await db.select(db.shoppingLists).getSingle();
       Future<Map<String, ShoppingListItem>> items() async =>
           {for (final i in await db.shoppingDao.getItemsForList(list.id)) i.name: i};
       final restored = await items();
@@ -181,7 +182,12 @@ void main() {
         final name = '${'Groceries '.padRight(length - 2, 'x')}\u{1F34E}';
         expect(name.length, length);
         await phone.db.shoppingDao.updateListName('list_default', name);
+        Future<void> put(String item) => phone.db.into(phone.db.shoppingListItems).insert(
+            ShoppingListItemsCompanion.insert(id: 'item_$item', listId: 'list_default', name: item));
+        await put('Milk');
         final data = throughFile(await phone.service.exportSelective(const ExportOptions(cookbooks: false, shoppingLists: true)));
+        await phone.db.delete(phone.db.shoppingListItems).go();
+        await put('Eggs');
 
         final result = await phone.service.importData(data);
         expect(result.success, isTrue, reason: '$length: ${result.message}');
@@ -392,21 +398,23 @@ void main() {
       expect((await db.select(db.recipes).get()).length, 10 * 12);
       expect((await db.select(db.ingredients).get()).length, 10 * 12 * 2);
       expect((await db.select(db.steps).get()).length, 10 * 12 * 2);
-      expect((await db.select(db.mealPlans).get()).length, 10);
-      expect((await db.select(db.shoppingLists).get()).length, 1 + 10);
+      // A meal and a list that are here already are not added again.
+      expect((await db.select(db.mealPlans).get()).length, 1);
+      expect((await db.select(db.shoppingLists).get()).length, 1 + 1);
     });
   });
 
-  group('a backup carries what the user sees and nothing from the trash', () {
-    test('a full backup leaves out binned recipes and keeps pins, dates, ratings and meal colours', () async {
+  group('a backup carries what the user has', () {
+    test('a full backup keeps binned recipes in the trash and keeps pins, dates, ratings and meal colours', () async {
       final zip = await phones.backupZip();
       final phone = phones('new_phone')..use();
 
       final result = await phone.service.importFromZipPath(zip);
       expect(result.success, isTrue, reason: result.message);
 
-      final everything = await phone.db.select(phone.db.recipes).get();
-      expect(everything.map((r) => r.title), isNot(contains('Burnt Experiment')));
+      expect(await phone.liveTitles(), isNot(contains('Burnt Experiment')));
+      final binned = await (phone.db.select(phone.db.recipes)..where((t) => t.deletedAt.isNotNull())).get();
+      expect(binned.map((r) => r.title), ['Burnt Experiment']);
       final pie = await phone.recipeTitled('Deep-Dish Apple Pie');
       expect(pie.isPinned, isTrue);
       expect(pie.createdAt, DateTime(2024, 3, 5, 18, 30));
@@ -641,6 +649,7 @@ void main() {
       })
         ..remove('id')
         ..remove('createdAt')
+        ..remove('updatedAt')
         ..remove('lastViewedAt');
     }
 

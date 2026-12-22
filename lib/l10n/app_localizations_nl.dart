@@ -14498,4 +14498,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get restoreDiskFull => 'Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw.';
+
+  @override
+  String get restoreAlreadyHere => 'Alles uit deze back-up staat hier al.';
 }

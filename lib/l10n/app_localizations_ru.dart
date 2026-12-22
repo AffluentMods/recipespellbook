@@ -14734,4 +14734,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get restoreDiskFull => 'На устройстве недостаточно места, поэтому ничего не импортировано. Освободите место и попробуйте ещё раз.';
+
+  @override
+  String get restoreAlreadyHere => 'Всё из этой резервной копии уже есть здесь.';
 }

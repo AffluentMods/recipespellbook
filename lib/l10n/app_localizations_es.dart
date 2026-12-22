@@ -14480,4 +14480,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restoreDiskFull => 'No hay espacio suficiente en este dispositivo, así que no se importó nada. Libera espacio e inténtalo de nuevo.';
+
+  @override
+  String get restoreAlreadyHere => 'Todo lo de esta copia de seguridad ya está aquí.';
 }

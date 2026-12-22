@@ -14306,4 +14306,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreDiskFull => '本设备空间不足，因此未导入任何内容。请释放空间后重试。';
+
+  @override
+  String get restoreAlreadyHere => '此备份中的所有内容均已存在。';
 }

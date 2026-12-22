@@ -5348,5 +5348,6 @@
   "resetSaving": "先にすべてをクラウドに保存しています...",
   "resetNotSaved": "すべてをクラウドに保存できませんでした。この端末にだけあるものは失われます。",
   "restorePhotosFailed": "{count, plural, other{写真 {count} 枚を復元できませんでした。}}",
-  "restoreDiskFull": "この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。"
+  "restoreDiskFull": "この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。",
+  "restoreAlreadyHere": "このバックアップの内容はすべて取り込み済みです。"
 }

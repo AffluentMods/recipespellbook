@@ -5348,5 +5348,6 @@
   "resetSaving": "Eerst alles in de cloud opslaan...",
   "resetNotSaved": "Niet alles kon in de cloud worden opgeslagen. Wat alleen op dit apparaat staat, zou verloren gaan.",
   "restorePhotosFailed": "{count, plural, =1{1 foto kon niet worden teruggezet.} other{{count} foto's konden niet worden teruggezet.}}",
-  "restoreDiskFull": "Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw."
+  "restoreDiskFull": "Er is niet genoeg ruimte op dit apparaat, dus er is niets geïmporteerd. Maak ruimte vrij en probeer het opnieuw.",
+  "restoreAlreadyHere": "Alles uit deze back-up staat hier al."
 }

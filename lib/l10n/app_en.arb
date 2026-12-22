@@ -9398,5 +9398,9 @@
   "restoreDiskFull": "There is not enough space on this device, so nothing was imported. Free some up and try again.",
   "@restoreDiskFull": {
     "description": "Shown when a restore stopped because the device is full"
+  },
+  "restoreAlreadyHere": "Everything in this backup is already here.",
+  "@restoreAlreadyHere": {
+    "description": "After a restore that found nothing new in the backup"
   }
 }

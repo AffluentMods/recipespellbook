@@ -5348,5 +5348,6 @@
   "resetSaving": "먼저 모든 항목을 클라우드에 저장하는 중...",
   "resetNotSaved": "일부 항목을 클라우드에 저장하지 못했습니다. 이 기기에만 있는 내용은 사라집니다.",
   "restorePhotosFailed": "{count, plural, other{사진 {count}장을 복원하지 못했습니다.}}",
-  "restoreDiskFull": "이 기기에 공간이 부족하여 아무것도 가져오지 않았습니다. 공간을 확보한 후 다시 시도하세요."
+  "restoreDiskFull": "이 기기에 공간이 부족하여 아무것도 가져오지 않았습니다. 공간을 확보한 후 다시 시도하세요.",
+  "restoreAlreadyHere": "이 백업의 모든 내용이 이미 있습니다."
 }

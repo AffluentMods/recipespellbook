@@ -14338,4 +14338,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get restoreDiskFull => '이 기기에 공간이 부족하여 아무것도 가져오지 않았습니다. 공간을 확보한 후 다시 시도하세요.';
+
+  @override
+  String get restoreAlreadyHere => '이 백업의 모든 내용이 이미 있습니다.';
 }

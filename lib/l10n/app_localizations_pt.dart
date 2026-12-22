@@ -14474,4 +14474,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreDiskFull => 'Não há espaço suficiente neste aparelho, então nada foi importado. Libere espaço e tente de novo.';
+
+  @override
+  String get restoreAlreadyHere => 'Tudo o que está neste backup já está aqui.';
 }

@@ -14310,4 +14310,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreDiskFull => 'この端末の空き容量が足りないため、何も取り込みませんでした。容量を空けて、もう一度お試しください。';
+
+  @override
+  String get restoreAlreadyHere => 'このバックアップの内容はすべて取り込み済みです。';
 }

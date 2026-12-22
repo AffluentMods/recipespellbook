@@ -4910,5 +4910,6 @@
   "resetSaving": "Erst wird alles in der Cloud gespeichert...",
   "resetNotSaved": "Nicht alles konnte in der Cloud gespeichert werden. Was nur auf diesem Gerät ist, ginge verloren.",
   "restorePhotosFailed": "{count, plural, =1{1 Foto konnte nicht wiederhergestellt werden.} other{{count} Fotos konnten nicht wiederhergestellt werden.}}",
-  "restoreDiskFull": "Auf diesem Gerät ist nicht genug Platz, deshalb wurde nichts importiert. Gib Speicher frei und versuche es noch einmal."
+  "restoreDiskFull": "Auf diesem Gerät ist nicht genug Platz, deshalb wurde nichts importiert. Gib Speicher frei und versuche es noch einmal.",
+  "restoreAlreadyHere": "Alles aus diesem Backup ist bereits vorhanden."
 }

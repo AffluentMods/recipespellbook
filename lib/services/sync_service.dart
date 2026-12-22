@@ -1535,7 +1535,9 @@ class SyncService {
     final db = _db!;
     final now = DateTime.now().add(const Duration(seconds: 1));
     for (final r in rejected) {
-      if (!r.reason.startsWith('missing_')) continue; // a retry would end the same
+      // A retry would end the same. A server that gives no reason only ever
+      // refuses for a missing parent.
+      if (r.reason.isNotEmpty && !r.reason.startsWith('missing_')) continue;
       final id = r.id;
       switch (r.entity) {
         case 'recipes':
@@ -2647,6 +2649,7 @@ class SyncService {
         }
       }
     });
+    if (editedShared.isNotEmpty) await CollabService.instance.markRecipesDirty(editedShared);
     return n;
   }
 
