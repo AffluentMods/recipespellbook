@@ -14442,4 +14442,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => 'Liens temporaires';
+
+  @override
+  String get familyLoadFailed => 'Impossible de charger votre famille. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get familyActionFailed => 'Cela n\'a pas fonctionné et rien n\'a changé. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name perd les livres de recettes et les listes partagés par la famille, et la famille perd les siens. Cette personne quitte aussi le garde-manger familial. Le code de la famille change : il lui faudra une nouvelle invitation pour revenir.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Vous perdez les livres de recettes et les listes que la famille partage avec vous, et elle perd les vôtres. Vous quittez aussi le garde-manger familial. Vos propres recettes restent chez vous. Pour revenir, il vous faudra une invitation.';
+
+  @override
+  String get familyDeleteEnds => 'Tout le monde est retiré. Les livres de recettes et les listes partagés entre vous et le garde-manger familial ne sont plus partagés, et le code de la famille cesse de fonctionner. Chacun garde ses propres recettes. Cette action est irréversible.';
 }

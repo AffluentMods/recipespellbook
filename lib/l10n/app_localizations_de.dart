@@ -14438,4 +14438,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => 'Einmal-Links';
+
+  @override
+  String get familyLoadFailed => 'Deine Familie konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get familyActionFailed => 'Das hat nicht geklappt, nichts wurde geändert. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name verliert die Kochbücher und Listen, die die Familie teilt, und die Familie verliert die von $name. Auch die gemeinsame Vorratskammer endet. Der Familiencode ändert sich, für eine Rückkehr ist eine neue Einladung nötig.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Du verlierst die Kochbücher und Listen, die die Familie mit dir teilt, und sie verliert deine. Auch die gemeinsame Vorratskammer endet für dich. Deine eigenen Rezepte behältst du. Für eine Rückkehr brauchst du eine Einladung.';
+
+  @override
+  String get familyDeleteEnds => 'Alle werden entfernt. Die gemeinsam genutzten Kochbücher und Listen und die gemeinsame Vorratskammer werden nicht mehr geteilt, und der Familiencode funktioniert nicht mehr. Alle behalten ihre eigenen Rezepte. Das lässt sich nicht rückgängig machen.';
 }

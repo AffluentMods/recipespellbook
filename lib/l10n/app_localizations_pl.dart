@@ -14690,4 +14690,21 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => 'Linki jednorazowe';
+
+  @override
+  String get familyLoadFailed => 'Nie udało się wczytać rodziny. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get familyActionFailed => 'Nie udało się i nic się nie zmieniło. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name straci książki kucharskie i listy udostępniane przez rodzinę, a rodzina straci te od tej osoby. Skończy się też wspólna spiżarnia. Kod rodziny się zmieni, więc do powrotu potrzebne będzie nowe zaproszenie.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Stracisz książki kucharskie i listy, które udostępnia ci rodzina, a ona straci twoje. Opuścisz też wspólną spiżarnię. Własne przepisy zostaną u ciebie. Aby wrócić, potrzebujesz zaproszenia.';
+
+  @override
+  String get familyDeleteEnds => 'Wszyscy zostaną usunięci. Wspólne książki kucharskie, listy i spiżarnia przestaną być udostępniane, a kod rodziny przestanie działać. Każdy zachowa własne przepisy. Tego nie można cofnąć.';
 }

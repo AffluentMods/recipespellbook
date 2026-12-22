@@ -5327,5 +5327,10 @@
   "myShareLinks": "Moje udostępnione linki",
   "myShareLinksEmpty": "Teraz nie ma aktywnych linków. Udostępnione linki pojawią się tutaj i możesz je wyłączyć.",
   "myShareLinksLive": "Linki na żywo",
-  "myShareLinksCopies": "Linki jednorazowe"
+  "myShareLinksCopies": "Linki jednorazowe",
+  "familyLoadFailed": "Nie udało się wczytać rodziny. Sprawdź połączenie i spróbuj ponownie.",
+  "familyActionFailed": "Nie udało się i nic się nie zmieniło. Sprawdź połączenie i spróbuj ponownie.",
+  "familyRemoveEnds": "{name} straci książki kucharskie i listy udostępniane przez rodzinę, a rodzina straci te od tej osoby. Skończy się też wspólna spiżarnia. Kod rodziny się zmieni, więc do powrotu potrzebne będzie nowe zaproszenie.",
+  "familyLeaveEnds": "Stracisz książki kucharskie i listy, które udostępnia ci rodzina, a ona straci twoje. Opuścisz też wspólną spiżarnię. Własne przepisy zostaną u ciebie. Aby wrócić, potrzebujesz zaproszenia.",
+  "familyDeleteEnds": "Wszyscy zostaną usunięci. Wspólne książki kucharskie, listy i spiżarnia przestaną być udostępniane, a kod rodziny przestanie działać. Każdy zachowa własne przepisy. Tego nie można cofnąć."
 }

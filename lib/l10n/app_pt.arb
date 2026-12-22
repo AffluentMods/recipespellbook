@@ -5327,5 +5327,10 @@
   "myShareLinks": "Meus links compartilhados",
   "myShareLinksEmpty": "Nenhum link ativo agora. Os links que você compartilha aparecem aqui para que possa desativá-los.",
   "myShareLinksLive": "Links ao vivo",
-  "myShareLinksCopies": "Links temporários"
+  "myShareLinksCopies": "Links temporários",
+  "familyLoadFailed": "Não foi possível carregar sua família. Verifique sua conexão e tente de novo.",
+  "familyActionFailed": "Não funcionou e nada mudou. Verifique sua conexão e tente de novo.",
+  "familyRemoveEnds": "{name} perde os livros de receitas e as listas que a família compartilha, e a família perde os dessa pessoa. Ela também sai da despensa da família. O código da família muda, então será preciso um novo convite para voltar.",
+  "familyLeaveEnds": "Você perde os livros de receitas e as listas que a família compartilha com você, e ela perde os seus. Você também sai da despensa da família. Suas próprias receitas ficam com você. Para voltar, precisa de um convite.",
+  "familyDeleteEnds": "Todos são removidos. Os livros de receitas e as listas que vocês compartilham entre si e a despensa da família deixam de ser compartilhados, e o código da família para de funcionar. Cada pessoa fica com as próprias receitas. Não dá para desfazer."
 }

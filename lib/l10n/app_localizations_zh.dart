@@ -14258,4 +14258,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => '一次性链接';
+
+  @override
+  String get familyLoadFailed => '无法加载你的家庭。请检查网络连接后重试。';
+
+  @override
+  String get familyActionFailed => '操作未成功，没有任何更改。请检查网络连接后重试。';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name 将失去家庭共享的食谱书和清单，家人也会失去对方共享的内容。对方还会退出家庭储藏室。家庭代码会更改，重新加入需要新的邀请。';
+  }
+
+  @override
+  String get familyLeaveEnds => '你将失去家庭与你共享的食谱书和清单，家人也会失去你共享的内容。你还会退出家庭储藏室。你自己的食谱会保留。重新加入需要邀请。';
+
+  @override
+  String get familyDeleteEnds => '所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。';
 }

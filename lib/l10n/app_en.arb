@@ -9346,5 +9346,30 @@
   "myShareLinksCopies": "One-time links",
   "@myShareLinksCopies": {
     "description": "Heading above one-time share links."
+  },
+  "familyLoadFailed": "Could not load your family. Check your connection and try again.",
+  "@familyLoadFailed": {
+    "description": "The family page could not find out whether there is a family."
+  },
+  "familyActionFailed": "That did not work and nothing changed. Check your connection and try again.",
+  "@familyActionFailed": {
+    "description": "Renaming, removing, leaving, deleting or a new code did not go through."
+  },
+  "familyRemoveEnds": "{name} loses the cookbooks and lists the family shares with them, and the family loses theirs. They leave the family pantry too. The family code changes, so they need a new invite to come back.",
+  "@familyRemoveEnds": {
+    "description": "What removing a person from the family ends. name: the person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyLeaveEnds": "You lose the cookbooks and lists the family shares with you, and they lose yours. You also leave the family pantry. Your own recipes stay with you. To come back you need an invite.",
+  "@familyLeaveEnds": {
+    "description": "What leaving the family ends."
+  },
+  "familyDeleteEnds": "Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.",
+  "@familyDeleteEnds": {
+    "description": "What deleting the family ends."
   }
 }

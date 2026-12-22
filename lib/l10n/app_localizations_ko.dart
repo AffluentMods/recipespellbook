@@ -14290,4 +14290,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => '일회용 링크';
+
+  @override
+  String get familyLoadFailed => '가족 정보를 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get familyActionFailed => '처리하지 못했으며 변경된 내용이 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name 님은 가족이 공유한 요리책과 목록을 볼 수 없게 되고, 가족도 $name 님의 것을 볼 수 없게 됩니다. 가족 팬트리에서도 빠집니다. 가족 코드가 바뀌므로 다시 들어오려면 새 초대가 필요합니다.';
+  }
+
+  @override
+  String get familyLeaveEnds => '가족이 공유한 요리책과 목록을 볼 수 없게 되고, 가족도 내 것을 볼 수 없게 됩니다. 가족 팬트리에서도 나갑니다. 내 레시피는 그대로 남습니다. 다시 들어오려면 초대가 필요합니다.';
+
+  @override
+  String get familyDeleteEnds => '모든 구성원이 제외됩니다. 서로 공유하던 요리책과 목록, 가족 팬트리이 더 이상 공유되지 않고 가족 코드도 작동을 멈춥니다. 각자의 레시피는 그대로 남습니다. 되돌릴 수 없습니다.';
 }

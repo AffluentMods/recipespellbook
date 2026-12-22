@@ -14454,4 +14454,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => 'One-time links';
+
+  @override
+  String get familyLoadFailed => 'Could not load your family. Check your connection and try again.';
+
+  @override
+  String get familyActionFailed => 'That did not work and nothing changed. Check your connection and try again.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name loses the cookbooks and lists the family shares with them, and the family loses theirs. They leave the family pantry too. The family code changes, so they need a new invite to come back.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'You lose the cookbooks and lists the family shares with you, and they lose yours. You also leave the family pantry. Your own recipes stay with you. To come back you need an invite.';
+
+  @override
+  String get familyDeleteEnds => 'Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.';
 }

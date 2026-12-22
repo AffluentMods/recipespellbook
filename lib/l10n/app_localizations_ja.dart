@@ -14262,4 +14262,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => '一時リンク';
+
+  @override
+  String get familyLoadFailed => 'ファミリーを読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get familyActionFailed => 'うまくいかず、何も変更されていません。接続を確認してもう一度お試しください。';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$nameさんはファミリーが共有しているレシピ本とリストを使えなくなり、ファミリーも$nameさんのものを使えなくなります。家族のパントリーからも外れます。ファミリーコードが変わるため、戻るには新しい招待が必要です。';
+  }
+
+  @override
+  String get familyLeaveEnds => 'ファミリーが共有しているレシピ本とリストを使えなくなり、ファミリーもあなたのものを使えなくなります。家族のパントリーからも外れます。自分のレシピは残ります。戻るには招待が必要です。';
+
+  @override
+  String get familyDeleteEnds => '全員が外れます。互いに共有しているレシピ本とリスト、家族のパントリーは共有されなくなり、ファミリーコードも使えなくなります。各自のレシピは残ります。この操作は取り消せません。';
 }

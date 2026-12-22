@@ -275,19 +275,26 @@ class FamilyService {
   //  FAMILY CRUD
   // ────────────────────────────────────
 
-  Future<FamilyInfo?> getFamily() async {
+  /// The family I am in, or null when there is none or it could not be
+  /// loaded. Where that matters, use [loadFamily].
+  Future<FamilyInfo?> getFamily() async => (await loadFamily()).family;
+
+  /// The family I am in. [failed]: it could not be loaded, so whether there
+  /// is one is not known; what was known before is kept.
+  Future<({FamilyInfo? family, bool failed})> loadFamily() async {
     try {
       final response = await _auth.get('/v1/family');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data['family'] != null) {
           _cachedFamily = FamilyInfo.fromJson(data['family']);
-          return _cachedFamily;
+        } else {
+          _cachedFamily = null;
         }
+        return (family: _cachedFamily, failed: false);
       }
     } catch (e) { debugPrint('[Family] getFamily: $e'); }
-    _cachedFamily = null;
-    return null;
+    return (family: _cachedFamily, failed: true);
   }
 
   /// Create a family owned by the current user. On failure [error] says why;
@@ -404,7 +411,13 @@ class FamilyService {
   Future<bool> removeMember(String targetUserId) async {
     try {
       final r = await _auth.delete('/v1/family/members/${Uri.encodeComponent(targetUserId)}');
-      if (r.statusCode == 200) { await getFamily(); return true; }
+      if (r.statusCode == 200) {
+        final codeBefore = _cachedFamily?.inviteCode;
+        final family = await getFamily();
+        // They know the family code. A newer server changes it by itself.
+        if (family != null && family.isOwner && family.inviteCode == codeBefore) await regenerateInviteCode();
+        return true;
+      }
     } catch (e) { debugPrint('[Family] remove: $e'); }
     return false;
   }

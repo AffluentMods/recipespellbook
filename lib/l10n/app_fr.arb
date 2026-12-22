@@ -4352,5 +4352,10 @@
   "myShareLinks": "Mes liens partagés",
   "myShareLinksEmpty": "Aucun lien actif pour le moment. Les liens que vous partagez s'affichent ici pour que vous puissiez les désactiver.",
   "myShareLinksLive": "Liens en direct",
-  "myShareLinksCopies": "Liens temporaires"
+  "myShareLinksCopies": "Liens temporaires",
+  "familyLoadFailed": "Impossible de charger votre famille. Vérifiez votre connexion et réessayez.",
+  "familyActionFailed": "Cela n'a pas fonctionné et rien n'a changé. Vérifiez votre connexion et réessayez.",
+  "familyRemoveEnds": "{name} perd les livres de recettes et les listes partagés par la famille, et la famille perd les siens. Cette personne quitte aussi le garde-manger familial. Le code de la famille change : il lui faudra une nouvelle invitation pour revenir.",
+  "familyLeaveEnds": "Vous perdez les livres de recettes et les listes que la famille partage avec vous, et elle perd les vôtres. Vous quittez aussi le garde-manger familial. Vos propres recettes restent chez vous. Pour revenir, il vous faudra une invitation.",
+  "familyDeleteEnds": "Tout le monde est retiré. Les livres de recettes et les listes partagés entre vous et le garde-manger familial ne sont plus partagés, et le code de la famille cesse de fonctionner. Chacun garde ses propres recettes. Cette action est irréversible."
 }

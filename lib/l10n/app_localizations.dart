@@ -24804,6 +24804,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One-time links'**
   String get myShareLinksCopies;
+
+  /// The family page could not find out whether there is a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your family. Check your connection and try again.'**
+  String get familyLoadFailed;
+
+  /// Renaming, removing, leaving, deleting or a new code did not go through.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work and nothing changed. Check your connection and try again.'**
+  String get familyActionFailed;
+
+  /// What removing a person from the family ends. name: the person.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} loses the cookbooks and lists the family shares with them, and the family loses theirs. They leave the family pantry too. The family code changes, so they need a new invite to come back.'**
+  String familyRemoveEnds(String name);
+
+  /// What leaving the family ends.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose the cookbooks and lists the family shares with you, and they lose yours. You also leave the family pantry. Your own recipes stay with you. To come back you need an invite.'**
+  String get familyLeaveEnds;
+
+  /// What deleting the family ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is removed. The cookbooks and lists you share with each other and the family pantry are no longer shared, and the family code stops working. Everyone keeps their own recipes. This cannot be undone.'**
+  String get familyDeleteEnds;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

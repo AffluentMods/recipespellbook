@@ -14447,4 +14447,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => 'Eenmalige links';
+
+  @override
+  String get familyLoadFailed => 'Je gezin kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get familyActionFailed => 'Dat is niet gelukt en er is niets veranderd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name verliest de kookboeken en lijsten die het gezin deelt, en het gezin verliest die van $name. Ook de gedeelde voorraadkast stopt. De gezinscode verandert, dus voor terugkeer is een nieuwe uitnodiging nodig.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Je verliest de kookboeken en lijsten die het gezin met je deelt, en zij verliezen die van jou. Ook de gedeelde voorraadkast stopt voor je. Je eigen recepten houd je. Om terug te komen heb je een uitnodiging nodig.';
+
+  @override
+  String get familyDeleteEnds => 'Iedereen wordt verwijderd. De kookboeken en lijsten die jullie met elkaar delen en de gedeelde voorraadkast worden niet meer gedeeld, en de gezinscode werkt niet meer. Iedereen houdt de eigen recepten. Dit kan niet ongedaan worden gemaakt.';
 }

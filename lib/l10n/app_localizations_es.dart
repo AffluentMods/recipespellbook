@@ -14432,4 +14432,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myShareLinksCopies => 'Enlaces temporales';
+
+  @override
+  String get familyLoadFailed => 'No se pudo cargar tu familia. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get familyActionFailed => 'No funcionó y no cambió nada. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name pierde los recetarios y las listas que comparte la familia, y la familia pierde los suyos. También deja la despensa familiar. El código de la familia cambia, así que necesitará una nueva invitación para volver.';
+  }
+
+  @override
+  String get familyLeaveEnds => 'Pierdes los recetarios y las listas que la familia comparte contigo, y ellos pierden los tuyos. También dejas la despensa familiar. Tus propias recetas se quedan contigo. Para volver necesitas una invitación.';
+
+  @override
+  String get familyDeleteEnds => 'Se quita a todos. Los recetarios y las listas que comparten entre ustedes y la despensa familiar dejan de compartirse, y el código de la familia deja de funcionar. Cada persona conserva sus propias recetas. No se puede deshacer.';
 }
