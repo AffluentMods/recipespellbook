@@ -30,6 +30,29 @@ class TranslateNotice extends StatelessWidget {
   }
 }
 
+/// The flag beside a language a recipe can be translated into. A picture and
+/// not an emoji, because Windows shows a flag emoji as two letters. The name
+/// is always next to it, so screen readers skip the flag.
+class LanguageFlag extends StatelessWidget {
+  final String? code;
+  final double width;
+
+  const LanguageFlag(this.code, {super.key, this.width = 30});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = translationLanguageForCode(code);
+    if (lang == null) return Icon(Icons.translate_rounded, size: width * 0.8);
+    return Image.asset(
+      'assets/images/flags/${lang.code}.png',
+      width: width,
+      height: width * 0.75,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+  }
+}
+
 /// Under the title of the list of languages: where the text goes, and for a
 /// recipe with notes whether they go along.
 class TranslateSheetOptions extends StatefulWidget {

@@ -128,6 +128,7 @@ flutter:
     - assets/images/
     - assets/images/default_recipes/
     - assets/images/themes/
+    - assets/images/flags/
     - assets/images/guides/
     # Fonts the opening screens and the recipe PDFs use, so nothing downloads them
     # (offline first launch and printing, no request to Google). SIL OFL, licenses beside them.
