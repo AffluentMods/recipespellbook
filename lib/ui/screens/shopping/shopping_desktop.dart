@@ -33,7 +33,6 @@ class _DesktopShoppingView extends ConsumerStatefulWidget {
   final ValueChanged<String> onItemChecked;
   final ValueChanged<String> onItemUnchecked;
   final Function(String, String, String) onCategoryChanged;
-  final VoidCallback onMappingsChanged;
   final Widget? banner;
 
   const _DesktopShoppingView({
@@ -55,7 +54,6 @@ class _DesktopShoppingView extends ConsumerStatefulWidget {
     required this.onItemChecked,
     required this.onItemUnchecked,
     required this.onCategoryChanged,
-    required this.onMappingsChanged,
     this.banner,
   });
 
@@ -75,6 +73,7 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
   }
 
   bool get _canEdit => CollabService.instance.canEdit(widget.listId);
+  bool get _canDelete => CollabService.instance.canDelete(widget.listId);
   bool get _canCheck => CollabService.instance.canCheck(widget.listId);
 
   void _toggle(ShoppingListItem item) {
@@ -88,7 +87,7 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
   }
 
   Future<void> _delete(ShoppingListItem item) async {
-    if (!_canEdit) return;
+    if (!_canDelete) return;
     final dao = ref.read(shoppingDaoProvider);
     await dao.deleteItem(item.id);
     if (!mounted) return;
@@ -126,6 +125,9 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
   List<ContextMenuItem> _itemMenu(ShoppingListItem item) {
     final l10n = AppLocalizations.of(context)!;
     final selection = ref.read(_shoppingSelectionProvider.notifier);
+    final favorites = ref.read(shoppingFavoritesProvider);
+    final favoriteId = FavoriteShoppingItem.idFor(item.name);
+    final favorite = ref.read(favoriteItemsProvider).valueOrNull?.where((f) => f.id == favoriteId).firstOrNull;
     return [
       if (_canCheck)
         ContextMenuItem(
@@ -141,11 +143,17 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
           onTap: () => selection.add(item.id),
         ),
         ContextMenuItem(
-          icon: Icons.delete_outline,
-          label: l10n.actionDelete,
-          isDestructive: true,
-          onTap: () => _delete(item),
+          icon: favorite == null ? Icons.star_outline_rounded : Icons.star_rounded,
+          label: favorite == null ? l10n.shoppingFavoriteAdd : l10n.shoppingFavoriteRemove,
+          onTap: () => favorite == null ? favorites.add(item) : favorites.remove(favorite.id),
         ),
+        if (_canDelete)
+          ContextMenuItem(
+            icon: Icons.delete_outline,
+            label: l10n.actionDelete,
+            isDestructive: true,
+            onTap: () => _delete(item),
+          ),
       ],
     ];
   }
@@ -188,6 +196,7 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(favoriteItemsProvider); // the row menus show a star
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final dao = ref.watch(shoppingDaoProvider);
@@ -254,7 +263,6 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
                             child: _DesktopQuickAdd(
                           listId: widget.listId,
                           userMappings: widget.userMappings,
-                          onMappingsChanged: widget.onMappingsChanged,
                             ),
                           ),
                         ),
@@ -291,9 +299,9 @@ class _DesktopShoppingViewState extends ConsumerState<_DesktopShoppingView> {
                                 },
                                 onToggle: _toggle,
                                 onEdit: _canEdit ? _edit : null,
-                                onDelete: _canEdit ? _delete : null,
+                                onDelete: _canDelete ? _delete : null,
                                 menuFor: _itemMenu,
-                                onClearChecked: _canEdit ? () => dao.deleteCheckedItems(widget.listId) : null,
+                                onClearChecked: _canDelete ? () => dao.deleteCheckedItems(widget.listId) : null,
                               ),
                             ),
                     ),
@@ -430,12 +438,12 @@ class _DesktopListsPane extends ConsumerWidget {
                       selectedIcon: sharedListCounts.containsKey(list.id)
                           ? Icons.people_rounded
                           : (list.isDefault ? Icons.star_rounded : Icons.format_list_bulleted_rounded),
-                      label: list.name,
+                      label: shownListName(AppLocalizations.of(context)!, list.id, list.name),
                       selected: list.id == currentListId,
                       trailing: (counts[list.id] ?? 0) > 0
                           ? RowCount(counts[list.id]!, emphasized: list.id == currentListId)
                           : null,
-                      onTap: () => onSelect(list.id, list.name),
+                      onTap: () => onSelect(list.id, shownListName(AppLocalizations.of(context)!, list.id, list.name)),
                       onSecondaryTap: (pos) => showAppContextMenu(context, pos, [
                         ContextMenuItem(
                           icon: Icons.edit_outlined,
@@ -445,7 +453,7 @@ class _DesktopListsPane extends ConsumerWidget {
                         ContextMenuItem(
                           icon: Icons.ios_share_rounded,
                           label: l10n.actionShare,
-                          onTap: () => onShare(list.id, list.name),
+                          onTap: () => onShare(list.id, shownListName(AppLocalizations.of(context)!, list.id, list.name)),
                         ),
                         if (!list.isDefault)
                           ContextMenuItem(
@@ -477,12 +485,10 @@ class _DesktopListsPane extends ConsumerWidget {
 class _DesktopQuickAdd extends ConsumerStatefulWidget {
   final String listId;
   final Map<String, String> userMappings;
-  final VoidCallback onMappingsChanged;
 
   const _DesktopQuickAdd({
     required this.listId,
     required this.userMappings,
-    required this.onMappingsChanged,
   });
 
   @override
@@ -510,21 +516,11 @@ class _DesktopQuickAddState extends ConsumerState<_DesktopQuickAdd> {
     final text = rawName.trim();
     if (text.isEmpty) return;
     if (!CollabService.instance.canEdit(widget.listId)) return;
-    final shoppingDao = ref.read(shoppingDaoProvider);
-    final mappingsDao = ref.read(userIngredientMappingsDaoProvider);
-    final normalized = normalizeIngredientName(text);
-    final categoryId = getShoppingCategory(text, userMappings: widget.userMappings);
-    await shoppingDao.insertItem(ShoppingListItemsCompanion.insert(
-      id: 'item_${DateTime.now().millisecondsSinceEpoch}',
-      listId: widget.listId,
-      name: text,
-      sortOrder: const drift.Value(0),
-      shoppingCategoryId: drift.Value(categoryId),
-    ));
-    if (!widget.userMappings.containsKey(normalized)) {
-      mappingsDao.setMapping(normalized, categoryId);
-      widget.onMappingsChanged();
-    }
+    await ref.read(shoppingDaoProvider).addLines(
+          listId: widget.listId,
+          lines: [ShoppingLine.typed(text)],
+          userMappings: widget.userMappings,
+        );
     if (!mounted) return;
     _controller.clear();
     _focus.requestFocus();
@@ -542,7 +538,7 @@ class _DesktopQuickAddState extends ConsumerState<_DesktopQuickAdd> {
         if (q.isEmpty) return const Iterable<String>.empty();
         final suggestions = IngredientSuggestionService.instance
             .search(q, limit: 7)
-            .map((r) => r.name)
+            .map((r) => withSuggestion(q, r.name))
             .where((n) => n.toLowerCase() != q.toLowerCase());
         // The typed text is always the first (default) option, so Enter adds
         // exactly what was typed; ↓ picks a suggestion instead.
@@ -575,7 +571,7 @@ class _DesktopQuickAddState extends ConsumerState<_DesktopQuickAdd> {
               enabledBorder: OutlineInputBorder(borderRadius: Radii.mdAll, borderSide: BorderSide(color: c.hairline)),
               focusedBorder: OutlineInputBorder(
                 borderRadius: Radii.mdAll,
-                borderSide: BorderSide(color: c.accent, width: 1.5),
+                borderSide: BorderSide(color: c.focusBorder, width: 1.5),
               ),
             ),
           ),
@@ -613,7 +609,7 @@ class _DesktopQuickAddState extends ConsumerState<_DesktopQuickAdd> {
                         ),
                         child: Row(
                           children: [
-                            Text(IngredientImages.getEmoji(option), style: const TextStyle(fontSize: 16)),
+                            Text(IngredientImages.getEmoji(foodInTyped(option)), style: const TextStyle(fontSize: 16)),
                             const SizedBox(width: Space.sm + 2),
                             Expanded(
                               child: Text(
@@ -677,19 +673,12 @@ class _DesktopItemsList extends ConsumerWidget {
     required this.onClearChecked,
   });
 
-  static const _aisleOrder = [
-    'produce', 'dairy', 'meat', 'seafood', 'bakery', 'deli', 'frozen',
-    'breakfast', 'canned', 'pasta', 'grains', 'baking', 'condiments',
-    'oil', 'spices', 'snacks', 'beverages', 'alcohol', 'baby',
-    'beauty', 'household', 'pet', 'international', 'other',
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final categories = ref.watch(shoppingCategoriesProvider).valueOrNull ?? const <ShoppingCategory>[];
-    final categoryNames = {for (final cat in categories) cat.id: cat.name};
+    final aisles = ShoppingAisles(categories);
     final recipes = ref.watch(allRecipesProvider).valueOrNull ?? const <Recipe>[];
     final recipeTitles = {for (final r in recipes) r.id: normalizeTitle(r.title).title};
     final selectedIds = ref.watch(_shoppingSelectionProvider);
@@ -700,7 +689,8 @@ class _DesktopItemsList extends ConsumerWidget {
       String key;
       if (groupMode == ShoppingGroupMode.section) {
         key = item.shoppingCategoryId ?? '';
-        if (key.isEmpty) key = getShoppingCategory(item.name, userMappings: userMappings);
+        if (key.isEmpty) key = shoppingAisleFor(item.name, userMappings: userMappings);
+        key = aisles.idOf(key);
       } else {
         key = item.recipeId ?? '';
       }
@@ -713,16 +703,14 @@ class _DesktopItemsList extends ConsumerWidget {
           if (b.isEmpty) return -1;
           return (recipeTitles[a] ?? '').compareTo(recipeTitles[b] ?? '');
         }
-        final ai = _aisleOrder.indexOf(a);
-        final bi = _aisleOrder.indexOf(b);
-        return (ai == -1 ? 999 : ai).compareTo(bi == -1 ? 999 : bi);
+        return aisles.compare(a, b);
       });
 
     String headerFor(String key) {
       if (groupMode == ShoppingGroupMode.recipe) {
         return key.isEmpty ? l10n.shoppingAddedManually : (recipeTitles[key] ?? l10n.shoppingAddedManually);
       }
-      return categoryNames[key] ?? getShoppingCategoryDisplayName(key);
+      return aisles.nameOf(key);
     }
 
     final order = <ShoppingListItem>[
@@ -760,7 +748,7 @@ class _DesktopItemsList extends ConsumerWidget {
         children: [
           for (final key in keys) ...[
             _GroupHeader(
-              emoji: groupMode == ShoppingGroupMode.section ? _categoryEmoji(key) : null,
+              emoji: groupMode == ShoppingGroupMode.section ? ShoppingAisles.emojiOf(key) : null,
               icon: groupMode == ShoppingGroupMode.recipe ? Icons.restaurant_menu_rounded : null,
               title: headerFor(key),
               count: groups[key]!.length,
@@ -909,7 +897,11 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
     final parsed = parseIngredient(item.name);
     final emoji = IngredientImages.getEmoji(parsed.name, unit: parsed.unit, amount: parsed.amount);
     final sources = ShoppingSourceTracker.getSourceBreakdown(item.note);
-    final sourceText = sources.map((s) => s.recipeName).where((n) => n.isNotEmpty).join(' · ');
+    final sourceText = sources
+        .map((s) => s.recipeId.isEmpty ? l10n.shoppingAddedManually : s.recipeName)
+        .where((n) => n.isNotEmpty)
+        .join(' · ');
+    final note = ShoppingSourceTracker.userNote(item.note);
 
     final bg = widget.selected
         ? c.selectedFill
@@ -937,27 +929,31 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
             child: Row(
               children: [
                 // Check-off control (round) — distinct from selection (square).
-                Tooltip(
-                  message: done ? l10n.shoppingUncheck : l10n.shoppingMarkBought,
-                  waitDuration: const Duration(milliseconds: 700),
-                  child: InkResponse(
-                    onTap: widget.onToggle,
-                    radius: 16,
-                    child: Padding(
-                      padding: const EdgeInsets.all(Space.xs + 2),
-                      child: AnimatedContainer(
-                        duration: Motion.fast,
-                        width: 19,
-                        height: 19,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: done ? c.accent : Colors.transparent,
-                          border: Border.all(
-                            color: done ? c.accent : c.textPrimary.withValues(alpha: 0.35),
-                            width: 1.5,
+                Semantics(
+                  container: true,
+                  checked: done,
+                  child: Tooltip(
+                    message: done ? l10n.shoppingUncheck : l10n.shoppingMarkBought,
+                    waitDuration: const Duration(milliseconds: 700),
+                    child: InkResponse(
+                      onTap: widget.onToggle,
+                      radius: 16,
+                      child: Padding(
+                        padding: const EdgeInsets.all(Space.xs + 2),
+                        child: AnimatedContainer(
+                          duration: Motion.fast,
+                          width: 19,
+                          height: 19,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: done ? c.accent : Colors.transparent,
+                            border: Border.all(
+                              color: done ? c.accent : c.textPrimary.withValues(alpha: 0.35),
+                              width: 1.5,
+                            ),
                           ),
+                          child: done ? Icon(Icons.check_rounded, size: 13, color: c.onAccent) : null,
                         ),
-                        child: done ? Icon(Icons.check_rounded, size: 13, color: c.onAccent) : null,
                       ),
                     ),
                   ),
@@ -965,10 +961,13 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
                 if (widget.selecting)
                   Padding(
                     padding: const EdgeInsets.only(right: Space.xs),
-                    child: Icon(
-                      widget.selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                      size: 18,
-                      color: widget.selected ? c.accentText : c.textTertiary,
+                    child: Semantics(
+                      selected: widget.selected,
+                      child: Icon(
+                        widget.selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                        size: 18,
+                        color: widget.selected ? c.accentText : c.textTertiary,
+                      ),
                     ),
                   ),
                 SizedBox(width: 26, child: Text(emoji, style: const TextStyle(fontSize: 17))),
@@ -989,6 +988,13 @@ class _DesktopItemRowState extends State<_DesktopItemRow> {
                           decorationColor: c.textTertiary,
                         ),
                       ),
+                      if (note != null)
+                        Text(
+                          note,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: c.textSecondary),
+                        ),
                       if (sourceText.isNotEmpty && !done)
                         Text(
                           sourceText,

@@ -58,10 +58,10 @@
     button.addEventListener('click', async () => {
       button.disabled = true;
       try {
-        const sent = await tabs.sendToApp(tab, page);
+        const sent = await tabs.sendToApp(tab, page, (text) => navigator.clipboard.writeText(text));
         if (sent) {
           button.hidden = true;
-          show('sent');
+          show(sent === 'copied' ? 'copied' : 'sent');
         } else {
           button.disabled = false;
         }

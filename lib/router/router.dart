@@ -40,7 +40,12 @@ import '../ui/screens/settings/home_screen_settings_screen.dart';
 import '../ui/screens/settings/ingredient_layout_settings_screen.dart';
 import '../ui/screens/settings/notification_settings_screen.dart';
 import '../ui/screens/settings/account_screen.dart';
+import '../ui/screens/settings/blocked_people_screen.dart';
+import '../ui/screens/settings/shared_links_screen.dart';
+import '../ui/screens/settings/auto_backup_screen.dart';
+import '../ui/screens/settings/safety_copies_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
+import '../ui/screens/settings/sync_status_screen.dart';
 import '../ui/screens/community/community_screen.dart';
 import '../ui/screens/community/community_detail_screen.dart';
 import '../ui/screens/community/community_publish_screen.dart';
@@ -266,7 +271,7 @@ final router = GoRouter(
               cookbookId: extra?['cookbookId'] ?? 'starter',
               courseId: extra?['courseId'],
               categoryId: extra?['categoryId'],
-              title: extra?['title'] ?? 'Recipes',
+              title: extra?['title'] ?? AppLocalizations.of(context)!.recipesTitle,
             );
           },
         ),
@@ -442,6 +447,31 @@ final router = GoRouter(
           path: '/settings/account',
           name: 'account',
           builder: (context, state) => const AccountScreen(),
+        ),
+        GoRoute(
+          path: '/settings/account/blocked',
+          name: 'blocked-people',
+          builder: (context, state) => const BlockedPeopleScreen(),
+        ),
+        GoRoute(
+          path: '/settings/account/links',
+          name: 'shared-links',
+          builder: (context, state) => const SharedLinksScreen(),
+        ),
+        GoRoute(
+          path: syncStatusPath,
+          name: 'sync-status',
+          builder: (context, state) => const SyncStatusScreen(),
+        ),
+        GoRoute(
+          path: autoBackupPath,
+          name: 'automatic-backups',
+          builder: (context, state) => const AutoBackupScreen(),
+        ),
+        GoRoute(
+          path: safetyCopiesPath,
+          name: 'safety-copies',
+          builder: (context, state) => const SafetyCopiesScreen(),
         ),
         GoRoute(
           path: '/settings/tags',

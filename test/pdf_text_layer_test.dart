@@ -44,7 +44,17 @@ void main() {
     expect(layer.pages.first.split('\n'), recipe);
     expect(layer.pages.last.split('\n'), ['Notes', 'Keeps three days.']);
     expect(layer.usable, isTrue);
-    expect(layer.pageStartLines, [0, recipe.length + 1]);
+    expect(layer.text.split('\n').where((line) => line == pdfPageBreak), hasLength(1));
+    // Where the lines stand on the page, as parts of its size.
+    expect(layer.boxes.first, isNotEmpty);
+    for (final (left, top, right, bottom) in layer.boxes.expand((page) => page)) {
+      expect(left, inInclusiveRange(0, 1));
+      expect(right, greaterThan(left));
+      expect(bottom, greaterThan(top));
+      expect(bottom, lessThanOrEqualTo(1));
+    }
+    // The text is at the top of the page.
+    expect(layer.boxes.first.first.$2, lessThan(0.3));
   });
 
   test('an embedded font with accents and Cyrillic reads back exactly', () async {

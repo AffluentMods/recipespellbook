@@ -6,10 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/localized_units.dart';
 import '../database/database.dart';
-import 'auth_service.dart';
 import 'collab_service.dart';
 import 'community_service.dart';
+import 'google_web_translator.dart';
+import 'translation_original.dart';
 
 /// A language that recipes can be translated into.
 class TranslationLanguage {
@@ -86,6 +88,10 @@ class TranslatedRecipe {
   final List<Step> steps;
   final DateTime translatedAt;
 
+  /// Whether the notes of the recipe were sent along. Without, [notes] holds
+  /// them as the user wrote them.
+  final bool notesIncluded;
+
   const TranslatedRecipe({
     required this.recipeId,
     required this.sourceLang,
@@ -97,6 +103,7 @@ class TranslatedRecipe {
     required this.ingredients,
     required this.steps,
     required this.translatedAt,
+    this.notesIncluded = false,
   });
 
   /// Return a copy of [original] with translated title, description, and notes.
@@ -107,7 +114,7 @@ class TranslatedRecipe {
       );
 }
 
-/// Thrown when both the backend proxy and fallback translator fail.
+/// Thrown when the translator does not answer or answers something else.
 class RecipeTranslationException implements Exception {
   final String message;
   const RecipeTranslationException(this.message);
@@ -119,13 +126,11 @@ class RecipeTranslationException implements Exception {
 /// Detects recipe language offline and translates full recipes on demand.
 ///
 /// Strategy:
-/// 1. Try the app backend (`POST /v1/translate`) when signed in. If the server
-///    does not expose the route yet (404/405/501), remember that for this
-///    session and fall through immediately.
-/// 2. Fall back to Google Translate's public web endpoint
-///    (`translate.googleapis.com/translate_a/single`), batching recipe strings
-///    into 1-3 requests with sentinel separators.
-/// 3. Cache translations in memory (and persist recent ones in
+/// 1. Google Translate's public web endpoint, with the strings of a recipe
+///    batched into as few requests as they fit (see [GoogleWebTranslator]).
+///    Units the app has its own words for are never sent, and the notes of a
+///    recipe only when the user asks for it.
+/// 2. Cache translations in memory (and persist recent ones in
 ///    SharedPreferences keyed by recipe content fingerprint) so toggling
 ///    between Original and Translated is instant and offline.
 class RecipeTranslationService {
@@ -134,15 +139,10 @@ class RecipeTranslationService {
 
   static const _maxMemoryEntries = 50;
   static const _maxDiskEntries = 20;
-  static const _prefsKey = 'recipe_translations_cache_v1';
-  static const _requestTimeout = Duration(seconds: 15);
-  static const _maxChunkChars = 3200;
-  static const _sepToken = '[[[RSB_SEP]]]';
-  static final _sepRegex = RegExp(r'\s*\[\[\[\s*RSB_SEP\s*\]\]\]\s*', caseSensitive: false);
+  static const _prefsKey = 'recipe_translations_cache_v2';
 
   final LinkedHashMap<String, TranslatedRecipe> _memoryCache = LinkedHashMap();
   final LinkedHashMap<String, CommunityRecipe> _communityMemoryCache = LinkedHashMap();
-  bool _backendUnavailable = false;
   int _cacheGeneration = 0;
 
   /// Optional test hook to override HTTP calls.
@@ -156,10 +156,9 @@ class RecipeTranslationService {
     _cacheGeneration++;
     _memoryCache.clear();
     _communityMemoryCache.clear();
-    _backendUnavailable = false;
   }
 
-  /// Reset caches and backend-availability flag for tests.
+  /// Reset caches for tests.
   @visibleForTesting
   void resetForTesting() {
     clearCache();
@@ -464,6 +463,7 @@ class RecipeTranslationService {
                 ),
       ],
       translatedAt: cached.translatedAt,
+      notesIncluded: cached.notesIncluded,
     );
   }
 
@@ -474,10 +474,11 @@ class RecipeTranslationService {
     required List<Ingredient> ingredients,
     required List<Step> steps,
     required String targetLang,
+    bool includeNotes = false,
   }) async {
     final normTarget = normalizeLanguageCode(targetLang) ?? targetLang;
     final fp = fingerprintFor(recipe, ingredients, steps);
-    final key = _cacheKey(recipe.id, normTarget, fp);
+    final key = _cacheKey(recipe.id, normTarget, fp, includeNotes);
 
     final mem = _memoryCache[key];
     if (mem != null) {
@@ -493,20 +494,22 @@ class RecipeTranslationService {
   }
 
   /// Translate [recipe], [ingredients], and [steps] into [targetLang].
-  /// Uses the cache unless [forceRefresh] is true.
+  /// Uses the cache unless [forceRefresh] is true. The notes, which are the
+  /// user's own, stay as they are without [includeNotes].
   Future<TranslatedRecipe> translateRecipe({
     required Recipe recipe,
     required List<Ingredient> ingredients,
     required List<Step> steps,
     required String targetLang,
     String? sourceLang,
+    bool includeNotes = false,
     bool forceRefresh = false,
   }) async {
     final gen = _cacheGeneration;
     final normTarget = normalizeLanguageCode(targetLang) ?? targetLang;
     final normSource = normalizeLanguageCode(sourceLang);
     final fp = fingerprintFor(recipe, ingredients, steps);
-    final key = _cacheKey(recipe.id, normTarget, fp);
+    final key = _cacheKey(recipe.id, normTarget, fp, includeNotes);
 
     if (!forceRefresh) {
       final cached = await getCached(
@@ -514,6 +517,7 @@ class RecipeTranslationService {
         ingredients: ingredients,
         steps: steps,
         targetLang: normTarget,
+        includeNotes: includeNotes,
       );
       if (cached != null) return cached;
     }
@@ -530,7 +534,7 @@ class RecipeTranslationService {
     final descIdx = (recipe.description != null && recipe.description!.trim().isNotEmpty)
         ? addSlot(recipe.description!)
         : null;
-    final notesIdx = (recipe.notes != null && recipe.notes!.trim().isNotEmpty)
+    final notesIdx = (includeNotes && recipe.notes != null && recipe.notes!.trim().isNotEmpty)
         ? addSlot(recipe.notes!)
         : null;
 
@@ -538,7 +542,7 @@ class RecipeTranslationService {
     for (final ing in ingredients) {
       final isHeader = ing.notes == '__header__';
       final nameIdx = ing.name.trim().isNotEmpty ? addSlot(ing.name) : null;
-      final unitIdx = (!isHeader && ing.unit != null && ing.unit!.trim().isNotEmpty)
+      final unitIdx = (!isHeader && _isTranslatableUnit(ing.unit))
           ? addSlot(ing.unit!)
           : null;
       final noteIdx = (!isHeader && ing.notes != null && ing.notes!.trim().isNotEmpty)
@@ -595,6 +599,7 @@ class RecipeTranslationService {
       ingredients: translatedIngredients,
       steps: translatedSteps,
       translatedAt: DateTime.now(),
+      notesIncluded: includeNotes,
     );
 
     if (_cacheGeneration == gen) {
@@ -606,7 +611,8 @@ class RecipeTranslationService {
 
   /// Overwrite [recipe] and its ingredients/steps in the local database with
   /// [translated], preserving amounts, durations, photos, links, tags, and
-  /// section-header sentinels.
+  /// section-header sentinels. The text it had is kept (see
+  /// [TranslationOriginal]).
   ///
   /// Returns false without writing if the recipe in the database was modified
   /// or deleted since [translated] was produced (fingerprint mismatch).
@@ -631,6 +637,7 @@ class RecipeTranslationService {
           title: Value(translated.title),
           description: Value(translated.description),
           notes: Value(translated.notes),
+          extrasJson: Value(TranslationOriginal.keep(current, currentIngs, currentSteps)),
           updatedAt: Value(DateTime.now()),
         ),
       );
@@ -756,7 +763,7 @@ class RecipeTranslationService {
     for (final ing in recipe.ingredients) {
       final isHeader = ing.notes == '__header__';
       final nameIdx = ing.name.trim().isNotEmpty ? addSlot(ing.name) : null;
-      final unitIdx = (!isHeader && ing.unit != null && ing.unit!.trim().isNotEmpty)
+      final unitIdx = (!isHeader && _isTranslatableUnit(ing.unit))
           ? addSlot(ing.unit!)
           : null;
       final noteIdx = (!isHeader && ing.notes != null && ing.notes!.trim().isNotEmpty)
@@ -865,9 +872,10 @@ class RecipeTranslationService {
     }
   }
 
-  // ════════════════════════════════════════════════════════════════
-  //  ENGINES: 1. BACKEND /v1/translate  ->  2. GOOGLE GTX FALLBACK
-  // ════════════════════════════════════════════════════════════════
+  /// Whether [unit] has to be translated: one the app knows is shown in the
+  /// user's language anyway, and only read as a measure the way it is written.
+  static bool _isTranslatableUnit(String? unit) =>
+      unit != null && unit.trim().isNotEmpty && !LocalizedUnits.isKnown(unit);
 
   Future<List<String>> _translateBatch(
     List<String> texts, {
@@ -875,166 +883,20 @@ class RecipeTranslationService {
     String? sourceLang,
   }) async {
     if (texts.isEmpty) return const [];
-
-    // Engine 1: Backend proxy (/v1/translate) when signed in and available.
-    if (!_backendUnavailable && AuthService.instance.isSignedIn) {
-      final fromBackend = await _tryBackendTranslate(
-        texts,
-        targetLang: targetLang,
-        sourceLang: sourceLang,
-      );
-      if (fromBackend != null) return fromBackend;
-    }
-
-    // Engine 2: Free Google Translate web endpoint (chunked with separator).
-    return _translateViaGoogleWeb(
-      texts,
-      targetLang: targetLang,
-      sourceLang: sourceLang,
-    );
-  }
-
-  Future<List<String>?> _tryBackendTranslate(
-    List<String> texts, {
-    required String targetLang,
-    String? sourceLang,
-  }) async {
-    try {
-      final resp = await AuthService.instance.post(
-        '/v1/translate',
-        {
-          'source': sourceLang ?? 'auto',
-          'target': targetLang,
-          'texts': texts,
-        },
-        timeout: _requestTimeout,
-      );
-      if (resp.statusCode == 200) {
-        final decoded = jsonDecode(resp.body);
-        if (decoded is Map && decoded['translations'] is List) {
-          final list = (decoded['translations'] as List)
-              .map((e) => e?.toString() ?? '')
-              .toList();
-          if (list.length == texts.length) return list;
-        }
-      } else if (resp.statusCode == 404 ||
-          resp.statusCode == 405 ||
-          resp.statusCode == 501) {
-        _backendUnavailable = true;
-      }
-    } catch (e) {
-      debugPrint('[Translate] Backend /v1/translate unavailable, falling back: $e');
-    }
-    return null;
-  }
-
-  Future<List<String>> _translateViaGoogleWeb(
-    List<String> texts, {
-    required String targetLang,
-    String? sourceLang,
-  }) async {
     final client = debugHttpClient ?? http.Client();
-    final ownsClient = debugHttpClient == null;
     try {
-      final results = List<String>.filled(texts.length, '');
-      var start = 0;
-
-      while (start < texts.length) {
-        // Pack as many strings as fit within _maxChunkChars.
-        final chunkIndices = <int>[];
-        var charCount = 0;
-        while (start < texts.length) {
-          final nextLen = texts[start].length + _sepToken.length + 2;
-          if (chunkIndices.isNotEmpty && charCount + nextLen > _maxChunkChars) {
-            break;
-          }
-          chunkIndices.add(start);
-          charCount += nextLen;
-          start++;
-        }
-
-        if (chunkIndices.length == 1) {
-          final idx = chunkIndices.first;
-          results[idx] = await _googleTranslateSingle(
-            client,
-            texts[idx],
-            targetLang: targetLang,
-            sourceLang: sourceLang,
-          );
-          continue;
-        }
-
-        final joined = chunkIndices
-            .map((i) => texts[i])
-            .join('\n$_sepToken\n');
-        final translatedChunk = await _googleTranslateSingle(
-          client,
-          joined,
-          targetLang: targetLang,
-          sourceLang: sourceLang,
-        );
-        final parts = translatedChunk.split(_sepRegex);
-
-        if (parts.length == chunkIndices.length) {
-          for (var j = 0; j < chunkIndices.length; j++) {
-            results[chunkIndices[j]] = parts[j].trim();
-          }
-        } else {
-          // Separator was altered by MT; fall back to per-item requests for this chunk.
-          for (final idx in chunkIndices) {
-            results[idx] = await _googleTranslateSingle(
-              client,
-              texts[idx],
-              targetLang: targetLang,
-              sourceLang: sourceLang,
-            );
-          }
-        }
-      }
-      return results;
+      return await GoogleWebTranslator(client, targetLang: targetLang, sourceLang: sourceLang).translate(texts);
     } finally {
-      if (ownsClient) client.close();
+      if (debugHttpClient == null) client.close();
     }
-  }
-
-  Future<String> _googleTranslateSingle(
-    http.Client client,
-    String text, {
-    required String targetLang,
-    String? sourceLang,
-  }) async {
-    final uri = Uri.https('translate.googleapis.com', '/translate_a/single', {
-      'client': 'gtx',
-      'sl': sourceLang ?? 'auto',
-      'tl': targetLang,
-      'dt': 't',
-      'q': text,
-    });
-    final response = await client.get(uri).timeout(_requestTimeout);
-    if (response.statusCode != 200) {
-      throw RecipeTranslationException(
-        'Translation service returned HTTP ${response.statusCode}',
-      );
-    }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! List || decoded.isEmpty || decoded[0] is! List) {
-      throw const RecipeTranslationException('Unexpected translation response');
-    }
-    final buf = StringBuffer();
-    for (final seg in decoded[0] as List) {
-      if (seg is List && seg.isNotEmpty && seg[0] is String) {
-        buf.write(seg[0] as String);
-      }
-    }
-    return buf.toString();
   }
 
   // ════════════════════════════════════════════════════════════════
   //  CACHE HELPERS
   // ════════════════════════════════════════════════════════════════
 
-  static String _cacheKey(String recipeId, String targetLang, String fp) =>
-      '$recipeId::$targetLang::$fp';
+  static String _cacheKey(String recipeId, String targetLang, String fp, bool includeNotes) =>
+      '$recipeId::$targetLang::$fp${includeNotes ? '::notes' : ''}';
 
   void _putMemory(String key, TranslatedRecipe value) {
     _memoryCache.remove(key);
@@ -1059,6 +921,7 @@ class RecipeTranslationService {
         't': value.title,
         'd': value.description,
         'n': value.notes,
+        'nn': value.notesIncluded,
         'ing': {
           for (final i in value.ingredients)
             i.id: [i.name, i.unit, i.notes],
@@ -1073,6 +936,8 @@ class RecipeTranslationService {
         map.remove(map.keys.first);
       }
       await prefs.setString(_prefsKey, jsonEncode(map));
+      // From before the notes were left out.
+      await prefs.remove('recipe_translations_cache_v1');
     } catch (e) {
       debugPrint('[Translate] cache save failed: $e');
     }
@@ -1133,6 +998,7 @@ class RecipeTranslationService {
         title: entry['t'] as String? ?? recipe.title,
         description: entry['d'] as String?,
         notes: entry['n'] as String?,
+        notesIncluded: entry['nn'] == true,
         ingredients: translatedIngredients,
         steps: translatedSteps,
         translatedAt: DateTime.fromMillisecondsSinceEpoch(

@@ -271,9 +271,9 @@ void main() {
       await tester.pump();
       expect(find.text('5 people'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Add to Meal Plan').last);
+      await tester.ensureVisible(find.text('Add to meal plan').last);
       await tester.pump();
-      await tester.tap(find.text('Add to Meal Plan').last);
+      await tester.tap(find.text('Add to meal plan').last);
       await _settle(tester);
 
       final added = (await app.meals(tester)).where((m) => m.id != 'dinner' && m.id != 'lunch').single;
@@ -287,9 +287,9 @@ void main() {
       final app = await _open(tester, location: '/add');
       await tester.tap(find.text('Plan it'));
       await _settle(tester);
-      await tester.ensureVisible(find.text('Add to Meal Plan').last);
+      await tester.ensureVisible(find.text('Add to meal plan').last);
       await tester.pump();
-      await tester.tap(find.text('Add to Meal Plan').last);
+      await tester.tap(find.text('Add to meal plan').last);
       await _settle(tester);
 
       final added = (await app.meals(tester)).where((m) => m.id != 'dinner' && m.id != 'lunch').single;

@@ -41,6 +41,7 @@ class ShareSnapshotTooLarge implements Exception {
 class ShareSnapshotBuilder {
   ShareSnapshotBuilder(
     this.db, {
+    this.includeNotes = false,
     Future<CommunityUploadOutcome> Function(String localPath)? upload,
     Future<String?> Function(String remotePhoto)? fetchRemotePhoto,
     this.concurrency = 3,
@@ -49,6 +50,9 @@ class ShareSnapshotBuilder {
         _fetchRemotePhoto = fetchRemotePhoto ?? ImageService.instance.localCopyOfRemotePhoto;
 
   final AppDatabase db;
+
+  /// Whether my own notes on the recipes go along. My rating never does.
+  final bool includeNotes;
   final Future<CommunityUploadOutcome> Function(String) _upload;
   final Future<String?> Function(String) _fetchRemotePhoto;
 
@@ -143,8 +147,7 @@ class ShareSnapshotBuilder {
       'imagePath': null,
       'courseId': r.courseId,
       'categoryId': r.categoryId,
-      'rating': r.rating,
-      'notes': r.notes,
+      'notes': includeNotes ? r.notes : null,
       'nutritionJson': r.nutritionJson,
       'tags': [for (final t in tags) t.name],
       'ingredients': [
@@ -248,12 +251,13 @@ class CookbookShareLinkResult {
 Future<CookbookShareLinkResult> createCookbookShareLink(
   AppDatabase db,
   Cookbook cookbook, {
+  bool includeNotes = false,
   ShareSnapshotBuilder? builder,
   FamilyService? family,
 }) async {
   final ShareSnapshot snapshot;
   try {
-    snapshot = await (builder ?? ShareSnapshotBuilder(db)).cookbook(cookbook);
+    snapshot = await (builder ?? ShareSnapshotBuilder(db, includeNotes: includeNotes)).cookbook(cookbook);
   } on ShareSnapshotTooLarge {
     return const CookbookShareLinkResult(tooLarge: true);
   }

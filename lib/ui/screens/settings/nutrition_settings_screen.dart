@@ -7,10 +7,12 @@ import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/text_scale.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/bulk_nutrition_sheet.dart';
 import '../../widgets/nutrition_facts.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../widgets/tap_area.dart';
 
 // ============================================================
 // NUTRIENT REGISTRY — single source of truth for all nutrients
@@ -482,16 +484,18 @@ class _NutritionWidgetState extends State<NutritionWidget> {
           if (widget.showSettingsLink)
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const _NutritionSettingsRoute()),
-                ),
-                icon: const Icon(Icons.tune_rounded, size: 16),
-                label: Text(l10n.nutritionSettingsLink),
-                style: TextButton.styleFrom(
-                  foregroundColor: c.textSecondary,
-                  textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-                  visualDensity: VisualDensity.compact,
+              child: TapArea(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const _NutritionSettingsRoute()),
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 16),
+                  label: Text(l10n.nutritionSettingsLink),
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.textSecondary,
+                    textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               ),
             )
@@ -617,16 +621,22 @@ class _NutritionWidgetState extends State<NutritionWidget> {
 
     final colors = NutritionColors.of(widget.palette);
     final (facts, more) = _facts(n, withMacros: false);
+    // Large text on a phone: the ring grows and the legend goes under it.
+    final growth = textGrowth(context);
+    final stacked = growth > 1.2 && MediaQuery.sizeOf(context).width < 480;
+    final ring = 116.0 * min(growth, 1.6);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Flex(
+          direction: stacked ? Axis.vertical : Axis.horizontal,
+          mainAxisSize: stacked ? MainAxisSize.min : MainAxisSize.max,
           children: [
             // Donut + centered cal
             SizedBox(
-              width: 116,
-              height: 116,
+              width: ring,
+              height: ring,
               child: CustomPaint(
                 painter: _DonutPainter(
                   segments: [
@@ -660,7 +670,7 @@ class _NutritionWidgetState extends State<NutritionWidget> {
                 ),
               ),
             ),
-            const SizedBox(width: Space.xl),
+            const SizedBox(width: Space.xl, height: Space.md),
             // The three macros as a legend, kept compact on wide screens
             Flexible(
               child: ConstrainedBox(
@@ -696,6 +706,30 @@ class _NutritionWidgetState extends State<NutritionWidget> {
   Widget _macroLegendRow(ThemeData theme, Color color, String label, double grams, double share) {
     final c = context.appColors;
     const tabular = [FontFeature.tabularFigures()];
+    // Large text: the figures go under the name, where both have room.
+    if (textGrowth(context) > 1.3) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary)),
+                  Text(
+                    '${formatNutrientAmount(grams)} g · ${(share * 100).round()}%',
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: c.textPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -719,7 +753,7 @@ class _NutritionWidgetState extends State<NutritionWidget> {
             ),
           ),
           SizedBox(
-            width: 44,
+            width: 44 * textGrowth(context),
             child: Text(
               '${(share * 100).round()}%',
               textAlign: TextAlign.end,
@@ -875,29 +909,32 @@ class _ServingToggle extends StatelessWidget {
     final c = context.appColors;
     final theme = Theme.of(context);
     Widget segment(String label, bool selected, bool value) {
-      return Semantics(
-        button: true,
-        selected: selected,
-        child: GestureDetector(
-          onTap: selected ? null : () => onChanged(value),
-          behavior: HitTestBehavior.opaque,
-          child: AnimatedContainer(
-            duration: Motion.fast,
-            curve: Motion.standard,
-            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
-            decoration: BoxDecoration(
-              color: selected ? (theme.brightness == Brightness.dark ? c.surfaceHigh : c.surface) : Colors.transparent,
-              borderRadius: Radii.mdAll,
-              border: Border.all(color: selected ? c.hairline : Colors.transparent),
-              boxShadow: selected
-                  ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 1))]
-                  : null,
-            ),
-            child: Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? c.textPrimary : c.textSecondary,
+      return Flexible(
+        child: TapArea(
+          child: Clickable(
+            onTap: selected ? null : () => onChanged(value),
+            selected: selected,
+            builder: (context, _) => AnimatedContainer(
+              duration: Motion.fast,
+              curve: Motion.standard,
+              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
+              decoration: BoxDecoration(
+                color: selected ? (theme.brightness == Brightness.dark ? c.surfaceHigh : c.surface) : Colors.transparent,
+                borderRadius: Radii.mdAll,
+                border: Border.all(color: selected ? c.hairline : Colors.transparent),
+                boxShadow: selected
+                    ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 1))]
+                    : null,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: selected ? c.textPrimary : c.textSecondary,
+                  ),
+                ),
               ),
             ),
           ),

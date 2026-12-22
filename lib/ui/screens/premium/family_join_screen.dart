@@ -9,6 +9,7 @@ import '../../../services/family_service.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/join_with_link_dialog.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
 
 /// Opened by a family invite link (`/family/join/<code>`) or a pasted code.
@@ -99,7 +100,7 @@ class _FamilyJoinScreenState extends ConsumerState<FamilyJoinScreen> {
         AppSnackbar.error(context, l10n.familyErrorAlreadyInFamily);
         await _load();
       default:
-        AppSnackbar.error(context, r.message ?? l10n.familyJoinFailed);
+        AppSnackbar.error(context, l10n.familyJoinFailed);
     }
   }
 
@@ -236,15 +237,14 @@ class _FamilyJoinScreenState extends ConsumerState<FamilyJoinScreen> {
     }
 
     final theme = Theme.of(context);
-    final avatar = p.ownerAvatarUrl;
     return _StatePanel(
-      leading: CircleAvatar(
+      leading: PersonAvatar(
+        avatarUrl: p.ownerAvatarUrl,
+        name: p.ownerName ?? '',
         radius: 36,
+        icon: Icons.family_restroom,
         backgroundColor: theme.colorScheme.primaryContainer,
-        backgroundImage: (avatar != null && avatar.isNotEmpty) ? NetworkImage(avatar) : null,
-        child: (avatar == null || avatar.isEmpty)
-            ? Icon(Icons.family_restroom, size: 36, color: theme.colorScheme.onPrimaryContainer)
-            : null,
+        foregroundColor: theme.colorScheme.onPrimaryContainer,
       ),
       title: l10n.familyJoinPrompt(p.familyName),
       body: p.ownerName != null && p.ownerName!.isNotEmpty

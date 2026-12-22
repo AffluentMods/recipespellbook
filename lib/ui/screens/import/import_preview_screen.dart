@@ -11,13 +11,17 @@ import '../../../models/imported_recipe.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/imported_recipe_saver.dart';
 import '../../../services/video_recipe_import.dart';
+import '../../../utils/app_text.dart';
 import '../../../utils/recipe_similarity.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../utils/duration_format.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/platform_brand.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 /// Full-screen import preview — lets users review, select/deselect, and spot
 /// duplicates before committing recipes to a cookbook.
@@ -37,6 +41,9 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
   /// still reading from it.
   final String? temporaryFolder;
 
+  /// How many recipes of the file could not be read and are missing here.
+  final int unreadable;
+
   const ImportPreviewScreen({
     super.key,
     required this.recipes,
@@ -45,6 +52,7 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
     this.sourceUrl,
     this.videoTextSource,
     this.temporaryFolder,
+    this.unreadable = 0,
   });
 
   /// Deletes [folder] and what is in it. Never throws.
@@ -113,11 +121,21 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     // not offered: a title alone is not a recipe.
     _recipes = widget.recipes.where(hasRecipeContent).toList();
     _emptyCount = widget.recipes.length - _recipes.length;
+    // The importer's own English word for a recipe without a title.
+    for (final r in _recipes) {
+      if (r.title == 'Untitled Recipe') r.title = AppText.current.bookScanUntitled;
+    }
     _selected = List.filled(_recipes.length, true);
     _expanded = List.filled(_recipes.length, false);
     _dupStatus = List.filled(_recipes.length, DuplicateStatus.none);
     _checkForDuplicates();
     _loadLibrary();
+    if (widget.unreadable > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppSnackbar.warning(context, AppLocalizations.of(context)!.importRecipesUnreadable(widget.unreadable));
+      });
+    }
   }
 
   Future<void> _loadLibrary() async {
@@ -328,7 +346,12 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
           var stepImages = const <String?>[];
           try {
             if (documentsDir != null) {
-              stepImages = await ImportedRecipeSaver.storeStepImages(recipe, documentsDir: documentsDir);
+              stepImages = await ImportedRecipeSaver.storeStepImages(
+                recipe,
+                documentsDir: documentsDir,
+                client: client,
+                temporaryFolder: widget.temporaryFolder,
+              );
             }
             result.lastId = await ImportedRecipeSaver.save(
               db,
@@ -347,8 +370,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
             if (images[i] == null && _hasImage(recipe)) result.imagesMissing++;
             result.imagesMissing += _stepPhotoCount(recipe) - stepImages.whereType<String>().length;
           } catch (e) {
-            result.errors.add('${recipe.title}: ${_sanitizeError(e)}');
-            debugPrint('[Import] Failed to import "${recipe.title}": $e');
+            result.errors.add('${recipe.title}: ${friendlyReason(l10n, e)}');
             // The pictures stored for it belong to no recipe now.
             if (documentsDir != null) {
               await ImportedRecipeSaver.discardImages(
@@ -377,7 +399,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
         debugPrint('[Import] Failed to link the imported recipes: $e');
       }
     } catch (e) {
-      result.errors.add(_sanitizeError(e));
+      result.errors.add(friendlyReason(l10n, e));
     } finally {
       client.close();
     }
@@ -455,7 +477,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
 
   /// How many steps of [r] come with a photo.
   static int _stepPhotoCount(ImportedRecipe r) =>
-      r.stepRows?.where((step) => (step.imageData ?? '').trim().isNotEmpty).length ?? 0;
+      r.stepRows?.where((step) => step.hasPhoto).length ?? 0;
 
   /// Where imported pictures are kept, or null where the app has no folder
   /// of its own (the web build). Recipes are then saved without one.
@@ -465,30 +487,6 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     } catch (_) {
       return null;
     }
-  }
-
-  /// Extracts a user-friendly message from a raw exception.
-  static String _sanitizeError(Object e) {
-    var msg = e.toString();
-    // Strip Dart exception class prefixes
-    for (final prefix in [
-      'SqliteException',
-      'DriftRemoteException',
-      'FormatException',
-      'Exception: ',
-      'StateError: ',
-    ]) {
-      final idx = msg.indexOf(prefix);
-      if (idx >= 0) {
-        msg = msg.substring(idx);
-        break;
-      }
-    }
-    // Truncate overly long messages
-    if (msg.length > 120) {
-      msg = '${msg.substring(0, 117)}...';
-    }
-    return msg;
   }
 
   @override
@@ -746,11 +744,11 @@ class _SummaryBar extends StatelessWidget {
                     ),
                     if (checkedDuplicates && duplicates > 0) ...[
                       Text(', ', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-                      Icon(Icons.copy, size: 12, color: theme.colorScheme.tertiary),
+                      Icon(Icons.copy, size: 12, color: theme.accentText),
                       const SizedBox(width: 2),
                       Text(
                         l10n.importDuplicatesCount(duplicates),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.tertiary),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.accentText),
                       ),
                     ],
                     if (checkedDuplicates && duplicateCheckFailed) ...[
@@ -918,6 +916,7 @@ class _RecipePreviewCard extends StatelessWidget {
                       onChanged: (val) => onSelectedChanged(val ?? false),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
+                      semanticLabel: recipe.title,
                     ),
 
                     // Title + metadata
@@ -940,9 +939,10 @@ class _RecipePreviewCard extends StatelessWidget {
                                 ),
                               ),
                               if (onRenameTitle != null)
-                                GestureDetector(
+                                Clickable(
                                   onTap: () => _showRenameDialog(context),
-                                  child: Padding(
+                                  tooltip: AppLocalizations.of(context)!.importRenameRecipe,
+                                  builder: (context, _) => Padding(
                                     padding: const EdgeInsets.only(left: 4),
                                     child: Icon(Icons.edit, size: 16, color: theme.colorScheme.outline),
                                   ),
@@ -983,7 +983,7 @@ class _RecipePreviewCard extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 _MetaChip(
                                   icon: Icons.timer_outlined,
-                                  label: _formatTime(recipe.prepTimeMinutes, recipe.cookTimeMinutes),
+                                  label: formatTotalDuration(AppLocalizations.of(context)!, recipe.prepTimeMinutes, recipe.cookTimeMinutes) ?? '',
                                   theme: theme,
                                 ),
                               ],
@@ -997,10 +997,13 @@ class _RecipePreviewCard extends StatelessWidget {
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(
-                        Icons.expand_more,
-                        color: theme.colorScheme.outline,
-                        size: 20,
+                      child: Semantics(
+                        expanded: isExpanded,
+                        child: Icon(
+                          Icons.expand_more,
+                          color: theme.colorScheme.outline,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],
@@ -1065,13 +1068,6 @@ class _RecipePreviewCard extends StatelessWidget {
       case OwnExport.sourceApp: return 'Recipe Spellbook';
       default: return app;
     }
-  }
-
-  static String _formatTime(int? prep, int? cook) {
-    final total = (prep ?? 0) + (cook ?? 0);
-    if (total == 0) return '';
-    if (total >= 60) return '${total ~/ 60}h ${total % 60}m';
-    return '${total}m';
   }
 }
 

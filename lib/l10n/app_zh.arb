@@ -6,38 +6,23 @@
   "sectionLabel": "小节",
   "stepsSectionsCount": "{steps, plural, other{{steps} 个步骤}}，{sections, plural, other{{sections} 个小节}}",
   "@@locale": "zh",
-  "@@last_modified": "2026-01-28",
   "appTitle": "Recipe Spellbook",
   "navHome": "首页",
   "navCookbooks": "食谱书",
   "navPlanner": "计划",
   "navShopping": "购物",
-  "navSettings": "设置",
-  "homeGreeting": "欢迎回来！",
-  "homeQuickAccess": "快速访问",
-  "homeMealPlan": "今日餐食",
-  "homePinnedRecipes": "已固定食谱",
   "homeRecentRecipes": "最近浏览",
-  "homeNoMealsPlanned": "今天没有计划餐食",
-  "homeNoPinnedRecipes": "没有固定食谱",
-  "homeNoRecentRecipes": "没有最近食谱",
   "recipesTitle": "食谱",
   "recipesEmpty": "没有食谱",
   "recipesEmptySubtitle": "添加您的第一个食谱开始使用",
   "recipeAdd": "添加食谱",
   "recipeEdit": "编辑食谱",
-  "recipeDelete": "删除食谱",
-  "recipeDeleteConfirm": "确定要删除此食谱吗？",
   "recipeFavorite": "添加到收藏",
   "recipeUnfavorite": "从收藏移除",
   "recipePin": "固定食谱",
   "recipeUnpin": "取消固定",
-  "recipeShare": "分享食谱",
-  "recipePrint": "打印食谱",
   "recipeDuplicate": "复制食谱",
-  "recipeAddToMealPlan": "添加到餐食计划",
   "recipeAddToShoppingList": "添加到购物清单",
-  "recipeStartCooking": "开始烹饪",
   "recipeFieldTitle": "标题",
   "recipeFieldDescription": "描述",
   "recipeFieldIngredients": "食材",
@@ -45,31 +30,18 @@
   "recipeFieldNotes": "备注",
   "notesTitle": "备注",
   "recipeFieldServings": "份量",
-  "recipeFieldPrepTime": "准备时间",
-  "recipeFieldCookTime": "烹饪时间",
-  "recipeFieldTotalTime": "总时间",
   "recipeFieldSource": "来源",
   "recipeFieldCourse": "菜品类型",
   "recipeFieldCategory": "类别",
   "recipeFieldTags": "标签",
-  "recipeFieldRating": "评分",
-  "ratingCommon": "普通",
-  "ratingUncommon": "不常见",
-  "ratingRare": "稀有",
-  "ratingEpic": "史诗",
-  "ratingLegendary": "传奇",
-  "ratingUnrated": "未评分",
   "minutesAbbrev": "分",
   "hoursAbbrev": "时",
   "servingsUnit": "人份",
   "ingredientsTitle": "食材",
   "ingredientsEmpty": "未添加食材",
-  "ingredientAdd": "添加食材",
   "ingredientPlaceholder": "例如：面粉2杯",
   "instructionsTitle": "做法",
   "instructionsEmpty": "未添加做法",
-  "instructionAdd": "添加步骤",
-  "instructionPlaceholder": "描述此步骤...",
   "stepNumber": "步骤 {number}",
   "@stepNumber": {
     "placeholders": {
@@ -81,17 +53,8 @@
   "cookbooksTitle": "食谱书",
   "cookbooksEmpty": "没有食谱书",
   "cookbookAdd": "新建食谱书",
-  "cookbookEdit": "编辑食谱书",
   "cookbookDelete": "删除食谱书",
   "cookbookDeleteConfirm": "删除此食谱书及所有食谱吗？",
-  "cookbookRecipeCount": "{count, plural, other{{count}个食谱}}",
-  "@cookbookRecipeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "shoppingDeli": "熟食",
   "shoppingCannedGoods": "罐头食品和汤",
   "shoppingCondiments": "调味料和酱汁",
@@ -104,27 +67,13 @@
   "shoppingHousehold": "家居用品",
   "shoppingPersonalCare": "个人护理",
   "plannerTitle": "餐食计划",
-  "plannerEmpty": "没有计划餐食",
-  "plannerEmptySubtitle": "点击+添加餐食",
   "plannerAddMeal": "添加餐食",
-  "plannerToday": "今天",
-  "plannerThisWeek": "本周",
-  "plannerBreakfast": "早餐",
-  "plannerLunch": "午餐",
-  "plannerDinner": "晚餐",
-  "plannerSnack": "零食",
-  "shoppingTitle": "购物清单",
   "addFirstItem": "添加第一个项目",
-  "addAMeal": "添加餐食",
   "clearFilters": "清除筛选",
   "shoppingEmpty": "清单为空",
   "shoppingEmptySubtitle": "添加商品或从食谱导入",
   "shoppingAddItem": "添加商品...",
-  "shoppingCheckedItems": "已勾选商品",
   "shoppingClearChecked": "删除已勾选",
-  "shoppingClearAll": "全部删除",
-  "shoppingCategories": "购物类别",
-  "shoppingUncategorized": "未分类",
   "shoppingItemCount": "{count, plural, other{{count}件}}",
   "@shoppingItemCount": {
     "placeholders": {
@@ -137,26 +86,20 @@
   "settingsAppearance": "外观",
   "settingsTheme": "主题",
   "settingsThemeMode": "主题模式",
-  "settingsThemeModeSystem": "系统",
   "settingsThemeModeLight": "浅色",
   "settingsThemeModeDark": "深色",
   "settingsLanguage": "语言",
   "settingsMeasurements": "单位",
   "settingsMeasurementsUS": "美制（杯、盎司）",
   "settingsMeasurementsMetric": "公制（毫升、克）",
-  "settingsKitchenBuddy": "厨房小伙伴",
-  "settingsKitchenBuddySubtitle": "可以用金币换装的可爱小厨师伙伴",
   "settingsRecipes": "食谱",
   "settingsManageCourses": "管理菜品类型",
   "settingsManageCategories": "管理类别",
   "settingsManageTags": "管理标签",
-  "settingsData": "数据",
   "settingsExport": "导出数据",
   "settingsExportSubtitle": "备份食谱",
   "settingsImport": "导入数据",
   "settingsImportSubtitle": "从备份恢复",
-  "settingsImportFromApps": "从其他应用导入",
-  "settingsImportFromAppsSubtitle": "Paprika、Crouton、Mela等",
   "settingsAbout": "关于",
   "settingsVersion": "版本 {version}",
   "@settingsVersion": {
@@ -166,33 +109,11 @@
       }
     }
   },
-  "settingsPrivacy": "隐私政策",
-  "settingsTerms": "服务条款",
-  "settingsFeedback": "发送反馈",
   "importTitle": "导入",
-  "importCreate": "创建",
-  "importCreateSubtitle": "编写自己的食谱",
-  "importSubtitle": "从URL、图片或文件",
-  "importChooseMethod": "如何添加食谱？",
   "importProgress": "正在导入食谱...",
-  "importFromURL": "从URL",
-  "importFromImage": "从图片",
   "importFromFile": "从文件",
   "importFromText": "从文本导入",
   "importProcessing": "处理中...",
-  "importSuccess": "食谱导入成功",
-  "importError": "导入食谱失败",
-  "importBulkTitle": "导入食谱",
-  "importBulkFound": "找到{count}个食谱",
-  "@importBulkFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importBulkImportAll": "全部导入",
-  "importBulkImportFirst": "导入第一个",
   "searchTitle": "搜索",
   "searchHint": "搜索食谱...",
   "searchNoResults": "未找到食谱",
@@ -204,7 +125,6 @@
   "actionAdd": "添加",
   "actionDone": "完成",
   "actionClose": "关闭",
-  "actionConfirm": "确认",
   "actionUndo": "撤销",
   "actionRetry": "重试",
   "actionCopy": "复制",
@@ -214,54 +134,20 @@
   "actionClear": "清空",
   "errorGeneric": "出现错误",
   "errorNetwork": "网络错误。请检查连接。",
-  "errorNotFound": "未找到",
-  "errorInvalidURL": "无效的URL",
   "successSaved": "保存成功",
   "successDeleted": "删除成功",
   "successCopied": "已复制到剪贴板",
-  "confirmDeleteTitle": "确认删除",
   "confirmDeleteMessage": "此操作无法撤销。",
   "emptyStateTitle": "这里还没有内容",
-  "emptyStateSubtitle": "添加第一个项目开始使用",
-  "dateToday": "今天",
-  "dateYesterday": "昨天",
   "dateTomorrow": "明天",
-  "timeMinutes": "{count, plural, other{{count}分钟}}",
-  "@timeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHours": "{count, plural, other{{count}小时}}",
-  "@timeHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trashTitle": "回收站",
   "trashEmpty": "回收站为空",
   "trashEmptySubtitle": "删除的食谱在这里保存30天",
   "trashRestore": "恢复",
-  "trashRestored": "已恢复",
   "trashDeletePermanently": "永久删除",
   "trashEmptyTrash": "清空回收站",
   "trashEmptyConfirm": "这将永久删除回收站中的所有食谱，此操作无法撤销。",
   "trashEmptied": "回收站已清空",
-  "trashDeleted": "已删除",
-  "trashDeletedToday": "今天删除",
-  "trashDeletedYesterday": "昨天删除",
-  "trashDeletedDaysAgo": "{days}天前删除",
-  "@trashDeletedDaysAgo": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "trashExpiresToday": "今天到期",
   "trashDaysLeft": "还剩{days}天",
   "@trashDaysLeft": {
@@ -271,13 +157,9 @@
       }
     }
   },
-  "cookingModeTitle": "烹饪模式",
   "cookingSetTimer": "设置计时器",
   "cookingTimerDone": "计时完成！",
   "cookingTimerFinished": "计时器已结束。",
-  "cookingExitTitle": "退出烹饪模式？",
-  "cookingExitMessage": "您的进度将丢失。",
-  "cookingExit": "退出",
   "cookingFinish": "完成",
   "taxonomyAddCourse": "添加菜品类型",
   "taxonomyEditCourse": "编辑菜品类型",
@@ -311,19 +193,8 @@
     }
   },
   "settingsQuickAccess": "快速访问",
-  "settingsPlaceholders": "默认图片",
   "actionView": "查看",
   "browseViewAll": "查看所有食谱",
-  "browseRecipesTotal": "共{count}个食谱",
-  "@browseRecipesTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "browseCourses": "菜品类型",
-  "browseCategories": "类别",
   "browseNoCourse": "无菜品类型",
   "browseUncategorized": "未分类",
   "favoritesTitle": "收藏",
@@ -333,66 +204,12 @@
   "recentTitle": "最近浏览",
   "recentEmpty": "没有最近食谱",
   "recentEmptySubtitle": "浏览过的食谱会显示在这里",
-  "recentJustNow": "刚刚",
-  "recentMinutesAgo": "{count}分钟前",
-  "@recentMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentHoursAgo": "{count}小时前",
-  "@recentHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentYesterday": "昨天",
-  "recentDaysAgo": "{count}天前",
-  "@recentDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importFromUrl": "从URL导入",
-  "importUrlHint": "食谱URL",
-  "importUrlPlaceholder": "https://example.com/recipe",
-  "importFetch": "获取食谱",
-  "importFetching": "获取中...",
   "importPreview": "预览",
-  "importRecipeFound": "找到食谱！",
-  "importReviewSave": "查看并保存",
-  "importEditBeforeSave": "保存前可以编辑食谱",
-  "importSupportedSites": "支持的网站",
-  "importSupportedSitesInfo": "适用于大多数食谱网站！",
-  "importFromScan": "扫描食谱",
-  "importFromPdf": "从PDF导入",
   "cookbookNew": "新建食谱书",
   "cookbookNameLabel": "食谱书名称",
   "cookbookNameHint": "例如：家庭食谱",
-  "cookbookDescLabel": "描述",
-  "cookbookDescHint": "食谱合集...",
-  "cookbookAddCover": "添加封面",
-  "cookbookTapToAdd": "点击添加封面图片",
-  "cookbookDeleteTitle": "删除食谱书？",
-  "cookbookDeleteMessage": "此食谱书包含{count}个食谱，将移至回收站。",
-  "@cookbookDeleteMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cookbookCannotDelete": "不能删除唯一的食谱书",
   "fontSizeTitle": "字体大小",
-  "fontSizeReset": "恢复默认",
-  "fontSizeSmaller": "缩小文字",
-  "fontSizeLarger": "放大文字",
   "defaultCookbookName": "我的食谱",
   "defaultCookbookDescription": "个人食谱合集",
   "defaultShoppingListName": "购物清单",
@@ -487,82 +304,6 @@
   "convertImperialToMetric": "英制 → 公制",
   "convertImperialToMetricDesc": "杯 → ml, oz → g, 茶匙 → ml",
   "convertResetToOriginal": "恢复原始",
-  "settingsRecipeLayout": "食谱布局",
-  "settingsRecipeLayoutDescription": "选择食材和做法的显示方式",
-  "settingsRecipeDisplay": "食谱显示",
-  "layoutStacked": "堆叠",
-  "layoutStackedDescription": "所有内容在可滚动列表中显示",
-  "layoutTabbed": "选项卡",
-  "layoutTabbedDescription": "在食材和做法之间滑动切换",
-  "recipeSwipeHint": "滑动切换部分",
-  "recipeIngredients": "食材",
-  "recipeInstructions": "做法",
-  "dateNextWeek": "下周",
-  "timeJustNow": "刚刚",
-  "timeMinutesAgo": "{count, plural, other{{count}分钟前}}",
-  "@timeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHoursAgo": "{count, plural, other{{count}小时前}}",
-  "@timeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeDaysAgo": "{count, plural, other{{count}天前}}",
-  "@timeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeWeeksAgo": "{count, plural, other{{count}周前}}",
-  "@timeWeeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMonthsAgo": "{count, plural, other{{count}个月前}}",
-  "@timeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeYearsAgo": "{count, plural, other{{count}年前}}",
-  "@timeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInMinutes": "{count, plural, other{{count}分钟后}}",
-  "@timeInMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInHours": "{count, plural, other{{count}小时后}}",
-  "@timeInHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "durationMinutes": "{count}分钟",
   "@durationMinutes": {
     "placeholders": {
@@ -614,14 +355,6 @@
       }
     }
   },
-  "countItems": "{count, plural, other{{count}件}}",
-  "@countItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "countSelected": "已选{count}项",
   "@countSelected": {
     "placeholders": {
@@ -630,83 +363,17 @@
       }
     }
   },
-  "errorGenericTitle": "错误",
   "errorGenericMessage": "出现错误，请重试。",
-  "errorNetworkTitle": "连接错误",
   "errorNetworkMessage": "请检查网络连接并重试。",
-  "errorNotFoundTitle": "未找到",
-  "errorNotFoundMessage": "找不到请求的内容。",
-  "errorInvalidUrlTitle": "无效URL",
-  "errorInvalidUrlMessage": "请输入以http://或https://开头的有效URL",
-  "errorPermissionDenied": "访问被拒绝",
-  "errorStorageFull": "存储空间已满",
-  "errorFileNotFound": "找不到文件",
-  "errorUnsupportedFormat": "不支持的文件格式",
-  "errorParsingFailed": "处理内容失败",
   "errorSaveFailed": "保存失败",
   "errorLoadFailed": "加载失败",
-  "errorDeleteFailed": "删除失败",
-  "errorImportFailed": "导入失败",
   "errorExportFailed": "导出失败",
-  "errorCameraAccess": "无法访问相机",
-  "errorGalleryAccess": "无法访问相册",
   "errorTimeout": "请求超时",
   "errorServerError": "服务器错误，请稍后重试。",
-  "errorNoRecipeFound": "此页面未找到食谱",
-  "errorInvalidRecipe": "无效的食谱数据",
-  "errorDuplicateRecipe": "此食谱已存在",
-  "validationRequired": "此字段为必填项",
-  "validationTooShort": "至少需要{min}个字符",
-  "@validationTooShort": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationTooLong": "需少于{max}个字符",
-  "@validationTooLong": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "validationInvalidEmail": "请输入有效的电子邮件地址",
-  "validationInvalidUrl": "请输入有效的URL",
-  "validationInvalidNumber": "请输入有效数字",
-  "validationMinValue": "至少为{min}",
-  "@validationMinValue": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationMaxValue": "至多为{max}",
-  "@validationMaxValue": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "photoTakePhoto": "拍照",
   "photoChooseFromGallery": "从相册选择",
-  "photoRemoveImage": "删除图片",
   "shareAsText": "文字",
-  "shareAsImage": "图片",
   "shareAsFile": "作为文件分享",
-  "shareQrCode": "食谱二维码",
-  "languageSystem": "系统默认",
-  "languageEnglish": "English",
-  "languageSpanish": "Español",
-  "languageGerman": "Deutsch",
-  "scalingOriginal": "原始",
-  "scalingHalf": "一半",
-  "scalingDouble": "两倍",
-  "scalingTriple": "三倍",
-  "scalingCustom": "自定义",
   "scalingServings": "{count, plural, other{{count}人份}}",
   "@scalingServings": {
     "placeholders": {
@@ -716,23 +383,12 @@
     }
   },
   "importRecipe": "导入食谱",
-  "importFile": "文件",
-  "importImage": "图片",
-  "importPaste": "粘贴",
-  "importPasteUrl": "粘贴食谱网址",
-  "importOr": "OR",
-  "importSupportsFormats": "支持 Paprika、Mela、JSON、ZIP 导出文件",
-  "importFromSocialMedia": "从任何社交媒体平台或网站导入你的食谱。",
   "tagsTitle": "标签",
   "tagsSelect": "选择标签",
   "tagsNoTags": "没有标签",
   "tagsCreate": "创建标签",
   "tagsCreateNew": "创建新标签",
   "tagsEnterName": "标签名称",
-  "tagsSearch": "搜索标签...",
-  "tagsSuggested": "推荐标签",
-  "tagsRecent": "最近使用",
-  "tagsAll": "所有标签",
   "tagVegetarian": "素食",
   "tagVegan": "纯素",
   "tagGlutenFree": "无麸质",
@@ -767,15 +423,9 @@
   "tagWinter": "冬季",
   "tagFall": "秋季",
   "tagSpring": "春季",
-  "settingsImagePlaceholders": "默认图片",
-  "settingsImagePlaceholdersSubtitle": "选择没有图片时显示的内容",
-  "settingsQuickAccessSubtitle": "配置快速访问",
-  "settingsManageCoursesSubtitle": "添加、编辑或删除菜品类型",
-  "settingsManageCategoriesSubtitle": "添加、编辑或删除类别",
   "settingsShoppingCategories": "购物类别",
   "settingsShoppingCategoriesSubtitle": "按通道整理商品",
   "shoppingIngredientMappings": "食材映射",
-  "shoppingPriority": "优先级：{priority}",
   "shoppingAddCategory": "添加类别",
   "shoppingEditCategory": "编辑类别",
   "shoppingDeleteCategory": "删除类别？",
@@ -805,54 +455,8 @@
       }
     }
   },
-  "shoppingMovedTo": "\"{ingredient}\"已移至{category}",
-  "@shoppingMovedTo": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingResetToDefault": "\"{ingredient}\"已重置为默认",
-  "@shoppingResetToDefault": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "actionReset": "重置",
-  "@shoppingPriority": {
-    "placeholders": {
-      "priority": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingMappingMoved": "\"{ingredient}\"已移至{category}",
-  "@shoppingMappingMoved": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingMappingReset": "\"{ingredient}\"已重置为默认",
-  "@shoppingMappingReset": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "addPhoto": "添加照片",
-  "addPhotoSubtitle": "点击从相册或相机选择",
   "viewAllRecipes": "查看所有食谱",
   "recipesTotal": "共{count}个食谱",
   "@recipesTotal": {
@@ -885,26 +489,15 @@
   "categorySeafood": "海鲜",
   "categorySoup": "汤",
   "categoryVegetable": "蔬菜",
-  "or": "或",
-  "and": "和",
-  "wordOf": "的",
-  "items": "件",
   "more": "更多",
   "moreLabel": "更多",
-  "less": "更少",
   "all": "全部",
   "none": "无",
   "other": "其他",
   "custom": "自定义",
-  "defaultValue": "默认",
-  "required": "必填",
-  "optional": "可选",
   "photoChooseGallery": "从相册选择",
-  "importFirstRecipe": "导入第一个",
-  "importAllRecipes": "全部导入",
   "parseRecipe": "解析食谱",
   "shareRecipe": "分享食谱",
-  "shareExport": "导出",
   "shareServings": "{count}人份",
   "@shareServings": {
     "placeholders": {
@@ -930,34 +523,11 @@
     }
   },
   "shareFromApp": "从Recipe Spellbook分享 ✨",
-  "shareCreatingCard": "正在创建食谱卡片...",
-  "shareCheckRecipe": "查看此食谱：{title}",
-  "@shareCheckRecipe": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "shareErrorImage": "创建图片出错：{error}",
-  "@shareErrorImage": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "editItem": "编辑商品",
   "selectAll": "全选",
-  "selectNone": "取消选择",
-  "viewPlanner": "查看计划",
-  "planNow": "立即计划",
   "loadingText": "加载中...",
-  "errorText": "错误",
   "errorLoadingMeals": "加载餐食出错",
   "readingImage": "正在读取图片...",
   "parsingRecipe": "正在处理食谱...",
-  "noTextInImage": "图片中未找到文字",
   "failedProcessImage": "处理图片失败：{error}",
   "@failedProcessImage": {
     "placeholders": {
@@ -966,33 +536,9 @@
       }
     }
   },
-  "cookingModeExit": "退出烹饪模式",
-  "cookingModeStep": "第{current}步 / 共{total}步",
-  "@cookingModeStep": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "cookingModePrevious": "上一步",
   "cookingModeNext": "下一步",
-  "cookingModeFinish": "完成",
-  "cookingModeCompleted": "食谱完成！",
-  "cookingModeGreatJob": "做得好！请享用。",
-  "mealPlanBreakfast": "早餐",
-  "mealPlanLunch": "午餐",
-  "mealPlanDinner": "晚餐",
-  "mealPlanSnack": "零食",
-  "mealPlanAddMeal": "添加餐食",
-  "mealPlanRemove": "从计划移除",
-  "mealPlanNoMeals": "没有计划餐食",
-  "mealPlanTapToAdd": "点击+添加餐食",
   "thisWeek": "本周",
-  "itemName": "商品名称",
   "addToShoppingList": "添加到购物清单",
   "addToList": "添加到清单",
   "addedItemsToList": "已向清单添加{count}件",
@@ -1003,36 +549,7 @@
       }
     }
   },
-  "scanToImport": "扫描导入食谱",
-  "xOfY": "共{total}个中的第{current}个",
-  "@xOfY": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "addItems": "添加{count}件",
-  "@addItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToParse": "处理失败：{error}",
-  "@failedToParse": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToImport": "导入失败：{error}",
-  "groupBy": "分组方式",
   "@failedToImport": {
     "placeholders": {
       "error": {
@@ -1042,93 +559,22 @@
   },
   "cookbookHint": "点击选择 • 长按编辑",
   "rename": "重命名",
-  "renameCookbook": "重命名食谱书",
   "seeAll": "查看全部",
-  "imagePlaceholders": "默认图片",
-  "imagePlaceholdersSubtitle": "选择没有图片时显示的内容",
-  "homeScreenSection": "首页",
-  "quickAccessSubtitle": "设置快速访问中显示的内容",
-  "manageCoursesSubtitle": "添加、编辑或删除菜品类型",
-  "manageCategoriesSubtitle": "添加、编辑或删除类别",
-  "shoppingCategoriesSubtitle": "按货架区域整理商品",
-  "syncSection": "同步",
   "cloudSync": "云端同步",
-  "comingSoon": "即将推出",
   "resetApp": "重置应用",
-  "resetAppSubtitle": "永久删除所有数据",
   "trashSubtitle": "已删除食谱（保留30天）",
-  "importRecipeTitle": "导入食谱",
-  "importSocialMedia": "从社交媒体或任何网站导入食谱。",
-  "pasteRecipeUrl": "粘贴食谱URL",
   "orDivider": "或",
-  "fileOption": "文件",
-  "imageOption": "图片",
-  "pasteOption": "粘贴",
-  "supportedFormats": "支持Paprika、Mela、JSON、ZIP",
   "pasteRecipeTitle": "粘贴食谱",
   "pasteRecipeHint": "在此粘贴食谱...",
-  "quickAccessHelpIntro": "这些徽章表示食谱出现在这里的原因：",
-  "quickAccessHelpMealPlan": "今天的计划",
-  "quickAccessHelpPinned": "您固定了此食谱",
-  "quickAccessHelpRecent": "最近浏览",
-  "openCalendar": "打开日历",
-  "editNotes": "编辑备注",
-  "addNotesHint": "添加备注...",
-  "moveToAnotherDay": "移到另一天",
-  "addToPlan": "添加到计划",
-  "importBulkQuestion": "导入全部{count}个食谱还是逐个选择？",
-  "@importBulkQuestion": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importingRecipes": "正在导入食谱...",
-  "importedRecipesCount": "已导入{count}个食谱",
-  "@importedRecipesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "extractingArchive": "正在解压缩...",
   "themeSpellbook": "魔法书",
   "themeForest": "森林",
   "themeOcean": "海洋",
   "themeSunset": "日落",
   "themeMidnight": "午夜",
   "themeRose": "玫瑰",
-  "colorTheme": "颜色主题",
-  "colorThemeSubtitle": "选择配色方案",
-  "preview": "预览",
-  "previewPrimary": "主色",
-  "previewSecondary": "辅色",
-  "previewTertiary": "第三色",
-  "previewError": "错误",
-  "placeholderDescription": "选择食谱或食谱书没有图片时显示的内容。",
-  "recipePlaceholders": "食谱图片",
-  "cookbookPlaceholders": "食谱书图片",
-  "defaultImages": "默认图片",
-  "defaultImagesDescription": "食谱和食谱书的默认应用插图",
-  "themeBased": "基于主题",
-  "themeBasedDescription": "带有主题logo的渐变色",
-  "groupBySection": "按通道",
-  "groupByRecipe": "按食谱",
-  "groupByUngrouped": "不分组",
-  "copyAsText": "复制为文本",
-  "printList": "打印清单",
-  "manageLists": "管理清单",
   "newList": "新建",
-  "newShoppingList": "新建购物清单",
-  "listNameHint": "清单名称",
-  "recipeLayoutSetting": "布局",
-  "recipeLayoutSettingSubtitle": "选择食谱显示方式",
-  "layoutTabbedOption": "选项卡视图",
-  "layoutStackedOption": "堆叠视图",
   "nutrientsTitle": "营养素",
-  "nutrientsSubtitle": "每份营养信息",
   "addNutrients": "添加营养信息",
   "calculateNutrients": "从食材计算",
   "nutrientsDisclaimer": "营养数值为估算值。",
@@ -1144,80 +590,33 @@
   "transFat": "反式脂肪",
   "servingSize": "每份用量",
   "perServing": "每份",
-  "calculatingNutrients": "正在计算营养素...",
   "nutrientsCalculated": "营养素已计算",
-  "nutrientsFailed": "营养素计算失败：{error}",
-  "@nutrientsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumFeature": "高级功能",
   "exportCurrentCookbook": "导出当前食谱书",
   "exporting": "导出中...",
-  "exportAllCookbooks": "导出所有食谱书",
   "importing": "导入中...",
-  "importFromJson": "从JSON导入",
-  "importFromJsonSubtitle": "选择备份文件",
-  "aboutDescription": "您整理、计划和烹饪美味餐食的魔法伴侣。",
-  "madeWithLove": "用❤️为全世界的厨师制作",
   "resetAppWarning": "这将永久删除所有食谱、餐食计划、购物清单和设置。",
   "actionContinue": "继续",
   "finalConfirmation": "最终确认",
   "typeDeleteToConfirm": "输入\"删除\"以确认",
   "typeDeleteHint": "删除",
   "resetScopeLocal": "本地数据",
-  "resetScopeCloud": "云端数据",
   "resetScopeAll": "所有数据和设置",
-  "resetEverything": "重置所有",
-  "resettingApp": "重置中...",
-  "appResetSuccess": "应用已重置",
-  "resetFailed": "重置失败",
-  "successAdded": "添加成功",
-  "selectToday": "选择今天",
-  "selectTomorrow": "选择明天",
-  "addedManually": "手动添加",
-  "unknownRecipe": "未知食谱",
-  "shoppingListEmpty": "购物清单为空",
-  "shoppingListEmptyHint": "添加商品或从食谱导入",
-  "settingsKitchenBuddyActive": "你的厨房小伙伴已准备好下厨！",
   "shoppingCheckAll": "全部勾选",
   "shoppingUncheckAll": "取消全部勾选",
-  "shoppingManageLists": "管理清单",
   "shoppingNewList": "新建购物清单",
   "shoppingListName": "清单名称",
   "shoppingLists": "购物清单",
   "shoppingRenameList": "重命名清单",
   "shoppingDeleteList": "删除清单？",
-  "categoryProduce": "果蔬",
-  "categoryDairy": "乳制品",
-  "categoryMeat": "肉类",
-  "categoryBakery": "烘焙食品",
-  "categoryFrozen": "冷冻食品",
-  "categoryBeverages": "饮料",
-  "categoryPantry": "食品储藏室",
-  "categorySpices": "香料",
-  "categoryInternational": "进口食品",
-  "categorySnacks": "零食",
-  "categoryOther": "其他",
-  "from": "来自",
-  "deleted": "已删除",
-  "currently": "当前",
-  "autoDetect": "自动检测",
   "category": "类别",
   "actionNew": "新建",
   "actionCreate": "创建",
   "tagsAdd": "添加标签",
   "tagsSearchOrCreate": "搜索或创建标签...",
-  "tagsNoResults": "未找到标签",
   "color": "颜色",
   "icon": "图标",
   "nutritionTitle": "营养信息",
   "nutritionEmpty": "没有营养数据",
-  "nutritionEmptyHint": "编辑此食谱并从食材计算营养素",
-  "scaled": "已调整",
   "nutritionCalculate": "计算营养素",
   "nutritionCalculating": "计算中...",
   "nutritionMatchingIngredients": "正在与USDA数据库匹配食材",
@@ -1233,7 +632,6 @@
     }
   },
   "nutritionIngredientBreakdown": "按食材细分",
-  "nutritionIngredientsMatched": "已匹配食材",
   "nutritionMatchedCount": "{total}个中匹配{matched}个",
   "@nutritionMatchedCount": {
     "placeholders": {
@@ -1245,22 +643,11 @@
       }
     }
   },
-  "nutritionUncertainCount": "{count}个待确认",
-  "@nutritionUncertainCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nutritionUncertain": "确认匹配",
   "nutritionNotFound": "无匹配，点击搜索",
   "nutritionRecalculate": "重新计算",
-  "nutritionOverwriteTitle": "覆盖营养数据？",
-  "nutritionOverwriteMessage": "此食谱已有营养数据，重新计算吗？",
   "nutritionCalculated": "营养素计算成功",
   "nutritionSave": "保存营养素",
-  "nutritionSelectFood": "选择USDA食品",
   "nutritionSearchFood": "搜索食品...",
   "nutritionNoResults": "无结果",
   "nutritionCalories": "卡路里",
@@ -1279,8 +666,6 @@
   "nutritionVitaminA": "维生素A",
   "nutritionVitaminC": "维生素C",
   "nutritionVitaminD": "维生素D",
-  "layoutInfoText": "营养数据在两种布局中均显示。",
-  "settingsManageTagsSubtitle": "创建和整理标签",
   "nutritionTotal": "合计",
   "nutritionAutoCalculate": "自动计算",
   "nutritionManualEntry": "手动输入",
@@ -1298,30 +683,10 @@
   "nutritionApplyManual": "应用手动数值",
   "nutritionTotalRecipe": "食谱总营养信息",
   "nutritionMatchRate": "匹配率",
-  "allergySettingsTitle": "过敏设置",
-  "allergyInfoText": "选择您的过敏原。Recipe Spellbook将在食谱含有这些成分时提醒您。",
-  "allergySelectedCount": "已选{count}种过敏原",
-  "@allergySelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "allergySelectAll": "全选",
   "allergyClearAll": "全部清除",
-  "allergyMajorTitle": "主要过敏原",
-  "allergyMajorSubtitle": "FDA认定食品过敏原",
   "allergyAdditionalTitle": "其他过敏原",
-  "allergyAdditionalSubtitle": "其他常见食物不耐受",
-  "allergyWillWarn": "将提醒您注意此过敏原",
   "allergyWarningTitle": "⚠️ 过敏警告",
-  "allergyWarningTitlePossible": "⚠️ 可能的过敏原",
-  "allergyContains": "含有：",
-  "allergyMayContain": "可能含有：",
-  "allergyContainsAllergens": "含有过敏原",
   "allergyManageSettings": "管理过敏设置",
-  "allergyDetailsTitle": "过敏原详情",
   "settingsAllergies": "过敏",
   "settingsAllergiesSubtitle": "设置过敏原警告",
   "allergenMilk": "牛奶/乳制品",
@@ -1341,10 +706,8 @@
   "allergenCorn": "玉米",
   "allergenNightshades": "茄科植物",
   "nutritionCopyFromAuto": "从自动计算复制",
-  "nutritionEstimatedDisclaimer": "基于USDA数据的估算值",
   "actionDiscard": "放弃",
   "unsavedChangesTitle": "有未保存的更改",
-  "unsavedChangesMessage": "您有未保存的更改，要保存吗？",
   "tagsEmptyTitle": "没有标签",
   "tagsEmptySubtitle": "创建标签来整理食谱。",
   "tagsLoadDefaults": "加载默认标签",
@@ -1362,66 +725,19 @@
   "tagsNameLabel": "标签名称",
   "tagsIconLabel": "图标（表情符号）",
   "tagsColorLabel": "颜色",
-  "settingsRecipeLayoutSubtitle": "自定义食谱显示",
   "shareLink": "链接",
   "shareDocument": "PDF",
   "sharePrint": "打印",
-  "shareLinkDescription": "分享链接让他人查看此食谱。",
-  "shareLinkNote": "接收者需要Recipe Spellbook或可在网页查看。",
   "shareCreatingDocument": "正在创建文档...",
-  "editLayoutTitle": "编辑布局",
-  "editLayoutStacked": "堆叠",
-  "editLayoutTabbed": "选项卡",
-  "editLayoutStackedDesc": "所有部分在可滚动视图中",
-  "editLayoutTabbedDesc": "详情、食材、做法各有独立选项卡",
   "tabDetails": "详情",
   "tabIngredients": "食材",
   "tabInstructions": "做法",
-  "stepImageAdd": "添加图片",
-  "stepImageChange": "更换图片",
-  "stepImageRemove": "删除图片",
-  "stepTimer": "计时器",
-  "stepTimerMinutes": "{minutes}分钟",
-  "@stepTimerMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeAddToCookbook": "添加到食谱书",
-  "recipeMoveToTrash": "移至回收站",
-  "tagsEmpty": "没有标签",
   "nutritionPerServingLabel": "每份",
   "nutritionTotalLabel": "整个食谱",
-  "trendingRecipes": "热门食谱",
-  "addShortcut": "添加Recipe Spellbook快捷方式",
-  "addShortcutSubtitle": "一个手势导入食谱",
   "importGuides": "阅读导入指南",
-  "useOnDesktop": "在电脑上使用Recipe Spellbook",
   "inviteFriends": "邀请好友",
-  "inviteFriendsTitle": "分享Recipe Spellbook",
-  "inviteFriendsSubtitle": "邀请朋友和家人一起烹饪！",
-  "shareApp": "分享应用",
-  "maybeLater": "以后再说",
-  "createAccount": "创建账户",
-  "upgradeToPremium": "升级到高级版",
-  "premiumSubtitle": "解锁同步、无限食谱等功能",
-  "leaderboards": "排行榜",
-  "achievements": "成就",
-  "cookingStats": "烹饪统计",
-  "stepByStepGuides": "分步指南",
-  "importGuidesSubtitle": "了解如何从您喜欢的应用和网站导入",
-  "importFromOtherApps": "从其他应用导入",
-  "orderOnline": "在线订购",
   "helpTitle": "帮助",
-  "navMenu": "菜单",
-  "mealPlanTitle": "我的餐食计划",
   "noRecipesYet": "没有食谱",
-  "breakfast": "早餐",
-  "lunch": "午餐",
-  "dinner": "晚餐",
-  "snack": "零食",
   "allergenGluten": "麸质",
   "allergenChocolate": "巧克力和可可",
   "allergenCaffeine": "咖啡因",
@@ -1443,21 +759,11 @@
   "allergenRedMeat": "红肉（α-半乳糖）",
   "allergenGelatin": "明胶",
   "allergyWarningContains": "含有",
-  "allergyDismissForRecipe": "在此食谱中隐藏",
-  "allergyDismissUndo": "撤销",
-  "allergyWarningDismissed": "已隐藏此食谱的警告",
   "scaleCustom": "自定义",
-  "scaleCustomTitle": "自定义倍数",
-  "scaleCustomHint": "输入数字（例如3/4输入0.75，2.5输入2.5）",
-  "scaleApply": "应用",
   "addStep": "添加步骤",
-  "noInstructionsYet": "没有做法",
   "addFirstStep": "添加第一步",
   "enterInstruction": "输入做法...",
-  "addStepImage": "为步骤添加图片",
-  "removeStep": "删除步骤",
   "plannerNoMeals": "没有计划餐食",
-  "plannerAddMealHint": "点击+添加餐食",
   "plannerMealAdded": "已将{recipe}添加到{mealType}",
   "@plannerMealAdded": {
     "placeholders": {
@@ -1469,14 +775,8 @@
       }
     }
   },
-  "plannerShareMealPlan": "分享餐食计划",
-  "plannerAddWeekToShopping": "将本周添加到购物清单",
-  "plannerClearWeek": "清空本周",
-  "plannerClearWeekConfirm": "将删除本周所有计划餐食。",
   "plannerWeekCleared": "本周已清空",
-  "plannerGoToToday": "跳转到今天",
   "plannerAddAnother": "再添加一餐",
-  "plannerSearchRecipes": "搜索食谱...",
   "mealTypeBreakfast": "早餐",
   "mealTypeLunch": "午餐",
   "mealTypeDinner": "晚餐",
@@ -1491,58 +791,15 @@
   },
   "shoppingBySection": "按通道",
   "shoppingByRecipe": "按食谱",
-  "shoppingUngrouped": "不分组",
   "shoppingOrderOnline": "在线订购",
   "shoppingEditItem": "编辑商品",
   "shoppingItemName": "商品名称",
   "shoppingSelectCategory": "选择类别",
   "shoppingAddedManually": "手动添加",
-  "shoppingEmptyList": "清单为空",
-  "shoppingEmptyHint": "点击+添加商品",
   "shoppingAddHint": "按回车键添加，然后输入下一个",
-  "categoryDeli": "熟食",
-  "categoryBreakfast": "早餐和麦片",
-  "categoryCanned": "罐头和汤品",
-  "categoryCondiments": "调味品、酱料和香料",
-  "categoryAlcohol": "啤酒、葡萄酒和烈酒",
-  "categoryBaby": "母婴用品",
-  "categoryBeauty": "美容和个人护理",
-  "categoryHousehold": "家居用品",
-  "categoryPet": "宠物用品",
-  "importFromPlatform": "从{platform}导入",
-  "@importFromPlatform": {
-    "placeholders": {
-      "platform": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromApp": "从{app}导入",
-  "@importFromApp": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "helpAddingRecipes": "添加食谱",
-  "helpAddingRecipesDesc": "在任意食谱书中点击+添加食谱。",
-  "helpImporting": "从应用导入",
-  "helpImportingDesc": "从Instagram、TikTok或任何网站分享食谱。",
-  "helpMealPlanning": "餐食计划",
-  "helpMealPlanningDesc": "点击计划选项卡规划每周餐食。",
-  "helpShopping": "购物清单",
-  "helpShoppingDesc": "向清单添加食材，商品按通道整理。",
-  "helpSyncing": "同步",
-  "helpSyncingDesc": "云端同步即将推出！",
-  "helpContactUs": "联系我们",
-  "helpContactUsDesc": "有问题？请发邮件至support@recipespellbook.app",
   "navCommunity": "社区",
-  "navComingSoon": "即将推出",
   "mealPlanButton": "餐食计划",
   "groceriesButton": "购物",
-  "shareButton": "分享",
-  "scaleRecipeButton": "调整",
   "convertUnitsButton": "换算",
   "allergyDismissTooltip": "隐藏警告",
   "allergyDisablePrompt": "永久禁用此食谱的警告？",
@@ -1552,55 +809,18 @@
   "recipeDeleted": "食谱已移至回收站",
   "deleteRecipeTitle": "删除食谱",
   "deleteRecipeConfirm": "确定要删除此食谱吗？将移至回收站。",
-  "addToShoppingListTitle": "添加到购物清单",
   "viewList": "查看清单",
-  "selectItems": "选择商品",
-  "addToListCount": "添加{count}件",
-  "@addToListCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "yes": "是",
   "no": "否",
   "cancel": "取消",
   "delete": "删除",
-  "save": "保存",
   "restore": "恢复",
-  "unselectAll": "取消选择",
   "deleteStep": "删除步骤",
   "deleteSteps": "删除步骤",
-  "deleteStepConfirm": "删除此步骤？",
-  "deleteStepsConfirm": "删除{count}个步骤？",
-  "@deleteStepsConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "stepSelected": "已选{count}个",
-  "@stepSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selectAllSteps": "全选",
-  "gradientBased": "基于渐变",
-  "gradientBasedDescription": "主题的颜色渐变",
   "startCooking": "开始烹饪",
-  "fontSizeLabel": "字体大小",
-  "krogerLoginDenied": "Kroger登录被拒绝：{error}",
+  "krogerLoginDenied": "Kroger登录被拒绝。",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "未从Kroger收到授权码。",
   "krogerConnected": "Kroger已连接！您可以直接将商品发送到购物车。",
@@ -1634,14 +854,6 @@
     }
   },
   "productNotFound": "找不到产品",
-  "barcodeNotFound": "找不到条形码的产品：\n{barcode}",
-  "@barcodeNotFound": {
-    "placeholders": {
-      "barcode": {
-        "type": "String"
-      }
-    }
-  },
   "manualEntryHint": "您可以手动输入产品名称。",
   "scanAgain": "重新扫描",
   "enterManually": "手动输入",
@@ -1654,19 +866,12 @@
   "nutritionPer100g": "营养成分（每100克）",
   "findRecipesWithThis": "查找含此食材的食谱",
   "scanAnother": "再扫一个",
-  "exportFormat": "导出格式",
   "gotIt": "明白了",
   "calendar": "日历",
   "today": "今天",
-  "shareMealPlan": "分享餐食计划",
   "addWeekToShoppingList": "将本周添加到清单",
   "clearThisWeek": "清空本周？",
-  "clearWeekWarning": "将删除本周所有计划餐食。",
-  "goToToday": "跳转到今天",
-  "addAnotherMeal": "再添加一餐",
   "meal": "餐食",
-  "noMealsPlanned": "没有计划餐食",
-  "tapToAddMeal": "点击+添加",
   "addMeal": "添加餐食",
   "addToDay": "添加到{dayName}",
   "@addToDay": {
@@ -1681,30 +886,6 @@
   "exitShoppingListGenerator": "退出清单生成器？",
   "actionExit": "退出",
   "shoppingListGenerator": "购物清单生成器",
-  "reviewAndAdd": "查看并添加（{count}件）",
-  "@reviewAndAdd": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addItemsToList": "向清单添加{count}件",
-  "@addItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addedItemsToShoppingList": "已向购物清单添加{count}件",
-  "@addedItemsToShoppingList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "createNewList": "创建新清单",
   "listName": "清单名称",
   "manage": "管理",
@@ -1713,19 +894,8 @@
   "whatToDelete": "要删除什么？",
   "localData": "本地数据",
   "localDataDesc": "此设备上的食谱、食谱书、餐食计划、购物清单",
-  "cloudData": "云端数据",
-  "cloudDataDesc": "即将推出: 云端同步尚不可用",
   "allData": "所有数据",
   "allDataDesc": "永久删除所有内容：本地数据、云端数据和你的账户。彻底从头开始。",
-  "permanentDeleteWarning": "这将永久删除{scope}，此操作无法撤销。",
-  "@permanentDeleteWarning": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "dataResetComplete": "数据已重置",
   "noThanks": "不，谢谢",
   "importFailed": "导入失败：{error}",
   "@importFailed": {
@@ -1735,24 +905,15 @@
       }
     }
   },
-  "yesAddThem": "是，添加",
   "nutritionDisplay": "营养显示",
   "nutritionDisplaySubtitle": "图表样式、可见营养素",
-  "storeIntegrations": "商店集成",
-  "instacart": "Instacart",
   "kroger": "Kroger",
   "connected": "已连接",
-  "setCustomApiKey": "设置自定义API密钥",
-  "useOwnInstacartKey": "使用自己的Instacart Connect密钥",
-  "instacartApiKey": "Instacart API密钥",
-  "resetToDefaultKey": "重置为默认密钥",
-  "removeCustomKey": "删除自定义密钥",
   "signInToKroger": "登录Kroger",
   "connectToAddItems": "连接以将商品添加到购物车",
   "setPreferredStore": "设置首选门店",
   "searchByZipCode": "按邮政编码搜索",
   "disconnect": "断开连接",
-  "apiKeySaved": "API密钥已保存",
   "findYourKrogerStore": "查找Kroger门店",
   "enterZipCode": "输入邮政编码",
   "storeSet": "已设置门店：{name}",
@@ -1763,80 +924,25 @@
       }
     }
   },
-  "menuImportSubtitle": "Instagram、TikTok、网站...",
-  "menuSyncToMobile": "同步到手机",
-  "menuSyncToDesktop": "同步到电脑",
-  "menuTransferToPhone": "将数据传输到手机",
-  "menuTransferToDevice": "将数据传输到其他设备",
-  "menuProfile": "个人资料",
-  "menuProfileSubtitle": "查看统计和进度",
-  "menuAchievementsSubtitle": "解锁奖励",
-  "menuCosmetics": "外观",
-  "menuCosmeticsSubtitle": "自定义您的外观",
-  "menuLeaderboardsSubtitle": "与他人竞争",
-  "menuBossBattles": "Boss战",
-  "menuBossBattlesSubtitle": "史诗级烹饪挑战",
-  "menuImportRecipes": "导入食谱",
   "menuHelpSupport": "帮助与支持",
-  "menuAppVersion": "Recipe Spellbook v{version}",
-  "@menuAppVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "menuShareApp": "分享Recipe Spellbook",
-  "menuShareSubtitle": "邀请朋友和家人一起烹饪！",
   "menuShareMessage": "来看看 Recipe Spellbook，最棒的食谱应用！https://recipespellbook.app/get",
   "signIn": "登录",
-  "helpFromWebsite": "从网站",
-  "helpFromWebsiteDesc": "在任意食谱书中点击+，然后粘贴食谱URL。",
-  "helpFromSocial": "从Instagram或TikTok",
-  "helpFromSocialDesc": "复制食谱帖子的链接，点击+并粘贴。",
-  "helpFromPhoto": "从照片",
-  "helpFromPhotoDesc": "拍摄书中食谱的照片，点击+选择图片。",
-  "helpFromPdf": "从PDF",
-  "helpFromPdfDesc": "点击+选择文件导入PDF。",
-  "helpFromText": "从文本",
-  "helpFromTextDesc": "复制食谱文本，点击+然后选择粘贴。",
-  "helpFromPaprika": "从Paprika",
-  "helpFromPaprikaDesc": "在Paprika中进入导出，选择HTML格式。",
-  "helpFromOtherApps": "从其他应用",
-  "helpFromOtherAppsDesc": "大多数食谱应用都可以导出为HTML或文本格式。",
-  "helpCloudSync": "云端同步",
   "accountTitle": "账户",
   "accountCloudSync": "云同步",
   "accountSyncNow": "立即同步",
-  "accountIntegrations": "集成",
-  "accountDangerZone": "危险区域",
   "purchasesRestored": "购买已成功恢复！",
   "noPurchasesFound": "未找到以前的购买记录。",
   "restoreFailed": "恢复失败，请重试。",
-  "restorePurchasesLong": "恢复购买",
   "cancelled": "已取消",
   "accessUntil": "访问截止",
   "renews": "续期",
-  "plan": "套餐",
-  "upgradeDescription": "解锁云同步、智能导入等更多功能。",
   "syncDescription": "在设备之间同步您的食谱。",
-  "sync": "同步",
   "signInToSync": "登录以同步",
-  "signInSyncDesc": "备份食谱、在多设备同步并解锁高级功能。",
   "continueWithGoogle": "使用Google继续",
   "continueWithApple": "使用Apple继续",
   "signOut": "登出",
-  "signOutQuestion": "登出？",
-  "signOutDesc": "食谱将保留在此设备上。",
   "deleteAccount": "删除账户",
-  "deleteAccountQuestion": "删除账户？",
-  "deleteAccountDesc": "这将永久删除您的账户和所有同步数据。\n\n本地保存的食谱不会被删除。",
-  "deletePermanently": "永久删除",
   "deleteAccountFailed": "删除账户失败。",
-  "signInToApp": "登录Recipe Spellbook",
-  "signInSyncLong": "同步食谱、解锁云端备份并访问Pro功能。",
-  "recipesStayOnDevice": "即使没有账户，食谱也会保留在此设备上。",
-  "upgradeToPro": "升级到Pro",
   "affluentLabsPro": "Affluent Labs Pro",
   "cancelledAccessUntil": "已取消：可访问至 {date}",
   "@cancelledAccessUntil": {
@@ -1856,20 +962,6 @@
     }
   },
   "manageSubscription": "管理订阅",
-  "tierPremium": "高级",
-  "tierStandard": "标准",
-  "tierBasic": "基础",
-  "tierFree": "免费",
-  "tierPlan": "{tier}方案",
-  "@tierPlan": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeArrow": "升级 →",
-  "syncNow": "立即同步",
   "syncing": "同步中...",
   "lastSynced": "上次同步 {time}",
   "@lastSynced": {
@@ -1879,28 +971,12 @@
       }
     }
   },
-  "notYetSynced": "尚未同步",
-  "cloudSyncSection": "云端同步",
   "noRecipesPlannedThisWeek": "本周没有计划食谱",
-  "todayBadge": "今天",
   "noCourseAssigned": "未设置菜品类型",
   "uncategorized": "未分类",
   "allRecipesHaveCourse": "所有食谱都已设置菜品类型！",
   "allRecipesCategorized": "所有食谱都已分类！",
   "greatJobOrganizing": "整理得很好！",
-  "countOfTotal": "共{total}个中的{count}个",
-  "@countOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "tapToAssignCourse": "点击设置菜品类型",
-  "tapToAssignCategory": "点击分配类别",
   "deleteCountRecipes": "删除{count, plural, other{{count}个食谱}}？",
   "@deleteCountRecipes": {
     "placeholders": {
@@ -1919,14 +995,6 @@
   },
   "setCourse": "设置菜品类型",
   "setCategory": "设置类别",
-  "courseSetForCount": "已为{count, plural, other{{count}个食谱}}设置菜品类型",
-  "@courseSetForCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "categorySetForCount": "已为{count, plural, other{{count}个食谱}}设置类别",
   "@categorySetForCount": {
     "placeholders": {
@@ -1946,41 +1014,18 @@
   "bulkCourse": "菜品类型",
   "bulkCategory": "类别",
   "bulkFavorite": "收藏",
-  "aiImportTitle": "AI导入",
   "aiCopyPrompt": "复制提示词",
-  "aiCopyPromptSubtitle": "将此提示词连同食谱粘贴到ChatGPT、Claude、Gemini或任何AI中。",
   "aiCopied": "已复制！",
-  "aiCopyToClipboard": "复制提示词",
-  "aiPreviewPrompt": "预览提示词",
-  "aiPasteOutput": "粘贴AI输出",
-  "aiPasteSubtitle": "粘贴AI的JSON或导入.json文件。",
-  "aiPasteFirst": "请先粘贴或加载JSON。",
-  "aiFailedReadFile": "读取文件失败：{error}",
-  "@aiFailedReadFile": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "aiUntitledRecipe": "无标题食谱",
   "aiImporting": "导入中...",
   "aiImportToCookbook": "导入到食谱书",
-  "aiImportSuccess": "食谱导入成功！",
-  "aiPreviewImport": "预览并导入",
-  "aiPromptCopied": "提示词已复制！将其连同食谱粘贴到任何AI中。",
   "aiLoadJsonFile": "加载.json文件",
-  "aiPaste": "粘贴",
   "aiTipsTitle": "提示",
-  "aiTip1": "适用于ChatGPT、Claude、Gemini、Copilot或任何AI",
-  "aiTip2": "您也可以拍摄食谱照片并与提示词一起粘贴",
-  "aiTip3": "AI可以转换手写、打印或网页食谱",
-  "aiTip4": "如果JSON有错误，请让AI修正它",
   "aiServingsLabel": "{count}人份",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2021,31 +1066,9 @@
   "restoreAllWarningsQuestion": "恢复所有警告？",
   "restoreAll": "全部恢复",
   "allWarningsRestored": "所有警告已恢复",
-  "dismissedWarnings": "{count}个已隐藏",
-  "@dismissedWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoringPurchases": "正在恢复购买...",
-  "restorePurchases": "恢复",
-  "compareAllPlans": "比较所有方案",
-  "oneTimeTab": "一次性",
-  "payOnceKeepForever": "一次付费，永久使用",
-  "cloudSyncFeature": "云端同步",
-  "cloudSyncFamilyFeature": "云端同步+",
   "unableToLoadProducts": "无法加载产品。",
   "noOfferingsAvailable": "没有可用的产品。",
-  "purchaseFailed": "购买失败：{error}",
-  "@purchaseFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "hintProductExample": "例如：有机番茄酱",
   "previewPhoto": "预览照片",
   "retake": "重拍",
@@ -2053,13 +1076,9 @@
   "takePhoto": "拍照",
   "chooseFromGallery": "从相册选择",
   "removeImage": "删除图片",
-  "tipsPlaceholder": "提示、变体、存储说明...",
   "totalCalories": "总卡路里",
   "caloriesPerServing": "卡路里/份",
-  "totalNutrition": "合计",
   "linkRecipe": "关联食谱",
-  "addIngredient": "添加食材",
-  "searchRecipesToLink": "搜索要关联的食谱...",
   "linkToIngredient": "关联到\"{name}\"",
   "@linkToIngredient": {
     "placeholders": {
@@ -2076,47 +1095,10 @@
       }
     }
   },
-  "deleteSelectedCount": "删除{count}个",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "takeAPhoto": "拍照",
   "defaultLabel": "默认",
   "scaleRecipe": "调整食谱比例",
   "scaleHint": "例如：2.5",
   "badgePinned": "已固定",
-  "badgeRecentlyViewed": "最近浏览",
-  "displayOptions": "显示选项",
-  "showMealPlan": "显示餐食计划",
-  "showMealPlanSubtitle": "显示今天计划的食谱",
-  "showPinnedRecipes": "显示固定食谱",
-  "showPinnedSubtitle": "显示固定食谱",
-  "showRecentHistory": "显示最近记录",
-  "showRecentSubtitle": "显示最近浏览的食谱",
-  "versionLabel": "版本 {version}",
-  "@versionLabel": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "measurementsUS": "杯、勺、盎司、°F",
-  "measurementsMetric": "毫升、克、°C",
-  "defaultRecipesImported": "已导入{count}个默认食谱！",
-  "@defaultRecipesImported": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingListGeneratorTitle": "购物清单生成器",
-  "exitShoppingListGeneratorQuestion": "退出生成器？",
   "reviewAndAddItems": "查看并添加（{count}件）",
   "@reviewAndAddItems": {
     "placeholders": {
@@ -2125,65 +1107,9 @@
       }
     }
   },
-  "addedTotalItemsToList": "已向清单添加{count}件",
-  "@addedTotalItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scaleMultiplier": "{scale}倍",
-  "@scaleMultiplier": {
-    "placeholders": {
-      "scale": {
-        "type": "String"
-      }
-    }
-  },
-  "printIngredients": "食材",
-  "printInstructions": "做法",
-  "printNotes": "备注",
-  "printPrep": "准备：{minutes}分钟",
-  "@printPrep": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printCook": "烹饪：{minutes}分钟",
-  "@printCook": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printFooter": "从Recipe Spellbook打印",
-  "printPage": "第{current}/{total}页",
-  "@printPage": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "menuNavigation": "导航",
-  "menuImport": "导入",
-  "menuKitchenBuddyMode": "厨房小伙伴",
-  "menuSocial": "社交",
-  "menuApp": "应用",
-  "historyCount": "历史数量",
-  "historyCountSubtitle": "显示最近食谱的最大数量",
   "restoreAllWarningsDesc": "这将重新激活所有食谱的过敏警告。",
   "signInToContinue": "登录继续",
   "signInForPurchaseDesc": "购买前需要账户。",
-  "menuAchievements": "成就",
-  "menuLeaderboards": "排行榜",
   "requiresPremium": "需要高级版",
   "deleteCount": "删除{count}个",
   "@deleteCount": {
@@ -2234,10 +1160,6 @@
   "paste": "粘贴",
   "previewAndImport": "预览并导入",
   "signInDescription": "保存食谱，在多设备同步。",
-  "signOutConfirmTitle": "登出？",
-  "signOutConfirmMessage": "食谱将保留在此设备上。",
-  "deleteAccountConfirmTitle": "删除账户？",
-  "deleteAccountConfirmMessage": "这将永久删除您的账户。\n\n本地食谱不会被删除。",
   "planLabel": "{label}方案",
   "@planLabel": {
     "placeholders": {
@@ -2254,53 +1176,14 @@
       }
     }
   },
-  "recipesMovedToTrash": "{count}个食谱已移至回收站",
-  "@recipesMovedToTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recipesFavorited": "{count}个食谱已添加到收藏",
-  "upgradeRecipeSpellbook": "升级Recipe Spellbook",
-  "choosePlanSubtitle": "选择适合您厨房的方案",
-  "bestValue": "最佳价值",
-  "save16Badge": "节省16%",
-  "monthly": "月付",
   "signInRequiredBeforePurchase": "购买前需要登录",
-  "terms": "条款",
-  "privacy": "隐私",
-  "comparePlans": "比较方案",
-  "featureCloudSyncPersonal": "云端同步（个人）",
-  "featurePhotosOnSteps": "步骤照片",
-  "featureCloudStorageLimited": "云存储：有限",
-  "featureCloudStorage": "云存储",
-  "featureAutoBackups": "自动备份",
-  "featureFamilySharing5": "家庭共享（30人）",
-  "featureSharedLists": "共享购物清单",
-  "featureSharedCookbooks": "共享食谱书",
-  "featureSharedMealPlan": "共享餐食计划",
-  "featureFamilySharing10": "家庭共享（10人）",
-  "featurePrioritySync": "优先同步",
-  "featureFutureAdvanced": "包含未来高级功能",
-  "tierCloudSync": "云端\n同步",
-  "tierCloudSyncPlus": "云端\n同步+",
-  "comparePrice": "价格",
-  "compareDeviceTransfer": "设备传输",
-  "qrCode": "二维码",
-  "cloud": "云端",
-  "comparePhotoStorage": "照片存储",
   "compareStepPhotos": "步骤照片",
-  "compareFamilySharing": "家庭共享",
   "compareSharedLists": "共享清单",
   "compareSharedCookbooks": "共享食谱书",
   "compareSharedMealPlan": "共享餐食计划",
   "compareBackups": "备份",
-  "printOf": "/",
   "printRecipe": "打印",
-  "stackedLayout": "堆叠布局",
-  "tabbedLayout": "选项卡布局",
   "printLabelIngredients": "食材",
   "printLabelInstructions": "做法",
   "printLabelNotes": "备注",
@@ -2315,22 +1198,10 @@
   "ingredientPreview": "食材预览",
   "resetToDefault": "恢复默认",
   "learnMore": "了解更多",
-  "retry": "重试",
   "upgrade": "升级",
   "cookingMode": "烹饪模式",
   "mealTypeDessert": "甜点",
-  "noContentToSave": "没有内容可保存",
-  "recipeSaved": "食谱已保存！",
   "qrScanningMobileOnly": "二维码扫描仅在移动端可用。",
-  "communityComingSoon": "社区功能即将推出！",
-  "somethingWentWrong": "出现错误：{error}",
-  "@somethingWentWrong": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "starterRecipesAdded": "已添加{count}个入门食谱！🎉",
   "@starterRecipesAdded": {
     "placeholders": {
@@ -2354,7 +1225,6 @@
   "noItemsFoundInText": "文本中未找到商品",
   "noTextFoundInImage": "图片中未找到文字",
   "addDayToShoppingList": "将今天添加到清单",
-  "sendDayToShoppingList": "将今天发送到清单",
   "sectionSchedule": "日程",
   "sectionMeal": "餐食",
   "changeTime": "更改时间",
@@ -2372,7 +1242,6 @@
   },
   "actionRemove": "移除",
   "plannerMealRemoved": "餐食已删除",
-  "weekStartsOn": "周起始日",
   "monday": "周一",
   "saturday": "周六",
   "sunday": "周日",
@@ -2380,16 +1249,8 @@
   "ingredientHeaderHint": "例如：酱汁用",
   "settingsWeekStartDay": "周起始日",
   "settingsSurpriseMe": "显示'惊喜推荐'卡片",
-  "settingsSurpriseMeSubtitle": "在主屏幕上显示食谱建议卡片",
   "settingsNotifications": "通知",
-  "settingsNotifCooking": "烹饪提醒",
-  "settingsNotifCookingSubtitle": "膳食计划提醒和烹饪提醒",
   "settingsNotifCommunity": "社区动态",
-  "settingsNotifCommunitySubtitle": "你的食谱的下载、评分和评论",
-  "settingsNotifAchievements": "成就",
-  "settingsNotifAchievementsSubtitle": "成就解锁和里程碑提醒",
-  "settingsNotifBuddy": "小伙伴提醒",
-  "settingsNotifBuddySubtitle": "厨房小伙伴的连续登录和金币奖励",
   "tuesday": "周二",
   "wednesday": "周三",
   "thursday": "周四",
@@ -2430,17 +1291,8 @@
       }
     }
   },
-  "shoppingAddError": "错误：{message}",
-  "@shoppingAddError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "editCookbook": "编辑食谱书",
   "newCookbook": "新建食谱书",
-  "tapToAddCoverImage": "点击添加封面图片",
   "cookbookDescriptionLabel": "描述",
   "cookbookDescriptionHint": "食谱合集...",
   "cookbookNameRequired": "请输入名称",
@@ -2476,14 +1328,7 @@
   "cookbookLeaveConfirm": "退出\"{name}\"？它会从此设备上移除，所有食谱仍归所有者。若要重新加入，请索取新的邀请。",
   "cookbookLeaveFailed": "无法退出食谱书。请检查网络连接后重试。",
   "shareCookbook": "分享食谱书",
-  "cookbookEmpty": "此食谱书没有可分享的食谱",
-  "recipes": "食谱",
-  "sendSuggestion": "发送建议",
-  "sendSuggestionSubtitle": "帮助我们改进Recipe Spellbook",
-  "reportBug": "报告错误",
-  "reportBugSubtitle": "有什么不正常吗？",
   "joinDiscord": "加入Discord",
-  "joinDiscordSubtitle": "获得帮助并分享食谱",
   "mealTypeAppetizer": "开胃菜",
   "allergenContains": "含有",
   "settingsIngredientLayout": "食材布局",
@@ -2496,19 +1341,12 @@
   "searchCookbooks": "搜索食谱书...",
   "aboutWebsite": "网站",
   "aboutPrivacyPolicy": "隐私政策",
-  "aboutPrivacyPolicySub": "我们如何处理您的数据",
   "aboutTermsOfService": "服务条款",
-  "aboutTermsOfServiceSub": "使用条件",
-  "aboutCommunity": "社区",
   "aboutCommunitySub": "加入我们的Discord服务器",
   "aboutReportBug": "报告错误",
-  "aboutReportBugSub": "帮助我们改进应用",
   "aboutRateApp": "评价应用",
-  "aboutRateAppSub": "在商店留下评价",
   "aboutLicenses": "开源许可证",
-  "aboutLicensesSub": "使用的第三方软件",
   "sortOrder": "排序方式",
-  "ingredientAddHeader": "添加标题",
   "saveAsRecipe": "保存为食谱",
   "exportFullBackup": "完整备份",
   "exportCookbooksRecipes": "食谱书和食谱",
@@ -2517,24 +1355,18 @@
   "exportTags": "标签",
   "exportCategories": "自定义类别",
   "exportCourses": "自定义菜品类型",
-  "createRecipeManually": "或手动创建食谱",
-  "transferYourRecipes": "转移你的食谱",
-  "transferUpgradeBanner": "想要自动同步？升级到高级版即可在所有设备上云同步。",
   "transferCodeLength": "代码必须为6个字符",
   "transferItemRecipes": "所有食谱",
   "transferItemCookbooks": "食谱书和分类",
   "transferItemMealPlans": "餐食计划",
   "transferItemShoppingLists": "购物清单",
-  "transferItemSettings": "应用设置",
-  "transferItemAccount": "账户登录（如果发送方已登录）",
   "codeCopied": "代码已复制！",
   "transferTitle": "传输数据",
-  "transferReceiveSubtitle": "输入代码或扫描发送设备上的QR码",
   "transferPreparing": "正在准备你的数据...",
   "transferFailed": "传输失败",
   "transferScanDesc": "在另一台设备上扫描此QR码，或输入下方代码。",
   "transferReady": "准备传输",
-  "transferCodeExpires": "此代码将在 1 小时后过期",
+  "transferCodeExpires": "此代码 15 分钟内有效",
   "transferComplete": "传输完成！",
   "transferAccountSynced": "已从发送方登录账户",
   "transferScanQr": "扫描QR码",
@@ -2543,35 +1375,21 @@
   "transferWhatMoves": "将传输的内容：",
   "transferMergeNote": "此设备上的现有数据将被合并。重复项将被跳过。",
   "transferPointCamera": "对准发送设备上的QR码",
-  "labelPrepMin": "准备（分钟）",
-  "labelCookMin": "烹饪（分钟）",
-  "labelTotalCal": "总卡路里",
-  "labelCalPerServing": "每份卡路里",
   "tooltipViewSize": "查看大小",
-  "pantryClearTitle": "清空食材柜？",
   "pantryAddHint": "添加物品到食材柜...",
-  "pantryAddStaples": "添加所有常备食材",
   "pantrySearchHint": "搜索食材柜...",
-  "settingsRecipesShopping": "食谱和购物",
-  "settingsAdvanced": "高级设置",
-  "settingsAdvancedSubtitle": "标签、菜品类型、分类等",
   "settingsDeleteData": "删除数据",
   "settingsDeleteDataSubtitle": "清除应用或云数据",
-  "settingsUpgradeSubtitle": "云同步、照片等",
   "settingsTextSizeSubtitle": "调整整个应用的文字大小",
-  "settingsGoogleOrApple": "Google或Apple",
   "alwaysVisible": "始终显示",
-  "chartNumbers": "数字",
   "chartDonut": "甜甜圈图",
   "chartBars": "柱状图",
   "unitKcal": "kcal",
   "nutritionCustomScale": "自定义比例",
-  "nutritionScaleLabel": "比例倍数",
   "nutritionScaleHint": "例如 0.5、1.5、3.0",
   "nutritionSet": "设定",
   "nutritionApplyRecalculate": "应用并重新计算",
   "calAbbrev": "卡",
-  "nutritionServingSizeHint": "例如 1杯、100g",
   "shoppingExportList": "导出清单",
   "shoppingExportListSubtitle": "以文本文件分享或备份",
   "shoppingImportList": "导入清单",
@@ -2598,32 +1416,15 @@
   "importNoItemsDetected": "未检测到项目",
   "mealPlanDate": "日期",
   "mealPlanThisWeekend": "本周末",
-  "menuKitchenBuddy": "厨房小伙伴",
-  "menuTools": "工具",
-  "menuSupport": "支持",
-  "menuHowCanWeHelp": "我们能帮您什么？",
-  "menuGetInTouch": "联系我们或浏览指南。",
   "menuVisitWebsite": "访问我们的网站",
-  "feedbackTitleLabel": "标题",
-  "feedbackDetailsLabel": "详情",
-  "feedbackDescriptionLabel": "描述",
   "menuSigningIn": "正在登录…",
   "menuSignInSync": "登录以同步和备份",
   "tagsSave": "保存标签",
-  "recipeFieldCategories": "分类",
   "selectCategories": "选择分类",
   "searchOrCreateNew": "搜索或创建新的...",
   "noMatchesFound": "未找到匹配项",
-  "taxonomyAddCategoryNew": "添加为新分类",
-  "ingredientSubstitutionsTitle": "食材替代",
   "ingredientSubstitutionsSearch": "搜索食材...",
   "ingredientSubstitutionsSearchAll": "搜索所有替代",
-  "ingredientName": "食材名称",
-  "ingredientNameHint": "例如 姜黄、芝麻酱、味噌",
-  "ingredientBulkHint": "每行输入一种食材：\n\n2杯面粉\n1茶匙盐\n3个鸡蛋",
-  "viewPlans": "查看方案",
-  "renewsLabel": "续订",
-  "upgradeToProUnlock": "升级到Pro版解锁",
   "settingsNoMatchingSettings": "没有匹配的设置",
   "settingsSearchHint": "搜索设置...",
   "textSizeSmall": "小",
@@ -2631,24 +1432,12 @@
   "textSizeMedium": "中",
   "textSizeLarge": "大",
   "textSizeExtraLarge": "特大",
-  "resetDataClearedDesc": "所有数据已成功清除。\n\n你想导入10个默认的入门食谱吗？",
-  "yesImport": "是的，导入",
-  "importingDefaultRecipes": "正在导入默认食谱...",
-  "checking": "检查中...",
-  "connectedTapToManage": "已连接，点击管理",
-  "notConnected": "未连接",
-  "tapToSignIn": "点击登录",
-  "noneSelected": "未选择",
-  "partialBackup": "部分备份",
-  "settingsShopping": "购物和计划",
-  "settingsManage": "管理",
   "manageTags": "管理标签",
   "tagsApplied": "{count}个标签已应用",
   "tagsEditTitle": "编辑\"{name}\"",
   "tagsEditComingSoon": "标签编辑即将推出！",
   "tagsRecipeCount": "{count}个食谱",
   "communityMyPublications": "我的发布",
-  "communitySearchCookbooks": "搜索食谱书...",
   "communitySortRecent": "最新",
   "communitySortPopular": "热门",
   "communitySortMostDownloaded": "下载最多",
@@ -2656,30 +1445,18 @@
   "communityNoCookbooksYet": "还没有食谱书",
   "communityClearSearch": "清除搜索",
   "communityPublish": "发布",
-  "communityByPublisher": "由{name}发布",
-  "communityRecipeCount": "{count}个食谱",
   "communityPublishCookbook": "发布食谱书",
   "communitySignInToPublish": "登录以发布",
   "communitySignInToPublishMessage": "你需要一个账户才能与社区分享食谱书。",
   "communityGoToSettings": "前往设置",
   "communityNoCookbooksToPublish": "没有可发布的食谱书",
-  "communityPublishInfo": "食谱书至少需要 5 个食谱才能发布。你的食谱将作为快照分享，更新不会同步。",
-  "communitySelectCookbook": "选择要发布的食谱书",
   "communityNeedMinRecipes": "至少需要5个食谱才能发布（当前有{count}个）",
-  "communityPublishConfirmTitle": "发布到社区？",
-  "communityPublishConfirmMessage": "这将公开分享\"{name}\"（{count}个食谱）。任何人都可以浏览和下载。\n\n你可以随时取消发布。",
-  "communityPublishSuccess": "\"{name}\"已发布到社区！",
   "communityPublishFailed": "发布失败",
-  "communityRecipeCountNeedMore": "{count}个食谱（需要5个以上）",
   "communityNoPublicationsYet": "还没有发布",
   "communityNoPublicationsMessage": "发布食谱书与社区分享。",
   "communityUnpublish": "取消发布",
-  "communityUnpublishConfirmTitle": "取消发布？",
-  "communityUnpublishConfirmMessage": "从社区移除\"{title}\"？已下载的用户将保留他们的副本。",
   "communityUnpublishSuccess": "\"{title}\"已取消发布",
   "communityUnpublishFailed": "取消发布失败",
-  "communityRemovedByModeration": "已被审核移除",
-  "communityPublicationStats": "{recipeCount}个食谱，{downloadCount}次下载，{timeAgo}",
   "communityPublicationNotFound": "未找到发布内容",
   "communityReport": "举报",
   "communityReportTitle": "举报此食谱书",
@@ -2687,14 +1464,9 @@
   "communityReportInappropriate": "不当内容",
   "communityReportStolen": "盗用/抄袭食谱",
   "communityReportOther": "其他",
-  "communityReportSuccess": "举报已提交，谢谢！",
   "communitySignInToReport": "登录以举报内容",
   "communityDownloadFailed": "下载失败",
   "communityDownloadSuccess": "已下载\"{title}\",,添加了{count}个食谱！",
-  "communityDownloadFailedError": "下载失败：{error}",
-  "communityDownloadCount": "{count}次下载",
-  "communityDownloading": "正在下载...",
-  "communityDownloadToMyCookbooks": "下载到我的食谱书",
   "communityPrepTime": "{minutes}分钟准备",
   "communityCookTime": "{minutes}分钟烹饪",
   "communityServingsCount": "{count}份",
@@ -2709,8 +1481,6 @@
   "pinchToZoomCropped": "捏合缩放，裁剪区域将被保存",
   "pinchToZoomOrUseAsIs": "捏合缩放裁剪，或直接使用",
   "savingLabel": "正在保存...",
-  "emptyHeader": "（空标题）",
-  "emptyIngredient": "（空食材）",
   "recipeUpdated": "食谱已更新！",
   "nutritionLessInfo": "更少信息",
   "nutritionMoreInfo": "更多信息",
@@ -2722,12 +1492,9 @@
   "stepCount": "{count, plural, =1{1个步骤} other{{count}个步骤}}",
   "instructionsNoSteps": "还没有步骤",
   "instructionsAddStepsGuide": "添加步骤来指导食谱制作",
-  "pinchToZoomPreview": "捏合缩放，这是你的照片效果预览",
   "ingredientCount": "{count, plural, =1{1种食材} other{{count}种食材}}",
   "ingredientPerLineHint": "每行输入一种食材：\n\n2杯面粉\n1茶匙盐\n3个鸡蛋",
   "ingredientTip": "提示：每行输入一种食材。每种食材后按回车键。",
-  "cookbookEditSubtitle": "重命名、封面照片",
-  "shareCookbookSubtitle": "链接、家庭或社区",
   "shareNamedCookbook": "分享\"{name}\"",
   "shareNamedList": "分享「{name}」",
   "@shareNamedList": {
@@ -2753,10 +1520,6 @@
   "unlockFeature": "解锁{feature}",
   "notNow": "暂时不要",
   "upgradeButton": "升级",
-  "publishMinRecipes": "至少需要10个食谱才能发布（当前有{count}个）",
-  "publishConfirmTitle": "发布到社区？",
-  "publishConfirmMessage": "\"{name}\"（{count}个食谱）将公开显示。任何人都可以浏览和下载。\n\n你可以随时从社区→我的发布中移除。",
-  "publishButton": "发布",
   "selectCourse": "选择菜品类型",
   "selectCategory": "选择分类",
   "taxonomyNone": "无",
@@ -2769,29 +1532,21 @@
   "quickAccessEmptyPinned": "没有固定的食谱",
   "quickAccessEmptyRecent": "没有最近的食谱",
   "importingRecipe": "正在导入食谱…",
-  "errorWithMessage": "错误：{message}",
   "minutesPrepSuffix": "分钟准备",
   "minutesCookSuffix": "分钟烹饪",
   "couldNotOpenUrl": "无法打开{url}",
   "familyCodeCopied": "邀请码已复制！",
   "familyCopyLink": "复制链接",
-  "familyCreate": "创建家庭",
   "familyCreateFailed": "创建家庭失败",
   "familyCreateTitle": "创建家庭",
   "familyCreated": "家庭已创建！",
   "familyDelete": "删除家庭",
-  "familyDeleteConfirm": "确定要删除此家庭吗？所有成员将被移除。",
   "familyDeleted": "家庭已删除",
-  "familyEnterInviteCode": "输入邀请码",
   "familyInvite": "邀请成员",
-  "familyJoinAction": "加入",
   "familyJoinFailed": "加入家庭失败",
-  "familyJoinTitle": "加入家庭",
-  "familyJoinWithCode": "使用代码加入",
   "familyJoined": "已加入{familyName}！",
   "familyLeave": "离开家庭",
   "familyLeaveAction": "离开",
-  "familyLeaveConfirm": "确定要离开此家庭吗？",
   "familyLeft": "已离开家庭",
   "familyLinkCopied": "邀请链接已复制！",
   "familyManage": "管理你的家庭",
@@ -2800,10 +1555,8 @@
   "familyMembersCount": "{current}/{max}名成员",
   "familyNameHint": "家庭名称",
   "familyNewCodeGenerated": "新邀请码已生成",
-  "familyOwner": "拥有者",
   "familyRegenerateCode": "重新生成代码",
   "familyRemoveMember": "移除成员",
-  "familyRemoveMemberConfirm": "从家庭中移除{displayName}？",
   "familyRename": "重命名家庭",
   "familyShareMessage": "加入我在Recipe Spellbook上的家庭！代码：{inviteCode}或使用此链接：{shareLink}",
   "familyShareSubject": "加入我的Recipe Spellbook家庭",
@@ -2817,30 +1570,13 @@
   "ingredientSubstitutionsTryDifferent": "试试其他食材",
   "integrationsChecking": "检查中...",
   "integrationsConnectedManage": "已连接，点击管理",
-  "integrationsNotConnected": "未连接",
   "integrationsTapToSignIn": "点击登录",
   "nutritionCalculateFromEdit": "从编辑界面计算",
-  "nutritionCaloriesAlwaysShow": "始终显示卡路里",
-  "nutritionChartStyle": "图表样式",
   "nutritionResetDefaults": "重置为默认",
   "nutritionSettingsLink": "营养设置",
   "nutritionTapToCalculate": "点击计算营养",
-  "nutritionVisibleNutrients": "可见营养素",
-  "pantryAddedStaples": "已添加{count}种常备食材到食材柜",
-  "pantryClearAll": "全部清除",
-  "pantryClearMessage": "从食材柜中移除所有物品？",
-  "pantryCommonStaples": "常备食材",
-  "pantryEmpty": "你的食材柜是空的",
-  "pantryEmptySubtitle": "添加你常备的食材",
   "pantryInfoMessage": "食材柜中的物品在添加食谱食材时将从购物清单中排除。",
-  "pantryItemCount": "{count}个物品",
-  "settingsBrowseCommunity": "浏览社区",
-  "settingsBrowseCommunitySubtitle": "发现公开的食谱书",
-  "settingsCommunity": "社区",
   "settingsFamily": "家庭",
-  "settingsIntegrations": "集成",
-  "settingsMyPublications": "我的发布",
-  "settingsMyPublicationsSubtitle": "管理你已发布的食谱书",
   "settingsShoppingPlanning": "购物和计划",
   "shoppingAddCountItems": "添加{count}个物品",
   "shoppingAddIngredient": "添加食材",
@@ -2857,8 +1593,6 @@
   "shoppingErrorReadingImage": "读取图片错误：{error}",
   "shoppingExportFailed": "导出失败：{error}",
   "shoppingExportTitle": "导出\"{name}\"",
-  "shoppingFamilyShare": "家庭分享",
-  "shoppingFamilyShareSubtitle": "与家人或通过一次性链接分享清单",
   "shoppingFromPhoto": "从照片",
   "shoppingFromText": "从文本",
   "shoppingGallery": "相册",
@@ -2885,7 +1619,6 @@
   "shoppingStartTyping": "开始输入查看建议",
   "shoppingTapToAddToCart": "点击将物品直接添加到购物车",
   "shoppingTapToCreateShoppableList": "点击创建可购物清单",
-  "swipeToSwitch": "滑动切换分区",
   "syncFailed": "同步失败",
   "syncPhotosStuck": "照片无法上传",
   "syncPhotosStuckDetail": "你的食谱已同步，但部分照片暂时无法上传。应用会自动重试。",
@@ -2894,39 +1627,13 @@
   "syncHealthPantry": "食材柜未能同步。下次同步时会重试。",
   "syncSuccess": "已同步：{pushed}个已推送，{pulled}个已拉取",
   "textSizePreview": "预览",
-  "transferDeviceDesktop": "桌面端",
-  "transferDeviceMobileApp": "移动应用",
-  "transferDeviceThisDevice": "此设备",
-  "transferExplanation": "将所有食谱、食谱书和餐食计划从{currentDevice}移至{targetDevice}。这是一次性复制，不是同步。",
   "transferImportedSuccess": "{count}个项目导入成功。",
   "transferOr": "或",
-  "transferReceiveOn": "在{device}上接收",
-  "transferSendFrom": "从{device}发送",
-  "transferSendSubtitle": "生成一个代码给你的{device}接收",
   "importGuidesTitle": "导入指南",
   "importGuidesOpenInBrowser": "在浏览器中打开指南",
-  "importGuideHeroTitle": "从任何地方导入你的食谱",
-  "importGuideHeroSubtitle": "点击下方任意指南查看带截图的分步说明。",
-  "importGuideQuickTipLabel": "快速提示",
-  "importGuideQuickTipText": "最快的方法？复制任何食谱链接并分享到 Recipe Spellbook。几乎任何应用都适用。",
-  "importGuideWebButton": "网页",
   "importGuideFollowInBrowser": "在浏览器中跟随操作",
-  "importGuideTagPopular": "热门",
-  "importGuideTagEasiest": "最简单",
-  "importGuideDifficultyEasy": "简单",
-  "importGuideDifficultyMedium": "中等",
-  "importGuideTime15Sec": "15秒",
-  "importGuideTime30Sec": "30秒",
-  "importGuideTime1Min": "1分钟",
-  "importGuideTime2To5Min": "2-5分钟",
   "importGuideStepsCount": "{count}个步骤",
-  "importGuideCategorySocial": "社交媒体",
-  "importGuideCategoryWebsites": "网站",
-  "importGuideCategoryPhotos": "照片和文件",
   "importGuideCategoryOtherApps": "其他食谱应用",
-  "importGuideScreenshotNeeded": "需要截图",
-  "importGuideGifNeeded": "需要GIF",
-  "importGuideVideoNeeded": "需要视频",
   "importGuideInstagramTitle": "Instagram",
   "importGuideInstagramSubtitle": "从Reels、帖子和快拍导入",
   "importGuideInstagramStep1Title": "找到一个食谱帖子或Reel",
@@ -2935,7 +1642,7 @@
   "importGuideInstagramStep2Desc": "点击帖子下方的纸飞机图标（分享）。",
   "importGuideInstagramStep3Title": "分享到Recipe Spellbook",
   "importGuideInstagramStep3Desc": "滑动应用行并点击Recipe Spellbook。如果看不到，点击\"更多\"在列表中找到它。",
-  "importGuideInstagramStep3Tip": "在Android上，你也可以复制链接并在应用中粘贴。",
+  "importGuideInstagramStep3Tip": "也可以复制链接，在应用中点按 + 并粘贴。",
   "importGuideInstagramStep4Title": "查看提取的食谱",
   "importGuideInstagramStep4Desc": "我们的AI会读取说明文字、标签和图片中的文字来构建你的食谱。检查食材和步骤，然后保存。",
   "importGuideInstagramStep5Title": "选择食谱书并保存",
@@ -2993,8 +1700,8 @@
   "importGuidePhotoStep1Title": "拍摄食谱照片",
   "importGuidePhotoStep1Desc": "拍摄食谱书、杂志页面或手写食谱卡的清晰、光线充足的照片。确保所有文字清晰可读。",
   "importGuidePhotoStep1Tip": "最佳效果：使用良好光线，保持稳定，确保整个食谱在画面内。避免阴影。",
-  "importGuidePhotoStep2Title": "点击+然后\"从照片\"",
-  "importGuidePhotoStep2Desc": "打开Recipe Spellbook，点击+，选择\"从照片\"。从相册选择照片或拍摄新照片。",
+  "importGuidePhotoStep2Title": "点按 +，然后选“扫描页面或照片”",
+  "importGuidePhotoStep2Desc": "打开 Recipe Spellbook，点按 +，选择“扫描页面或照片”。",
   "importGuidePhotoStep3Title": "AI扫描文字",
   "importGuidePhotoStep3Desc": "OCR技术读取照片中的文字，AI智能分离标题、食材和步骤。",
   "importGuidePhotoStep4Title": "查看并修正错误",
@@ -3004,53 +1711,44 @@
   "importGuidePdfSubtitle": "从PDF食谱书或下载文件导入",
   "importGuidePdfStep1Title": "准备好食谱PDF",
   "importGuidePdfStep1Desc": "适用于下载的食谱PDF、电子食谱书、扫描文档或通过邮件分享的PDF。",
-  "importGuidePdfStep2Title": "点击+然后\"从PDF\"",
-  "importGuidePdfStep2Desc": "打开Recipe Spellbook，点击+，选择\"从PDF\"，然后选择你的文件。",
-  "importGuidePdfStep3Title": "选择食谱页面",
-  "importGuidePdfStep3Desc": "如果PDF有多页，选择包含你要导入食谱的页面。",
+  "importGuidePdfStep2Title": "点按 +，然后选“导入文件”",
+  "importGuidePdfStep2Desc": "打开 Recipe Spellbook，点按 +，选择“导入文件”。",
+  "importGuidePdfStep3Title": "选择食谱",
+  "importGuidePdfStep3Desc": "PDF 中找到的所有食谱都会列出。取消勾选不需要的食谱。",
   "importGuidePdfStep4Title": "查看并保存",
   "importGuidePdfStep4Desc": "从PDF中提取食谱。查看食材和步骤，然后保存到你的食谱书。",
   "importGuideTextTitle": "文本/粘贴",
   "importGuideTextSubtitle": "从消息、邮件或笔记粘贴食谱",
   "importGuideTextStep1Title": "复制食谱文本",
   "importGuideTextStep1Desc": "从短信、邮件、笔记应用、WhatsApp或其他任何地方复制食谱文本。",
-  "importGuideTextStep2Title": "点击+然后\"从文本\"",
-  "importGuideTextStep2Desc": "打开Recipe Spellbook，点击+，选择\"从文本\"。",
+  "importGuideTextStep2Title": "点按 +，然后选“粘贴食谱文本”",
+  "importGuideTextStep2Desc": "打开 Recipe Spellbook，点按 +，选择“粘贴食谱文本”。",
   "importGuideTextStep3Title": "粘贴你的食谱",
-  "importGuideTextStep3Desc": "将复制的文本粘贴到文本框中。AI会自动分离标题、食材和步骤。",
-  "importGuideTextStep3Tip": "即使是未格式化的文本也可以。AI 能智能解析食材用量和步骤说明。",
+  "importGuideTextStep3Desc": "将复制的文字粘贴到输入框。应用会将其分为标题、食材和步骤。",
+  "importGuideTextStep3Tip": "没有格式也可以。有“食材”“做法”等标题时会更准确。",
   "importGuideTextStep4Title": "查看并保存",
   "importGuideTextStep4Desc": "检查解析的食谱，进行调整，然后保存。",
-  "importGuidePaprikaTitle": "Paprika Recipe Manager",
   "importGuidePaprikaSubtitle": "从 Paprika 3 导入所有食谱及照片",
-  "importGuidePaprikaStep1Title": "从Paprika导出",
-  "importGuidePaprikaStep1Desc": "在Paprika中，前往设置（齿轮图标）> 导出。选择\"导出所有食谱\"并保存为.paprikarecipes文件。",
   "importGuidePaprikaStep2Title": "导出所有食谱",
-  "importGuidePaprikaStep2Desc": "通过邮件发送给自己，保存到iCloud/Google Drive，或使用AirDrop传输。",
-  "importGuidePaprikaStep3Title": "在Recipe Spellbook中导入",
-  "importGuidePaprikaStep3Desc": "打开Recipe Spellbook，前往设置 > 数据 > 导入，选择.paprikarecipes文件。",
-  "importGuidePaprikaStep4Title": "等待导入",
-  "importGuidePaprikaStep4Desc": "你所有的Paprika食谱都会导入，保留食材、步骤、笔记、照片和分类。",
-  "importGuidePaprikaStep4Tip": "大型库（100+食谱）可能需要一分钟。导入期间应用保持响应。",
   "importGuideOtherAppsTitle": "其他食谱应用",
-  "importGuideOtherAppsSubtitle": "Mealime、CopyMeThat、AnyList、Cookmate等",
+  "importGuideOtherAppsSubtitle": "任何可以导出食谱的应用",
   "importGuideOtherAppsStep1Title": "从你当前的应用导出",
   "importGuideOtherAppsStep1Desc": "大多数食谱应用支持导出为JSON、HTML或文本。查看它们的设置 > 导出或备份部分。",
-  "importGuideOtherAppsStep1Tip": "常见格式：JSON（最佳）、HTML、PDF或纯文本。JSON保留最多数据。",
+  "importGuideOtherAppsStep1Tip": "JSON 保留的信息最多。HTML、PDF、Word 和纯文本也可以。如果应用无法导出，请复制食谱文字并使用“粘贴食谱文本”。",
   "importGuideOtherAppsStep2Title": "将文件传到你的设备",
   "importGuideOtherAppsStep2Desc": "使用邮件、云存储或文件传输方式将导出文件保存或传输到你的手机。",
   "importGuideOtherAppsStep3Title": "通过设置导入",
-  "importGuideOtherAppsStep3Desc": "在Recipe Spellbook中，前往设置 > 数据 > 导入，选择导出的文件。应用支持JSON、HTML和常见食谱格式。",
+  "importGuideOtherAppsStep3Desc": "在 Recipe Spellbook 中点按 +，选择“导入文件”，然后选取导出的文件。",
   "importGuideOtherAppsStep4Title": "检查你的食谱",
-  "importGuideOtherAppsStep4Desc": "导入的食谱会出现在默认食谱书中。之后你可以将它们重新整理到不同的食谱书中。",
+  "importGuideOtherAppsStep4Desc": "食谱会放入当前打开的食谱书，之后可以移到其他食谱书。",
   "importGuideDeviceTransferTitle": "设备传输",
-  "importGuideDeviceTransferSubtitle": "无需账户在手机之间移动食谱",
+  "importGuideDeviceTransferSubtitle": "用代码将食谱复制到新设备",
   "importGuideDeviceTransferStep1Title": "在旧设备上打开传输",
-  "importGuideDeviceTransferStep1Desc": "在旧手机上，打开Recipe Spellbook并前往菜单 > 设备传输 > 发送。",
+  "importGuideDeviceTransferStep1Desc": "在旧设备上登录，打开设置中的“传输数据”，选择“我的食谱在这台设备上”。",
   "importGuideDeviceTransferStep2Title": "获取传输代码",
-  "importGuideDeviceTransferStep2Desc": "会生成一个6位字符的代码。此代码在15分钟内有效。",
+  "importGuideDeviceTransferStep2Desc": "会显示一个 6 位代码，15 分钟内有效。",
   "importGuideDeviceTransferStep3Title": "在新设备上输入代码",
-  "importGuideDeviceTransferStep3Desc": "在新手机上，安装Recipe Spellbook并前往菜单 > 设备传输 > 接收。输入代码。",
+  "importGuideDeviceTransferStep3Desc": "在新设备上打开设置中的“传输数据”，选择“这是新设备”并输入代码。新设备无需账号。",
   "importGuideDeviceTransferStep4Title": "食谱已传输！",
   "importGuideDeviceTransferStep4Desc": "你所有的食谱、食谱书、购物清单和餐食计划都已传输到新设备。",
   "importGuideDeviceTransferStep4Tip": "有付费账户？只需在新设备上登录，一切会自动同步。",
@@ -3111,7 +1809,6 @@
   "bylineByAuthor": "作者:{author}",
   "countServings": "{count, plural, other{{count} 人份}}",
   "countSaves": "{count, plural, other{{count} 次收藏}}",
-  "countPhotos": "{count, plural, other{{count} 张照片}}",
   "durationPrep": "准备 {duration}",
   "durationCook": "烹饪 {duration}",
   "filterHasPhotosOnly": "仅显示有照片的",
@@ -3119,15 +1816,11 @@
   "filterApply": "显示 {count} 条结果",
   "filterNoMatches": "没有匹配项",
   "previewSavedRecipe": "已保存",
-  "cookbookDownloadAll": "下载全部 {count} 道食谱",
-  "cookbookChooseRecipes": "挑选食谱",
-  "cookbookInside": "本食谱集内容",
   "cookbookSize": "{size} MB",
   "publicationStateLive": "已发布",
   "publicationStatePending": "审核中",
   "publicationUpdatedAgo": "更新于{relativeTime}",
   "publicationPushUpdate": "发布更新",
-  "publicationChanged": "已更改",
   "publicationsChangedCount": "{count, plural, other{发布后有 {count} 本食谱集已更改}}",
   "publicationsUpdateAllChanged": "更新所有已更改的",
   "publicationsUpdateAllConfirmTitle": "{count, plural, other{要更新 {count} 本食谱集吗？}}",
@@ -3147,11 +1840,6 @@
   "publicationsUpdateAllNameNotSaved": "食谱已更新，但新名称未保存。",
   "publicationsUpdateAllNothing": "没有需要更新的内容。",
   "publicationNotRated": "暂无评分",
-  "publicationStatRecipes": "食谱",
-  "publicationStatSaves": "收藏",
-  "publicationStatRating": "评分",
-  "unpublishConfirmTitle": "要下架 {name} 吗?",
-  "unpublishCancel": "保持发布",
   "communityKindRecipe": "食谱",
   "communityKindCookbook": "食谱集",
   "preparationTitle": "做法",
@@ -3178,15 +1866,6 @@
   },
   "communityDownloadTextOnly": "仅文字",
   "communityDownloadTextOnlySubtitle": "更快下载，无图片",
-  "communityTapToPreview": "点击食谱预览",
-  "communityImageCountLabel": "{count} 张图片",
-  "@communityImageCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityYourRating": "你的评分：",
   "communityRateThis": "为这本食谱评分：",
   "communityDownloadingImages": "正在下载图片... {current}/{total}",
@@ -3218,10 +1897,6 @@
     }
   },
   "communityNotes": "备注",
-  "communityStatPrep": "准备",
-  "communityStatCook": "烹饪",
-  "communityStatTotal": "总计",
-  "communityStatServings": "份量",
   "communityStepDuration": "{minutes} 分钟",
   "@communityStepDuration": {
     "placeholders": {
@@ -3236,8 +1911,6 @@
   "communityEditTags": "标签",
   "communityEditSuccess": "发布已更新！",
   "communityEditFailed": "更新发布失败",
-  "communityNoRatingsYet": "暂无评分",
-  "communityStatusPublished": "已发布",
   "communityStatusUnderReview": "审核中",
   "communityStatusRemoved": "已移除",
   "communityUnderReview": "这本食谱正在由我们的审核团队审查。",
@@ -3256,14 +1929,6 @@
   "communityPublishPublishing": "正在发布到社区...",
   "communityPublishBackground": "你可以离开此页面,,发布将在后台继续。",
   "communityPublishDone": "已发布！",
-  "communityPublishImagesSkipped": "{count} 张图片被跳过（被审核拒绝）",
-  "@communityPublishImagesSkipped": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityPublishRejected": "{count} 张被审核拒绝",
   "@communityPublishRejected": {
     "placeholders": {
@@ -3272,7 +1937,6 @@
       }
     }
   },
-  "communityConfigurePublication": "配置发布",
   "communityPublishTitle": "标题",
   "communityPublishTitleHint": "食谱标题",
   "communityPublishDescription": "描述",
@@ -3280,17 +1944,6 @@
   "communityPublishTags": "标签",
   "communityPublishIncludeImages": "包含图片",
   "communityPublishIncludeImagesSubtitle": "上传食谱图片。图片将进行安全检查。",
-  "communityPublishSummary": "摘要",
-  "communityPublishRecipesSummary": "{count} 个食谱",
-  "@communityPublishRecipesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishImagesWillUpload": "图片将被上传",
-  "communityPublishTextOnlyNoImages": "仅文字（无图片）",
   "communityPublishTryAgain": "重试",
   "communityPublishUploadInProgress": "发布中... ({current}/{total} 张图片)",
   "@communityPublishUploadInProgress": {
@@ -3303,7 +1956,6 @@
       }
     }
   },
-  "settingsKitchenBuddyEnabled": "赚取金币，给你的小伙伴换装！",
   "kitchenBuddyTitle": "厨房小伙伴",
   "kitchenBuddyCloset": "衣橱",
   "kitchenBuddyShop": "商店",
@@ -3324,15 +1976,12 @@
   "kitchenBuddyNameLabel": "小伙伴名字",
   "kitchenBuddyNameHint": "输入名字…",
   "kitchenBuddyCreate": "创建小伙伴",
-  "cloudSyncFreeTrial": "免费试用 1 周",
   "settingsRestoreDefaults": "恢复默认食谱",
   "settingsRestoreDefaultsSubtitle": "重新添加 10 个入门食谱",
   "settingsRestoreDefaultsConfirm": "将 10 个入门食谱添加到你的食谱书？现有食谱不受影响。",
   "onboardingBlankConfirmTitle": "从零开始？",
   "onboardingBlankConfirmBody": "你随时可以稍后在设置中添加入门食谱。",
   "onboardingBlankConfirmYes": "是的，从空白开始",
-  "surpriseMeTitle": "给我惊喜！",
-  "surpriseMeSubtitle": "今天做什么菜？",
   "hintNutritionCalculator": "你知道吗？点击营养图标即可自动计算任何食谱的营养价值。",
   "hintCookingScreen": "试试烹饪模式！在任何食谱上点击“烹饪”，即可获得免提逐步指导。",
   "hintIngredientHeaders": "提示：在配料中输入以“:”结尾的行来创建分节标题。",
@@ -3413,12 +2062,11 @@
   },
   "faqAddHeadersStep1Desc": "打开一个食谱，点击编辑图标。",
   "faqAddHeadersStep1Title": "打开食谱编辑器",
-  "faqAddHeadersStep2Desc": "点击「添加标题」按钮来插入一个分区标题。",
+  "faqAddHeadersStep2Desc": "点击食材下方的“小节”，或步骤下方的“添加小节”。",
   "faqAddHeadersStep2Title": "添加标题",
   "faqAddHeadersStep3Desc": "点击标题旁边的三个点（⋮）查看更多选项。",
   "faqAddHeadersStep3Title": "打开标题菜单",
-  "faqAddHeadersStep4Desc": "点击排序顺序来重新排列。拖动≡图标来上下移动标题。",
-  "faqAddHeadersStep4Tip": "您可以通过长按左侧的≡（两条线）图标来拖动标题。",
+  "faqAddHeadersStep4Desc": "拖动≡图标来上下移动标题。",
   "faqAddHeadersStep4Title": "重新排列标题",
   "faqAddHeadersStep5Desc": "点击保存按钮以保留您的新标题。",
   "faqAddHeadersStep5Title": "保存更改",
@@ -3444,8 +2092,6 @@
   "faqDeviceTransferAnswer": "可以！使用设置 > 数据 > 设备间传输中的设备间传输功能。在旧设备上生成代码，在新设备上输入。所有食谱、食谱簿和图片都会被传输。",
   "faqDeviceTransferSubtitle": "在手机和平板之间传输食谱",
   "faqDeviceTransferTitle": "可以从其他设备导入吗？",
-  "faqHeroSubtitle": "查找常见功能的答案和分步指南。",
-  "faqHeroTitle": "常见问题",
   "faqHowToGuides": "操作指南",
   "faqImportFailedAnswer": "导入失败可能有以下原因：\n\n• 网站可能阻止了自动访问。尝试复制食谱文本并使用文本导入。\n• 链接可能已过期或为私密链接。请确保是公开链接。\n• 某些网站使用难以解析的格式。尝试使用AI导入作为替代方案。\n• 检查您的网络连接并重试。",
   "faqImportFailedSubtitle": "常见原因和解决方法",
@@ -3466,7 +2112,7 @@
   "faqWhatAreSublinkedAnswer": "子链接食谱可以将相关食谱连接在一起。例如，玛格丽特披萨食谱可以链接到您的披萨面团食谱。查看主食谱时，您可以点击链接的食谱直接跳转，无需搜索。",
   "faqWhatAreSublinkedSubtitle": "将相关食谱连接在一起",
   "faqWhatAreSublinkedTitle": "什么是子链接食谱？",
-  "importGuideAiStep1Desc": "前往首页，点击+添加食谱，选择导入，然后点击AI按钮。",
+  "importGuideAiStep1Desc": "点按 + 添加食谱，然后选择“AI（ChatGPT、Claude等）”。",
   "importGuideAiStep1Title": "打开AI导入",
   "importGuideAiStep2Desc": "点击复制提示词按钮。然后打开您喜欢的AI, ChatGPT、Claude、Gemini或其他, 粘贴提示词。",
   "importGuideAiStep2Title": "复制提示词",
@@ -3478,27 +2124,14 @@
   "importGuideAiStep5Title": "预览并导入",
   "importGuideAiSubtitle": "使用AI生成食谱并即时导入",
   "importGuideAiTitle": "AI（ChatGPT、Claude等）",
-  "importGuideCategoryAi": "AI导入",
-  "importGuideTagNew": "新功能",
-  "settingsNotifManagePreferences": "管理通知偏好设置",
   "settingsNotifNewDownloads": "新下载",
   "settingsNotifNewDownloadsSubtitle": "当有人下载您发布的食谱时",
-  "settingsNotifRatingUpdates": "评分更新",
-  "settingsNotifRatingUpdatesSubtitle": "当您发布的食谱获得新评分时",
-  "settingsNotifComments": "评论",
-  "settingsNotifCommentsSubtitle": "当有人评论您的食谱时",
-  "settingsNotifSyncNote": "通知偏好设置与您的账户同步。",
   "accountStoreFallback": "商店",
-  "appearanceCustomThemeRequiresPremium": "自定义主题需要高级版",
   "appearancePremiumBadge": "高级版",
   "colorPickerHex": "Hex",
   "colorPickerSelect": "选择",
   "colorPickerTitle": "选择颜色",
   "communityTagHint": "添加自定义标签...",
-  "compareCloudStorage": "云存储",
-  "compareCloudStorageBasic": "基础",
-  "compareCloudStorageExtended": "扩展",
-  "compareCloudStorageStandard": "标准",
   "customThemeAccent": "强调色",
   "customThemeAccentDesc": "FAB、开关、次要高亮",
   "customThemeBackground": "背景",
@@ -3508,14 +2141,6 @@
   "customThemePrimaryDesc": "按钮、高亮、应用栏",
   "customThemeStartFromPreset": "从预设开始",
   "customThemeTitle": "自定义主题",
-  "drawerProTier": "Pro，{tier}",
-  "@drawerProTier": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
   "nutrientCal": "千卡",
   "nutrientSugar": "糖",
   "nutritionEstimated": "估算值",
@@ -3566,107 +2191,19 @@
   "scanSelectPages": "选择多个页面",
   "settingsExportNone": "未选择",
   "settingsExportPartial": "部分备份",
-  "settingsManageSection": "管理",
   "settingsSystemLanguage": "系统",
-  "settingsUserFallback": "用户",
-  "shareAddFamilyMembers": "添加家庭成员",
   "shareCreateFailed": "创建链接失败",
-  "shareFamilyCreateJoin": "创建或加入家庭以共享",
-  "shareFamilySetupInSettings": "在设置 → 家庭共享中创建或加入家庭",
-  "shareFamilyShare": "家庭共享",
   "shareFamilySignIn": "登录以使用家庭共享",
-  "shareFamilySyncSubtitle": "实时同步，按成员设置权限",
-  "shareFamilyUpgradeMessage": "升级到Cloud Sync，与家人实时共享食谱本和清单。",
   "shareGenerateLink": "生成链接",
   "shareLinkCopied": "链接已复制！",
-  "shareLinkExpiresIn": "{hours}小时后过期",
-  "@shareLinkExpiresIn": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "shareNoFamilyMembers": "没有其他家庭成员可共享",
-  "shareOneTimeLink": "一次性链接",
-  "shareOneTimeLinkSubtitle": "免费 • 24小时有效 • 仅查看/下载",
-  "sharePermAddItems": "可添加项目，编辑自己的",
-  "sharePermAddOnly": "仅添加",
-  "sharePermAddRecipes": "可添加新食谱",
-  "sharePermEditItems": "可编辑和删除项目",
-  "sharePermEditRecipes": "可编辑任何食谱",
-  "sharePermFullAccess": "完全访问",
-  "sharePermFullEdit": "完全编辑",
-  "sharePermReadOnly": "只读",
-  "sharePermViewItems": "可查看项目",
-  "sharePermViewRecipes": "可查看食谱",
-  "shareRevoke": "撤销",
-  "shareRevoked": "共享已撤销",
-  "shareShareFailed": "共享失败",
-  "shareSharedWith": "已共享给",
-  "shareSharedWithMember": "已与{name}共享",
-  "@shareSharedWithMember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "shareShoppingList": "共享购物清单",
   "shareSignInRequired": "登录以创建共享链接",
   "shareUnknownMember": "未知",
   "shareUpgrade": "升级",
-  "shareWith": "共享给",
-  "subscriptionCancelledUntil": "已取消：可使用至 {date}",
-  "@subscriptionCancelledUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionLifetime": "终身：永不过期",
-  "subscriptionManage": "管理订阅",
-  "subscriptionNoPurchases": "未找到以前的购买记录。",
-  "subscriptionPlan": "方案",
-  "subscriptionProBadge": "PRO",
-  "subscriptionRenews": "续订日期",
-  "subscriptionRestoreFailed": "恢复失败：{error}",
-  "@subscriptionRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRestorePurchases": "恢复购买",
-  "subscriptionRestored": "购买已成功恢复！",
-  "subscriptionTitle": "订阅",
-  "subscriptionUnknownDate": "未知",
-  "subscriptionUnlockFeatures": "解锁云同步、智能导入等功能。",
-  "subscriptionUpgradeToPro": "升级到Pro",
-  "subscriptionUpgradeToUnlock": "升级到Pro以解锁",
-  "subscriptionViewPlans": "查看方案",
   "substitutionsAll": "全部",
-  "substitutionsCount": "{count}种替代品 • {category}",
-  "@substitutionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
   "tagPickerExampleHint": "例如：约会之夜",
   "tagPickerLoadDefaults": "加载默认标签",
   "tagPickerOrganize": "标签帮助您整理食谱",
-  "tierCloudSyncFamilyName": "Cloud Sync 家庭版",
-  "tierCloudSyncName": "Cloud Sync",
-  "tierCreator": "创作者",
-  "tierCreatorName": "创作者",
-  "tierFamily": "家庭",
   "tierFreeName": "免费",
   "tierPremiumName": "高级版",
   "customThemeLightMode": "浅色",
@@ -3689,14 +2226,12 @@
       }
     }
   },
-  "accountDisplayNameHint": "显示名称",
   "accountFailedToUploadImage": "上传图片失败",
   "accountProfilePictureUpdateFailed": "更新头像失败",
   "accountProfilePictureUpdated": "头像已更新",
   "accountProfileUpdateFailed": "更新个人资料失败",
   "accountProfileUpdated": "个人资料已更新",
   "accountReportDismissed": "账号举报已驳回",
-  "accountReportsResolved": "账号举报已处理",
   "adminAllClear": "全部搞定！",
   "adminApprove": "批准",
   "adminByPublisher": "{name}，{count} 个食谱",
@@ -3732,8 +2267,6 @@
   "bulkCopyLabel": "复制",
   "bulkDeleteLabel": "删除",
   "bulkMoveLabel": "移动",
-  "bulkPinned": "已置顶",
-  "cannotFollowSelf": "不能关注自己",
   "cannotReportSelf": "不能举报自己",
   "chooseFromLibrary": "从图库中选择",
   "cloudSyncEnabled": "云同步已启用",
@@ -3743,16 +2276,13 @@
   "communityBrowseCookbooks": "食谱书",
   "communityBrowseRecipes": "食谱",
   "communityCancelUpload": "取消上传",
-  "communityCancelling": "正在取消...",
   "communityCannotRateOwnCookbook": "不能给自己的食谱书评分",
   "communityCannotReportOwn": "不能举报自己的发布",
   "communityChooseCookbook": "选择食谱书",
-  "communityConfirm": "确认",
   "communityCookbookUpdated": "食谱书已更新",
   "communityCreateCookbookFirst": "请先创建一本食谱书",
   "communityCreateCookbookFirstToSave": "请先创建食谱书才能保存食谱",
   "communityDeselectAllRecipes": "取消全选",
-  "communityDownloadRecipes": "下载 {count} 个食谱",
   "communityDownloadingCookbook": "正在下载食谱书...",
   "communityEditCookbook": "编辑食谱书",
   "communityEditDescriptionLabel": "描述",
@@ -3760,20 +2290,14 @@
   "communityEditTitle": "标题",
   "communityEditTooltip": "编辑",
   "communityExistingCookbook": "已有食谱书",
-  "communityFailedToSave": "保存失败：{error}",
   "communityFailedToSaveRating": "保存评分失败，请重试。",
   "communityFailedToUpdate": "更新失败",
-  "communityFromCookbook": "来自 {name}",
-  "communityIngredientsCount": "{count} 种食材",
   "communityNewCookbook": "新建食谱书",
   "communityNoCookbooksYetCreate": "还没有食谱书",
   "communityNoCookbooksYetSaveNew": "还没有食谱书。食谱将保存到新食谱书中。",
   "communityNoRecipesYet": "还没有社区食谱",
   "communityNoTagsFound": "未找到\"{query}\"相关标签",
-  "communityNotCurrentlyRated": "暂无评分",
   "communityPartialDownloadSuccess": "从\"{title}\"中保存了 {count} 个食谱",
-  "communityPublishAnotherCookbook": "+ 发布另一本食谱书",
-  "communityPublishInProgress": "正在发布，请先取消上传",
   "communityPublishToShare": "发布食谱书，与大家分享你的食谱吧！",
   "communityPublishingFailed": "发布失败",
   "communityRecipeSaved": "\"{title}\" 已保存！",
@@ -3783,21 +2307,12 @@
   "communitySaveRecipeCount": "保存 {count} 个食谱",
   "communitySaveRecipeTo": "保存\"{title}\"到...",
   "communitySaveTo": "保存到：",
-  "communitySaveToMyCookbooks": "保存到我的食谱书",
   "communitySavingRecipe": "正在保存食谱...",
   "communitySavingRecipes": "正在保存食谱...",
   "communitySearchTags": "搜索标签...",
   "communitySection": "社区",
   "communitySelectAllRecipes": "全选",
-  "communitySelectIndividualRecipes": "选择单个食谱",
-  "communitySelectedOfTotal": "已选 {selected}/{total}",
-  "communityShareMoreWithCommunity": "与社区分享更多",
-  "communityStatDownloads": "下载",
-  "communityStatRating": "评分",
-  "communityStatRecipes": "食谱",
   "communitySubRecipe": "子食谱",
-  "communityTagsSummary": "{count} 个标签",
-  "communityTrending": "热门",
   "communityTryDifferentSearch": "试试其他搜索词或清除筛选条件",
   "communityUnknownError": "未知错误",
   "communityUnpublishDialogMessage": "食谱书将从社区中移除，你的食谱不会受到影响。",
@@ -3805,9 +2320,6 @@
   "communityUploadCancelled": "上传已取消",
   "communityUploading": "上传中...",
   "communityViewCookbook": "查看食谱书",
-  "communityWithImages": "{size}（含图片）",
-  "cookbooksError": "错误：{error}",
-  "cookbooksPublishFailed": "发布失败",
   "cookbooksShareFromApp": "来自 Recipe Spellbook 的分享",
   "copyToCookbook": "复制到食谱书",
   "cravingAdjustFilters": "调整筛选",
@@ -3868,13 +2380,6 @@
   "creatorMemberSince": "加入于 {date}",
   "creatorNoCookbooksYet": "还没有已发布的食谱书",
   "creatorNotFound": "未找到创作者",
-  "creatorPublishedCookbooks": "已发布的食谱书",
-  "creatorRecipesCount": "{count} 个食谱",
-  "creatorStatAvgRating": "平均评分",
-  "creatorStatCookbooks": "食谱书",
-  "creatorStatDownloads": "下载",
-  "creatorStatRecipes": "食谱",
-  "dangerZoneSection": "危险操作",
   "deleteAccountTitle": "永久删除你的账号？",
   "deleteAccountWarning": "以下内容将被删除：\n· 所有保存的食谱\n· 所有食谱书\n· 社区发布内容\n· 所有账号数据\n\n此操作无法撤销。",
   "deleteForever": "永久删除",
@@ -3883,19 +2388,13 @@
   "editDisplayName": "编辑显示名称",
   "exportAdvanced": "高级选项",
   "exportCurrentCookbookSubtitle": "仅导出当前食谱书的 JSON 文件",
-  "exportFullZip": "完整备份 (ZIP)",
-  "exportFullZipSubtitle": "所有数据 + 图片打包为便携归档",
   "exportJsonCustom": "自定义 JSON 导出",
-  "familyActive": "家庭版：已激活",
   "follow": "关注",
   "followers": "粉丝",
   "following": "关注中",
   "followingLabel": "关注中",
   "hintCookbookSwitcher": "点击顶部食谱书名称可以切换食谱书！",
-  "homeScreenNewCookbook": "新建食谱书",
-  "homeScreenSwitchCookbook": "切换食谱书",
   "importFromFileSubtitle": "支持 .json 和 .zip 备份文件",
-  "importIssues": "导入问题",
   "integrationsSection": "集成",
   "linkAvailable": "{count} 个可用",
   "linkCopyToCookbookNote": "关联后，其他食谱书中的食谱将被复制到此食谱书。",
@@ -3906,22 +2405,10 @@
   "linkSearchRecipes": "搜索食谱...",
   "linkWillBeCopied": "将被复制到此食谱书",
   "localNoCloudWarning": "你没有使用云端同步，因此没有可恢复的备份",
-  "menuDrawerApp": "应用",
-  "menuDrawerCommunity": "社区",
   "menuDrawerCouldNotOpenEmail": "无法打开邮件客户端",
-  "menuDrawerCouldNotOpenEmailError": "无法打开邮件：{error}",
-  "menuDrawerCouldNotOpenLink": "无法打开链接：{error}",
   "menuDrawerCouldNotOpenUrl": "无法打开 {url}",
   "menuDrawerDownloads": "下载",
   "menuDrawerGuest": "游客",
-  "menuDrawerImportSubtitle": "从任意 URL、照片或文件导入",
-  "menuDrawerOrganize": "整理你的食谱收藏",
-  "menuDrawerPublishToBuildStats": "发布食谱书，开始积累你的统计数据",
-  "menuDrawerRating": "评分",
-  "menuDrawerRecipesUploaded": "已上传\n食谱",
-  "menuDrawerSettingsSubtitle": "主题、语言和偏好设置",
-  "menuDrawerTransferSubtitle": "在设备之间转移食谱",
-  "menuDrawerYourStuff": "我的内容",
   "mergeCookbooksButton": "合并 {count} 本食谱书",
   "mergeCookbooksCancel": "取消",
   "mergeCookbooksCreated": "已创建\"{name}\"，包含 {count} 个食谱",
@@ -3937,78 +2424,32 @@
   "nameContainsUnsupported": "名称包含不支持的字符",
   "nameCooldownMessage": "你可以在 {date} 再次更改名称",
   "nameTooShort": "名称至少需要2个字符",
-  "oneTimePurchaseDesc": "一次性购买，永久拥有，无订阅",
   "paywallCheckoutOpened": "请在刚打开的浏览器窗口中完成购买。",
-  "paywallCloudSync": "云同步",
-  "paywallCompareCloudSync": "云同步",
-  "paywallCompareFamilySharing": "家庭共享",
-  "paywallCompareFree": "免费",
-  "paywallCompareUnlimitedRecipes": "无限食谱",
-  "paywallCompleteMessage": "完成购买后，点击下方的'刷新'来激活。",
   "paywallCompleteYourPurchase": "完成购买",
-  "paywallFamilyFeature1": "包含高级版全部功能",
-  "paywallFamilyFeature2": "最多30位家庭成员同步",
-  "paywallFamilyFeature3": "共享食谱书和购物清单",
-  "paywallFamilyLabel": "家庭版",
-  "paywallFamilySharing": "家庭共享",
-  "paywallFamilyTitle": "家庭版",
   "paywallFeatureAutoBackups": "自动备份",
   "paywallFeatureCloudSync": "跨设备云同步",
-  "paywallFeatureEverythingPremium": "包含高级版全部功能",
   "paywallFeatureFamilySync": "最多30位家庭成员同步",
-  "paywallFeatureSharedCookbooks": "共享食谱书和购物清单",
-  "paywallFeatureStepPhotos": "分步骤照片",
-  "paywallFreeLabel": "免费",
   "paywallGetPlan": "选择 {planName}：{planPrice}",
   "paywallPlanFamily": "家庭版",
   "paywallPlanPremium": "高级版",
-  "paywallPremiumFeature1": "所有设备云同步",
-  "paywallPremiumFeature2": "分步骤照片",
-  "paywallPremiumFeature3": "自动备份",
-  "paywallPremiumLabel": "高级版",
-  "paywallPremiumTitle": "高级版",
-  "paywallPriceAnchor": "大多数食谱应用每月收费 $5-10。这个不一样。",
-  "paywallPricePremium": "$6.99",
   "paywallPrivacyPolicy": "隐私政策",
   "paywallPurchaseNotDetected": "尚未检测到购买，请再刷新一次试试。",
   "paywallPurchaseSuccess": "购买成功！",
   "paywallRefresh": "刷新",
-  "paywallRestorePurchases": "恢复购买",
-  "paywallSublineFamily": "一次性，与30人共享",
-  "paywallSublinePremium": "一次性，永久拥有",
-  "paywallSubtitle": "你的食谱，在每台设备上。\n永远。",
   "paywallTerms": "条款",
-  "paywallTrustLine": "一次付款，永久拥有。",
-  "paywallUnlimitedRecipes": "无限食谱",
-  "paywallUpgradeTitle": "升级 Recipe Spellbook",
   "paywallWebComingSoon": "网页端购买即将上线",
   "paywallWebComingSoonDesc": "网页端应用内购买即将推出，请先使用移动端应用订阅。",
-  "paywallWebMessage": "目前可在 Android 或 iOS 上升级，同步到所有设备。",
-  "paywallYoureAllSet": "一切就绪！",
   "pendingAccountReports": "账号举报",
   "plannerMoreOptions": "更多选项",
   "plannerNextWeek": "下一周",
-  "plannerPreviousWeek": "上一周",
-  "premiumActive": "高级版：已激活",
-  "publishCookbookToStart": "发布食谱书，开始积累你的统计数据",
   "recipeListCopyToCookbook": "复制到食谱书",
   "recipeListCopyingRecipes": "正在复制 {count} 个食谱...",
-  "recipeListCreateAnotherFirst": "请先创建另一本食谱书",
   "recipeListCreateCookbookFirst": "请先创建另一本食谱书",
-  "recipeListDeselectAll": "取消全选",
   "recipeListMoveToCookbook": "移动到食谱书",
   "recipeListMovingRecipes": "正在移动 {count} 个食谱...",
   "recipeListPinned": "已置顶",
   "recipeListRecipesCopied": "已复制 {count} 个食谱",
   "recipeListRecipesMoved": "已移动 {count} 个食谱",
-  "recipeListSelectAll": "全选",
-  "recipeListSizeLarge": "大",
-  "recipeListSizeMedium": "中",
-  "recipeListSizeSmall": "小",
-  "recipeListSortNewest": "最新",
-  "recipeListSortOldest": "最早",
-  "recipeListSortQuickest": "最快",
-  "recipeListSortRating": "评分",
   "removePhoto": "移除照片",
   "reportAccount": "举报此账号",
   "reportAccountTitle": "你为什么要举报此账号？",
@@ -4023,7 +2464,6 @@
   "shareViewerExpired": "此分享链接已过期",
   "shareViewerExpiredLabel": "已过期",
   "shareViewerExpires": "过期时间：{date}",
-  "shareViewerFailed": "加载共享食谱失败",
   "shareViewerGoHome": "返回首页",
   "shareViewerHoursRemaining": "剩余 {hours} 小时",
   "shareViewerMinutesRemaining": "剩余 {minutes} 分钟",
@@ -4040,24 +2480,16 @@
   "sortQuickest": "最快",
   "sortRating": "评分",
   "sortZToA": "Z 到 A",
-  "submitReport": "提交举报",
-  "subscriptionSection": "订阅",
   "trashBulkDeleteConfirm": "永久删除 {count} 个食谱？此操作无法撤销。",
   "trashBulkDeleted": "已删除 {count} 个食谱",
   "trashBulkRestored": "已恢复 {count} 个食谱",
   "trashDeletingAllRecipes": "正在删除食谱...",
   "trashDeletingCount": "正在删除 {count} 个食谱...",
-  "trashDeletingRecipes": "正在删除 {count} 个食谱...",
-  "trashPermanentlyDeleteConfirm": "永久删除 {count} 个食谱？此操作无法撤销。",
   "trashSelectedCount": "已选 {count} 个",
-  "typeDeleteToConfirmAccount": "输入 DELETE 以确认：",
-  "unfollow": "取消关注",
-  "unlockPremium": "解锁高级版",
-  "viewPlansPrice": "查看方案：$6.99",
+  "typeDeleteToConfirmAccount": "输入 删除 以确认：",
   "viewSizeLarge": "大",
   "viewSizeMedium": "中",
   "viewSizeSmall": "小",
-  "yourForever": "永久拥有",
   "subRecipeSheetCopyTitle": "连同子食谱一起复制？",
   "subRecipeSheetMoveTitle": "连同子食谱一起移动？",
   "subRecipeSheetDeleteTitle": "删除食谱及其子食谱？",
@@ -4080,17 +2512,11 @@
   "communityDownloadSkipSubRecipes": "跳过它们",
   "actionMove": "移动",
   "communityDownload": "下载",
-  "editAsText": "按文本编辑",
   "editAsList": "按列表编辑",
   "stepsBulkEditHint": "每个步骤之间用空行分隔",
-  "stepsBulkEditImagesWarning": "如果更改步骤数量，部分步骤图片可能会丢失。",
   "publishToCommunity": "发布到社区",
   "publishSingleRecipeTitle": "发布食谱",
-  "publishSingleRecipeBody": "将此食谱分享到社区动态。更新不会自动同步，需要重新发布才能推送更改。",
-  "publishSingleRecipeAction": "发布",
-  "publishSingleRecipeSuccess": "已发布！",
   "creatorsYouFollow": "你关注的创作者",
-  "noCreatorsYouFollow": "关注创作者，即可在此查看他们的最新发布。",
   "shoppingAlsoAddToMealPlan": "同时加入膳食计划",
   "shoppingMealPlanAddedCount": "{count, plural, =1{已将 1 个食谱加入膳食计划} other{已将 {count} 个食谱加入膳食计划}}",
   "communityICookedThis": "我做过这道菜",
@@ -4102,9 +2528,7 @@
   "communityRepublishSuccess": "已发布版本已更新",
   "shoppingItemRemoved": "已移除项目",
   "shoppingItemsRemoved": "{count, plural, =1{已移除 1 个项目} other{已移除 {count} 个项目}}",
-  "publicationUnpublished": "已取消发布",
   "cookModeVoiceTitle": "语音控制",
-  "cookModeVoiceListening": "正在聆听… 说 “next”、“back”、“pause” 或 “set timer”",
   "cookModeVoiceUnavailable": "此设备不支持语音控制",
   "communityRepublishSourceMissing": "在此设备上找不到原始食谱。请从该食谱重新发布，以分享更新后的版本。",
   "importNothingSaved": "导入失败，未保存任何内容。请重试。",
@@ -4129,8 +2553,6 @@
   "communityPublishSingleRecipeOptionSub": "分享一个食谱, 无需食谱集",
   "communityPickRecipeToPublish": "选择要发布的食谱",
   "communitySearchYourRecipes": "搜索你的食谱…",
-  "chartCompactDonut": "紧凑",
-  "nutritionPaletteTitle": "配色方案",
   "paletteClassic": "经典",
   "paletteWarm": "暖色",
   "paletteCool": "冷色",
@@ -4164,7 +2586,6 @@
   "importNoRecipeInText": "在该文本中找不到食谱。需要包含食材或步骤。",
   "importNoRecipeInFile": "在该文件中找不到食谱。",
   "importFileUnreadable": "无法读取该文件。",
-  "importPdfMobileOnly": "PDF 只能在移动应用中读取。在此设备上，请复制食谱文本并以文本方式粘贴。",
   "importPdfScanMobileOnly": "这个 PDF 是扫描件（页面图片），只有手机应用能读取。在此设备上，请复制食谱文字并使用“粘贴文字”。",
   "importPhotoMobileOnly": "照片只能在移动应用中读取。",
   "scanProductNoRecipe": "此产品没有可保存为食谱的配料或营养成分。",
@@ -4204,10 +2625,8 @@
   "isbnAddFromBarcodeSubtitle": "通过 ISBN 添加纸质食谱书",
   "isbnCreateBlank": "新建食谱书",
   "isbnCreateBlankSubtitle": "从空白合集开始",
-  "isbnPointCamera": "将相机对准封底的条形码",
   "isbnTypeLabel": "ISBN",
   "isbnTypeHint": "978-0-00-000000-0",
-  "isbnTypeHelp": "或输入条形码上方印的 ISBN",
   "isbnLookUp": "查询",
   "isbnInvalid": "这似乎不是有效的 ISBN。请检查这 10 位或 13 位数字后重试。",
   "isbnLookingUp": "正在查询这本书…",
@@ -4377,7 +2796,6 @@
   "homeToBuy": "{count, plural, other{还要买 {count} 件}}",
   "homeAndMore": "还有 {count} 项",
   "homeNothingPlanned": "暂无计划",
-  "homePlanAMeal": "安排一餐",
   "homeJumpBackIn": "继续浏览",
   "shoppingAddNamed": "添加“{name}”",
   "shoppingUncheck": "放回清单",
@@ -4408,8 +2826,6 @@
   "transferErrorSyncRunning": "正在同步中。请稍后重试。",
   "transferErrorUnreadable": "无法读取此次传输的数据。请在发送设备上生成新代码。",
   "transferErrorNotSaved": "传输的数据已收到，但无法保存。此设备上的内容没有任何改动。请使用同一代码重试。",
-  "moreAddRecipes": "添加食谱",
-  "moreSharing": "共享与家庭",
   "moreScanProduct": "扫描商品条形码",
   "moreScanProductSubtitle": "查询包装商品",
   "importErrorNoPicker": "无法打开文件选择器。请重试。",
@@ -4458,7 +2874,6 @@
   "shareViewerOwnerLapsed": "所有者的订阅已失效，因此暂时无法共享此食谱书。",
   "shareViewerNotCollab": "此链接是一次性副本，不是实时协作邀请。",
   "shareViewerJoinFailed": "无法加入，请重试。",
-  "familyJoinWithCodeOrLink": "使用代码或链接加入",
   "familySignInToUse": "登录后即可创建或加入家庭。",
   "familyInviteMember": "邀请家庭成员",
   "familyInviteSheetTitle": "邀请加入 {familyName}",
@@ -4482,7 +2897,6 @@
   "familyErrorSubscription": "创建家庭需要高级版方案。",
   "familyErrorFull": "此家庭已满员。",
   "familyErrorAlreadyInFamily": "你已在一个家庭中。请先离开，再加入其他家庭。",
-  "familyErrorInvalidCode": "该邀请码无效。请检查邀请码，或索取新链接。",
   "familyJoinScreenTitle": "家庭邀请",
   "familyJoinPrompt": "加入 {familyName}？",
   "familyJoinInvitedBy": "{name} 邀请你共享食谱书、购物清单和餐食计划。",
@@ -4496,20 +2910,11 @@
   "familyJoinInvalid": "此家庭邀请已失效",
   "familyJoinInvalidHint": "邀请码可能已更改。请索取新链接，或粘贴另一个链接。",
   "addRecipeSheetTitle": "添加食谱",
-  "addRecipeSheetSubtitle": "粘贴来自 Instagram、TikTok、网站等任何地方的链接。",
-  "addRecipeSheetPlatformLink": "{platform} 链接",
   "addRecipeSheetLinkHint": "粘贴食谱链接…",
   "addRecipeSheetPasteFromClipboard": "从剪贴板粘贴链接",
-  "addRecipeSheetImportFromLink": "从链接导入食谱",
   "addRecipeSheetImportFrom": "从 {platform} 导入",
   "addRecipeSheetImportRecipe": "导入食谱",
-  "addRecipeSheetOtherWay": "或用其他方式",
-  "addRecipeSheetPhoto": "照片",
-  "addRecipeSheetPasteText": "粘贴文本",
-  "addRecipeSheetAi": "AI",
-  "addRecipeSheetScan": "扫描",
   "addRecipeSheetHowToImport": "导入方法",
-  "addRecipeSheetTypeItIn": "手动输入",
   "addRecipeSheetGrabbing": "正在从 {platform} 获取食谱…",
   "addRecipeNothingToPaste": "没有可粘贴的内容，请先复制食谱链接。",
   "addRecipePasteLinkFirst": "请先粘贴食谱链接。",
@@ -4523,7 +2928,6 @@
   "addRecipeLinkUnreadable": "无法从该链接读取食谱。请尝试其他链接，或在下方粘贴食谱文本。",
   "addRecipeAddedToShopping": "已添加到购物清单：{item}",
   "addRecipeAddToShoppingFailed": "无法添加到购物清单：{error}",
-  "paywallHeadline": "与家人同步\n食谱、食谱书等更多内容",
   "recipeEnhanceWithAi": "用 AI 优化",
   "featureGateRequiresTier": "需要 {tier} 或更高方案",
   "featureGateUpgradeBody": "此功能需要 {tier} 或更高方案。升级即可使用 {feature} 等更多功能。",
@@ -4547,7 +2951,6 @@
   "familySheetInviteWithLink": "通过链接邀请",
   "familySheetCreateInviteLink": "创建邀请链接",
   "familySheetSendCopy": "发送副本",
-  "familySheetSendCopySubtitle": "对方可导入的一次性快照（24 小时后过期）",
   "familySheetInviteCopied": "邀请链接已复制，可以发给任何人。",
   "familySheetAnyoneCanJoin": "任何拥有此链接的人都可以加入",
   "enhanceCopied": "已复制！粘贴到 ChatGPT、Claude 或任何 AI 中。",
@@ -4630,10 +3033,8 @@
   "cravingMoreSteps": "{count, plural, other{+ 还有 {count} 个步骤}}",
   "authSignedInAs": "已以 {name} 身份登录",
   "authSignedOut": "已退出登录",
-  "accountStatFollowers": "粉丝",
-  "accountStatFollowing": "关注",
   "settingsSwitchedToImported": "已切换到导入的食谱书",
-  "resetFailedNothingDeleted": "重置失败，未删除任何数据。（{error}）",
+  "resetFailedNothingDeleted": "重置失败，未删除任何数据。",
   "selectedOfTotal": "{selected}/{total}",
   "platformStripSemantics": "支持 Instagram、TikTok、YouTube、Pinterest 及任何食谱网站",
   "previewRecipeTitle": "奶奶的招牌巧克力蛋糕",
@@ -4742,9 +3143,6 @@
   "pantryCookNoResultsHint": "再添加几样已有的食材，这里就会显示食谱。",
   "pantryCookNoFilterResults": "没有符合这些筛选条件的食谱",
   "pantryCookCovered": "{total} 样中有 {covered} 样在储藏室",
-  "pantryCookMissingLabel": "缺少：",
-  "pantryCookHaveIt": "有{item}吗？点按即可加入储藏室",
-  "pantryCookMoreMissing": "还有 {count} 样",
   "pantryCookAddMissing": "添加缺少的",
   "pantryCookAddMissingTooltip": "把缺少的加入购物清单",
   "pantryCookAddedToPantry": "已将{item}加入储藏室",
@@ -4806,8 +3204,6 @@
   "pantryPackFridge": "冰箱常备",
   "pantryPackFresh": "新鲜常备",
   "pantryMoveToNow": "移到现有食材",
-  "moreKitchen": "厨房",
-  "moreMyPantrySubtitle": "现有食材和常备食材",
   "faqPantryTitle": "如何使用储藏室",
   "faqPantrySubtitle": "记录你有什么，看看能做什么菜",
   "faqPantryStep1Title": "打开储藏室",
@@ -4834,7 +3230,6 @@
   "shoppingPutAwayClear": "从清单删除",
   "shoppingPutAwayNothing": "勾选的东西里没有要放进储藏室的",
   "guidesTipTitle": "第一次使用？",
-  "guidesTipBody": "带图片的简短指南，介绍每项功能怎么用。",
   "guidesTipOpen": "查看指南",
   "faqPlanTitle": "如何计划一周饮食并购物",
   "faqPlanSubtitle": "计划餐食、生成购物清单、把买回的东西放好",
@@ -4858,7 +3253,7 @@
   "faqCommStep1Title": "打开社区",
   "faqCommStep1Desc": "点底部的“社区”，再点“食谱书”，就能看到整本食谱书，而不是单个菜谱。",
   "faqCommStep2Title": "下载一本食谱书",
-  "faqCommStep2Desc": "打开一本食谱书，点“下载全部食谱”。只想要其中几道就点“选择单个食谱”。",
+  "faqCommStep2Desc": "打开一本食谱书，用底部的按钮保存全部食谱。只想要其中几道就点“选择部分”。",
   "faqCommStep2Tip": "作者改进了你下载过的食谱书时，应用会提供新版本，并保留你自己的修改。",
   "faqCommStep3Title": "选择保存位置",
   "faqCommStep3Desc": "点下载旁边的箭头，可以存为“新建食谱书”，或加到“已有食谱书”。",
@@ -4869,8 +3264,6 @@
   "bulkNutritionAction": "计算营养素",
   "bulkNutritionCookbookSubtitle": "为这本食谱书中的食谱补全营养信息",
   "bulkNutritionAllCookbooks": "你的所有食谱书",
-  "bulkNutritionLibraryTitle": "计算所有食谱的营养素",
-  "bulkNutritionLibrarySubtitle": "为你所有食谱书中的食谱补全营养信息",
   "bulkNutritionMissing": "{count, plural, other{{count} 个食谱还没有营养信息}}",
   "bulkNutritionExisting": "{count, plural, other{{count} 个食谱已有营养信息}}",
   "bulkNutritionEntered": "{count, plural, other{其中 {count} 个是手动输入的，或随食谱导入}}",
@@ -4897,7 +3290,6 @@
   "clearWeekRangeWarning": "将删除{start}至{end}的所有计划餐食。此操作无法撤销。",
   "shoppingDeleteSharedListConfirm": "{count, plural, other{此清单已与 {count} 人共享。删除后，所有人都将停止同步。}}",
   "pantryCookFromPantry": "来自你的储藏室：{items}",
-  "pantryCookLineFrom": "{ingredient}：{items}",
   "cookingStopTimer": "停止计时器",
   "cookingStartTimerFor": "开始{duration}计时",
   "durationSeconds": "{count}秒",
@@ -4926,7 +3318,7 @@
   "fileImportEmpty": "此文件为空。",
   "fileImportUnsupported": "不支持此文件类型。",
   "fileImportNotText": "此文件已损坏或不是文本文件。",
-  "fileImportRichText": "不支持富文本文件。请将食谱另存为纯文本后重试。",
+  "fileImportRichText": "此文档中没有文字。请将食谱另存为纯文本后重试。",
   "fileImportUnknownXml": "此 XML 文件不是本应用可读取的食谱导出文件。",
   "fileImportDamagedZip": "此 ZIP 文件已损坏或不完整。请重新导出后重试。",
   "fileImportOwnBackup": "这是 Recipe Spellbook 的备份。请在“设置”的“导入数据”中恢复。",
@@ -4954,14 +3346,13 @@
   "barcodeDataSource": "数据来自 Open Food Facts（社区提供）",
   "barcodeDataUpdated": "{date}更新",
   "barcodeRecordIncomplete": "此记录似乎不完整。部分信息可能缺失或已过时。",
-  "importGuidePopularTag": "热门",
   "importGuideOpenInApp": "在 Recipe Spellbook 中打开",
   "importGuideReviewImport": "检查并导入",
   "importGuideExportRecipes": "导出食谱",
   "importGuideOpenApp": "打开 {app}",
   "importGuideExportAs": "导出为 {format}",
   "importGuideGoToSite": "前往 {site}",
-  "importGuidePickFile": "打开 Recipe Spellbook，点按 +，选择“文件”，然后选择 {file} 文件。",
+  "importGuidePickFile": "打开 Recipe Spellbook，点按 +，选择“导入文件”，然后选取 {file} 文件。",
   "importGuideOpenSettings": "打开 {app} 并进入设置。",
   "importGuideLogIn": "在电脑上登录你的 {app} 实例。",
   "importGuidePaprikaStep1": "在设备上打开 Paprika 3，进入设置或“文件”菜单。",
@@ -4980,7 +3371,7 @@
   "importGuideRecipeKeeperStep1": "打开 Recipe Keeper，进入设置 > Export。",
   "importGuideRecipeKeeperStep2": "选择“Export as ZIP”或“Export as HTML”。ZIP 格式包含照片。",
   "importGuideRecipeKeeperStep2Tip": "建议导出为 ZIP。它包含你所有的食谱照片。",
-  "importGuideRecipeKeeperStep3": "打开 Recipe Spellbook，点按 +，选择“文件”，然后选择导出的 ZIP 或 HTML 文件。",
+  "importGuideRecipeKeeperStep3": "打开 Recipe Spellbook，点按 +，选择“导入文件”，然后选取 ZIP / HTML 文件。",
   "importGuideRecipeKeeperStep4": "所有食谱都会被自动识别。检查后连同照片一起导入。",
   "importGuideCopyMeThatSubtitle": "从 CopyMeThat 的 HTML 导出导入",
   "importGuideCopyMeThatStep1": "在电脑上登录 CopyMeThat.com。",
@@ -5073,28 +3464,14 @@
   "pantryCookRecipesInCookbookUsing": "{count, plural, =0{{cookbook}中还没有食谱用到它们} other{{cookbook}中有 {count} 个食谱用到它们}}",
   "settingsHomeScreen": "首页",
   "settingsHomeScreenSubtitle": "选择首页显示的内容",
-  "homeSettingsIntro": "关闭不用的部分，让首页更整洁。问候语、搜索栏和添加按钮始终保留。",
   "homeSettingsGroupPlanning": "计划",
   "homeSettingsGroupTips": "提示和提醒",
   "homeSectionLibraryChips": "资料库快捷方式",
-  "homeSectionLibraryChipsDesc": "搜索栏下方的所有食谱、收藏和食谱书",
-  "homeSectionNextSevenDaysDesc": "未来一周计划的餐食",
   "homeSectionShoppingList": "购物清单",
-  "homeSectionShoppingListDesc": "还有多少东西要买",
-  "homeSectionWhatCanIMakeDesc": "储藏室能做多少道食谱",
-  "homeSectionDinnerDesc": "几个晚餐建议，各附理由",
-  "homeSectionJumpBackInDesc": "今日餐食、置顶和最近浏览的食谱",
-  "homeSectionFavoritesDesc": "一排显示你收藏的食谱",
   "homeSectionBrowse": "菜品类型和类别",
-  "homeSectionBrowseDesc": "按菜品类型和类别浏览食谱书",
-  "homeSectionCookbooksDesc": "你的食谱书架，点一下即可切换",
-  "homeSectionCravingDesc": "按你的心情推荐食谱",
   "homeSectionGuides": "指南提示",
-  "homeSectionGuidesDesc": "第一次使用？显示使用指南的卡片，直到你关闭它",
   "homeSectionBackup": "备份提醒",
-  "homeSectionBackupDesc": "云同步关闭且食谱没有备份时的提醒",
   "homeSectionCookbookUpdates": "食谱书更新",
-  "homeSectionCookbookUpdatesDesc": "来自社区的食谱书有更新时的通知",
   "homeJumpBackInMeals": "今天计划的餐食",
   "homeJumpBackInPinned": "置顶的食谱",
   "homeJumpBackInRecent": "最近浏览的食谱",
@@ -5139,7 +3516,7 @@
   "chooseLanguage": "选择语言",
   "saveTranslation": "保存翻译",
   "saveTranslationConfirmTitle": "保存翻译？",
-  "saveTranslationConfirmMessage": "这将用{language}翻译替换食谱库中的原始食谱文本。",
+  "saveTranslationConfirmMessage": "食谱库中的食谱将变为{language}译文。原文会保留，你可以随时恢复。",
   "translationSaved": "翻译已保存到食谱",
   "translationFailed": "无法翻译食谱。请检查网络连接后重试。",
   "recipeTimePrep": "准备 {time}",
@@ -5259,5 +3636,315 @@
   "pantryCookHaveThis": "我有这个",
   "pantryCookDetails": "查看还缺什么",
   "plannerSetTime": "设置时间",
-  "settingsLightOrDark": "浅色或深色"
+  "settingsLightOrDark": "浅色或深色",
+  "recipeTitleMissing": "请先填写食谱标题",
+  "servingsFewer": "减少份量",
+  "servingsMore": "增加份量",
+  "cookLogSummary": "{count, plural, other{做过{count}次，最近一次是{date}}}",
+  "cookLogTitle": "烹饪记录",
+  "cookLogNote": "备注（可选）",
+  "cookLogNoteHint": "下次少放点盐",
+  "cookLogFinished": "请享用",
+  "cookLogFinishedBody": "已加入烹饪记录。有什么下次要记住的吗？",
+  "cookLogAdded": "已加入烹饪记录",
+  "cookLogDeleteConfirm": "要删除这条烹饪记录吗？",
+  "cookLogDate": "烹饪日期：{date}",
+  "morePhotosTitle": "更多照片",
+  "morePhotosCount": "{count} / {max}",
+  "photoPosition": "第 {current} 张，共 {total} 张",
+  "videoLinkLabel": "视频链接",
+  "videoLinkInvalid": "这不是网页链接",
+  "videoWatch": "在 {site} 观看视频",
+  "videoOpenFailed": "无法打开视频",
+  "cookingReturn": "返回烹饪",
+  "cookingSwitchTo": "切换到{recipe}",
+  "exactAlarmTitle": "让计时器准时响起",
+  "exactAlarmBody": "手机休眠时，Android 可能会将计时器推迟几分钟。请在下一个屏幕上允许 Recipe Spellbook 使用闹钟和提醒，以便准时通知你。",
+  "exactAlarmAllow": "打开设置",
+  "cookModeVoiceHint": "正在聆听。请说“下一步”“返回”“停止”或“计时5分钟”",
+  "communitySignInToBlock": "登录后才能屏蔽他人",
+  "communityBlock": "屏蔽",
+  "communityBlockPerson": "屏蔽 {name}",
+  "communityBlockTitle": "要屏蔽 {name} 吗？",
+  "communityBlockBody": "对方的食谱书和食谱将从你的社区中消失，你们也不再互相关注。已保存的食谱会留在你的食谱库中。你可以随时在账户中取消屏蔽。",
+  "communityBlocked": "已屏蔽 {name}",
+  "communityBlockedHereOnly": "已在此设备上隐藏 {name}。暂时无法保存到你的账户，因此你的其他设备可能仍会显示对方分享的内容。",
+  "communityUnblock": "取消屏蔽",
+  "communityUnblocked": "已取消屏蔽 {name}",
+  "communityUnblockFailed": "无法取消屏蔽。请检查网络连接后重试。",
+  "communityYouBlocked": "你已屏蔽 {name}",
+  "communityYouBlockedBody": "取消屏蔽后即可再次看到对方分享的内容。",
+  "communityReportRecipeTitle": "举报此食谱",
+  "communityReportSentTitle": "举报已发送",
+  "communityReportSentBody": "谢谢，我们会尽快查看。你也可以屏蔽 {name}，这样就不会再看到对方分享的内容。",
+  "communityReportNote": "备注（可选）",
+  "communityReportNoteHint": "告诉我们哪里有问题，以便更快找到。",
+  "communityReportSend": "发送举报",
+  "blockedPeople": "已屏蔽的人",
+  "blockedPeopleIntro": "你不会看到这些人在社区中分享的内容。",
+  "blockedPeopleEmpty": "你还没有屏蔽任何人。可以在对方的主页，或在其社区分享内容的菜单中屏蔽。",
+  "blockedOnThisDevice": "目前仅在此设备上",
+  "adminOpenAndReview": "打开并查看",
+  "adminBan": "封禁",
+  "adminWarn": "警告",
+  "adminBanTitle": "要封禁 {name} 吗？",
+  "adminBanBody": "对方将在所有设备上退出登录且无法再次登录，其发布的内容会在社区中隐藏。你可以在“已处理的账户举报”中撤销。",
+  "adminWarnTitle": "要警告 {name} 吗？",
+  "adminWarnBody": "举报将以记录警告的方式结束。对方的账户和已发布内容保持不变。",
+  "adminBanned": "已封禁 {name}",
+  "adminWarned": "已记录对 {name} 的警告",
+  "adminUnban": "解除封禁",
+  "adminUnbanned": "{name} 可以重新登录了",
+  "adminUnbanFailed": "无法解除封禁。服务器可能尚不支持此操作。",
+  "adminHandledReports": "已处理的账户举报",
+  "adminRemoveTitle": "要移除“{title}”吗？",
+  "adminRemoveBody": "它将对所有人从社区中消失。他人已保存的副本不受影响。",
+  "adminApprovedItem": "“{title}”已发布",
+  "adminRemovedItem": "已移除“{title}”",
+  "adminLoadPartFailed": "部分内容无法加载。请刷新重试。",
+  "adminReasonNone": "未说明原因",
+  "adminReasonBadText": "可能包含不允许的词语",
+  "adminReasonUserReport": "有人举报",
+  "adminReasonUnscanned": "照片未经自动检查。请先查看再做决定。",
+  "communityUpdateUnderReview": "已保存。你的更改正在审核，通过后即会显示。",
+  "publicationsUpdateAllUnderReview": "{count, plural, other{{count} 个正在审核：{titles}}}",
+  "shareLiveExplained": "加入的人会实时看到你的更改。链接在你关闭之前一直有效。",
+  "shareCopyExplained": "当前内容的副本。任何拿到链接的人都可以在 24 小时内打开并保存。之后的更改不会包含在内。",
+  "shareNotesHint": "关闭时，你的笔记不会分享。你的评分永远不会分享。",
+  "shareTurnOff": "关闭",
+  "shareLiveLinkOff": "链接已关闭。已加入的人不受影响。",
+  "shareCopyLinkOff": "链接已失效",
+  "shareTurnOffFailed": "无法关闭链接，它仍然有效。请检查网络连接后重试。",
+  "shareStop": "停止分享",
+  "shareStopTitle": "要停止分享“{name}”吗？",
+  "shareStopBody": "邀请链接将失效，其他人都会失去访问权限。你自己的设备上不会删除任何内容。",
+  "shareStopFailed": "未能完全停止分享，可能仍有人可以访问。请检查网络连接后重试。",
+  "shareRemovePersonTitle": "要移除 {name} 吗？",
+  "shareRemovePersonBody": "对方将失去访问权限。邀请链接也会失效，以免对方再次加入。要邀请其他人，请创建新链接。",
+  "sharePersonRemoved": "{name} 已无法访问",
+  "shareRemoveFailed": "未能完全移除对方。请检查网络连接后重试。",
+  "sharePermissionFailed": "无法更改权限。请重试。",
+  "shareLoadFailed": "无法加载谁有访问权限。请检查网络连接。",
+  "shareHoursLeft": "{count, plural, other{还可使用 {count} 小时}}",
+  "myShareLinks": "我分享的链接",
+  "myShareLinksEmpty": "目前没有有效的链接。你分享的链接会显示在这里，方便你关闭。",
+  "myShareLinksLive": "实时链接",
+  "myShareLinksCopies": "一次性链接",
+  "familyLoadFailed": "无法加载你的家庭。请检查网络连接后重试。",
+  "familyActionFailed": "操作未成功，没有任何更改。请检查网络连接后重试。",
+  "familyRemoveEnds": "{name} 将失去家庭共享的食谱书和清单，家人也会失去对方共享的内容。对方还会退出家庭储藏室。家庭代码会更改，重新加入需要新的邀请。",
+  "familyLeaveEnds": "你将失去家庭与你共享的食谱书和清单，家人也会失去你共享的内容。你还会退出家庭储藏室。你自己的食谱会保留。重新加入需要邀请。",
+  "familyDeleteEnds": "所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。",
+  "premiumGet": "获取高级版",
+  "priceBeforePay": "付款前会显示价格。",
+  "priceLoadAgain": "重新加载价格",
+  "purchaseNotAllowed": "此设备或商店账户已关闭购买功能。请检查商店设置。",
+  "purchaseUnavailable": "商店目前无法出售高级版。请稍后再试。",
+  "purchaseOtherAccount": "此购买属于另一个 Recipe Spellbook 账户。请登录该账户使用。",
+  "purchaseBusy": "另一笔购买仍在进行中。请稍等。",
+  "purchaseDidNotGoThrough": "购买未完成。请稍后重试。",
+  "filterWithIngredients": "含有这些食材",
+  "filterWithoutIngredients": "不含这些食材",
+  "filterAddIngredient": "添加食材",
+  "filterMaxTime": "最长用时",
+  "filterMinRating": "最低评分",
+  "filterStars": "{count, plural, other{{count} 星及以上}}",
+  "filterFavoritesOnly": "仅收藏",
+  "filterAllergyFree": "不含我的过敏原",
+  "filterSaved": "已保存的筛选",
+  "filterSave": "保存此筛选",
+  "filterName": "筛选名称",
+  "filterDeleted": "已删除“{name}”",
+  "plannerCopyDay": "复制这一天",
+  "plannerCopyWeek": "复制这一周",
+  "plannerCopyTo": "复制到",
+  "plannerCopyWeekTo": "选择目标周中的任意一天",
+  "plannerMealsAdded": "{count, plural, other{已添加 {count} 餐}}",
+  "plannerMealsAlreadyThere": "这些餐食在那里已有计划",
+  "plannerSaveMenu": "将本周保存为菜单",
+  "plannerMenus": "我的菜单",
+  "plannerMenusEmpty": "还没有菜单。保存喜欢的一周，随时可以再次使用。",
+  "plannerMenuName": "菜单名称",
+  "plannerMenuSaved": "已将“{name}”保存到菜单",
+  "plannerMenuDeleted": "已删除“{name}”",
+  "plannerMenuStart": "菜单的第一天",
+  "plannerMealCount": "{count, plural, =0{没有餐食} other{{count} 餐}}",
+  "plannerRepeatWeekly": "每周重复",
+  "plannerRepeatHowLong": "再重复几周？",
+  "plannerWeeks": "{count, plural, other{{count} 周}}",
+  "plannerNutrition": "营养",
+  "plannerNutritionPerPerson": "每人",
+  "plannerNutritionMissing": "{missing, plural, other{{total} 餐中有 {missing} 餐没有营养信息，未计入}}",
+  "plannerNutritionNone": "计划中的食谱都还没有营养信息。可以在食谱页面添加。",
+  "plannerNutritionWeekTotal": "整周",
+  "plannerSendToCalendar": "发送到日历",
+  "plannerSendToCalendarHint": "生成任何日历应用都能打开的日历文件（.ics）。再次发送会更新相同的日程。",
+  "plannerThisDay": "这一天",
+  "plannerChooseDates": "选择日期",
+  "plannerCalendarSaved": "日历文件已保存",
+  "plannerNoMealsInDates": "这些日期没有计划餐食",
+  "sharedChooseCookbookMessage": "为你分享的内容选择一本食谱书。",
+  "clipPastePrompt": "这份食谱较长，浏览器已将其复制。点按“粘贴食谱”即可导入。",
+  "clipPasteAction": "粘贴食谱",
+  "clipReadPageInstead": "改为读取网页",
+  "clipPasteOther": "剪贴板中现在是其他内容。请从浏览器再次保存食谱，或改为读取网页。",
+  "translateSentToGoogle": "食谱文字会发送给 Google 进行翻译。",
+  "translateIncludeNotes": "包括我的备注",
+  "savedTranslationNote": "此文字是已保存的译文。",
+  "backToOriginal": "恢复原文",
+  "backToOriginalMessage": "食谱将恢复为翻译前的文字。此后对文字所做的更改将丢失。",
+  "backToOriginalDone": "已恢复原文",
+  "bringRecipesTitle": "从其他应用导入我的食谱",
+  "bringRecipesQuestion": "你的食谱现在在哪里？",
+  "bringRecipesHaveFile": "我已有文件",
+  "bringRecipesOtherDevice": "另一台设备上的 Recipe Spellbook",
+  "bringRecipesChooseFile": "选择文件",
+  "guideCopyLinkTitle": "复制链接",
+  "guideCopyLinkDesc": "在浏览器中打开食谱，复制网页地址。",
+  "guidePasteLinkTitle": "粘贴到这里",
+  "guidePasteLinkDesc": "在 Recipe Spellbook 中点击 +，然后点击粘贴。",
+  "guidesFastestBodyDesktop": "复制食谱网页的地址，点击 +，然后点击粘贴。",
+  "allergyNothingFound": "未发现您的过敏原。请务必查看标签。",
+  "allergyNotChecked": "无法检查此食谱的过敏原。请自行查看食材和标签。",
+  "allergyPartlyChecked": "部分食材无法检查。",
+  "barcodeAllergyContains": "含有:{allergens}",
+  "barcodeAllergyTraces": "可能含有微量:{allergens}",
+  "barcodeAllergyNone": "未列出您的过敏原。请查看标签确认。",
+  "barcodeAllergyUnknown": "没有此产品的过敏原信息。请查看标签。",
+  "shoppingFavoriteAdd": "添加到收藏",
+  "shoppingFavoriteRemove": "从收藏中移除",
+  "shoppingFavoritesEmpty": "给清单中的物品加星标,即可在此一键添加。",
+  "shoppingRepeat": "重复",
+  "shoppingRepeatNever": "从不",
+  "shoppingRepeatEvery": "{count, plural, =1{每天} other{每{count}天}}",
+  "shoppingRepeatAdded": "{count, plural, other{已添加{count}个重复物品}}",
+  "shoppingItemNote": "备注",
+  "sessionEndedMessage": "请重新登录以继续同步。",
+  "signOutEverywhere": "在所有设备上退出登录",
+  "signOutEverywhereBody": "使用您账号的其他手机、平板和电脑都会退出登录。本设备保持登录。",
+  "signOutEverywhereDone": "您的其他设备均已退出登录。",
+  "signOutEverywhereFailed": "操作未成功。请检查网络连接后重试。",
+  "accountSwitchTitle": "这些食谱是谁的？",
+  "accountSwitchBody": "{count, plural, other{本设备上有来自另一个账号的 {count} 个食谱。}}",
+  "accountSwitchAdd": "将这些食谱添加到此账号",
+  "accountSwitchAddDetail": "它们会成为您自己的食谱，并与您的其他设备同步。",
+  "accountSwitchSeparate": "分开保存",
+  "accountSwitchSeparateDetail": "您将在此设备上拥有自己的食谱库。不会删除任何内容：另一个账号重新登录后，其食谱会恢复显示。",
+  "syncStatusTitle": "同步状态",
+  "syncStatusDetail": "查看哪些内容已保存到云端，哪些还没有",
+  "syncStatusLast": "上次同步",
+  "syncStatusNever": "尚无",
+  "syncStatusAllGood": "所有内容都已保存到云端。",
+  "syncStatusOff": "Cloud Sync 已关闭。您的食谱仅保存在本设备上。",
+  "syncStatusPhotosWaiting": "{count, plural, other{还有 {count} 张照片未上传到云端}}",
+  "syncRefusedTitle": "无法同步",
+  "syncRefusedIntro": "这些内容目前仅保存在本设备上。其他内容会继续同步。",
+  "syncRefusedTooLong": "内容过长：{field}。缩短后即可同步。",
+  "syncRefusedField": "此处有问题：{field}。请检查后重新保存食谱。",
+  "syncRefusedTooLarge": "此食谱过大，无法同步。请缩短或拆成两个。",
+  "syncRefusedOther": "服务器未接受此食谱。请打开检查后重新保存。",
+  "syncRefusedRows": "{count, plural, other{另有 {count} 项内容（如购物项或计划餐食）未被接受}}",
+  "autoBackupTitle": "自动备份",
+  "autoBackupDetail": "自动保存食谱和照片的完整副本",
+  "autoBackupHowOften": "频率",
+  "autoBackupDaily": "每天",
+  "autoBackupWeekly": "每周",
+  "autoBackupKeep": "保留的备份数量",
+  "autoBackupFolder": "文件夹",
+  "autoBackupInApp": "应用内",
+  "autoBackupInAppHint": "卸载应用后，应用内的备份会丢失。请不时分享一份，另存到其他地方。",
+  "autoBackupChooseFolder": "选择文件夹",
+  "autoBackupUseApp": "保存在应用内",
+  "autoBackupLast": "上次备份",
+  "autoBackupNow": "立即备份",
+  "autoBackupRunning": "正在备份...",
+  "autoBackupDone": "备份已保存。",
+  "autoBackupFailed": "无法保存备份。之前的备份仍然保留。",
+  "autoBackupNoSpace": "空间不足，无法备份。请释放空间后重试。",
+  "autoBackupNoFolder": "应用无法保存到此文件夹。请另选一个。",
+  "autoBackupList": "已保存的备份",
+  "autoBackupRestoreTitle": "恢复此备份？",
+  "autoBackupRestoreBody": "将添加此处缺少的食谱。此处较新的食谱保持不变。不会删除任何内容。",
+  "safetyCopiesTitle": "安全副本",
+  "safetyCopiesDetail": "回到更新、恢复或重置之前的状态",
+  "safetyCopiesEmpty": "还没有安全副本。应用会在更新、恢复或重置之前自动创建，并保留最近三份。",
+  "safetyCopyUpgrade": "应用更新前",
+  "safetyCopyRestore": "恢复前",
+  "safetyCopyReset": "删除本地数据前",
+  "safetyCopyGoBack": "回到副本前",
+  "safetyCopyUse": "回到此副本",
+  "safetyCopyUseTitle": "回到此副本？",
+  "safetyCopyUseBody": "您的食谱将回到 {date} 的状态。当前状态也会保留为副本，因此可以撤销。",
+  "safetyCopyUsed": "完成。您的食谱已恢复。",
+  "safetyCopyFailed": "无法使用此副本。未做任何更改。",
+  "trashRecipesHeading": "食谱",
+  "trashCookbookDelete": "要永久删除“{name}”及其中的所有食谱吗？此操作无法撤销。",
+  "resetSaving": "正在先将所有内容保存到云端...",
+  "resetNotSaved": "未能将所有内容保存到云端。仅存于本设备的内容将会丢失。",
+  "restorePhotosFailed": "{count, plural, other{有 {count} 张照片无法恢复。}}",
+  "restoreDiskFull": "本设备空间不足，因此未导入任何内容。请释放空间后重试。",
+  "restoreAlreadyHere": "此备份中的所有内容均已存在。",
+  "autoBackupMissing": "{count, plural, other{缺少 {count} 张照片}}",
+  "autoBackupIncomplete": "{count, plural, other{已保存，但缺少 {count} 张照片。请在联网后重新备份。之前的完整备份会保留。}}",
+  "safetyCopyUseSync": "云端同步已开启，因此您的其他设备也会一起恢复。此后添加的内容不会被删除，会在下次同步时重新出现。其他设备上尚未同步到这里的较新更改会保留。",
+  "accountSwitchOtherTitle": "这些内容是谁的？",
+  "accountSwitchOtherBody": "本设备上有另一个账号的内容，例如购物清单、计划的餐食或食材库存。",
+  "accountSwitchOtherAdd": "添加到此账号",
+  "accountSwitchOtherAddDetail": "它们会成为您自己的内容，并与您的其他设备同步。",
+  "accountSwitchOtherSeparate": "您会在这里拥有自己的资料库。不会删除任何内容：该账号再次登录后，其他内容会重新出现。",
+  "sharedOnlyFirstFile": "仅导入第一个文件。请逐个分享其余文件。",
+  "errorTryAgainHint": "请重试。",
+  "errorDeviceFull": "此设备空间不足。请清理空间后重试。",
+  "communityPublishTooLarge": "这本食谱的照片太多，无法发布。请去掉一些后重试。",
+  "importRecipesUnreadable": "{count, plural, other{此文件中有 {count} 个食谱无法读取，未列出。}}",
+  "aiUntickHint": "取消勾选不想导入的食谱。",
+  "aiKeepCount": "将导入 {total} 个中的 {count} 个。",
+  "aiNothingSelected": "未选择任何内容",
+  "aiHidePrompt": "隐藏提示词",
+  "aiViewPrompt": "查看提示词",
+  "aiIncludeRecipe": "导入{title}",
+  "aiLeaveOutRecipe": "不导入{title}",
+  "unitsDefaultIs": "默认：{system}",
+  "unitsDefaultOriginal": "默认：始终按原文",
+  "unitsChangeDefault": "在设置中更改默认值",
+  "recipesMovedTo": "{count, plural, other{已将 {count} 个食谱移至“{name}”}}",
+  "recipesCopiedTo": "{count, plural, other{已将 {count} 个食谱复制到“{name}”}}",
+  "quickAccessSortPriority": "优先级",
+  "listGenPickAll": "请为每种食材选择食谱",
+  "listGenTooManyRecipes": "仅使用前 {count} 个食谱，部分关联食谱可能缺失。",
+  "listGenLinksTooDeep": "这些食谱的关联层级很深，部分食谱可能缺失。",
+  "storeListTitle": "Recipe Spellbook 购物清单",
+  "storeCreatingList": "正在 {store} 上创建清单...",
+  "nutriWarnFiber": "膳食纤维（{grams} 克）似乎过高。大多数食谱总共为 5 至 30 克。",
+  "nutriWarnSugar": "糖（{sugar} 克）超过总碳水化合物（{carbs} 克）。请检查食材匹配。",
+  "nutriWarnProtein": "蛋白质（{grams} 克）异常偏高。请检查食材匹配。",
+  "nutriWarnCalories": "热量与蛋白质、碳水化合物和脂肪不符。预计约为 {calories} 千卡。",
+  "nutriWarnFat": "脂肪（{grams} 克）似乎偏高。请检查黄油和油的用量。",
+  "importedFromSource": "导入自 {source}",
+  "importedFromWeb": "从网页导入",
+  "backupCollecting": "正在收集数据...",
+  "backupDownloadingPhotos": "正在下载 {count} 张照片...",
+  "backupWriting": "正在写入数据...",
+  "backupCompressing": "正在压缩...",
+  "backupWritingPhotos": "正在写入包含 {count} 张照片的备份...",
+  "exportSaveRecipes": "保存食谱",
+  "exportSaveBackup": "保存完整备份",
+  "exportSubject": "Recipe Spellbook 导出",
+  "backupSubject": "Recipe Spellbook 完整备份",
+  "importedCookbookName": "导入的食谱集",
+  "nameImported": "{name}（导入）",
+  "nameCopy": "{name}（副本）",
+  "communityAnonymousChef": "匿名厨师",
+  "untitled": "无标题",
+  "recipeRestingNote": "静置或冷藏：{time}",
+  "shareSomeone": "某人",
+  "cookbookMember": "成员",
+  "guidePictureLabel": "截图：{title}",
+  "viewPhoto": "查看照片",
+  "ratingOutOfFive": "{stars} 星（共 5 星）",
+  "colorPosition": "颜色 {current}/{total}",
+  "iconPosition": "图标 {current}/{total}",
+  "plannerClearTime": "清除时间",
+  "colorHue": "色相",
+  "colorShade": "亮度"
 }

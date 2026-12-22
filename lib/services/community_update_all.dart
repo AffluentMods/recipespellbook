@@ -43,6 +43,9 @@ class UpdateAllSummary {
   /// Titles of the publications that were updated.
   final List<String> updated;
 
+  /// The ones of [updated] the server holds until someone looked at them.
+  final List<String> underReview;
+
   /// Already up to date, so left alone.
   final int unchanged;
 
@@ -63,6 +66,7 @@ class UpdateAllSummary {
 
   const UpdateAllSummary({
     this.updated = const [],
+    this.underReview = const [],
     this.unchanged = 0,
     this.noSource = 0,
     this.failed = const [],
@@ -274,6 +278,7 @@ class CommunityPublicationUpdater {
     var unchanged = 0;
     var noSource = 0;
     final updated = <String>[];
+    final underReview = <String>[];
     final failed = <({String title, String reason})>[];
     final notRun = <String>[];
     String? stopReason;
@@ -341,6 +346,7 @@ class CommunityPublicationUpdater {
       control._current = null;
 
       if (result.success) {
+        if (result.status == 'pending_review') underReview.add(title);
         if (!result.renamed) {
           failed.add((title: title, reason: l10n.publicationsUpdateAllNameNotSaved));
         } else if (result.photosDropped > 0) {
@@ -372,6 +378,7 @@ class CommunityPublicationUpdater {
 
     return UpdateAllSummary(
       updated: updated,
+      underReview: underReview,
       unchanged: unchanged,
       noSource: noSource,
       failed: failed,

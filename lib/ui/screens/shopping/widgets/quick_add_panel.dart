@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart' as drift;
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../data/ingredient_images.dart';
-import '../../../../database/database.dart';
+import '../../../../database/daos/shopping_dao.dart';
 import '../../../../providers/database_provider.dart';
 import '../../../../services/collab_service.dart';
 import '../../../../services/ingredient_suggestion_service.dart';
 import '../../../../theme/app_colors.dart';
-import '../../../../utils/ingredient_utils.dart';
 import '../../../../utils/responsive_utils.dart';
+import '../../../../utils/shopping_amounts.dart';
 
 /// Right-side quick-add workspace for the shopping list on wide viewports.
 ///
@@ -23,23 +22,17 @@ class QuickAddPanel extends ConsumerStatefulWidget {
   /// The shopping list to insert into.
   final String listId;
 
-  /// Ingredient → category memory used for auto-categorisation (and updated as
-  /// the user adds new items).
+  /// Ingredient to category memory used for auto-categorisation.
   final Map<String, String> userMappings;
 
   /// Slides the panel away; the list reclaims the full width.
   final VoidCallback onClose;
-
-  /// Called after a brand-new mapping is learned, so the host can refresh its
-  /// copy of [userMappings].
-  final VoidCallback onItemAdded;
 
   const QuickAddPanel({
     super.key,
     required this.listId,
     required this.userMappings,
     required this.onClose,
-    required this.onItemAdded,
   });
 
   @override
@@ -51,7 +44,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
   final FocusNode _focus = FocusNode();
 
   /// Items inserted during this panel session (newest first).
-  final List<({String id, String name})> _added = [];
+  final List<ShoppingChange> _added = [];
 
   /// Live ingredient suggestions for the current query (mirrors mobile add).
   List<IngredientResult> _suggestions = [];
@@ -87,26 +80,14 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
     if (text.isEmpty) return;
     // Defense-in-depth: never write to a list the user can't edit.
     if (!CollabService.instance.canEdit(widget.listId)) return;
-    final shoppingDao = ref.read(shoppingDaoProvider);
-    final mappingsDao = ref.read(userIngredientMappingsDaoProvider);
-    final normalized = normalizeIngredientName(text);
-    final categoryId = getShoppingCategory(text, userMappings: widget.userMappings);
-    final id = 'item_${DateTime.now().millisecondsSinceEpoch}';
-    await shoppingDao.insertItem(ShoppingListItemsCompanion.insert(
-      id: id,
-      listId: widget.listId,
-      name: text,
-      sortOrder: const drift.Value(0),
-      shoppingCategoryId: drift.Value(categoryId),
-    ));
-    // Learn the category for next time (mirrors the full-screen add flow).
-    if (!widget.userMappings.containsKey(normalized)) {
-      mappingsDao.setMapping(normalized, categoryId);
-      widget.onItemAdded();
-    }
+    final added = await ref.read(shoppingDaoProvider).addLines(
+          listId: widget.listId,
+          lines: [ShoppingLine.typed(text)],
+          userMappings: widget.userMappings,
+        );
     if (!mounted) return;
     setState(() {
-      _added.insert(0, (id: id, name: text));
+      _added.insertAll(0, added.changes);
       if (_added.length > 30) _added.removeRange(30, _added.length);
       _controller.clear();
       _suggestions = [];
@@ -114,10 +95,10 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
     _focus.requestFocus();
   }
 
-  Future<void> _remove(String id) async {
-    await ref.read(shoppingDaoProvider).deleteItem(id);
+  Future<void> _remove(ShoppingChange change) async {
+    await ref.read(shoppingDaoProvider).undoAdd(change);
     if (!mounted) return;
-    setState(() => _added.removeWhere((e) => e.id == id));
+    setState(() => _added.remove(change));
   }
 
   @override
@@ -156,6 +137,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                     color: c.textSecondary,
                     onPressed: widget.onClose,
                   ),
@@ -187,6 +169,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   const SizedBox(width: 8),
                   IconButton.filled(
                     icon: const Icon(Icons.add),
+                    tooltip: AppLocalizations.of(context)!.actionAdd,
                     onPressed: () => _addName(_controller.text),
                   ),
                 ],
@@ -223,7 +206,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
             style: TextStyle(color: c.textPrimary, fontSize: 14),
           ),
           trailing: Icon(Icons.add, size: 18, color: c.accentText),
-          onTap: () => _addName(r.name),
+          onTap: () => _addName(withSuggestion(_controller.text, r.name)),
         );
       },
     );
@@ -275,11 +258,14 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.close, size: 16),
-                  color: c.textTertiary,
-                  onPressed: () => _remove(item.id),
-                ),
+                trailing: item.before == null && !CollabService.instance.canDelete(widget.listId)
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close, size: 16),
+                        color: c.textTertiary,
+                        tooltip: l10n.actionUndo,
+                        onPressed: () => _remove(item),
+                      ),
               );
             },
           ),

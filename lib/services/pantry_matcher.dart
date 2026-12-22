@@ -32,7 +32,12 @@ class FoodPhrase {
   /// Korean), where the phrase is compared as a whole string.
   final bool cjk;
 
-  FoodPhrase(this.tokens, {this.cjk = false}) : text = tokens.join(' ');
+  /// What it is made without ([_dietMarks]): gluten free flour is not the
+  /// flour next to it on the shelf.
+  final Set<String> diet;
+
+  FoodPhrase(this.tokens, {this.cjk = false, this.diet = const {}})
+      : text = [...diet.toList()..sort(), ...tokens].join(' ');
 
   String get head => tokens.last;
 
@@ -377,9 +382,93 @@ String singularize(String word) {
   return word;
 }
 
+const _before = r'(?<!\p{L})';
+const _after = r'(?!\p{L})';
+const _without = r'(?:sin|sem|senza|sans|zonder|ohne|bez|without|no)';
+
+/// Foods made without something, in the app's languages with accents folded,
+/// by the word that stands for it here. "Plant based oil" words such as
+/// "vegetal" are left out: they name plain vegetable oil.
+final _dietMarks = <String, RegExp>{
+  'glutenfree': RegExp(
+    '${_before}(?:gluten[\\s-]*(?:free|frei(?:e[rsnm]?)?|vrije?)|gf|$_without\\s+glut(?:en[eu]?|ine)|bezglutenow\\p{L}*'
+    '|безглютенов\\p{L}*|без\\s+глютена)$_after'
+    '|グルテン\\s*(?:フリー|不使用)|無グルテン|[无無]麸[质質]?|[无無]麩[质質]?|글루텐\\s*(?:프리|무첨가|없는)|무글루텐',
+    unicode: true,
+  ),
+  'dairyfree': RegExp(
+    '${_before}(?:(?:dairy|milk)[\\s-]*free|non[\\s-]*dairy|milchfrei(?:e[rsnm]?)?|(?:zuivel|melk)vrije?'
+    '|$_without\\s+(?:lacteos?|leche|laticinios?|leite|latticini|latte|lait|produits?\\s+laitiers?|zuivel|melk|milch|nabialu|mleka|dairy)'
+    '|bezmleczn\\p{L}*|безмолочн\\p{L}*|без\\s+молока)$_after'
+    '|乳製品(?:不使用|フリー)|[无無]乳制品|[无無]乳製品|[无無]奶|유제품\\s*(?:프리|없는)|무유제품',
+    unicode: true,
+  ),
+  'lactosefree': RegExp(
+    '${_before}(?:lactose[\\s-]*(?:free|vrije?)|laktosefrei(?:e[rsnm]?)?|lactosevrije?'
+    '|$_without\\s+(?:lactosa|lactose|lattosio|laktozy|laktose)|de[sl]+actosad[ao]s?|delactosee?s?|bezlaktozow\\p{L}*'
+    '|безлактозн\\p{L}*|без\\s+лактозы)$_after'
+    '|ラクトースフリー|乳糖不使用|[无無]乳糖|락토프리|락토스\\s*프리|유당\\s*제거',
+    unicode: true,
+  ),
+  'veganfood': RegExp(
+    '${_before}(?:vegan\\p{L}*|plant[\\s-]*based|vegetalien\\p{L}*|wegansk\\p{L}*|веганск\\p{L}*)$_after'
+    '|ヴィーガン|ビーガン|[纯純]素|비건',
+    unicode: true,
+  ),
+};
+final _dietMark = RegExp('(?:${_dietMarks.keys.join('|')})');
+
+/// "Gluten and dairy free": the "free" is about both.
+final _sharedFree = RegExp(
+    r'\b(gluten|dairy|lactose)[\s-]*(?:and|&|/|\+)\s*(gluten|dairy|lactose)[\s-]+free\b');
+
+/// A note that only says what the food is made without: "flour (certified
+/// gluten free)", but not "flour (or gluten free flour)".
+final _dietNote = RegExp('^(?:certified|(?:${_dietMarks.keys.join('|')})|\\s)+\$');
+
+/// [text] (accents folded) with each diet mark as one word of its own, and
+/// the marks in brackets and after the comma moved in front of the food.
+/// [written] receives how the line writes them.
+String _markDiets(String text, {String? notes, Map<String, String>? written}) {
+  String mark(String s) {
+    s = s.replaceAllMapped(_sharedFree, (m) => '${m[1]} free ${m[2]} free');
+    for (final MapEntry(key: name, value: pattern) in _dietMarks.entries) {
+      s = s.replaceAllMapped(pattern, (m) {
+        written?.putIfAbsent(name, () => m[0]!);
+        return ' $name ';
+      });
+    }
+    return s;
+  }
+
+  final s = mark(text);
+  final marked = notes == null || notes.isEmpty ? '' : mark(foldAccents(notes));
+  if (!_dietMark.hasMatch(s) && !_dietMark.hasMatch(marked)) return text;
+  final asides = [
+    for (final m in _bracketed.allMatches(s)) m[0]!.substring(1, m[0]!.length - 1),
+    ...s.replaceAll(_bracketed, ' ').split(_noteStart).skip(1),
+    marked,
+  ];
+  final moved = {
+    for (final aside in asides)
+      for (final part in aside.split(_noteStart))
+        if (_dietNote.hasMatch(part))
+          for (final m in _dietMark.allMatches(part)) m[0]!,
+  };
+  return '${moved.join(' ')} $s'.trimLeft();
+}
+
 /// The phrase one piece of text names, or null when nothing food-like is
 /// left. [labelWords] collects the kept words as written, for display.
 FoodPhrase? _phraseOf(String text, [List<String>? labelWords]) {
+  final diet = {for (final m in _dietMark.allMatches(text)) m[0]!};
+  if (diet.isNotEmpty) {
+    final words = <String>[];
+    final plain = _phraseOf(text.replaceAll(_dietMark, ' '), words);
+    if (plain == null) return null;
+    labelWords?.addAll([...diet, ...words]);
+    return FoodPhrase(plain.tokens, cjk: plain.cjk, diet: diet);
+  }
   if (_cjkChar.hasMatch(text)) {
     final compact = text.replaceAll(_cjkUnits, ' ').replaceAll(_cjkSpace, '');
     if (compact.isEmpty) return null;
@@ -434,6 +523,8 @@ IngredientKey ingredientKeyFor(String name, {String? notes}) {
       _optionalPattern.hasMatch(text) && !_alsoNeededPattern.hasMatch(text);
   final optional = optionalText(s) ||
       (notes != null && notes.isNotEmpty && optionalText(foldAccents(notes)));
+  final written = <String, String>{};
+  s = _markDiets(s, notes: notes, written: written);
   s = s.replaceAll(_bracketed, ' ');
   final cut = s.indexOf(_noteStart);
   if (cut > 0) s = s.substring(0, cut);
@@ -451,11 +542,14 @@ IngredientKey ingredientKeyFor(String name, {String? notes}) {
       final words = <String>[];
       final phrase = _phraseOf(part, words);
       if (phrase == null) continue;
+      for (var i = 0; i < words.length; i++) {
+        words[i] = written[words[i]] ?? words[i];
+      }
       // The line's label is its first food as written; each food keeps its
       // own words too ("maraschino cherry" of "pineapple leaf and
       // maraschino cherry"), without the amount in a CJK line.
       label ??= words.join(' ');
-      phraseLabels.putIfAbsent(phrase.text, () => phrase.cjk ? phrase.text : words.join(' '));
+      phraseLabels.putIfAbsent(phrase.text, () => phrase.cjk && phrase.diet.isEmpty ? phrase.text : words.join(' '));
       if (!phrases.contains(phrase)) phrases.add(phrase);
     }
     if (phrases.isNotEmpty) alternatives.add(phrases);
@@ -470,7 +564,7 @@ IngredientKey ingredientKeyFor(String name, {String? notes}) {
 
 /// The phrase a pantry item names, or null for an empty or filler-only item.
 FoodPhrase? pantryPhraseFor(String item) {
-  var s = foldAccents(item).replaceAll(_bracketed, ' ');
+  var s = _markDiets(foldAccents(item)).replaceAll(_bracketed, ' ');
   final cut = s.indexOf(_noteStart);
   if (cut > 0) s = s.substring(0, cut);
   for (final e in _joinedNames.entries) {
@@ -559,6 +653,7 @@ const _notCheeseBases = <String>{'cream', 'cottage', 'milk', 'butter', 'goat'};
 /// asks for).
 bool phraseCovers(FoodPhrase pantry, FoodPhrase ingredient) {
   if (pantry.text == ingredient.text) return true;
+  if (!_sameDiet(pantry.diet, ingredient.diet)) return false;
   if (pantry.cjk || ingredient.cjk) {
     if (!pantry.cjk || !ingredient.cjk) return false;
     // Without spaces, a name inside a longer one is the nearest thing to the
@@ -592,6 +687,21 @@ bool phraseCovers(FoodPhrase pantry, FoodPhrase ingredient) {
   // "chicken thigh"), or the pantry has a cut of the food the recipe asks
   // for ("chicken thighs" cover "chicken"), but not a part taken out of it.
   return _coversByPart(p, i) || _coversByPart(i, p, pantryHasPart: true);
+}
+
+/// Whether what the user has is made without the same things as what the
+/// recipe asks for. Vegan food has no dairy, and dairy free food no lactose.
+bool _sameDiet(Set<String> pantry, Set<String> ingredient) {
+  if (pantry.isEmpty && ingredient.isEmpty) return true;
+  Set<String> all(Set<String> diet) => {
+        ...diet,
+        if (diet.contains('veganfood')) 'dairyfree',
+        if (diet.contains('veganfood') || diet.contains('dairyfree')) 'lactosefree',
+      };
+  bool milk(Set<String> diet) => all(diet).contains('lactosefree');
+  return all(pantry).containsAll(ingredient) &&
+      pantry.contains('glutenfree') == ingredient.contains('glutenfree') &&
+      milk(pantry) == milk(ingredient);
 }
 
 /// Whether [longer] is [base] followed by part words only ("chicken" and

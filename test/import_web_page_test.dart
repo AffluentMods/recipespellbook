@@ -112,7 +112,7 @@ void main() {
       );
     });
 
-    test('grouped steps keep every step and drop the group names', () {
+    test('grouped steps keep every step and the names of the groups', () {
       final recipe = fromJsonLd({
         'recipeInstructions': [
           {
@@ -135,8 +135,10 @@ void main() {
       });
 
       expect(recipe.instructions, [
+        'For the cake:',
         'Mix the batter.',
         'Bake at 350F for 30 minutes.',
+        'For the frosting:',
         'Beat butter & sugar until fluffy.',
         'Spread over the cooled cake.',
       ]);

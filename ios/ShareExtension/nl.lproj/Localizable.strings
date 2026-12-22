@@ -1,0 +1,9 @@
+/* Recipe Spellbook share extension. */
+"share.reading" = "Je recept wordt klaargezet…";
+"share.opening" = "Recipe Spellbook wordt geopend…";
+"share.nothing" = "Er kon niets worden gelezen. Deel een link, tekst, foto's, een pdf of een receptenbestand.";
+"share.some" = "Sommige onderdelen konden niet worden gelezen. Je kunt doorgaan met de rest.";
+"share.notOpened" = "Recipe Spellbook kon niet worden geopend. Open de app en voeg het recept daar toe.";
+"share.cancel" = "Annuleren";
+"share.close" = "Sluiten";
+"share.continue" = "Doorgaan";

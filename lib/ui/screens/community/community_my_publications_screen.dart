@@ -326,6 +326,7 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
             appBar: AppBar(
               leading: IconButton(
                 icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
                 onPressed: () => Navigator.pop(ctx, false),
               ),
               title: Text(l10n.communityEditPublication),
@@ -373,15 +374,19 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
 
     if (result != true) return;
 
-    final ok = await _community.updatePublication(
+    final saved = await _community.updatePublicationResult(
       pub.id,
       description: descText,
       tags: selectedTags.join(','),
     );
 
     if (mounted) {
-      if (ok) {
-        AppSnackbar.success(context, l10n.communityEditSuccess);
+      if (saved.ok) {
+        if (saved.status == 'pending_review') {
+          AppSnackbar.warning(context, l10n.communityUpdateUnderReview);
+        } else {
+          AppSnackbar.success(context, l10n.communityEditSuccess);
+        }
         _load();
       } else {
         AppSnackbar.error(context, l10n.communityEditFailed);
@@ -990,6 +995,8 @@ class _UpdateAllPanel extends StatelessWidget {
         ],
         const SizedBox(height: 6),
         if (s.updated.isNotEmpty) Text(l10n.publicationsUpdateAllUpdated(s.updated.length), style: lineStyle),
+        if (s.underReview.isNotEmpty)
+          Text(l10n.publicationsUpdateAllUnderReview(s.underReview.length, s.underReview.join(', ')), style: lineStyle),
         if (s.unchanged > 0) Text(l10n.publicationsUpdateAllUnchanged(s.unchanged), style: lineStyle),
         if (nothingToDo && !s.stopped) Text(l10n.publicationsUpdateAllNothing, style: lineStyle),
         if (s.noSource > 0) ...[

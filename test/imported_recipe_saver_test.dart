@@ -136,7 +136,7 @@ void main() {
     expect(ings.single.notes, isNull);
   });
 
-  test('an over-long ingredient is shortened instead of failing the recipe', () async {
+  test('an over-long ingredient goes on in the note instead of failing the recipe', () async {
     final long = 'a tip about resting the dough ' * 20;
     final id = await ImportedRecipeSaver.save(
       db,
@@ -146,7 +146,7 @@ void main() {
     final ings = await ingredientsOf(id);
     expect(ings, hasLength(2));
     expect(ings[1].name.length, lessThanOrEqualTo(ImportedRecipeSaver.maxIngredientNameLength));
-    expect(ings[1].name, endsWith('…'));
+    expect('${ings[1].name} ${ings[1].notes}', long.trim());
   });
 
   test('blank lines are skipped and order stays gapless', () async {
@@ -986,14 +986,15 @@ void main() {
       );
     });
 
-    test('a name too long for the table is shortened, as for any import', () async {
+    test('a name too long for the table goes on in the note, as for any import', () async {
       final id = await ImportedRecipeSaver.save(
         db,
         cookbookId: 'book',
         recipe: withRows(ingredients: [ImportedIngredient(name: 'very ' * 60, amount: '1')]),
       );
       final saved = await ingredientsOf(id);
-      expect(saved.single.name.length, ImportedRecipeSaver.maxIngredientNameLength);
+      expect(saved.single.name.length, lessThanOrEqualTo(ImportedRecipeSaver.maxIngredientNameLength));
+      expect('${saved.single.name} ${saved.single.notes}', ('very ' * 60).trim());
       expect(saved.single.amount, '1');
     });
 
@@ -1195,7 +1196,7 @@ void main() {
         ],
         'steps': {'instruction': 'Mix.'},
       }).single;
-      expect(recipe.title, 'Untitled');
+      expect(recipe.title, 'Untitled recipe');
       expect(recipe.servings, '8');
       expect(recipe.prepTimeMinutes, 40);
       expect(recipe.cookTimeMinutes, 60);

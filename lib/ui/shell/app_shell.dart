@@ -9,13 +9,16 @@ import '../../providers/auth_provider.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/subscription_provider.dart';
 import '../../providers/navigation_guard_provider.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
 import '../../utils/platform_utils.dart';
 import '../../utils/responsive_utils.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/auth_error_message.dart';
+import '../widgets/cooking_timer_bar.dart';
 import '../widgets/selection_action_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 import 'desktop_sidebar.dart';
 import 'shell_navigation.dart';
 // TODO: Kitchen Buddy hidden for now
@@ -82,8 +85,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     // still settles, and the listener below is set up all the same.
     await ref.read(authProvider.notifier).initialize();
     await ref.read(subscriptionProvider.notifier).initialize();
+    if (mounted && AuthService.instance.sessionJustEnded) _askToSignInAgain();
 
     ref.listenManual(authProvider, (prev, next) {
+      if (next.error == AuthError.sessionEnded) {
+        ref.read(subscriptionProvider.notifier).logout();
+        if (mounted) _askToSignInAgain();
+        return;
+      }
       final wasSignedIn = prev?.isSignedIn ?? false;
       final isSignedIn = next.isSignedIn;
       final wasLoading = prev?.isLoading ?? false;
@@ -108,6 +117,16 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     });
   }
+
+  /// The server ended the session. Until now the app was simply signed out,
+  /// and nobody noticed that nothing synced any more.
+  void _askToSignInAgain() => AppSnackbar.errorWithAction(
+        context,
+        AppLocalizations.of(context)!.sessionEndedMessage,
+        actionLabel: AppLocalizations.of(context)!.signIn,
+        onAction: () => promptSignIn(context, ref, message: AppLocalizations.of(context)!.sessionEndedMessage),
+        duration: const Duration(seconds: 10),
+      );
 
   Future<void> _navigateTo(int index) async {
     // An in-shell recipe editor (desktop / large tablet) publishes a guard so
@@ -175,7 +194,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && handlesBack) _onSystemBack();
       },
-      child: _buildLayout(context),
+      child: CookingTimerFrame(child: _buildLayout(context)),
     );
   }
 
@@ -424,8 +443,15 @@ class _TabItem extends StatelessWidget {
     required this.onTap,
   });
 
+  /// The bar has room for five short words: like the system's own tab bars, it
+  /// grows with the text only so far.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Builder(builder: _buildItem),
+      );
+
+  Widget _buildItem(BuildContext context) {
     final c = context.appColors;
     final label = tab.label(AppLocalizations.of(context)!);
     Widget icon = Icon(

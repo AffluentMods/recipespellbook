@@ -5,7 +5,8 @@ import '../data/nutrition_data.dart';
 import '../database/database.dart';
 import '../services/usda_service.dart';
 import '../ui/widgets/nutrition_system.dart' as local_db;
-import '../utils/ingredient_utils.dart' show parseAmount, parseAmountRange;
+import '../utils/ingredient_utils.dart' show readAmount;
+import '../utils/friendly_error.dart';
 
 /// Calculates nutrition for a recipe based on its ingredients
 class NutritionCalculator {
@@ -342,7 +343,6 @@ class NutritionCalculator {
       reason = ZeroCalorieReason.seasoning;
     }
 
-    debugPrint('Negligible calorie: "${ingredient.name}" -> ${reason.name}');
 
     return IngredientNutritionResult(
       ingredient: ingredient,
@@ -511,17 +511,16 @@ class NutritionCalculator {
           sugar: per100g.sugar * scale,
           sodium: per100g.sodium * scale,
         );
-        // Flag as uncertain when there was no amount in the source recipe
-        final isMissingAmount = ingredient.amount == null || ingredient.amount!.trim().isEmpty;
-        debugPrint('Local match for "${ingredient.name}" -> "$matchedKey": ${grams.toStringAsFixed(0)}g -> ${(nutrition.calories ?? 0).toStringAsFixed(0)} cal${isMissingAmount ? ' (default amount)' : ''}');
+        // Flag as uncertain when the amount is a guess.
+        final amountProblem = _amountProblem(ingredient);
         return IngredientNutritionResult(
           ingredient: ingredient,
           isMatched: true,
           nutrition: nutrition,
           gramsUsed: grams,
-          matchStatus: isMissingAmount ? MatchStatus.uncertain : MatchStatus.matched,
+          matchStatus: amountProblem != null ? MatchStatus.uncertain : MatchStatus.matched,
           matchDescription: matchedKey,
-          errorMessage: isMissingAmount ? 'No amount given, using a typical serving' : null,
+          errorMessage: amountProblem,
         );
       }
 
@@ -564,12 +563,12 @@ class NutritionCalculator {
 
       return _buildResultFromMatch(ingredient, englishName, match);
     } catch (e) {
-      debugPrint('Error calculating nutrition for ${ingredient.name}: $e');
+      logError('Nutrition', e);
       return IngredientNutritionResult(
         ingredient: ingredient,
         isMatched: false,
         matchStatus: MatchStatus.error,
-        errorMessage: e.toString(),
+        errorMessage: errorForLog(e),
       );
     }
   }
@@ -589,6 +588,7 @@ class NutritionCalculator {
 
     // Calculate nutrition
     final nutrition = _usdaService.calculateNutrition(match.nutrients, grams);
+    final amountProblem = _amountProblem(ingredient);
 
     return IngredientNutritionResult(
       ingredient: ingredient,
@@ -596,7 +596,8 @@ class NutritionCalculator {
       usdaFood: match,
       nutrition: nutrition,
       gramsUsed: grams,
-      matchStatus: match.isUncertainMatch ? MatchStatus.uncertain : MatchStatus.matched,
+      matchStatus: match.isUncertainMatch || amountProblem != null ? MatchStatus.uncertain : MatchStatus.matched,
+      errorMessage: amountProblem,
     );
   }
 
@@ -831,12 +832,31 @@ class NutritionCalculator {
     return (unit: name, size: size, sized: sized, paren: paren);
   }
 
-  /// The amount as one number; the middle of a range like "2-3".
-  static double? _amountValue(String? amount) {
+  /// The amount as one number; the middle of a range like "2-3". The unit
+  /// settles what "1,000" means.
+  static double? _amountValue(String? amount, String? unit) {
     if (amount == null || amount.trim().isEmpty) return null;
-    final range = parseAmountRange(amount);
-    if (range != null) return (range.$1 + range.$2) / 2;
-    return parseAmount(amount);
+    final range = readAmount(amount, unit ?? '');
+    return range == null ? null : (range.$1 + range.$2) / 2;
+  }
+
+  /// The amount and unit of a line, also when both are in the amount field
+  /// ("500g").
+  static (String?, String?) _amountAndUnit(String? amount, String? unit) {
+    if (amount == null || (unit != null && unit.trim().isNotEmpty)) return (amount, unit);
+    final both = _amountWithUnit.firstMatch(amount.trim());
+    return both == null ? (amount, unit) : (both.group(1), both.group(2));
+  }
+
+  static final _amountWithUnit = RegExp(r'^(.*\d)\s*(\p{L}{1,12}\.?)$', unicode: true);
+
+  /// Why the amount of a line is a guess, or null when it was read.
+  static String? _amountProblem(Ingredient ingredient) {
+    if (ingredient.amount == null || ingredient.amount!.trim().isEmpty) {
+      return 'No amount given, using a typical serving';
+    }
+    final (amount, unit) = _amountAndUnit(ingredient.amount, ingredient.unit);
+    return _amountValue(amount, unit) == null ? 'Could not read the amount, using a typical serving' : null;
   }
 
   /// Grams per millilitre of a food measured by volume.
@@ -888,9 +908,10 @@ class NutritionCalculator {
     required String ingredientName,
     String? notes,
   }) {
+    (amount, unit) = _amountAndUnit(amount, unit);
     final unitInfo = _readUnit(unit);
     final food = foodTokens(ingredientName.replaceAll(RegExp(r'\([^)]*\)'), ' '));
-    final value = _amountValue(amount);
+    final value = _amountValue(amount, unit);
     var grams = _gramsFrom(value, unitInfo, food, ingredientName, notes ?? '');
     if (grams == null) return null;
 

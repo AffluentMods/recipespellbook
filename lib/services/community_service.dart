@@ -4,6 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'auth_service.dart';
+import 'community_blocks.dart';
+import '../utils/friendly_error.dart';
+import '../utils/app_text.dart';
 
 // ════════════════════════════════════════════
 //  CONSTANTS
@@ -31,7 +34,7 @@ class CommunityPublisher {
     avatarUrl: json['avatarUrl'] as String?,
   );
 
-  String get displayName => name ?? 'Anonymous Chef';
+  String get displayName => name ?? AppText.current.communityAnonymousChef;
 }
 
 class CommunityListItem {
@@ -152,7 +155,7 @@ class CommunityDetail {
 
   /// Human-readable download size.
   String get downloadSizeLabel {
-    if (totalImageBytes <= 0) return 'Text only';
+    if (totalImageBytes <= 0) return AppText.current.communityDownloadTextOnly;
     if (totalImageBytes < 1024 * 1024) {
       return '~${(totalImageBytes / 1024).toStringAsFixed(0)} KB';
     }
@@ -214,7 +217,7 @@ class CommunityRecipe {
 
   factory CommunityRecipe.fromJson(Map<String, dynamic> json) => CommunityRecipe(
     id: json['id'] as String?,
-    title: json['title'] as String? ?? 'Untitled',
+    title: json['title'] as String? ?? AppText.current.untitled,
     description: json['description'] as String?,
     servings: json['servings'] as String?,
     prepTimeMinutes: json['prepTimeMinutes'] as int?,
@@ -340,7 +343,7 @@ class CommunityRecipeFeedItem {
     final pub = cb['publisher'] as Map<String, dynamic>? ?? {};
     return CommunityRecipeFeedItem(
       id: json['id'] as String?,
-      title: json['title'] as String? ?? 'Untitled',
+      title: json['title'] as String? ?? AppText.current.untitled,
       description: json['description'] as String?,
       imagePath: json['imagePath'] as String?,
       servings: json['servings']?.toString(),
@@ -361,7 +364,7 @@ class CommunityRecipeFeedItem {
         id: cb['id'] as String? ?? '',
         title: cb['title'] as String? ?? '',
         publisherId: pub['id'] as String?,
-        publisherName: pub['name'] as String? ?? 'Unknown',
+        publisherName: pub['name'] as String? ?? AppText.current.communityAnonymousChef,
         publisherAvatarUrl: pub['avatarUrl'] as String?,
         kind: cb['kind'] as String? ?? 'cookbook',
       ),
@@ -475,7 +478,7 @@ class FollowedCreator {
 
   factory FollowedCreator.fromJson(Map<String, dynamic> json) => FollowedCreator(
     id: json['id'] as String,
-    name: (json['name'] as String?) ?? 'Unknown',
+    name: (json['name'] as String?) ?? AppText.current.communityAnonymousChef,
     avatarUrl: json['avatarUrl'] as String?,
     followedAt: DateTime.tryParse(json['followedAt'] as String? ?? '') ?? DateTime.now(),
     latestPublication: json['latestPublication'] is Map<String, dynamic>
@@ -622,7 +625,7 @@ class CreatorProfile {
 
     return CreatorProfile(
       id: user['id'] as String,
-      name: user['name'] as String? ?? 'Anonymous',
+      name: user['name'] as String? ?? AppText.current.communityAnonymousChef,
       avatarUrl: user['avatarUrl'] as String?,
       memberSince: DateTime.parse(user['memberSince'] as String),
       totalRecipes: stats['totalRecipes'] as int? ?? 0,
@@ -669,6 +672,9 @@ class PublishProgress {
   final int droppedPhotos;
   final List<String> droppedRecipes;
 
+  /// With status 'done': it is held until someone looked at it.
+  final bool underReview;
+
   const PublishProgress({
     required this.status,
     this.uploadedImages = 0,
@@ -682,6 +688,7 @@ class PublishProgress {
     this.unsupportedRecipes = const [],
     this.droppedPhotos = 0,
     this.droppedRecipes = const [],
+    this.underReview = false,
   });
 
   PublishProgress copyWith({
@@ -710,6 +717,7 @@ class PublishProgress {
     unsupportedRecipes: unsupportedRecipes ?? this.unsupportedRecipes,
     droppedPhotos: droppedPhotos ?? this.droppedPhotos,
     droppedRecipes: droppedRecipes ?? this.droppedRecipes,
+    underReview: underReview,
   );
 }
 
@@ -740,6 +748,10 @@ class CommunityService {
   static final instance = CommunityService._();
 
   final _auth = AuthService.instance;
+
+  /// People you blocked are left out of everything below, also when the
+  /// server does not know about the block.
+  final _blocks = CommunityBlocks.instance;
   static const _deviceIdKey = 'community_device_id';
 
   String? _deviceId;
@@ -856,9 +868,11 @@ class CommunityService {
 
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
+        await _blocks.ensureLoaded();
         return CommunityFeedResult(
           publications: (data['publications'] as List)
               .map((p) => CommunityListItem.fromJson(p as Map<String, dynamic>))
+              .where((p) => !_blocks.isBlocked(p.publisher.id))
               .toList(),
           page: data['page'] as int? ?? 1,
           total: data['total'] as int? ?? 0,
@@ -896,9 +910,11 @@ class CommunityService {
 
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
+        await _blocks.ensureLoaded();
         return CommunityRecipeFeedResult(
           recipes: (data['recipes'] as List)
               .map((p) => CommunityRecipeFeedItem.fromJson(p as Map<String, dynamic>))
+              .where((r) => !_blocks.isBlocked(r.cookbook.publisherId))
               .toList(),
           page: data['page'] as int? ?? 1,
           total: data['total'] as int? ?? 0,
@@ -1004,7 +1020,7 @@ class CommunityService {
           'recipeCount': (data['recipes'] as List?)?.length ?? 0,
           'downloadCount': 0, // not returned from download endpoint
           'createdAt': DateTime.now().toIso8601String(),
-          'publisher': data['publisher'] ?? {'id': data['publisherId'] ?? '', 'name': 'Unknown'},
+          'publisher': data['publisher'] ?? {'id': data['publisherId'] ?? '', 'name': AppText.current.communityAnonymousChef},
         });
       }
     } catch (e) {
@@ -1134,12 +1150,16 @@ class CommunityService {
   /// [replacePublicationRecipes], also telling a rate limit (429) apart:
   /// [retryAfter] is then how long until the server takes requests again.
   /// [dropped] holds the photo paths the server left out of the update.
-  Future<({bool ok, Duration? retryAfter, List<String> dropped})> replacePublicationRecipesResult(
+  /// [status] is where the publication stands now ('pending_review' when the
+  /// update is held). [clearCover] takes its public cover away; without an
+  /// [imagePath] it otherwise keeps the one it has.
+  Future<({bool ok, Duration? retryAfter, List<String> dropped, String? status})> replacePublicationRecipesResult(
     String publicationId, {
     required List<Map<String, dynamic>> recipes,
     int? imageCount,
     int? totalImageBytes,
     String? imagePath,
+    bool clearCover = false,
   }) async {
     try {
       final r = await _auth.put('/v1/community/${Uri.encodeComponent(publicationId)}/recipes', {
@@ -1147,21 +1167,34 @@ class CommunityService {
         if (imageCount != null) 'imageCount': imageCount,
         if (totalImageBytes != null) 'totalImageBytes': totalImageBytes,
         if (imagePath != null) 'imagePath': imagePath,
+        if (clearCover) 'clearCover': true,
       }, timeout: publishTimeout);
       if (r.statusCode == 200) {
-        return (ok: true, retryAfter: null, dropped: droppedImagePathsIn(r.body));
+        return (ok: true, retryAfter: null, dropped: droppedImagePathsIn(r.body), status: _statusIn(r.body));
       }
       if (r.statusCode == 429) {
         // Retry-After, else the standard RateLimit-Reset, else a minute.
         final seconds = int.tryParse(r.headers['retry-after']?.trim() ?? '') ??
             int.tryParse(r.headers['ratelimit-reset']?.trim() ?? '') ??
             60;
-        return (ok: false, retryAfter: Duration(seconds: seconds.clamp(1, 3600)), dropped: const <String>[]);
+        return (ok: false, retryAfter: Duration(seconds: seconds.clamp(1, 3600)), dropped: const <String>[], status: null);
       }
     } catch (e) {
       debugPrint('[Community] replacePublicationRecipes: $e');
     }
-    return (ok: false, retryAfter: null, dropped: const <String>[]);
+    return (ok: false, retryAfter: null, dropped: const <String>[], status: null);
+  }
+
+  /// The publication's status in an answer; null from a server that does not
+  /// say.
+  static String? _statusIn(String body) {
+    try {
+      final data = jsonDecode(body);
+      final status = data is Map ? data['status'] : null;
+      return status is String ? status : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The `droppedImagePaths` of a publish or update answer: photos the
@@ -1507,7 +1540,17 @@ class CommunityService {
   /// Update a publication's title, description and/or tags.
   /// Pass empty string for [tags] to clear all tags.
   /// Pass empty string for [description] to clear description.
-  Future<bool> updatePublication(String publicationId, {String? title, String? description, String? tags}) async {
+  Future<bool> updatePublication(String publicationId, {String? title, String? description, String? tags}) async =>
+      (await updatePublicationResult(publicationId, title: title, description: description, tags: tags)).ok;
+
+  /// [updatePublication], with where the publication stands now:
+  /// 'pending_review' when the change is held until someone looked at it.
+  Future<({bool ok, String? status})> updatePublicationResult(
+    String publicationId, {
+    String? title,
+    String? description,
+    String? tags,
+  }) async {
     try {
       final body = <String, dynamic>{};
       if (title != null) body['title'] = title;
@@ -1515,11 +1558,11 @@ class CommunityService {
       if (tags != null) body['tags'] = tags;
 
       final r = await _auth.patch('/v1/community/${Uri.encodeComponent(publicationId)}', body);
-      return r.statusCode == 200;
+      if (r.statusCode == 200) return (ok: true, status: _statusIn(r.body));
     } catch (e) {
       debugPrint('[Community] updatePublication: $e');
     }
-    return false;
+    return (ok: false, status: null);
   }
 
   // ────────────────────────────────────
@@ -1533,8 +1576,10 @@ class CommunityService {
       final r = await _auth.get('/v1/community/me/follows?limit=$limit');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
+        await _blocks.ensureLoaded();
         return (data['creators'] as List)
             .map((c) => FollowedCreator.fromJson(c as Map<String, dynamic>))
+            .where((c) => !_blocks.isBlocked(c.id))
             .toList();
       }
     } catch (e) {
@@ -1568,7 +1613,9 @@ class CommunityService {
     try {
       final r = await _auth.delete('/v1/community/${Uri.encodeComponent(publicationId)}');
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Community', e);
+    }
     return false;
   }
 
@@ -1576,11 +1623,14 @@ class CommunityService {
   //  Report
   // ────────────────────────────────────
 
-  /// Report an account/creator.
+  /// Report an account/creator, with an optional [note] in their own words.
   /// Returns a record with success and optional error string.
-  Future<({bool success, String? error})> reportAccount(String userId, String reason) async {
+  Future<({bool success, String? error})> reportAccount(String userId, String reason, {String? note}) async {
     try {
-      final r = await _auth.post('/v1/community/creator/${Uri.encodeComponent(userId)}/report', {'reason': reason});
+      final r = await _auth.post('/v1/community/creator/${Uri.encodeComponent(userId)}/report', {
+        'reason': reason,
+        if (note != null) 'note': note,
+      });
       if (r.statusCode == 200) return (success: true, error: null);
       // Parse error
       try {
@@ -1594,15 +1644,18 @@ class CommunityService {
     }
   }
 
-  /// Report a publication.
-  Future<bool> report(String publicationId, String reason, {String? details}) async {
+  /// Report a publication, with an optional [note] in their own words.
+  Future<bool> report(String publicationId, String reason, {String? note}) async {
     try {
       final r = await _auth.post('/v1/community/${Uri.encodeComponent(publicationId)}/report', {
         'reason': reason,
-        if (details != null) 'details': details,
+        // An older server calls the note "details".
+        if (note != null) ...{'note': note, 'details': note},
       });
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Community', e);
+    }
     return false;
   }
 

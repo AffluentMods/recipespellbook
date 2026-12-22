@@ -11,6 +11,7 @@ import '../models/imported_recipe.dart';
 import '../utils/ingredient_utils.dart';
 import '../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../utils/text_normalize.dart';
+import '../utils/app_text.dart';
 import 'book_scan/book_page_splitter.dart' show isSectionHeading, sectionHeadingTitle;
 import 'limited_fetch.dart';
 import 'recipe_import_engine.dart';
@@ -35,9 +36,8 @@ class ImportedRecipeSaver {
 
   static const _uuid = Uuid();
 
-  /// Ingredient names are limited to 200 characters by the table. A longer
-  /// one (a tip paragraph a parser mistook for an ingredient) is shortened
-  /// rather than allowed to fail the whole recipe.
+  /// Ingredient names are limited to 200 characters by the table. What a
+  /// longer one says after that goes into the note of the ingredient.
   static const int maxIngredientNameLength = 200;
 
   /// Pictures an import brings in are kept in this folder of the app's
@@ -82,7 +82,7 @@ class ImportedRecipeSaver {
   }) async {
     final recipeId = 'recipe_${_uuid.v4()}';
     final now = DateTime.now();
-    final title = recipe.title.trim().isEmpty ? 'Untitled recipe' : recipe.title.trim();
+    final title = recipe.title.trim().isEmpty ? AppText.current.bookScanUntitled : recipe.title.trim();
     final rating = recipe.rating;
 
     final known = library ?? await ImportLibrary.load(db);
@@ -126,10 +126,10 @@ class ImportedRecipeSaver {
                 id: ingredientId,
                 recipeId: recipeId,
                 sortOrder: order++,
-                name: _clamp(name),
+                name: row.isHeading ? _clamp(name) : _fitted(name).$1,
                 amount: drift.Value(row.isHeading ? null : _blankToNull(row.amount)),
                 unit: drift.Value(row.isHeading ? null : _blankToNull(row.unit)),
-                notes: drift.Value(row.isHeading ? _headerMark : _blankToNull(row.notes)),
+                notes: drift.Value(row.isHeading ? _headerMark : _noteWith(_fitted(name).$2, row.notes)),
               ),
             );
             for (final link in row.links) {
@@ -174,13 +174,7 @@ class ImportedRecipeSaver {
           // "1 000 g" read as 1 and "000 g") is stored whole, as it was
           // written, instead of as a wrong amount and half a name. A zero in
           // front ("0 salt (to taste)") is no amount and is left out.
-          final split = (amount != null || parsed.unit != null || _zeroAmount.hasMatch(text)) &&
-              (amount == null || amount.isFinite) &&
-              name.isNotEmpty &&
-              name != text &&
-              !_cutMidway(text, name) &&
-              !_groupedThousands.hasMatch(text) &&
-              !(amount == null && _startsWithUnitSign(text, name));
+          final split = comesApart(text, parsed);
           final ingredientId = 'ing_${_uuid.v4()}';
           final linkedTitle = recipe.linkedTitles?[index];
           if (linkedTitle != null && linkedTitle.trim().isNotEmpty) {
@@ -191,13 +185,15 @@ class ImportedRecipeSaver {
               scale: _linkScale(parsed),
             ));
           }
+          final (fitted, rest) = _fitted(split ? name : line);
           batch.insert(
             db.ingredients,
             IngredientsCompanion.insert(
               id: ingredientId,
               recipeId: recipeId,
               sortOrder: order++,
-              name: _clamp(split ? name : line),
+              name: fitted,
+              notes: drift.Value(rest),
               amount: split && amount != null ? drift.Value(parsed.amountText) : const drift.Value.absent(),
               unit: split && parsed.unit != null ? drift.Value(parsed.unit) : const drift.Value.absent(),
             ),
@@ -414,11 +410,31 @@ class ImportedRecipeSaver {
   /// [documentsDir]. Returns one entry for each of [ImportedRecipe.stepRows]:
   /// the path of its photo, or null for a step that has none that can be
   /// used. [save] takes the list as it is.
-  static Future<List<String?>> storeStepImages(ImportedRecipe recipe, {required String documentsDir}) async {
+  /// [client] downloads the photos a web page has for its steps.
+  static Future<List<String?>> storeStepImages(
+    ImportedRecipe recipe, {
+    required String documentsDir,
+    http.Client? client,
+    String? temporaryFolder,
+  }) async {
     final stored = <String?>[];
+    var failures = 0;
     for (final row in recipe.stepRows ?? const <ImportedStep>[]) {
       final photo = _blankToNull(row.imageData);
-      stored.add(photo == null ? null : await _saveEmbeddedImage(photo, documentsDir));
+      final url = _blankToNull(row.imageUrl);
+      final file = _blankToNull(row.imagePath);
+      if (file != null) {
+        stored.add(await _keepLocalImage(file, documentsDir, temporaryFolder));
+      } else if (photo != null) {
+        stored.add(await _saveEmbeddedImage(photo, documentsDir));
+      } else if (url != null && failures < 3) {
+        final path = await _downloadImage(url, documentsDir, client);
+        // A site that does not hand its photos out is not asked twenty times.
+        if (path == null) failures++;
+        stored.add(path);
+      } else {
+        stored.add(null);
+      }
     }
     return stored;
   }
@@ -657,6 +673,20 @@ class ImportedRecipeSaver {
     return line.substring(start, end).trim();
   }
 
+  /// Whether [parsed] took the line [text] apart into amount, unit and name
+  /// without damage. The recipe editor asks the same.
+  static bool comesApart(String text, ParsedIngredient parsed) {
+    final name = parsed.name.trim();
+    final amount = parsed.amount;
+    return (amount != null || parsed.unit != null || _zeroAmount.hasMatch(text)) &&
+        (amount == null || amount.isFinite) &&
+        name.isNotEmpty &&
+        name != text &&
+        !_cutMidway(text, name) &&
+        !_groupedThousands.hasMatch(text) &&
+        !(amount == null && _startsWithUnitSign(text, name));
+  }
+
   /// True when [name], the part of [line] the parser calls the ingredient
   /// name, starts in the middle of something: "-3 tbsp oil" (of "2-3 tbsp
   /// oil"), ",5 kg Kartoffeln", "to 3 cloves", or "öffelbiskuits" where the
@@ -700,6 +730,22 @@ class ImportedRecipeSaver {
   static final _nameCharacter = RegExp(r'[\p{L}\p{N}]', unicode: true);
   static final _quantityFirst = RegExp(r'^[\d½¼¾⅓⅔⅛⅜⅝⅞⅙⅚⅕⅖⅗⅘]+(?:[.,/]\d+)?\s');
   static final _whitespace = RegExp(r'\s+');
+
+  /// [name] as far as it fits the table, up to the end of a word, and the
+  /// rest of it.
+  static (String, String?) _fitted(String name) {
+    if (name.length <= maxIngredientNameLength) return (name, null);
+    var end = name.lastIndexOf(' ', maxIngredientNameLength);
+    if (end < maxIngredientNameLength ~/ 2) {
+      end = maxIngredientNameLength;
+      // Not between the two halves of an emoji.
+      if ((name.codeUnitAt(end) & 0xFC00) == 0xDC00) end--;
+    }
+    return (name.substring(0, end).trimRight(), _blankToNull(name.substring(end)));
+  }
+
+  static String? _noteWith(String? rest, String? note) =>
+      _blankToNull([rest, _blankToNull(note)].nonNulls.join('; '));
 
   static String _clamp(String name) => name.length > maxIngredientNameLength
       ? '${name.substring(0, maxIngredientNameLength - 1)}…'
@@ -1088,7 +1134,7 @@ class OwnExport {
     };
     final title = _text(r['title'])?.trim() ?? '';
     return ImportedRecipe(
-      title: title.isEmpty ? 'Untitled' : title,
+      title: title.isEmpty ? AppText.current.bookScanUntitled : title,
       description: _text(r['description']),
       servings: _text(r['servings']),
       prepTimeMinutes: _int(r['prepTimeMinutes']),

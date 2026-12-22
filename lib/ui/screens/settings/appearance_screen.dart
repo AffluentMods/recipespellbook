@@ -11,7 +11,7 @@ import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_controls.dart';
 import 'custom_theme_screen.dart';
-
+import '../../../utils/text_scale.dart';
 /// The theme's name in the app's language.
 String appThemeName(AppLocalizations l10n, AppColorTheme theme) => switch (theme) {
       AppColorTheme.spellbook => l10n.themeSpellbook,
@@ -176,11 +176,8 @@ class ThemePicker extends ConsumerWidget {
         TouchGroup(
           margin: EdgeInsets.zero,
           children: [
-            TouchRow(
-              icon: Icons.contrast_rounded,
-              title: l10n.settingsLightOrDark,
-              chevron: false,
-              trailing: TouchSegmented<ThemeMode>(
+            Builder(builder: (context) {
+              final modes = TouchSegmented<ThemeMode>(
                 segments: [
                   TouchSegment(value: ThemeMode.system, label: l10n.themeMatchDevice),
                   TouchSegment(value: ThemeMode.light, label: l10n.settingsThemeModeLight),
@@ -188,8 +185,24 @@ class ThemePicker extends ConsumerWidget {
                 ],
                 selected: settings.themeMode,
                 onChanged: notifier.setThemeMode,
-              ),
-            ),
+              );
+              // Large text: the choices go under the name.
+              final below = textGrowth(context) > 1.3;
+              final row = TouchRow(
+                icon: Icons.contrast_rounded,
+                title: l10n.settingsLightOrDark,
+                chevron: false,
+                trailing: below ? null : modes,
+              );
+              if (!below) return row;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  row,
+                  Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md), child: modes),
+                ],
+              );
+            }),
           ],
         ),
       ],

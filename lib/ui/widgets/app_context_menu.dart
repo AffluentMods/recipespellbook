@@ -49,6 +49,7 @@ class ContextMenuRegion extends StatelessWidget {
     if (isMobile || items.isEmpty) return child;
 
     return GestureDetector(
+      excludeFromSemantics: true,
       onSecondaryTapDown: (details) {
         showAppContextMenu(context, details.globalPosition, items);
       },

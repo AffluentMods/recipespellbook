@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' as drift;
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../../../utils/native_file_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../utils/platform_utils.dart';
@@ -12,8 +13,10 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/navigation_guard_provider.dart';
 import '../../../services/bulk_nutrition_service.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
@@ -49,14 +52,65 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
 
   bool get _isEditing => widget.cookbookId != null && widget.cookbookId != 'new';
 
+  /// The form as it was opened, to tell whether anything has changed.
+  (String, String, String?) _opened = ('', '', null);
+  bool _leaving = false;
+
+  /// Our published discard guard (see initState).
+  DiscardGuard? _registeredGuard;
+
+  (String, String, String?) get _form =>
+      (_nameController.text.trim(), _descriptionController.text.trim(), _imagePath);
+
   @override
   void initState() {
     super.initState();
     _loadCookbook();
+    // The sidebar, the rail and shortcuts replace this page without popping
+    // it, so they ask through this guard. The recipe editor does the same.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _registeredGuard = _confirmDiscardIfNeeded;
+      ref.read(unsavedEditorGuardProvider.notifier).state = _registeredGuard;
+    });
+  }
+
+  /// True when it is safe to leave: nothing changed, or the user chose Discard.
+  Future<bool> _confirmDiscardIfNeeded() async {
+    if (!mounted || _isLoading || _isSaving || _form == _opened) return true;
+    final l10n = AppLocalizations.of(context)!;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.unsavedChangesTitle),
+        content: Text(l10n.unsavedChangesBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.unsavedKeepEditing),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.unsavedDiscard),
+          ),
+        ],
+      ),
+    );
+    return discard == true;
   }
 
   @override
   void dispose() {
+    // A provider cannot be written while the router builds. A guard left behind
+    // is harmless: it answers true once this page is gone.
+    if (_registeredGuard != null) {
+      final phase = SchedulerBinding.instance.schedulerPhase;
+      if (phase == SchedulerPhase.idle || phase == SchedulerPhase.postFrameCallbacks) {
+        final notifier = ref.read(unsavedEditorGuardProvider.notifier);
+        if (notifier.state == _registeredGuard) notifier.state = null;
+      }
+    }
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
@@ -66,6 +120,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
     if (_isEditing) {
       final dao = ref.read(cookbookDaoProvider);
       _cookbook = await dao.getCookbookById(widget.cookbookId!);
+      if (!mounted) return;
 
       if (_cookbook != null) {
         _nameController.text = _cookbook!.name;
@@ -74,6 +129,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
       }
     }
 
+    _opened = _form;
     setState(() => _isLoading = false);
   }
 
@@ -124,6 +180,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
     await Directory(p.dirname(newPath)).create(recursive: true);
     await File(image.path).copy(newPath);
 
+    if (!mounted) return;
     setState(() => _imagePath = newPath);
   }
 
@@ -163,7 +220,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        AppSnackbar.info(context, '${AppLocalizations.of(context)!.errorGeneric}: $e');
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.errorSaveFailed));
       }
     }
   }
@@ -239,7 +296,17 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
     }
 
     final c = context.appColors;
-    return Scaffold(
+    return PopScope(
+      // Always asked at press time: typing in a field does not rebuild the page.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || _leaving) return;
+        _leaving = true;
+        final leave = await _confirmDiscardIfNeeded();
+        _leaving = false;
+        if (leave && context.mounted) popOrGo(context, '/cookbooks');
+      },
+      child: Scaffold(
       backgroundColor: c.surface,
       appBar: AppBar(
         backgroundColor: c.surface,
@@ -372,6 +439,7 @@ class _CookbookEditScreenState extends ConsumerState<CookbookEditScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

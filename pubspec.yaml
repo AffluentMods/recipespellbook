@@ -2,7 +2,7 @@ name: recipespellbook
 description: "An advanced recipe app for all uses."
 publish_to: 'none'
 
-version: 2.5.0+72
+version: 2.6.0+73
 
 environment:
   sdk: ^3.10.7
@@ -136,6 +136,7 @@ flutter:
     - assets/images/3rd-party/instacart_carrot.png
     - assets/images/3rd-party/instacart_carrot_white.png
     - assets/animations/
+    - assets/substitutions/
 
   fonts:
     # Fraunces (SIL OFL 1.1) — warm editorial serif for display/headline/title

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
 import '../../models/imported_recipe.dart';
 import '../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import '../backup_zip.dart';
@@ -13,8 +12,11 @@ import 'mastercook_importer.dart';
 import 'plan_to_eat_importer.dart';
 import 'cooklang_importer.dart';
 import 'living_cookbook_importer.dart';
+import 'document_text.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
 import '../recipe_import_engine.dart';
+import 'skipped_recipes.dart';
 
 /// Top-level function for compute() isolate.
 /// Must be top-level (not a method) for Dart isolate serialization.
@@ -22,7 +24,7 @@ import '../recipe_import_engine.dart';
 /// The file is read here, from its path, so it is not copied over from the
 /// screen's isolate. The photos it carries as text are written to the photo
 /// folder here too, so they do not travel back as text either.
-Future<List<ImportedRecipe>> _parseInIsolate(_ImportTask task) async {
+Future<(List<ImportedRecipe>, int)> _parseInIsolate(_ImportTask task) async {
   var bytes = task.bytes;
   if (bytes == null) {
     try {
@@ -31,10 +33,16 @@ Future<List<ImportedRecipe>> _parseInIsolate(_ImportTask task) async {
       throw const FileImportException(FileImportProblem.unreadable, 'That file could not be read.');
     }
   }
-  final recipes = await FileImportDispatcher._import(bytes, task.filename);
-  final folder = task.photoFolder;
-  if (folder != null) await FileImportDispatcher.photosToFiles(recipes, folder);
-  return recipes;
+  final file = bytes;
+  return ImportPhotos.inFolder(
+    task.photoFolder,
+    () => SkippedRecipes.count(() async {
+      final recipes = await FileImportDispatcher._import(file, task.filename);
+      // The importers hand theirs over one by one. This is for the rest.
+      recipes.forEach(ImportPhotos.release);
+      return recipes;
+    }),
+  );
 }
 
 /// Serializable task for passing to compute(): the file's [bytes], or the
@@ -53,7 +61,8 @@ class _ImportTask {
 /// Handles both binary (ZIP-based) and text formats:
 ///   Binary: .paprikarecipes, .melarecipes, .mcb, .mz2, .fdxz,
 ///           .zip (Recipe Keeper/Mealie/Tandoor)
-///   Text:   .mxp, .mx2, .csv, .cook, .fdx, .xml, .json, .md, .mmf, .html, .txt
+///   Text:   .mxp, .mx2, .csv, .cook, .fdx, .xml, .json, .md, .mmf, .html, .txt,
+///           .rtf, and the text of a .docx
 ///
 /// A file that is none of these, or that cannot be read, fails with a
 /// [FormatException] whose message is a sentence for the user.
@@ -91,6 +100,8 @@ class FileImportDispatcher {
     'html', // CopyMeThat, Recipe Keeper HTML export
     'htm',
     'txt', // Plain text, Meal Master
+    'rtf', // Rich text
+    'docx', // Word
   ];
 
   /// Human-readable format name for display in import guides.
@@ -127,6 +138,10 @@ class FileImportDispatcher {
       case 'html':
       case 'htm':
         return 'HTML';
+      case 'rtf':
+        return 'RTF';
+      case 'docx':
+        return 'Word';
       default:
         return extension.toUpperCase();
     }
@@ -143,7 +158,7 @@ class FileImportDispatcher {
     Uint8List bytes,
     String filename,
   ) {
-    return compute(_parseInIsolate, _ImportTask(filename, bytes: bytes));
+    return importFile(filename, bytes: bytes);
   }
 
   /// Import the file at [path], or in [bytes] where there is no path (in the
@@ -154,64 +169,20 @@ class FileImportDispatcher {
   /// there and the recipe points at it ([ImportedRecipe.imagePath]) instead
   /// of holding it as text. The folder is the caller's to delete once the
   /// recipes are saved; saving copies the photos it keeps.
+  ///
+  /// [onSkipped] hears how many recipes of the file could not be read.
   static Future<List<ImportedRecipe>> importFile(
     String filename, {
     String? path,
     Uint8List? bytes,
     String? photoFolder,
-  }) {
+    void Function(int skipped)? onSkipped,
+  }) async {
     assert(path != null || bytes != null);
-    return compute(_parseInIsolate, _ImportTask(filename, bytes: bytes, path: path, photoFolder: photoFolder));
-  }
-
-  /// Writes the photo each of [recipes] carries as text into [folder] and
-  /// points the recipe at the file. Data that is no picture is left as it
-  /// is, for the save to turn down.
-  @visibleForTesting
-  static Future<void> photosToFiles(List<ImportedRecipe> recipes, String folder) async {
-    var made = false;
-    for (var i = 0; i < recipes.length; i++) {
-      final recipe = recipes[i];
-      final data = recipe.imageData;
-      if (data == null || data.trim().isEmpty || (recipe.imagePath ?? '').isNotEmpty) continue;
-      final Uint8List bytes;
-      try {
-        final comma = data.indexOf(',');
-        final body = (comma >= 0 ? data.substring(comma + 1) : data).replaceAll(RegExp(r'\s'), '');
-        bytes = base64.decode(base64.normalize(body));
-      } catch (_) {
-        continue;
-      }
-      final extension = _photoExtension(bytes);
-      if (extension == null) continue;
-      if (!made) {
-        await Directory(folder).create(recursive: true);
-        made = true;
-      }
-      final path = p.join(folder, 'photo_$i$extension');
-      await File(path).writeAsBytes(bytes);
-      recipe
-        ..imagePath = path
-        ..imageData = null;
-    }
-  }
-
-  /// The file extension of a photo by how its bytes start, or null.
-  static String? _photoExtension(List<int> bytes) {
-    bool has(int offset, List<int> signature) {
-      if (bytes.length < offset + signature.length) return false;
-      for (var i = 0; i < signature.length; i++) {
-        if (bytes[offset + i] != signature[i]) return false;
-      }
-      return true;
-    }
-
-    if (has(0, const [0xFF, 0xD8, 0xFF])) return '.jpg';
-    if (has(0, const [0x89, 0x50, 0x4E, 0x47])) return '.png';
-    if (has(0, 'GIF8'.codeUnits)) return '.gif';
-    if (has(0, 'RIFF'.codeUnits) && has(8, 'WEBP'.codeUnits)) return '.webp';
-    if (has(0, 'BM'.codeUnits)) return '.bmp';
-    return null;
+    final (recipes, skipped) = await compute(
+        _parseInIsolate, _ImportTask(filename, bytes: bytes, path: path, photoFolder: photoFolder));
+    if (skipped > 0) onSkipped?.call(skipped);
+    return recipes;
   }
 
   // Why a file cannot be imported. The screen says it in the user's
@@ -221,7 +192,7 @@ class FileImportDispatcher {
   static const _notText =
       FileImportException(FileImportProblem.notText, 'This file is damaged or is not a text file.');
   static const _richText = FileImportException(FileImportProblem.richText,
-      'Rich text files are not supported. Save the recipe as plain text and retry.');
+      'This rich text file holds no text the app can read. Save the recipe as plain text and retry.');
   static const _unknownXml = FileImportException(
       FileImportProblem.unknownXml, 'This XML file is not a recipe export the app can read.');
   static const _damagedZip = FileImportException(
@@ -347,6 +318,12 @@ class FileImportDispatcher {
     String filename,
     ImportPhotoLookup? photo,
   ) {
+    // Whatever its name says, rich text is read as the text it shows.
+    if (DocumentText.isRtf(content)) {
+      final text = DocumentText.fromRtf(content);
+      if (text.trim().isEmpty) throw _richText;
+      return _importByContent(text, _named(filename, 'txt'), photo);
+    }
     switch (ext) {
       // ── Text-based formats ──
       case 'mxp':
@@ -398,7 +375,6 @@ class FileImportDispatcher {
   ) {
     final text = content.trimLeft();
     final start = text.length > 512 ? text.substring(0, 512) : text;
-    if (start.startsWith(r'{\rtf')) throw _richText;
 
     if (start.startsWith('<')) {
       final recipes = _importXml(content, filename, photo);
@@ -529,6 +505,11 @@ class FileImportDispatcher {
     } catch (_) {
       throw _damagedZip;
     }
+    if (DocumentText.isWord(archive)) {
+      final text = DocumentText.fromWord(archive, BoundedUnzip.forArchive(bytes.length));
+      if (text.trim().isEmpty) throw _empty;
+      return _importByContent(text, _named(filename, 'txt'), null);
+    }
     // A backup holds the whole library and is restored as one, by Settings
     // and by the Add a recipe sheet before it gets here. Read here as loose
     // recipe files, most of what it holds is lost.
@@ -540,13 +521,17 @@ class FileImportDispatcher {
     for (final (canHandle, import_) in _zipImporters) {
       try {
         if (!canHandle(bytes)) continue;
+        SkippedRecipes.reset();
         final recipes = await import_(bytes, filename);
         if (recipes.isNotEmpty) return recipes;
       } on ZipTooLargeException {
         rethrow;
-      } catch (_) {}
+      } catch (_) {
+        // The next one, or the reader of any zip below, has a go.
+      }
     }
 
+    SkippedRecipes.reset();
     // Fallback: extract and parse individual files from the ZIP
     return _importGenericZip(archive, depth, BoundedUnzip.forArchive(bytes.length));
   }
@@ -626,7 +611,8 @@ class FileImportDispatcher {
 
     // One recipe and one photo in an archive belong together. Tandoor packs
     // every recipe of its export that way.
-    if (recipes.length == 1 && recipes.single.imageData == null && recipes.single.imageUrl == null) {
+    if (recipes.length == 1 &&
+        [recipes.single.imageData, recipes.single.imagePath, recipes.single.imageUrl].nonNulls.isEmpty) {
       final bytes = ImportSupport.onlyPhotoIn(archive, unzip);
       if (bytes != null) recipes.single.imageData = base64Encode(bytes);
     }

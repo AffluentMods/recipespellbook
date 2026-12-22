@@ -10,12 +10,15 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart' show dinnerDay;
 import '../../../providers/quick_access_provider.dart';
+import '../../../providers/recipe_taxonomy_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/text_scale.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
 import '../../widgets/new_cookbook_chooser.dart';
@@ -30,6 +33,7 @@ import '../pantry_cooking/pantry_cooking_widgets.dart';
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
 import 'home_week.dart';
+import '../../widgets/tap_area.dart';
 
 /// The phone / tablet home in one scrolling column: a greeting with the
 /// cookbook switcher and "Add", search and the library, then the next planned
@@ -244,15 +248,21 @@ class _Header extends ConsumerWidget {
     final c = context.appColors;
     final t = Theme.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final large = textGrowth(context) > 1.2;
 
     return Padding(
       padding: padding.copyWith(top: top + Space.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // Large text: the button goes under the greeting.
+          Flex(
+            direction: large ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
+            crossAxisAlignment: large ? CrossAxisAlignment.start : CrossAxisAlignment.center,
             children: [
-              Expanded(
+              Flexible(
+                fit: large ? FlexFit.loose : FlexFit.tight,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -282,45 +292,61 @@ class _Header extends ConsumerWidget {
                     Material(
                       color: Colors.transparent,
                       borderRadius: Radii.mdAll,
-                      child: InkWell(
-                        borderRadius: Radii.mdAll,
-                        onTap: () => showCookbookPicker(context, ref),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            Space.xxs,
-                            Space.xs,
-                            Space.xs,
-                            Space.xs,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  cookbook?.name ?? l10n.appTitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: c.textSecondary,
-                                  ),
+                      child: TapArea(
+                        child: InkWell(
+                          borderRadius: Radii.mdAll,
+                          onTap: () => showCookbookPicker(context, ref),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              Space.xxs,
+                              Space.xs,
+                              Space.xs,
+                              Space.xs,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        cookbook?.name ?? l10n.appTitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: c.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.expand_more_rounded,
+                                      size: 18,
+                                      color: c.accentText,
+                                    ),
+                                    if (recipeCount > 0 && !large)
+                                      Text(
+                                        ', ${l10n.countRecipes(recipeCount)}',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: c.textTertiary,
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                              ),
-                              Icon(
-                                Icons.expand_more_rounded,
-                                size: 18,
-                                color: c.accentText,
-                              ),
-                              if (recipeCount > 0)
-                                Text(
-                                  ', ${l10n.countRecipes(recipeCount)}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: c.textTertiary,
+                                // Large text: the count gets a line of its own.
+                                if (recipeCount > 0 && large)
+                                  Text(
+                                    l10n.countRecipes(recipeCount),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: c.textTertiary,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -329,7 +355,7 @@ class _Header extends ConsumerWidget {
                 ),
               ),
               if (onAdd != null) ...[
-                const SizedBox(width: Space.md),
+                const SizedBox(width: Space.md, height: Space.sm),
                 HeaderPill(
                   icon: Icons.add_rounded,
                   label: l10n.actionAdd,
@@ -663,6 +689,21 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
+    final large = textGrowth(context) > 1.2;
+    final heading = Text(
+      title,
+      maxLines: large ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        color: c.textPrimary,
+      ),
+    );
+    final action = onSeeAll == null
+        ? null
+        : _PanelAction(label: actionLabel ?? l10n.seeAll, onPressed: onSeeAll!);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         side,
@@ -670,25 +711,14 @@ class _SectionTitle extends StatelessWidget {
         side - Space.sm,
         Space.xs,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
-                color: c.textPrimary,
-              ),
-            ),
-          ),
-          if (onSeeAll != null)
-            _PanelAction(label: actionLabel ?? l10n.seeAll, onPressed: onSeeAll!),
-        ],
-      ),
+      // Large text: "See all" goes under a title it has no room beside.
+      child: large
+          ? Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [heading, ?action],
+            )
+          : Row(children: [Expanded(child: heading), ?action]),
     );
   }
 }
@@ -748,7 +778,7 @@ class _RecipeCarousel extends ConsumerWidget {
     final c = context.appColors;
     final dao = ref.read(recipeDaoProvider);
     final tileWidth = wide ? 196.0 : 156.0;
-    final tileHeight = tileWidth * 3 / 4 + RecipeGridCard.textBlockHeight + 2;
+    final tileHeight = RecipeGridCard.heightFor(context, tileWidth);
     final shown = recipes.take(12).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -791,18 +821,6 @@ class _RecipeCarousel extends ConsumerWidget {
 
 typedef _BrowseEntry = ({String id, String name, String emoji, int count});
 
-final _customTaxonomyProvider = FutureProvider.autoDispose
-    .family<(List<CustomCourse>, List<CustomCategory>), String>((
-      ref,
-      cookbookId,
-    ) async {
-      final dao = ref.watch(customTaxonomyDaoProvider);
-      return (
-        await dao.getCustomCourses(cookbookId),
-        await dao.getCustomCategories(cookbookId),
-      );
-    });
-
 class _BrowseSection extends ConsumerWidget {
   final String cookbookId;
   final List<Recipe> recipes;
@@ -818,37 +836,10 @@ class _BrowseSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator(l10n);
-    final (customCourses, customCategories) =
-        ref.watch(_customTaxonomyProvider(cookbookId)).valueOrNull ??
-        (const <CustomCourse>[], const <CustomCategory>[]);
-
-    // Courses: one per recipe; categories may be a comma-separated list.
-    final courseCounts = <String, int>{};
-    final categoryCounts = <String, int>{};
-    final customCourseIds = customCourses.map((e) => e.id).toSet();
-    final customCategoryIds = customCategories.map((e) => e.id).toSet();
-    for (final r in recipes) {
-      final course = r.courseId;
-      if (course != null && course.isNotEmpty) {
-        final lower = course.toLowerCase();
-        final builtIn = CourseData.courses
-            .where((e) => e.id == lower || e.name.toLowerCase() == lower)
-            .firstOrNull;
-        final id =
-            builtIn?.id ?? (customCourseIds.contains(course) ? course : null);
-        if (id != null) courseCounts[id] = (courseCounts[id] ?? 0) + 1;
-      }
-      for (final raw
-          in (r.categoryId ?? '').split(',').where((s) => s.isNotEmpty)) {
-        final lower = raw.toLowerCase();
-        final builtIn = CategoryData.categories
-            .where((e) => e.id == lower || e.name.toLowerCase() == lower)
-            .firstOrNull;
-        final id =
-            builtIn?.id ?? (customCategoryIds.contains(raw) ? raw : null);
-        if (id != null) categoryCounts[id] = (categoryCounts[id] ?? 0) + 1;
-      }
-    }
+    final customCourses = ref.watch(customCoursesProvider(cookbookId)).valueOrNull ?? const <CustomCourse>[];
+    final customCategories =
+        ref.watch(customCategoriesProvider(cookbookId)).valueOrNull ?? const <CustomCategory>[];
+    final counts = RecipeTaxonomy(courses: customCourses, categories: customCategories).count(recipes);
 
     List<_BrowseEntry> entries(
       Map<String, int> counts,
@@ -859,12 +850,12 @@ class _BrowseSection extends ConsumerWidget {
           (id: e.id, name: e.name, emoji: e.emoji, count: counts[e.id]!),
     ]..sort((a, b) => b.count.compareTo(a.count));
 
-    final courses = entries(courseCounts, [
+    final courses = entries(counts.courses, [
       for (final e in CourseData.courses)
         (id: e.id, name: translator.translateCourse(e.name), emoji: e.emoji),
       for (final e in customCourses) (id: e.id, name: e.name, emoji: e.emoji),
     ]);
-    final categories = entries(categoryCounts, [
+    final categories = entries(counts.categories, [
       for (final e in CategoryData.categories)
         (id: e.id, name: translator.translateCategory(e.name), emoji: e.emoji),
       for (final e in customCategories)
@@ -1012,6 +1003,7 @@ class _CookbookShelf extends ConsumerWidget {
                 child: Center(
                   child: Icon(
                     Icons.add_rounded,
+                    semanticLabel: l10n.newCookbook,
                     size: 28,
                     color: c.textTertiary,
                   ),

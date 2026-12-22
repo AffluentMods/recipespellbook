@@ -12,6 +12,7 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/admin_service.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
 import '../../../theme/app_colors.dart';
 import '../admin/admin_moderation_screen.dart';
@@ -22,11 +23,13 @@ import '../../widgets/community/community_recipe_preview_sheet.dart';
 import '../../widgets/community/community_recipe_save.dart';
 import 'community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
 import '../../widgets/placeholder_image.dart';
+import '../../widgets/person_avatar.dart';
 import '../../widgets/recipe_image.dart';
 import 'community_publish_screen.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/app_controls.dart';
 import '../../../theme/tokens.dart';
+import '../../widgets/tap_area.dart';
 
 // ════════════════════════════════════════════
 //  COMMUNITY SCREEN — Browse & Search
@@ -84,6 +87,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     super.initState();
     _loadViewMode();
     _load();
+    CommunityBlocks.instance.addListener(_dropBlocked);
+    unawaited(CommunityBlocks.instance.refresh());
     _scrollController.addListener(_onScroll);
     _loadAdminCount();
   }
@@ -94,6 +99,28 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     if (!_featuredAsked && Responsive.isDesktopLayout(context)) {
       _featuredAsked = true;
       _loadFeatured();
+    }
+  }
+
+  /// Someone was blocked: what they shared leaves the page at once, and the
+  /// rest stays where it is.
+  void _dropBlocked() {
+    if (!mounted) return;
+    final blocks = CommunityBlocks.instance;
+    setState(() {
+      _recipeItems = _recipeItems.where((r) => !blocks.isBlocked(r.cookbook.publisherId)).toList();
+      _items = _items.where((p) => !blocks.isBlocked(p.publisher.id)).toList();
+      _featured = _featured.where((p) => !blocks.isBlocked(p.publisher.id)).toList();
+    });
+    _fillIfEmpty();
+  }
+
+  /// A page can be empty because everything on it was from blocked people:
+  /// go on to the next instead of saying there is nothing.
+  void _fillIfEmpty() {
+    final empty = _browseMode == _BrowseMode.recipes ? _recipeItems.isEmpty : _items.isEmpty;
+    if (empty && _hasMore && !_loading && !_loadFailed && !_loadMoreFailed && CommunityBlocks.instance.people.isNotEmpty) {
+      _loadMore();
     }
   }
 
@@ -110,6 +137,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
 
   @override
   void dispose() {
+    CommunityBlocks.instance.removeListener(_dropBlocked);
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -132,11 +160,15 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       if (_adminTapCount >= 5) {
         _adminTapCount = 0;
         _adminTapStart = null;
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => const AdminModerationScreen(),
-        )).then((_) => _loadAdminCount());
+        _openModeration();
       }
     }
+  }
+
+  void _openModeration() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const AdminModerationScreen()))
+        .then((_) => _loadAdminCount());
   }
 
   Future<void> _loadViewMode() async {
@@ -198,6 +230,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         });
       }
     }
+    if (mounted && generation == _feedGeneration) _fillIfEmpty();
   }
 
   Future<void> _loadMore() async {
@@ -257,6 +290,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         });
       }
     }
+    if (mounted && generation == _feedGeneration) _fillIfEmpty();
   }
 
   /// The row under the feed: a spinner while the next page loads, a retry
@@ -329,11 +363,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final c = context.appColors;
     return PageHeader(
       titleWidget: GestureDetector(
+        excludeFromSemantics: true,
         onTap: _handleAdminTap,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.navCommunity),
+            Flexible(child: Text(l10n.navCommunity)),
             if (_pendingAdminCount > 0 && AdminService.instance.isAdmin) ...[
               const SizedBox(width: Space.sm),
               RowCount(_pendingAdminCount, emphasized: true),
@@ -362,6 +397,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             _saveViewMode(newMode);
           },
         ),
+        if (AdminService.instance.isAdmin)
+          ToolbarIconButton(
+            icon: Icons.shield_outlined,
+            tooltip: l10n.adminModerationPanel,
+            onPressed: _openModeration,
+          ),
         ToolbarTextButton(
           icon: Icons.inventory_2_outlined,
           label: l10n.communityMyPublications,
@@ -408,15 +449,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             selected: _browseMode,
             onChanged: _showMode,
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
             children: [
               _SortChip(label: l10n.communitySortRecent, value: 'recent', selected: _sort, onSelected: _onSortChanged),
-              const SizedBox(width: Space.sm),
               _SortChip(label: l10n.communitySortPopular, value: 'popular', selected: _sort, onSelected: _onSortChanged),
-              const SizedBox(width: Space.sm),
               _SortChip(label: l10n.communitySortMostDownloaded, value: 'downloads', selected: _sort, onSelected: _onSortChanged),
-              const SizedBox(width: Space.sm),
               _SortChip(label: l10n.communitySortTopRated, value: 'top_rated', selected: _sort, onSelected: _onSortChanged),
             ],
           ),
@@ -438,6 +477,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         centerTitle: false,
         titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
         title: GestureDetector(
+          excludeFromSemantics: true,
           onTap: _handleAdminTap,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -465,6 +505,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             tooltip: l10n.moreLabel,
             icon: Icon(Icons.more_horiz_rounded, color: context.appColors.textSecondary),
             onSelected: (value) {
+              if (value == 'admin') {
+                _openModeration();
+                return;
+              }
               if (value == 'mine') {
                 context.push('/community/my-publications').then((_) { if (mounted) _load(); });
                 return;
@@ -475,6 +519,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'mine', child: Text(l10n.communityMyPublications)),
+              if (AdminService.instance.isAdmin) PopupMenuItem(value: 'admin', child: Text(l10n.adminModerationPanel)),
               if (_browseMode == _BrowseMode.recipes)
                 PopupMenuItem(
                   value: 'view',
@@ -821,6 +866,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     );
   }
 
+  /// Coming back from a cookbook, recipe or author keeps the feed as it was:
+  /// the place on the page and what was loaded. Only publishing reloads it.
+  VoidCallback? _openAuthor(CommunityRecipeFeedItem recipe) {
+    final id = recipe.cookbook.publisherId;
+    return id == null || id.isEmpty ? null : () => context.push('/community/creator/$id');
+  }
+
   void _onRecipeTap(BuildContext context, CommunityRecipeFeedItem recipe) {
     showCommunityRecipePreview(
       context,
@@ -831,9 +883,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       onViewCookbook: recipe.cookbook.isSingleRecipe
           ? null
           : () {
-              context.push('/community/${recipe.cookbook.id}')
-                  .then((_) { if (mounted) _load(); });
+              context.push('/community/${recipe.cookbook.id}');
             },
+      onOpenAuthor: _openAuthor(recipe),
       // Saves in place: returns true so the sheet swaps to "Saved" and the
       // feed card's bookmark fills.
       onSaveRecipe: (closePreview) => _saveRecipeFromPreview(context, recipe, closePreview),
@@ -897,7 +949,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       onOpen: () => _onRecipeTap(context, recipe),
       onOpenCookbook: recipe.cookbook.isSingleRecipe
           ? null
-          : () => context.push('/community/${recipe.cookbook.id}').then((_) { if (mounted) _load(); }),
+          : () => context.push('/community/${recipe.cookbook.id}'),
+      onOpenAuthor: _openAuthor(recipe),
       onSave: () => _showSaveRecipeSheet(context, recipe),
     );
   }
@@ -994,9 +1047,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                   child: i < _featured.length
                       ? CommunityCookbookCard(
                           item: _featured[i],
-                          onTap: () => context
-                              .push('/community/${_featured[i].id}')
-                              .then((_) { if (mounted) _load(); }),
+                          onTap: () => context.push('/community/${_featured[i].id}'),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -1053,9 +1104,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                       ? CommunityCookbookCard(
                           item: _items[start + c],
                           dense: columns > 2,
-                          onTap: () => context
-                              .push('/community/${_items[start + c].id}')
-                              .then((_) { if (mounted) _load(); }),
+                          onTap: () => context.push('/community/${_items[start + c].id}'),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -1312,6 +1361,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                         suffixIcon: searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear, size: 18),
+                                tooltip: l10n.communityClearSearch,
                                 onPressed: () {
                                   tagSearchController.clear();
                                   onSearchChanged('');
@@ -1526,21 +1576,24 @@ class _FilterCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        color: checked ? colors.accent : Colors.transparent,
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(
-          color: checked ? colors.accent : colors.outline,
-          width: 2,
+    return Semantics(
+      checked: checked,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: checked ? colors.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(
+            color: checked ? colors.accent : colors.outline,
+            width: 2,
+          ),
         ),
+        child: checked
+            ? Icon(Icons.check, size: 18, color: colors.onAccent)
+            : null,
       ),
-      child: checked
-          ? Icon(Icons.check, size: 18, color: colors.onAccent)
-          : null,
     );
   }
 }
@@ -1573,12 +1626,17 @@ class _ActiveFilterChip extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(label, style: TextStyle(fontSize: 11, color: theme.accentText, fontWeight: FontWeight.w500)),
-          InkWell(
-            onTap: onRemove,
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Icon(Icons.close, size: 12, color: theme.accentText),
+          TapArea(
+            child: Tooltip(
+              message: AppLocalizations.of(context)!.actionRemove,
+              child: InkWell(
+                onTap: onRemove,
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(Icons.close, size: 12, color: theme.accentText),
+                ),
+              ),
             ),
           ),
         ],
@@ -1620,23 +1678,26 @@ class StarRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ...List.generate(5, (i) {
-          final starValue = i + 1;
-          if (rating >= starValue) {
-            return Icon(Icons.star, size: size, color: Theme.of(context).accentText);
-          } else if (rating >= starValue - 0.5) {
-            return Icon(Icons.star_half, size: size, color: Theme.of(context).accentText);
-          }
-          return Icon(Icons.star_border, size: size, color: theme.colorScheme.outline.withValues(alpha: 0.3));
-        }),
-        if (showCount && count > 0) ...[
-          const SizedBox(width: 4),
-          Text('($count)', style: TextStyle(fontSize: size - 2, color: theme.colorScheme.outline)),
+    return Semantics(
+      label: AppLocalizations.of(context)!.ratingOutOfFive(rating.round()),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...List.generate(5, (i) {
+            final starValue = i + 1;
+            if (rating >= starValue) {
+              return Icon(Icons.star, size: size, color: Theme.of(context).accentText);
+            } else if (rating >= starValue - 0.5) {
+              return Icon(Icons.star_half, size: size, color: Theme.of(context).accentText);
+            }
+            return Icon(Icons.star_border, size: size, color: theme.colorScheme.outline.withValues(alpha: 0.3));
+          }),
+          if (showCount && count > 0) ...[
+            const SizedBox(width: 4),
+            Text('(${MaterialLocalizations.of(context).formatDecimal(count)})', style: TextStyle(fontSize: size - 2, color: theme.colorScheme.outline)),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -1663,7 +1724,18 @@ class _CreatorsYouFollowRailState extends ConsumerState<_CreatorsYouFollowRail> 
   @override
   void initState() {
     super.initState();
+    CommunityBlocks.instance.addListener(_blocksChanged);
     _load();
+  }
+
+  @override
+  void dispose() {
+    CommunityBlocks.instance.removeListener(_blocksChanged);
+    super.dispose();
+  }
+
+  void _blocksChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -1679,7 +1751,7 @@ class _CreatorsYouFollowRailState extends ConsumerState<_CreatorsYouFollowRail> 
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final follows = _follows;
+    final follows = _follows?.where((c) => !CommunityBlocks.instance.isBlocked(c.id)).toList();
     if (follows == null) return const SizedBox.shrink();
     if (follows.isEmpty) return const SizedBox.shrink();
 
@@ -1694,7 +1766,8 @@ class _CreatorsYouFollowRailState extends ConsumerState<_CreatorsYouFollowRail> 
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 88,
+            // The picture and two lines of name, at any text size.
+            height: 60 + MediaQuery.textScalerOf(context).scale(34),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: follows.length,
@@ -1728,19 +1801,12 @@ class _CreatorChip extends StatelessWidget {
         width: 72,
         child: Column(
           children: [
-            CircleAvatar(
+            PersonAvatar(
+              avatarUrl: creator.avatarUrl,
+              name: creator.name,
               radius: 28,
               backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.18),
-              backgroundImage: creator.avatarUrl != null
-                  ? NetworkImage(creator.avatarUrl!)
-                  : null,
-              onBackgroundImageError: creator.avatarUrl != null ? (_, __) {} : null,
-              child: creator.avatarUrl == null
-                  ? Text(
-                      creator.name.isNotEmpty ? creator.name[0].toUpperCase() : '?',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.accentText),
-                    )
-                  : null,
+              foregroundColor: theme.accentText,
             ),
             const SizedBox(height: 4),
             Text(

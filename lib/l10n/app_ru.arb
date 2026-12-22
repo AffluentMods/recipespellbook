@@ -4,40 +4,25 @@
   "convertToStep": "Преобразовать в шаг",
   "addSection": "Добавить раздел",
   "sectionLabel": "Раздел",
-  "stepsSectionsCount": "{steps, plural, =1{1 шаг} few{{steps} шага} many{{steps} шагов} other{{steps} шага}}, {sections, plural, =1{1 раздел} few{{sections} раздела} many{{sections} разделов} other{{sections} раздела}}",
+  "stepsSectionsCount": "{steps, plural, =1{{steps} шаг} few{{steps} шага} many{{steps} шагов} other{{steps} шага}}, {sections, plural, =1{{sections} раздел} few{{sections} раздела} many{{sections} разделов} other{{sections} раздела}}",
   "@@locale": "ru",
-  "@@last_modified": "2026-01-28",
   "appTitle": "Recipe Spellbook",
   "navHome": "Главная",
   "navCookbooks": "Кулинарные книги",
   "navPlanner": "Планировщик",
   "navShopping": "Покупки",
-  "navSettings": "Настройки",
-  "homeGreeting": "С возвращением!",
-  "homeQuickAccess": "Быстрый доступ",
-  "homeMealPlan": "Блюда на сегодня",
-  "homePinnedRecipes": "Закреплённые рецепты",
   "homeRecentRecipes": "Недавно просмотренные",
-  "homeNoMealsPlanned": "Нет запланированных блюд на сегодня",
-  "homeNoPinnedRecipes": "Нет закреплённых рецептов",
-  "homeNoRecentRecipes": "Нет недавних рецептов",
   "recipesTitle": "Рецепты",
   "recipesEmpty": "Нет рецептов",
   "recipesEmptySubtitle": "Добавьте первый рецепт для начала",
   "recipeAdd": "Добавить рецепт",
   "recipeEdit": "Редактировать рецепт",
-  "recipeDelete": "Удалить рецепт",
-  "recipeDeleteConfirm": "Вы уверены, что хотите удалить этот рецепт?",
   "recipeFavorite": "Добавить в избранное",
   "recipeUnfavorite": "Удалить из избранного",
   "recipePin": "Закрепить рецепт",
   "recipeUnpin": "Открепить рецепт",
-  "recipeShare": "Поделиться рецептом",
-  "recipePrint": "Распечатать рецепт",
   "recipeDuplicate": "Дублировать рецепт",
-  "recipeAddToMealPlan": "Добавить в план питания",
   "recipeAddToShoppingList": "Добавить в список покупок",
-  "recipeStartCooking": "Начать готовить",
   "recipeFieldTitle": "Название",
   "recipeFieldDescription": "Описание",
   "recipeFieldIngredients": "Ингредиенты",
@@ -45,31 +30,18 @@
   "recipeFieldNotes": "Заметки",
   "notesTitle": "Заметки",
   "recipeFieldServings": "Порции",
-  "recipeFieldPrepTime": "Время подготовки",
-  "recipeFieldCookTime": "Время приготовления",
-  "recipeFieldTotalTime": "Общее время",
   "recipeFieldSource": "Источник",
   "recipeFieldCourse": "Блюдо",
   "recipeFieldCategory": "Категория",
   "recipeFieldTags": "Теги",
-  "recipeFieldRating": "Рейтинг",
-  "ratingCommon": "Обычный",
-  "ratingUncommon": "Необычный",
-  "ratingRare": "Редкий",
-  "ratingEpic": "Эпический",
-  "ratingLegendary": "Легендарный",
-  "ratingUnrated": "Без оценки",
   "minutesAbbrev": "мин",
   "hoursAbbrev": "ч",
   "servingsUnit": "порций",
   "ingredientsTitle": "Ингредиенты",
   "ingredientsEmpty": "Ингредиенты не добавлены",
-  "ingredientAdd": "Добавить ингредиент",
   "ingredientPlaceholder": "напр., 2 стакана муки",
   "instructionsTitle": "Инструкции",
   "instructionsEmpty": "Инструкции не добавлены",
-  "instructionAdd": "Добавить шаг",
-  "instructionPlaceholder": "Опишите этот шаг...",
   "stepNumber": "Шаг {number}",
   "@stepNumber": {
     "placeholders": {
@@ -81,17 +53,8 @@
   "cookbooksTitle": "Кулинарные книги",
   "cookbooksEmpty": "Нет кулинарных книг",
   "cookbookAdd": "Новая книга",
-  "cookbookEdit": "Редактировать книгу",
   "cookbookDelete": "Удалить книгу",
   "cookbookDeleteConfirm": "Удалить эту книгу и все рецепты?",
-  "cookbookRecipeCount": "{count, plural, =0{Нет рецептов} =1{1 рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
-  "@cookbookRecipeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "shoppingDeli": "Деликатесы",
   "shoppingCannedGoods": "Консервы и супы",
   "shoppingCondiments": "Соусы и приправы",
@@ -104,28 +67,14 @@
   "shoppingHousehold": "Хозяйственные товары",
   "shoppingPersonalCare": "Уход за собой",
   "plannerTitle": "Планировщик питания",
-  "plannerEmpty": "Нет запланированных блюд",
-  "plannerEmptySubtitle": "Нажмите + чтобы добавить блюдо",
   "plannerAddMeal": "Добавить блюдо",
-  "plannerToday": "Сегодня",
-  "plannerThisWeek": "На этой неделе",
-  "plannerBreakfast": "Завтрак",
-  "plannerLunch": "Обед",
-  "plannerDinner": "Ужин",
-  "plannerSnack": "Перекус",
-  "shoppingTitle": "Список покупок",
   "addFirstItem": "Добавьте первый элемент",
-  "addAMeal": "Добавить блюдо",
   "clearFilters": "Сбросить фильтры",
   "shoppingEmpty": "Ваш список пуст",
   "shoppingEmptySubtitle": "Добавьте товары или импортируйте из рецептов",
   "shoppingAddItem": "Добавить товар...",
-  "shoppingCheckedItems": "Отмеченные товары",
   "shoppingClearChecked": "Удалить отмеченные",
-  "shoppingClearAll": "Удалить всё",
-  "shoppingCategories": "Категории покупок",
-  "shoppingUncategorized": "Без категории",
-  "shoppingItemCount": "{count, plural, =0{Нет товаров} =1{1 товар} few{{count} товара} many{{count} товаров} other{{count} товара}}",
+  "shoppingItemCount": "{count, plural, =0{Нет товаров} =1{{count} товар} few{{count} товара} many{{count} товаров} other{{count} товара}}",
   "@shoppingItemCount": {
     "placeholders": {
       "count": {
@@ -137,26 +86,20 @@
   "settingsAppearance": "Внешний вид",
   "settingsTheme": "Тема",
   "settingsThemeMode": "Режим темы",
-  "settingsThemeModeSystem": "Системный",
   "settingsThemeModeLight": "Светлый",
   "settingsThemeModeDark": "Тёмный",
   "settingsLanguage": "Язык",
   "settingsMeasurements": "Единицы измерения",
   "settingsMeasurementsUS": "США (стаканы, унции)",
   "settingsMeasurementsMetric": "Метрические (мл, г)",
-  "settingsKitchenBuddy": "Режим RPG",
-  "settingsKitchenBuddySubtitle": "Включить текст и изображения в стиле фэнтези",
   "settingsRecipes": "Рецепты",
   "settingsManageCourses": "Управление блюдами",
   "settingsManageCategories": "Управление категориями",
   "settingsManageTags": "Управление тегами",
-  "settingsData": "Данные",
   "settingsExport": "Экспорт данных",
   "settingsExportSubtitle": "Резервная копия рецептов",
   "settingsImport": "Импорт данных",
   "settingsImportSubtitle": "Восстановить из резервной копии",
-  "settingsImportFromApps": "Импорт из других приложений",
-  "settingsImportFromAppsSubtitle": "Paprika, Crouton, Mela и другие",
   "settingsAbout": "О приложении",
   "settingsVersion": "Версия {version}",
   "@settingsVersion": {
@@ -166,33 +109,11 @@
       }
     }
   },
-  "settingsPrivacy": "Политика конфиденциальности",
-  "settingsTerms": "Условия использования",
-  "settingsFeedback": "Отправить отзыв",
   "importTitle": "Импорт",
-  "importCreate": "Создать",
-  "importCreateSubtitle": "Напишите собственный рецепт",
-  "importSubtitle": "Из URL, изображения или файла",
-  "importChooseMethod": "Как вы хотите добавить рецепт?",
   "importProgress": "Импорт рецепта...",
-  "importFromURL": "Из URL",
-  "importFromImage": "Из изображения",
   "importFromFile": "Из файла",
   "importFromText": "Импорт из текста",
   "importProcessing": "Обработка...",
-  "importSuccess": "Рецепт успешно импортирован",
-  "importError": "Не удалось импортировать рецепт",
-  "importBulkTitle": "Импорт рецептов",
-  "importBulkFound": "Найдено {count} рецептов",
-  "@importBulkFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importBulkImportAll": "Импортировать всё",
-  "importBulkImportFirst": "Импортировать первый",
   "searchTitle": "Поиск",
   "searchHint": "Поиск рецептов...",
   "searchNoResults": "Рецепты не найдены",
@@ -204,7 +125,6 @@
   "actionAdd": "Добавить",
   "actionDone": "Готово",
   "actionClose": "Закрыть",
-  "actionConfirm": "Подтвердить",
   "actionUndo": "Отменить",
   "actionRetry": "Повторить",
   "actionCopy": "Копировать",
@@ -214,56 +134,22 @@
   "actionClear": "Очистить",
   "errorGeneric": "Что-то пошло не так",
   "errorNetwork": "Ошибка сети. Проверьте подключение.",
-  "errorNotFound": "Не найдено",
-  "errorInvalidURL": "Неверный URL",
   "successSaved": "Успешно сохранено",
   "successDeleted": "Успешно удалено",
   "successCopied": "Скопировано в буфер обмена",
-  "confirmDeleteTitle": "Подтвердите удаление",
   "confirmDeleteMessage": "Это действие нельзя отменить.",
   "emptyStateTitle": "Здесь пока ничего нет",
-  "emptyStateSubtitle": "Начните с добавления первого элемента",
-  "dateToday": "Сегодня",
-  "dateYesterday": "Вчера",
   "dateTomorrow": "Завтра",
-  "timeMinutes": "{count} {count, plural, =1{минута} few{минуты} many{минут} other{минуты}}",
-  "@timeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHours": "{count} {count, plural, =1{час} few{часа} many{часов} other{часа}}",
-  "@timeHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trashTitle": "Корзина",
   "trashEmpty": "Корзина пуста",
   "trashEmptySubtitle": "Удалённые рецепты хранятся здесь 30 дней",
   "trashRestore": "Восстановить",
-  "trashRestored": "восстановлено",
   "trashDeletePermanently": "Удалить навсегда",
   "trashEmptyTrash": "Очистить корзину",
   "trashEmptyConfirm": "Это навсегда удалит все рецепты в корзине. Действие нельзя отменить.",
   "trashEmptied": "Корзина очищена",
-  "trashDeleted": "Удалено",
-  "trashDeletedToday": "Удалено сегодня",
-  "trashDeletedYesterday": "Удалено вчера",
-  "trashDeletedDaysAgo": "Удалено {days} дней назад",
-  "@trashDeletedDaysAgo": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "trashExpiresToday": "Истекает сегодня",
-  "trashDaysLeft": "Осталось {days} дней",
+  "trashDaysLeft": "{days, plural, one{Остался} few{Осталось} many{Осталось} other{Осталось}} {days} {days, plural, one{день} few{дня} many{дней} other{дня}}",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -271,13 +157,9 @@
       }
     }
   },
-  "cookingModeTitle": "Режим готовки",
   "cookingSetTimer": "Установить таймер",
   "cookingTimerDone": "Таймер готов!",
   "cookingTimerFinished": "Ваш таймер завершился.",
-  "cookingExitTitle": "Выйти из режима готовки?",
-  "cookingExitMessage": "Ваш прогресс будет потерян.",
-  "cookingExit": "Выйти",
   "cookingFinish": "Завершить",
   "taxonomyAddCourse": "Добавить блюдо",
   "taxonomyEditCourse": "Редактировать блюдо",
@@ -311,19 +193,8 @@
     }
   },
   "settingsQuickAccess": "Быстрый доступ",
-  "settingsPlaceholders": "Изображения по умолчанию",
   "actionView": "Просмотр",
   "browseViewAll": "Просмотреть все рецепты",
-  "browseRecipesTotal": "{count} рецептов всего",
-  "@browseRecipesTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "browseCourses": "Блюда",
-  "browseCategories": "Категории",
   "browseNoCourse": "Без блюда",
   "browseUncategorized": "Без категории",
   "favoritesTitle": "Избранное",
@@ -333,66 +204,12 @@
   "recentTitle": "Недавно просмотренные",
   "recentEmpty": "Нет недавних рецептов",
   "recentEmptySubtitle": "Здесь появятся рецепты, которые вы просматривали",
-  "recentJustNow": "Только что",
-  "recentMinutesAgo": "{count} мин назад",
-  "@recentMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentHoursAgo": "{count} ч назад",
-  "@recentHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recentYesterday": "Вчера",
-  "recentDaysAgo": "{count} дней назад",
-  "@recentDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importFromUrl": "Импорт из URL",
-  "importUrlHint": "URL рецепта",
-  "importUrlPlaceholder": "https://example.com/recipe",
-  "importFetch": "Получить рецепт",
-  "importFetching": "Загрузка...",
   "importPreview": "Предпросмотр",
-  "importRecipeFound": "Рецепт найден!",
-  "importReviewSave": "Просмотреть и сохранить",
-  "importEditBeforeSave": "Вы можете отредактировать рецепт перед сохранением",
-  "importSupportedSites": "Поддерживаемые сайты",
-  "importSupportedSitesInfo": "Работает с большинством кулинарных сайтов!",
-  "importFromScan": "Сканировать рецепт",
-  "importFromPdf": "Импорт из PDF",
   "cookbookNew": "Новая книга",
   "cookbookNameLabel": "Название книги",
   "cookbookNameHint": "напр., Семейные рецепты",
-  "cookbookDescLabel": "Описание",
-  "cookbookDescHint": "Коллекция рецептов...",
-  "cookbookAddCover": "Добавить обложку",
-  "cookbookTapToAdd": "Нажмите чтобы добавить изображение обложки",
-  "cookbookDeleteTitle": "Удалить книгу?",
-  "cookbookDeleteMessage": "Эта книга содержит {count} рецептов. Они будут перемещены в корзину.",
-  "@cookbookDeleteMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cookbookCannotDelete": "Нельзя удалить единственную книгу",
   "fontSizeTitle": "Размер текста",
-  "fontSizeReset": "Восстановить по умолчанию",
-  "fontSizeSmaller": "Уменьшить текст",
-  "fontSizeLarger": "Увеличить текст",
   "defaultCookbookName": "Мои рецепты",
   "defaultCookbookDescription": "Ваша личная коллекция рецептов",
   "defaultShoppingListName": "Список покупок",
@@ -487,82 +304,6 @@
   "convertImperialToMetric": "Имперские → Метрические",
   "convertImperialToMetricDesc": "стаканы → мл, унц. → г, ч. л. → мл",
   "convertResetToOriginal": "Восстановить оригинал",
-  "settingsRecipeLayout": "Макет рецепта",
-  "settingsRecipeLayoutDescription": "Выберите как отображаются ингредиенты и инструкции",
-  "settingsRecipeDisplay": "Отображение рецептов",
-  "layoutStacked": "Стопкой",
-  "layoutStackedDescription": "Весь контент в прокручиваемом списке",
-  "layoutTabbed": "Вкладки",
-  "layoutTabbedDescription": "Листайте между ингредиентами и инструкциями",
-  "recipeSwipeHint": "Листайте для смены раздела",
-  "recipeIngredients": "Ингредиенты",
-  "recipeInstructions": "Инструкции",
-  "dateNextWeek": "На следующей неделе",
-  "timeJustNow": "Только что",
-  "timeMinutesAgo": "{count, plural, =1{1 минуту назад} few{{count} минуты назад} many{{count} минут назад} other{{count} минуты назад}}",
-  "@timeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHoursAgo": "{count, plural, =1{1 час назад} few{{count} часа назад} many{{count} часов назад} other{{count} часа назад}}",
-  "@timeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeDaysAgo": "{count, plural, =1{1 день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
-  "@timeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeWeeksAgo": "{count, plural, =1{1 неделю назад} few{{count} недели назад} many{{count} недель назад} other{{count} недели назад}}",
-  "@timeWeeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMonthsAgo": "{count, plural, =1{1 месяц назад} few{{count} месяца назад} many{{count} месяцев назад} other{{count} месяца назад}}",
-  "@timeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeYearsAgo": "{count, plural, =1{1 год назад} few{{count} года назад} many{{count} лет назад} other{{count} года назад}}",
-  "@timeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInMinutes": "через {count, plural, =1{1 минуту} few{{count} минуты} many{{count} минут} other{{count} минуты}}",
-  "@timeInMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeInHours": "через {count, plural, =1{1 час} few{{count} часа} many{{count} часов} other{{count} часа}}",
-  "@timeInHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "durationMinutes": "{count} мин",
   "@durationMinutes": {
     "placeholders": {
@@ -571,7 +312,7 @@
       }
     }
   },
-  "durationHours": "{count, plural, =1{1 ч} few{{count} ч} many{{count} ч} other{{count} ч}}",
+  "durationHours": "{count, plural, =1{{count} ч} few{{count} ч} many{{count} ч} other{{count} ч}}",
   "@durationHours": {
     "placeholders": {
       "count": {
@@ -590,7 +331,7 @@
       }
     }
   },
-  "countRecipes": "{count, plural, =0{Нет рецептов} =1{1 рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
+  "countRecipes": "{count, plural, =0{Нет рецептов} =1{{count} рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
   "@countRecipes": {
     "placeholders": {
       "count": {
@@ -598,7 +339,7 @@
       }
     }
   },
-  "countIngredients": "{count, plural, =0{Нет ингредиентов} =1{1 ингредиент} few{{count} ингредиента} many{{count} ингредиентов} other{{count} ингредиента}}",
+  "countIngredients": "{count, plural, =0{Нет ингредиентов} =1{{count} ингредиент} few{{count} ингредиента} many{{count} ингредиентов} other{{count} ингредиента}}",
   "@countIngredients": {
     "placeholders": {
       "count": {
@@ -606,16 +347,8 @@
       }
     }
   },
-  "countSteps": "{count, plural, =0{Нет шагов} =1{1 шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
+  "countSteps": "{count, plural, =0{Нет шагов} =1{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
   "@countSteps": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "countItems": "{count, plural, =0{Нет товаров} =1{1 товар} few{{count} товара} many{{count} товаров} other{{count} товара}}",
-  "@countItems": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -630,84 +363,18 @@
       }
     }
   },
-  "errorGenericTitle": "Ошибка",
   "errorGenericMessage": "Что-то пошло не так. Попробуйте снова.",
-  "errorNetworkTitle": "Ошибка подключения",
   "errorNetworkMessage": "Проверьте интернет-соединение и попробуйте снова.",
-  "errorNotFoundTitle": "Не найдено",
-  "errorNotFoundMessage": "Запрошенный контент не найден.",
-  "errorInvalidUrlTitle": "Неверный URL",
-  "errorInvalidUrlMessage": "Введите корректный URL, начинающийся с http:// или https://",
-  "errorPermissionDenied": "Доступ запрещён",
-  "errorStorageFull": "Память заполнена",
-  "errorFileNotFound": "Файл не найден",
-  "errorUnsupportedFormat": "Неподдерживаемый формат файла",
-  "errorParsingFailed": "Не удалось обработать содержимое",
   "errorSaveFailed": "Не удалось сохранить",
   "errorLoadFailed": "Не удалось загрузить",
-  "errorDeleteFailed": "Не удалось удалить",
-  "errorImportFailed": "Не удалось импортировать",
   "errorExportFailed": "Не удалось экспортировать",
-  "errorCameraAccess": "Нет доступа к камере",
-  "errorGalleryAccess": "Нет доступа к галерее",
   "errorTimeout": "Время ожидания истекло",
   "errorServerError": "Ошибка сервера. Попробуйте позже.",
-  "errorNoRecipeFound": "Рецепт не найден на этой странице",
-  "errorInvalidRecipe": "Неверные данные рецепта",
-  "errorDuplicateRecipe": "Этот рецепт уже существует",
-  "validationRequired": "Это поле обязательно",
-  "validationTooShort": "Должно содержать не менее {min} символов",
-  "@validationTooShort": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationTooLong": "Должно содержать менее {max} символов",
-  "@validationTooLong": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "validationInvalidEmail": "Введите корректный email",
-  "validationInvalidUrl": "Введите корректный URL",
-  "validationInvalidNumber": "Введите корректное число",
-  "validationMinValue": "Должно быть не менее {min}",
-  "@validationMinValue": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "validationMaxValue": "Должно быть не более {max}",
-  "@validationMaxValue": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "photoTakePhoto": "Сделать фото",
   "photoChooseFromGallery": "Выбрать из галереи",
-  "photoRemoveImage": "Удалить изображение",
   "shareAsText": "Текст",
-  "shareAsImage": "Изображение",
   "shareAsFile": "Поделиться файлом",
-  "shareQrCode": "QR-код рецепта",
-  "languageSystem": "Системный язык",
-  "languageEnglish": "English",
-  "languageSpanish": "Español",
-  "languageGerman": "Deutsch",
-  "scalingOriginal": "Оригинал",
-  "scalingHalf": "Половина",
-  "scalingDouble": "Двойной",
-  "scalingTriple": "Тройной",
-  "scalingCustom": "Пользовательский",
-  "scalingServings": "{count, plural, =1{1 порция} few{{count} порции} many{{count} порций} other{{count} порции}}",
+  "scalingServings": "{count, plural, =1{{count} порция} few{{count} порции} many{{count} порций} other{{count} порции}}",
   "@scalingServings": {
     "placeholders": {
       "count": {
@@ -716,23 +383,12 @@
     }
   },
   "importRecipe": "Импорт рецепта",
-  "importFile": "Файл",
-  "importImage": "Изображение",
-  "importPaste": "Вставить",
-  "importPasteUrl": "Вставьте URL рецепта",
-  "importOr": "OR",
-  "importSupportsFormats": "Поддерживается экспорт из Paprika, Mela, а также JSON и ZIP",
-  "importFromSocialMedia": "Импортируйте рецепты из любой соцсети или с любого сайта.",
   "tagsTitle": "Теги",
   "tagsSelect": "Выбрать теги",
   "tagsNoTags": "Нет тегов",
   "tagsCreate": "Создать тег",
   "tagsCreateNew": "Создать новый тег",
   "tagsEnterName": "Название тега",
-  "tagsSearch": "Поиск тегов...",
-  "tagsSuggested": "Предлагаемые теги",
-  "tagsRecent": "Недавно использованные",
-  "tagsAll": "Все теги",
   "tagVegetarian": "Вегетарианское",
   "tagVegan": "Веганское",
   "tagGlutenFree": "Без глютена",
@@ -767,15 +423,9 @@
   "tagWinter": "Зима",
   "tagFall": "Осень",
   "tagSpring": "Весна",
-  "settingsImagePlaceholders": "Изображения по умолчанию",
-  "settingsImagePlaceholdersSubtitle": "Выберите что отображается при отсутствии изображений",
-  "settingsQuickAccessSubtitle": "Настроить быстрый доступ",
-  "settingsManageCoursesSubtitle": "Добавлять, редактировать или удалять блюда",
-  "settingsManageCategoriesSubtitle": "Добавлять, редактировать или удалять категории",
   "settingsShoppingCategories": "Категории покупок",
   "settingsShoppingCategoriesSubtitle": "Организовывать товары по отделам",
   "shoppingIngredientMappings": "Привязки ингредиентов",
-  "shoppingPriority": "Приоритет: {priority}",
   "shoppingAddCategory": "Добавить категорию",
   "shoppingEditCategory": "Редактировать категорию",
   "shoppingDeleteCategory": "Удалить категорию?",
@@ -789,7 +439,7 @@
   },
   "shoppingCategoryName": "Название",
   "shoppingSearchIngredients": "Поиск ингредиентов...",
-  "shoppingMappingsInfo": "Нажмите категорию для изменения расположения. ({count} привязок)",
+  "shoppingMappingsInfo": "Нажмите категорию для изменения расположения. ({count} {count, plural, one{привязка} few{привязки} many{привязок} other{привязки}})",
   "@shoppingMappingsInfo": {
     "placeholders": {
       "count": {
@@ -805,56 +455,10 @@
       }
     }
   },
-  "shoppingMovedTo": "\"{ingredient}\" перемещён в {category}",
-  "@shoppingMovedTo": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingResetToDefault": "\"{ingredient}\" сброшен на значение по умолчанию",
-  "@shoppingResetToDefault": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "actionReset": "Сбросить",
-  "@shoppingPriority": {
-    "placeholders": {
-      "priority": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingMappingMoved": "\"{ingredient}\" перемещён в {category}",
-  "@shoppingMappingMoved": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingMappingReset": "\"{ingredient}\" сброшен на значение по умолчанию",
-  "@shoppingMappingReset": {
-    "placeholders": {
-      "ingredient": {
-        "type": "String"
-      }
-    }
-  },
   "addPhoto": "Добавить фото",
-  "addPhotoSubtitle": "Нажмите чтобы выбрать из галереи или камеры",
   "viewAllRecipes": "Просмотреть все рецепты",
-  "recipesTotal": "{count} рецептов всего",
+  "recipesTotal": "{count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}} всего",
   "@recipesTotal": {
     "placeholders": {
       "count": {
@@ -885,26 +489,15 @@
   "categorySeafood": "Морепродукты",
   "categorySoup": "Суп",
   "categoryVegetable": "Овощи",
-  "or": "или",
-  "and": "и",
-  "wordOf": "из",
-  "items": "товаров",
   "more": "больше",
   "moreLabel": "Ещё",
-  "less": "меньше",
   "all": "Все",
   "none": "Нет",
   "other": "Другое",
   "custom": "Пользовательский",
-  "defaultValue": "По умолчанию",
-  "required": "Обязательное",
-  "optional": "Необязательное",
   "photoChooseGallery": "Выбрать из галереи",
-  "importFirstRecipe": "Импортировать первый",
-  "importAllRecipes": "Импортировать все",
   "parseRecipe": "Распознать рецепт",
   "shareRecipe": "Поделиться рецептом",
-  "shareExport": "Экспорт",
   "shareServings": "Порции: {count}",
   "@shareServings": {
     "placeholders": {
@@ -930,34 +523,11 @@
     }
   },
   "shareFromApp": "Поделился из Recipe Spellbook ✨",
-  "shareCreatingCard": "Создаю карточку рецепта...",
-  "shareCheckRecipe": "Посмотрите этот рецепт: {title}",
-  "@shareCheckRecipe": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "shareErrorImage": "Ошибка создания изображения: {error}",
-  "@shareErrorImage": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "editItem": "Редактировать товар",
   "selectAll": "Выбрать всё",
-  "selectNone": "Снять выбор",
-  "viewPlanner": "Открыть планировщик",
-  "planNow": "Запланировать",
   "loadingText": "Загрузка...",
-  "errorText": "Ошибка",
   "errorLoadingMeals": "Ошибка загрузки блюд",
   "readingImage": "Чтение изображения...",
   "parsingRecipe": "Обработка рецепта...",
-  "noTextInImage": "Текст не найден на изображении",
   "failedProcessImage": "Не удалось обработать изображение: {error}",
   "@failedProcessImage": {
     "placeholders": {
@@ -966,36 +536,12 @@
       }
     }
   },
-  "cookingModeExit": "Выйти из режима готовки",
-  "cookingModeStep": "Шаг {current} из {total}",
-  "@cookingModeStep": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "cookingModePrevious": "Назад",
   "cookingModeNext": "Далее",
-  "cookingModeFinish": "Завершить",
-  "cookingModeCompleted": "Рецепт готов!",
-  "cookingModeGreatJob": "Отличная работа! Приятного аппетита.",
-  "mealPlanBreakfast": "Завтрак",
-  "mealPlanLunch": "Обед",
-  "mealPlanDinner": "Ужин",
-  "mealPlanSnack": "Перекус",
-  "mealPlanAddMeal": "Добавить блюдо",
-  "mealPlanRemove": "Удалить из плана",
-  "mealPlanNoMeals": "Нет запланированных блюд",
-  "mealPlanTapToAdd": "Нажмите + чтобы добавить блюдо",
   "thisWeek": "На этой неделе",
-  "itemName": "Название товара",
   "addToShoppingList": "Добавить в список покупок",
   "addToList": "Добавить в список",
-  "addedItemsToList": "{count} товаров добавлено в список",
+  "addedItemsToList": "{count, plural, one{Добавлен} few{Добавлено} many{Добавлено} other{Добавлено}} {count} {count, plural, one{товар} few{товара} many{товаров} other{товара}} в список",
   "@addedItemsToList": {
     "placeholders": {
       "count": {
@@ -1003,36 +549,7 @@
       }
     }
   },
-  "scanToImport": "Сканировать для импорта рецепта",
-  "xOfY": "{current} из {total}",
-  "@xOfY": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "addItems": "Добавить {count} товаров",
-  "@addItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToParse": "Обработка не удалась: {error}",
-  "@failedToParse": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToImport": "Импорт не удался: {error}",
-  "groupBy": "Группировать по",
   "@failedToImport": {
     "placeholders": {
       "error": {
@@ -1042,93 +559,22 @@
   },
   "cookbookHint": "Нажмите для выбора • Удерживайте для редактирования",
   "rename": "Переименовать",
-  "renameCookbook": "Переименовать книгу",
   "seeAll": "Смотреть всё",
-  "imagePlaceholders": "Заглушки изображений",
-  "imagePlaceholdersSubtitle": "Выберите, что показывать, если нет изображения",
-  "homeScreenSection": "Главный экран",
-  "quickAccessSubtitle": "Настройте, что показывать в быстром доступе",
-  "manageCoursesSubtitle": "Добавить, изменить или удалить типы блюд",
-  "manageCategoriesSubtitle": "Добавить, изменить или удалить категории",
-  "shoppingCategoriesSubtitle": "Распределите товары по отделам магазина",
-  "syncSection": "Синхронизация",
   "cloudSync": "Облачная синхронизация",
-  "comingSoon": "Скоро",
   "resetApp": "Сбросить приложение",
-  "resetAppSubtitle": "Удалить все данные навсегда",
   "trashSubtitle": "Удалённые рецепты (хранятся 30 дней)",
-  "importRecipeTitle": "Импорт рецепта",
-  "importSocialMedia": "Импортируйте рецепты из социальных сетей или любого сайта.",
-  "pasteRecipeUrl": "Вставить URL рецепта",
   "orDivider": "ИЛИ",
-  "fileOption": "Файл",
-  "imageOption": "Изображение",
-  "pasteOption": "Вставить",
-  "supportedFormats": "Поддерживает Paprika, Mela, JSON, ZIP",
   "pasteRecipeTitle": "Вставить рецепт",
   "pasteRecipeHint": "Вставьте рецепт здесь...",
-  "quickAccessHelpIntro": "Эти значки показывают почему рецепты здесь:",
-  "quickAccessHelpMealPlan": "Запланировано на сегодня",
-  "quickAccessHelpPinned": "Вы закрепили этот рецепт",
-  "quickAccessHelpRecent": "Недавно просмотрено",
-  "openCalendar": "Открыть календарь",
-  "editNotes": "Редактировать заметки",
-  "addNotesHint": "Добавить заметки...",
-  "moveToAnotherDay": "Переместить на другой день",
-  "addToPlan": "Добавить в план",
-  "importBulkQuestion": "Импортировать все {count} рецептов или выбрать индивидуально?",
-  "@importBulkQuestion": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importingRecipes": "Импорт рецептов...",
-  "importedRecipesCount": "Импортировано {count} рецептов",
-  "@importedRecipesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "extractingArchive": "Извлечение архива...",
   "themeSpellbook": "Spellbook",
   "themeForest": "Лес",
   "themeOcean": "Океан",
   "themeSunset": "Закат",
   "themeMidnight": "Полночь",
   "themeRose": "Роза",
-  "colorTheme": "Цветовая тема",
-  "colorThemeSubtitle": "Выберите цветовую палитру",
-  "preview": "Предпросмотр",
-  "previewPrimary": "Основной",
-  "previewSecondary": "Вторичный",
-  "previewTertiary": "Третичный",
-  "previewError": "Ошибка",
-  "placeholderDescription": "Выберите что отображается когда у рецептов или книг нет изображений.",
-  "recipePlaceholders": "Изображения рецептов",
-  "cookbookPlaceholders": "Изображения книг",
-  "defaultImages": "Изображения по умолчанию",
-  "defaultImagesDescription": "Стандартные изображения приложения для рецептов и книг",
-  "themeBased": "На основе темы",
-  "themeBasedDescription": "Градиент с логотипом согласно вашей теме",
-  "groupBySection": "По отделу",
-  "groupByRecipe": "По рецепту",
-  "groupByUngrouped": "Без группировки",
-  "copyAsText": "Копировать как текст",
-  "printList": "Печать списка",
-  "manageLists": "Управление списками",
   "newList": "Новый",
-  "newShoppingList": "Новый список покупок",
-  "listNameHint": "Название списка",
-  "recipeLayoutSetting": "Макет",
-  "recipeLayoutSettingSubtitle": "Выберите как отображаются рецепты",
-  "layoutTabbedOption": "Вид с вкладками",
-  "layoutStackedOption": "Вид стопкой",
   "nutrientsTitle": "Пищевая ценность",
-  "nutrientsSubtitle": "Пищевая информация на порцию",
   "addNutrients": "Добавить пищевую информацию",
   "calculateNutrients": "Рассчитать из ингредиентов",
   "nutrientsDisclaimer": "Пищевая ценность является приблизительной.",
@@ -1144,87 +590,40 @@
   "transFat": "Транс-жиры",
   "servingSize": "Размер порции",
   "perServing": "На порцию",
-  "calculatingNutrients": "Расчёт пищевой ценности...",
   "nutrientsCalculated": "Пищевая ценность рассчитана",
-  "nutrientsFailed": "Не удалось рассчитать пищевую ценность: {error}",
-  "@nutrientsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumFeature": "Функция Premium",
   "exportCurrentCookbook": "Экспортировать текущую книгу",
   "exporting": "Экспорт...",
-  "exportAllCookbooks": "Экспортировать все книги",
   "importing": "Импорт...",
-  "importFromJson": "Импорт из JSON",
-  "importFromJsonSubtitle": "Выбрать файл резервной копии",
-  "aboutDescription": "Ваш магический помощник для организации, планирования и приготовления вкусных блюд.",
-  "madeWithLove": "Сделано с ❤️ для поваров по всему миру",
   "resetAppWarning": "Это навсегда удалит все ваши рецепты, планы питания, списки покупок и настройки.",
   "actionContinue": "Продолжить",
   "finalConfirmation": "Финальное подтверждение",
   "typeDeleteToConfirm": "Введите УДАЛИТЬ для подтверждения",
   "typeDeleteHint": "УДАЛИТЬ",
   "resetScopeLocal": "локальные данные",
-  "resetScopeCloud": "облачные данные",
   "resetScopeAll": "все данные и настройки",
-  "resetEverything": "Сбросить всё",
-  "resettingApp": "Сброс...",
-  "appResetSuccess": "Приложение сброшено",
-  "resetFailed": "Сброс не удался",
-  "successAdded": "Успешно добавлено",
-  "selectToday": "Выбрать сегодня",
-  "selectTomorrow": "Выбрать завтра",
-  "addedManually": "Добавлено вручную",
-  "unknownRecipe": "Неизвестный рецепт",
-  "shoppingListEmpty": "Ваш список покупок пуст",
-  "shoppingListEmptyHint": "Добавьте товары или импортируйте из рецептов",
-  "settingsKitchenBuddyActive": "Призываю магический текст...",
   "shoppingCheckAll": "Отметить всё",
   "shoppingUncheckAll": "Снять все отметки",
-  "shoppingManageLists": "Управление списками",
   "shoppingNewList": "Новый список покупок",
   "shoppingListName": "Название списка",
   "shoppingLists": "Списки покупок",
   "shoppingRenameList": "Переименовать список",
   "shoppingDeleteList": "Удалить список?",
-  "categoryProduce": "Овощи и фрукты",
-  "categoryDairy": "Молочные продукты",
-  "categoryMeat": "Мясо",
-  "categoryBakery": "Хлебобулочные",
-  "categoryFrozen": "Замороженные",
-  "categoryBeverages": "Напитки",
-  "categoryPantry": "Кладовая",
-  "categorySpices": "Специи",
-  "categoryInternational": "Международные",
-  "categorySnacks": "Снеки",
-  "categoryOther": "Другое",
-  "from": "из",
-  "deleted": "удалено",
-  "currently": "Сейчас в",
-  "autoDetect": "Автоопределение",
   "category": "Категория",
   "actionNew": "Новый",
   "actionCreate": "Создать",
   "tagsAdd": "Добавить тег",
   "tagsSearchOrCreate": "Поиск или создание тега...",
-  "tagsNoResults": "Теги не найдены",
   "color": "Цвет",
   "icon": "Иконка",
   "nutritionTitle": "Пищевая ценность",
   "nutritionEmpty": "Нет данных о питательности",
-  "nutritionEmptyHint": "Отредактируйте рецепт и рассчитайте питательность из ингредиентов",
-  "scaled": "масштабировано",
   "nutritionCalculate": "Рассчитать питательность",
   "nutritionCalculating": "Расчёт...",
   "nutritionMatchingIngredients": "Сопоставление ингредиентов с базой USDA",
   "nutritionCalculationFailed": "Не удалось рассчитать питательность",
   "nutritionDisclaimer": "Пищевая ценность приблизительна на основе данных USDA.",
   "nutritionPerServing": "На порцию",
-  "nutritionServings": "{count} порций",
+  "nutritionServings": "{count} {count, plural, one{порция} few{порции} many{порций} other{порции}}",
   "@nutritionServings": {
     "placeholders": {
       "count": {
@@ -1233,7 +632,6 @@
     }
   },
   "nutritionIngredientBreakdown": "Разбивка по ингредиентам",
-  "nutritionIngredientsMatched": "Сопоставленные ингредиенты",
   "nutritionMatchedCount": "{matched} из {total} сопоставлено",
   "@nutritionMatchedCount": {
     "placeholders": {
@@ -1245,22 +643,11 @@
       }
     }
   },
-  "nutritionUncertainCount": "{count} для проверки",
-  "@nutritionUncertainCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nutritionUncertain": "проверить сопоставление",
   "nutritionNotFound": "Совпадений нет. Нажмите для поиска",
   "nutritionRecalculate": "Пересчитать",
-  "nutritionOverwriteTitle": "Перезаписать данные о питательности?",
-  "nutritionOverwriteMessage": "Этот рецепт уже имеет данные о питательности. Пересчитать?",
   "nutritionCalculated": "Питательность успешно рассчитана",
   "nutritionSave": "Сохранить питательность",
-  "nutritionSelectFood": "Выбрать продукт USDA",
   "nutritionSearchFood": "Поиск продуктов...",
   "nutritionNoResults": "Нет результатов",
   "nutritionCalories": "Калории",
@@ -1279,8 +666,6 @@
   "nutritionVitaminA": "Витамин А",
   "nutritionVitaminC": "Витамин С",
   "nutritionVitaminD": "Витамин Д",
-  "layoutInfoText": "Данные о питательности отображаются в обоих макетах.",
-  "settingsManageTagsSubtitle": "Создавать и организовывать теги",
   "nutritionTotal": "Всего",
   "nutritionAutoCalculate": "Автоматический расчёт",
   "nutritionManualEntry": "Ручной ввод",
@@ -1298,30 +683,10 @@
   "nutritionApplyManual": "Применить ручные значения",
   "nutritionTotalRecipe": "Общая питательность рецепта",
   "nutritionMatchRate": "Процент сопоставления",
-  "allergySettingsTitle": "Настройки аллергий",
-  "allergyInfoText": "Выберите ваши аллергены. Recipe Spellbook предупредит вас, когда рецепты их содержат.",
-  "allergySelectedCount": "{count} аллергенов выбрано",
-  "@allergySelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "allergySelectAll": "Выбрать всё",
   "allergyClearAll": "Очистить всё",
-  "allergyMajorTitle": "Основные аллергены",
-  "allergyMajorSubtitle": "Пищевые аллергены, признанные FDA",
   "allergyAdditionalTitle": "Дополнительные аллергены",
-  "allergyAdditionalSubtitle": "Другие распространённые пищевые непереносимости",
-  "allergyWillWarn": "Вы будете предупреждены об этом аллергене",
   "allergyWarningTitle": "⚠️ Предупреждение об аллергии",
-  "allergyWarningTitlePossible": "⚠️ Возможные аллергены",
-  "allergyContains": "Содержит:",
-  "allergyMayContain": "Может содержать:",
-  "allergyContainsAllergens": "Содержит аллергены",
   "allergyManageSettings": "Управление настройками аллергий",
-  "allergyDetailsTitle": "Детали аллергенов",
   "settingsAllergies": "Аллергии",
   "settingsAllergiesSubtitle": "Настроить предупреждения об аллергенах",
   "allergenMilk": "Молоко/Молочные продукты",
@@ -1341,10 +706,8 @@
   "allergenCorn": "Кукуруза",
   "allergenNightshades": "Паслёновые",
   "nutritionCopyFromAuto": "Скопировать из автоматического расчёта",
-  "nutritionEstimatedDisclaimer": "Значения приблизительны на основе данных USDA",
   "actionDiscard": "Отменить",
   "unsavedChangesTitle": "Несохранённые изменения",
-  "unsavedChangesMessage": "У вас есть несохранённые изменения. Хотите сохранить их?",
   "tagsEmptyTitle": "Нет тегов",
   "tagsEmptySubtitle": "Создайте теги для организации рецептов.",
   "tagsLoadDefaults": "Загрузить теги по умолчанию",
@@ -1362,66 +725,19 @@
   "tagsNameLabel": "Название тега",
   "tagsIconLabel": "Иконка (эмодзи)",
   "tagsColorLabel": "Цвет",
-  "settingsRecipeLayoutSubtitle": "Настроить отображение рецептов",
   "shareLink": "Ссылка",
   "shareDocument": "PDF",
   "sharePrint": "Печать",
-  "shareLinkDescription": "Поделитесь ссылкой чтобы другие могли увидеть этот рецепт.",
-  "shareLinkNote": "Получателям нужен Recipe Spellbook или они могут просмотреть в интернете.",
   "shareCreatingDocument": "Создаю документ...",
-  "editLayoutTitle": "Макет редактирования",
-  "editLayoutStacked": "Стопкой",
-  "editLayoutTabbed": "Вкладки",
-  "editLayoutStackedDesc": "Все разделы в прокручиваемом виде",
-  "editLayoutTabbedDesc": "Отдельные вкладки для деталей, ингредиентов, инструкций",
   "tabDetails": "Детали",
   "tabIngredients": "Ингредиенты",
   "tabInstructions": "Инструкции",
-  "stepImageAdd": "Добавить изображение",
-  "stepImageChange": "Изменить изображение",
-  "stepImageRemove": "Удалить изображение",
-  "stepTimer": "Таймер",
-  "stepTimerMinutes": "{minutes} мин",
-  "@stepTimerMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeAddToCookbook": "Добавить в книгу",
-  "recipeMoveToTrash": "Переместить в корзину",
-  "tagsEmpty": "Нет тегов",
   "nutritionPerServingLabel": "На порцию",
   "nutritionTotalLabel": "Весь рецепт",
-  "trendingRecipes": "Популярные рецепты",
-  "addShortcut": "Добавить ярлык Recipe Spellbook",
-  "addShortcutSubtitle": "Импортируйте рецепты одним жестом",
   "importGuides": "Читать руководства по импорту",
-  "useOnDesktop": "Использовать Recipe Spellbook на компьютере",
   "inviteFriends": "Пригласить друзей",
-  "inviteFriendsTitle": "Поделиться Recipe Spellbook",
-  "inviteFriendsSubtitle": "Пригласите друзей и семью готовить вместе!",
-  "shareApp": "Поделиться приложением",
-  "maybeLater": "Может потом",
-  "createAccount": "Создать аккаунт",
-  "upgradeToPremium": "Перейти на Premium",
-  "premiumSubtitle": "Откройте синхронизацию, неограниченные рецепты и многое другое",
-  "leaderboards": "Таблицы лидеров",
-  "achievements": "Достижения",
-  "cookingStats": "Статистика готовки",
-  "stepByStepGuides": "Пошаговые руководства",
-  "importGuidesSubtitle": "Узнайте как импортировать из любимых приложений и сайтов",
-  "importFromOtherApps": "Импорт из других приложений",
-  "orderOnline": "Заказать онлайн",
   "helpTitle": "Помощь",
-  "navMenu": "Меню",
-  "mealPlanTitle": "Мой план питания",
   "noRecipesYet": "Нет рецептов",
-  "breakfast": "Завтрак",
-  "lunch": "Обед",
-  "dinner": "Ужин",
-  "snack": "Перекус",
   "allergenGluten": "Глютен",
   "allergenChocolate": "Шоколад и какао",
   "allergenCaffeine": "Кофеин",
@@ -1443,21 +759,11 @@
   "allergenRedMeat": "Красное мясо (Альфа-гал)",
   "allergenGelatin": "Желатин",
   "allergyWarningContains": "Содержит",
-  "allergyDismissForRecipe": "Скрыть для этого рецепта",
-  "allergyDismissUndo": "Отменить",
-  "allergyWarningDismissed": "Предупреждение скрыто для этого рецепта",
   "scaleCustom": "Пользовательский",
-  "scaleCustomTitle": "Пользовательский масштаб",
-  "scaleCustomHint": "Введите число (напр., 0,75 для ¾, 2,5 для 2½)",
-  "scaleApply": "Применить",
   "addStep": "Добавить шаг",
-  "noInstructionsYet": "Нет инструкций",
   "addFirstStep": "Добавить первый шаг",
   "enterInstruction": "Введите инструкцию...",
-  "addStepImage": "Добавить изображение к шагу",
-  "removeStep": "Удалить шаг",
   "plannerNoMeals": "Нет запланированных блюд",
-  "plannerAddMealHint": "Нажмите + чтобы добавить блюдо",
   "plannerMealAdded": "{recipe} добавлено в {mealType}",
   "@plannerMealAdded": {
     "placeholders": {
@@ -1469,14 +775,8 @@
       }
     }
   },
-  "plannerShareMealPlan": "Поделиться планом питания",
-  "plannerAddWeekToShopping": "Добавить неделю в список покупок",
-  "plannerClearWeek": "Очистить эту неделю",
-  "plannerClearWeekConfirm": "Это удалит все запланированные блюда на этой неделе.",
   "plannerWeekCleared": "Неделя очищена",
-  "plannerGoToToday": "Перейти к сегодня",
   "plannerAddAnother": "Добавить ещё блюдо",
-  "plannerSearchRecipes": "Поиск рецептов...",
   "mealTypeBreakfast": "Завтрак",
   "mealTypeLunch": "Обед",
   "mealTypeDinner": "Ужин",
@@ -1491,58 +791,15 @@
   },
   "shoppingBySection": "По отделу",
   "shoppingByRecipe": "По рецепту",
-  "shoppingUngrouped": "Без группировки",
   "shoppingOrderOnline": "Заказать онлайн",
   "shoppingEditItem": "Редактировать товар",
   "shoppingItemName": "Название товара",
   "shoppingSelectCategory": "Выбрать категорию",
   "shoppingAddedManually": "Добавлено вручную",
-  "shoppingEmptyList": "Ваш список пуст",
-  "shoppingEmptyHint": "Нажмите + чтобы добавить товары",
   "shoppingAddHint": "Нажмите Enter для добавления, затем введите следующий",
-  "categoryDeli": "Кулинария",
-  "categoryBreakfast": "Завтраки и хлопья",
-  "categoryCanned": "Консервы и супы",
-  "categoryCondiments": "Соусы, приправы и специи",
-  "categoryAlcohol": "Пиво, вино и крепкие напитки",
-  "categoryBaby": "Детские товары",
-  "categoryBeauty": "Красота и гигиена",
-  "categoryHousehold": "Товары для дома",
-  "categoryPet": "Товары для животных",
-  "importFromPlatform": "Импорт из {platform}",
-  "@importFromPlatform": {
-    "placeholders": {
-      "platform": {
-        "type": "String"
-      }
-    }
-  },
-  "importFromApp": "Импорт из {app}",
-  "@importFromApp": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "helpAddingRecipes": "Добавление рецептов",
-  "helpAddingRecipesDesc": "Нажмите + в любой книге чтобы добавить рецепт.",
-  "helpImporting": "Импорт из приложений",
-  "helpImportingDesc": "Поделитесь рецептом из Instagram, TikTok или любого сайта.",
-  "helpMealPlanning": "Планирование питания",
-  "helpMealPlanningDesc": "Нажмите вкладку Планировщик чтобы запланировать питание на неделю.",
-  "helpShopping": "Списки покупок",
-  "helpShoppingDesc": "Добавьте ингредиенты в список. Товары организованы по отделам.",
-  "helpSyncing": "Синхронизация",
-  "helpSyncingDesc": "Облачная синхронизация скоро появится!",
-  "helpContactUs": "Свяжитесь с нами",
-  "helpContactUsDesc": "Есть вопросы? Напишите нам на support@recipespellbook.app",
   "navCommunity": "Сообщество",
-  "navComingSoon": "Скоро",
   "mealPlanButton": "План питания",
   "groceriesButton": "Покупки",
-  "shareButton": "Поделиться",
-  "scaleRecipeButton": "Масштаб",
   "convertUnitsButton": "Конвертировать",
   "allergyDismissTooltip": "Скрыть предупреждение",
   "allergyDisablePrompt": "Навсегда отключить это предупреждение для этого рецепта?",
@@ -1552,55 +809,18 @@
   "recipeDeleted": "Рецепт перемещён в корзину",
   "deleteRecipeTitle": "Удалить рецепт",
   "deleteRecipeConfirm": "Вы уверены, что хотите удалить этот рецепт? Он будет перемещён в корзину.",
-  "addToShoppingListTitle": "Добавить в список покупок",
   "viewList": "Смотреть список",
-  "selectItems": "Выбрать товары",
-  "addToListCount": "Добавить {count} товаров",
-  "@addToListCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "yes": "Да",
   "no": "Нет",
   "cancel": "Отмена",
   "delete": "Удалить",
-  "save": "Сохранить",
   "restore": "Восстановить",
-  "unselectAll": "Снять выбор",
   "deleteStep": "Удалить шаг",
   "deleteSteps": "Удалить шаги",
-  "deleteStepConfirm": "Удалить этот шаг?",
-  "deleteStepsConfirm": "Удалить {count} шагов?",
-  "@deleteStepsConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "stepSelected": "{count} выбрано",
-  "@stepSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selectAllSteps": "Выбрать всё",
-  "gradientBased": "На основе градиента",
-  "gradientBasedDescription": "Цветовой градиент вашей темы",
   "startCooking": "Начать готовить",
-  "fontSizeLabel": "Размер текста",
-  "krogerLoginDenied": "Вход в Kroger отклонён: {error}",
+  "krogerLoginDenied": "Вход в Kroger отклонён.",
   "@krogerLoginDenied": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
+    "description": "Shown when Kroger did not let the person sign in"
   },
   "krogerNoAuthCode": "Не получен код авторизации от Kroger.",
   "krogerConnected": "Kroger подключён! Вы можете отправлять товары прямо в корзину.",
@@ -1617,7 +837,7 @@
   "skipDuplicates": "Пропустить дубликаты",
   "deselectAll": "Снять выбор",
   "duplicate": "Дублировать",
-  "recipesImported": "{count, plural, =1{1 рецепт импортирован} few{{count} рецепта импортировано} many{{count} рецептов импортировано} other{{count} рецепта импортировано}}",
+  "recipesImported": "{count, plural, =1{{count} рецепт импортирован} few{{count} рецепта импортировано} many{{count} рецептов импортировано} other{{count} рецепта импортировано}}",
   "@recipesImported": {
     "placeholders": {
       "count": {
@@ -1625,7 +845,7 @@
       }
     }
   },
-  "importCountRecipes": "Импортировать {count, plural, =1{1 рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
+  "importCountRecipes": "Импортировать {count, plural, =1{{count} рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
   "@importCountRecipes": {
     "placeholders": {
       "count": {
@@ -1634,14 +854,6 @@
     }
   },
   "productNotFound": "Продукт не найден",
-  "barcodeNotFound": "Продукт не найден по штрихкоду:\n{barcode}",
-  "@barcodeNotFound": {
-    "placeholders": {
-      "barcode": {
-        "type": "String"
-      }
-    }
-  },
   "manualEntryHint": "Вы можете ввести название продукта вручную.",
   "scanAgain": "Сканировать снова",
   "enterManually": "Ввести вручную",
@@ -1654,19 +866,12 @@
   "nutritionPer100g": "Питательность (на 100г)",
   "findRecipesWithThis": "Найти рецепты с этим",
   "scanAnother": "Сканировать ещё",
-  "exportFormat": "Формат экспорта",
   "gotIt": "Понятно",
   "calendar": "Календарь",
   "today": "Сегодня",
-  "shareMealPlan": "Поделиться планом питания",
   "addWeekToShoppingList": "Добавить неделю в список",
   "clearThisWeek": "Очистить эту неделю?",
-  "clearWeekWarning": "Это удалит все запланированные блюда на этой неделе.",
-  "goToToday": "Перейти к сегодня",
-  "addAnotherMeal": "Добавить ещё блюдо",
   "meal": "Блюдо",
-  "noMealsPlanned": "Нет запланированных блюд",
-  "tapToAddMeal": "Нажмите + чтобы добавить",
   "addMeal": "Добавить блюдо",
   "addToDay": "Добавить на {dayName}",
   "@addToDay": {
@@ -1681,30 +886,6 @@
   "exitShoppingListGenerator": "Выйти из генератора списка?",
   "actionExit": "Выйти",
   "shoppingListGenerator": "Генератор списка покупок",
-  "reviewAndAdd": "Просмотреть и добавить ({count} товаров)",
-  "@reviewAndAdd": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addItemsToList": "Добавить {count} товаров в список",
-  "@addItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "addedItemsToShoppingList": "{count} товаров добавлено в список покупок",
-  "@addedItemsToShoppingList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "createNewList": "Создать новый список",
   "listName": "Название списка",
   "manage": "Управление",
@@ -1713,19 +894,8 @@
   "whatToDelete": "Что вы хотите удалить?",
   "localData": "Локальные данные",
   "localDataDesc": "Рецепты, книги, планы питания, списки покупок на этом устройстве",
-  "cloudData": "Облачные данные",
-  "cloudDataDesc": "Скоро: облачная синхронизация ещё недоступна",
   "allData": "Все данные",
   "allDataDesc": "Навсегда удаляет ВСЁ: локальные данные, облачные данные и ваш аккаунт. Полностью с чистого листа.",
-  "permanentDeleteWarning": "Это навсегда удалит {scope}. Действие нельзя отменить.",
-  "@permanentDeleteWarning": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "dataResetComplete": "Данные сброшены",
   "noThanks": "Нет, спасибо",
   "importFailed": "Импорт не удался: {error}",
   "@importFailed": {
@@ -1735,24 +905,15 @@
       }
     }
   },
-  "yesAddThem": "Да, добавить",
   "nutritionDisplay": "Отображение питательности",
   "nutritionDisplaySubtitle": "Стиль графика, видимые питательные вещества",
-  "storeIntegrations": "Интеграции магазинов",
-  "instacart": "Instacart",
   "kroger": "Kroger",
   "connected": "Подключено",
-  "setCustomApiKey": "Установить собственный API-ключ",
-  "useOwnInstacartKey": "Использовать собственный ключ Instacart Connect",
-  "instacartApiKey": "API-ключ Instacart",
-  "resetToDefaultKey": "Сбросить до ключа по умолчанию",
-  "removeCustomKey": "Удалить собственный ключ",
   "signInToKroger": "Войти в Kroger",
   "connectToAddItems": "Подключитесь чтобы добавлять товары в корзину",
   "setPreferredStore": "Установить предпочитаемый магазин",
   "searchByZipCode": "Поиск по почтовому индексу",
   "disconnect": "Отключить",
-  "apiKeySaved": "API-ключ сохранён",
   "findYourKrogerStore": "Найти магазин Kroger",
   "enterZipCode": "Введите почтовый индекс",
   "storeSet": "Магазин установлен: {name}",
@@ -1763,80 +924,25 @@
       }
     }
   },
-  "menuImportSubtitle": "Instagram, TikTok, сайты...",
-  "menuSyncToMobile": "Синхронизировать на телефон",
-  "menuSyncToDesktop": "Синхронизировать на компьютер",
-  "menuTransferToPhone": "Перенести данные на телефон",
-  "menuTransferToDevice": "Перенести данные на другое устройство",
-  "menuProfile": "Профиль",
-  "menuProfileSubtitle": "Просмотреть статистику и прогресс",
-  "menuAchievementsSubtitle": "Разблокировать награды",
-  "menuCosmetics": "Косметика",
-  "menuCosmeticsSubtitle": "Настроить внешний вид",
-  "menuLeaderboardsSubtitle": "Соревноваться с другими",
-  "menuBossBattles": "Битвы с боссами",
-  "menuBossBattlesSubtitle": "Эпические кулинарные испытания",
-  "menuImportRecipes": "Импортировать рецепты",
   "menuHelpSupport": "Помощь и поддержка",
-  "menuAppVersion": "Recipe Spellbook v{version}",
-  "@menuAppVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "menuShareApp": "Поделиться Recipe Spellbook",
-  "menuShareSubtitle": "Пригласите друзей и семью готовить вместе!",
   "menuShareMessage": "Попробуйте Recipe Spellbook, лучшее приложение для рецептов! https://recipespellbook.app/get",
   "signIn": "Войти",
-  "helpFromWebsite": "С веб-сайта",
-  "helpFromWebsiteDesc": "Нажмите + в любой книге, затем вставьте URL рецепта.",
-  "helpFromSocial": "Из Instagram или TikTok",
-  "helpFromSocialDesc": "Скопируйте ссылку на пост с рецептом, нажмите + и вставьте.",
-  "helpFromPhoto": "Из фото",
-  "helpFromPhotoDesc": "Сфотографируйте рецепт в книге. Нажмите + и выберите Изображение.",
-  "helpFromPdf": "Из PDF",
-  "helpFromPdfDesc": "Нажмите + и выберите Файл для импорта PDF.",
-  "helpFromText": "Из текста",
-  "helpFromTextDesc": "Скопируйте текст рецепта, нажмите +, затем Вставить.",
-  "helpFromPaprika": "Из Paprika",
-  "helpFromPaprikaDesc": "В Paprika перейдите в Экспорт и выберите формат HTML.",
-  "helpFromOtherApps": "Из других приложений",
-  "helpFromOtherAppsDesc": "Большинство приложений для рецептов умеют экспортировать в HTML или текст.",
-  "helpCloudSync": "Облачная синхронизация",
   "accountTitle": "Аккаунт",
   "accountCloudSync": "Облачная синхронизация",
   "accountSyncNow": "Синхронизировать сейчас",
-  "accountIntegrations": "Интеграции",
-  "accountDangerZone": "Опасная зона",
   "purchasesRestored": "Покупки успешно восстановлены!",
   "noPurchasesFound": "Предыдущие покупки не найдены.",
   "restoreFailed": "Ошибка восстановления. Попробуйте снова.",
-  "restorePurchasesLong": "Восстановить покупки",
   "cancelled": "Отменена",
   "accessUntil": "доступ до",
   "renews": "Продление",
-  "plan": "План",
-  "upgradeDescription": "Разблокируйте облачную синхронизацию, умный импорт и многое другое.",
   "syncDescription": "Синхронизируйте рецепты между устройствами.",
-  "sync": "Синхронизация",
   "signInToSync": "Войдите для синхронизации",
-  "signInSyncDesc": "Создайте резервную копию рецептов, синхронизируйте на нескольких устройствах и откройте функции premium.",
   "continueWithGoogle": "Продолжить с Google",
   "continueWithApple": "Продолжить с Apple",
   "signOut": "Выйти",
-  "signOutQuestion": "Выйти?",
-  "signOutDesc": "Ваши рецепты остаются на этом устройстве.",
   "deleteAccount": "Удалить аккаунт",
-  "deleteAccountQuestion": "Удалить аккаунт?",
-  "deleteAccountDesc": "Это навсегда удалит ваш аккаунт и все синхронизированные данные.\n\nЛокально сохранённые рецепты НЕ будут удалены.",
-  "deletePermanently": "Удалить навсегда",
   "deleteAccountFailed": "Не удалось удалить аккаунт.",
-  "signInToApp": "Войти в Recipe Spellbook",
-  "signInSyncLong": "Синхронизируйте рецепты, откройте облачные резервные копии и доступ к функциям Pro.",
-  "recipesStayOnDevice": "Ваши рецепты остаются на устройстве даже без аккаунта.",
-  "upgradeToPro": "Перейти на Pro",
   "affluentLabsPro": "Affluent Labs Pro",
   "cancelledAccessUntil": "Отменено: доступ до {date}",
   "@cancelledAccessUntil": {
@@ -1856,20 +962,6 @@
     }
   },
   "manageSubscription": "Управление подпиской",
-  "tierPremium": "Premium",
-  "tierStandard": "Стандартный",
-  "tierBasic": "Базовый",
-  "tierFree": "Бесплатный",
-  "tierPlan": "План {tier}",
-  "@tierPlan": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeArrow": "Улучшить →",
-  "syncNow": "Синхронизировать сейчас",
   "syncing": "Синхронизация...",
   "lastSynced": "Последняя синхр. {time}",
   "@lastSynced": {
@@ -1879,28 +971,12 @@
       }
     }
   },
-  "notYetSynced": "Ещё не синхронизировано",
-  "cloudSyncSection": "CLOUD SYNC",
   "noRecipesPlannedThisWeek": "Нет рецептов запланировано на этой неделе",
-  "todayBadge": "СЕГОДНЯ",
   "noCourseAssigned": "Без блюда",
   "uncategorized": "Без категории",
   "allRecipesHaveCourse": "Все рецепты имеют блюдо!",
   "allRecipesCategorized": "Все рецепты категоризированы!",
   "greatJobOrganizing": "Отличная организация!",
-  "countOfTotal": "{count} из {total}",
-  "@countOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "tapToAssignCourse": "Нажмите чтобы назначить блюдо",
-  "tapToAssignCategory": "Нажмите чтобы назначить категорию",
   "deleteCountRecipes": "Удалить {count} {count, plural, =1{рецепт} few{рецепта} many{рецептов} other{рецепта}}?",
   "@deleteCountRecipes": {
     "placeholders": {
@@ -1919,14 +995,6 @@
   },
   "setCourse": "Установить блюдо",
   "setCategory": "Установить категорию",
-  "courseSetForCount": "Блюдо установлено для {count} {count, plural, =1{рецепта} few{рецептов} many{рецептов} other{рецептов}}",
-  "@courseSetForCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "categorySetForCount": "Категория установлена для {count} {count, plural, =1{рецепта} few{рецептов} many{рецептов} other{рецептов}}",
   "@categorySetForCount": {
     "placeholders": {
@@ -1946,41 +1014,18 @@
   "bulkCourse": "Блюдо",
   "bulkCategory": "Категория",
   "bulkFavorite": "Избранное",
-  "aiImportTitle": "Импорт через AI",
   "aiCopyPrompt": "Копировать промпт",
-  "aiCopyPromptSubtitle": "Вставьте это в ChatGPT, Claude, Gemini или любой AI с вашим рецептом.",
   "aiCopied": "Скопировано!",
-  "aiCopyToClipboard": "Копировать промпт",
-  "aiPreviewPrompt": "Предпросмотр промпта",
-  "aiPasteOutput": "Вставить результат AI",
-  "aiPasteSubtitle": "Вставьте JSON от AI или импортируйте файл .json.",
-  "aiPasteFirst": "Сначала вставьте или загрузите JSON.",
-  "aiFailedReadFile": "Не удалось прочитать файл: {error}",
-  "@aiFailedReadFile": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "aiUntitledRecipe": "Рецепт без названия",
   "aiImporting": "Импорт...",
   "aiImportToCookbook": "Импортировать в книгу",
-  "aiImportSuccess": "Рецепт успешно импортирован!",
-  "aiPreviewImport": "Предпросмотр и импорт",
-  "aiPromptCopied": "Промпт скопирован! Вставьте его в любой AI с вашим рецептом.",
   "aiLoadJsonFile": "Загрузить файл .json",
-  "aiPaste": "Вставить",
   "aiTipsTitle": "Советы",
-  "aiTip1": "Работает с ChatGPT, Claude, Gemini, Copilot или любым AI",
-  "aiTip2": "Вы также можете сфотографировать рецепт и вставить его с промптом",
-  "aiTip3": "AI конвертирует рукописные, печатные или веб-рецепты",
-  "aiTip4": "Если JSON содержит ошибки, попросите AI исправить их",
-  "aiServingsLabel": "{count} порций",
+  "aiServingsLabel": "{count} {count, plural, one{порция} few{порции} many{порций} other{порции}}",
   "@aiServingsLabel": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -2021,31 +1066,9 @@
   "restoreAllWarningsQuestion": "Восстановить все предупреждения?",
   "restoreAll": "Восстановить всё",
   "allWarningsRestored": "Все предупреждения восстановлены",
-  "dismissedWarnings": "{count} скрыто",
-  "@dismissedWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoringPurchases": "Восстановление покупок...",
-  "restorePurchases": "Восстановить",
-  "compareAllPlans": "Сравнить все планы",
-  "oneTimeTab": "Единовременный",
-  "payOnceKeepForever": "Заплатите один раз, пользуйтесь всегда",
-  "cloudSyncFeature": "Cloud Sync",
-  "cloudSyncFamilyFeature": "Cloud Sync+",
   "unableToLoadProducts": "Не удалось загрузить продукты.",
   "noOfferingsAvailable": "Нет доступных предложений.",
-  "purchaseFailed": "Покупка не удалась: {error}",
-  "@purchaseFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "hintProductExample": "напр., Органический томатный соус",
   "previewPhoto": "Предпросмотр фото",
   "retake": "Переснять",
@@ -2053,13 +1076,9 @@
   "takePhoto": "Сделать фото",
   "chooseFromGallery": "Выбрать из галереи",
   "removeImage": "Удалить изображение",
-  "tipsPlaceholder": "Советы, варианты, инструкции хранения...",
   "totalCalories": "Всего ккал",
   "caloriesPerServing": "Ккал/порция",
-  "totalNutrition": "Всего",
   "linkRecipe": "Связать рецепт",
-  "addIngredient": "Добавить ингредиент",
-  "searchRecipesToLink": "Поиск рецептов для связи...",
   "linkToIngredient": "Связать с \"{name}\"",
   "@linkToIngredient": {
     "placeholders": {
@@ -2076,48 +1095,11 @@
       }
     }
   },
-  "deleteSelectedCount": "Удалить {count}",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "takeAPhoto": "Сделать фото",
   "defaultLabel": "По умолчанию",
   "scaleRecipe": "Масштабировать рецепт",
   "scaleHint": "напр., 2,5",
   "badgePinned": "Закреплено",
-  "badgeRecentlyViewed": "Недавно просмотрено",
-  "displayOptions": "Параметры отображения",
-  "showMealPlan": "Показать план питания",
-  "showMealPlanSubtitle": "Показать запланированные рецепты на сегодня",
-  "showPinnedRecipes": "Показать закреплённые рецепты",
-  "showPinnedSubtitle": "Показать закреплённые рецепты",
-  "showRecentHistory": "Показать историю просмотров",
-  "showRecentSubtitle": "Показать недавно просмотренные рецепты",
-  "versionLabel": "Версия {version}",
-  "@versionLabel": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "measurementsUS": "стаканы, ложки, унции, °F",
-  "measurementsMetric": "миллилитры, граммы, °C",
-  "defaultRecipesImported": "Импортировано {count} рецептов по умолчанию!",
-  "@defaultRecipesImported": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingListGeneratorTitle": "Генератор списка покупок",
-  "exitShoppingListGeneratorQuestion": "Выйти из генератора?",
-  "reviewAndAddItems": "Просмотреть и добавить ({count} товаров)",
+  "reviewAndAddItems": "Просмотреть и добавить ({count} {count, plural, one{товар} few{товара} many{товаров} other{товара}})",
   "@reviewAndAddItems": {
     "placeholders": {
       "count": {
@@ -2125,65 +1107,9 @@
       }
     }
   },
-  "addedTotalItemsToList": "{count} товаров добавлено в список",
-  "@addedTotalItemsToList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scaleMultiplier": "{scale}x",
-  "@scaleMultiplier": {
-    "placeholders": {
-      "scale": {
-        "type": "String"
-      }
-    }
-  },
-  "printIngredients": "Ингредиенты",
-  "printInstructions": "Инструкции",
-  "printNotes": "Заметки",
-  "printPrep": "Подготовка: {minutes} мин",
-  "@printPrep": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printCook": "Готовка: {minutes} мин",
-  "@printCook": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "printFooter": "Распечатано из Recipe Spellbook",
-  "printPage": "Страница {current} из {total}",
-  "@printPage": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "menuNavigation": "НАВИГАЦИЯ",
-  "menuImport": "ИМПОРТ",
-  "menuKitchenBuddyMode": "РЕЖИМ RPG",
-  "menuSocial": "СООБЩЕСТВО",
-  "menuApp": "ПРИЛОЖЕНИЕ",
-  "historyCount": "Количество в истории",
-  "historyCountSubtitle": "Максимальное количество недавних рецептов для отображения",
   "restoreAllWarningsDesc": "Это повторно активирует предупреждения об аллергиях для всех рецептов.",
   "signInToContinue": "Войдите для продолжения",
   "signInForPurchaseDesc": "Аккаунт требуется перед покупкой.",
-  "menuAchievements": "Достижения",
-  "menuLeaderboards": "Таблицы лидеров",
   "requiresPremium": "Требует Premium",
   "deleteCount": "Удалить {count}",
   "@deleteCount": {
@@ -2205,7 +1131,7 @@
       }
     }
   },
-  "deleteRecipesConfirm": "Удалить {count} рецепт(ов)?",
+  "deleteRecipesConfirm": "Удалить {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}?",
   "@deleteRecipesConfirm": {
     "placeholders": {
       "count": {
@@ -2213,7 +1139,7 @@
       }
     }
   },
-  "courseSetForRecipes": "Блюдо установлено для {count} рецепт(ов)",
+  "courseSetForRecipes": "Блюдо установлено для {count} {count, plural, one{рецепта} few{рецептов} many{рецептов} other{рецепта}}",
   "@courseSetForRecipes": {
     "placeholders": {
       "count": {
@@ -2234,10 +1160,6 @@
   "paste": "Вставить",
   "previewAndImport": "Предпросмотр и импорт",
   "signInDescription": "Сохраняйте рецепты, синхронизируйте на нескольких устройствах.",
-  "signOutConfirmTitle": "Выйти?",
-  "signOutConfirmMessage": "Ваши рецепты остаются на этом устройстве.",
-  "deleteAccountConfirmTitle": "Удалить аккаунт?",
-  "deleteAccountConfirmMessage": "Это навсегда удалит ваш аккаунт.\n\nЛокальные рецепты НЕ будут удалены.",
   "planLabel": "План {label}",
   "@planLabel": {
     "placeholders": {
@@ -2254,53 +1176,14 @@
       }
     }
   },
-  "recipesMovedToTrash": "{count} рецепт(ов) перемещено в корзину",
-  "@recipesMovedToTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recipesFavorited": "{count} рецепт(ов) добавлено в избранное",
-  "upgradeRecipeSpellbook": "Улучшить Recipe Spellbook",
-  "choosePlanSubtitle": "Выберите подходящий план для вашей кухни",
-  "bestValue": "ЛУЧШАЯ ЦЕННОСТЬ",
-  "save16Badge": "ЭКОНОМИЯ 16%",
-  "monthly": "Ежемесячно",
+  "recipesFavorited": "{count, plural, one{Добавлен} few{Добавлено} many{Добавлено} other{Добавлено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}} в избранное",
   "signInRequiredBeforePurchase": "Требуется вход перед покупкой",
-  "terms": "Условия",
-  "privacy": "Конфиденциальность",
-  "comparePlans": "Сравнить планы",
-  "featureCloudSyncPersonal": "Cloud Sync (личный)",
-  "featurePhotosOnSteps": "Фото к шагам",
-  "featureCloudStorageLimited": "Облачное хранилище: ограничено",
-  "featureCloudStorage": "Облачное хранилище",
-  "featureAutoBackups": "Автоматические резервные копии",
-  "featureFamilySharing5": "Семейный доступ (30 человек)",
-  "featureSharedLists": "Общие списки покупок",
-  "featureSharedCookbooks": "Общие кулинарные книги",
-  "featureSharedMealPlan": "Общий план питания",
-  "featureFamilySharing10": "Семейный доступ (10 человек)",
-  "featurePrioritySync": "Приоритетная синхронизация",
-  "featureFutureAdvanced": "Будущие расширенные функции включены",
-  "tierCloudSync": "Cloud\nSync",
-  "tierCloudSyncPlus": "Cloud\nSync+",
-  "comparePrice": "Цена",
-  "compareDeviceTransfer": "Перенос устройства",
-  "qrCode": "QR-код",
-  "cloud": "Облако",
-  "comparePhotoStorage": "Хранилище фото",
   "compareStepPhotos": "Фото шагов",
-  "compareFamilySharing": "Семейный доступ",
   "compareSharedLists": "Общие списки",
   "compareSharedCookbooks": "Общие книги",
   "compareSharedMealPlan": "Общий план",
   "compareBackups": "Резервные копии",
-  "printOf": "из",
   "printRecipe": "Печать",
-  "stackedLayout": "Макет стопкой",
-  "tabbedLayout": "Макет с вкладками",
   "printLabelIngredients": "Ингредиенты",
   "printLabelInstructions": "Инструкции",
   "printLabelNotes": "Заметки",
@@ -2315,23 +1198,11 @@
   "ingredientPreview": "Предпросмотр ингредиентов",
   "resetToDefault": "Вернуть по умолчанию",
   "learnMore": "Узнать больше",
-  "retry": "Повторить",
   "upgrade": "Улучшить",
   "cookingMode": "Режим готовки",
   "mealTypeDessert": "Десерт",
-  "noContentToSave": "Нет контента для сохранения",
-  "recipeSaved": "Рецепт сохранён!",
   "qrScanningMobileOnly": "Сканирование QR доступно только на мобильном.",
-  "communityComingSoon": "Функции сообщества скоро появятся!",
-  "somethingWentWrong": "Что-то пошло не так: {error}",
-  "@somethingWentWrong": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "starterRecipesAdded": "{count} начальных рецептов добавлено! 🎉",
+  "starterRecipesAdded": "{count, plural, one{Добавлен} few{Добавлено} many{Добавлено} other{Добавлено}} {count} {count, plural, one{начальный рецепт} few{начальных рецепта} many{начальных рецептов} other{начального рецепта}}! 🎉",
   "@starterRecipesAdded": {
     "placeholders": {
       "count": {
@@ -2354,7 +1225,6 @@
   "noItemsFoundInText": "Товары не найдены в тексте",
   "noTextFoundInImage": "Текст не найден на изображении",
   "addDayToShoppingList": "Добавить день в список",
-  "sendDayToShoppingList": "Отправить день в список",
   "sectionSchedule": "Расписание",
   "sectionMeal": "Блюдо",
   "changeTime": "Изменить время",
@@ -2372,7 +1242,6 @@
   },
   "actionRemove": "Удалить",
   "plannerMealRemoved": "Блюдо удалено",
-  "weekStartsOn": "Неделя начинается с",
   "monday": "Понедельник",
   "saturday": "Суббота",
   "sunday": "Воскресенье",
@@ -2380,16 +1249,8 @@
   "ingredientHeaderHint": "напр., Для соуса",
   "settingsWeekStartDay": "Неделя начинается с",
   "settingsSurpriseMe": "Показать карточку «Удиви меня»",
-  "settingsSurpriseMeSubtitle": "Показывать карточку с предложением рецепта на главном экране",
   "settingsNotifications": "Уведомления",
-  "settingsNotifCooking": "Напоминания о готовке",
-  "settingsNotifCookingSubtitle": "Оповещения о плане питания и напоминания о готовке",
   "settingsNotifCommunity": "Обновления сообщества",
-  "settingsNotifCommunitySubtitle": "Загрузки, оценки и комментарии к вашим рецептам",
-  "settingsNotifAchievements": "Достижения",
-  "settingsNotifAchievementsSubtitle": "Разблокированные достижения и оповещения о вехах",
-  "settingsNotifBuddy": "Напоминания о заданиях",
-  "settingsNotifBuddySubtitle": "Сброс ежедневных заданий и напоминания об XP",
   "tuesday": "Вторник",
   "wednesday": "Среда",
   "thursday": "Четверг",
@@ -2430,22 +1291,13 @@
       }
     }
   },
-  "shoppingAddError": "Ошибка: {message}",
-  "@shoppingAddError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "editCookbook": "Редактировать книгу",
   "newCookbook": "Новая книга",
-  "tapToAddCoverImage": "Нажмите чтобы добавить изображение обложки",
   "cookbookDescriptionLabel": "Описание",
   "cookbookDescriptionHint": "Коллекция рецептов...",
   "cookbookNameRequired": "Введите название",
   "addCover": "Добавить обложку",
-  "recipeCount": "{count, plural, =1{1 рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
+  "recipeCount": "{count, plural, =1{{count} рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}",
   "@recipeCount": {
     "placeholders": {
       "count": {
@@ -2453,7 +1305,7 @@
       }
     }
   },
-  "cookbookDeleteWithRecipes": "Эта книга содержит {count} {count, plural, =1{рецепт} few{рецепта} many{рецептов} other{рецепта}}. Они будут перемещены в корзину.\n\nВы уверены, что хотите удалить \"{name}\"?",
+  "cookbookDeleteWithRecipes": "Эта книга содержит {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}. Всё будет перемещено в корзину.\n\nВы уверены, что хотите удалить \"{name}\"?",
   "@cookbookDeleteWithRecipes": {
     "placeholders": {
       "count": {
@@ -2476,14 +1328,7 @@
   "cookbookLeaveConfirm": "Покинуть \"{name}\"? Книга исчезнет с этого устройства, а все рецепты останутся у владельца. Чтобы вернуться, попросите новое приглашение.",
   "cookbookLeaveFailed": "Не удалось покинуть книгу. Проверьте подключение и попробуйте снова.",
   "shareCookbook": "Поделиться книгой",
-  "cookbookEmpty": "В этой книге нет рецептов для обмена",
-  "recipes": "рецептов",
-  "sendSuggestion": "Отправить предложение",
-  "sendSuggestionSubtitle": "Помогите нам улучшить Recipe Spellbook",
-  "reportBug": "Сообщить об ошибке",
-  "reportBugSubtitle": "Что-то не работает?",
   "joinDiscord": "Присоединиться к Discord",
-  "joinDiscordSubtitle": "Получите помощь и делитесь рецептами",
   "mealTypeAppetizer": "Закуска",
   "allergenContains": "Содержит",
   "settingsIngredientLayout": "Макет ингредиентов",
@@ -2496,19 +1341,12 @@
   "searchCookbooks": "Поиск книг...",
   "aboutWebsite": "Сайт",
   "aboutPrivacyPolicy": "Политика конфиденциальности",
-  "aboutPrivacyPolicySub": "Как мы обрабатываем ваши данные",
   "aboutTermsOfService": "Условия использования",
-  "aboutTermsOfServiceSub": "Условия пользования",
-  "aboutCommunity": "Сообщество",
   "aboutCommunitySub": "Присоединиться к нашему серверу Discord",
   "aboutReportBug": "Сообщить об ошибке",
-  "aboutReportBugSub": "Помогите нам улучшить приложение",
   "aboutRateApp": "Оценить приложение",
-  "aboutRateAppSub": "Оставить отзыв в магазине",
   "aboutLicenses": "Лицензии с открытым исходным кодом",
-  "aboutLicensesSub": "Используемые сторонние программы",
   "sortOrder": "Порядок сортировки",
-  "ingredientAddHeader": "Добавить заголовок",
   "saveAsRecipe": "Сохранить как рецепт",
   "exportFullBackup": "Полная резервная копия",
   "exportCookbooksRecipes": "Кулинарные книги и рецепты",
@@ -2517,24 +1355,18 @@
   "exportTags": "Теги",
   "exportCategories": "Пользовательские категории",
   "exportCourses": "Пользовательские курсы",
-  "createRecipeManually": "Или создайте рецепт вручную",
-  "transferYourRecipes": "Перенесите свои рецепты",
-  "transferUpgradeBanner": "Хотите автоматическую синхронизацию? Перейдите на Premium для облачной синхронизации на всех устройствах.",
   "transferCodeLength": "Код должен содержать 6 символов",
   "transferItemRecipes": "Все рецепты",
   "transferItemCookbooks": "Кулинарные книги и категории",
   "transferItemMealPlans": "Планы питания",
   "transferItemShoppingLists": "Списки покупок",
-  "transferItemSettings": "Настройки приложения",
-  "transferItemAccount": "Вход в аккаунт (если отправитель вошёл)",
   "codeCopied": "Код скопирован!",
   "transferTitle": "Передача данных",
-  "transferReceiveSubtitle": "Введите код или отсканируйте QR с отправляющего устройства",
   "transferPreparing": "Подготовка данных...",
   "transferFailed": "Передача не удалась",
   "transferScanDesc": "Отсканируйте этот QR на другом устройстве или введите код ниже.",
   "transferReady": "Готов к передаче",
-  "transferCodeExpires": "Этот код истекает через 15 минут",
+  "transferCodeExpires": "Код действует 15 минут",
   "transferComplete": "Передача завершена!",
   "transferAccountSynced": "Аккаунт вошёл от отправителя",
   "transferScanQr": "Сканировать QR-код",
@@ -2543,35 +1375,21 @@
   "transferWhatMoves": "Что будет перенесено:",
   "transferMergeNote": "Существующие данные на этом устройстве будут объединены. Дубликаты пропускаются.",
   "transferPointCamera": "Наведите на QR-код на отправляющем устройстве",
-  "labelPrepMin": "Подготовка (мин)",
-  "labelCookMin": "Готовка (мин)",
-  "labelTotalCal": "Всего ккал",
-  "labelCalPerServing": "Ккал/порция",
   "tooltipViewSize": "Размер отображения",
-  "pantryClearTitle": "Очистить кладовую?",
   "pantryAddHint": "Добавить товар в кладовую...",
-  "pantryAddStaples": "Добавить все основные продукты",
   "pantrySearchHint": "Поиск в кладовой...",
-  "settingsRecipesShopping": "Рецепты и покупки",
-  "settingsAdvanced": "Расширенные настройки",
-  "settingsAdvancedSubtitle": "Теги, блюда, категории и другое",
   "settingsDeleteData": "Удалить данные",
   "settingsDeleteDataSubtitle": "Стереть данные приложения или облака",
-  "settingsUpgradeSubtitle": "Облачная синхронизация, фото и другое",
   "settingsTextSizeSubtitle": "Настроить размер текста во всём приложении",
-  "settingsGoogleOrApple": "Google или Apple",
   "alwaysVisible": "Всегда видно",
-  "chartNumbers": "Числа",
   "chartDonut": "Кольцо",
   "chartBars": "Столбцы",
   "unitKcal": "kcal",
   "nutritionCustomScale": "Пользовательский масштаб",
-  "nutritionScaleLabel": "Множитель масштаба",
   "nutritionScaleHint": "напр. 0,5, 1,5, 3,0",
   "nutritionSet": "Установить",
   "nutritionApplyRecalculate": "Применить и пересчитать",
   "calAbbrev": "ккал",
-  "nutritionServingSizeHint": "напр. 1 стакан, 100г",
   "shoppingExportList": "Экспорт списка",
   "shoppingExportListSubtitle": "Поделиться текстовым файлом или резервной копией",
   "shoppingImportList": "Импорт списка",
@@ -2598,32 +1416,15 @@
   "importNoItemsDetected": "Товары не обнаружены",
   "mealPlanDate": "Дата",
   "mealPlanThisWeekend": "В эти выходные",
-  "menuKitchenBuddy": "Профиль RPG",
-  "menuTools": "Инструменты",
-  "menuSupport": "Поддержка",
-  "menuHowCanWeHelp": "Чем можем помочь?",
-  "menuGetInTouch": "Свяжитесь с нами или просмотрите наши руководства.",
   "menuVisitWebsite": "Посетить наш сайт",
-  "feedbackTitleLabel": "Заголовок",
-  "feedbackDetailsLabel": "Подробности",
-  "feedbackDescriptionLabel": "Описание",
   "menuSigningIn": "Вход…",
   "menuSignInSync": "Войдите для синхронизации и резервного копирования",
   "tagsSave": "Сохранить теги",
-  "recipeFieldCategories": "Категории",
   "selectCategories": "Выбрать категории",
   "searchOrCreateNew": "Поиск или создание нового...",
   "noMatchesFound": "Совпадений не найдено",
-  "taxonomyAddCategoryNew": "Добавить как новую категорию",
-  "ingredientSubstitutionsTitle": "Замены ингредиентов",
   "ingredientSubstitutionsSearch": "Поиск ингредиента...",
   "ingredientSubstitutionsSearchAll": "Искать все замены",
-  "ingredientName": "Название ингредиента",
-  "ingredientNameHint": "напр. куркума, тахини, мисо",
-  "ingredientBulkHint": "Введите по одному ингредиенту на строку:\n\n2 стакана муки\n1 ч. л. соли\n3 яйца",
-  "viewPlans": "Просмотр планов",
-  "renewsLabel": "Обновляется",
-  "upgradeToProUnlock": "Перейдите на Pro для разблокировки",
   "settingsNoMatchingSettings": "Нет подходящих настроек",
   "settingsSearchHint": "Поиск настроек...",
   "textSizeSmall": "Маленький",
@@ -2631,24 +1432,12 @@
   "textSizeMedium": "Средний",
   "textSizeLarge": "Большой",
   "textSizeExtraLarge": "Очень большой",
-  "resetDataClearedDesc": "Все данные успешно очищены.\n\nХотите импортировать 10 стартовых рецептов по умолчанию?",
-  "yesImport": "Да, импортировать",
-  "importingDefaultRecipes": "Импорт рецептов по умолчанию...",
-  "checking": "Проверка...",
-  "connectedTapToManage": "Подключено • Нажмите для управления",
-  "notConnected": "Не подключено",
-  "tapToSignIn": "Нажмите для входа",
-  "noneSelected": "Ничего не выбрано",
-  "partialBackup": "Частичная резервная копия",
-  "settingsShopping": "Покупки и планирование",
-  "settingsManage": "Управление",
   "manageTags": "Управление тегами",
-  "tagsApplied": "{count} тегов применено",
+  "tagsApplied": "{count, plural, one{Применён} few{Применено} many{Применено} other{Применено}} {count} {count, plural, one{тег} few{тега} many{тегов} other{тега}}",
   "tagsEditTitle": "Редактировать \"{name}\"",
   "tagsEditComingSoon": "Редактирование тегов скоро!",
-  "tagsRecipeCount": "{count} рецептов",
+  "tagsRecipeCount": "{count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
   "communityMyPublications": "Мои публикации",
-  "communitySearchCookbooks": "Поиск кулинарных книг...",
   "communitySortRecent": "Новые",
   "communitySortPopular": "Популярные",
   "communitySortMostDownloaded": "Самые скачиваемые",
@@ -2656,30 +1445,18 @@
   "communityNoCookbooksYet": "Пока нет кулинарных книг",
   "communityClearSearch": "Очистить поиск",
   "communityPublish": "Опубликовать",
-  "communityByPublisher": "от {name}",
-  "communityRecipeCount": "{count} рецептов",
   "communityPublishCookbook": "Опубликовать кулинарную книгу",
   "communitySignInToPublish": "Войдите для публикации",
   "communitySignInToPublishMessage": "Для публикации кулинарных книг в сообщество нужен аккаунт.",
   "communityGoToSettings": "Перейти в настройки",
   "communityNoCookbooksToPublish": "Нет книг для публикации",
-  "communityPublishInfo": "Для публикации в книге должно быть минимум 5 рецептов. Ваши рецепты будут опубликованы как снимок, обновления не синхронизируются.",
-  "communitySelectCookbook": "Выберите книгу для публикации",
   "communityNeedMinRecipes": "Нужно минимум 5 рецептов для публикации (сейчас {count})",
-  "communityPublishConfirmTitle": "Опубликовать в сообщество?",
-  "communityPublishConfirmMessage": "\"{name}\" ({count} рецептов) станет публичной. Любой сможет просматривать и скачивать.\n\nВы можете отменить публикацию в любое время.",
-  "communityPublishSuccess": "\"{name}\" опубликовано в сообществе!",
   "communityPublishFailed": "Публикация не удалась",
-  "communityRecipeCountNeedMore": "{count} рецептов (нужно 5+)",
   "communityNoPublicationsYet": "Пока нет публикаций",
   "communityNoPublicationsMessage": "Опубликуйте кулинарную книгу, чтобы поделиться ей с сообществом.",
   "communityUnpublish": "Снять с публикации",
-  "communityUnpublishConfirmTitle": "Снять с публикации?",
-  "communityUnpublishConfirmMessage": "Удалить \"{title}\" из сообщества? Те, кто уже скачал, сохранят свою копию.",
   "communityUnpublishSuccess": "\"{title}\" снято с публикации",
   "communityUnpublishFailed": "Не удалось снять с публикации",
-  "communityRemovedByModeration": "Удалено модерацией",
-  "communityPublicationStats": "{recipeCount} рецептов, {downloadCount} скачиваний, {timeAgo}",
   "communityPublicationNotFound": "Публикация не найдена",
   "communityReport": "Пожаловаться",
   "communityReportTitle": "Пожаловаться на эту книгу",
@@ -2687,18 +1464,13 @@
   "communityReportInappropriate": "Неприемлемый контент",
   "communityReportStolen": "Украденные / скопированные рецепты",
   "communityReportOther": "Другое",
-  "communityReportSuccess": "Жалоба отправлена. Спасибо!",
   "communitySignInToReport": "Войдите, чтобы пожаловаться на контент",
   "communityDownloadFailed": "Скачивание не удалось",
-  "communityDownloadSuccess": "Скачано \"{title}\", добавлено {count} рецептов!",
-  "communityDownloadFailedError": "Скачивание не удалось: {error}",
-  "communityDownloadCount": "{count} скачиваний",
-  "communityDownloading": "Скачивание...",
-  "communityDownloadToMyCookbooks": "Скачать в мои книги",
+  "communityDownloadSuccess": "Скачано \"{title}\", {count, plural, one{добавлен} few{добавлено} many{добавлено} other{добавлено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}!",
   "communityPrepTime": "{minutes}м подготовки",
   "communityCookTime": "{minutes}м готовки",
-  "communityServingsCount": "{count} порций",
-  "communityIngredientCount": "{count} ингредиентов",
+  "communityServingsCount": "{count} {count, plural, one{порция} few{порции} many{порций} other{порции}}",
+  "communityIngredientCount": "{count} {count, plural, one{ингредиент} few{ингредиента} many{ингредиентов} other{ингредиента}}",
   "deleteRecipesTrashMessage": "Рецепты будут перемещены в корзину. Вы сможете восстановить их позже.",
   "hintTitleExample": "напр. Бабушкин яблочный пирог",
   "hintDescription": "Краткое описание рецепта",
@@ -2709,8 +1481,6 @@
   "pinchToZoomCropped": "Сведите пальцы для увеличения. Обрезанная область будет сохранена",
   "pinchToZoomOrUseAsIs": "Сведите пальцы для увеличения и обрезки. Или используйте как есть",
   "savingLabel": "Сохранение...",
-  "emptyHeader": "(пустой заголовок)",
-  "emptyIngredient": "(пустой ингредиент)",
   "recipeUpdated": "Рецепт обновлён!",
   "nutritionLessInfo": "Меньше информации",
   "nutritionMoreInfo": "Больше информации",
@@ -2718,16 +1488,13 @@
   "scaleAdjustQuantities": "Настроить количества ингредиентов",
   "scaleOriginalLabel": "1x (Оригинал)",
   "stepWillBeRemoved": "Этот шаг будет безвозвратно удалён.",
-  "stepsWillBeRemoved": "Эти {count} шагов будут безвозвратно удалены.",
-  "stepCount": "{count, plural, =1{1 шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
+  "stepsWillBeRemoved": "Будет безвозвратно {count, plural, one{удалён} few{удалено} many{удалено} other{удалено}} {count} {count, plural, one{шаг} few{шага} many{шагов} other{шага}}.",
+  "stepCount": "{count, plural, =1{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
   "instructionsNoSteps": "Пока нет инструкций",
   "instructionsAddStepsGuide": "Добавьте шаги для пошагового руководства",
-  "pinchToZoomPreview": "Сведите пальцы для увеличения. Так будет выглядеть ваше фото",
-  "ingredientCount": "{count, plural, =1{1 ингредиент} few{{count} ингредиента} many{{count} ингредиентов} other{{count} ингредиента}}",
+  "ingredientCount": "{count, plural, =1{{count} ингредиент} few{{count} ингредиента} many{{count} ингредиентов} other{{count} ингредиента}}",
   "ingredientPerLineHint": "Введите по одному ингредиенту на строку:\n\n2 стакана муки\n1 ч. л. соли\n3 яйца",
   "ingredientTip": "Совет: Вводите по одному ингредиенту на строку. Нажимайте Enter после каждого ингредиента.",
-  "cookbookEditSubtitle": "Переименовать, фото обложки",
-  "shareCookbookSubtitle": "Ссылка, семья или сообщество",
   "shareNamedCookbook": "Поделиться \"{name}\"",
   "shareNamedList": "Поделиться \"{name}\"",
   "@shareNamedList": {
@@ -2753,10 +1520,6 @@
   "unlockFeature": "Разблокировать {feature}",
   "notNow": "Не сейчас",
   "upgradeButton": "Улучшить",
-  "publishMinRecipes": "Нужно минимум 10 рецептов для публикации (сейчас {count})",
-  "publishConfirmTitle": "Опубликовать в сообщество?",
-  "publishConfirmMessage": "\"{name}\" ({count} рецептов) будет публично видна. Любой сможет просматривать и скачивать.\n\nВы можете удалить её в любое время из Сообщество → Мои публикации.",
-  "publishButton": "Опубликовать",
   "selectCourse": "Выбрать блюдо",
   "selectCategory": "Выбрать категорию",
   "taxonomyNone": "Нет",
@@ -2769,41 +1532,31 @@
   "quickAccessEmptyPinned": "Нет закреплённых рецептов",
   "quickAccessEmptyRecent": "Нет недавних рецептов",
   "importingRecipe": "Импорт рецепта…",
-  "errorWithMessage": "Ошибка: {message}",
   "minutesPrepSuffix": "м подготовки",
   "minutesCookSuffix": "м готовки",
   "couldNotOpenUrl": "Не удалось открыть {url}",
   "familyCodeCopied": "Код приглашения скопирован!",
   "familyCopyLink": "Копировать ссылку",
-  "familyCreate": "Создать семью",
   "familyCreateFailed": "Не удалось создать семью",
   "familyCreateTitle": "Создать семью",
   "familyCreated": "Семья создана!",
   "familyDelete": "Удалить семью",
-  "familyDeleteConfirm": "Вы уверены, что хотите удалить эту семью? Все участники будут удалены.",
   "familyDeleted": "Семья удалена",
-  "familyEnterInviteCode": "Введите код приглашения",
   "familyInvite": "Пригласить участников",
-  "familyJoinAction": "Присоединиться",
   "familyJoinFailed": "Не удалось присоединиться к семье",
-  "familyJoinTitle": "Присоединиться к семье",
-  "familyJoinWithCode": "Присоединиться по коду",
   "familyJoined": "Вы присоединились к {familyName}!",
   "familyLeave": "Покинуть семью",
   "familyLeaveAction": "Покинуть",
-  "familyLeaveConfirm": "Вы уверены, что хотите покинуть эту семью?",
   "familyLeft": "Семья покинута",
   "familyLinkCopied": "Ссылка-приглашение скопирована!",
   "familyManage": "Управление семьёй",
   "familyMemberRemoved": "{displayName} удалён",
   "familyMembers": "Участники",
-  "familyMembersCount": "{current} из {max} участников",
+  "familyMembersCount": "{current} из {max} {max, plural, one{участника} few{участников} many{участников} other{участника}}",
   "familyNameHint": "Название семьи",
   "familyNewCodeGenerated": "Новый код приглашения создан",
-  "familyOwner": "ВЛАДЕЛЕЦ",
   "familyRegenerateCode": "Сгенерировать новый код",
   "familyRemoveMember": "Удалить участника",
-  "familyRemoveMemberConfirm": "Удалить {displayName} из семьи?",
   "familyRename": "Переименовать семью",
   "familyShareMessage": "Присоединяйтесь к моей семье в Recipe Spellbook! Код: {inviteCode} или используйте ссылку: {shareLink}",
   "familyShareSubject": "Присоединяйтесь к моей семье в Recipe Spellbook",
@@ -2817,32 +1570,15 @@
   "ingredientSubstitutionsTryDifferent": "Попробуйте другой ингредиент",
   "integrationsChecking": "Проверка...",
   "integrationsConnectedManage": "Подключено. Нажмите для управления",
-  "integrationsNotConnected": "Не подключено",
   "integrationsTapToSignIn": "Нажмите для входа",
   "nutritionCalculateFromEdit": "Рассчитать из экрана редактирования",
-  "nutritionCaloriesAlwaysShow": "Всегда показывать калории",
-  "nutritionChartStyle": "Стиль графика",
   "nutritionResetDefaults": "Сбросить по умолчанию",
   "nutritionSettingsLink": "Настройки питательности",
   "nutritionTapToCalculate": "Нажмите для расчёта питательности",
-  "nutritionVisibleNutrients": "Видимые питательные вещества",
-  "pantryAddedStaples": "Добавлено {count} основных продуктов в кладовую",
-  "pantryClearAll": "Очистить всё",
-  "pantryClearMessage": "Удалить все товары из кладовой?",
-  "pantryCommonStaples": "Основные продукты",
-  "pantryEmpty": "Ваша кладовая пуста",
-  "pantryEmptySubtitle": "Добавьте продукты, которые всегда под рукой",
   "pantryInfoMessage": "Продукты в кладовой будут исключены из списков покупок при добавлении ингредиентов рецепта.",
-  "pantryItemCount": "{count} товаров",
-  "settingsBrowseCommunity": "Обзор сообщества",
-  "settingsBrowseCommunitySubtitle": "Откройте публичные кулинарные книги",
-  "settingsCommunity": "Сообщество",
   "settingsFamily": "Семья",
-  "settingsIntegrations": "Интеграции",
-  "settingsMyPublications": "Мои публикации",
-  "settingsMyPublicationsSubtitle": "Управление опубликованными книгами",
   "settingsShoppingPlanning": "Покупки и планирование",
-  "shoppingAddCountItems": "Добавить {count} товаров",
+  "shoppingAddCountItems": "Добавить {count} {count, plural, one{товар} few{товара} many{товаров} other{товара}}",
   "shoppingAddIngredient": "Добавить ингредиент",
   "shoppingAddedItemName": "Добавлено \"{name}\"",
   "shoppingAddedNotFound": "{added} добавлено, {failed} не найдено",
@@ -2852,13 +1588,11 @@
   "shoppingCouldNotAccessSource": "Не удалось получить доступ к {source}",
   "shoppingCountAdded": "{count} добавлено",
   "shoppingCreatingListOn": "Создание списка на {provider}…",
-  "shoppingCurrentOfTotal": "{current} из {total} товаров",
+  "shoppingCurrentOfTotal": "{current} из {total} {total, plural, one{товара} few{товаров} many{товаров} other{товара}}",
   "shoppingDeleteListConfirm": "Вы уверены, что хотите удалить \"{name}\"?",
   "shoppingErrorReadingImage": "Ошибка чтения изображения: {error}",
   "shoppingExportFailed": "Экспорт не удался: {error}",
   "shoppingExportTitle": "Экспорт \"{name}\"",
-  "shoppingFamilyShare": "Семейный доступ",
-  "shoppingFamilyShareSubtitle": "Поделиться списком с семьёй или одноразовой ссылкой",
   "shoppingFromPhoto": "Из фото",
   "shoppingFromText": "Из текста",
   "shoppingGallery": "галерея",
@@ -2868,12 +1602,12 @@
   "shoppingImportedList": "Импортированный список",
   "shoppingIngredientHint": "напр. куриная грудка, оливковое масло",
   "shoppingIngredientName": "Название ингредиента",
-  "shoppingIngredientsAvailable": "{count} ингредиентов доступно",
-  "shoppingItemsAddedCount": "{count} товаров добавлено",
+  "shoppingIngredientsAvailable": "{count, plural, one{Доступен} few{Доступно} many{Доступно} other{Доступно}} {count} {count, plural, one{ингредиент} few{ингредиента} many{ингредиентов} other{ингредиента}}",
+  "shoppingItemsAddedCount": "{count, plural, one{Добавлен} few{Добавлено} many{Добавлено} other{Добавлено}} {count} {count, plural, one{товар} few{товара} many{товаров} other{товара}}",
   "shoppingItemsAddedSuccess": "Товары добавлены!",
-  "shoppingItemsCopiedToClipboard": "{count} товаров скопировано в буфер",
-  "shoppingItemsInCart": "{count} товаров в корзине {provider}",
-  "shoppingItemsOnInstacartList": "{count} товаров в списке Instacart",
+  "shoppingItemsCopiedToClipboard": "{count} {count, plural, one{товар} few{товара} many{товаров} other{товара}} {count, plural, one{скопирован} few{скопировано} many{скопировано} other{скопировано}} в буфер",
+  "shoppingItemsInCart": "{count} {count, plural, one{товар} few{товара} many{товаров} other{товара}} в корзине {provider}",
+  "shoppingItemsOnInstacartList": "{count} {count, plural, one{товар} few{товара} many{товаров} other{товара}} в списке Instacart",
   "shoppingJustAdded": "Только что добавлено",
   "shoppingListCopiedOpening": "Список скопирован! Открываем {name}...",
   "shoppingListReady": "Список покупок готов!",
@@ -2885,7 +1619,6 @@
   "shoppingStartTyping": "Начните вводить для подсказок",
   "shoppingTapToAddToCart": "Нажмите для добавления товаров прямо в корзину",
   "shoppingTapToCreateShoppableList": "Нажмите для создания списка покупок",
-  "swipeToSwitch": "Проведите для смены раздела",
   "syncFailed": "Синхронизация не удалась",
   "syncPhotosStuck": "Фото не загружаются",
   "syncPhotosStuckDetail": "Рецепты синхронизированы, но некоторые фото сейчас не удаётся загрузить. Приложение будет пробовать снова автоматически.",
@@ -2894,39 +1627,13 @@
   "syncHealthPantry": "Кладовая не синхронизировалась. Следующая синхронизация попробует снова.",
   "syncSuccess": "Синхронизировано: {pushed} отправлено, {pulled} получено",
   "textSizePreview": "Предпросмотр",
-  "transferDeviceDesktop": "компьютер",
-  "transferDeviceMobileApp": "мобильное приложение",
-  "transferDeviceThisDevice": "это устройство",
-  "transferExplanation": "Перенесите все рецепты, кулинарные книги и планы питания с {currentDevice} на {targetDevice}. Это одноразовое копирование, не синхронизация.",
-  "transferImportedSuccess": "{count} элементов успешно импортировано.",
+  "transferImportedSuccess": "{count, plural, =0{Ничего нового не импортировано.} one{Импортирован {count} элемент.} few{Импортировано {count} элемента.} many{Импортировано {count} элементов.} other{Импортировано {count} элемента.}}",
   "transferOr": "ИЛИ",
-  "transferReceiveOn": "Принять на {device}",
-  "transferSendFrom": "Отправить с {device}",
-  "transferSendSubtitle": "Сгенерируйте код, чтобы {device} мог принять",
   "importGuidesTitle": "Руководства по импорту",
   "importGuidesOpenInBrowser": "Открыть руководства в браузере",
-  "importGuideHeroTitle": "Перенесите рецепты откуда угодно",
-  "importGuideHeroSubtitle": "Нажмите любое руководство ниже для пошаговых инструкций со скриншотами.",
-  "importGuideQuickTipLabel": "Быстрый совет",
-  "importGuideQuickTipText": "Самый быстрый способ? Скопируйте любую ссылку на рецепт и поделитесь ею в Recipe Spellbook. Это работает почти из любого приложения.",
-  "importGuideWebButton": "Сайт",
   "importGuideFollowInBrowser": "Следуйте в браузере",
-  "importGuideTagPopular": "Популярное",
-  "importGuideTagEasiest": "Самое простое",
-  "importGuideDifficultyEasy": "Легко",
-  "importGuideDifficultyMedium": "Средне",
-  "importGuideTime15Sec": "15 сек",
-  "importGuideTime30Sec": "30 сек",
-  "importGuideTime1Min": "1 мин",
-  "importGuideTime2To5Min": "2-5 мин",
-  "importGuideStepsCount": "{count} шагов",
-  "importGuideCategorySocial": "Социальные сети",
-  "importGuideCategoryWebsites": "Веб-сайты",
-  "importGuideCategoryPhotos": "Фото и файлы",
+  "importGuideStepsCount": "{count} {count, plural, one{шаг} few{шага} many{шагов} other{шага}}",
   "importGuideCategoryOtherApps": "Другие приложения для рецептов",
-  "importGuideScreenshotNeeded": "Нужен скриншот",
-  "importGuideGifNeeded": "Нужен GIF",
-  "importGuideVideoNeeded": "Нужно видео",
   "importGuideInstagramTitle": "Instagram",
   "importGuideInstagramSubtitle": "Импорт из Reels, постов и историй",
   "importGuideInstagramStep1Title": "Найдите пост или Reel с рецептом",
@@ -2935,7 +1642,7 @@
   "importGuideInstagramStep2Desc": "Нажмите на иконку самолёта (поделиться) под постом.",
   "importGuideInstagramStep3Title": "Поделиться в Recipe Spellbook",
   "importGuideInstagramStep3Desc": "Прокрутите ряд приложений и нажмите Recipe Spellbook. Если не видите, нажмите \"Ещё\" и найдите в списке.",
-  "importGuideInstagramStep3Tip": "На Android также можно скопировать ссылку и вставить её в приложение.",
+  "importGuideInstagramStep3Tip": "Можно также скопировать ссылку, нажать + в приложении и вставить её.",
   "importGuideInstagramStep4Title": "Просмотрите извлечённый рецепт",
   "importGuideInstagramStep4Desc": "Наш AI читает описание, хэштеги и текст на изображении для создания рецепта. Проверьте ингредиенты и шаги, затем сохраните.",
   "importGuideInstagramStep5Title": "Выберите книгу и сохраните",
@@ -2993,8 +1700,8 @@
   "importGuidePhotoStep1Title": "Сфотографируйте рецепт",
   "importGuidePhotoStep1Desc": "Сделайте чёткое, хорошо освещённое фото рецепта из кулинарной книги, журнала или рукописной карточки. Убедитесь, что весь текст читаем.",
   "importGuidePhotoStep1Tip": "Для лучших результатов: хорошее освещение, устойчивая рука и весь рецепт в кадре. Избегайте теней.",
-  "importGuidePhotoStep2Title": "Нажмите + затем \"Из фото\"",
-  "importGuidePhotoStep2Desc": "Откройте Recipe Spellbook, нажмите + и выберите \"Из фото\". Выберите фото из галереи или сделайте новое.",
+  "importGuidePhotoStep2Title": "Нажмите +, затем «Сканировать страницу или фото»",
+  "importGuidePhotoStep2Desc": "Откройте Recipe Spellbook, нажмите + и выберите «Сканировать страницу или фото».",
   "importGuidePhotoStep3Title": "AI сканирует текст",
   "importGuidePhotoStep3Desc": "Технология OCR считывает текст с фото, а AI интеллектуально разделяет название, ингредиенты и инструкции.",
   "importGuidePhotoStep4Title": "Проверьте и исправьте ошибки",
@@ -3004,53 +1711,44 @@
   "importGuidePdfSubtitle": "Импорт из PDF-книг или загруженных файлов",
   "importGuidePdfStep1Title": "Подготовьте PDF с рецептом",
   "importGuidePdfStep1Desc": "Работает со скачанными PDF-рецептами, электронными кулинарными книгами, сканированными документами или PDF, полученными по email.",
-  "importGuidePdfStep2Title": "Нажмите + затем \"Из PDF\"",
-  "importGuidePdfStep2Desc": "Откройте Recipe Spellbook, нажмите +, выберите \"Из PDF\" и выберите файл.",
-  "importGuidePdfStep3Title": "Выберите страницу с рецептом",
-  "importGuidePdfStep3Desc": "Если в PDF несколько страниц, выберите которая содержит рецепт для импорта.",
+  "importGuidePdfStep2Title": "Нажмите +, затем «Импортировать файл»",
+  "importGuidePdfStep2Desc": "Откройте Recipe Spellbook, нажмите + и выберите «Импортировать файл».",
+  "importGuidePdfStep3Title": "Выберите рецепты",
+  "importGuidePdfStep3Desc": "В списке все рецепты, найденные в PDF. Снимите отметку с ненужных.",
   "importGuidePdfStep4Title": "Проверьте и сохраните",
   "importGuidePdfStep4Desc": "Рецепт извлекается из PDF. Проверьте ингредиенты и шаги, затем сохраните в книгу.",
   "importGuideTextTitle": "Текст / Вставка",
   "importGuideTextSubtitle": "Вставьте рецепт из сообщений, email или заметок",
   "importGuideTextStep1Title": "Скопируйте текст рецепта",
   "importGuideTextStep1Desc": "Скопируйте текст рецепта из сообщения, email, заметок, WhatsApp или любого другого места.",
-  "importGuideTextStep2Title": "Нажмите + затем \"Из текста\"",
-  "importGuideTextStep2Desc": "Откройте Recipe Spellbook, нажмите + и выберите \"Из текста\".",
+  "importGuideTextStep2Title": "Нажмите +, затем «Вставить текст рецепта»",
+  "importGuideTextStep2Desc": "Откройте Recipe Spellbook, нажмите + и выберите «Вставить текст рецепта».",
   "importGuideTextStep3Title": "Вставьте свой рецепт",
-  "importGuideTextStep3Desc": "Вставьте скопированный текст в текстовое поле. AI автоматически разделит название, ингредиенты и шаги.",
-  "importGuideTextStep3Tip": "Работает даже с неформатированным текстом. AI отлично распознаёт количества ингредиентов и инструкции шагов.",
+  "importGuideTextStep3Desc": "Вставьте скопированный текст в поле. Приложение разделит его на название, ингредиенты и шаги.",
+  "importGuideTextStep3Tip": "Форматирование не нужно. Заголовки вроде «Ингредиенты» и «Приготовление» повышают точность.",
   "importGuideTextStep4Title": "Проверьте и сохраните",
   "importGuideTextStep4Desc": "Проверьте обработанный рецепт, внесите правки и сохраните.",
-  "importGuidePaprikaTitle": "Paprika Recipe Manager",
   "importGuidePaprikaSubtitle": "Импорт всех рецептов из Paprika 3 с фотографиями",
-  "importGuidePaprikaStep1Title": "Экспортируйте из Paprika",
-  "importGuidePaprikaStep1Desc": "В Paprika перейдите в Настройки (значок шестерёнки) > Экспорт. Выберите \"Экспорт всех рецептов\" и сохраните как файл .paprikarecipes.",
   "importGuidePaprikaStep2Title": "Экспортируйте все рецепты",
-  "importGuidePaprikaStep2Desc": "Отправьте файл себе по email, сохраните в iCloud/Google Drive или используйте AirDrop для передачи.",
-  "importGuidePaprikaStep3Title": "Импортируйте в Recipe Spellbook",
-  "importGuidePaprikaStep3Desc": "Откройте Recipe Spellbook, перейдите в Настройки > Данные > Импорт и выберите файл .paprikarecipes.",
-  "importGuidePaprikaStep4Title": "Дождитесь импорта",
-  "importGuidePaprikaStep4Desc": "Все рецепты Paprika импортируются с ингредиентами, шагами, заметками, фото и категориями.",
-  "importGuidePaprikaStep4Tip": "Большие библиотеки (100+ рецептов) могут занять минуту. Приложение остаётся отзывчивым во время импорта.",
   "importGuideOtherAppsTitle": "Другие приложения для рецептов",
-  "importGuideOtherAppsSubtitle": "Mealime, CopyMeThat, AnyList, Cookmate и др.",
+  "importGuideOtherAppsSubtitle": "Любое приложение, которое умеет экспортировать рецепты",
   "importGuideOtherAppsStep1Title": "Экспортируйте из текущего приложения",
   "importGuideOtherAppsStep1Desc": "Большинство приложений для рецептов поддерживают экспорт в JSON, HTML или текст. Проверьте раздел Настройки > Экспорт или Резервная копия.",
-  "importGuideOtherAppsStep1Tip": "Популярные форматы: JSON (лучший), HTML, PDF или текст. JSON сохраняет больше данных.",
+  "importGuideOtherAppsStep1Tip": "JSON сохраняет больше всего. HTML, PDF, Word и обычный текст тоже подходят. Если в приложении нет экспорта, скопируйте текст рецепта и выберите «Вставить текст рецепта».",
   "importGuideOtherAppsStep2Title": "Перенесите файл на устройство",
   "importGuideOtherAppsStep2Desc": "Сохраните или перенесите экспортированный файл на телефон через email, облачное хранилище или другой метод передачи.",
   "importGuideOtherAppsStep3Title": "Импортируйте через Настройки",
-  "importGuideOtherAppsStep3Desc": "В Recipe Spellbook перейдите в Настройки > Данные > Импорт и выберите экспортированный файл. Приложение поддерживает JSON, HTML и популярные форматы рецептов.",
+  "importGuideOtherAppsStep3Desc": "В Recipe Spellbook нажмите +, выберите «Импортировать файл» и укажите экспортированный файл.",
   "importGuideOtherAppsStep4Title": "Проверьте свои рецепты",
-  "importGuideOtherAppsStep4Desc": "Импортированные рецепты появляются в книге по умолчанию. Вы можете распределить их по разным книгам позже.",
+  "importGuideOtherAppsStep4Desc": "Рецепты попадут в открытую кулинарную книгу. Позже их можно перенести в другие.",
   "importGuideDeviceTransferTitle": "Передача между устройствами",
-  "importGuideDeviceTransferSubtitle": "Перенос рецептов между телефонами без аккаунта",
+  "importGuideDeviceTransferSubtitle": "Скопируйте рецепты на новое устройство по коду",
   "importGuideDeviceTransferStep1Title": "Откройте Передачу на СТАРОМ устройстве",
-  "importGuideDeviceTransferStep1Desc": "На старом телефоне откройте Recipe Spellbook и перейдите в Меню > Передача данных > Отправить.",
+  "importGuideDeviceTransferStep1Desc": "На старом устройстве войдите в аккаунт, откройте Настройки, Передача данных, и выберите «Мои рецепты на этом устройстве».",
   "importGuideDeviceTransferStep2Title": "Получите код передачи",
-  "importGuideDeviceTransferStep2Desc": "Генерируется 6-символьный код. Код действителен 15 минут.",
+  "importGuideDeviceTransferStep2Desc": "Появится код из 6 символов. Он действует 15 минут.",
   "importGuideDeviceTransferStep3Title": "Введите код на НОВОМ устройстве",
-  "importGuideDeviceTransferStep3Desc": "На новом телефоне установите Recipe Spellbook и перейдите в Меню > Передача данных > Получить. Введите код.",
+  "importGuideDeviceTransferStep3Desc": "На новом устройстве откройте Настройки, Передача данных, выберите «Это новое устройство» и введите код. Аккаунт там не нужен.",
   "importGuideDeviceTransferStep4Title": "Рецепты перенесены!",
   "importGuideDeviceTransferStep4Desc": "Все рецепты, кулинарные книги, списки покупок и планы питания перенесены на новое устройство.",
   "importGuideDeviceTransferStep4Tip": "Есть платный аккаунт? Просто войдите на новом устройстве и всё синхронизируется автоматически.",
@@ -3109,9 +1807,8 @@
   "communitySearchHint": "Поиск рецептов и книг",
   "badgeNewThisWeek": "Новинка недели",
   "bylineByAuthor": "автор: {author}",
-  "countServings": "{count, plural, one{1 порция} few{{count} порции} many{{count} порций} other{{count} порции}}",
-  "countSaves": "{count, plural, one{1 сохранение} few{{count} сохранения} many{{count} сохранений} other{{count} сохранения}}",
-  "countPhotos": "{count, plural, one{1 фото} few{{count} фото} many{{count} фото} other{{count} фото}}",
+  "countServings": "{count, plural, one{{count} порция} few{{count} порции} many{{count} порций} other{{count} порции}}",
+  "countSaves": "{count, plural, one{{count} сохранение} few{{count} сохранения} many{{count} сохранений} other{{count} сохранения}}",
   "durationPrep": "{duration} на подготовку",
   "durationCook": "{duration} на готовку",
   "filterHasPhotosOnly": "Только с фото",
@@ -3119,15 +1816,11 @@
   "filterApply": "Показать результаты: {count}",
   "filterNoMatches": "Ничего не найдено",
   "previewSavedRecipe": "Сохранено",
-  "cookbookDownloadAll": "Скачать все рецепты: {count}",
-  "cookbookChooseRecipes": "Выбрать рецепты",
-  "cookbookInside": "В ЭТОЙ КНИГЕ",
   "cookbookSize": "{size} МБ",
   "publicationStateLive": "Опубликовано",
   "publicationStatePending": "На проверке",
   "publicationUpdatedAgo": "Обновлено {relativeTime}",
   "publicationPushUpdate": "Опубликовать обновление",
-  "publicationChanged": "Изменено",
   "publicationsChangedCount": "{count, plural, one{{count} книга изменена после публикации} few{{count} книги изменены после публикации} many{{count} книг изменено после публикации} other{{count} книги изменено после публикации}}",
   "publicationsUpdateAllChanged": "Обновить все изменённые",
   "publicationsUpdateAllConfirmTitle": "{count, plural, one{Обновить {count} книгу?} few{Обновить {count} книги?} many{Обновить {count} книг?} other{Обновить {count} книги?}}",
@@ -3147,11 +1840,6 @@
   "publicationsUpdateAllNameNotSaved": "Рецепты обновлены, но новое название не сохранено.",
   "publicationsUpdateAllNothing": "Обновлять ничего не потребовалось.",
   "publicationNotRated": "Нет оценок",
-  "publicationStatRecipes": "рецепты",
-  "publicationStatSaves": "сохранения",
-  "publicationStatRating": "оценка",
-  "unpublishConfirmTitle": "Снять с публикации {name}?",
-  "unpublishCancel": "Оставить опубликованным",
   "communityKindRecipe": "Рецепт",
   "communityKindCookbook": "Книга",
   "preparationTitle": "Приготовление",
@@ -3168,7 +1856,7 @@
       }
     }
   },
-  "communityDownloadImagesIncluded": "{count} изображений включено",
+  "communityDownloadImagesIncluded": "Вместе с {count} фото",
   "@communityDownloadImagesIncluded": {
     "placeholders": {
       "count": {
@@ -3178,15 +1866,6 @@
   },
   "communityDownloadTextOnly": "Только текст",
   "communityDownloadTextOnlySubtitle": "Быстрая загрузка, без изображений",
-  "communityTapToPreview": "Нажмите на рецепт для предпросмотра",
-  "communityImageCountLabel": "{count} изображений",
-  "@communityImageCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityYourRating": "Ваша оценка:",
   "communityRateThis": "Оцените эту книгу рецептов:",
   "communityDownloadingImages": "Загрузка изображений... {current}/{total}",
@@ -3209,7 +1888,7 @@
       }
     }
   },
-  "communityStepCount": "{count} шагов",
+  "communityStepCount": "{count} {count, plural, one{шаг} few{шага} many{шагов} other{шага}}",
   "@communityStepCount": {
     "placeholders": {
       "count": {
@@ -3218,10 +1897,6 @@
     }
   },
   "communityNotes": "Заметки",
-  "communityStatPrep": "Подготовка",
-  "communityStatCook": "Готовка",
-  "communityStatTotal": "Итого",
-  "communityStatServings": "Порции",
   "communityStepDuration": "{minutes} мин",
   "@communityStepDuration": {
     "placeholders": {
@@ -3236,8 +1911,6 @@
   "communityEditTags": "Теги",
   "communityEditSuccess": "Публикация обновлена!",
   "communityEditFailed": "Не удалось обновить публикацию",
-  "communityNoRatingsYet": "Пока нет оценок",
-  "communityStatusPublished": "Опубликовано",
   "communityStatusUnderReview": "На проверке",
   "communityStatusRemoved": "Удалено",
   "communityUnderReview": "Эта книга рецептов проходит проверку нашей командой модерации.",
@@ -3256,15 +1929,7 @@
   "communityPublishPublishing": "Публикация в сообществе...",
   "communityPublishBackground": "Вы можете покинуть этот экран, публикация продолжается в фоновом режиме.",
   "communityPublishDone": "Опубликовано!",
-  "communityPublishImagesSkipped": "{count} изображений пропущено (отклонено модерацией)",
-  "@communityPublishImagesSkipped": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishRejected": "{count} отклонено модерацией",
+  "communityPublishRejected": "Не удалось загрузить {count} {count, plural, one{изображение} few{изображения} many{изображений} other{изображения}}",
   "@communityPublishRejected": {
     "placeholders": {
       "count": {
@@ -3272,7 +1937,6 @@
       }
     }
   },
-  "communityConfigurePublication": "Настройка публикации",
   "communityPublishTitle": "Название",
   "communityPublishTitleHint": "Название книги рецептов",
   "communityPublishDescription": "Описание",
@@ -3280,17 +1944,6 @@
   "communityPublishTags": "Теги",
   "communityPublishIncludeImages": "Включить изображения",
   "communityPublishIncludeImagesSubtitle": "Загрузить изображения рецептов вместе с книгой. Изображения проверяются на безопасность.",
-  "communityPublishSummary": "Сводка",
-  "communityPublishRecipesSummary": "{count} рецептов",
-  "@communityPublishRecipesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPublishImagesWillUpload": "Изображения будут загружены",
-  "communityPublishTextOnlyNoImages": "Только текст (без изображений)",
   "communityPublishTryAgain": "Попробовать снова",
   "communityPublishUploadInProgress": "Публикация... ({current}/{total} изображений)",
   "@communityPublishUploadInProgress": {
@@ -3303,7 +1956,6 @@
       }
     }
   },
-  "settingsKitchenBuddyEnabled": "Зарабатывайте монеты и наряжайте своего друга!",
   "kitchenBuddyTitle": "Кухонный друг",
   "kitchenBuddyCloset": "Гардероб",
   "kitchenBuddyShop": "Магазин",
@@ -3324,15 +1976,12 @@
   "kitchenBuddyNameLabel": "Имя друга",
   "kitchenBuddyNameHint": "Введите имя...",
   "kitchenBuddyCreate": "Создать друга",
-  "cloudSyncFreeTrial": "Попробуйте бесплатно 1 неделю",
   "settingsRestoreDefaults": "Восстановить стандартные рецепты",
   "settingsRestoreDefaultsSubtitle": "Снова добавить 10 стартовых рецептов",
   "settingsRestoreDefaultsConfirm": "Добавить 10 стартовых рецептов в вашу книгу? Существующие рецепты не изменятся.",
   "onboardingBlankConfirmTitle": "Начать с нуля?",
   "onboardingBlankConfirmBody": "Стартовые рецепты всегда можно добавить позже в настройках.",
   "onboardingBlankConfirmYes": "Да, начать с пустой",
-  "surpriseMeTitle": "Удиви меня!",
-  "surpriseMeSubtitle": "Что приготовить?",
   "hintNutritionCalculator": "Знаете ли вы? Нажмите на значок питания, чтобы автоматически рассчитать пищевую ценность любого рецепта.",
   "hintCookingScreen": "Попробуйте режим готовки! Нажмите «Готовить» на любом рецепте для пошаговых инструкций без рук.",
   "hintIngredientHeaders": "Совет: Введите строку, заканчивающуюся на ':', в ингредиентах, чтобы создать заголовок раздела.",
@@ -3413,12 +2062,11 @@
   },
   "faqAddHeadersStep1Desc": "Откройте рецепт и нажмите на значок редактирования.",
   "faqAddHeadersStep1Title": "Откройте редактор рецептов",
-  "faqAddHeadersStep2Desc": "Нажмите кнопку «Добавить заголовок», чтобы вставить заголовок раздела.",
+  "faqAddHeadersStep2Desc": "Нажмите «Раздел» под ингредиентами или «Добавить раздел» под шагами.",
   "faqAddHeadersStep2Title": "Добавьте заголовок",
   "faqAddHeadersStep3Desc": "Нажмите на три точки (⋮) рядом с заголовком для дополнительных параметров.",
   "faqAddHeadersStep3Title": "Откройте меню заголовка",
-  "faqAddHeadersStep4Desc": "Нажмите «Порядок сортировки» для изменения расположения. Перетащите значок ≡, чтобы переместить заголовки вверх или вниз.",
-  "faqAddHeadersStep4Tip": "Вы можете перетаскивать заголовки, удерживая значок ≡ (две линии) на левой стороне.",
+  "faqAddHeadersStep4Desc": "Перетащите значок ≡, чтобы переместить заголовок.",
   "faqAddHeadersStep4Title": "Измените порядок заголовков",
   "faqAddHeadersStep5Desc": "Нажмите кнопку сохранения, чтобы сохранить новые заголовки.",
   "faqAddHeadersStep5Title": "Сохраните изменения",
@@ -3444,14 +2092,12 @@
   "faqDeviceTransferAnswer": "Да! Используйте функцию «Перенос между устройствами» в Настройки > Данные > Перенос между устройствами. Сгенерируйте код на старом устройстве и введите его на новом. Все ваши рецепты, кулинарные книги и изображения будут перенесены.",
   "faqDeviceTransferSubtitle": "Перенос рецептов между телефонами и планшетами",
   "faqDeviceTransferTitle": "Можно ли импортировать с других устройств?",
-  "faqHeroSubtitle": "Найдите ответы и пошаговые руководства по основным функциям.",
-  "faqHeroTitle": "Часто задаваемые вопросы",
   "faqHowToGuides": "Пошаговые руководства",
   "faqImportFailedAnswer": "Импорт может не удаться по нескольким причинам:\n\n• Сайт может блокировать автоматический доступ. Попробуйте скопировать текст рецепта и использовать текстовый импорт.\n• Ссылка могла устареть или быть приватной. Убедитесь, что это публичная ссылка.\n• Некоторые сайты используют форматы, которые сложнее обработать. Попробуйте импорт через ИИ как альтернативу.\n• Проверьте подключение к интернету и попробуйте снова.",
   "faqImportFailedSubtitle": "Распространённые причины и решения",
   "faqImportFailedTitle": "Почему мой импорт не удался?",
   "faqSeeHowTo": "Смотреть руководство",
-  "faqStepsCount": "{count} шагов",
+  "faqStepsCount": "{count} {count, plural, one{шаг} few{шага} many{шагов} other{шага}}",
   "@faqStepsCount": {
     "placeholders": {
       "count": {
@@ -3466,7 +2112,7 @@
   "faqWhatAreSublinkedAnswer": "Связанные рецепты позволяют соединять связанные рецепты вместе. Например, рецепт пиццы «Маргарита» может ссылаться на ваш рецепт теста для пиццы. При просмотре основного рецепта вы можете нажать на связанный рецепт, чтобы сразу перейти к нему без поиска.",
   "faqWhatAreSublinkedSubtitle": "Соедините связанные рецепты вместе",
   "faqWhatAreSublinkedTitle": "Что такое связанные рецепты?",
-  "importGuideAiStep1Desc": "Перейдите на Главную, нажмите + чтобы добавить рецепт, выберите Импорт, затем нажмите кнопку ИИ.",
+  "importGuideAiStep1Desc": "Нажмите +, чтобы добавить рецепт, и выберите «ИИ (ChatGPT, Claude и др.)».",
   "importGuideAiStep1Title": "Откройте импорт через ИИ",
   "importGuideAiStep2Desc": "Нажмите кнопку копирования промпта. Затем откройте ваш любимый ИИ, ChatGPT, Claude, Gemini или любой другой, и вставьте промпт.",
   "importGuideAiStep2Title": "Скопируйте промпт",
@@ -3478,27 +2124,14 @@
   "importGuideAiStep5Title": "Предпросмотр и импорт",
   "importGuideAiSubtitle": "Генерируйте рецепты с помощью ИИ и импортируйте их мгновенно",
   "importGuideAiTitle": "ИИ (ChatGPT, Claude и др.)",
-  "importGuideCategoryAi": "Импорт через ИИ",
-  "importGuideTagNew": "Новое",
-  "settingsNotifManagePreferences": "Управление настройками уведомлений",
   "settingsNotifNewDownloads": "Новые загрузки",
   "settingsNotifNewDownloadsSubtitle": "Когда кто-то скачивает ваш опубликованный рецепт",
-  "settingsNotifRatingUpdates": "Обновления рейтинга",
-  "settingsNotifRatingUpdatesSubtitle": "Когда ваш опубликованный рецепт получает новую оценку",
-  "settingsNotifComments": "Комментарии",
-  "settingsNotifCommentsSubtitle": "Когда кто-то комментирует ваш рецепт",
-  "settingsNotifSyncNote": "Настройки уведомлений синхронизируются с вашей учётной записью.",
   "accountStoreFallback": "Магазин",
-  "appearanceCustomThemeRequiresPremium": "Пользовательская тема требует Premium",
   "appearancePremiumBadge": "Premium",
   "colorPickerHex": "Hex",
   "colorPickerSelect": "Выбрать",
   "colorPickerTitle": "Выберите цвет",
   "communityTagHint": "Добавить свой тег...",
-  "compareCloudStorage": "Облачное хранилище",
-  "compareCloudStorageBasic": "Базовое",
-  "compareCloudStorageExtended": "Расширенное",
-  "compareCloudStorageStandard": "Стандартное",
   "customThemeAccent": "Акцент",
   "customThemeAccentDesc": "FAB, переключатели, вторичные акценты",
   "customThemeBackground": "Фон",
@@ -3508,14 +2141,6 @@
   "customThemePrimaryDesc": "Кнопки, акценты, панель приложения",
   "customThemeStartFromPreset": "Начать с пресета",
   "customThemeTitle": "Пользовательская тема",
-  "drawerProTier": "Pro, {tier}",
-  "@drawerProTier": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
   "nutrientCal": "ккал",
   "nutrientSugar": "Сахар",
   "nutritionEstimated": "Ориентировочные значения",
@@ -3534,7 +2159,7 @@
   "nutritionTipMatch": "Нажмите на ингредиент, чтобы изменить соответствие USDA",
   "nutritionTipSaved": "Ваши исправления сохраняются для будущих рецептов",
   "nutritionTipSpecific": "Выбирайте конкретные виды (напр., «мука пшеничная» вместо просто «мука»)",
-  "scanLittleTextImage": "Обнаружено очень мало текста ({count} символов). Попробуйте сделать более чёткое фото при лучшем освещении или воспользуйтесь вставкой текста.",
+  "scanLittleTextImage": "Обнаружено очень мало текста ({count} {count, plural, one{символ} few{символа} many{символов} other{символа}}). Попробуйте сделать более чёткое фото при лучшем освещении или воспользуйтесь вставкой текста.",
   "@scanLittleTextImage": {
     "placeholders": {
       "count": {
@@ -3542,7 +2167,7 @@
       }
     }
   },
-  "scanLittleTextPdf": "В PDF обнаружено очень мало текста ({count} символов). Скан может быть слишком размытым. Попробуйте PDF лучшего качества или вставку текста.",
+  "scanLittleTextPdf": "В PDF обнаружено очень мало текста ({count} {count, plural, one{символ} few{символа} many{символов} other{символа}}). Скан может быть слишком размытым. Попробуйте PDF лучшего качества или вставку текста.",
   "@scanLittleTextPdf": {
     "placeholders": {
       "count": {
@@ -3566,107 +2191,19 @@
   "scanSelectPages": "Выбрать несколько страниц",
   "settingsExportNone": "Ничего не выбрано",
   "settingsExportPartial": "Частичная резервная копия",
-  "settingsManageSection": "Управление",
   "settingsSystemLanguage": "Системный",
-  "settingsUserFallback": "Пользователь",
-  "shareAddFamilyMembers": "Добавить членов семьи",
   "shareCreateFailed": "Не удалось создать ссылку",
-  "shareFamilyCreateJoin": "Создайте семью или присоединитесь к ней для совместного доступа",
-  "shareFamilySetupInSettings": "Создайте семью или присоединитесь в Настройки → Семейный доступ",
-  "shareFamilyShare": "Семейный доступ",
   "shareFamilySignIn": "Войдите для использования семейного доступа",
-  "shareFamilySyncSubtitle": "Синхронизация в реальном времени, Права для каждого участника",
-  "shareFamilyUpgradeMessage": "Перейдите на Cloud Sync, чтобы делиться книгами рецептов и списками с семьёй в реальном времени.",
   "shareGenerateLink": "Создать ссылку",
   "shareLinkCopied": "Ссылка скопирована!",
-  "shareLinkExpiresIn": "Истекает через {hours} ч",
-  "@shareLinkExpiresIn": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "shareNoFamilyMembers": "Нет других членов семьи для совместного доступа",
-  "shareOneTimeLink": "Одноразовая ссылка",
-  "shareOneTimeLinkSubtitle": "Бесплатно • Действует 24 ч • Только просмотр/скачивание",
-  "sharePermAddItems": "Может добавлять элементы, редактировать свои",
-  "sharePermAddOnly": "Только добавление",
-  "sharePermAddRecipes": "Может добавлять новые рецепты",
-  "sharePermEditItems": "Может редактировать и удалять элементы",
-  "sharePermEditRecipes": "Может редактировать любой рецепт",
-  "sharePermFullAccess": "Полный доступ",
-  "sharePermFullEdit": "Полное редактирование",
-  "sharePermReadOnly": "Только чтение",
-  "sharePermViewItems": "Может просматривать элементы",
-  "sharePermViewRecipes": "Может просматривать рецепты",
-  "shareRevoke": "Отозвать",
-  "shareRevoked": "Совместный доступ отозван",
-  "shareShareFailed": "Не удалось поделиться",
-  "shareSharedWith": "Доступ открыт для",
-  "shareSharedWithMember": "Доступ открыт для {name}",
-  "@shareSharedWithMember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "shareShoppingList": "Поделиться списком покупок",
   "shareSignInRequired": "Войдите для создания ссылок общего доступа",
   "shareUnknownMember": "Неизвестный",
   "shareUpgrade": "Обновить",
-  "shareWith": "Поделиться с",
-  "subscriptionCancelledUntil": "Отменена: доступ до {date}",
-  "@subscriptionCancelledUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionLifetime": "Пожизненная: без срока действия",
-  "subscriptionManage": "Управление подпиской",
-  "subscriptionNoPurchases": "Предыдущие покупки не найдены.",
-  "subscriptionPlan": "Тариф",
-  "subscriptionProBadge": "PRO",
-  "subscriptionRenews": "Продление",
-  "subscriptionRestoreFailed": "Ошибка восстановления: {error}",
-  "@subscriptionRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRestorePurchases": "Восстановить покупки",
-  "subscriptionRestored": "Покупки успешно восстановлены!",
-  "subscriptionTitle": "Подписка",
-  "subscriptionUnknownDate": "Неизвестно",
-  "subscriptionUnlockFeatures": "Откройте облачную синхронизацию, умный импорт и многое другое.",
-  "subscriptionUpgradeToPro": "Перейти на Pro",
-  "subscriptionUpgradeToUnlock": "Перейдите на Pro для разблокировки",
-  "subscriptionViewPlans": "Посмотреть тарифы",
   "substitutionsAll": "Все",
-  "substitutionsCount": "{count} заменителей • {category}",
-  "@substitutionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
   "tagPickerExampleHint": "напр., Романтический ужин",
   "tagPickerLoadDefaults": "Загрузить стандартные теги",
   "tagPickerOrganize": "Теги помогают организовать ваши рецепты",
-  "tierCloudSyncFamilyName": "Cloud Sync Семья",
-  "tierCloudSyncName": "Cloud Sync",
-  "tierCreator": "Создатель",
-  "tierCreatorName": "Создатель",
-  "tierFamily": "Семейный",
   "tierFreeName": "Бесплатный",
   "tierPremiumName": "Премиум",
   "customThemeLightMode": "Светлый",
@@ -3689,17 +2226,15 @@
       }
     }
   },
-  "accountDisplayNameHint": "Отображаемое имя",
   "accountFailedToUploadImage": "Не удалось загрузить изображение",
   "accountProfilePictureUpdateFailed": "Не удалось обновить фото профиля",
   "accountProfilePictureUpdated": "Фото профиля обновлено",
   "accountProfileUpdateFailed": "Не удалось обновить профиль",
   "accountProfileUpdated": "Профиль обновлён",
   "accountReportDismissed": "Жалоба на аккаунт отклонена",
-  "accountReportsResolved": "Жалоба на аккаунт решена",
   "adminAllClear": "Всё чисто!",
   "adminApprove": "Одобрить",
-  "adminByPublisher": "{name}, {count} рецептов",
+  "adminByPublisher": "{name}, {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
   "adminContentRemovedResolved": "Контент удалён, жалоба решена",
   "adminDismissFlag": "Отклонить флаг",
   "adminDismissReport": "Отклонить жалобу",
@@ -3732,8 +2267,6 @@
   "bulkCopyLabel": "Копировать",
   "bulkDeleteLabel": "Удалить",
   "bulkMoveLabel": "Переместить",
-  "bulkPinned": "Закреплено",
-  "cannotFollowSelf": "Нельзя подписаться на себя",
   "cannotReportSelf": "Нельзя пожаловаться на себя",
   "chooseFromLibrary": "Выбрать из библиотеки",
   "cloudSyncEnabled": "Облачная синхронизация включена",
@@ -3743,16 +2276,13 @@
   "communityBrowseCookbooks": "Кулинарные книги",
   "communityBrowseRecipes": "Рецепты",
   "communityCancelUpload": "Отменить загрузку",
-  "communityCancelling": "Отмена...",
   "communityCannotRateOwnCookbook": "Нельзя оценить свою кулинарную книгу",
   "communityCannotReportOwn": "Нельзя пожаловаться на свою публикацию",
   "communityChooseCookbook": "Выбрать кулинарную книгу",
-  "communityConfirm": "Подтвердить",
   "communityCookbookUpdated": "Кулинарная книга обновлена",
   "communityCreateCookbookFirst": "Сначала создай кулинарную книгу",
   "communityCreateCookbookFirstToSave": "Сначала создай кулинарную книгу, чтобы сохранять рецепты",
   "communityDeselectAllRecipes": "Снять выделение",
-  "communityDownloadRecipes": "Скачать {count} рецептов",
   "communityDownloadingCookbook": "Скачивание кулинарной книги...",
   "communityEditCookbook": "Редактировать кулинарную книгу",
   "communityEditDescriptionLabel": "Описание",
@@ -3760,20 +2290,14 @@
   "communityEditTitle": "Название",
   "communityEditTooltip": "Редактировать",
   "communityExistingCookbook": "Существующая кулинарная книга",
-  "communityFailedToSave": "Не удалось сохранить: {error}",
   "communityFailedToSaveRating": "Не удалось сохранить оценку. Попробуй ещё раз.",
   "communityFailedToUpdate": "Не удалось обновить",
-  "communityFromCookbook": "из {name}",
-  "communityIngredientsCount": "{count} ингредиентов",
   "communityNewCookbook": "Новая кулинарная книга",
   "communityNoCookbooksYetCreate": "Пока нет кулинарных книг",
   "communityNoCookbooksYetSaveNew": "Пока нет кулинарных книг. Рецепты будут сохранены в новую книгу.",
   "communityNoRecipesYet": "Пока нет рецептов сообщества",
   "communityNoTagsFound": "Теги по запросу \"{query}\" не найдены",
-  "communityNotCurrentlyRated": "Пока без оценки",
-  "communityPartialDownloadSuccess": "{count} рецептов сохранено из \"{title}\"",
-  "communityPublishAnotherCookbook": "+ Опубликовать ещё одну книгу",
-  "communityPublishInProgress": "Публикация уже идёт, сначала отмени загрузку",
+  "communityPartialDownloadSuccess": "{count, plural, one{Сохранён} few{Сохранено} many{Сохранено} other{Сохранено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}} из \"{title}\"",
   "communityPublishToShare": "Опубликуй кулинарную книгу, чтобы поделиться рецептами со всеми!",
   "communityPublishingFailed": "Публикация не удалась",
   "communityRecipeSaved": "\"{title}\" сохранён!",
@@ -3783,21 +2307,12 @@
   "communitySaveRecipeCount": "Сохранить {count} рецептов",
   "communitySaveRecipeTo": "Сохранить \"{title}\" в...",
   "communitySaveTo": "Сохранить в:",
-  "communitySaveToMyCookbooks": "Сохранить в мои кулинарные книги",
   "communitySavingRecipe": "Сохранение рецепта...",
   "communitySavingRecipes": "Сохранение рецептов...",
   "communitySearchTags": "Поиск тегов...",
   "communitySection": "Сообщество",
   "communitySelectAllRecipes": "Выбрать все",
-  "communitySelectIndividualRecipes": "Выбрать отдельные рецепты",
-  "communitySelectedOfTotal": "Выбрано {selected} из {total}",
-  "communityShareMoreWithCommunity": "Поделись ещё с сообществом",
-  "communityStatDownloads": "скачиваний",
-  "communityStatRating": "рейтинг",
-  "communityStatRecipes": "рецептов",
   "communitySubRecipe": "Подрецепт",
-  "communityTagsSummary": "{count} тегов",
-  "communityTrending": "ПОПУЛЯРНОЕ",
   "communityTryDifferentSearch": "Попробуй другой запрос или сбрось фильтры",
   "communityUnknownError": "Неизвестная ошибка",
   "communityUnpublishDialogMessage": "Книга будет удалена из сообщества. Твои рецепты не пострадают.",
@@ -3805,9 +2320,6 @@
   "communityUploadCancelled": "Загрузка отменена",
   "communityUploading": "Загрузка...",
   "communityViewCookbook": "Посмотреть кулинарную книгу",
-  "communityWithImages": "{size} с изображениями",
-  "cookbooksError": "Ошибка: {error}",
-  "cookbooksPublishFailed": "Публикация не удалась",
   "cookbooksShareFromApp": "Поделиться из Recipe Spellbook",
   "copyToCookbook": "Копировать в кулинарную книгу",
   "cravingAdjustFilters": "Настроить фильтры",
@@ -3840,7 +2352,7 @@
   "cravingCookThis": "Приготовить этот рецепт",
   "cravingCountSelected": "Выбрано: {count}",
   "cravingFindRecipes": "Найти рецепты",
-  "cravingFoundRecipes": "Найдено {count} рецептов под твоё настроение",
+  "cravingFoundRecipes": "{count, plural, one{Найден} few{Найдено} many{Найдено} other{Найдено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}} под твоё настроение",
   "cravingMoodFilling": "Сытное",
   "cravingMoodHint": "Мы найдём что-то, что тебе понравится",
   "cravingMoodLight": "Лёгкое",
@@ -3868,13 +2380,6 @@
   "creatorMemberSince": "Участник с {date}",
   "creatorNoCookbooksYet": "Пока нет опубликованных кулинарных книг",
   "creatorNotFound": "Автор не найден",
-  "creatorPublishedCookbooks": "Опубликованные кулинарные книги",
-  "creatorRecipesCount": "{count} рецептов",
-  "creatorStatAvgRating": "Средний рейтинг",
-  "creatorStatCookbooks": "Кулинарные книги",
-  "creatorStatDownloads": "Скачивания",
-  "creatorStatRecipes": "Рецепты",
-  "dangerZoneSection": "ОПАСНАЯ ЗОНА",
   "deleteAccountTitle": "Удалить аккаунт навсегда?",
   "deleteAccountWarning": "Будет удалено:\n· Все сохранённые рецепты\n· Все кулинарные книги\n· Публикации в сообществе\n· Все данные аккаунта\n\nЭто нельзя отменить.",
   "deleteForever": "Удалить навсегда",
@@ -3883,19 +2388,13 @@
   "editDisplayName": "Изменить отображаемое имя",
   "exportAdvanced": "Расширенные параметры",
   "exportCurrentCookbookSubtitle": "JSON-файл только текущей кулинарной книги",
-  "exportFullZip": "Полная резервная копия (ZIP)",
-  "exportFullZipSubtitle": "Все данные + изображения в портативном архиве",
   "exportJsonCustom": "Пользовательский экспорт JSON",
-  "familyActive": "Семейный: активен",
   "follow": "Подписаться",
   "followers": "Подписчики",
   "following": "Подписки",
   "followingLabel": "Подписки",
   "hintCookbookSwitcher": "Нажми на название кулинарной книги вверху, чтобы переключиться!",
-  "homeScreenNewCookbook": "Новая кулинарная книга",
-  "homeScreenSwitchCookbook": "Сменить кулинарную книгу",
   "importFromFileSubtitle": "Поддерживает файлы .json и .zip",
-  "importIssues": "Проблемы импорта",
   "integrationsSection": "ИНТЕГРАЦИИ",
   "linkAvailable": "{count} доступно",
   "linkCopyToCookbookNote": "Рецепты из других книг будут скопированы в эту книгу при связывании.",
@@ -3906,29 +2405,17 @@
   "linkSearchRecipes": "Поиск рецептов...",
   "linkWillBeCopied": "Будет скопировано в эту книгу",
   "localNoCloudWarning": "У тебя нет Cloud Sync, поэтому нет резервной копии для восстановления",
-  "menuDrawerApp": "Приложение",
-  "menuDrawerCommunity": "СООБЩЕСТВО",
   "menuDrawerCouldNotOpenEmail": "Не удалось открыть почтовый клиент",
-  "menuDrawerCouldNotOpenEmailError": "Не удалось открыть почту: {error}",
-  "menuDrawerCouldNotOpenLink": "Не удалось открыть ссылку: {error}",
   "menuDrawerCouldNotOpenUrl": "Не удалось открыть {url}",
   "menuDrawerDownloads": "скачиваний",
   "menuDrawerGuest": "Гость",
-  "menuDrawerImportSubtitle": "Из URL, фото или файла",
-  "menuDrawerOrganize": "Организуй свои коллекции рецептов",
-  "menuDrawerPublishToBuildStats": "Опубликуй кулинарную книгу, чтобы начать собирать статистику",
-  "menuDrawerRating": "рейтинг",
-  "menuDrawerRecipesUploaded": "рецептов\nзагружено",
-  "menuDrawerSettingsSubtitle": "Тема, язык и настройки",
-  "menuDrawerTransferSubtitle": "Перенос рецептов между устройствами",
-  "menuDrawerYourStuff": "Твоё",
-  "mergeCookbooksButton": "Объединить {count} книг",
+  "mergeCookbooksButton": "Объединить {count} {count, plural, one{книгу} few{книги} many{книг} other{книги}}",
   "mergeCookbooksCancel": "Отмена",
-  "mergeCookbooksCreated": "Создана \"{name}\" с {count} рецептами",
+  "mergeCookbooksCreated": "Создана \"{name}\" с {count} {count, plural, one{рецептом} few{рецептами} many{рецептами} other{рецепта}}",
   "mergeCookbooksDefaultName": "Объединённая книга",
   "mergeCookbooksFailed": "Объединение не удалось: {error}",
   "mergeCookbooksMenu": "Объединить книги",
-  "mergeCookbooksMerging": "Объединение {count} рецептов...",
+  "mergeCookbooksMerging": "Объединение {count} {count, plural, one{рецепта} few{рецептов} many{рецептов} other{рецепта}}...",
   "mergeCookbooksNameLabel": "Название новой книги",
   "mergeCookbooksNeedTwo": "Для объединения нужно минимум 2 книги",
   "mergeCookbooksNoRecipes": "Нет рецептов для объединения",
@@ -3937,78 +2424,32 @@
   "nameContainsUnsupported": "Имя содержит неподдерживаемые символы",
   "nameCooldownMessage": "Ты сможешь сменить имя снова {date}",
   "nameTooShort": "Имя должно быть не менее 2 символов",
-  "oneTimePurchaseDesc": "Разовая покупка, навсегда, без подписки",
   "paywallCheckoutOpened": "Заверши покупку в только что открывшемся окне браузера.",
-  "paywallCloudSync": "Облачная синхронизация",
-  "paywallCompareCloudSync": "Облачная синхронизация",
-  "paywallCompareFamilySharing": "Семейный доступ",
-  "paywallCompareFree": "Бесплатно",
-  "paywallCompareUnlimitedRecipes": "Неограниченное количество рецептов",
-  "paywallCompleteMessage": "После завершения покупки нажми \"Обновить\" ниже, чтобы активировать.",
   "paywallCompleteYourPurchase": "Заверши покупку",
-  "paywallFamilyFeature1": "Всё из Премиум",
-  "paywallFamilyFeature2": "Синхронизация для семьи до 30 человек",
-  "paywallFamilyFeature3": "Общие кулинарные книги и списки покупок",
-  "paywallFamilyLabel": "Семейный",
-  "paywallFamilySharing": "Семейный доступ",
-  "paywallFamilyTitle": "Семейный",
   "paywallFeatureAutoBackups": "Автоматические резервные копии",
   "paywallFeatureCloudSync": "Облачная синхронизация между устройствами",
-  "paywallFeatureEverythingPremium": "Всё из Премиум",
   "paywallFeatureFamilySync": "Синхронизация для семьи до 30 человек",
-  "paywallFeatureSharedCookbooks": "Общие кулинарные книги и списки покупок",
-  "paywallFeatureStepPhotos": "Пошаговые фото",
-  "paywallFreeLabel": "Бесплатно",
   "paywallGetPlan": "Выбрать {planName}: {planPrice}",
   "paywallPlanFamily": "Семейный",
   "paywallPlanPremium": "Премиум",
-  "paywallPremiumFeature1": "Облачная синхронизация на всех устройствах",
-  "paywallPremiumFeature2": "Пошаговые фото",
-  "paywallPremiumFeature3": "Автоматические резервные копии",
-  "paywallPremiumLabel": "Премиум",
-  "paywallPremiumTitle": "Премиум",
-  "paywallPriceAnchor": "Большинство приложений с рецептами берут $5-10/мес. Это не тот случай.",
-  "paywallPricePremium": "$6.99",
   "paywallPrivacyPolicy": "Политика конфиденциальности",
   "paywallPurchaseNotDetected": "Покупка пока не обнаружена. Попробуй обновить ещё раз.",
   "paywallPurchaseSuccess": "Покупка прошла успешно!",
   "paywallRefresh": "Обновить",
-  "paywallRestorePurchases": "Восстановить покупки",
-  "paywallSublineFamily": "разовая, для 30 человек",
-  "paywallSublinePremium": "разовая, навсегда",
-  "paywallSubtitle": "Твои рецепты на каждом устройстве.\nНавсегда.",
   "paywallTerms": "Условия",
-  "paywallTrustLine": "Плати один раз, пользуйся всегда.",
-  "paywallUnlimitedRecipes": "Неограниченное количество рецептов",
-  "paywallUpgradeTitle": "Улучшить Recipe Spellbook",
   "paywallWebComingSoon": "Покупки через веб скоро",
   "paywallWebComingSoonDesc": "Покупки через веб скоро будут доступны. Пока используй мобильное приложение.",
-  "paywallWebMessage": "А пока обнови через Android или iOS, и синхронизация заработает везде.",
-  "paywallYoureAllSet": "Всё готово!",
   "pendingAccountReports": "Жалобы на аккаунты",
   "plannerMoreOptions": "Ещё",
   "plannerNextWeek": "Следующая неделя",
-  "plannerPreviousWeek": "Предыдущая неделя",
-  "premiumActive": "Премиум: активен",
-  "publishCookbookToStart": "Опубликуй кулинарную книгу, чтобы начать собирать статистику",
   "recipeListCopyToCookbook": "Копировать в книгу",
-  "recipeListCopyingRecipes": "Копирование {count} рецептов...",
-  "recipeListCreateAnotherFirst": "Сначала создай другую кулинарную книгу",
+  "recipeListCopyingRecipes": "Копирование {count} {count, plural, one{рецепта} few{рецептов} many{рецептов} other{рецепта}}...",
   "recipeListCreateCookbookFirst": "Сначала создай другую кулинарную книгу",
-  "recipeListDeselectAll": "Снять выделение",
   "recipeListMoveToCookbook": "Переместить в книгу",
-  "recipeListMovingRecipes": "Перемещение {count} рецептов...",
+  "recipeListMovingRecipes": "Перемещение {count} {count, plural, one{рецепта} few{рецептов} many{рецептов} other{рецепта}}...",
   "recipeListPinned": "Закреплено",
-  "recipeListRecipesCopied": "{count} рецептов скопировано",
-  "recipeListRecipesMoved": "{count} рецептов перемещено",
-  "recipeListSelectAll": "Выбрать все",
-  "recipeListSizeLarge": "Крупный",
-  "recipeListSizeMedium": "Средний",
-  "recipeListSizeSmall": "Мелкий",
-  "recipeListSortNewest": "Новые",
-  "recipeListSortOldest": "Старые",
-  "recipeListSortQuickest": "Быстрые",
-  "recipeListSortRating": "По рейтингу",
+  "recipeListRecipesCopied": "{count, plural, one{Скопирован} few{Скопировано} many{Скопировано} other{Скопировано}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
+  "recipeListRecipesMoved": "{count, plural, one{Перемещён} few{Перемещено} many{Перемещено} other{Перемещено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
   "removePhoto": "Удалить фото",
   "reportAccount": "Пожаловаться на аккаунт",
   "reportAccountTitle": "Почему ты жалуешься на этот аккаунт?",
@@ -4023,12 +2464,11 @@
   "shareViewerExpired": "Срок действия этой ссылки истёк",
   "shareViewerExpiredLabel": "Истекло",
   "shareViewerExpires": "Истекает: {date}",
-  "shareViewerFailed": "Не удалось загрузить общие рецепты",
   "shareViewerGoHome": "На главную",
   "shareViewerHoursRemaining": "Осталось {hours} ч",
   "shareViewerMinutesRemaining": "Осталось {minutes} мин",
   "shareViewerNoConnection": "Нет подключения к интернету",
-  "shareViewerRecipeCount": "{count} рецептов",
+  "shareViewerRecipeCount": "{count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
   "shareViewerSharedBy": "Поделился: {name}",
   "shareViewerSharedRecipe": "Общий рецепт",
   "shareViewerUntitled": "Рецепт без названия",
@@ -4040,59 +2480,45 @@
   "sortQuickest": "Быстрые",
   "sortRating": "По рейтингу",
   "sortZToA": "От Я до А",
-  "submitReport": "Отправить жалобу",
-  "subscriptionSection": "Подписка",
-  "trashBulkDeleteConfirm": "Навсегда удалить {count} рецептов? Это нельзя отменить.",
-  "trashBulkDeleted": "{count} рецептов удалено",
-  "trashBulkRestored": "{count} рецептов восстановлено",
+  "trashBulkDeleteConfirm": "Навсегда удалить {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}? Это нельзя отменить.",
+  "trashBulkDeleted": "{count, plural, one{Удалён} few{Удалено} many{Удалено} other{Удалено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
+  "trashBulkRestored": "{count, plural, one{Восстановлен} few{Восстановлено} many{Восстановлено} other{Восстановлено}} {count} {count, plural, one{рецепт} few{рецепта} many{рецептов} other{рецепта}}",
   "trashDeletingAllRecipes": "Удаление рецептов...",
-  "trashDeletingCount": "Удаление {count} рецептов...",
-  "trashDeletingRecipes": "Удаление {count} рецептов...",
-  "trashPermanentlyDeleteConfirm": "Навсегда удалить {count} рецептов? Это нельзя отменить.",
+  "trashDeletingCount": "Удаление {count} {count, plural, one{рецепта} few{рецептов} many{рецептов} other{рецепта}}...",
   "trashSelectedCount": "Выбрано: {count}",
-  "typeDeleteToConfirmAccount": "Введи DELETE для подтверждения:",
-  "unfollow": "Отписаться",
-  "unlockPremium": "Разблокировать Премиум",
-  "viewPlansPrice": "Тарифы: $6.99",
+  "typeDeleteToConfirmAccount": "Введи УДАЛИТЬ для подтверждения:",
   "viewSizeLarge": "Крупный",
   "viewSizeMedium": "Средний",
   "viewSizeSmall": "Мелкий",
-  "yourForever": "навсегда",
   "subRecipeSheetCopyTitle": "Скопировать с суб-рецептами?",
   "subRecipeSheetMoveTitle": "Переместить с суб-рецептами?",
   "subRecipeSheetDeleteTitle": "Удалить рецепт и суб-рецепты?",
   "subRecipeSheetPublishTitle": "Опубликовать с суб-рецептами?",
   "subRecipeSheetDownloadTitle": "Скачать с суб-рецептами?",
-  "subRecipeSheetSubtitle": "{count, plural, =1{Этот рецепт ссылается на 1 суб-рецепт} few{Этот рецепт ссылается на {count} суб-рецепта} many{Этот рецепт ссылается на {count} суб-рецептов} other{Этот рецепт ссылается на {count} суб-рецепта}}. Снимите отметку с тех, которые не нужно включать.",
-  "subRecipeUsedInOthers": "Используется в {count, plural, =1{1 другом рецепте} few{{count} других рецептах} many{{count} других рецептах} other{{count} других рецептах}}",
+  "subRecipeSheetSubtitle": "{count, plural, =1{Этот рецепт ссылается на {count} суб-рецепт} few{Этот рецепт ссылается на {count} суб-рецепта} many{Этот рецепт ссылается на {count} суб-рецептов} other{Этот рецепт ссылается на {count} суб-рецепта}}. Снимите отметку с тех, которые не нужно включать.",
+  "subRecipeUsedInOthers": "Используется в {count, plural, =1{{count} другом рецепте} few{{count} других рецептах} many{{count} других рецептах} other{{count} других рецептах}}",
   "subRecipeUsedNowhere": "Не используется в других рецептах",
-  "autoLinkedSubRecipes": "{count, plural, =1{автоматически связан 1 суб-рецепт} few{автоматически связано {count} суб-рецепта} many{автоматически связано {count} суб-рецептов} other{автоматически связано {count} суб-рецепта}}",
+  "autoLinkedSubRecipes": "{count, plural, =1{автоматически связан {count} суб-рецепт} few{автоматически связано {count} суб-рецепта} many{автоматически связано {count} суб-рецептов} other{автоматически связано {count} суб-рецепта}}",
   "importNearDuplicateExisting": "Похожий уже есть",
   "importNearDuplicateInternal": "Похожий в наборе",
   "backupReminderTitle": "Облачная синхронизация выключена",
-  "backupReminderDaysAgo": "{count, plural, =1{Последняя резервная копия была 1 день назад} few{Последняя резервная копия была {count} дня назад} many{Последняя резервная копия была {count} дней назад} other{Последняя резервная копия была {count} дня назад}}",
+  "backupReminderDaysAgo": "{count, plural, =1{Последняя резервная копия была {count} день назад} few{Последняя резервная копия была {count} дня назад} many{Последняя резервная копия была {count} дней назад} other{Последняя резервная копия была {count} дня назад}}",
   "backupReminderNever": "Войдите, чтобы синхронизировать рецепты, или сделайте резервную копию вручную.",
   "backupReminderAction": "Войти",
   "backupReminderSnooze": "Напомнить позже",
   "communityDownloadIncludeSubRecipesTitle": "Включить связанные суб-рецепты?",
-  "communityDownloadIncludeSubRecipesBody": "{count, plural, =1{Выбранные рецепты ссылаются на 1 суб-рецепт. Включить его, чтобы ссылка не сломалась?} few{Выбранные рецепты ссылаются на {count} суб-рецепта. Включить их, чтобы ссылки не сломались?} many{Выбранные рецепты ссылаются на {count} суб-рецептов. Включить их, чтобы ссылки не сломались?} other{Выбранные рецепты ссылаются на {count} суб-рецепта. Включить их, чтобы ссылки не сломались?}}",
+  "communityDownloadIncludeSubRecipesBody": "{count, plural, =1{Выбранные рецепты ссылаются на {count} суб-рецепт. Включить его, чтобы ссылка не сломалась?} few{Выбранные рецепты ссылаются на {count} суб-рецепта. Включить их, чтобы ссылки не сломались?} many{Выбранные рецепты ссылаются на {count} суб-рецептов. Включить их, чтобы ссылки не сломались?} other{Выбранные рецепты ссылаются на {count} суб-рецепта. Включить их, чтобы ссылки не сломались?}}",
   "communityDownloadIncludeSubRecipes": "Включить суб-рецепты",
   "communityDownloadSkipSubRecipes": "Пропустить их",
   "actionMove": "Переместить",
   "communityDownload": "Скачать",
-  "editAsText": "Править как текст",
   "editAsList": "Править как список",
   "stepsBulkEditHint": "Разделяйте каждый шаг пустой строкой",
-  "stepsBulkEditImagesWarning": "Некоторые фото шагов могут быть потеряны, если изменить число шагов.",
   "publishToCommunity": "Опубликовать в сообществе",
   "publishSingleRecipeTitle": "Опубликовать рецепт",
-  "publishSingleRecipeBody": "Поделитесь этим рецептом в ленте сообщества. Обновления не синхронизируются, поэтому опубликуйте заново, чтобы отправить изменения.",
-  "publishSingleRecipeAction": "Опубликовать",
-  "publishSingleRecipeSuccess": "Опубликовано!",
   "creatorsYouFollow": "Авторы, на которых вы подписаны",
-  "noCreatorsYouFollow": "Подпишитесь на авторов, чтобы видеть здесь их новые публикации.",
   "shoppingAlsoAddToMealPlan": "Также добавить в план питания",
-  "shoppingMealPlanAddedCount": "{count, plural, =1{Добавлен 1 рецепт в план питания} few{Добавлено {count} рецепта в план питания} many{Добавлено {count} рецептов в план питания} other{Добавлено {count} рецепта в план питания}}",
+  "shoppingMealPlanAddedCount": "{count, plural, =1{Добавлен {count} рецепт в план питания} few{Добавлено {count} рецепта в план питания} many{Добавлено {count} рецептов в план питания} other{Добавлено {count} рецепта в план питания}}",
   "communityICookedThis": "Я это готовил(а)",
   "communityICookedThisActive": "Приготовлено",
   "communitySignInToMarkCooked": "Войдите, чтобы отмечать приготовленные рецепты и добавлять их в счётчик.",
@@ -4101,10 +2527,8 @@
   "communityRepublishRecipesAction": "Обновить",
   "communityRepublishSuccess": "Опубликованная версия обновлена",
   "shoppingItemRemoved": "Позиция удалена",
-  "shoppingItemsRemoved": "{count, plural, =1{Удалена 1 позиция} few{Удалено {count} позиции} many{Удалено {count} позиций} other{Удалено {count} позиции}}",
-  "publicationUnpublished": "Снято с публикации",
+  "shoppingItemsRemoved": "{count, plural, =1{Удалена {count} позиция} few{Удалено {count} позиции} many{Удалено {count} позиций} other{Удалено {count} позиции}}",
   "cookModeVoiceTitle": "Голосовое управление",
-  "cookModeVoiceListening": "Слушаю… скажите «next», «back», «pause» или «set timer»",
   "cookModeVoiceUnavailable": "Голосовое управление недоступно на этом устройстве",
   "communityRepublishSourceMissing": "Не удалось найти исходный рецепт на этом устройстве. Опубликуйте его снова из рецепта, чтобы поделиться обновлённой версией.",
   "importNothingSaved": "Импорт не удался: ничего не сохранено. Попробуйте ещё раз.",
@@ -4129,8 +2553,6 @@
   "communityPublishSingleRecipeOptionSub": "Поделитесь одним рецептом, кулинарная книга не нужна",
   "communityPickRecipeToPublish": "Выберите рецепт для публикации",
   "communitySearchYourRecipes": "Поиск по вашим рецептам…",
-  "chartCompactDonut": "Компактно",
-  "nutritionPaletteTitle": "Цветовая палитра",
   "paletteClassic": "Классическая",
   "paletteWarm": "Тёплая",
   "paletteCool": "Холодная",
@@ -4164,7 +2586,6 @@
   "importNoRecipeInText": "В этом тексте рецепт не найден. Нужны ингредиенты или шаги.",
   "importNoRecipeInFile": "В этом файле рецепт не найден.",
   "importFileUnreadable": "Не удалось прочитать этот файл.",
-  "importPdfMobileOnly": "PDF можно прочитать только в мобильном приложении. На этом устройстве скопируйте текст рецепта и вставьте его как текст.",
   "importPdfScanMobileOnly": "Этот PDF - скан (изображения страниц), его может прочитать только мобильное приложение. На этом устройстве скопируйте текст рецепта и используйте «Вставить текст».",
   "importPhotoMobileOnly": "Фото можно прочитать только в мобильном приложении.",
   "scanProductNoRecipe": "У этого продукта нет ингредиентов или пищевой ценности, чтобы сохранить его как рецепт.",
@@ -4175,16 +2596,16 @@
   "importDuplicateCheckFailed": "не удалось проверить дубликаты",
   "scanProductFrom": "Отсканированный продукт {brand}",
   "scanProductNoName": "У этого продукта нет названия для списка покупок.",
-  "communityUsedInRecipes": "{count, plural, =1{Используется в 1 рецепте} other{Используется в {count} рецептах}}",
-  "communityPhotosNotDownloaded": "{count, plural, =1{Не удалось скачать 1 фото} other{Не удалось скачать фото: {count}}}",
+  "communityUsedInRecipes": "{count, plural, =1{Используется в {count} рецепте} other{Используется в {count} рецептах}}",
+  "communityPhotosNotDownloaded": "{count, plural, =1{Не удалось скачать {count} фото} other{Не удалось скачать фото: {count}}}",
   "communityRecipesSelected": "Выбрано {selected} из {total}",
   "communityPublishUnderReview": "Ваша публикация на проверке. Она станет видна после одобрения.",
   "communityTagsSelected": "Выбрано тегов: {count}/{max}",
-  "communityPublishPhotosRejected": "{count, plural, =1{1 фото не прошло модерацию и не вошло в:} other{Фото, не прошедшие модерацию ({count}), не вошли в:}}",
+  "communityPublishPhotosRejected": "{count, plural, =1{{count} фото не прошло модерацию и не вошло в:} other{Фото, не прошедшие модерацию ({count}), не вошли в:}}",
   "communityPublishPhotosFailedTitle": "Не все фото загрузились",
   "communityPublishPhotosFailedBody": "Ничего не опубликовано. В этих рецептах есть фото, которые не удалось загрузить:",
   "communityRetryFailedPhotos": "Повторить для неудачных фото",
-  "communityPublishRateLimitWait": "{seconds, plural, =1{Достигнут лимит загрузки. Продолжим через 1 секунду} few{Достигнут лимит загрузки. Продолжим через {seconds} секунды} other{Достигнут лимит загрузки. Продолжим через {seconds} секунд}}",
+  "communityPublishRateLimitWait": "{seconds, plural, =1{Достигнут лимит загрузки. Продолжим через {seconds} секунду} few{Достигнут лимит загрузки. Продолжим через {seconds} секунды} other{Достигнут лимит загрузки. Продолжим через {seconds} секунд}}",
   "communityPublishServerBusy": "Другая загрузка ещё обрабатывается. Попробуйте снова через несколько минут.",
   "communityPublishDailyLimit": "Так будет превышен дневной лимит загрузки фото. Попробуйте завтра или опубликуйте без фото.",
   "communityFeedLoadMoreFailed": "Не удалось загрузить ещё",
@@ -4204,10 +2625,8 @@
   "isbnAddFromBarcodeSubtitle": "Добавьте печатную кулинарную книгу по ISBN",
   "isbnCreateBlank": "Создать новую кулинарную книгу",
   "isbnCreateBlankSubtitle": "Начать с пустой коллекции",
-  "isbnPointCamera": "Наведите камеру на штрихкод на задней обложке",
   "isbnTypeLabel": "ISBN",
   "isbnTypeHint": "978-0-00-000000-0",
-  "isbnTypeHelp": "Или введите ISBN, напечатанный над штрихкодом",
   "isbnLookUp": "Найти",
   "isbnInvalid": "Это не похоже на правильный ISBN. Проверьте 10 или 13 цифр и попробуйте ещё раз.",
   "isbnLookingUp": "Ищем книгу…",
@@ -4377,7 +2796,6 @@
   "homeToBuy": "{count, plural, one{Купить {count} товар} few{Купить {count} товара} many{Купить {count} товаров} other{Купить {count} товара}}",
   "homeAndMore": "и ещё {count}",
   "homeNothingPlanned": "Ничего не запланировано",
-  "homePlanAMeal": "Запланировать блюдо",
   "homeJumpBackIn": "Вернуться к рецептам",
   "shoppingAddNamed": "Добавить «{name}»",
   "shoppingUncheck": "Вернуть в список",
@@ -4408,8 +2826,6 @@
   "transferErrorSyncRunning": "Идёт синхронизация. Попробуйте ещё раз чуть позже.",
   "transferErrorUnreadable": "Не удалось прочитать эту передачу. Создайте новый код на отправляющем устройстве.",
   "transferErrorNotSaved": "Данные получены, но сохранить их не удалось. На этом устройстве ничего не изменилось. Попробуйте ещё раз с тем же кодом.",
-  "moreAddRecipes": "Добавить рецепты",
-  "moreSharing": "Общий доступ и семья",
   "moreScanProduct": "Сканировать штрихкод продукта",
   "moreScanProductSubtitle": "Найти упакованный продукт",
   "importErrorNoPicker": "Не удалось открыть выбор файлов. Попробуйте ещё раз.",
@@ -4458,7 +2874,6 @@
   "shareViewerOwnerLapsed": "Подписка владельца больше не активна, поэтому сейчас этой книгой нельзя поделиться.",
   "shareViewerNotCollab": "Эта ссылка ведёт на разовую копию, а не на приглашение к совместной работе.",
   "shareViewerJoinFailed": "Не удалось присоединиться. Попробуйте ещё раз.",
-  "familyJoinWithCodeOrLink": "Присоединиться по коду или ссылке",
   "familySignInToUse": "Войдите, чтобы создать семью или присоединиться к ней.",
   "familyInviteMember": "Пригласить члена семьи",
   "familyInviteSheetTitle": "Приглашение в «{familyName}»",
@@ -4482,7 +2897,6 @@
   "familyErrorSubscription": "Чтобы создать семью, нужен тариф Premium.",
   "familyErrorFull": "В этой семье нет свободных мест.",
   "familyErrorAlreadyInFamily": "Вы уже состоите в семье. Чтобы присоединиться к другой, сначала покиньте текущую.",
-  "familyErrorInvalidCode": "Этот код приглашения недействителен. Проверьте его или попросите новую ссылку.",
   "familyJoinScreenTitle": "Приглашение в семью",
   "familyJoinPrompt": "Присоединиться к «{familyName}»?",
   "familyJoinInvitedBy": "{name} приглашает вас вместе пользоваться кулинарными книгами, списками покупок и планами питания.",
@@ -4496,20 +2910,11 @@
   "familyJoinInvalid": "Это приглашение в семью больше недействительно",
   "familyJoinInvalidHint": "Возможно, код приглашения изменили. Попросите новую ссылку или вставьте другую.",
   "addRecipeSheetTitle": "Добавить рецепт",
-  "addRecipeSheetSubtitle": "Вставьте ссылку из Instagram, TikTok, с сайта или откуда угодно.",
-  "addRecipeSheetPlatformLink": "Ссылка из {platform}",
   "addRecipeSheetLinkHint": "Вставьте ссылку на рецепт…",
   "addRecipeSheetPasteFromClipboard": "Вставить ссылку из буфера обмена",
-  "addRecipeSheetImportFromLink": "Импортировать рецепт по ссылке",
   "addRecipeSheetImportFrom": "Импортировать из {platform}",
   "addRecipeSheetImportRecipe": "Импортировать рецепт",
-  "addRecipeSheetOtherWay": "или другим способом",
-  "addRecipeSheetPhoto": "Фото",
-  "addRecipeSheetPasteText": "Вставить текст",
-  "addRecipeSheetAi": "ИИ",
-  "addRecipeSheetScan": "Сканер",
   "addRecipeSheetHowToImport": "Как импортировать",
-  "addRecipeSheetTypeItIn": "Ввести вручную",
   "addRecipeSheetGrabbing": "Загружаем рецепт из {platform}…",
   "addRecipeNothingToPaste": "Нечего вставить. Сначала скопируйте ссылку на рецепт.",
   "addRecipePasteLinkFirst": "Сначала вставьте ссылку на рецепт.",
@@ -4523,7 +2928,6 @@
   "addRecipeLinkUnreadable": "Не удалось прочитать рецепт по этой ссылке. Попробуйте другую ссылку или вставьте текст рецепта ниже.",
   "addRecipeAddedToShopping": "Добавлено в список покупок: {item}",
   "addRecipeAddToShoppingFailed": "Не удалось добавить в список покупок: {error}",
-  "paywallHeadline": "Синхронизируйте рецепты, книги\nи многое другое с семьёй",
   "recipeEnhanceWithAi": "Улучшить с ИИ",
   "featureGateRequiresTier": "Нужен тариф {tier} или выше",
   "featureGateUpgradeBody": "Для этой функции нужен тариф {tier} или выше. Перейдите на него, чтобы открыть {feature} и многое другое.",
@@ -4547,7 +2951,6 @@
   "familySheetInviteWithLink": "Пригласить по ссылке",
   "familySheetCreateInviteLink": "Создать ссылку-приглашение",
   "familySheetSendCopy": "Отправить копию",
-  "familySheetSendCopySubtitle": "Разовый снимок, который можно импортировать (действует 24 ч)",
   "familySheetInviteCopied": "Ссылка-приглашение скопирована. Отправьте её кому угодно.",
   "familySheetAnyoneCanJoin": "Присоединиться может любой, у кого есть эта ссылка",
   "enhanceCopied": "Скопировано! Вставьте в ChatGPT, Claude или любой другой ИИ.",
@@ -4630,10 +3033,8 @@
   "cravingMoreSteps": "{count, plural, one{+ ещё {count} шаг} few{+ ещё {count} шага} many{+ ещё {count} шагов} other{+ ещё {count} шага}}",
   "authSignedInAs": "Вы вошли как {name}",
   "authSignedOut": "Вы вышли из аккаунта",
-  "accountStatFollowers": "подписчики",
-  "accountStatFollowing": "подписки",
   "settingsSwitchedToImported": "Открыта импортированная книга",
-  "resetFailedNothingDeleted": "Сброс не удался: данные не удалены. ({error})",
+  "resetFailedNothingDeleted": "Сброс не удался: данные не удалены.",
   "selectedOfTotal": "{selected} из {total}",
   "platformStripSemantics": "Работает с Instagram, TikTok, YouTube, Pinterest и любым сайтом с рецептами",
   "previewRecipeTitle": "Бабушкин знаменитый шоколадный торт",
@@ -4742,9 +3143,6 @@
   "pantryCookNoResultsHint": "Добавь ещё несколько продуктов, которые у тебя есть, чтобы увидеть здесь рецепты.",
   "pantryCookNoFilterResults": "Нет рецептов по этим фильтрам",
   "pantryCookCovered": "{covered} из {total} есть в кладовой",
-  "pantryCookMissingLabel": "Не хватает:",
-  "pantryCookHaveIt": "Есть {item}? Нажми, чтобы добавить в кладовую",
-  "pantryCookMoreMissing": "ещё {count}",
   "pantryCookAddMissing": "Добавить недостающее",
   "pantryCookAddMissingTooltip": "Добавить недостающее в список покупок",
   "pantryCookAddedToPantry": "Добавлено в кладовую: {item}",
@@ -4773,9 +3171,9 @@
   "pantryClearNow": "Очистить всё",
   "pantryClearNowTitle": "Очистить всё, что есть сейчас?",
   "pantryClearNowMessage": "{count, plural, one{Будет удалён {count} продукт. Список Всегда есть останется.} few{Будет удалено {count} продукта. Список Всегда есть останется.} many{Будет удалено {count} продуктов. Список Всегда есть останется.} other{Будет удалено {count} продукта. Список Всегда есть останется.}}",
-  "pantryAddedAgo": "{count, plural, =0{Добавлено сегодня} =1{Добавлено вчера} few{Добавлено {count} дня назад} many{Добавлено {count} дней назад} other{Добавлено {count} дня назад}}",
+  "pantryAddedAgo": "{count, plural, =0{Добавлено сегодня} =1{Добавлено {count} день назад} few{Добавлено {count} дня назад} many{Добавлено {count} дней назад} other{Добавлено {count} дня назад}}",
   "pantryAddedWeeksAgo": "{count, plural, one{Добавлено {count} неделю назад} few{Добавлено {count} недели назад} many{Добавлено {count} недель назад} other{Добавлено {count} недели назад}}",
-  "pantryFrozenAgo": "{count, plural, =0{Заморожено сегодня} =1{Заморожено вчера} few{Заморожено {count} дня назад} many{Заморожено {count} дней назад} other{Заморожено {count} дня назад}}",
+  "pantryFrozenAgo": "{count, plural, =0{Заморожено сегодня} =1{Заморожено {count} день назад} few{Заморожено {count} дня назад} many{Заморожено {count} дней назад} other{Заморожено {count} дня назад}}",
   "pantryFrozenWeeks": "{count, plural, one{Заморожено {count} неделю назад} few{Заморожено {count} недели назад} many{Заморожено {count} недель назад} other{Заморожено {count} недели назад}}",
   "pantryMoveToFreezer": "Положить в морозилку",
   "pantryTakeOutOfFreezer": "Достать из морозилки",
@@ -4806,8 +3204,6 @@
   "pantryPackFridge": "Основное из холодильника",
   "pantryPackFresh": "Свежее основное",
   "pantryMoveToNow": "Перенести в Сейчас есть",
-  "moreKitchen": "Кухня",
-  "moreMyPantrySubtitle": "Что есть сейчас и что есть всегда",
   "faqPantryTitle": "Как пользоваться кладовой",
   "faqPantrySubtitle": "Следите за тем, что у вас есть, и смотрите, что можно приготовить",
   "faqPantryStep1Title": "Откройте кладовую",
@@ -4834,7 +3230,6 @@
   "shoppingPutAwayClear": "Удалить из списка",
   "shoppingPutAwayNothing": "Из отмеченного в кладовую ничего не идёт",
   "guidesTipTitle": "Вы здесь впервые?",
-  "guidesTipBody": "Короткие руководства с картинками показывают, как всё работает.",
   "guidesTipOpen": "Открыть руководства",
   "faqPlanTitle": "Как спланировать неделю и сходить за покупками",
   "faqPlanSubtitle": "Планируйте блюда, составляйте список покупок, убирайте покупки",
@@ -4858,7 +3253,7 @@
   "faqCommStep1Title": "Откройте Сообщество",
   "faqCommStep1Desc": "Нажмите «Сообщество» внизу, затем «Кулинарные книги», чтобы видеть целые книги, а не отдельные рецепты.",
   "faqCommStep2Title": "Скачайте книгу",
-  "faqCommStep2Desc": "Откройте книгу и нажмите «Скачать все рецепты». Если нужны не все, нажмите «Выбрать отдельные рецепты».",
+  "faqCommStep2Desc": "Откройте книгу и сохраните все рецепты кнопкой внизу. Нажмите «Выбрать некоторые», если нужны только некоторые.",
   "faqCommStep2Tip": "Когда автор улучшит скачанную вами книгу, приложение предложит новую версию и сохранит ваши изменения.",
   "faqCommStep3Title": "Выберите, куда сохранить",
   "faqCommStep3Desc": "Нажмите стрелку рядом со скачиванием, чтобы сохранить как новую кулинарную книгу или добавить в существующую.",
@@ -4869,8 +3264,6 @@
   "bulkNutritionAction": "Рассчитать питательность",
   "bulkNutritionCookbookSubtitle": "Заполнить пищевую ценность рецептов этой книги",
   "bulkNutritionAllCookbooks": "Все ваши кулинарные книги",
-  "bulkNutritionLibraryTitle": "Рассчитать питательность всех рецептов",
-  "bulkNutritionLibrarySubtitle": "Заполнить пищевую ценность во всех ваших кулинарных книгах",
   "bulkNutritionMissing": "{count, plural, one{У {count} рецепта ещё нет пищевой ценности} few{У {count} рецептов ещё нет пищевой ценности} many{У {count} рецептов ещё нет пищевой ценности} other{У {count} рецепта ещё нет пищевой ценности}}",
   "bulkNutritionExisting": "{count, plural, one{У {count} рецепта уже есть пищевая ценность} few{У {count} рецептов уже есть пищевая ценность} many{У {count} рецептов уже есть пищевая ценность} other{У {count} рецепта уже есть пищевая ценность}}",
   "bulkNutritionEntered": "{count, plural, one{Из них у {count} она введена вручную или пришла вместе с рецептом} few{Из них у {count} она введена вручную или пришла вместе с рецептом} many{Из них у {count} она введена вручную или пришла вместе с рецептом} other{Из них у {count} она введена вручную или пришла вместе с рецептом}}",
@@ -4897,7 +3290,6 @@
   "clearWeekRangeWarning": "Это удалит все блюда, запланированные с {start} по {end}. Это действие нельзя отменить.",
   "shoppingDeleteSharedListConfirm": "{count, plural, one{Доступ к этому списку есть у {count} человека. Если удалить его, синхронизация прекратится для всех.} few{Доступ к этому списку есть у {count} человек. Если удалить его, синхронизация прекратится для всех.} many{Доступ к этому списку есть у {count} человек. Если удалить его, синхронизация прекратится для всех.} other{Доступ к этому списку есть у {count} человека. Если удалить его, синхронизация прекратится для всех.}}",
   "pantryCookFromPantry": "Из вашей кладовой: {items}",
-  "pantryCookLineFrom": "{ingredient}: {items}",
   "cookingStopTimer": "Остановить таймер",
   "cookingStartTimerFor": "Запустить таймер на {duration}",
   "durationSeconds": "{count} сек",
@@ -4926,7 +3318,7 @@
   "fileImportEmpty": "Этот файл пуст.",
   "fileImportUnsupported": "Этот тип файлов не поддерживается.",
   "fileImportNotText": "Этот файл повреждён или не является текстовым.",
-  "fileImportRichText": "Файлы RTF не поддерживаются. Сохраните рецепт как обычный текст и повторите попытку.",
+  "fileImportRichText": "В этом документе нет текста. Сохраните рецепт как обычный текст и попробуйте снова.",
   "fileImportUnknownXml": "Этот XML-файл не является экспортом рецептов, который может прочитать приложение.",
   "fileImportDamagedZip": "Этот ZIP-файл повреждён или неполон. Экспортируйте его заново и повторите попытку.",
   "fileImportOwnBackup": "Это резервная копия Recipe Spellbook. Восстановите её в разделе «Настройки», «Импорт данных».",
@@ -4954,14 +3346,13 @@
   "barcodeDataSource": "Данные Open Food Facts (собраны сообществом)",
   "barcodeDataUpdated": "обновлено: {date}",
   "barcodeRecordIncomplete": "Эта запись выглядит неполной. Некоторые данные могут отсутствовать или устареть.",
-  "importGuidePopularTag": "ПОПУЛЯРНО",
   "importGuideOpenInApp": "Откройте в Recipe Spellbook",
   "importGuideReviewImport": "Проверьте и импортируйте",
   "importGuideExportRecipes": "Экспортируйте рецепты",
   "importGuideOpenApp": "Откройте {app}",
   "importGuideExportAs": "Экспортируйте в {format}",
   "importGuideGoToSite": "Перейдите на {site}",
-  "importGuidePickFile": "Откройте Recipe Spellbook, нажмите +, выберите «Файл» и укажите файл {file}.",
+  "importGuidePickFile": "Откройте Recipe Spellbook, нажмите +, выберите «Импортировать файл» и укажите файл {file}.",
   "importGuideOpenSettings": "Откройте {app} и перейдите в настройки.",
   "importGuideLogIn": "Войдите в свой экземпляр {app} на компьютере.",
   "importGuidePaprikaStep1": "Откройте Paprika 3 на устройстве. Перейдите в настройки или меню «Файл».",
@@ -4980,7 +3371,7 @@
   "importGuideRecipeKeeperStep1": "Откройте Recipe Keeper и перейдите в Настройки > Export.",
   "importGuideRecipeKeeperStep2": "Выберите «Export as ZIP» или «Export as HTML». Формат ZIP включает фотографии.",
   "importGuideRecipeKeeperStep2Tip": "Рекомендуем экспорт в ZIP. Он включает все фото рецептов.",
-  "importGuideRecipeKeeperStep3": "Откройте Recipe Spellbook, нажмите +, выберите «Файл» и укажите экспортированный файл ZIP или HTML.",
+  "importGuideRecipeKeeperStep3": "Откройте Recipe Spellbook, нажмите +, выберите «Импортировать файл» и укажите файл ZIP / HTML.",
   "importGuideRecipeKeeperStep4": "Все рецепты будут найдены автоматически. Проверьте и импортируйте их вместе с фото.",
   "importGuideCopyMeThatSubtitle": "Импорт из HTML-экспорта CopyMeThat",
   "importGuideCopyMeThatStep1": "Войдите на CopyMeThat.com с компьютера.",
@@ -5073,28 +3464,14 @@
   "pantryCookRecipesInCookbookUsing": "{count, plural, =0{Пока ни один рецепт из книги {cookbook} их не использует} one{Используются в {count} рецепте из книги {cookbook}} few{Используются в {count} рецептах из книги {cookbook}} many{Используются в {count} рецептах из книги {cookbook}} other{Используются в {count} рецепта из книги {cookbook}}}",
   "settingsHomeScreen": "Главный экран",
   "settingsHomeScreenSubtitle": "Выберите, что показывать на главной",
-  "homeSettingsIntro": "Выключите то, чем не пользуетесь, чтобы главная оставалась аккуратной. Приветствие, строка поиска и кнопка добавления остаются всегда.",
   "homeSettingsGroupPlanning": "Планирование",
   "homeSettingsGroupTips": "Подсказки и напоминания",
   "homeSectionLibraryChips": "Быстрые ссылки на рецепты",
-  "homeSectionLibraryChipsDesc": "Все рецепты, Избранное и Кулинарные книги под строкой поиска",
-  "homeSectionNextSevenDaysDesc": "Блюда, запланированные на неделю вперёд",
   "homeSectionShoppingList": "Список покупок",
-  "homeSectionShoppingListDesc": "Сколько ещё нужно купить",
-  "homeSectionWhatCanIMakeDesc": "Сколько рецептов покрывают продукты из кладовой",
-  "homeSectionDinnerDesc": "Несколько идей для ужина, у каждой своя причина",
-  "homeSectionJumpBackInDesc": "Блюда на сегодня, закреплённые и недавно просмотренные рецепты",
-  "homeSectionFavoritesDesc": "Ваши избранные рецепты в один ряд",
   "homeSectionBrowse": "Блюда и категории",
-  "homeSectionBrowseDesc": "Просматривайте книгу по блюдам и категориям",
-  "homeSectionCookbooksDesc": "Полка с вашими кулинарными книгами, переключение одним касанием",
-  "homeSectionCravingDesc": "Предлагает рецепт под настроение",
   "homeSectionGuides": "Подсказка о руководствах",
-  "homeSectionGuidesDesc": "Вы здесь впервые? Карточка с руководствами, пока вы её не закроете",
   "homeSectionBackup": "Напоминание о резервной копии",
-  "homeSectionBackupDesc": "Напоминание, когда облачная синхронизация выключена и у рецептов нет резервной копии",
   "homeSectionCookbookUpdates": "Обновления книг",
-  "homeSectionCookbookUpdatesDesc": "Уведомление, когда у книги из Сообщества есть обновление",
   "homeJumpBackInMeals": "Блюда, запланированные на сегодня",
   "homeJumpBackInPinned": "Закреплённые рецепты",
   "homeJumpBackInRecent": "Недавно просмотренные рецепты",
@@ -5139,7 +3516,7 @@
   "chooseLanguage": "Выбрать язык",
   "saveTranslation": "Сохранить перевод",
   "saveTranslationConfirmTitle": "Сохранить перевод?",
-  "saveTranslationConfirmMessage": "Исходный текст рецепта в вашей библиотеке будет заменен переводом на {language}.",
+  "saveTranslationConfirmMessage": "Рецепт в вашей библиотеке сменится переводом ({language}). Оригинальный текст сохранится, и к нему можно вернуться.",
   "translationSaved": "Перевод сохранен в рецепте",
   "translationFailed": "Не удалось перевести рецепт. Проверьте подключение и попробуйте снова.",
   "recipeTimePrep": "{time} подготовка",
@@ -5174,7 +3551,7 @@
   "communityPublishedTotal": "{count, plural, other{Опубликовано: {count}, всего {saves}}}",
   "communityPublishLatest": "Опубликовать последние изменения",
   "communityChooseSome": "Выбрать некоторые",
-  "communitySaveAll": "{count, plural, =1{Сохранить этот рецепт} other{Сохранить все рецепты ({count})}}",
+  "communitySaveAll": "{count, plural, =1{Сохранить {count} рецепт} other{Сохранить все рецепты ({count})}}",
   "communitySaveToMine": "Сохранить в мои рецепты",
   "communityPublishStep": "Шаг {current} из {total}.",
   "communityPublishPick": "Выберите кулинарную книгу, которой хотите поделиться.",
@@ -5259,5 +3636,315 @@
   "pantryCookHaveThis": "У меня есть",
   "pantryCookDetails": "Посмотреть, что нужно",
   "plannerSetTime": "Выбрать время",
-  "settingsLightOrDark": "Светлая или тёмная"
+  "settingsLightOrDark": "Светлая или тёмная",
+  "recipeTitleMissing": "Сначала дайте рецепту название",
+  "servingsFewer": "Меньше порций",
+  "servingsMore": "Больше порций",
+  "cookLogSummary": "{count, plural, =1{Приготовлено один раз, {date}} few{Приготовлено {count} раза, последний раз {date}} many{Приготовлено {count} раз, последний раз {date}} other{Приготовлено {count} раза, последний раз {date}}}",
+  "cookLogTitle": "Журнал готовки",
+  "cookLogNote": "Заметка (необязательно)",
+  "cookLogNoteHint": "В следующий раз меньше соли",
+  "cookLogFinished": "Приятного аппетита",
+  "cookLogFinishedBody": "Запись добавлена в журнал готовки. Есть что запомнить на следующий раз?",
+  "cookLogAdded": "Добавлено в журнал готовки",
+  "cookLogDeleteConfirm": "Удалить эту запись из журнала готовки?",
+  "cookLogDate": "Приготовлено {date}",
+  "morePhotosTitle": "Ещё фото",
+  "morePhotosCount": "{count} из {max}",
+  "photoPosition": "Фото {current} из {total}",
+  "videoLinkLabel": "Ссылка на видео",
+  "videoLinkInvalid": "Это не ссылка на сайт",
+  "videoWatch": "Смотреть видео на {site}",
+  "videoOpenFailed": "Не удалось открыть видео",
+  "cookingReturn": "Вернуться к готовке",
+  "cookingSwitchTo": "Перейти к: {recipe}",
+  "exactAlarmTitle": "Чтобы таймеры звонили вовремя",
+  "exactAlarmBody": "Когда телефон спит, Android может задержать таймер на несколько минут. Разрешите Recipe Spellbook будильники и напоминания на следующем экране, чтобы сигнал приходил вовремя.",
+  "exactAlarmAllow": "Открыть настройки",
+  "cookModeVoiceHint": "Слушаю. Скажите дальше, назад, стоп или таймер 5 минут",
+  "communitySignInToBlock": "Войдите, чтобы заблокировать пользователя",
+  "communityBlock": "Заблокировать",
+  "communityBlockPerson": "Заблокировать: {name}",
+  "communityBlockTitle": "Заблокировать: {name}?",
+  "communityBlockBody": "Книги и рецепты этого человека исчезнут из вашего Сообщества, и вы перестанете быть подписаны друг на друга. Уже сохранённые рецепты останутся в вашей библиотеке. Разблокировать можно в любое время в аккаунте.",
+  "communityBlocked": "Заблокировано: {name}",
+  "communityBlockedHereOnly": "{name}: скрыто на этом устройстве. Сохранить это в аккаунте пока не удалось, поэтому на других ваших устройствах публикации могут ещё показываться.",
+  "communityUnblock": "Разблокировать",
+  "communityUnblocked": "Разблокировано: {name}",
+  "communityUnblockFailed": "Не удалось разблокировать. Проверьте подключение и попробуйте снова.",
+  "communityYouBlocked": "Вы заблокировали: {name}",
+  "communityYouBlockedBody": "Разблокируйте, чтобы снова видеть публикации этого человека.",
+  "communityReportRecipeTitle": "Пожаловаться на этот рецепт",
+  "communityReportSentTitle": "Жалоба отправлена",
+  "communityReportSentBody": "Спасибо. Мы скоро всё проверим. Вы также можете заблокировать автора ({name}), чтобы больше не видеть его публикации.",
+  "communityReportNote": "Комментарий (необязательно)",
+  "communityReportNoteHint": "Напишите, что не так, чтобы мы быстрее это нашли.",
+  "communityReportSend": "Отправить жалобу",
+  "blockedPeople": "Заблокированные",
+  "blockedPeopleIntro": "Вы не видите, чем эти люди делятся в Сообществе.",
+  "blockedPeopleEmpty": "Вы никого не заблокировали. Это можно сделать на странице автора или в меню любой его публикации в Сообществе.",
+  "blockedOnThisDevice": "Пока только на этом устройстве",
+  "adminOpenAndReview": "Открыть и проверить",
+  "adminBan": "Забанить",
+  "adminWarn": "Предупредить",
+  "adminBanTitle": "Забанить: {name}?",
+  "adminBanBody": "Человек выйдет из аккаунта на всех устройствах и не сможет войти снова. Его публикации будут скрыты в Сообществе. Отменить можно в разделе «Обработанные жалобы на аккаунты».",
+  "adminWarnTitle": "Вынести предупреждение: {name}?",
+  "adminWarnBody": "Жалоба будет закрыта с записью о предупреждении. Аккаунт и публикации останутся без изменений.",
+  "adminBanned": "Забанено: {name}",
+  "adminWarned": "Предупреждение записано: {name}",
+  "adminUnban": "Снять бан",
+  "adminUnbanned": "{name}: вход снова открыт",
+  "adminUnbanFailed": "Не удалось снять бан. Возможно, сервер этого пока не поддерживает.",
+  "adminHandledReports": "Обработанные жалобы на аккаунты",
+  "adminRemoveTitle": "Удалить «{title}»?",
+  "adminRemoveBody": "Публикация исчезнет из Сообщества для всех. Уже сохранённые копии останутся.",
+  "adminApprovedItem": "Опубликовано: «{title}»",
+  "adminRemovedItem": "Удалено: «{title}»",
+  "adminLoadPartFailed": "Часть данных не загрузилась. Обновите, чтобы попробовать снова.",
+  "adminReasonNone": "Причина не указана",
+  "adminReasonBadText": "Слова, которые могут быть недопустимы",
+  "adminReasonUserReport": "Пожаловался пользователь",
+  "adminReasonUnscanned": "Фотографии не прошли автоматическую проверку. Посмотрите их, прежде чем решать.",
+  "communityUpdateUnderReview": "Сохранено. Изменение на проверке и появится после одобрения.",
+  "publicationsUpdateAllUnderReview": "{count, plural, other{На проверке ({count}): {titles}}}",
+  "shareLiveExplained": "Участники сразу видят ваши изменения. Ссылка работает, пока вы её не отключите.",
+  "shareCopyExplained": "Копия в текущем виде. Любой, у кого есть ссылка, может открыть и сохранить её в течение 24 часов. Последующие изменения в неё не попадут.",
+  "shareNotesHint": "Выключено: ваши заметки остаются у вас. Ваша оценка никогда не передаётся.",
+  "shareTurnOff": "Отключить",
+  "shareLiveLinkOff": "Ссылка отключена. Те, кто уже присоединился, остаются.",
+  "shareCopyLinkOff": "Ссылка больше не работает",
+  "shareTurnOffFailed": "Не удалось отключить ссылку, она ещё работает. Проверьте соединение и попробуйте снова.",
+  "shareStop": "Прекратить доступ",
+  "shareStopTitle": "Прекратить доступ к «{name}»?",
+  "shareStopBody": "Ссылка-приглашение перестанет работать, и остальные потеряют доступ. На ваших устройствах ничего не удалится.",
+  "shareStopFailed": "Не удалось полностью прекратить доступ. Возможно, у кого-то он ещё есть. Проверьте соединение и попробуйте снова.",
+  "shareRemovePersonTitle": "Убрать участника {name}?",
+  "shareRemovePersonBody": "Этот человек потеряет доступ. Ссылка-приглашение тоже перестанет работать, чтобы по ней нельзя было вернуться. Чтобы пригласить других, создайте новую ссылку.",
+  "sharePersonRemoved": "Доступ закрыт: {name}",
+  "shareRemoveFailed": "Не удалось полностью закрыть доступ. Проверьте соединение и попробуйте снова.",
+  "sharePermissionFailed": "Не удалось изменить права. Попробуйте снова.",
+  "shareLoadFailed": "Не удалось загрузить список тех, у кого есть доступ. Проверьте соединение.",
+  "shareHoursLeft": "{count, plural, one{Работает ещё {count} час} few{Работает ещё {count} часа} other{Работает ещё {count} часов}}",
+  "myShareLinks": "Мои ссылки",
+  "myShareLinksEmpty": "Сейчас нет активных ссылок. Ссылки, которыми вы делитесь, появятся здесь, и их можно отключить.",
+  "myShareLinksLive": "Постоянные ссылки",
+  "myShareLinksCopies": "Временные ссылки",
+  "familyLoadFailed": "Не удалось загрузить семью. Проверьте соединение и попробуйте снова.",
+  "familyActionFailed": "Не получилось, ничего не изменилось. Проверьте соединение и попробуйте снова.",
+  "familyRemoveEnds": "{name} потеряет доступ к кулинарным книгам и спискам семьи, а семья потеряет доступ к общим материалам этого участника. Общая кладовая тоже станет недоступна. Код семьи изменится, и для возвращения понадобится новое приглашение.",
+  "familyLeaveEnds": "Вы потеряете доступ к кулинарным книгам и спискам семьи, а семья к вашим. Общая кладовая тоже станет недоступна. Ваши собственные рецепты останутся у вас. Чтобы вернуться, понадобится приглашение.",
+  "familyDeleteEnds": "Все участники будут удалены. Общие кулинарные книги, списки и кладовая перестанут быть общими, а код семьи перестанет работать. Собственные рецепты останутся у каждого. Это нельзя отменить.",
+  "premiumGet": "Купить Premium",
+  "priceBeforePay": "Цена будет показана перед оплатой.",
+  "priceLoadAgain": "Загрузить цену снова",
+  "purchaseNotAllowed": "Покупки отключены на этом устройстве или в аккаунте магазина. Проверьте настройки магазина.",
+  "purchaseUnavailable": "Магазин сейчас не может продать Premium. Попробуйте позже.",
+  "purchaseOtherAccount": "Эта покупка принадлежит другому аккаунту Recipe Spellbook. Войдите в него, чтобы ею пользоваться.",
+  "purchaseBusy": "Другая покупка ещё не завершена. Подождите немного.",
+  "purchaseDidNotGoThrough": "Покупка не прошла. Попробуйте ещё раз чуть позже.",
+  "filterWithIngredients": "С этими ингредиентами",
+  "filterWithoutIngredients": "Без этих ингредиентов",
+  "filterAddIngredient": "Добавить ингредиент",
+  "filterMaxTime": "Готово не дольше чем за",
+  "filterMinRating": "Оценка не ниже",
+  "filterStars": "{count, plural, one{{count} звезда или больше} few{{count} звезды или больше} many{{count} звёзд или больше} other{{count} звезды или больше}}",
+  "filterFavoritesOnly": "Только избранное",
+  "filterAllergyFree": "Без моих аллергенов",
+  "filterSaved": "Сохранённые фильтры",
+  "filterSave": "Сохранить этот фильтр",
+  "filterName": "Название фильтра",
+  "filterDeleted": "«{name}» удалён",
+  "plannerCopyDay": "Скопировать этот день",
+  "plannerCopyWeek": "Скопировать эту неделю",
+  "plannerCopyTo": "Скопировать на",
+  "plannerCopyWeekTo": "Выберите любой день нужной недели",
+  "plannerMealsAdded": "{count, plural, one{{count} блюдо добавлено} few{{count} блюда добавлено} many{{count} блюд добавлено} other{{count} блюда добавлено}}",
+  "plannerMealsAlreadyThere": "Эти блюда там уже запланированы",
+  "plannerSaveMenu": "Сохранить эту неделю как меню",
+  "plannerMenus": "Мои меню",
+  "plannerMenusEmpty": "Меню пока нет. Сохраните удачную неделю и планируйте её снова в любое время.",
+  "plannerMenuName": "Название меню",
+  "plannerMenuSaved": "«{name}» сохранено в ваших меню",
+  "plannerMenuDeleted": "«{name}» удалено",
+  "plannerMenuStart": "Первый день меню",
+  "plannerMealCount": "{count, plural, =0{Нет блюд} one{{count} блюдо} few{{count} блюда} many{{count} блюд} other{{count} блюда}}",
+  "plannerRepeatWeekly": "Повторять каждую неделю",
+  "plannerRepeatHowLong": "Ещё сколько недель?",
+  "plannerWeeks": "{count, plural, one{{count} неделя} few{{count} недели} many{{count} недель} other{{count} недели}}",
+  "plannerNutrition": "Пищевая ценность",
+  "plannerNutritionPerPerson": "На одного человека",
+  "plannerNutritionMissing": "{missing, plural, one{{missing} из {total} блюд без данных о пищевой ценности и не учтено} few{{missing} из {total} блюд без данных о пищевой ценности и не учтены} many{{missing} из {total} блюд без данных о пищевой ценности и не учтены} other{{missing} из {total} блюд без данных о пищевой ценности и не учтены}}",
+  "plannerNutritionNone": "Ни у одного из запланированных рецептов пока нет данных о пищевой ценности. Их можно добавить на странице рецепта.",
+  "plannerNutritionWeekTotal": "Вся неделя",
+  "plannerSendToCalendar": "Отправить в календарь",
+  "plannerSendToCalendarHint": "Создаёт файл календаря (.ics), который открывает любое приложение календаря. Повторная отправка обновляет те же события.",
+  "plannerThisDay": "Этот день",
+  "plannerChooseDates": "Выбрать даты",
+  "plannerCalendarSaved": "Файл календаря сохранён",
+  "plannerNoMealsInDates": "На эти даты ничего не запланировано",
+  "sharedChooseCookbookMessage": "Выберите кулинарную книгу для того, чем вы поделились.",
+  "clipPastePrompt": "Рецепт длинный, поэтому браузер скопировал его. Нажмите «Вставить рецепт», чтобы перенести его.",
+  "clipPasteAction": "Вставить рецепт",
+  "clipReadPageInstead": "Прочитать страницу",
+  "clipPasteOther": "В буфере обмена теперь что-то другое. Сохраните рецепт из браузера ещё раз или прочитайте страницу.",
+  "translateSentToGoogle": "Текст рецепта отправляется в Google для перевода.",
+  "translateIncludeNotes": "Включить мои заметки",
+  "savedTranslationNote": "Этот текст является сохранённым переводом.",
+  "backToOriginal": "Вернуть оригинал",
+  "backToOriginalMessage": "Рецепт получит текст, который был до перевода. Изменения, внесённые в текст после этого, будут потеряны.",
+  "backToOriginalDone": "Оригинальный текст возвращён",
+  "bringRecipesTitle": "Перенести мои рецепты из другого приложения",
+  "bringRecipesQuestion": "Где сейчас ваши рецепты?",
+  "bringRecipesHaveFile": "Файл уже есть",
+  "bringRecipesOtherDevice": "Recipe Spellbook на другом устройстве",
+  "bringRecipesChooseFile": "Выбрать файл",
+  "guideCopyLinkTitle": "Скопируйте ссылку",
+  "guideCopyLinkDesc": "Откройте рецепт в браузере и скопируйте адрес страницы.",
+  "guidePasteLinkTitle": "Вставьте её здесь",
+  "guidePasteLinkDesc": "В Recipe Spellbook нажмите +, затем Вставить.",
+  "guidesFastestBodyDesktop": "Скопируйте адрес страницы с рецептом, нажмите +, затем Вставить.",
+  "allergyNothingFound": "Ваши аллергены не найдены. Всегда проверяйте этикетки.",
+  "allergyNotChecked": "Не удалось проверить этот рецепт на аллергены. Прочитайте состав и этикетки сами.",
+  "allergyPartlyChecked": "Некоторые ингредиенты не удалось проверить.",
+  "barcodeAllergyContains": "Содержит: {allergens}",
+  "barcodeAllergyTraces": "Может содержать следы: {allergens}",
+  "barcodeAllergyNone": "Ваши аллергены не указаны. На всякий случай проверьте этикетку.",
+  "barcodeAllergyUnknown": "Нет данных об аллергенах этого продукта. Проверьте этикетку.",
+  "shoppingFavoriteAdd": "Добавить в избранное",
+  "shoppingFavoriteRemove": "Удалить из избранного",
+  "shoppingFavoritesEmpty": "Отметьте товар в списке звёздочкой, и его можно будет добавить отсюда одним касанием.",
+  "shoppingRepeat": "Повторять",
+  "shoppingRepeatNever": "Никогда",
+  "shoppingRepeatEvery": "{count, plural, one{Каждый {count} день} few{Каждые {count} дня} many{Каждые {count} дней} other{Каждые {count} дня}}",
+  "shoppingRepeatAdded": "{count, plural, one{Добавлен {count} повторяющийся товар} few{Добавлено {count} повторяющихся товара} many{Добавлено {count} повторяющихся товаров} other{Добавлено {count} повторяющегося товара}}",
+  "shoppingItemNote": "Заметка",
+  "sessionEndedMessage": "Войдите снова, чтобы синхронизация продолжалась.",
+  "signOutEverywhere": "Выйти на всех устройствах",
+  "signOutEverywhereBody": "Будет выполнен выход на всех других телефонах, планшетах и компьютерах с вашим аккаунтом. На этом устройстве вы останетесь в аккаунте.",
+  "signOutEverywhereDone": "На всех других ваших устройствах выполнен выход.",
+  "signOutEverywhereFailed": "Не получилось. Проверьте подключение и попробуйте ещё раз.",
+  "accountSwitchTitle": "Чьи это рецепты?",
+  "accountSwitchBody": "{count, plural, one{На этом устройстве {count} рецепт из другого аккаунта.} few{На этом устройстве {count} рецепта из другого аккаунта.} other{На этом устройстве {count} рецептов из другого аккаунта.}}",
+  "accountSwitchAdd": "Добавить эти рецепты в этот аккаунт",
+  "accountSwitchAddDetail": "Они станут частью ваших рецептов и будут синхронизироваться с другими устройствами.",
+  "accountSwitchSeparate": "Хранить отдельно",
+  "accountSwitchSeparateDetail": "У вас будет здесь своя библиотека. Ничего не удаляется: другие рецепты вернутся, когда их аккаунт войдёт снова.",
+  "syncStatusTitle": "Состояние синхронизации",
+  "syncStatusDetail": "Посмотрите, что сохранено в облаке, а что нет",
+  "syncStatusLast": "Последняя синхронизация",
+  "syncStatusNever": "Ещё не было",
+  "syncStatusAllGood": "Всё сохранено в облаке.",
+  "syncStatusOff": "Cloud Sync выключен. Ваши рецепты есть только на этом устройстве.",
+  "syncStatusPhotosWaiting": "{count, plural, other{{count} фото ещё не в облаке}}",
+  "syncRefusedTitle": "Не удалось синхронизировать",
+  "syncRefusedIntro": "Пока это есть только на этом устройстве. Всё остальное продолжает синхронизироваться.",
+  "syncRefusedTooLong": "Слишком длинно: {field}. Сократите, и синхронизация пройдёт.",
+  "syncRefusedField": "Здесь что-то не так: {field}. Проверьте и сохраните рецепт ещё раз.",
+  "syncRefusedTooLarge": "Этот рецепт слишком большой для синхронизации. Сократите его или разделите на два.",
+  "syncRefusedOther": "Сервер не принял этот рецепт. Откройте его, проверьте и сохраните ещё раз.",
+  "syncRefusedRows": "{count, plural, one{Не принят ещё {count} элемент, например покупка или запланированное блюдо} few{Не приняты ещё {count} элемента, например покупки или запланированные блюда} other{Не принято ещё {count} элементов, например покупки или запланированные блюда}}",
+  "autoBackupTitle": "Автоматические резервные копии",
+  "autoBackupDetail": "Полная копия ваших рецептов и фото, сохраняется сама",
+  "autoBackupHowOften": "Как часто",
+  "autoBackupDaily": "Каждый день",
+  "autoBackupWeekly": "Каждую неделю",
+  "autoBackupKeep": "Сколько копий хранить",
+  "autoBackupFolder": "Папка",
+  "autoBackupInApp": "В приложении",
+  "autoBackupInAppHint": "Копии в приложении исчезнут при его удалении. Время от времени отправляйте одну из них, чтобы хранить в другом месте.",
+  "autoBackupChooseFolder": "Выбрать папку",
+  "autoBackupUseApp": "Хранить в приложении",
+  "autoBackupLast": "Последняя копия",
+  "autoBackupNow": "Создать копию сейчас",
+  "autoBackupRunning": "Создание копии...",
+  "autoBackupDone": "Копия сохранена.",
+  "autoBackupFailed": "Не удалось сохранить копию. Прежние копии на месте.",
+  "autoBackupNoSpace": "Недостаточно места для копии. Освободите место и попробуйте ещё раз.",
+  "autoBackupNoFolder": "Приложение не может сохранять в эту папку. Выберите другую.",
+  "autoBackupList": "Сохранённые копии",
+  "autoBackupRestoreTitle": "Восстановить эту копию?",
+  "autoBackupRestoreBody": "Рецепты, которых здесь нет, будут добавлены. Те, что здесь новее, останутся как есть. Ничего не удаляется.",
+  "safetyCopiesTitle": "Страховочные копии",
+  "safetyCopiesDetail": "Вернуться к состоянию до обновления, восстановления или сброса",
+  "safetyCopiesEmpty": "Пока копий нет. Приложение само создаёт их перед обновлением, восстановлением или сбросом и хранит последние три.",
+  "safetyCopyUpgrade": "Перед обновлением приложения",
+  "safetyCopyRestore": "Перед восстановлением",
+  "safetyCopyReset": "Перед удалением данных с устройства",
+  "safetyCopyGoBack": "Перед возвратом к копии",
+  "safetyCopyUse": "Вернуться",
+  "safetyCopyUseTitle": "Вернуться к этой копии?",
+  "safetyCopyUseBody": "Рецепты вернутся к состоянию на {date}. Нынешнее состояние тоже сохранится как копия, так что это можно отменить.",
+  "safetyCopyUsed": "Готово. Ваши рецепты вернулись.",
+  "safetyCopyFailed": "Не удалось использовать эту копию. Ничего не изменилось.",
+  "trashRecipesHeading": "Рецепты",
+  "trashCookbookDelete": "Удалить «{name}» и все рецепты в нём навсегда? Это нельзя отменить.",
+  "resetSaving": "Сначала сохраняем всё в облаке...",
+  "resetNotSaved": "Не всё удалось сохранить в облаке. То, что есть только на этом устройстве, пропадёт.",
+  "restorePhotosFailed": "{count, plural, other{Не удалось восстановить {count} фото.}}",
+  "restoreDiskFull": "На устройстве недостаточно места, поэтому ничего не импортировано. Освободите место и попробуйте ещё раз.",
+  "restoreAlreadyHere": "Всё из этой резервной копии уже есть здесь.",
+  "autoBackupMissing": "{count, plural, other{не хватает фото: {count}}}",
+  "autoBackupIncomplete": "{count, plural, other{Сохранено, но не хватает фото: {count}. Сделайте копию ещё раз, когда будет интернет. Прежние полные копии остаются.}}",
+  "safetyCopyUseSync": "Облачная синхронизация включена, поэтому другие ваши устройства тоже вернутся назад. То, что вы добавили с тех пор, не удаляется и появится снова при следующей синхронизации. Более новые изменения с другого устройства, которых здесь ещё нет, сохранятся.",
+  "accountSwitchOtherTitle": "Чьи это данные?",
+  "accountSwitchOtherBody": "На этом устройстве есть данные другого аккаунта, например список покупок, запланированные блюда или запасы.",
+  "accountSwitchOtherAdd": "Добавить в этот аккаунт",
+  "accountSwitchOtherAddDetail": "Они станут вашими и будут синхронизироваться с другими вашими устройствами.",
+  "accountSwitchOtherSeparate": "У вас будет здесь своя библиотека. Ничего не удаляется: остальное вернётся, когда тот аккаунт снова войдёт.",
+  "sharedOnlyFirstFile": "Импортируется только первый файл. Остальными поделитесь по одному.",
+  "errorTryAgainHint": "Попробуйте ещё раз.",
+  "errorDeviceFull": "На этом устройстве недостаточно места. Освободите место и попробуйте ещё раз.",
+  "communityPublishTooLarge": "В этой кулинарной книге слишком много фотографий для публикации. Уберите часть и попробуйте ещё раз.",
+  "importRecipesUnreadable": "{count, plural, one{Не удалось прочитать {count} рецепт из этого файла, его нет в списке.} few{Не удалось прочитать {count} рецепта из этого файла, их нет в списке.} other{Не удалось прочитать {count} рецептов из этого файла, их нет в списке.}}",
+  "aiUntickHint": "Снимите отметку с тех, которые не нужно импортировать.",
+  "aiKeepCount": "Будет импортировано: {count} из {total}.",
+  "aiNothingSelected": "Ничего не выбрано",
+  "aiHidePrompt": "Скрыть запрос",
+  "aiViewPrompt": "Показать запрос",
+  "aiIncludeRecipe": "Импортировать: {title}",
+  "aiLeaveOutRecipe": "Не импортировать: {title}",
+  "unitsDefaultIs": "По умолчанию: {system}",
+  "unitsDefaultOriginal": "По умолчанию: всегда как в рецепте",
+  "unitsChangeDefault": "Изменить в настройках",
+  "recipesMovedTo": "{count, plural, one{{count} рецепт перемещён в \"{name}\"} few{{count} рецепта перемещено в \"{name}\"} many{{count} рецептов перемещено в \"{name}\"} other{{count} рецепта перемещено в \"{name}\"}}",
+  "recipesCopiedTo": "{count, plural, one{{count} рецепт скопирован в \"{name}\"} few{{count} рецепта скопировано в \"{name}\"} many{{count} рецептов скопировано в \"{name}\"} other{{count} рецепта скопировано в \"{name}\"}}",
+  "quickAccessSortPriority": "По важности",
+  "listGenPickAll": "Выберите рецепт для каждого ингредиента",
+  "listGenTooManyRecipes": "Учитываются только первые рецепты (не больше {count}). Некоторых связанных рецептов может не быть.",
+  "listGenLinksTooDeep": "Эти рецепты связаны на многих уровнях. Некоторых может не быть.",
+  "storeListTitle": "Список покупок Recipe Spellbook",
+  "storeCreatingList": "Создаём список в {store}...",
+  "nutriWarnFiber": "Клетчатки ({grams} г) слишком много. Обычно в рецепте всего от 5 до 30 г.",
+  "nutriWarnSugar": "Сахара ({sugar} г) больше, чем всех углеводов ({carbs} г). Проверьте, как подобраны ингредиенты.",
+  "nutriWarnProtein": "Белка ({grams} г) необычно много. Проверьте, как подобраны ингредиенты.",
+  "nutriWarnCalories": "Калории не сходятся с белками, углеводами и жирами. Ожидалось около {calories} ккал.",
+  "nutriWarnFat": "Жира ({grams} г) многовато. Проверьте количество масла.",
+  "importedFromSource": "Импортировано: {source}",
+  "importedFromWeb": "Импортировано из интернета",
+  "backupCollecting": "Собираем данные...",
+  "backupDownloadingPhotos": "Скачиваем фото: {count}...",
+  "backupWriting": "Записываем данные...",
+  "backupCompressing": "Сжимаем...",
+  "backupWritingPhotos": "Записываем копию, фото: {count}...",
+  "exportSaveRecipes": "Сохранить рецепты",
+  "exportSaveBackup": "Сохранить полную копию",
+  "exportSubject": "Экспорт из Recipe Spellbook",
+  "backupSubject": "Полная копия Recipe Spellbook",
+  "importedCookbookName": "Импортированная книга",
+  "nameImported": "{name} (импорт)",
+  "nameCopy": "{name} (копия)",
+  "communityAnonymousChef": "Анонимный повар",
+  "untitled": "Без названия",
+  "recipeRestingNote": "Отдых или охлаждение: {time}",
+  "shareSomeone": "Кто-то",
+  "cookbookMember": "Участник",
+  "guidePictureLabel": "Снимок экрана: {title}",
+  "viewPhoto": "Посмотреть фото",
+  "ratingOutOfFive": "{stars} из 5 звёзд",
+  "colorPosition": "Цвет {current} из {total}",
+  "iconPosition": "Значок {current} из {total}",
+  "plannerClearTime": "Убрать время",
+  "colorHue": "Оттенок",
+  "colorShade": "Яркость"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../utils/avatar_url.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/subscription_provider.dart';
@@ -13,7 +14,9 @@ import '../../../services/revenuecat_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/app_text.dart';
 import '../../widgets/sync_health_tile.dart';
+import 'sync_status_screen.dart';
 import '../../widgets/auth_error_message.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
@@ -77,9 +80,9 @@ class _SignedOutBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Padding(
+      child: SingleChildScrollView(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -247,16 +250,6 @@ class _ProfileHeader extends ConsumerStatefulWidget {
 
 class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
   bool _uploadingAvatar = false;
-
-  /// Resolve an avatar URL: if it's a full URL (Google, etc.) use as-is.
-  /// If it's a server storage path, construct the API proxy URL.
-  String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) {
-      return avatarUrl;
-    }
-    const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
-  }
 
   Future<void> _pickAvatarFromLibrary() async {
     final l10n = AppLocalizations.of(context)!;
@@ -481,10 +474,10 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
                 decoration: BoxDecoration(shape: BoxShape.circle, color: c.selectedFill),
                 child: _uploadingAvatar
                     ? const Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5)))
-                    : user.avatarUrl != null && user.avatarUrl!.isNotEmpty
+                    : resolveAvatarUrlOrNull(user.avatarUrl) != null
                         ? ClipOval(
                             child: Image.network(
-                              _resolveAvatarUrl(user.avatarUrl!),
+                              resolveAvatarUrl(user.avatarUrl!),
                               width: size,
                               height: size,
                               fit: BoxFit.cover,
@@ -700,6 +693,14 @@ class _CommunityRowsState extends State<_CommunityRows> {
               value: MaterialLocalizations.of(context).formatDecimal(_followers!),
               onTap: () => context.push('/community/creator/${widget.userId}'),
             ),
+          TouchRow(
+            title: l10n.blockedPeople,
+            onTap: () => context.push('/settings/account/blocked'),
+          ),
+          TouchRow(
+            title: l10n.myShareLinks,
+            onTap: () => context.push('/settings/account/links'),
+          ),
         ]),
       ],
     );
@@ -775,6 +776,11 @@ class _CloudSyncCardState extends ConsumerState<_CloudSyncCard> {
           ),
         // Shared cookbooks, shared lists and the pantry can fail on their own.
         if (!_syncing) const SyncHealthTiles(),
+        TouchRow(
+          title: l10n.syncStatusTitle,
+          subtitle: l10n.syncStatusDetail,
+          onTap: () => context.push(syncStatusPath),
+        ),
       ]),
     );
   }
@@ -937,6 +943,7 @@ class _IntegrationsCardState extends ConsumerState<_IntegrationsCard> {
                     icon: searching
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.search),
+                    tooltip: l10n.searchTitle,
                     onPressed: () async {
                       final zip = controller.text.trim();
                       if (zip.isEmpty) return;
@@ -1008,6 +1015,11 @@ class _SignOutRows extends ConsumerWidget {
           chevron: false,
           onTap: () => ref.read(authProvider.notifier).signOut(),
         ),
+        TouchRow(
+          title: l10n.signOutEverywhere,
+          chevron: false,
+          onTap: () => _signOutEverywhere(context, ref),
+        ),
         // Asks for DELETE to be typed first.
         TouchRow(
           title: l10n.deleteAccount,
@@ -1017,6 +1029,27 @@ class _SignOutRows extends ConsumerWidget {
         ),
       ]),
     );
+  }
+
+  Future<void> _signOutEverywhere(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.signOutEverywhere),
+        content: Text(l10n.signOutEverywhereBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.signOutEverywhere)),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    final done = await ref.read(authProvider.notifier).signOutEverywhere();
+    if (!context.mounted) return;
+    done
+        ? AppSnackbar.success(context, l10n.signOutEverywhereDone)
+        : AppSnackbar.error(context, l10n.signOutEverywhereFailed);
   }
 
   void _confirmDeleteAccount(BuildContext context, WidgetRef ref) {
@@ -1029,7 +1062,7 @@ class _SignOutRows extends ConsumerWidget {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
-            final canDelete = controller.text.trim() == 'DELETE';
+            final canDelete = isDeleteWord(l10n, controller.text);
             return AlertDialog(
               icon: Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error, size: 32),
               title: Text(l10n.deleteAccountTitle),
@@ -1044,7 +1077,7 @@ class _SignOutRows extends ConsumerWidget {
                   TextField(
                     controller: controller,
                     decoration: InputDecoration(
-                      hintText: 'DELETE',
+                      hintText: l10n.typeDeleteHint,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     onChanged: (_) => setDialogState(() {}),

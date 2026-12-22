@@ -4,7 +4,7 @@
      privacy policy (recipespellbook.app/privacy) and the App Store privacy answers: the account's
      name, email and ID, synced photos and recipes, and the Premium purchase, all for the app's own
      features, none for tracking. Settings live in UserDefaults (shared_preferences) and the app
-     reads file dates in its own folders. -->
+     reads file dates in its own folders, and checks for free space before it writes a backup. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -103,6 +103,14 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>C617.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>E174.1</string>
 			</array>
 		</dict>
 	</array>

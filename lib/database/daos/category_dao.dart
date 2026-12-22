@@ -28,9 +28,11 @@ class CategoryDao extends DatabaseAccessor<AppDatabase> with _$CategoryDaoMixin 
         .getSingleOrNull();
   }
 
-  Future<void> insertCategory(CategoriesCompanion category) {
-    return into(categories).insert(category);
-  }
+  Future<void> insertCategory(CategoriesCompanion category) => transaction(() async {
+        await into(categories).insert(category);
+        await SyncJournal.touchPutBack(attachedDatabase, SyncJournal.categories, category.id.value,
+            again: category.createdAt.present);
+      });
 
   Future<void> updateCategory(Category category) async {
     await update(categories).replace(category);

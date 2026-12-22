@@ -88,8 +88,8 @@ class _ManageCoursesScreenState extends ConsumerState<ManageCoursesScreen> {
                 : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(icon: const Icon(Icons.edit), onPressed: () => _editCourse(c)),
-                IconButton(icon: const Icon(Icons.delete), onPressed: () => _deleteCourse(c)),
+                IconButton(icon: const Icon(Icons.edit), tooltip: '${l10n.actionEdit}, $displayName', onPressed: () => _editCourse(c)),
+                IconButton(icon: const Icon(Icons.delete), tooltip: '${l10n.actionDelete}, $displayName', onPressed: () => _deleteCourse(c)),
               ],
             ),
           );
@@ -239,7 +239,7 @@ class _ManageCoursesScreenState extends ConsumerState<ManageCoursesScreen> {
           await ref.read(customTaxonomyDaoProvider).deleteCustomCourse(c.id);
           if (ctx.mounted) Navigator.pop(ctx);
           _loadCourses();
-        }, style: FilledButton.styleFrom(backgroundColor: Colors.red), child: Text(l10n.actionDelete)),
+        }, style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError), child: Text(l10n.actionDelete)),
       ],
     ));
   }

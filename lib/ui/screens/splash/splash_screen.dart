@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/pending_deep_link.dart';
 import '../../../utils/widget_links.dart';
+import '../../../theme/calm_page_transitions.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -110,10 +111,27 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOut),
     );
 
-    _startAnimation();
   }
 
-  void _startAnimation() async {
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _startAnimation(calm: calmMotion(context));
+  }
+
+  void _startAnimation({required bool calm}) async {
+    _fadeController.addStatusListener(_leaveWhenDone);
+    if (calm) {
+      // Everything in its place, shown for a moment, then the page fades.
+      _fadeController.value = 0.75;
+      await Future.delayed(const Duration(milliseconds: 700));
+      if (mounted) _fadeController.forward();
+      return;
+    }
     _fadeController.forward();
 
     // Start glow after icon starts appearing
@@ -125,32 +143,33 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
     _shimmerController.forward();
+  }
 
-    // Navigate when done: Home, plus any deep link captured during cold start
-    // opened on top of it (so Back returns Home instead of leaving the app).
-    _fadeController.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) {
-        final target = pendingDeepLink;
-        pendingDeepLink = null;
-        splashActive = false;
-        final router = GoRouter.of(context);
-        if (target != null && WidgetLinks.isTabRoute(target)) {
-          // A main tab (a home screen widget tap) opens as the tab itself.
-          router.go(target);
-          return;
-        }
-        router.go('/');
-        if (target != null) {
-          // Push once the Home route has been applied, so it lands above it.
-          WidgetsBinding.instance.addPostFrameCallback((_) => router.push(target));
-        }
-      }
-    });
+  /// Navigate when done: Home, plus any deep link captured during cold start
+  /// opened on top of it (so Back returns Home instead of leaving the app).
+  void _leaveWhenDone(AnimationStatus status) {
+    if (status != AnimationStatus.completed || !mounted) return;
+    final target = pendingDeepLink;
+    pendingDeepLink = null;
+    splashActive = false;
+    final router = GoRouter.of(context);
+    if (target != null && WidgetLinks.isTabRoute(target)) {
+      // A main tab (a home screen widget tap) opens as the tab itself.
+      router.go(target);
+      return;
+    }
+    router.go('/');
+    if (target != null) {
+      // Push once the Home route has been applied, so it lands above it.
+      WidgetsBinding.instance.addPostFrameCallback((_) => router.push(target));
+    }
   }
 
   @override
   void dispose() {
     splashActive = false;
+    // The page after the splash is up. A sheet opened over it needs a frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => runAfterSplash());
     _fadeController.dispose();
     _glowController.dispose();
     _shimmerController.dispose();

@@ -40,6 +40,7 @@ void main() {
 
     test('?code= is ignored on other hosts (Kroger OAuth callback)', () {
       expect(_uri('recipespellbook://kroger-callback?code=abc123'), isNull);
+      expect(_uri('ShareMedia-com.affluentlabs.recipespellbook:share'), isNull);
       expect(_uri('https://recipespellbook.app/?code=abc123'), isNull);
       expect(_uri('https://recipespellbook.app/kroger-callback?code=abc123'), isNull);
     });

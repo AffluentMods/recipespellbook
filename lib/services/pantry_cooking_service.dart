@@ -531,19 +531,13 @@ Future<({int added, int combined, ShoppingList list})> addIngredientsToShoppingL
       ? (await dao.getListById(listId)) ?? await resolveActiveShoppingList(dao, newListName: newListName)
       : await resolveActiveShoppingList(dao, newListName: newListName);
   if (ingredients.isEmpty) return (added: 0, combined: 0, list: list);
-  final mappings = await dao.getUserIngredientMappings();
-  final result = await dao.addItemsFromRecipeWithStacking(
+  final result = await dao.addLines(
     listId: list.id,
     recipeId: recipe.id,
     recipeName: recipe.title,
-    ingredients: [
+    lines: [
       for (final i in ingredients)
-        <String, String?>{
-          'name': i.name,
-          'amount': i.amount ?? '',
-          'unit': i.unit ?? '',
-          'categoryId': getShoppingCategory(i.name, userMappings: mappings),
-        },
+        ShoppingLine(name: i.name, amounts: [(amount: i.amount ?? '', unit: i.unit ?? '')]),
     ],
   );
   return (added: result.added, combined: result.combined, list: list);

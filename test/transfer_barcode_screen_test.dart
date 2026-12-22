@@ -245,7 +245,7 @@ void main() {
         await _settle(tester, done: () => find.text('Sign in to continue').evaluate().isNotEmpty);
 
         expect(find.text('Your session has expired. Sign in again to continue.'), findsOneWidget);
-        expect(find.text('Try Again'), findsNothing);
+        expect(find.text('Try again'), findsNothing);
         expect(AuthService.instance.isSignedIn, isFalse);
 
         // Closed without signing in: back where it started, nothing sent again.
@@ -270,7 +270,7 @@ void main() {
 
         expect(find.textContaining('Internal server error'), findsNothing);
         expect(find.textContaining('too large to send in one transfer'), findsOneWidget);
-        expect(find.text('Try Again'), findsOneWidget);
+        expect(find.text('Try again'), findsOneWidget);
       }, () => server.client);
     });
   });

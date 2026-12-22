@@ -85,6 +85,13 @@ class PantryService {
         Error.throwWithStackTrace(e, st);
       });
 
+  /// Reads the stored pantry again (another library was opened).
+  Future<void> reload() async {
+    _loading = null;
+    await _ensureLoaded();
+    revision.value++;
+  }
+
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     _items = _decode(prefs.getString(_key)) ?? {};

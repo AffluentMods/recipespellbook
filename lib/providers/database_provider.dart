@@ -7,7 +7,8 @@ import '../database/database.dart';
 /// Main database provider
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
-  ref.onDispose(() => db.close());
+  // A library switch closes it itself, before the next one opens.
+  ref.onDispose(() => db.close().catchError((Object _) {}));
   return db;
 });
 
@@ -164,3 +165,5 @@ final tagsForRecipeProvider = StreamProvider.autoDispose.family<List<Tag>, Strin
   final dao = ref.watch(tagsDaoProvider);
   return dao.watchTagsForRecipe(recipeId);
 });
+
+final userDocsDaoProvider = Provider<UserDocsDao>((ref) => ref.watch(databaseProvider).userDocsDao);

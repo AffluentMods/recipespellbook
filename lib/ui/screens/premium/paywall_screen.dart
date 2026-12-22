@@ -13,10 +13,11 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../theme/calm_page_transitions.dart';
 
 /// Premium: what it does, what it costs and that it is paid once. A single
 /// lifetime unlock for cloud sync and family sharing. The price is the
-/// store's own when it can be read.
+/// store's own; without it none is shown.
 class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({super.key});
 
@@ -27,7 +28,8 @@ class PaywallScreen extends ConsumerStatefulWidget {
 class _PaywallScreenState extends ConsumerState<PaywallScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   bool _purchasing = false;
-  String? _livePrice; // fetched from the store; falls back to l10n price
+  String? _livePrice; // the store's; none is shown without it
+  bool _priceFailed = false;
 
   /// A Stripe checkout was opened in the browser and not confirmed yet.
   bool _checkoutPending = false;
@@ -66,21 +68,28 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
 
   /// Pull the real store price so the card never mismatches App Store / Play.
   /// Uses the SAME package-matching as _handlePurchase so the displayed price is
-  /// always the one that actually gets charged; if no confident match exists we
-  /// keep the l10n fallback rather than showing an unrelated package's price.
+  /// always the one that actually gets charged; without a confident match no
+  /// price is shown.
   Future<void> _loadPrice() async {
     if (!supportsRevenueCatSdk) return;
+    if (_priceFailed) setState(() => _priceFailed = false);
+    String? price;
     try {
       final offerings = await RevenueCatService.instance.getOfferings();
-      final pkgs = offerings?.current?.availablePackages;
-      if (pkgs == null || pkgs.isEmpty) return;
+      final pkgs = offerings?.current?.availablePackages ?? const <Package>[];
       var idx = pkgs.indexWhere((p) => p.packageType == PackageType.lifetime);
       if (idx < 0) {
         idx = pkgs.indexWhere((p) => p.storeProduct.identifier == RCConfig.premiumLifetimeId);
       }
-      if (idx < 0) return; // no match → keep the l10n fallback
-      if (mounted) setState(() => _livePrice = pkgs[idx].storeProduct.priceString);
-    } catch (_) {/* keep the l10n fallback */}
+      if (idx >= 0) price = pkgs[idx].storeProduct.priceString;
+    } catch (e) {
+      debugPrint('[Paywall] price: $e');
+    }
+    if (!mounted) return;
+    setState(() {
+      _livePrice = (price?.isEmpty ?? true) ? null : price;
+      _priceFailed = _livePrice == null;
+    });
   }
 
   @override
@@ -97,7 +106,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
     final c = context.appColors;
     final authState = ref.watch(authProvider);
     ref.watch(subscriptionProvider);
-    final price = _livePrice ?? l10n.paywallPricePremium;
+    final price = _livePrice;
 
     return Scaffold(
       backgroundColor: c.surface,
@@ -105,7 +114,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
         child: FadeTransition(
           opacity: _fadeIn,
           child: SlideTransition(
-            position: _slideUp,
+            position: calmMotion(context) ? const AlwaysStoppedAnimation(Offset.zero) : _slideUp,
             child: Column(
               children: [
                 Align(
@@ -139,7 +148,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
                         ),
                         const SizedBox(height: Space.sm),
                         Text(
-                          l10n.premiumPayOnce(price),
+                          price == null ? l10n.premiumOnceNote : l10n.premiumPayOnce(price),
                           style: TextStyle(
                             fontSize: 17,
                             height: 1.4,
@@ -147,12 +156,27 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
                             color: c.textPrimary,
                           ),
                         ),
+                        if (_priceFailed || (price == null && !supportsRevenueCatSdk))
+                          Text(
+                            l10n.priceBeforePay,
+                            style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
+                          ),
+                        if (_priceFailed)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: _loadPrice,
+                              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                              child: Text(l10n.priceLoadAgain),
+                            ),
+                          ),
                         const SizedBox(height: Space.md),
                         for (final feature in [
                           l10n.paywallFeatureCloudSync,
                           l10n.paywallFeatureFamilySync,
-                          l10n.paywallFeatureSharedCookbooks,
+                          l10n.compareSharedCookbooks,
                           l10n.paywallFeatureAutoBackups,
+                          l10n.themeMakeOwn,
                         ])
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: Space.sm),
@@ -192,7 +216,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
   //  THE BUTTON, AND THE SMALL LINKS UNDER IT
   // ════════════════════════════════════════════════════════════════
 
-  Widget _buildCTA(AuthState authState, AppLocalizations l10n, String price) {
+  Widget _buildCTA(AuthState authState, AppLocalizations l10n, String? price) {
     final c = context.appColors;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -230,7 +254,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
                           height: 22,
                           child: CircularProgressIndicator(strokeWidth: 2.5, color: c.textTertiary),
                         )
-                      : Text(l10n.paywallGetPlan(l10n.paywallPlanPremium, price)),
+                      : Text(price == null ? l10n.premiumGet : l10n.paywallGetPlan(l10n.paywallPlanPremium, price)),
                 ),
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -349,7 +373,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
         if (done && mounted) Navigator.pop(context);
       }
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, l10n.purchaseFailed(e.toString()));
+      debugPrint('[Paywall] purchase: $e');
+      if (!mounted) return;
+      final kind = RevenueCatService.errorKind(e);
+      if (kind == StoreError.pending) {
+        AppSnackbar.info(context, l10n.paywallPurchasePending);
+      } else {
+        AppSnackbar.error(context, storeErrorText(l10n, kind));
+      }
     } finally {
       if (mounted) setState(() => _purchasing = false);
     }
@@ -507,6 +538,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
     );
   }
 }
+
+/// What to tell someone whose purchase did not go through.
+String storeErrorText(AppLocalizations l10n, StoreError kind) => switch (kind) {
+      StoreError.pending => l10n.paywallPurchasePending,
+      StoreError.network => l10n.errorNetwork,
+      StoreError.notAllowed => l10n.purchaseNotAllowed,
+      StoreError.unavailable => l10n.purchaseUnavailable,
+      StoreError.otherAccount => l10n.purchaseOtherAccount,
+      StoreError.busy => l10n.purchaseBusy,
+      StoreError.other => l10n.purchaseDidNotGoThrough,
+    };
 
 /// Three of the recipes everyone starts with, side by side.
 class _PhotoStrip extends StatelessWidget {

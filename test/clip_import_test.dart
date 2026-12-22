@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart' hide Step;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -118,13 +119,13 @@ void main() {
   tearDown(() => ClipImporter.fetchPage = RecipeImportEngine.parseFromUrl);
 
   group('the recipe the browser read off the page', () {
-    testWidgets('opens the preview without fetching the page, and saves', (tester) async {
+    testWidgets('opens the preview, not what the page itself reads as, and saves', (tester) async {
       final db = await _openDb(tester);
       await _openLink(tester, db, _clipLink(jsonLd: _chiliJsonLd, title: 'One Pot Chili | Example'));
 
       expect(previewOpen(), isTrue);
       expect(find.text('One Pot Chili'), findsWidgets);
-      expect(_fetched, isEmpty);
+      expect(find.text('Chili From The Page'), findsNothing);
 
       await importSelected(tester, 1);
       final recipe = await saved(tester, db, 'One Pot Chili');
@@ -188,6 +189,27 @@ void main() {
 
       expect(previewOpen(), isTrue);
       expect(find.text('One Pot Chili'), findsWidgets);
+    });
+
+    testWidgets('a photo the browser did not send is taken from the page', (tester) async {
+      ClipImporter.fetchPage = (url) async {
+        _fetched.add(url);
+        return ImportedRecipe(title: 'Other', ingredients: [], instructions: [], imageUrl: 'https://x.example/chili.jpg');
+      };
+      final db = await _openDb(tester);
+      await _openLink(tester, db, _clipLink(jsonLd: _chiliJsonLd));
+
+      final shown = tester.widget<ImportPreviewScreen>(find.byType(ImportPreviewScreen)).recipes.single;
+      expect(_fetched, [_page]);
+      expect(shown.title, 'One Pot Chili');
+      expect(shown.imageUrl, 'https://x.example/chili.jpg');
+    });
+
+    testWidgets('a recipe that comes with its photo needs nothing of the page', (tester) async {
+      final db = await _openDb(tester);
+      await _openLink(tester, db, _clipLink(jsonLd: {..._chiliJsonLd, 'image': 'https://x.example/own.jpg'}));
+
+      expect(previewOpen(), isTrue);
       expect(_fetched, isEmpty);
     });
 
@@ -195,6 +217,46 @@ void main() {
       final db = await _openDb(tester);
       await _openLink(tester, db, _clipLink(jsonLd: {'@type': 'WebPage', 'name': 'Chili'}));
 
+      expect(_fetched, [_page]);
+      expect(find.text('Chili From The Page'), findsWidgets);
+    });
+  });
+
+  group('a recipe too long for a link', () {
+    void clipboardHolds(String text) {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+          SystemChannels.platform, (call) async => call.method == 'Clipboard.getData' ? {'text': text} : null);
+      addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    }
+
+    String copied({String url = _page}) => jsonEncode({'recipeSpellbookClip': 1, 'url': url, 'recipe': _chiliJsonLd});
+
+    testWidgets('is pasted when the user says so', (tester) async {
+      clipboardHolds(copied());
+      final db = await _openDb(tester);
+      await _openLink(tester, db, '${_clipLink()}&cb=1');
+
+      expect(previewOpen(), isFalse);
+      expect(_fetched, isEmpty);
+      await tester.tap(find.text('Paste recipe'));
+      await settle(tester);
+      expect(previewOpen(), isTrue);
+      expect(find.text('One Pot Chili'), findsWidgets);
+    });
+
+    testWidgets('something else on the clipboard is not read, and the page still can be', (tester) async {
+      clipboardHolds(copied(url: 'https://other.example.com/cake'));
+      final db = await _openDb(tester);
+      await _openLink(tester, db, '${_clipLink()}&cb=1');
+
+      await tester.tap(find.text('Paste recipe'));
+      await settle(tester);
+      expect(previewOpen(), isFalse);
+      expect(find.textContaining('The clipboard holds something else now.'), findsOneWidget);
+
+      await tester.tap(find.text('Read the page instead'));
+      await settle(tester);
       expect(_fetched, [_page]);
       expect(find.text('Chili From The Page'), findsWidgets);
     });

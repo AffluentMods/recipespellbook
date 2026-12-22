@@ -73,9 +73,32 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
         .get();
   }
 
-  Future<void> insertMealPlan(MealPlansCompanion mealPlan) {
-    return into(mealPlans).insert(mealPlan);
-  }
+  /// Adds a meal, or puts back one that was deleted (Undo).
+  Future<void> insertMealPlan(MealPlansCompanion mealPlan) => transaction(() async {
+        final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.mealPlans, mealPlan.id.value,
+            again: mealPlan.updatedAt.present);
+        await into(mealPlans).insert(at == null ? mealPlan : mealPlan.copyWith(updatedAt: Value(at)));
+      });
+
+  /// Plans several meals at once.
+  Future<void> insertMealPlans(Iterable<MealPlansCompanion> meals) =>
+      batch((b) => b.insertAll(mealPlans, meals.toList()));
+
+  /// Puts deleted meals back (Undo). Dated after their deletion and taken off
+  /// the list of deletions, or the next sync would delete them again.
+  Future<void> restoreMealPlans(Iterable<MealPlan> meals) => transaction(() async {
+        for (final m in meals) {
+          final at = await SyncJournal.putBack(attachedDatabase, SyncJournal.mealPlans, m.id, again: true);
+          await into(mealPlans)
+              .insertOnConflictUpdate(m.toCompanion(false).copyWith(updatedAt: Value(at ?? DateTime.now())));
+        }
+      });
+
+  Future<void> deleteMealPlans(Iterable<String> ids) => transaction(() async {
+        final all = ids.toList();
+        await (delete(mealPlans)..where((t) => t.id.isIn(all))).go();
+        await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.mealPlans, all);
+      });
 
   /// Whether [recipeId] is already planned as [mealType] on [date]'s day.
   Future<bool> isRecipePlanned({

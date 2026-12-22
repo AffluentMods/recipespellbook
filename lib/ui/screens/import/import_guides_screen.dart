@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../widgets/app_controls.dart';
 import 'faq_screen.dart' show GuideIntro, GuideStep;
@@ -105,7 +106,7 @@ class _ImportGuidesScreenState extends State<ImportGuidesScreen> {
                     ),
                     const SizedBox(height: Space.xs),
                     Text(
-                      l10n.guidesFastestBody,
+                      isMobile ? l10n.guidesFastestBody : l10n.guidesFastestBodyDesktop,
                       style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
                     ),
                   ],
@@ -204,6 +205,25 @@ void openImportGuide(BuildContext context, String id) {
   }
 }
 
+/// The recipe apps recipes can be brought from, "another recipe app" last.
+List<({String id, String title, IconData icon})> recipeAppGuides(AppLocalizations l10n) {
+  final guides = _buildCategories(l10n).last.guides.where((g) => g.id != 'device-transfer').toList();
+  return [
+    for (final g in [...guides.where((g) => g.id != 'other-apps'), ...guides.where((g) => g.id == 'other-apps')])
+      (id: g.id, title: g.title, icon: g.icon),
+  ];
+}
+
+/// Opens the steps for one app with a button that goes on to the file picker.
+/// True when the user tapped it.
+Future<bool> openImportGuideForFile(BuildContext context, String id) async {
+  final guide = _buildCategories(AppLocalizations.of(context)!).last.guides.firstWhere((g) => g.id == id);
+  return await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => _GuideDetailScreen(guide: guide, offersFile: true)),
+      ) ??
+      false;
+}
+
 /// An import guide as a search result elsewhere; see [openImportGuide].
 typedef ImportGuideLink = ({String id, String title, String subtitle});
 
@@ -212,6 +232,13 @@ List<ImportGuideLink> findImportGuides(AppLocalizations l10n, String query) => [
       for (final cat in _buildCategories(l10n))
         for (final g in cat.guides)
           if (_guideMatches(g, query)) (id: g.id, title: g.title, subtitle: g.subtitle),
+    ];
+
+/// The steps for a link on a computer, where nothing can be shared to the app.
+List<_StepText> _linkSteps(AppLocalizations l10n, {String? tip}) => [
+      _StepText(title: l10n.guideCopyLinkTitle, description: l10n.guideCopyLinkDesc),
+      _StepText(title: l10n.guidePasteLinkTitle, description: l10n.guidePasteLinkDesc),
+      _StepText(title: l10n.importGuideWebsiteStep5Title, description: l10n.importGuideWebsiteStep5Desc, tip: tip),
     ];
 
 List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
@@ -280,7 +307,7 @@ List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
           title: l10n.importGuideInstagramTitle,
           subtitle: l10n.importGuideInstagramSubtitle,
           webSlug: 'instagram',
-          steps: [
+          steps: !isMobile ? _linkSteps(l10n) : [
             _StepText(
               title: l10n.importGuideInstagramStep1Title,
               description: l10n.importGuideInstagramStep1Desc,
@@ -330,7 +357,7 @@ List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
           title: l10n.importGuideTiktokTitle,
           subtitle: l10n.importGuideTiktokSubtitle,
           webSlug: 'tiktok',
-          steps: [
+          steps: !isMobile ? _linkSteps(l10n) : [
             _StepText(
               title: l10n.importGuideTiktokStep1Title,
               description: l10n.importGuideTiktokStep1Desc,
@@ -380,7 +407,7 @@ List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
           title: l10n.importGuideYoutubeTitle,
           subtitle: l10n.importGuideYoutubeSubtitle,
           webSlug: 'youtube',
-          steps: [
+          steps: !isMobile ? _linkSteps(l10n, tip: l10n.importGuideYoutubeStep3Tip) : [
             _StepText(
               title: l10n.importGuideYoutubeStep1Title,
               description: l10n.importGuideYoutubeStep1Desc,
@@ -422,7 +449,7 @@ List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
           title: l10n.importGuidePinterestTitle,
           subtitle: l10n.importGuidePinterestSubtitle,
           webSlug: 'pinterest',
-          steps: [
+          steps: !isMobile ? _linkSteps(l10n) : [
             _StepText(
               title: l10n.importGuidePinterestStep1Title,
               description: l10n.importGuidePinterestStep1Desc,
@@ -470,7 +497,7 @@ List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
           title: l10n.importGuideWebsiteTitle,
           subtitle: l10n.importGuideWebsiteSubtitle,
           webSlug: 'website',
-          steps: [
+          steps: !isMobile ? _linkSteps(l10n, tip: l10n.importGuideWebsiteStep5Tip) : [
             _StepText(
               title: l10n.importGuideWebsiteStep1Title,
               description: l10n.importGuideWebsiteStep1Desc,
@@ -555,7 +582,9 @@ List<_GuideCategory> _buildCategories(AppLocalizations l10n) {
           title: l10n.importGuidePhotoTitle,
           subtitle: l10n.importGuidePhotoSubtitle,
           webSlug: 'photo',
-          steps: [
+          steps: !supportsOcr
+              ? [_StepText(title: l10n.importGuidePhotoStep1Title, description: l10n.importPhotoMobileOnly)]
+              : [
             _StepText(
               title: l10n.importGuidePhotoStep1Title,
               description: l10n.importGuidePhotoStep1Desc,
@@ -1154,7 +1183,7 @@ class _StepText {
 }
 
 class _StepAsset {
-  final String description; // What the picture shows, for screen readers
+  final String description; // What the picture shows, for whoever replaces it
   final String filename;
 
   const _StepAsset({required this.description, required this.filename});
@@ -1166,7 +1195,10 @@ class _StepAsset {
 
 class _GuideDetailScreen extends StatelessWidget {
   final _ImportGuide guide;
-  const _GuideDetailScreen({required this.guide});
+
+  /// Whether the way on is the file picker (see [openImportGuideForFile]).
+  final bool offersFile;
+  const _GuideDetailScreen({required this.guide, this.offersFile = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1194,8 +1226,16 @@ class _GuideDetailScreen extends StatelessWidget {
                     description: step.description,
                     tip: step.tip,
                     picture: step.asset == null ? null : 'assets/images/guides/${step.asset!.filename}',
-                    pictureLabel: step.asset?.description,
+                    pictureLabel: l10n.guidePictureLabel(step.title),
                   ),
+                if (offersFile) ...[
+                  FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: wide,
+                    child: Text(l10n.bringRecipesChooseFile),
+                  ),
+                  const SizedBox(height: Space.sm),
+                ],
                 // The guide's own page (a store page, say).
                 if (guide.actionUrl != null && guide.actionLabel != null) ...[
                   FilledButton(

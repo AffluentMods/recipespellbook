@@ -6,7 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/services/ingredient_resolver_service.dart';
-import 'package:recipespellbook/ui/screens/recipe/recipe_screen.dart' show scaleServingsLabel, scaledServingsNumber;
+import 'package:recipespellbook/utils/servings_label.dart' show scaleServingsLabel, scaledServingsNumber;
 import 'package:recipespellbook/utils/ingredient_utils.dart' show scaleQuantityString;
 import 'package:recipespellbook/utils/planned_servings.dart';
 

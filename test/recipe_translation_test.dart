@@ -7,13 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:recipespellbook/data/localized_units.dart';
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/collab_service.dart';
 import 'package:recipespellbook/services/community_service.dart';
+import 'package:recipespellbook/services/google_web_translator.dart';
 import 'package:recipespellbook/services/recipe_translation_service.dart';
+import 'package:recipespellbook/services/translation_original.dart';
 import 'package:recipespellbook/ui/screens/community/community_recipe_full_screen.dart';
 import 'package:recipespellbook/ui/screens/recipe/recipe_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -95,11 +98,17 @@ List<Step> _sampleSteps() => const [
       ),
     ];
 
+/// What a request asks to be translated: in its form, or in its address.
+String _sentText(http.Request req) =>
+    (req.method == 'POST' ? req.bodyFields['q'] : req.url.queryParameters['q']) ?? '';
+
 /// Mock Google Translate web endpoint: prefixes every segment with `<tl>: `.
-MockClient _mockGoogleClient(void Function(Uri uri)? onRequest) => MockClient((req) async {
+MockClient _mockGoogleClient(void Function(Uri uri)? onRequest, {void Function(String text)? onText}) =>
+    MockClient((req) async {
       onRequest?.call(req.url);
+      onText?.call(_sentText(req));
       final tl = req.url.queryParameters['tl'] ?? 'es';
-      final q = req.url.queryParameters['q'] ?? '';
+      final q = _sentText(req);
       final translated = q
           .split('\n[[[RSB_SEP]]]\n')
           .map((part) => '$tl: $part')
@@ -207,13 +216,14 @@ void main() {
       expect(hits, 1);
       expect(first.title, 'es: Classic Garlic Butter Chicken');
       expect(first.description, startsWith('es: Seared chicken'));
-      expect(first.notes, startsWith('es: Serve over warm rice'));
+      // The notes are the user's own and stay out of it.
+      expect(first.notes, recipe.notes);
       // Header sentinel is untouched, header text is translated.
       expect(first.ingredients[0].notes, '__header__');
       expect(first.ingredients[0].name, 'es: For the Sauce');
-      // Ingredient amounts are preserved verbatim; name/unit/notes are translated.
+      // Amounts and units the app knows are preserved; name and notes are translated.
       expect(first.ingredients[1].amount, '2');
-      expect(first.ingredients[1].unit, 'es: tbsp');
+      expect(first.ingredients[1].unit, 'tbsp');
       expect(first.ingredients[1].name, 'es: unsalted butter');
       expect(first.ingredients[1].notes, 'es: divided');
       // Step header sentinel & durationMinutes preserved.
@@ -234,63 +244,86 @@ void main() {
       expect(second.title, first.title);
     });
 
-    test('tries backend /v1/translate first when signed in, falls back on 404', () async {
-      AuthService.instance.debugSetSession(
-        const AuthUser(id: 'u1', email: 'cook@example.com'),
-        'jwt-token',
-      );
-      var backendHits = 0;
-      var googleHits = 0;
-
-      final combinedClient = MockClient((req) async {
-        if (req.url.path.endsWith('/v1/translate')) {
-          backendHits++;
-          return http.Response('{"error":"Not found"}', 404);
-        }
-        googleHits++;
-        final q = req.url.queryParameters['q'] ?? '';
-        final translated = q
-            .split('\n[[[RSB_SEP]]]\n')
-            .map((part) => '[fr] $part')
-            .join('\n[[[RSB_SEP]]]\n');
-        return http.Response(
-          jsonEncode([
-            [
-              [translated, q]
-            ]
-          ]),
-          200,
-        );
-      });
-
-      RecipeTranslationService.instance.debugHttpClient = combinedClient;
-
-      final result = await http.runWithClient(
+    test('signed in too, the text goes nowhere but to Google, and not in the address', () async {
+      AuthService.instance.debugSetSession(const AuthUser(id: 'u1', email: 'cook@example.com'), 'jwt-token');
+      final asked = <Uri>[];
+      final client = _mockGoogleClient(asked.add);
+      RecipeTranslationService.instance.debugHttpClient = client;
+      await http.runWithClient(
         () => RecipeTranslationService.instance.translateRecipe(
           recipe: _sampleRecipe(),
           ingredients: _sampleIngredients(),
           steps: _sampleSteps(),
           targetLang: 'fr',
         ),
-        () => combinedClient,
+        () => client,
       );
+      expect(asked.single.host, 'translate.googleapis.com');
+      expect(asked.single.queryParameters, isNot(contains('q')));
+    });
 
-      expect(backendHits, 1);
-      expect(googleHits, 1);
-      expect(result.title, '[fr] Classic Garlic Butter Chicken');
+    test('notes are sent only when the user asks for it, and both answers are kept', () async {
+      final sent = <String>[];
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null, onText: sent.add);
+      Future<TranslatedRecipe> translate({required bool notes}) => RecipeTranslationService.instance.translateRecipe(
+          recipe: _sampleRecipe(), ingredients: const [], steps: const [], targetLang: 'es', includeNotes: notes);
 
-      // Subsequent translation skips backend 404 for the rest of the session.
-      await http.runWithClient(
-        () => RecipeTranslationService.instance.translateRecipe(
-          recipe: _sampleRecipe(),
-          ingredients: _sampleIngredients(),
-          steps: _sampleSteps(),
-          targetLang: 'de',
-        ),
-        () => combinedClient,
+      expect((await translate(notes: false)).notes, _sampleRecipe().notes);
+      expect(sent.single, isNot(contains('warm rice')));
+      expect((await translate(notes: true)).notes, startsWith('es: Serve over warm rice'));
+      expect(sent, hasLength(2));
+      expect((await translate(notes: false)).notesIncluded, isFalse);
+      expect(sent, hasLength(2));
+    });
+
+    test('requests are split by how long the text is on its way, and long texts too', () async {
+      final sent = <String>[];
+      final translator = GoogleWebTranslator(
+        MockClient((req) async {
+          final q = _sentText(req);
+          sent.add(q);
+          return http.Response(jsonEncode([[[q.toUpperCase(), q]]]), 200,
+              headers: {'content-type': 'application/json; charset=utf-8'});
+        }),
+        targetLang: 'en',
       );
-      expect(backendHits, 1);
-      expect(googleHits, 2);
+      const sentence = 'Нарежьте лук и обжарьте на сковороде до золотистого цвета.';
+      final long = List.filled(60, sentence).join(' ');
+      final paragraphs = '$long\n\n$long';
+      final answers = await translator.translate(['борщ', long, paragraphs, 'соль']);
+
+      expect(answers, ['БОРЩ', long.toUpperCase(), paragraphs.toUpperCase(), 'СОЛЬ']);
+      expect(sent.length, greaterThan(3));
+      for (final text in sent) {
+        expect(GoogleWebTranslator.encodedLength(text), lessThan(7000));
+      }
+      // Without a space or a full stop anywhere there is still a way to cut.
+      expect(GoogleWebTranslator.split('汤' * 3000).map((p) => p.$1).join(), '汤' * 3000);
+      expect(GoogleWebTranslator.split('汤' * 3000).length, 5);
+    });
+
+    test('an endpoint that takes no form is asked with a link', () async {
+      final methods = <String>[];
+      final translator = GoogleWebTranslator(
+        MockClient((req) async {
+          methods.add(req.method);
+          if (req.method == 'POST') return http.Response('', 405);
+          return http.Response(jsonEncode([[['hola', 'hello']]]), 200);
+        }),
+        targetLang: 'es',
+      );
+      expect(await translator.translate(['hello']), ['hola']);
+      expect(await translator.translate(['hello']), ['hola']);
+      expect(methods, ['POST', 'GET', 'GET']);
+    });
+
+    test('units the app knows are the ones it can show', () {
+      final l10n = lookupAppLocalizations(const Locale('ru'));
+      for (final unit in ['Tbsp', 'cups', 'fl oz', 'g', 'cloves']) {
+        expect(LocalizedUnits.isKnown(unit), isTrue, reason: unit);
+        expect(LocalizedUnits(l10n).localizeUnit(unit), isNot(unit), reason: unit);
+      }
+      expect(LocalizedUnits.isKnown('handful'), isFalse);
     });
 
     test('saveTranslationToDatabase updates recipe, ingredients, and steps cleanly', () async {
@@ -350,6 +383,76 @@ void main() {
       expect(savedSteps[0].notes, '__header__');
       expect(savedSteps[1].durationMinutes, 5);
       expect(savedSteps[1].instruction, startsWith('es: Melt the butter'));
+
+      // The way back: the text returns, an amount changed since stays.
+      expect(TranslationOriginal.isKept(savedRecipe), isTrue);
+      await (db.update(db.ingredients)..where((i) => i.id.equals('i_1')))
+          .write(const IngredientsCompanion(amount: Value('3')));
+      expect(await TranslationOriginal.restore(db, recipe.id), isTrue);
+      final back = (await db.recipeDao.getRecipeById(recipe.id))!;
+      expect(back.title, recipe.title);
+      expect(back.description, recipe.description);
+      expect(back.notes, recipe.notes);
+      expect(TranslationOriginal.isKept(back), isFalse);
+      final backIngs = await db.recipeDao.getIngredientsForRecipe(recipe.id);
+      expect([for (final i in backIngs) (i.amount, i.unit, i.name, i.notes)], [
+        (null, null, 'For the Sauce', '__header__'),
+        ('3', 'tbsp', 'unsalted butter', 'divided'),
+        ('4', 'cloves', 'garlic', 'minced'),
+      ]);
+      final backSteps = await db.recipeDao.getStepsForRecipe(recipe.id);
+      expect(backSteps[1].instruction, _sampleSteps()[1].instruction);
+      expect(await TranslationOriginal.restore(db, recipe.id), isFalse);
+    });
+
+    test('the first text is kept through a second translation and rows saved anew', () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final recipe = _sampleRecipe();
+      await db.into(db.recipes).insert(RecipesCompanion.insert(
+            id: recipe.id,
+            cookbookId: recipe.cookbookId,
+            title: recipe.title,
+            extrasJson: const Value('{"videoUrl":"https://youtu.be/dQw4w9WgXcQ","later":1}'),
+          ));
+      Future<void> rows(List<Ingredient> list) async {
+        await db.recipeDao.deleteIngredientsForRecipe(recipe.id);
+        for (final (i, row) in list.indexed) {
+          await db.recipeDao.insertIngredient(IngredientsCompanion.insert(
+              id: '${row.id}_new', recipeId: recipe.id, sortOrder: i, name: row.name, amount: Value(row.amount)));
+        }
+      }
+
+      Future<void> translateInto(String lang) async {
+        final now = (await db.recipeDao.getRecipeById(recipe.id))!;
+        final translated = await RecipeTranslationService.instance.translateRecipe(
+          recipe: now,
+          ingredients: await db.recipeDao.getIngredientsForRecipe(recipe.id),
+          steps: const [],
+          targetLang: lang,
+        );
+        expect(await RecipeTranslationService.instance.saveTranslationToDatabase(db, now, translated), isTrue);
+      }
+
+      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+      await rows(_sampleIngredients());
+      await translateInto('es');
+      await translateInto('de');
+      // The editor writes all rows with new ids.
+      await rows(await db.recipeDao.getIngredientsForRecipe(recipe.id));
+      expect(await TranslationOriginal.restore(db, recipe.id), isTrue);
+      final names = [for (final i in await db.recipeDao.getIngredientsForRecipe(recipe.id)) i.name];
+      expect(names, ['For the Sauce', 'unsalted butter', 'garlic']);
+      final back = (await db.recipeDao.getRecipeById(recipe.id))!;
+      expect(back.title, recipe.title);
+      expect(jsonDecode(back.extrasJson!), {'videoUrl': 'https://youtu.be/dQw4w9WgXcQ', 'later': 1});
+
+      // A row removed since: they come back as they were.
+      await translateInto('es');
+      await rows((await db.recipeDao.getIngredientsForRecipe(recipe.id)).take(1).toList());
+      expect(await TranslationOriginal.restore(db, recipe.id), isTrue);
+      expect([for (final i in await db.recipeDao.getIngredientsForRecipe(recipe.id)) (i.amount, i.name)],
+          [(null, 'For the Sauce'), ('2', 'unsalted butter'), ('4', 'garlic')]);
     });
 
     test('saveTranslationToDatabase marks recipe dirty in editable shared cookbooks', () async {
@@ -533,7 +636,7 @@ void main() {
         hits++;
         // Simulate wipe/sign-out happening while the request is in flight.
         if (hits == 1) RecipeTranslationService.instance.clearCache();
-        final q = req.url.queryParameters['q'] ?? '';
+        final q = _sentText(req);
         final translated = q
             .split('\n[[[RSB_SEP]]]\n')
             .map((part) => 'es: $part')
@@ -650,6 +753,7 @@ void main() {
 
       // App is Spanish, recipe is English -> Translate banner is shown.
       expect(find.text('Traducir a Español'), findsOneWidget);
+      expect(find.text('El texto de la receta se envía a Google para traducirlo.'), findsOneWidget);
 
       // Tap translate -> recipe title updates and Show original appears.
       await tester.ensureVisible(find.text('Traducir a Español'));
@@ -667,6 +771,34 @@ void main() {
 
       expect(find.text('Classic Garlic Butter Chicken'), findsWidgets);
       expect(find.text('Traducir a Español'), findsOneWidget);
+
+      // The list of languages offers to take the notes along.
+      await tester.tap(find.byIcon(Icons.language_rounded).first);
+      await pumpRounds(tester);
+      expect(find.text('Incluir mis notas'), findsOneWidget);
+      await tester.tap(find.text('Incluir mis notas'));
+      await pumpRounds(tester, rounds: 2);
+      await tester.tap(find.widgetWithText(ListTile, 'Español'));
+      await pumpRounds(tester);
+      expect(find.textContaining('es: Serve over warm rice', findRichText: true), findsWidgets);
+
+      // Saved over the recipe, the original is one tap away.
+      await tester.ensureVisible(find.text('Guardar traducción'));
+      await tester.tap(find.text('Guardar traducción'));
+      await pumpRounds(tester);
+      await tester.tap(find.text('Guardar'));
+      await pumpRounds(tester, rounds: 12);
+      expect(find.text('Volver al original'), findsOneWidget);
+      await tester.ensureVisible(find.text('Volver al original'));
+      await tester.tap(find.text('Volver al original'));
+      await pumpRounds(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Volver al original'));
+      await pumpRounds(tester, rounds: 12);
+      expect(find.text('Classic Garlic Butter Chicken'), findsWidgets);
+      expect(find.text('Volver al original'), findsNothing);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
 
       await closeScreenAndDb(tester, container, db);
     });

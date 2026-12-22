@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/hint_provider.dart';
 import '../../theme/app_colors.dart';
+import 'app_controls.dart';
+import '../../theme/calm_page_transitions.dart';
 // ============ HINT BANNER ============
 
 /// A dismissible banner that shows contextual hints on key screens.
@@ -103,7 +105,7 @@ class _HintCardState extends State<_HintCard> with SingleTickerProviderStateMixi
     return FadeTransition(
       opacity: _fadeAnimation,
       child: SlideTransition(
-        position: _slideAnimation,
+        position: calmMotion(context) ? const AlwaysStoppedAnimation(Offset.zero) : _slideAnimation,
         child: Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -139,9 +141,10 @@ class _HintCardState extends State<_HintCard> with SingleTickerProviderStateMixi
                   ),
                 ),
                 // Dismiss button
-                GestureDetector(
+                Clickable(
                   onTap: _dismiss,
-                  child: Padding(
+                  tooltip: AppLocalizations.of(context)!.shortcutDismiss,
+                  builder: (context, _) => Padding(
                     padding: const EdgeInsets.all(4),
                     child: Icon(
                       Icons.close,

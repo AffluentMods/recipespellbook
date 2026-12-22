@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers/cookbook_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../services/export_import_service.dart';
 import 'app_snackbar.dart';
 
@@ -35,6 +36,8 @@ Future<ImportResult> restoreBackupWithProgress(
 void showBackupRestoreResult(BuildContext context, ImportResult result) {
   final l10n = AppLocalizations.of(context)!;
   final message = backupRestoreMessage(result, l10n);
+  // A full backup brings settings along.
+  if (result.success) ProviderScope.containerOf(context, listen: false).invalidate(settingsProvider);
   if (!result.success) {
     AppSnackbar.error(context, message);
     return;
@@ -56,6 +59,7 @@ String backupRestoreMessage(ImportResult result, AppLocalizations l10n) {
   final failure = result.failure;
   if (failure != null) return backupRestoreFailureMessage(failure, l10n);
   if (!result.success) return result.message;
+  if (result.alreadyHere) return l10n.restoreAlreadyHere;
   final parts = [
     if (result.cookbooksImported > 0) ...[
       l10n.backupRestoreCookbooks(result.cookbooksImported),
@@ -70,7 +74,8 @@ String backupRestoreMessage(ImportResult result, AppLocalizations l10n) {
   final language = l10n.localeName.split('_').first;
   final items = parts.join(language == 'ja' || language == 'zh' ? '、' : ', ');
   final skipped = result.recipesSkipped > 0 ? ' ${l10n.backupRestoreSkipped(result.recipesSkipped)}' : '';
-  return l10n.backupRestoreImported('$items$skipped');
+  final photos = result.photosFailed > 0 ? '\n${l10n.restorePhotosFailed(result.photosFailed)}' : '';
+  return '${l10n.backupRestoreImported('$items$skipped')}$photos';
 }
 
 /// Why a restore did not go through, in the user's language.
@@ -82,5 +87,6 @@ String backupRestoreFailureMessage(ImportFailure failure, AppLocalizations l10n)
       ImportFailure.restoreFailed => l10n.importErrorRestoreFailed,
       ImportFailure.noFile => l10n.backupRestoreNoFile,
       ImportFailure.tooLarge => l10n.backupRestoreTooLarge,
+      ImportFailure.diskFull => l10n.restoreDiskFull,
       ImportFailure.nothingToImport => l10n.backupRestoreNothing,
     };

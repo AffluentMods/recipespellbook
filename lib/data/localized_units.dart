@@ -196,6 +196,17 @@ class LocalizedUnits {
     }
   }
 
+  /// The units [localizeUnit] has a word for in every language.
+  static const _known = {
+    'cup', 'cups', 'tablespoon', 'tbsp', 'teaspoon', 'tsp', 'fluid ounce', 'fl oz', 'pint', 'pt', 'quart', 'qt',
+    'gallon', 'gal', 'milliliter', 'ml', 'liter', 'l', 'ounce', 'oz', 'pound', 'lb', 'lbs', 'gram', 'g', 'kilogram',
+    'kg', 'inch', 'in', 'inches', 'centimeter', 'cm', 'millimeter', 'mm', 'pinch', 'dash', 'clove', 'cloves', 'head',
+    'bunch', 'can', 'package', 'pkg', 'slice', 'slices', 'piece', 'pieces', 'whole', 'large', 'medium', 'small',
+  };
+
+  /// Whether [localizeUnit] shows [rawUnit] in the language of the app.
+  static bool isKnown(String rawUnit) => _known.contains(rawUnit.toLowerCase().trim());
+
   /// Format a unit for display based on amount (singular/plural)
   /// Alias for [localizeUnit] for backward compatibility.
   String formatUnit(String unitKey, double amount) => localizeUnit(unitKey, amount);

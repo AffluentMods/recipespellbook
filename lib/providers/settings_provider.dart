@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/allergen_data.dart';
 import '../data/app_enums.dart';
+import '../utils/app_text.dart';
 
 enum NutritionChartStyle {
   /// Horizontal macro bars (calories on top, protein/carbs/fat as filled bars).
@@ -454,6 +455,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
     // Load language
     final languageCode = prefs.getString(_languageKey) ?? 'system';
+    AppText.languageCode = languageCode;
 
     // Load quick access settings
     final quickAccessShowHistory = prefs.getBool(_quickAccessHistoryKey) ?? true;
@@ -721,6 +723,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setLanguage(String languageCode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_languageKey, languageCode);
+    AppText.languageCode = languageCode;
     state = state.copyWith(languageCode: languageCode);
   }
 

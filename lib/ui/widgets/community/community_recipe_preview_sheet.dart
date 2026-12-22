@@ -16,7 +16,8 @@ import '../../../utils/responsive_utils.dart';
 /// the recipe's text and a full-width "View full recipe" button all open the
 /// whole recipe; View cookbook and Save recipe sit side by side below it.
 ///
-/// The sheet closes itself before [onViewCookbook] and [onExpandRecipe] run,
+/// The sheet closes itself before [onViewCookbook], [onExpandRecipe] and
+/// [onOpenAuthor] run,
 /// and hands [onSaveRecipe] a way to close it. Callers must not pop it with
 /// their own context: on a phone the sheet sits on the root navigator while
 /// the Community page sits in the shell, so that pop removes the page and
@@ -27,6 +28,7 @@ Future<void> showCommunityRecipePreview(
   required Future<bool> Function(VoidCallback closePreview) onSaveRecipe,
   VoidCallback? onViewCookbook,
   VoidCallback? onExpandRecipe,
+  VoidCallback? onOpenAuthor,
   bool alreadySaved = false,
 }) {
   return Responsive.showAdaptiveSheet(
@@ -38,6 +40,7 @@ Future<void> showCommunityRecipePreview(
       onSaveRecipe: onSaveRecipe,
       onViewCookbook: onViewCookbook,
       onExpandRecipe: onExpandRecipe,
+      onOpenAuthor: onOpenAuthor,
       alreadySaved: alreadySaved,
     ),
   );
@@ -48,6 +51,10 @@ class _PreviewSheet extends StatefulWidget {
   final Future<bool> Function(VoidCallback closePreview) onSaveRecipe;
   final VoidCallback? onViewCookbook;
   final VoidCallback? onExpandRecipe;
+
+  /// Opens the author's page: where the byline of a recipe published on its
+  /// own leads.
+  final VoidCallback? onOpenAuthor;
   final bool alreadySaved;
 
   const _PreviewSheet({
@@ -55,6 +62,7 @@ class _PreviewSheet extends StatefulWidget {
     required this.onSaveRecipe,
     this.onViewCookbook,
     this.onExpandRecipe,
+    this.onOpenAuthor,
     required this.alreadySaved,
   });
 
@@ -195,8 +203,10 @@ class _PreviewSheetState extends State<_PreviewSheet> {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 children: [
+                  // The title under it opens the recipe too, and is read out.
                   GestureDetector(
                     onTap: openRecipe,
+                    excludeFromSemantics: true,
                     child: CommunityMedia(
                       publicationId: recipe.cookbook.id,
                       imagePath: recipe.imagePath,
@@ -266,6 +276,7 @@ class _PreviewSheetState extends State<_PreviewSheet> {
     final l10n = AppLocalizations.of(context)!;
     final recipe = widget.recipe;
     final single = recipe.cookbook.isSingleRecipe;
+    final onTap = _closeThen(widget.onViewCookbook ?? widget.onOpenAuthor);
 
     final row = Row(
       children: [
@@ -306,16 +317,16 @@ class _PreviewSheetState extends State<_PreviewSheet> {
             style: TextStyle(fontSize: 13, color: colors.textSecondary),
           ),
         ),
-        if (widget.onViewCookbook != null)
+        if (onTap != null)
           Icon(Icons.chevron_right, size: 18, color: colors.textTertiary),
       ],
     );
 
-    if (widget.onViewCookbook == null) return row;
+    if (onTap == null) return row;
     // An ink response of its own inside the recipe's: pressing it lights
-    // only the byline and opens the cookbook, not the recipe.
+    // only the byline and opens the cookbook (or the author), not the recipe.
     return InkWell(
-      onTap: _closeThen(widget.onViewCookbook),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: row,
     );

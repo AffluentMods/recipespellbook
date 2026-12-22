@@ -1,5 +1,7 @@
 /// Static ingredient substitution database
-/// Each entry maps an ingredient to its best substitutes with ratios and notes
+/// Each entry maps an ingredient to its best substitutes with ratios and notes.
+/// The other languages are in assets/substitutions, keyed by the texts here: a
+/// text changed here has to be changed there (see substitution_catalog.dart).
 library;
 
 class IngredientSub {
@@ -24,34 +26,6 @@ class IngredientSubEntry {
     required this.category,
     required this.substitutes,
   });
-}
-
-/// Search substitutions by ingredient name
-List<IngredientSubEntry> searchSubstitutions(String query) {
-  if (query.trim().isEmpty) return allSubstitutions;
-  final lower = query.toLowerCase();
-  return allSubstitutions.where((entry) {
-    if (entry.ingredient.toLowerCase().contains(lower)) return true;
-    // Also search within substitutes so "almond milk" finds "milk"
-    return entry.substitutes.any((s) => s.name.toLowerCase().contains(lower));
-  }).toList();
-}
-
-/// Find subs for a specific ingredient (exact or fuzzy match)
-IngredientSubEntry? findSubsFor(String ingredientName) {
-  final lower = ingredientName.toLowerCase().trim();
-  // Exact match first
-  for (final entry in allSubstitutions) {
-    if (entry.ingredient.toLowerCase() == lower) return entry;
-  }
-  // Partial match
-  for (final entry in allSubstitutions) {
-    if (lower.contains(entry.ingredient.toLowerCase()) ||
-        entry.ingredient.toLowerCase().contains(lower)) {
-      return entry;
-    }
-  }
-  return null;
 }
 
 /// All categories
@@ -187,7 +161,7 @@ const allSubstitutions = <IngredientSubEntry>[
     category: 'Sweeteners',
     substitutes: [
       IngredientSub(name: 'Brown sugar', ratio: '1:1', notes: 'Adds moisture and caramel flavor. Pack firmly.'),
-      IngredientSub(name: 'Honey', ratio: '3/4 cup per 1 cup', notes: 'Reduce liquid by 1/4 cup. Lower oven by 25°F.'),
+      IngredientSub(name: 'Honey', ratio: '3/4 cup per 1 cup', notes: 'Reduce liquid by 1/4 cup. Lower oven by 25°F (15°C).'),
       IngredientSub(name: 'Maple syrup', ratio: '3/4 cup per 1 cup', notes: 'Reduce liquid by 3 tbsp. Adds distinct flavor.'),
       IngredientSub(name: 'Coconut sugar', ratio: '1:1', notes: 'Lower glycemic index. Caramel-like flavor.'),
     ],
@@ -227,7 +201,7 @@ const allSubstitutions = <IngredientSubEntry>[
     ingredient: 'Bread flour',
     category: 'Flour & Grains',
     substitutes: [
-      IngredientSub(name: 'All-purpose flour + vital wheat gluten', ratio: '1 cup AP + 1 tsp gluten', notes: 'Closest match for protein content.'),
+      IngredientSub(name: 'All-purpose flour + vital wheat gluten', ratio: '1 cup flour + 1 tsp gluten', notes: 'Closest match for protein content.'),
       IngredientSub(name: 'All-purpose flour', ratio: '1:1', notes: 'Works fine, slightly less chewy result.'),
     ],
   ),
@@ -268,7 +242,7 @@ const allSubstitutions = <IngredientSubEntry>[
     category: 'Leavening',
     substitutes: [
       IngredientSub(name: 'Baking soda + cream of tartar', ratio: '1/4 tsp soda + 1/2 tsp cream of tartar per 1 tsp', notes: 'DIY baking powder. Use immediately.'),
-      IngredientSub(name: 'Self-rising flour', ratio: 'Replace AP flour 1:1', notes: 'Already contains baking powder and salt.'),
+      IngredientSub(name: 'Self-rising flour', ratio: 'Replace flour 1:1', notes: 'Already contains baking powder and salt.'),
       IngredientSub(name: 'Whipped egg whites', ratio: 'Fold in gently', notes: 'For lighter batters. Not a direct substitute.'),
     ],
   ),
@@ -284,7 +258,7 @@ const allSubstitutions = <IngredientSubEntry>[
     ingredient: 'Yeast',
     category: 'Leavening',
     substitutes: [
-      IngredientSub(name: 'Baking powder', ratio: '1 tsp per 1/4 oz yeast', notes: 'Won\'t give same bread texture, but works for quick recipes.'),
+      IngredientSub(name: 'Baking powder', ratio: '1 tsp per 1/4 oz (7 g) yeast', notes: 'Won\'t give same bread texture, but works for quick recipes.'),
       IngredientSub(name: 'Sourdough starter', ratio: '1 cup per packet', notes: 'Reduce liquid by 1/2 cup. Longer rise time. Better flavor.'),
     ],
   ),
@@ -305,7 +279,7 @@ const allSubstitutions = <IngredientSubEntry>[
     category: 'Proteins',
     substitutes: [
       IngredientSub(name: 'Ground turkey', ratio: '1:1', notes: 'Leaner. Add a bit of oil for moisture.'),
-      IngredientSub(name: 'Lentils', ratio: '1 cup cooked per 1 lb', notes: 'Great in tacos, pasta sauce, chili. High fiber.'),
+      IngredientSub(name: 'Lentils', ratio: '1 cup cooked per 1 lb (450 g)', notes: 'Great in tacos, pasta sauce, chili. High fiber.'),
       IngredientSub(name: 'Mushrooms (finely chopped)', ratio: '1:1', notes: 'Umami-rich. Combine with some ground meat for best results.'),
       IngredientSub(name: 'Ground pork', ratio: '1:1', notes: 'More fat and flavor. Good for meatballs.'),
     ],
@@ -345,7 +319,7 @@ const allSubstitutions = <IngredientSubEntry>[
     ingredient: 'Tomatoes (canned)',
     category: 'Vegetables',
     substitutes: [
-      IngredientSub(name: 'Fresh tomatoes', ratio: '1.5 lbs per 14 oz can', notes: 'Blanch, peel, chop. Best when in season.'),
+      IngredientSub(name: 'Fresh tomatoes', ratio: '1.5 lbs (700 g) per 14 oz (400 g) can', notes: 'Blanch, peel, chop. Best when in season.'),
       IngredientSub(name: 'Tomato paste + water', ratio: '2-3 tbsp paste + 1 cup water', notes: 'More concentrated flavor. Adjust to taste.'),
       IngredientSub(name: 'Roasted red peppers', ratio: '1:1', notes: 'Different flavor but similar texture in sauces.'),
     ],
@@ -374,7 +348,7 @@ const allSubstitutions = <IngredientSubEntry>[
     ingredient: 'Fresh cilantro',
     category: 'Herbs & Spices',
     substitutes: [
-      IngredientSub(name: 'Fresh parsley + lime', ratio: '1:1 parsley + squeeze of lime', notes: 'Best approximation for cilantro haters.'),
+      IngredientSub(name: 'Fresh parsley + lime', ratio: '1:1 parsley + squeeze of lime', notes: 'Closest choice for people who dislike cilantro.'),
       IngredientSub(name: 'Fresh dill', ratio: '1:1', notes: 'Different flavor but adds fresh herbiness.'),
       IngredientSub(name: 'Culantro', ratio: '1 leaf per 4-5 cilantro sprigs', notes: 'Same flavor family. Much more potent.'),
     ],

@@ -21,7 +21,7 @@ class ImportedRecipe {
   String? nutritionJson; // The app's own nutrition format (from a scanned product)
 
   // From the app's own export, which holds every row the way the app stores
-  // it. The rows, when set, are what gets saved, exactly as they are. The
+  // it (a web page with a photo for each step gives its steps as rows too). The rows, when set, are what gets saved, exactly as they are. The
   // ingredients and instructions above are then the same lines to read.
   String? exportId; // The id of the recipe in the file, which links between its recipes go by
   bool? isFavorite;
@@ -182,7 +182,19 @@ class ImportedStep {
   final String instruction;
   final int? durationMinutes;
   final String? imageData; // Base64 encoded
+  final String? imagePath; // A temporary file the import wrote it to
+  final String? imageUrl; // Where a web page has the photo
   final bool isHeading;
 
-  const ImportedStep({required this.instruction, this.durationMinutes, this.imageData, this.isHeading = false});
+  const ImportedStep({
+    required this.instruction,
+    this.durationMinutes,
+    this.imageData,
+    this.imagePath,
+    this.imageUrl,
+    this.isHeading = false,
+  });
+
+  /// Whether the step comes with a photo of its own.
+  bool get hasPhoto => [imageData, imagePath, imageUrl].any((photo) => (photo ?? '').trim().isNotEmpty);
 }

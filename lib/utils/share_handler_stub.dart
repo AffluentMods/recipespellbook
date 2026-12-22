@@ -20,5 +20,6 @@ class ShareHandlerPlatform {
   static final instance = ShareHandlerPlatform._();
   ShareHandlerPlatform._();
   Future<SharedMedia?> getInitialSharedMedia() async => null;
+  Future<void> resetInitialSharedMedia() async {}
   Stream<SharedMedia> get sharedMediaStream => const Stream.empty();
 }

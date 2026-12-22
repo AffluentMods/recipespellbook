@@ -9,6 +9,7 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/providers/cookbook_provider.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/ui/screens/recipe/categories_browse_screen.dart';
+import 'package:recipespellbook/ui/screens/recipe/recipe_list_screen.dart';
 import 'package:recipespellbook/ui/screens/recipe/uncategorized_recipes_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,6 +41,15 @@ void main() {
       initialLocation: location,
       routes: [
         GoRoute(path: '/courses', builder: (_, _) => const CategoriesBrowseScreen(mode: BrowseMode.courses)),
+        GoRoute(path: '/recipes/uncategorized', builder: (_, _) => const UncategorizedRecipesScreen()),
+        GoRoute(
+          path: '/recipes',
+          builder: (_, s) => RecipeListScreen(
+            cookbookId: 'b',
+            courseId: s.uri.queryParameters['course'],
+            title: s.uri.queryParameters['title']!,
+          ),
+        ),
         GoRoute(path: '/loose', builder: (_, _) => const UncategorizedRecipesScreen()),
       ],
     );
@@ -70,6 +80,36 @@ void main() {
     await settle(tester);
     expect(find.text('Soup'), findsOneWidget);
     expect(find.text('Main Dish'), findsNothing);
+    await close(tester, db);
+  });
+
+  testWidgets('no recipe disappears: every count is what the page behind it shows', (tester) async {
+    await tester.runAsync(() async {
+      Future<void> add(String id, String title, String course) => db.into(db.recipes).insert(
+          RecipesCompanion.insert(id: id, cookbookId: 'b', title: title, courseId: Value(course)));
+      // Stored by its English name (an import), and by an id that is gone.
+      await add('r3', 'Roast', 'Main Dish');
+      await add('r4', 'Old Friend', 'custom_deleted');
+    });
+    await pump(tester, '/courses');
+    Finder row(String name, String count) =>
+        find.ancestor(of: find.text(name), matching: find.ancestor(of: find.text(count), matching: find.byType(InkWell)));
+    expect(row('Main Dish', '2 recipes'), findsOneWidget);
+    expect(row('No course', '2 recipes'), findsOneWidget);
+
+    await tester.tap(find.text('Main Dish'));
+    await settle(tester);
+    expect(find.text('Lentil Soup'), findsOneWidget);
+    expect(find.text('Roast'), findsOneWidget);
+    expect(find.text('Tomato Soup'), findsNothing);
+    await tester.pageBack();
+    await settle(tester);
+
+    await tester.tap(find.text('No course'));
+    await settle(tester);
+    expect(find.text('Old Friend'), findsOneWidget);
+    expect(find.text('Tomato Soup'), findsOneWidget);
+    expect(find.text('Roast'), findsNothing);
     await close(tester, db);
   });
 

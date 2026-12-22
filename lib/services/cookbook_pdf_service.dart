@@ -316,7 +316,7 @@ class CookbookPdfBuilder {
       for (final s in sections) s.title ?? '',
       for (final e in entries) ...[e.recipe.title, e.recipe.description ?? '', e.recipe.notes ?? '', e.recipe.servings ?? ''],
       for (final list in ingredients.values)
-        for (final i in list) '${i.amount ?? ''} ${i.unit ?? ''} ${i.name}',
+        for (final i in list) '${i.amount ?? ''} ${i.unit ?? ''} ${i.name} ${i.notes ?? ''}',
       for (final list in steps.values)
         for (final s in list) s.instruction,
     ].join('\n'), languageCode);
@@ -421,7 +421,7 @@ class CookbookPdfBuilder {
 
     for (final e in printed.expand((s) => s.entries)) {
       if (e.page != e.drawnOnPage) {
-        debugPrint('[CookbookPdf] "${e.recipe.title}" listed on page ${e.page}, starts on ${e.drawnOnPage}');
+        debugPrint('[CookbookPdf] A recipe listed on page ${e.page}, starts on ${e.drawnOnPage}');
       }
     }
     return CookbookPdf(
@@ -463,7 +463,7 @@ class CookbookPdfBuilder {
         entry._anchor = anchor;
         return (page: page, withPhoto: usePhoto);
       } catch (e) {
-        debugPrint('[CookbookPdf] Could not lay out "${entry.recipe.title}"${usePhoto ? ' with its photo' : ''}: $e');
+        debugPrint('[CookbookPdf] Could not lay out a recipe${usePhoto ? ' with its photo' : ''}: $e');
         _dropPages(pages, before);
       }
     }

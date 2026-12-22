@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/week_start.dart' show calendarDaysBetween;
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/recipe_cards.dart';
@@ -88,7 +89,7 @@ class RecentRecipesScreen extends ConsumerWidget {
       ),
       body: recipesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(AppLocalizations.of(context)!.errorWithMessage('$e'))),
+        error: (e, _) => Center(child: Text(friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.errorLoadFailed))),
         data: (recipes) {
           if (recipes.isEmpty) {
             return EmptyState(

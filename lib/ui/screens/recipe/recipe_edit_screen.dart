@@ -20,7 +20,11 @@ import 'package:drift/drift.dart' as drift;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 import '../../../database/database.dart';
+import '../../../models/recipe_extras.dart';
+import '../../../utils/ingredient_line.dart';
+import '../../../utils/video_link.dart';
 import '../../../providers/database_provider.dart';
 import '../../../utils/default_recipe_images.dart';
 import '../../../data/nutrition_data.dart';
@@ -30,12 +34,15 @@ import '../../widgets/nutrition_calculation_sheet.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 import '../../widgets/recipe_edit_instructions.dart';
+import '../../widgets/recipe_extra_photos_editor.dart';
 import '../../../services/image_service.dart';
 import '../../../services/sub_recipe_autolinker.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/collab_service.dart';
 import '../../../services/sync_service.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../utils/duration_format.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../../providers/navigation_guard_provider.dart';
 import '../../shell/shell_navigation.dart';
@@ -190,92 +197,104 @@ class _ImageCropDialogState extends State<_ImageCropDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(l10n.previewPhoto),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context, null),
-        ),
-      ),
-      body: Column(
-        children: [
-          // Crop area constrained to 4:3 (close to recipe-card display
-          // aspect). User pinch-zooms within this frame; everything
-          // outside is the dimmed scaffold background, making the crop
-          // area visually obvious.
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: ClipRect(
-                  key: _viewportKey,
-                  child: InteractiveViewer(
-                    transformationController: _transformController,
-                    minScale: 0.5,
-                    maxScale: 4.0,
-                    child: Center(
-                      child: buildFileImage(
-                        widget.imagePath,
-                        fit: BoxFit.contain,
+    // Escape says no here as well, unless the crop is being written.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (!_isSaving) Navigator.pop(context, null);
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            title: Text(l10n.previewPhoto),
+            leading: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.actionClose,
+              onPressed: () => Navigator.pop(context, null),
+            ),
+          ),
+          body: Column(
+            children: [
+              // Crop area constrained to 4:3 (close to recipe-card display
+              // aspect). User pinch-zooms within this frame; everything
+              // outside is the dimmed scaffold background, making the crop
+              // area visually obvious.
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: ClipRect(
+                      key: _viewportKey,
+                      child: InteractiveViewer(
+                        transformationController: _transformController,
+                        minScale: 0.5,
+                        maxScale: 4.0,
+                        child: Center(
+                          child: buildFileImage(
+                            widget.imagePath,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              _hasZoomed
-                  ? l10n.pinchToZoomCropped
-                  : l10n.pinchToZoomOrUseAsIs,
-              style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _isSaving ? null : () => Navigator.pop(context, null),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(l10n.retake),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white54),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _isSaving ? null : () async {
-                        final cropped = await _captureAndCrop();
-                        if (mounted) Navigator.pop(context, cropped);
-                      },
-                      icon: _isSaving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.check),
-                      label: Text(_isSaving ? l10n.savingLabel : l10n.usePhoto),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(
+                  _hasZoomed
+                      ? l10n.pinchToZoomCropped
+                      : l10n.pinchToZoomOrUseAsIs,
+                  style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _isSaving ? null : () => Navigator.pop(context, null),
+                          icon: const Icon(Icons.refresh),
+                          label: Text(l10n.retake),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: _isSaving ? null : () async {
+                            final cropped = await _captureAndCrop();
+                            if (mounted) Navigator.pop(context, cropped);
+                          },
+                          icon: _isSaving
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.check),
+                          label: Text(_isSaving ? l10n.savingLabel : l10n.usePhoto),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -402,11 +421,14 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   // Instructions / Notes sections).
   final _stepsKey = GlobalKey<InstructionsEditorState>();
 
-  /// False while steps are edited as one text or being selected.
-  bool _canAddSteps = true;
+  /// Sits under the tab controller, to reach it from outside the tabs.
+  final _tabAnchor = GlobalKey();
+  final _titleFocus = FocusNode();
+  final _videoFocus = FocusNode();
 
-  /// The ingredient line that was just added, which takes the cursor.
-  String? _newLineId;
+  /// Set when saving was held back by them, until they are typed in again.
+  bool _titleMissing = false;
+  bool _videoInvalid = false;
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -415,6 +437,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   final _cookTimeController = TextEditingController();
   final _sourceUrlController = TextEditingController();
   final _notesController = TextEditingController();
+  final _videoController = TextEditingController();
 
   String? _imagePath;
   /// The recipe's image path as loaded — used to detect whether the user
@@ -441,7 +464,18 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   bool _isSaving = false;
 
   final List<_SimpleIngredient> _ingredients = [];
+
+  /// Lines taken out of the list. Their controllers may still be on screen
+  /// for a frame, so they go with the page.
+  final List<_SimpleIngredient> _removedLines = [];
   final List<EditableStep> _steps = [];
+
+  /// The recipe as it was loaded, for what this page does not show and must
+  /// not lose.
+  Recipe? _loadedRecipe;
+  NutritionData? _loadedNutrition;
+  final Map<String, Step> _loadedSteps = {};
+  List<RecipePhoto> _photos = const [];
   Map<String, List<RecipeLinkInfo>> _ingredientLinksMap = {};
 
   bool get _isEditing => widget.recipeId != null;
@@ -460,6 +494,8 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         _cookTimeController.text,
         _sourceUrlController.text,
         _notesController.text,
+        _videoController.text,
+        _photos.map((p) => p.id).join(','),
         _selectedCourseId ?? '',
         _selectedCategoryId ?? '',
         _rating.toString(),
@@ -548,6 +584,12 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     _cookTimeController.dispose();
     _sourceUrlController.dispose();
     _notesController.dispose();
+    _videoController.dispose();
+    _titleFocus.dispose();
+    _videoFocus.dispose();
+    for (final line in [..._ingredients, ..._removedLines]) {
+      line.dispose();
+    }
     super.dispose();
   }
 
@@ -575,6 +617,10 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       return;
     }
 
+    _loadedRecipe = recipe;
+    final extras = RecipeExtras.parse(recipe.extrasJson);
+    _videoController.text = extras.videoUrl ?? '';
+    _photos = extras.photos;
     _titleController.text = recipe.title;
     _descriptionController.text = recipe.description ?? '';
     _servingsController.text = recipe.servings ?? '';
@@ -596,7 +642,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     if (recipe.nutritionJson != null && recipe.nutritionJson!.isNotEmpty) {
       try {
         final json = jsonDecode(recipe.nutritionJson!) as Map<String, dynamic>;
-        _nutrition = NutritionData.fromJson(json);
+        _loadedNutrition = _nutrition = NutritionData.fromJson(json);
       } catch (e) {
         // Ignore parse errors
       }
@@ -611,23 +657,14 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     final ingredients = await recipeDao.getIngredientsForRecipe(widget.recipeId!);
     if (!mounted) return;
     for (final ing in ingredients) {
-      // Detect section headers (stored with notes='__header__')
-      if (ing.notes == '__header__') {
-        _ingredients.add(_SimpleIngredient(id: ing.id, text: ing.name, isHeader: true));
-        continue;
-      }
-      final parts = <String>[];
-      if (ing.amount != null && ing.amount!.isNotEmpty) parts.add(ing.amount!);
-      if (ing.unit != null && ing.unit!.isNotEmpty) parts.add(ing.unit!);
-      parts.add(ing.name);
-      if (ing.notes != null && ing.notes!.isNotEmpty) parts.add('(${ing.notes})');
-      _ingredients.add(_SimpleIngredient(id: ing.id, text: parts.join(' ')));
+      _ingredients.add(_SimpleIngredient.of(ing));
     }
 
     // Load steps with images
     final steps = await recipeDao.getStepsForRecipe(widget.recipeId!);
     if (!mounted) return;
     for (final step in steps) {
+      _loadedSteps[step.id] = step;
       _steps.add(EditableStep(
         id: step.id,
         instruction: step.instruction,
@@ -785,7 +822,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : Text(l10n.actionSave),
           ),
-          const SizedBox(width: Space.xl),
+          SizedBox(key: _tabAnchor, width: Space.xl),
         ],
         // The tabs, capped so it doesn't span the whole window.
         // The bar is as tall as the toolbar and this strip say they are. A
@@ -845,15 +882,23 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _PhotoPicker(imagePath: _imagePath, defaultAssetPath: _defaultAssetPath, onImageSelected: (path) => setState(() { _imagePath = path; if (path != null) _defaultAssetPath = null; })),
+              const SizedBox(height: Space.lg),
+              RecipeExtraPhotosEditor(photos: _photos, onChanged: (photos) => setState(() => _photos = photos)),
               const SizedBox(height: 24),
               LabeledField(
                 label: l10n.recipeFieldTitle,
                 child: TextFormField(
                   key: const Key('recipeTitleField'),
                   controller: _titleController,
-                  decoration: InputDecoration(hintText: l10n.hintTitleExample),
+                  focusNode: _titleFocus,
+                  decoration: InputDecoration(
+                    hintText: l10n.hintTitleExample,
+                    errorText: _titleMissing ? l10n.recipeTitleMissing : null,
+                  ),
                   textCapitalization: TextCapitalization.words,
-                  validator: (value) => (value == null || value.trim().isEmpty) ? l10n.errorGeneric : null,
+                  onChanged: (_) {
+                    if (_titleMissing) setState(() => _titleMissing = false);
+                  },
                 ),
               ),
               const SizedBox(height: Space.lg),
@@ -909,6 +954,25 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
                   controller: _sourceUrlController,
                   decoration: const InputDecoration(hintText: 'https://...', prefixIcon: Icon(Icons.link)),
                   keyboardType: TextInputType.url,
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+              LabeledField(
+                label: l10n.videoLinkLabel,
+                child: TextFormField(
+                  key: const Key('recipeVideoField'),
+                  controller: _videoController,
+                  focusNode: _videoFocus,
+                  decoration: InputDecoration(
+                    hintText: 'https://...',
+                    prefixIcon: const Icon(Icons.play_circle_outline_rounded),
+                    errorText: _videoInvalid ? l10n.videoLinkInvalid : null,
+                  ),
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  onChanged: (_) {
+                    if (_videoInvalid) setState(() => _videoInvalid = false);
+                  },
                 ),
               ),
               const SizedBox(height: Space.lg),
@@ -976,7 +1040,6 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       key: _stepsKey,
       steps: _steps,
       showAddButtons: false,
-      onCanAddChanged: (can) => setState(() => _canAddSteps = can),
       onStepsChanged: (steps) => setState(() {
         _steps.clear();
         _steps.addAll(steps);
@@ -994,19 +1057,18 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             ),
           ),
         ),
-        if (_canAddSteps)
-          _addBar([
-            QuietPill(
-              icon: Icons.add_rounded,
-              label: l10n.addBarStep,
-              onPressed: () => _stepsKey.currentState?.addStep(),
-            ),
-            QuietPill(
-              icon: Icons.title_rounded,
-              label: l10n.sectionLabel,
-              onPressed: () => _stepsKey.currentState?.addSection(),
-            ),
-          ]),
+        _addBar([
+          QuietPill(
+            icon: Icons.add_rounded,
+            label: l10n.addBarStep,
+            onPressed: () => _stepsKey.currentState?.addStep(),
+          ),
+          QuietPill(
+            icon: Icons.title_rounded,
+            label: l10n.sectionLabel,
+            onPressed: () => _stepsKey.currentState?.addSection(),
+          ),
+        ]),
       ],
     );
   }
@@ -1049,9 +1111,10 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _ingredientsTabBody(l10n, capped: false)),
+              // Tab goes down one column, then the other.
+              Expanded(child: FocusTraversalGroup(child: _ingredientsTabBody(l10n, capped: false))),
               VerticalDivider(width: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-              Expanded(child: _instructionsTabBody(l10n, capped: false)),
+              Expanded(child: FocusTraversalGroup(child: _instructionsTabBody(l10n, capped: false))),
             ],
           ),
         ],
@@ -1070,16 +1133,59 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
   void _addHeader() => _addLine(isHeader: true);
 
+  _SimpleIngredient _newLine({String text = '', bool isHeader = false}) => _SimpleIngredient(
+        id: '${isHeader ? 'hdr_' : ''}${const Uuid().v4()}',
+        text: text,
+        isHeader: isHeader,
+      );
+
+  /// Enter: on to the line below, a new one unless that is still empty. On an
+  /// empty line the typing is done.
+  void _submitLine(_SimpleIngredient line) {
+    if (line.text.trim().isEmpty) {
+      line.focus.unfocus();
+      return;
+    }
+    final at = _ingredients.indexOf(line) + 1;
+    if (at < _ingredients.length && !_ingredients[at].isHeader && _ingredients[at].text.trim().isEmpty) {
+      _ingredients[at].focus.requestFocus();
+      return;
+    }
+    final next = _newLine();
+    setState(() => _ingredients.insert(at, next));
+    next.focus.requestFocus();
+  }
+
+  /// Typing in a line. A pasted list becomes a line each.
+  void _lineChanged(_SimpleIngredient line, String text) {
+    if (!text.contains(RegExp(r'[\r\n]'))) {
+      setState(() {});
+      return;
+    }
+    final lines = pastedIngredientLines(text);
+    final first = lines.isEmpty ? '' : lines.first;
+    line.controller.value = TextEditingValue(
+      text: first,
+      selection: TextSelection.collapsed(offset: first.length),
+    );
+    // A line break alone is Enter, as some keyboards send it.
+    if (lines.length < 2) {
+      setState(() {});
+      _submitLine(line);
+      return;
+    }
+    final added = [for (final l in lines.skip(1)) _newLine(text: l)];
+    setState(() => _ingredients.insertAll(_ingredients.indexOf(line) + 1, added));
+    added.last.focus.requestFocus();
+  }
+
   /// Adds an empty line at the end, brings it into view and starts typing.
   void _addLine({required bool isHeader}) {
-    final line = _SimpleIngredient(
-      id: '${isHeader ? 'hdr_' : ''}${DateTime.now().microsecondsSinceEpoch}',
-      isHeader: isHeader,
-    );
-    setState(() {
-      _ingredients.add(line);
-      _newLineId = line.id;
-    });
+    final line = _newLine(isHeader: isHeader);
+    setState(() => _ingredients.add(line));
+    // Asked of the line itself: a field only takes the cursor on its own
+    // when no other one has it.
+    line.focus.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_ingredientsScroll.hasClients) return;
       _ingredientsScroll.animateTo(
@@ -1110,10 +1216,13 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           key: ValueKey(line.id),
           index: index,
           line: line,
-          autofocus: line.id == _newLineId,
           linkedRecipes: [for (final info in _ingredientLinksMap[line.id] ?? const []) info.recipe],
-          onChanged: (text) => setState(() => line.text = text),
-          onDelete: () => setState(() => _ingredients.remove(line)),
+          onChanged: (text) => _lineChanged(line, text),
+          onSubmitted: () => _submitLine(line),
+          onDelete: () => setState(() {
+            _ingredients.remove(line);
+            _removedLines.add(line);
+          }),
           onLinkRecipe: _isEditing && !line.isHeader ? () => _showLinkRecipePicker(line.id, line.text) : null,
           onToggleHeader: () => setState(() => line.isHeader = !line.isHeader),
         );
@@ -1136,7 +1245,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
     try {
       final ingredients = activeIngredients.map((ing) {
-        final parsed = _parseIngredient(ing.text.trim());
+        final parsed = ing.fields;
         return Ingredient(id: ing.id, recipeId: widget.recipeId ?? 'new', sortOrder: 0, name: parsed.name, amount: parsed.amount, unit: parsed.unit, notes: parsed.notes);
       }).toList();
 
@@ -1153,7 +1262,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         AppSnackbar.info(context, l10n.nutritionCalculated);
       }
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, '${l10n.nutritionCalculationFailed}: $e');
+      if (mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.nutritionCalculationFailed));
     } finally {
       if (mounted) setState(() => _isCalculatingNutrition = false);
     }
@@ -1227,7 +1336,9 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       setState(() {
         _ingredientLinksMap = linksMap;
       });
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e));
+    }
   }
 
   Future<void> _unlinkRecipeFromIngredient(String ingredientId, String linkedId) async {
@@ -1240,10 +1351,39 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     });
   }
 
+  /// Shows the details tab with the cursor in the field of [focus].
+  void _goToDetail(FocusNode focus) {
+    final anchor = _tabAnchor.currentContext;
+    if (anchor != null) DefaultTabController.maybeOf(anchor)?.animateTo(0);
+    focus.requestFocus();
+  }
+
   Future<void> _saveRecipe() async {
     final l10n = AppLocalizations.of(context)!;
     if (_titleController.text.trim().isEmpty) {
-      AppSnackbar.info(context, l10n.errorGeneric);
+      setState(() => _titleMissing = true);
+      AppSnackbar.info(context, l10n.recipeTitleMissing);
+      _goToDetail(_titleFocus);
+      return;
+    }
+    final loadedExtras = RecipeExtras.parse(_loadedRecipe?.extrasJson);
+    final videoText = _videoController.text.trim();
+    final String? videoUrl;
+    if (videoText == (loadedExtras.videoUrl ?? '')) {
+      videoUrl = loadedExtras.videoUrl;
+    } else {
+      videoUrl = videoText.isEmpty ? null : videoLinkOf(videoText)?.toString();
+      if (videoText.isNotEmpty && videoUrl == null) {
+        setState(() => _videoInvalid = true);
+        AppSnackbar.info(context, l10n.videoLinkInvalid);
+        _goToDetail(_videoFocus);
+        return;
+      }
+    }
+    // Nothing changed: leave the recipe exactly as it is, its date too.
+    if (_loadedRecipe != null && !_hasUnsavedChanges) {
+      AppSnackbar.success(context, l10n.recipeUpdated);
+      popOrGo(context, '/recipe/${widget.recipeId}', true);
       return;
     }
 
@@ -1308,7 +1448,26 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         serverImagePath = finalImagePath;
       }
 
-      final nutritionJson = _nutrition != null && _nutrition!.isNotEmpty ? jsonEncode(_nutrition!.toJson()) : null;
+      final nutritionJson = _nutrition != null && identical(_nutrition, _loadedNutrition)
+          ? _loadedRecipe?.nutritionJson
+          : _nutrition != null && _nutrition!.isNotEmpty
+              ? jsonEncode(_nutrition!.toJson())
+              : null;
+
+      // The further photos are kept the way the main one is.
+      final photos = <RecipePhoto>[];
+      for (final (i, photo) in _photos.indexed) {
+        final path = photo.path;
+        if (path == null || ImageService.isServerPath(path) || path.startsWith('http')) {
+          photos.add(photo);
+          continue;
+        }
+        photos.add(RecipePhoto(
+          id: photo.id,
+          path: await _copyMainImage(path, '${recipeId}_photo$i') ?? path,
+          serverPath: photo.serverPath,
+        ));
+      }
 
       // Ingredients. Reuse each row's STABLE id (loaded from the DB, or
       // minted when the row was added) rather than a position-derived one, so
@@ -1329,7 +1488,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             // Save header as ingredient with __header__ marker
             ingredientRows.add(IngredientsCompanion.insert(id: ingId, recipeId: recipeId, sortOrder: i, name: _ingredients[i].text.trim(), amount: const drift.Value(null), unit: const drift.Value(null), notes: const drift.Value('__header__')));
           } else {
-            final parsed = _parseIngredient(_ingredients[i].text);
+            final parsed = _ingredients[i].fields;
             ingredientRows.add(IngredientsCompanion.insert(id: ingId, recipeId: recipeId, sortOrder: i, name: parsed.name, amount: drift.Value(parsed.amount), unit: drift.Value(parsed.unit), notes: drift.Value(parsed.notes)));
           }
         }
@@ -1359,15 +1518,18 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             );
           }
           final stepServerPath = await _stepServerPathFor(stepImagePath);
+          // What this page does not show stays, as long as the step does.
+          final loaded = _loadedSteps[step.id];
+          final kept = loaded != null && loaded.instruction.trim() == step.instruction.trim() ? loaded : null;
           stepRows.add(StepsCompanion.insert(
             id: '${recipeId}_step_$i',
             recipeId: recipeId,
             sortOrder: i,
             instruction: step.instruction.trim(),
-            durationMinutes: const drift.Value(null),
+            durationMinutes: drift.Value(kept?.durationMinutes),
             imagePath: drift.Value(stepImagePath),
             imageServerPath: drift.Value(stepServerPath),
-            notes: drift.Value(step.isHeader ? '__header__' : null),
+            notes: drift.Value(step.isHeader ? '__header__' : (kept?.notes == '__header__' ? null : kept?.notes)),
           ));
         }
       }
@@ -1375,7 +1537,18 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       // The recipe and everything under it go in together or not at all.
       await recipeDao.transaction(() async {
         if (_isEditing) {
+          // The row's own extras, not the loaded ones: the cooking log or a
+          // photo's cloud copy may have been written meanwhile.
+          final extras = RecipeExtras.parse((await recipeDao.getRecipeById(recipeId))?.extrasJson);
+          final uploaded = {for (final p in extras.photos) (p.id, p.path): p.serverPath};
           final recipe = RecipesCompanion(
+            extrasJson: drift.Value(extras.copyWith(
+              videoUrl: () => videoUrl,
+              photos: [
+                for (final p in photos)
+                  RecipePhoto(id: p.id, path: p.path, serverPath: uploaded[(p.id, p.path)] ?? p.serverPath),
+              ],
+            ).encode()),
             title: drift.Value(_titleController.text.trim()),
             description: drift.Value(_descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim()),
             servings: drift.Value(_servingsController.text.trim().isEmpty ? null : _servingsController.text.trim()),
@@ -1390,7 +1563,8 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
                 : const drift.Value.absent(),
             courseId: drift.Value(_selectedCourseId),
             categoryId: drift.Value(_selectedCategoryId),
-            rating: drift.Value(_rating),
+            // Never rated is not the same as no stars.
+            rating: drift.Value(_rating == 0 ? (_loadedRecipe?.rating == null ? null : 0) : _rating),
             notes: drift.Value(_notesController.text.trim().isEmpty ? null : _notesController.text.trim()),
             nutritionJson: drift.Value(nutritionJson),
             updatedAt: drift.Value(DateTime.now()),
@@ -1415,6 +1589,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             rating: drift.Value(_rating),
             notes: drift.Value(_notesController.text.trim().isEmpty ? null : _notesController.text.trim()),
             nutritionJson: drift.Value(nutritionJson),
+            extrasJson: drift.Value(RecipeExtras(videoUrl: videoUrl, photos: photos).encode()),
             lastViewedAt: drift.Value(DateTime.now()),
           ));
         }
@@ -1502,7 +1677,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         // }
       }
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, '${l10n.errorSavingRecipe}: $e');
+      if (mounted) AppSnackbar.error(context, l10n.errorSavingRecipe(friendlyReason(l10n, e)));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -1573,39 +1748,50 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     }
   }
 
-  _ParsedIngredient _parseIngredient(String text) {
-    final trimmed = text.trim();
-    const units = ['tablespoons?', 'teaspoons?', 'fluid\\s*ounces?', 'milliliters?', 'kilograms?', 'gallons?', 'liters?', 'litres?', 'quarts?', 'pints?', 'cups?', 'ounces?', 'pounds?', 'grams?', 'tbsps?', 'tbsp', 'tsps?', 'fl\\.?\\s*oz', 'lbs?', 'kgs?', 'pkg', 'oz', 'ml', 'kg', 'tbs', 'tsp', 'lb', 'qt', 'pt', 'c', 'g', 'l', 'pinche?s?', 'dashe?s?', 'cloves?', 'slices?', 'pieces?', 'cans?', 'packages?', 'bunche?s?', 'stalks?', 'sprigs?', 'heads?', 'sticks?', 'large', 'medium', 'small', 'whole'];
-    final unitPattern = '(?:' + units.join('|') + r')(?=\s|$)';
-    final pattern = RegExp(r'^([\d½¼¾⅓⅔⅛⅜⅝⅞\s\.\/\-]+)?\s*(' + unitPattern + r')?\s*(.+?)(?:\s*\(([^)]+)\))?$', caseSensitive: false);
-    final match = pattern.firstMatch(trimmed);
-    if (match != null) {
-      final amount = match.group(1)?.trim();
-      final unit = match.group(2)?.trim();
-      final name = match.group(3)?.trim() ?? trimmed;
-      final notes = match.group(4)?.trim();
-      if (name.isEmpty && unit != null) return _ParsedIngredient(name: trimmed);
-      return _ParsedIngredient(amount: amount, unit: unit, name: name, notes: notes);
-    }
-    return _ParsedIngredient(name: trimmed);
-  }
 }
 
 // ============ DATA MODELS ============
 
+/// A line of the ingredient list while it is edited.
 class _SimpleIngredient {
-  final String id;
-  String text;
-  bool isHeader; // Section header/divider (not a real ingredient)
-  _SimpleIngredient({required this.id, this.text = '', this.isHeader = false});
-}
+  _SimpleIngredient({required this.id, String text = '', this.isHeader = false, this.original})
+      : controller = TextEditingController(text: text);
 
-class _ParsedIngredient {
-  final String? amount;
-  final String? unit;
-  final String name;
-  final String? notes;
-  _ParsedIngredient({this.amount, this.unit, required this.name, this.notes});
+  /// The line of a stored ingredient (a section header is stored as one too).
+  factory _SimpleIngredient.of(Ingredient ingredient) {
+    final header = ingredient.notes == '__header__';
+    return _SimpleIngredient(
+      id: ingredient.id,
+      text: header ? ingredient.name : ingredientLineText(ingredient),
+      isHeader: header,
+      original: header ? null : ingredient,
+    );
+  }
+
+  final String id;
+  final TextEditingController controller;
+  final FocusNode focus = FocusNode();
+  bool isHeader; // Section header/divider (not a real ingredient)
+
+  /// The ingredient as it was loaded.
+  final Ingredient? original;
+
+  String get text => controller.text;
+
+  /// What the line is stored as. One nobody changed is stored as it was: an
+  /// import may have split it better than its one line can be split again.
+  IngredientFields get fields {
+    final o = original;
+    if (o != null && text == ingredientLineText(o)) {
+      return (amount: o.amount, unit: o.unit, name: o.name, notes: o.notes);
+    }
+    return splitIngredientLine(text);
+  }
+
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
+  }
 }
 
 // ============ HELPER WIDGETS ============
@@ -1970,9 +2156,11 @@ class _ToggleOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         decoration: BoxDecoration(
@@ -2233,14 +2421,14 @@ class _MacroChip extends StatelessWidget {
             '$displayValue$unit',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
+              color: theme.readable(color),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.outline,
+              color: context.appColors.textSecondary,
             ),
           ),
         ],
@@ -2436,9 +2624,10 @@ class _PhotoPicker extends StatelessWidget {
       decorationImage = DecorationImage(image: AssetImage(defaultAssetPath!), fit: BoxFit.cover);
     }
 
-    return GestureDetector(
+    return Clickable(
       onTap: () => _showImageOptions(context),
-      child: Container(
+      focusRadius: Radii.cardAll,
+      builder: (context, _) => Container(
         height: 200, width: double.infinity,
         decoration: BoxDecoration(color: context.appColors.fill, borderRadius: Radii.cardAll, image: decorationImage),
         child: !showImage
@@ -2472,7 +2661,7 @@ class _PhotoPicker extends StatelessWidget {
           Positioned(
             top: Space.sm,
             right: Space.sm,
-            child: _ImageActionButton(icon: Icons.close, onTap: () => onImageSelected(null)),
+            child: _ImageActionButton(icon: Icons.close, tooltip: l10n.removePhoto, onTap: () => onImageSelected(null)),
           ),
           PositionedDirectional(
             start: Space.md,
@@ -2505,9 +2694,9 @@ class _PhotoPicker extends StatelessWidget {
 }
 
 class _ImageActionButton extends StatelessWidget {
-  final IconData icon; final VoidCallback onTap;
-  const _ImageActionButton({required this.icon, required this.onTap});
-  @override Widget build(BuildContext context) => Material(color: Colors.black54, shape: const CircleBorder(), child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, color: Colors.white, size: 20))));
+  final IconData icon; final String tooltip; final VoidCallback onTap;
+  const _ImageActionButton({required this.icon, required this.tooltip, required this.onTap});
+  @override Widget build(BuildContext context) => Tooltip(message: tooltip, child: Material(color: Colors.black54, shape: const CircleBorder(), child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, color: Colors.white, size: 20)))));
 }
 
 class _RatingSelector extends StatelessWidget {
@@ -2522,7 +2711,7 @@ class _RatingSelector extends StatelessWidget {
       Row(children: List.generate(5, (index) {
         final starIndex = index + 1;
         final isSelected = starIndex <= rating;
-        return GestureDetector(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), child: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
+        return Clickable(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), tooltip: l10n.ratingOutOfFive(starIndex), selected: starIndex == rating, builder: (context, _) => Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
       })),
     ]);
   }
@@ -2539,9 +2728,9 @@ class _SectionTitle extends StatelessWidget {
 class _IngredientLine extends StatelessWidget {
   final int index;
   final _SimpleIngredient line;
-  final bool autofocus;
   final List<Recipe> linkedRecipes;
   final ValueChanged<String> onChanged;
+  final VoidCallback onSubmitted;
   final VoidCallback onDelete;
   final VoidCallback? onLinkRecipe;
   final VoidCallback onToggleHeader;
@@ -2550,9 +2739,9 @@ class _IngredientLine extends StatelessWidget {
     super.key,
     required this.index,
     required this.line,
-    required this.autofocus,
     required this.linkedRecipes,
     required this.onChanged,
+    required this.onSubmitted,
     required this.onDelete,
     required this.onToggleHeader,
     this.onLinkRecipe,
@@ -2596,13 +2785,16 @@ class _IngredientLine extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: TextFormField(
-                    initialValue: line.text,
-                    autofocus: autofocus,
+                  child: TextField(
+                    controller: line.controller,
+                    focusNode: line.focus,
                     minLines: 1,
                     maxLines: 4,
                     keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.done,
+                    textInputAction: TextInputAction.next,
+                    // The focus is moved in onSubmitted.
+                    onEditingComplete: () {},
+                    onSubmitted: (_) => onSubmitted(),
                     textCapitalization: TextCapitalization.sentences,
                     style: style,
                     decoration: InputDecoration(
@@ -2717,11 +2909,12 @@ class _NutritionSection extends StatelessWidget {
             children: [
               Icon(Icons.local_fire_department, color: theme.accentText),
               const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context)!.nutritionCalCount(nutrition!.calories?.toInt() ?? 0),
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.nutritionCalCount(nutrition!.calories?.toInt() ?? 0),
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
               ),
-              const Spacer(),
               IconButton(
                 icon: const Icon(Icons.refresh, size: 20),
                 onPressed: isCalculating ? null : onCalculate,
@@ -2864,6 +3057,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
         title: Text(l10n.linkToIngredient(widget.ingredientName)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context, true),
         ),
       ),
@@ -2918,6 +3112,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                 suffixIcon: _search.isNotEmpty
                     ? IconButton(
                   icon: const Icon(Icons.clear),
+                  tooltip: l10n.communityClearSearch,
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _search = '');
@@ -3001,9 +3196,12 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                             ),
                           ),
-                          Icon(
-                            _showOtherCookbooks ? Icons.expand_less : Icons.expand_more,
-                            color: theme.colorScheme.outline,
+                          Semantics(
+                            expanded: _showOtherCookbooks,
+                            child: Icon(
+                              _showOtherCookbooks ? Icons.expand_less : Icons.expand_more,
+                              color: theme.colorScheme.outline,
+                            ),
                           ),
                         ],
                       ),
@@ -3095,9 +3293,11 @@ class _LinkedRecipeCard extends StatelessWidget {
           Positioned(
             top: 4,
             right: 4,
-            child: GestureDetector(
+            child: Clickable(
               onTap: onUnlink,
-              child: Container(
+              tooltip: '${AppLocalizations.of(context)!.actionRemove}, ${recipe.title}',
+              focusRadius: BorderRadius.circular(20),
+              builder: (context, _) => Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.error,
@@ -3199,7 +3399,7 @@ class _AvailableRecipeCard extends StatelessWidget {
                           Icon(Icons.schedule, size: 12, color: theme.colorScheme.outline),
                           const SizedBox(width: 4),
                           Text(
-                            _formatTime(totalTime),
+                            formatDurationMinutes(AppLocalizations.of(context)!, totalTime)!,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.outline,
                               fontSize: 11,
@@ -3228,13 +3428,5 @@ class _AvailableRecipeCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _formatTime(int minutes) {
-    if (minutes < 60) return '$minutes min';
-    final hours = minutes ~/ 60;
-    final mins = minutes % 60;
-    if (mins == 0) return '$hours hr';
-    return '$hours hr $mins min';
   }
 }

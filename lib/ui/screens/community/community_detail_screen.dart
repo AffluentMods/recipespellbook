@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
 import '../../../services/community_cookbook_fingerprint.dart' show communityRecipeKeys;
 import '../../../services/community_cookbook_writer.dart';
@@ -15,8 +16,12 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/duration_format.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/community/author_row.dart';
+import '../../widgets/community/block_person.dart';
+import '../../widgets/community/report_sheet.dart';
 import '../../widgets/community_image.dart';
 import '../../widgets/community_tag_picker.dart';
 import '../../widgets/sheet_chrome.dart';
@@ -97,12 +102,6 @@ class CommunityDetailScreen extends ConsumerStatefulWidget {
 class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
   final _community = CommunityService.instance;
 
-  static String _resolveAvatarUrl(String avatarUrl) {
-    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) return avatarUrl;
-    const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
-    return '$apiUrl/v1/web/avatar/$avatarUrl';
-  }
-
   CommunityDetail? _detail;
   bool _loading = true;
   // The publication is gone (unpublished, removed, under review), as
@@ -131,6 +130,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
 
   Future<void> _load() async {
     if (_detail == null && !_loading) setState(() => _loading = true);
+    await CommunityBlocks.instance.ensureLoaded();
     final fetched = await _community.fetchPublication(widget.publicationId);
     final detail = fetched.detail;
     // "Not found" only when it really is gone; a failed load offers a retry.
@@ -168,6 +168,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
   Future<void> _rate(int stars) async {
     final l10n = AppLocalizations.of(context)!;
     if (_ratingLoading) return;
+    final before = _myRating;
     setState(() {
       _ratingLoading = true;
       _myRating = stars; // Optimistic
@@ -183,8 +184,8 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
           _myRating = result.yourRating;
         });
       } else {
-        // Rating failed — revert optimistic update
-        setState(() => _myRating = 0);
+        // It did not go through: the stars go back to what the server has.
+        setState(() => _myRating = before);
         AppSnackbar.error(context, l10n.communityFailedToSaveRating);
       }
       setState(() => _ratingLoading = false);
@@ -314,7 +315,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
         }
       }
     } catch (e) {
-      if (mounted) AppSnackbar.error(context, l10n.communityDownloadFailedError(e.toString()));
+      if (mounted) AppSnackbar.error(context, friendlyError(l10n, e, what: l10n.communityDownloadFailed));
     } finally {
       if (mounted) setState(() { _downloading = false; _downloadStatus = ''; });
     }
@@ -457,63 +458,33 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
     );
   }
 
-  void _showReportSheet() {
-    final l10n = AppLocalizations.of(context)!;
+  /// Off this page once its author is blocked: nothing of theirs is shown.
+  void _leaveBlocked(bool blocked) {
+    if (blocked && mounted && context.canPop()) context.pop();
+  }
 
-    final reasons = [
-      ('spam', l10n.communityReportSpam),
-      ('inappropriate', l10n.communityReportInappropriate),
-      ('stolen', l10n.communityReportStolen),
-      ('other', l10n.communityReportOther),
-    ];
-
-    Responsive.showAdaptiveSheet(
-      context,
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        final sl10n = AppLocalizations.of(ctx)!;
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 12),
-              const SheetHandle(top: 0),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(sl10n.communityReportTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              ),
-              ...reasons.map((r) => ListTile(
-                leading: const Icon(Icons.flag_outlined),
-                title: Text(r.$2),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  // Can't report own publication
-                  if (AuthService.instance.currentUser?.id == _detail?.publisher.id) {
-                    if (mounted) AppSnackbar.info(context, l10n.communityCannotReportOwn);
-                    return;
-                  }
-                  // Reporting needs an account; any other failure is just
-                  // a failure, not a reason to sign in.
-                  if (!AuthService.instance.isSignedIn) {
-                    if (mounted) AppSnackbar.info(context, l10n.communitySignInToReport);
-                    return;
-                  }
-                  final ok = await _community.report(widget.publicationId, r.$1);
-                  if (mounted) {
-                    if (ok) {
-                      AppSnackbar.success(context, l10n.communityReportSuccess);
-                    } else {
-                      AppSnackbar.error(context, l10n.communityReportFailed);
-                    }
-                  }
-                },
-              )),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
-    );
+  Future<void> _onMenu(String value) async {
+    final d = _detail;
+    if (d == null) return;
+    switch (value) {
+      case 'edit':
+        _showEditSheet();
+      case 'report':
+        _leaveBlocked(await reportPublication(
+          context,
+          publicationId: d.id,
+          publisherId: d.publisher.id,
+          publisherName: d.publisher.displayName,
+          publisherAvatarUrl: d.publisher.avatarUrl,
+        ));
+      case 'block':
+        _leaveBlocked(await confirmBlockPerson(
+          context,
+          userId: d.publisher.id,
+          name: d.publisher.displayName,
+          avatarUrl: d.publisher.avatarUrl,
+        ));
+    }
   }
 
   void _showEditSheet() {
@@ -579,7 +550,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                           final newDesc = descCtrl.text.trim();
                           final newTags = editTags.join(','); // empty string clears tags
 
-                          final success = await _community.updatePublication(
+                          final saved = await _community.updatePublicationResult(
                             d.id,
                             title: newTitle.isNotEmpty && newTitle != d.title ? newTitle : null,
                             description: newDesc != (d.description ?? '') ? newDesc : null,
@@ -587,8 +558,12 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                           );
 
                           if (mounted) {
-                            if (success) {
-                              AppSnackbar.success(context, l10n.communityCookbookUpdated);
+                            if (saved.ok) {
+                              if (saved.status == 'pending_review') {
+                                AppSnackbar.warning(context, l10n.communityUpdateUnderReview);
+                              } else {
+                                AppSnackbar.success(context, l10n.communityCookbookUpdated);
+                              }
                               _load(); // Refresh
                             } else {
                               AppSnackbar.error(context, l10n.communityFailedToUpdate);
@@ -655,6 +630,16 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
     }
 
     final d = _detail!;
+    if (CommunityBlocks.instance.isBlocked(d.publisher.id)) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: BlockedPersonPanel(
+          userId: d.publisher.id,
+          name: d.publisher.displayName,
+          onUnblocked: () => setState(() {}),
+        ),
+      );
+    }
     final own = AuthService.instance.currentUser?.id == d.publisher.id;
     final rating = _RatingSection(
       ratingCount: _displayRatingCount,
@@ -679,10 +664,14 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
           PopupMenuButton<String>(
             tooltip: l10n.moreLabel,
             icon: const Icon(Icons.more_horiz_rounded),
-            onSelected: (value) => value == 'edit' ? _showEditSheet() : _showReportSheet(),
+            onSelected: _onMenu,
             itemBuilder: (_) => [
-              if (own) PopupMenuItem(value: 'edit', child: Text(l10n.communityEditTooltip)),
-              PopupMenuItem(value: 'report', child: Text(l10n.communityReport)),
+              if (own)
+                PopupMenuItem(value: 'edit', child: Text(l10n.communityEditTooltip))
+              else ...[
+                PopupMenuItem(value: 'report', child: Text(l10n.communityReport)),
+                PopupMenuItem(value: 'block', child: Text(l10n.communityBlockPerson(d.publisher.displayName))),
+              ],
             ],
           ),
           const SizedBox(width: Space.sm),
@@ -735,40 +724,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: Space.xs),
-                  InkWell(
-                    onTap: () => context.push('/community/creator/${d.publisher.id}'),
-                    borderRadius: Radii.mdAll,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.sm),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 14,
-                            backgroundColor: colors.fill,
-                            backgroundImage: d.publisher.avatarUrl != null
-                                ? NetworkImage(_resolveAvatarUrl(d.publisher.avatarUrl!))
-                                : null,
-                            // Only with an image: CircleAvatar asserts otherwise.
-                            onBackgroundImageError: d.publisher.avatarUrl != null ? (_, __) {} : null,
-                            child: d.publisher.avatarUrl == null && d.publisher.displayName.isNotEmpty
-                                ? Text(d.publisher.displayName[0].toUpperCase(),
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textSecondary))
-                                : null,
-                          ),
-                          const SizedBox(width: Space.sm),
-                          Flexible(
-                            child: Text(
-                              l10n.bylineByAuthor(d.publisher.displayName),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.textPrimary),
-                            ),
-                          ),
-                          Icon(Icons.chevron_right_rounded, size: 20, color: colors.textTertiary),
-                        ],
-                      ),
-                    ),
-                  ),
+                  CommunityAuthorRow(publisher: d.publisher),
                   Text(facts, style: TextStyle(fontSize: 15, height: 1.4, color: colors.textTertiary)),
                   if (d.description != null && d.description!.isNotEmpty) ...[
                     const SizedBox(height: Space.md),
@@ -950,7 +906,7 @@ class _RatingSection extends StatelessWidget {
                     children: [
                       for (var star = 1; star <= 5; star++)
                         IconButton(
-                          tooltip: '$star/5',
+                          tooltip: l10n.ratingOutOfFive(star),
                           constraints: const BoxConstraints(minWidth: 42, minHeight: 44),
                           padding: EdgeInsets.zero,
                           onPressed: loading ? null : () => onRate(star),

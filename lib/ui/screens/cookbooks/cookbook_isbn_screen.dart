@@ -14,6 +14,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
 import '../../../utils/platform_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../shell/app_shell.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
@@ -163,7 +164,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
         _stage = _Stage.added;
       });
     } catch (e) {
-      if (mounted) AppSnackbar.info(context, '${AppLocalizations.of(context)!.errorGeneric}: $e');
+      if (mounted) AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.errorSaveFailed));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -306,6 +307,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
                   },
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 52),
+                    maximumSize: Size.infinite,
                     elevation: 0,
                     backgroundColor: context.appColors.fill,
                     foregroundColor: context.appColors.textPrimary,

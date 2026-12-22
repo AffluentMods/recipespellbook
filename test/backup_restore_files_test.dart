@@ -352,7 +352,7 @@ void main() {
         'broken inside.zip': (zipOf({'data.json': utf8.encode('{"version":2,"cookbooks":[')}), unreadable, cannotRead),
         'list inside.zip': (
           zipOf({'data.json': utf8.encode('[1,2,3]')}),
-          'Invalid backup: data.json is not a Recipe Spellbook backup',
+          'This file is not a Recipe Spellbook backup',
           ImportFailure.notABackup,
         ),
         'another app.zip': (

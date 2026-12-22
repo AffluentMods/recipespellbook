@@ -354,11 +354,11 @@ class OnboardingService {
           ));
 
           updated++;
-          debugPrint('[OnboardingService] Recalculated: ${recipe.title} '
+          debugPrint('[OnboardingService] Recalculated a recipe '
               '(${result.ingredientResults.where((r) => r.isMatched).length}/'
               '$realIngredientCount matched)');
         } catch (e) {
-          debugPrint('[OnboardingService] Failed to recalc ${recipe.title}: $e');
+          debugPrint('[OnboardingService] Failed to recalc a recipe: $e');
         }
       }
 

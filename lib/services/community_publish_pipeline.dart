@@ -9,6 +9,7 @@ import '../database/daos/tags_dao.dart';
 import '../database/database.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/platform_utils.dart' show supportsLocalFileSystem;
+import '../utils/friendly_error.dart';
 import 'auth_service.dart';
 import 'community_photo_uploader.dart';
 import 'community_service.dart';
@@ -56,6 +57,11 @@ class PreparedPublish {
   final String? sourceName;
   final bool includeImages;
 
+  /// An update takes the public cover away: photos are off, or the cookbook
+  /// has no cover any more. A cover that is only missing on this device
+  /// leaves the public one as it is.
+  final bool clearsCover;
+
   /// Whether the person's own notes on each recipe go out. Off unless they
   /// switched it on; their star rating never does.
   final bool includeNotes;
@@ -82,6 +88,7 @@ class PreparedPublish {
     required this.sourceId,
     required this.sourceName,
     required this.includeImages,
+    this.clearsCover = false,
     this.includeNotes = false,
     required this.externalRecipeIds,
     required this.includedExternalIds,
@@ -108,6 +115,17 @@ class PreparedPublish {
   }
 }
 
+/// Why the server turned a publish down, in the user's language. Its own
+/// text is English and goes to the log.
+String publishErrorMessage(AppLocalizations l10n, String? serverText) {
+  final text = (serverText ?? '').toLowerCase();
+  if (text.isNotEmpty) logError('Publish', serverText);
+  if (text.contains('already in progress')) return l10n.communityPublishServerBusy;
+  if (text.contains('too large')) return l10n.communityPublishTooLarge;
+  if (text.contains('limit')) return l10n.communityPublishDailyLimitReached;
+  return l10n.communityPublishingFailed;
+}
+
 /// How a [CommunityPublishPipeline.run] ended.
 class PublishRunResult {
   /// The publication is live with this content.
@@ -119,7 +137,8 @@ class PublishRunResult {
   /// The publication (new or updated).
   final String? publicationId;
 
-  /// The server's status for a new publication ('pending_review' when held).
+  /// The server's status for the publication, new or updated
+  /// ('pending_review' when held); null from a server that does not say.
   final String? status;
 
   /// Why it failed, ready to show.
@@ -424,6 +443,9 @@ class CommunityPublishPipeline {
     }
 
     final desc = description?.trim() ?? '';
+    final pictures = singleRecipe
+        ? [if (recipes.isNotEmpty) ...[recipes.first.imagePath, recipes.first.imageServerPath]]
+        : [coverPath, coverCloudPath];
     final cover = singleRecipe
         ? (recipes.isEmpty ? null : photoToSend(recipes.first.imagePath, recipes.first.imageServerPath))
         : cookbookCover;
@@ -442,6 +464,7 @@ class CommunityPublishPipeline {
       sourceId: sourceId,
       sourceName: singleRecipe ? null : sourceName,
       includeImages: includeImages,
+      clearsCover: !includeImages || pictures.every((p) => p == null || p.isEmpty),
       includeNotes: includeNotes,
       externalRecipeIds: externalRecipeIds,
       includedExternalIds: includedExternalIds,
@@ -753,13 +776,14 @@ class CommunityPublishPipeline {
       if (republishPublicationId != null) {
         // A 429 is the server's rate limit: wait it out a few times. The
         // replacement is the same every time, so a retry is safe.
-        Future<({bool ok, Duration? retryAfter, List<String> dropped})> replaceOnce() =>
+        Future<({bool ok, Duration? retryAfter, List<String> dropped, String? status})> replaceOnce() =>
             _community.replacePublicationRecipesResult(
               republishPublicationId,
               recipes: recipeMaps,
               imageCount: pathMapping.length,
               totalImageBytes: totalImageBytes,
               imagePath: cookbookImagePath,
+              clearCover: job.clearsCover,
             );
         var result = await replaceOnce();
         for (var tries = 0; !result.ok && result.retryAfter != null && tries < 5; tries++) {
@@ -784,13 +808,16 @@ class CommunityPublishPipeline {
         final droppedPhotos = droppedPhotosOf(dropped);
         final droppedRecipes = job.recipesFor(droppedPhotos);
         // The title, description and tags edited on the publish screen.
-        final detailsSaved = details == null ||
-            await _community.updatePublication(
-              republishPublicationId,
-              title: details.title,
-              description: details.description ?? '',
-              tags: details.tags ?? '',
-            );
+        final saved = details == null
+            ? null
+            : await _community.updatePublicationResult(
+                republishPublicationId,
+                title: details.title,
+                description: details.description ?? '',
+                tags: details.tags ?? '',
+              );
+        final detailsSaved = saved == null || saved.ok;
+        final status = saved?.status ?? result.status;
         final renamed = await _remember(
           republishPublicationId,
           job,
@@ -810,10 +837,12 @@ class CommunityPublishPipeline {
           publicationId: republishPublicationId,
           droppedPhotos: droppedPhotos.length,
           droppedRecipes: droppedRecipes,
+          underReview: status == 'pending_review',
         ));
         return PublishRunResult._(
           success: true,
           publicationId: republishPublicationId,
+          status: status,
           renamed: renamed,
           detailsSaved: detailsSaved,
           photosSent: photosSent,
@@ -858,6 +887,7 @@ class CommunityPublishPipeline {
       // or it would be recorded as this content while showing the old one.
       final publicationId = result.publicationId;
       final dropped = result.droppedImagePaths.toSet();
+      var status = result.status;
       if (result.success && result.replayed && !attempt.sameContent && publicationId != null) {
         final brought = await _bringUpToDate(
           publicationId,
@@ -884,7 +914,8 @@ class CommunityPublishPipeline {
         // is what counts.
         dropped
           ..clear()
-          ..addAll(brought);
+          ..addAll(brought.dropped);
+        status = brought.status ?? status;
       }
 
       if (result.success) {
@@ -924,11 +955,12 @@ class CommunityPublishPipeline {
           publicationId: result.publicationId,
           droppedPhotos: droppedPhotos.length,
           droppedRecipes: droppedRecipes,
+          underReview: status == 'pending_review',
         ));
         return PublishRunResult._(
           success: true,
           publicationId: result.publicationId,
-          status: result.status,
+          status: status,
           photosSent: photosSent,
           photosReused: reused,
           rejectedRecipes: rejectedRecipes,
@@ -938,15 +970,13 @@ class CommunityPublishPipeline {
         );
       }
 
-      final error = result.error ?? l10n.communityPublishingFailed;
+      final error = publishErrorMessage(l10n, result.error);
       report(PublishProgress(status: 'error', errorMessage: error));
       return PublishRunResult._(error: error, rateLimited: result.retryAfter != null);
     } catch (e) {
-      report(PublishProgress(
-        status: 'error',
-        errorMessage: e.toString(),
-      ));
-      return PublishRunResult._(error: e.toString());
+      final error = friendlyError(l10n, e, what: l10n.communityPublishingFailed);
+      report(PublishProgress(status: 'error', errorMessage: error));
+      return PublishRunResult._(error: error);
     }
   }
 
@@ -1006,8 +1036,8 @@ class CommunityPublishPipeline {
   /// Replaces what publication [publicationId] shows with [job]: its
   /// recipes, photos and cover, then its title, description and tags. When
   /// both went through, the photo paths the server left out (often none);
-  /// null when either did not.
-  Future<List<String>?> _bringUpToDate(
+  /// null when either did not. With where it stands now, if the server says.
+  Future<({List<String> dropped, String? status})?> _bringUpToDate(
     String publicationId,
     PreparedPublish job, {
     required List<Map<String, dynamic>> recipes,
@@ -1016,13 +1046,14 @@ class CommunityPublishPipeline {
     required String? imagePath,
     required bool Function() live,
   }) async {
-    Future<({bool ok, Duration? retryAfter, List<String> dropped})> replaceOnce() =>
+    Future<({bool ok, Duration? retryAfter, List<String> dropped, String? status})> replaceOnce() =>
         _community.replacePublicationRecipesResult(
           publicationId,
           recipes: recipes,
           imageCount: imageCount,
           totalImageBytes: totalImageBytes,
           imagePath: imagePath,
+          clearCover: job.clearsCover,
         );
     var replaced = await replaceOnce();
     for (var tries = 0; !replaced.ok && replaced.retryAfter != null && tries < 5 && live(); tries++) {
@@ -1030,12 +1061,12 @@ class CommunityPublishPipeline {
       replaced = await replaceOnce();
     }
     if (!replaced.ok) return null;
-    final detailsSaved = await _community.updatePublication(
+    final details = await _community.updatePublicationResult(
       publicationId,
       title: job.title,
       description: job.description ?? '',
       tags: job.tags ?? '',
     );
-    return detailsSaved ? replaced.dropped : null;
+    return details.ok ? (dropped: replaced.dropped, status: details.status ?? replaced.status) : null;
   }
 }

@@ -9,6 +9,7 @@ import '../database/sync_journal.dart';
 import 'auth_service.dart';
 import 'family_service.dart';
 import 'sync_service.dart';
+import '../utils/friendly_error.dart';
 
 /// Live collaboration sync for shared shopping lists.
 ///
@@ -65,11 +66,18 @@ class CollabService {
   String? permissionFor(String listId) => _permissions[listId];
   bool isCollab(String listId) => _collabListIds.contains(listId);
 
-  /// Whether I can add / remove / rename on [listId]. True for a non-collab
+  /// Whether I can add and change items on [listId]. True for a non-collab
   /// list (my own) or an owner / full / add member.
   bool canEdit(String listId) {
     final p = _permissions[listId];
     return p == null || p == 'full' || p == 'add';
+  }
+
+  /// Whether I can take items off [listId]. The server puts back what an
+  /// "add" member deletes, so they must not be offered it.
+  bool canDelete(String listId) {
+    final p = _permissions[listId];
+    return p == null || p == 'full';
   }
 
   /// Whether I can at least tick items off on [listId] (everything but view-only).
@@ -147,21 +155,27 @@ class CollabService {
     if (permsRaw != null) {
       try {
         _permissions = (jsonDecode(permsRaw) as Map).map((k, v) => MapEntry(k as String, v as String));
-      } catch (_) {}
+      } catch (e) {
+        logError('Collab', e);
+      }
     }
     // Cookbook collaboration state
     final cbPermsRaw = prefs.getString(_cookbookPermsKey);
     if (cbPermsRaw != null) {
       try {
         _cookbookPermissions = (jsonDecode(cbPermsRaw) as Map).map((k, v) => MapEntry(k as String, v as String));
-      } catch (_) {}
+      } catch (e) {
+        logError('Collab', e);
+      }
     }
     final cbOwnersRaw = prefs.getString(_cookbookOwnersKey);
     if (cbOwnersRaw != null) {
       try {
         _cookbookOwners = (jsonDecode(cbOwnersRaw) as Map).map((k, v) =>
             MapEntry(k as String, (v as Map).map(( k2, v2) => MapEntry(k2 as String, v2 as String?))));
-      } catch (_) {}
+      } catch (e) {
+        logError('Collab', e);
+      }
     }
     _dirtyCookbookRecipeIds = (prefs.getStringList(_dirtyRecipesKey) ?? const []).toSet();
     revision.value++;
@@ -178,6 +192,15 @@ class CollabService {
   Future<void> markCollab(String listId, String permission) async {
     _collabListIds = {..._collabListIds, listId};
     _permissions = {..._permissions, listId: permission};
+    await _persistMembership(await SharedPreferences.getInstance());
+  }
+
+  /// A list of mine is no longer shared: stop syncing it as one at once,
+  /// without waiting for a pull.
+  Future<void> unmarkCollab(String listId) async {
+    if (!_collabListIds.contains(listId)) return;
+    _collabListIds = {..._collabListIds}..remove(listId);
+    _permissions = {..._permissions}..remove(listId);
     await _persistMembership(await SharedPreferences.getInstance());
   }
 
@@ -362,6 +385,8 @@ class CollabService {
             'id': it.id, 'listId': it.listId, 'name': it.name,
             'quantity': it.quantity, 'unit': it.unit, 'isChecked': it.isChecked,
             'note': it.note, 'sortOrder': it.sortOrder,
+            // null clears a field for everyone, so "no aisle here" is not sent.
+            if (it.shoppingCategoryId != null) 'category': it.shoppingCategoryId,
             'updatedAt': _iso(it.updatedAt),
             if (it.deletedAt != null) 'deletedAt': _iso(it.deletedAt!),
           });
@@ -410,6 +435,8 @@ class CollabService {
     // A row taken from the server is dated before the overlap the next push
     // looks back over, so it is not sent back up as if edited here.
     final applied = pushStart.subtract(_pushOverlap + const Duration(seconds: 1));
+    // Everyone names their own aisles: one this device does not have is no use.
+    final aisles = (await db.select(db.shoppingCategories).get()).map((c) => c.id).toSet();
     await SyncService.instance.runAsRemote(() => db.transaction(() async {
       for (final raw in lists) {
         final l = raw as Map;
@@ -453,6 +480,7 @@ class CollabService {
           unit: Value(it['unit'] as String?),
           isChecked: Value(it['isChecked'] as bool? ?? false),
           note: Value(it['note'] as String?),
+          shoppingCategoryId: aisles.contains(it['category']) ? Value(it['category'] as String) : const Value.absent(),
           sortOrder: Value((it['sortOrder'] as num?)?.toInt() ?? 0),
           // Device time, before the next push's overlap, so a server-applied
           // row isn't re-pushed next cycle as a fake local edit.

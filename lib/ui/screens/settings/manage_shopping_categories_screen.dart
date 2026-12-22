@@ -234,7 +234,8 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
                       // Delete button (custom categories only)
                       if (!cat.isDefault)
                         IconButton(
-                          icon: Icon(Icons.delete_outline, size: 20, color: theme.colorScheme.error.withValues(alpha: 0.6)),
+                          icon: Icon(Icons.delete_outline, size: 20, color: theme.colorScheme.error),
+                          tooltip: '${l10n.actionDelete}, $displayName',
                           onPressed: () => _deleteCategory(cat),
                         ),
                       // Drag handle on the RIGHT
@@ -353,7 +354,7 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
               if (ctx.mounted) Navigator.pop(ctx);
               await _loadCategories();
             },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError),
             child: Text(l10n.actionDelete),
           ),
         ],
@@ -459,6 +460,7 @@ class _MappingsTabState extends ConsumerState<_MappingsTab> {
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                 icon: const Icon(Icons.clear),
+                        tooltip: AppLocalizations.of(context)!.communityClearSearch,
                 onPressed: () {
                   _searchController.clear();
                   _filterMappings('');

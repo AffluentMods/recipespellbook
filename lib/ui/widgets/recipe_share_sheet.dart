@@ -18,9 +18,12 @@ import '../../services/share_file.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import 'app_snackbar.dart';
+import 'share_link_dialogs.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/share_origin.dart';
+import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
+import 'app_controls.dart';
 
 /// Strip emoji characters that even Unicode fonts struggle with in PDFs.
 String _stripEmojiForPdf(String text) {
@@ -84,6 +87,7 @@ class _RecipeShareSheet extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -152,13 +156,20 @@ class _RecipeShareSheet extends StatelessWidget {
 
     final origin = shareOrigin(context);
     Navigator.pop(context);
-    await _createAndShareLink(l10n, origin);
+    final linked = await ref.read(recipeDaoProvider).getLinkedRecipes(recipe.id);
+    if (!pageContext.mounted) return;
+    final includeNotes = await askOneTimeLink(
+      pageContext,
+      hasNotes: [recipe, ...linked].any((r) => r.notes?.trim().isNotEmpty ?? false),
+    );
+    if (includeNotes == null) return;
+    await _createAndShareLink(l10n, origin, includeNotes);
   }
 
   /// Makes the link and opens the share sheet with it. When it cannot be
   /// made, says so and offers to try again or to share the recipe as text,
   /// instead of quietly sharing only its title.
-  Future<void> _createAndShareLink(AppLocalizations l10n, Rect? origin) async {
+  Future<void> _createAndShareLink(AppLocalizations l10n, Rect? origin, bool includeNotes) async {
     // Loading shows on the ROOT overlay and dismiss() is context-independent
     // (static), so it is shown from the page and never guarded on mounted.
     AppSnackbar.loading(pageContext, l10n.generatingLink);
@@ -168,7 +179,7 @@ class _RecipeShareSheet extends StatelessWidget {
     try {
       // Photos go up a few at a time; ones not up in time are left out, so
       // a slow connection costs photos, not the link.
-      final snapshot = await ShareSnapshotBuilder(ref.read(databaseProvider)).recipe(recipe);
+      final snapshot = await ShareSnapshotBuilder(ref.read(databaseProvider), includeNotes: includeNotes).recipe(recipe);
       photosLeftOut = snapshot.photosLeftOut;
       link = await FamilyService.instance
           .createShareLink('recipe', recipe.id, snapshot: snapshot.data)
@@ -221,7 +232,7 @@ class _RecipeShareSheet extends StatelessWidget {
     );
     switch (choice) {
       case _LinkFailedChoice.retry:
-        await _createAndShareLink(l10n, origin);
+        await _createAndShareLink(l10n, origin, includeNotes);
       case _LinkFailedChoice.text:
         await _shareText(l10n, origin);
       case null:
@@ -348,7 +359,7 @@ class _RecipeShareSheet extends StatelessWidget {
     // Include linked recipes
     if (linkedRecipes.isNotEmpty) {
       buffer.writeln('─────────────────────');
-      buffer.writeln('\u{1F517} Linked Recipes:');
+      buffer.writeln('\u{1F517} ${l10n.pdfLinkedRecipes}:');
       buffer.writeln();
       for (final linked in linkedRecipes) {
         buffer.writeln('\u{1F4D6} ${linked.title}');
@@ -412,13 +423,13 @@ class _RecipeShareSheet extends StatelessWidget {
       await file.writeAsBytes(await pdf.save());
 
       final outcome = await shareOrSaveFile(file.path,
-          subject: '${recipe.title} - Recipe', sharePositionOrigin: origin);
+          subject: recipe.title, sharePositionOrigin: origin);
       if (outcome == FileShareOutcome.saved && context.mounted) {
         AppSnackbar.success(context, l10n.successSaved);
       }
     } catch (e) {
       if (pageContext.mounted) {
-        AppSnackbar.info(pageContext, '${l10n.errorGeneric}: $e');
+        AppSnackbar.error(pageContext, friendlyError(l10n, e));
       }
     }
   }
@@ -449,7 +460,7 @@ class _RecipeShareSheet extends StatelessWidget {
       );
     } catch (e) {
       if (pageContext.mounted) {
-        AppSnackbar.info(pageContext, '${l10n.errorGeneric}: $e');
+        AppSnackbar.error(pageContext, friendlyError(l10n, e));
       }
     }
   }
@@ -600,7 +611,7 @@ class _RecipeShareSheet extends StatelessWidget {
     await file.writeAsString(json);
 
     final outcome = await shareOrSaveFile(file.path,
-        subject: '${recipe.title} - Recipe Export', sharePositionOrigin: origin);
+        subject: recipe.title, sharePositionOrigin: origin);
     if (outcome == FileShareOutcome.saved && context.mounted) {
       AppSnackbar.success(context, AppLocalizations.of(context)!.successSaved);
     }
@@ -643,11 +654,11 @@ class _RecipeShareSheet extends StatelessWidget {
               mainAxisAlignment: pw.MainAxisAlignment.start,
               children: [
                 if (recipe.servings != null)
-                  _pdfMetaItem('${recipe.servings} servings'),
+                  _pdfMetaItem(l10n.printLabelServes(recipe.servings!)),
                 if (recipe.prepTimeMinutes != null)
-                  _pdfMetaItem('${recipe.prepTimeMinutes} min prep'),
+                  _pdfMetaItem(l10n.sharePrep(recipe.prepTimeMinutes!)),
                 if (recipe.cookTimeMinutes != null)
-                  _pdfMetaItem('${recipe.cookTimeMinutes} min cook'),
+                  _pdfMetaItem(l10n.shareCook(recipe.cookTimeMinutes!)),
               ],
             ),
             pw.SizedBox(height: 24),
@@ -863,9 +874,9 @@ class _ShareOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: Column(
+      builder: (context, _) => Column(
         children: [
           Container(
             width: 56,

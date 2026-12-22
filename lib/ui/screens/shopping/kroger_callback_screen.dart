@@ -84,7 +84,7 @@ class _KrogerCallbackScreenState extends State<KrogerCallbackScreen> {
     String resolvedMessage;
     switch (_message) {
       case 'krogerLoginDenied':
-        resolvedMessage = l10n.krogerLoginDenied(widget.error ?? '');
+        resolvedMessage = l10n.krogerLoginDenied;
       case 'krogerNoAuthCode':
         resolvedMessage = l10n.krogerNoAuthCode;
       case 'krogerConnected':

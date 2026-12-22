@@ -721,9 +721,12 @@ void main() {
   });
 
   group('files that are not recipe files', () {
-    test('a document of a word processor is refused', () async {
-      await expectLater(pick('Banana Bread.docx', wordDocument()), failsSaying('not supported'));
-      await expectLater(pick('Banana Bread', wordDocument()), failsSaying('not supported'));
+    test('a document of a word processor is read as text', () async {
+      for (final name in ['Banana Bread.docx', 'Banana Bread']) {
+        final recipe = (await pick(name, wordDocument())).single;
+        expect(recipe.title, 'Banana Bread', reason: name);
+        expect(recipe.ingredients, ['3 ripe bananas'], reason: name);
+      }
     });
 
     test('a photo, a film or any other file that is not text is refused', () async {
@@ -758,10 +761,14 @@ void main() {
       await expectLater(pick('blank', [0xFF, 0xFE]), failsSaying('empty'));
     });
 
-    test('a rich text document is refused, with the way to save it as text', () async {
+    test('a rich text document is read as text, and one without text says so', () async {
       const document = r'{\rtf1\ansi\deff0 {\fonttbl{\f0 Calibri;}}\f0 Banana Bread\par 3 ripe bananas\par Mash and bake.\par}';
-      await expectLater(pickText('Banana Bread.rtf', document), failsSaying('plain text'));
-      await expectLater(pickText('Banana Bread.txt', document), failsSaying('plain text'));
+      for (final name in ['Banana Bread.rtf', 'Banana Bread.txt']) {
+        final recipe = (await pickText(name, document)).single;
+        expect(recipe.title, 'Banana Bread', reason: name);
+        expect(recipe.ingredients, ['3 ripe bananas'], reason: name);
+      }
+      await expectLater(pickText('Banana Bread.rtf', r'{\rtf1\ansi }'), failsSaying('plain text'));
     });
 
     test('a file that names its format but holds no recipe gives none', () async {
@@ -793,12 +800,11 @@ void main() {
 
     test('what the user is told is one plain sentence or two', () async {
       final failures = <Future<List<ImportedRecipe>> Function()>[
-        () => pick('Banana Bread.docx', wordDocument()),
         () => pick('IMG_2041.jpg', jpeg()),
         () => pick('garbage.mxp', noise(5000)),
         () => pick('empty.txt', const []),
         () => pickText('feed.xml', '<?xml version="1.0"?><rss/>'),
-        () => pickText('Banana Bread.rtf', r'{\rtf1 Banana Bread}'),
+        () => pickText('Banana Bread.rtf', r'{\rtf1 }'),
         () => pick('Pancakes.paprikarecipe', noise(3000)),
       ];
       for (final failure in failures) {

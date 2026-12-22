@@ -8,6 +8,9 @@ import '../../../providers/database_provider.dart';
 import '../../../services/ai_import_service.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../ui/screens/import/ai_import_screen.dart';
+import '../../widgets/app_controls.dart';
 
 /// "Enhance with AI" — the zero-server "Use Your Own AI" path. The user copies
 /// a prompt+recipe blob into any AI, pastes the returned JSON back, previews the
@@ -84,7 +87,8 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
       });
       FocusScope.of(context).unfocus();
     } catch (e) {
-      setState(() => _error = e is FormatException ? e.message : e.toString());
+      logError('Enhance', e);
+      setState(() => _error = aiImportErrorMessage(AiImportService.checkEnhanced(text), _l10n));
     }
   }
 
@@ -104,7 +108,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _applying = false);
-        AppSnackbar.error(context, _l10n.enhanceUpdateFailed('$e'));
+        AppSnackbar.error(context, _l10n.enhanceUpdateFailed(friendlyReason(_l10n, e)));
       }
     }
   }
@@ -372,7 +376,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     final chips = <Widget>[];
     if (addedSections > 0) {
       chips.add(_summaryChip(theme, Icons.segment, _l10n.enhanceSectionsAdded(addedSections),
-          theme.colorScheme.primary));
+          theme.accentText));
     }
     if (newRealIng != oldRealIng) {
       chips.add(_summaryChip(theme, Icons.warning_amber_rounded,
@@ -380,7 +384,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     }
     if (newRealStep != oldRealStep) {
       chips.add(_summaryChip(theme, Icons.list_alt, _l10n.enhanceStepCount(oldRealStep, newRealStep),
-          theme.colorScheme.tertiary));
+          theme.accentText));
     }
     if (_recipe!.courseId == null && ((e['course'] as String?)?.trim().isNotEmpty ?? false)) {
       chips.add(_summaryChip(theme, Icons.restaurant_menu, _l10n.enhanceCourseAdded, theme.accentText));
@@ -439,10 +443,11 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
   }
 
   Widget _toggleSeg(ThemeData theme, String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
+      selected: selected,
+      focusRadius: BorderRadius.circular(9),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         height: 36,
         alignment: Alignment.center,
@@ -521,11 +526,11 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     switch (op.kind) {
       case _DiffKind.add:
         bg = Colors.green.withValues(alpha: isDark ? 0.20 : 0.12);
-        marker = Colors.green.shade600;
+        marker = theme.readable(Colors.green);
         break;
       case _DiffKind.remove:
         bg = Colors.red.withValues(alpha: isDark ? 0.18 : 0.10);
-        marker = Colors.red.shade400;
+        marker = theme.colorScheme.error;
         break;
       case _DiffKind.same:
         bg = null;
@@ -618,7 +623,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           padding: const EdgeInsets.only(top: 14, bottom: 4),
           child: Text((step['instruction'] as String?) ?? '',
               style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.tertiary)),
+                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText)),
         ));
       } else {
         n += 1;

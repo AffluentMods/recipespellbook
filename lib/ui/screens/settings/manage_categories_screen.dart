@@ -82,8 +82,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                 : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(icon: const Icon(Icons.edit), onPressed: () => _editCategory(c)),
-                IconButton(icon: const Icon(Icons.delete), onPressed: () => _deleteCategory(c)),
+                IconButton(icon: const Icon(Icons.edit), tooltip: '${l10n.actionEdit}, $displayName', onPressed: () => _editCategory(c)),
+                IconButton(icon: const Icon(Icons.delete), tooltip: '${l10n.actionDelete}, $displayName', onPressed: () => _deleteCategory(c)),
               ],
             ),
           );
@@ -233,7 +233,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
           await ref.read(customTaxonomyDaoProvider).deleteCustomCategory(c.id);
           if (ctx.mounted) Navigator.pop(ctx);
           _loadCategories();
-        }, style: FilledButton.styleFrom(backgroundColor: Colors.red), child: Text(l10n.actionDelete)),
+        }, style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError), child: Text(l10n.actionDelete)),
       ],
     ));
   }

@@ -40,7 +40,8 @@ void main() {
 
   String photo(String name) => (File('${dir.path}${Platform.pathSeparator}$name')..writeAsStringSync('photo')).path;
 
-  ShareSnapshotBuilder builder({Duration deadline = const Duration(seconds: 25)}) => ShareSnapshotBuilder(
+  ShareSnapshotBuilder builder({Duration deadline = const Duration(seconds: 25), bool includeNotes = false}) =>
+      ShareSnapshotBuilder(
         db,
         upload: upload,
         fetchRemotePhoto: (remote) async {
@@ -48,6 +49,7 @@ void main() {
           return photo('fetched_${fetched.length}.jpg');
         },
         photoDeadline: deadline,
+        includeNotes: includeNotes,
       );
 
   setUp(() async {
@@ -125,6 +127,18 @@ void main() {
     expect(snap.photosLeftOut, 0);
     expect(data['imagePath'], startsWith('sharer/up'));
     expect((data['steps'] as List).single['imagePath'], startsWith('sharer/up'));
+  });
+
+  test('own notes go along only when asked, the rating never', () async {
+    await (db.update(db.recipes)..where((r) => r.id.equals('pie')))
+        .write(const RecipesCompanion(notes: drift.Value('Aunt May hates it'), rating: drift.Value(2)));
+    final pie = await recipe('pie');
+    final without = (await builder().recipe(pie)).data;
+    expect(without['notes'], isNull);
+    expect(without.containsKey('rating'), isFalse);
+    final withNotes = (await builder(includeNotes: true).recipe(pie)).data;
+    expect(withNotes['notes'], 'Aunt May hates it');
+    expect(withNotes.containsKey('rating'), isFalse);
   });
 
   test('photos go up at most three at a time', () async {

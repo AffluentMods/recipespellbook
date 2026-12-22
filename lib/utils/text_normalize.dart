@@ -38,6 +38,9 @@ String foldAccents(String input) {
   final sb = StringBuffer();
   // All mapped accents are BMP single code units, so split('') is safe.
   for (final ch in lower.split('')) {
+    // An accent stored apart from its letter ("e" + U+0301) is dropped.
+    final unit = ch.codeUnitAt(0);
+    if (unit >= 0x300 && unit <= 0x36F) continue;
     sb.write(_accentMap[ch] ?? ch);
   }
   return sb.toString();

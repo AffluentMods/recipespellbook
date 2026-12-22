@@ -13,11 +13,13 @@ import '../theme/app_colors.dart';
 import '../theme/tokens.dart';
 import '../ui/screens/cookbooks/cookbook_isbn_screen.dart';
 import '../ui/widgets/app_snackbar.dart';
+import '../ui/widgets/barcode_allergy_panel.dart';
 import '../ui/widgets/nutrition_facts.dart';
 import '../ui/widgets/scan_viewfinder.dart';
 import '../ui/widgets/scanner_error_view.dart';
 import '../ui/widgets/sheet_chrome.dart';
 import 'isbn_lookup_service.dart';
+import '../utils/app_text.dart';
 import '../utils/responsive_utils.dart';
 
 /// How looking up a barcode ended. "Nobody knows this product" and "nobody
@@ -140,6 +142,7 @@ class ProductInfo {
   final String? nutriScoreGrade; // A-E nutritional quality
   final List<String> additivesTags;  // Open Food Facts additive tags
   final List<String> allergensTags;  // Allergen tags
+  final List<String> tracesTags;     // What it may contain traces of
   final List<String> ingredientsAnalysisTags; // vegan/vegetarian/palm-oil
   final DateTime? lastModified;  // OFF: when this record was last edited
   final double? completeness;    // OFF: 0..1 data-completeness score
@@ -157,6 +160,7 @@ class ProductInfo {
     this.nutriScoreGrade,
     this.additivesTags = const [],
     this.allergensTags = const [],
+    this.tracesTags = const [],
     this.ingredientsAnalysisTags = const [],
     this.lastModified,
     this.completeness,
@@ -215,6 +219,7 @@ class ProductInfo {
       nutriScoreGrade: _text(data['nutriscore_grade']) ?? _text(data['nutrition_grades']),
       additivesTags: _tags(data['additives_tags']),
       allergensTags: _tags(data['allergens_tags']),
+      tracesTags: _tags(data['traces_tags']),
       ingredientsAnalysisTags: _tags(data['ingredients_analysis_tags']),
       lastModified: lastModified != null ? DateTime.fromMillisecondsSinceEpoch(lastModified.toInt() * 1000) : null,
       completeness: _number(data['completeness'])?.toDouble(),
@@ -287,7 +292,7 @@ class ProductInfo {
   /// ("Cheerios Cheerios").
   String get displayName {
     final name = this.name, brand = this.brand;
-    if (name == null) return brand ?? 'Unknown Product';
+    if (name == null) return brand ?? AppText.current.unknownProduct;
     if (brand == null || name.toLowerCase().contains(brand.toLowerCase())) return name;
     return '$brand $name';
   }
@@ -791,6 +796,12 @@ class _ProductInfoSheet extends StatelessWidget {
             const SheetHandle(top: 8, bottom: 16),
 
             _ProductHeader(product: product),
+            BarcodeAllergyPanel(
+              name: product.name,
+              ingredients: product.ingredients ?? const [],
+              allergensTags: product.allergensTags,
+              tracesTags: product.tracesTags,
+            ),
 
             // NOVA & Nutri-Score badges
             if (product.novaGroup != null || product.hasValidNutriScore) ...[

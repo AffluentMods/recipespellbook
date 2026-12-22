@@ -336,7 +336,7 @@ void main() {
       final cake = found[0];
       expect(cake.title, 'Plum Cake');
       expect(cake.description, 'A flat cake for late summer.\nGood warm or cold.');
-      expect(cake.notes, 'Use ripe plums.\n\nSource: Oma');
+      expect(cake.notes, 'Use ripe plums.\n\nSource: Oma\n\nNutrition: 210 kcal a slice');
       expect(cake.sourceUrl, 'http://www.example.com/plum-cake');
       expect(cake.tags, ['Baking', 'Desserts', 'summer']);
       expect(cake.suggestedCourse, 'dessert');

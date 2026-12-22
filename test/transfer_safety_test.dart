@@ -1,6 +1,12 @@
 // A device transfer that cannot save every row says so, and the same code
 // can be tried again.
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:recipespellbook/database/database.dart';
+import 'package:recipespellbook/models/recipe_extras.dart';
+import 'package:recipespellbook/models/user_doc_items.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'backup_restore_support.dart';
@@ -69,5 +75,33 @@ void main() {
     final result = await receive(server, receiver, server.offer(_bundle));
     expect(result.rowsLeftOut, 0);
     expect(filesUnder(receiver.support), isEmpty);
+  });
+
+  test('extra photos, the video link, menus and the trash move along', () async {
+    final from = phones('sender')..use();
+    final db = from.db;
+    final file = File(from.file('plated.jpg'))..writeAsBytesSync(photo(5));
+    await db.into(db.recipes).insert(RecipesCompanion.insert(
+        id: 'pie',
+        cookbookId: 'starter',
+        title: 'Pie',
+        extrasJson: Value(RecipeExtras(videoUrl: 'https://example.com/v', photos: [
+          RecipePhoto(id: 'here', path: file.path),
+          const RecipePhoto(id: 'cloud', serverPath: 'user_1/a.jpg'),
+        ]).encode())));
+    await db.userDocsDao.putItem(UserDocKeys.menus, 'm', {'recipeIds': ['pie']});
+    await db.into(db.cookbooks).insert(CookbooksCompanion.insert(id: 'old', name: 'Old'));
+    await db.cookbookDao.deleteCookbook('old');
+
+    final to = phones('receiver')..use();
+    await transfer(TransferServer(), from, to);
+
+    final extras = RecipeExtras.parse((await to.recipeTitled('Pie')).extrasJson);
+    expect(extras.videoUrl, 'https://example.com/v');
+    final photos = {for (final p in extras.photos) p.id: p};
+    expect(File(photos['here']!.path!).readAsBytesSync(), photo(5));
+    expect(photos['cloud']!.serverPath, 'user_1/a.jpg');
+    expect((await to.db.userDocsDao.getItems(UserDocKeys.menus)).single.data['recipeIds'], ['pie']);
+    expect((await to.cookbookNamed('Old')).deletedAt, isNotNull);
   });
 }

@@ -3,7 +3,9 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import '../../models/imported_recipe.dart';
 import '../recipe_import_engine.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from Paprika 3 (.paprikarecipes, .paprikarecipe) files.
 ///
@@ -74,6 +76,7 @@ class PaprikaImporter {
         }
 
         if (recipe.title.isNotEmpty) {
+          ImportPhotos.release(recipe);
           recipes.add(recipe);
         }
       } on ZipTooLargeException {
@@ -81,6 +84,7 @@ class PaprikaImporter {
       } catch (_) {
         // Skip malformed recipe files
         unreadable++;
+        SkippedRecipes.add();
       }
     }
 

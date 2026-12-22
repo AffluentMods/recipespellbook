@@ -134,6 +134,7 @@ class _CheatSheetOverlayState extends ConsumerState<_CheatSheetOverlay>
                 Positioned.fill(
                   child: GestureDetector(
                     onTap: _close,
+                    excludeFromSemantics: true,
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
                       child: ColoredBox(

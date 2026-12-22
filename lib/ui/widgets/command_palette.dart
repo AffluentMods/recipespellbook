@@ -9,6 +9,7 @@ import '../../router/router.dart';
 import '../../providers/cookbook_provider.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../services/recipe_search.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
 import '../../utils/recipe_title.dart';
@@ -348,10 +349,11 @@ class _CommandPaletteOverlayState extends ConsumerState<_CommandPaletteOverlay>
 
     final recipeItems = <_PaletteItem>[];
     final recipes = ref.read(allRecipesProvider).valueOrNull ?? const [];
+    final query = RecipeQuery(q);
     final scored = <(dynamic, int)>[];
     for (final r in recipes) {
-      final s = _score(r.title, q);
-      if (s > 0) scored.add((r, s));
+      final s = query.scoreTitle(r.title);
+      if (s != null) scored.add((r, s));
     }
     scored.sort((a, b) => b.$2.compareTo(a.$2));
     for (final e in scored.take(8)) {
@@ -454,6 +456,7 @@ class _CommandPaletteOverlayState extends ConsumerState<_CommandPaletteOverlay>
               Positioned.fill(
                 child: GestureDetector(
                   onTap: _close,
+                  excludeFromSemantics: true,
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: ColoredBox(

@@ -133,7 +133,7 @@ void main() {
 
     // One tap puts the missing milk on the shopping list.
     await tester.tap(find.byTooltip('Add missing to shopping list'));
-    await settleUntil(tester, () => showing('View List'));
+    await settleUntil(tester, () => showing('View list'));
     expect(await shoppingNames(tester, db), ['1 cup milk']);
 
     // The line under the recipe opens what it needs; "I have this" puts the
@@ -165,7 +165,7 @@ void main() {
     expect(find.text('On hand now (3)'), findsOneWidget);
 
     await tester.tap(find.text('Add missing'));
-    await settleUntil(tester, () => showing('View List'));
+    await settleUntil(tester, () => showing('View list'));
     expect(await shoppingNames(tester, db), ['1 cup milk']);
 
     await close(tester, db);
@@ -238,7 +238,7 @@ void main() {
 
     // Add missing puts the cherry on the list, not the pineapple.
     await tester.tap(find.byTooltip('Add missing to shopping list'));
-    await settleUntil(tester, () => showing('View List'));
+    await settleUntil(tester, () => showing('View list'));
     expect(await shoppingNames(tester, db), ['maraschino cherry']);
 
     // "I have this" adds the cherry, and Tiki Punch is ready at once.

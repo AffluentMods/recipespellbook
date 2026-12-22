@@ -17,6 +17,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/avatar_url.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/new_recipe_dialog.dart';
@@ -247,14 +248,12 @@ class _ProfileHeader extends ConsumerWidget {
       color: c.textPrimary,
     );
 
-    final avatarUrl = user?.avatarUrl;
-    final hasAvatar = signedIn && avatarUrl != null && avatarUrl.isNotEmpty;
+    final picture = signedIn ? avatarImage(user.avatarUrl) : null;
+    final hasAvatar = picture != null;
     final avatar = CircleAvatar(
       radius: 24,
       backgroundColor: c.selectedFill,
-      backgroundImage: hasAvatar
-          ? NetworkImage(resolveAvatarUrl(avatarUrl))
-          : null,
+      backgroundImage: picture,
       onBackgroundImageError: hasAvatar ? (_, _) {} : null,
       child: hasAvatar
           ? null
@@ -382,7 +381,7 @@ class _SignInButtons extends ConsumerWidget {
             foregroundColor: c.textPrimary,
             side: BorderSide(color: c.textPrimary.withValues(alpha: 0.18)),
             minimumSize: const Size.fromHeight(46),
-            maximumSize: const Size.fromHeight(46),
+            maximumSize: Size.infinite,
             shape: shape,
           ),
           child: Row(
@@ -393,9 +392,12 @@ class _SignInButtons extends ConsumerWidget {
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
               const SizedBox(width: Space.md),
-              Text(
-                l10n.continueWithGoogle,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  l10n.continueWithGoogle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -407,12 +409,12 @@ class _SignInButtons extends ConsumerWidget {
           FilledButton.icon(
             onPressed: auth.signInWithApple,
             icon: const Icon(Icons.apple, size: 20),
-            label: Text(l10n.continueWithApple),
+            label: Text(l10n.continueWithApple, textAlign: TextAlign.center),
             style: FilledButton.styleFrom(
               backgroundColor: dark ? Colors.white : Colors.black,
               foregroundColor: dark ? Colors.black : Colors.white,
               minimumSize: const Size.fromHeight(46),
-              maximumSize: const Size.fromHeight(46),
+              maximumSize: Size.infinite,
               shape: shape,
             ),
           ),
@@ -458,7 +460,9 @@ class _CommunityStatsState extends State<_CommunityStats> {
         downloads: downloads,
       );
       if (mounted) setState(() {});
-    } catch (_) {}
+    } catch (e) {
+      logError('More', e);
+    }
   }
 
   @override
@@ -471,7 +475,7 @@ class _CommunityStatsState extends State<_CommunityStats> {
       child: Column(
         children: [
           Text(
-            '$value',
+            MaterialLocalizations.of(context).formatDecimal(value),
             style: TextStyle(
               fontFamily: 'Fraunces',
               fontSize: 20,
@@ -607,7 +611,7 @@ void showSubscriptionSheet(
                   label: Text(l10n.manageSubscription),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    maximumSize: const Size.fromHeight(48),
+                    maximumSize: Size.infinite,
                   ),
                 ),
               ),

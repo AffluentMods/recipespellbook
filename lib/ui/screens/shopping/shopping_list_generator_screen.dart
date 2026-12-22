@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../data/ingredient_images.dart';
-import '../../../data/localized_defaults.dart';
+import '../../../utils/shopping_aisles.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,9 +14,13 @@ import '../../../services/ingredient_resolver_service.dart';
 import '../../../services/pantry_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/ingredient_utils.dart';
+import '../../../utils/shopping_amounts.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
+import '../../../utils/app_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
+import '../../widgets/app_controls.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // SHOPPING LIST GENERATOR SCREEN
@@ -282,6 +286,7 @@ class _ShoppingListGeneratorScreenState
           title: Text(l10n.shoppingListGenerator),
           leading: IconButton(
             icon: const Icon(Icons.close),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: () async {
               final shouldPop = await _onWillPop();
               if (shouldPop && context.mounted) Navigator.of(context).pop();
@@ -346,7 +351,7 @@ class _ShoppingListGeneratorScreenState
             children: [
               Row(
                 children: [
-                  Icon(Icons.call_split, color: theme.colorScheme.tertiary),
+                  Icon(Icons.call_split, color: theme.accentText),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -388,8 +393,8 @@ class _ShoppingListGeneratorScreenState
             onPressed: allResolved ? _onConflictsResolved : null,
             icon: const Icon(Icons.arrow_forward),
             label: Text(allResolved
-                ? 'Continue'
-                : 'Select recipes for all ingredients'),
+                ? AppLocalizations.of(context)!.actionContinue
+                : AppLocalizations.of(context)!.listGenPickAll),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
@@ -472,8 +477,8 @@ class _ShoppingListGeneratorScreenState
                     Expanded(
                       child: Text(
                         _result.hitRecipeLimit
-                            ? 'Reached maximum of ${ResolutionLimits.maxRecipes} recipes. Some linked recipes may not be shown.'
-                            : 'Recipe links are very deep. Some nested recipes may not be shown.',
+                            ? AppLocalizations.of(context)!.listGenTooManyRecipes(ResolutionLimits.maxRecipes)
+                            : AppLocalizations.of(context)!.listGenLinksTooDeep,
                         style: TextStyle(color: theme.colorScheme.onTertiaryContainer, fontSize: 13),
                       ),
                     ),
@@ -597,59 +602,34 @@ class _ShoppingListGeneratorScreenState
   // STEP 2: FINAL REVIEW + LIST PICKER
   // ═══════════════════════════════════════════════════════════════
 
-  /// Combine ingredients across all recipes by normalized name, summing amounts.
-  List<_CombinedIngredient> _combineIngredients(List<ResolvedIngredient> allSelected) {
+  /// The selected ingredients as lines for the shopping list, per recipe.
+  List<(ResolvedRecipeNode, List<ShoppingLine>)> _selectedLines() => [
+        for (final recipe in _result.recipes)
+          (
+            recipe,
+            [
+              for (final ri in recipe.directIngredients)
+                if (_selections[recipe.recipeId]?.contains(ri.ingredient.id) ?? false)
+                  _lineFor(ri, _userScaleForRecipe(recipe.recipeId)),
+            ],
+          ),
+      ];
+
+  ShoppingLine _lineFor(ResolvedIngredient ri, double userScale) {
+    final (amount, unit) = _scaleAmountWithUnit(ri.scaledAmount, ri.scaledUnit, userScale);
+    return ShoppingLine(name: ri.ingredient.name, amounts: [(amount: amount, unit: unit)]);
+  }
+
+  /// What the recipes need together, the way the shopping list adds it up.
+  List<_CombinedIngredient> _combineIngredients() {
     final combined = <String, _CombinedIngredient>{};
-
-    for (final ri in allSelected) {
-      // Find which recipe this ingredient belongs to for userScale
-      final recipeNode = _result.recipes.firstWhere(
-            (r) => r.directIngredients.any((i) => i.ingredient.id == ri.ingredient.id),
-        orElse: () => _result.recipes.first,
-      );
-      final userScale = _userScaleForRecipe(recipeNode.recipeId);
-      final (amt, unit) = _scaleAmountWithUnit(
-        ri.scaledAmount, ri.scaledUnit, userScale,
-      );
-
-      final normalized = normalizeIngredientName(ri.ingredient.name);
-      final key = normalized;
-
-      if (combined.containsKey(key)) {
-        final existing = combined[key]!;
-        // Try to combine amounts
-        final existingParsed = amt.isNotEmpty ? parseAmount(amt) : null;
-        final existingOldParsed = existing.amount.isNotEmpty ? parseAmount(existing.amount) : null;
-
-        if (existingParsed != null && existingOldParsed != null) {
-          // Both have parseable amounts — combine them
-          final (combinedAmt, combinedUnit) = combineAmounts(
-            existingOldParsed, existing.unit.isNotEmpty ? existing.unit : null,
-            existingParsed, unit.isNotEmpty ? unit : null,
-          );
-          final (fmtAmt, fmtUnit) = combinedUnit != null && combinedUnit.isNotEmpty
-              ? formatScaledWithUnit(combinedAmt, combinedUnit)
-              : (formatAmount(combinedAmt), combinedUnit ?? '');
-          existing.amount = fmtAmt;
-          existing.unit = fmtUnit;
-        } else if (existingParsed != null && existingOldParsed == null) {
-          // Old had no amount, new does
-          existing.amount = amt;
-          existing.unit = unit;
-        }
-        // Otherwise keep existing amount
-
-        existing.sourceRecipes.add(ri.sourceRecipeName);
-      } else {
-        combined[key] = _CombinedIngredient(
-          name: ri.ingredient.name,
-          amount: amt,
-          unit: unit,
-          sourceRecipes: {ri.sourceRecipeName},
-        );
+    for (final (recipe, lines) in _selectedLines()) {
+      for (final line in lines) {
+        final item = combined[line.mergeKey] ??= _CombinedIngredient(name: line.name);
+        item.amounts.addAll(line.amounts);
+        item.sourceRecipes.add(recipe.title);
       }
     }
-
     return combined.values.toList();
   }
 
@@ -666,21 +646,16 @@ class _ShoppingListGeneratorScreenState
         ref.watch(userIngredientMappingsProvider).valueOrNull ??
             const <String, String>{};
 
+    final aisles = ShoppingAisles(ref.watch(shoppingCategoriesProvider).valueOrNull ?? const []);
+
     // Bucket every item into its shopping aisle.
     final byAisle = <String, List<_CombinedIngredient>>{};
     for (final item in items) {
-      final cat = getShoppingCategory(item.name, userMappings: userMappings);
+      final cat = aisles.idOf(shoppingAisleFor(item.label, userMappings: userMappings));
       (byAisle[cat] ??= []).add(item);
     }
 
-    // Store-layout order.
-    final orderedIds = LocalizedDefaults.sortedShoppingCategories
-        .map((c) => c.id)
-        .where(byAisle.containsKey)
-        .toList();
-    for (final id in byAisle.keys) {
-      if (!orderedIds.contains(id)) orderedIds.add(id); // safety net
-    }
+    final orderedIds = byAisle.keys.toList()..sort(aisles.compare);
 
     final widgets = <Widget>[];
     for (final id in orderedIds) {
@@ -691,7 +666,7 @@ class _ShoppingListGeneratorScreenState
         child: Row(
           children: [
             Text(
-              getShoppingCategoryDisplayName(id).toUpperCase(),
+              aisles.nameOf(id).toUpperCase(),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: context.appColors.textSecondary,
                 fontWeight: FontWeight.w700,
@@ -709,9 +684,7 @@ class _ShoppingListGeneratorScreenState
       ));
       // ── Compact item rows ──
       for (final item in group) {
-        final amountStr = [item.amount, item.unit]
-            .where((s) => s.isNotEmpty)
-            .join(' ');
+        final amountStr = addAmounts(item.amounts);
         final fromMultiple = item.sourceRecipes.length > 1;
         widgets.add(Padding(
           padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
@@ -721,7 +694,7 @@ class _ShoppingListGeneratorScreenState
               Row(
                 children: [
                   Text(
-                    IngredientImages.getEmoji(item.name, unit: item.unit),
+                    IngredientImages.getEmoji(item.name, unit: item.amounts.firstOrNull?.unit),
                     style: const TextStyle(fontSize: 15),
                   ),
                   const SizedBox(width: 8),
@@ -767,7 +740,7 @@ class _ShoppingListGeneratorScreenState
     final allSelected = _getAllSelectedIngredients();
 
     // Combine ingredients across all recipes
-    final combinedItems = _combineIngredients(allSelected);
+    final combinedItems = _combineIngredients();
 
     // Also keep grouped-by-recipe for the raw count
     final recipeNames = <String>{};
@@ -957,37 +930,18 @@ class _ShoppingListGeneratorScreenState
         listId = 'list_${DateTime.now().millisecondsSinceEpoch}';
         await shoppingDao.insertList(ShoppingListsCompanion.insert(
           id: listId,
-          name: 'Shopping List',
+          name: AppText.current.defaultShoppingListName,
         ));
       }
 
       // Add ingredients per recipe using smart stacking
-      for (final recipe in _result.recipes) {
-        final selected = _selections[recipe.recipeId] ?? {};
-        if (selected.isEmpty) continue;
-
-        final userScale = _userScaleForRecipe(recipe.recipeId);
-
-        final ingredientMaps = recipe.directIngredients
-            .where((ri) => selected.contains(ri.ingredient.id))
-            .map((ri) {
-          final categoryId = getShoppingCategory(ri.ingredient.name);
-          final (scaledAmt, scaledUnit) = _scaleAmountWithUnit(
-            ri.scaledAmount, ri.scaledUnit, userScale,
-          );
-          return <String, String?>{
-            'name': ri.ingredient.name,
-            'amount': scaledAmt,
-            'unit': scaledUnit,
-            'categoryId': categoryId,
-          };
-        }).toList();
-
-        await shoppingDao.addItemsFromRecipeWithStacking(
+      for (final (recipe, lines) in _selectedLines()) {
+        if (lines.isEmpty) continue;
+        await shoppingDao.addLines(
           listId: listId,
           recipeId: recipe.recipeId,
           recipeName: recipe.title,
-          ingredients: ingredientMaps,
+          lines: lines,
         );
       }
 
@@ -1044,7 +998,7 @@ class _ShoppingListGeneratorScreenState
       }
     } catch (e) {
       if (mounted) {
-        AppSnackbar.info(context, '${l10n.errorGeneric}: $e');
+        AppSnackbar.error(context, friendlyError(l10n, e));
       }
     } finally {
       if (mounted) setState(() => _isAdding = false);
@@ -1343,7 +1297,7 @@ class _RecipeCard extends StatelessWidget {
                               Text(
                                 '${_scaleText(recipe.scale)}x',
                                 style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.tertiary,
+                                  color: theme.accentText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1380,8 +1334,11 @@ class _RecipeCard extends StatelessWidget {
                   AnimatedRotation(
                     turns: isExpanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 200),
-                    child: Icon(Icons.expand_more,
-                        color: theme.colorScheme.outline),
+                    child: Semantics(
+                      expanded: isExpanded,
+                      child: Icon(Icons.expand_more,
+                          color: theme.colorScheme.outline),
+                    ),
                   ),
                 ],
               ),
@@ -1725,9 +1682,9 @@ class _LinkedIngredientRow extends StatelessWidget {
                     fontStyle: FontStyle.italic,
                   ),
                 ),
-                GestureDetector(
+                Clickable(
                   onTap: () => onScrollToRecipe(linkedId),
-                  child: Padding(
+                  builder: (context, _) => Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1814,7 +1771,7 @@ class _ListDestinationPicker extends StatelessWidget {
                     final isSelected =
                         !isCreatingNewList && selectedListId == list.id;
                     return ChoiceChip(
-                      label: Text(list.name),
+                      label: Text(shownListName(AppLocalizations.of(context)!, list.id, list.name)),
                       selected: isSelected,
                       onSelected: (_) => onListSelected(list.id),
                       selectedColor:
@@ -1883,23 +1840,24 @@ class _AnimatedCheckbox extends StatelessWidget {
         ? theme.colorScheme.primary
         : color;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: isSelected ? activeColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: isSelected
-              ? activeColor
-              : theme.colorScheme.outline.withValues(alpha: 0.5),
-          width: 2,
+    return Semantics(
+      checked: isSelected,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: isSelected ? activeColor : context.appColors.outline,
+            width: 2,
+          ),
         ),
+        child: isSelected
+            ? Icon(Icons.check, size: 14, color: context.appColors.onAccent)
+            : null,
       ),
-      child: isSelected
-          ? const Icon(Icons.check, size: 14, color: Colors.white)
-          : null,
     );
   }
 }
@@ -1931,17 +1889,13 @@ class _RecipeThumbnail extends StatelessWidget {
 
 /// Helper class for combined ingredients across recipes.
 class _CombinedIngredient {
-  final String name;
-  String amount;
-  String unit;
-  final Set<String> sourceRecipes;
+  _CombinedIngredient({required this.name});
 
-  _CombinedIngredient({
-    required this.name,
-    required this.amount,
-    required this.unit,
-    required this.sourceRecipes,
-  });
+  final String name;
+  final amounts = <AmountAndUnit>[];
+  final sourceRecipes = <String>{};
+
+  String get label => shoppingLabel(amounts, name);
 }
 
 // ═══════════════════════════════════════════════════════════════════

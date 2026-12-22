@@ -1,47 +1,55 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:speech_to_text/speech_recognition_result.dart' show SpeechRecognitionResult;
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:recipespellbook/data/food_synonyms.dart';
+import 'package:recipespellbook/data/localized_units.dart';
 import 'package:recipespellbook/data/nutrition_data.dart';
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
+import 'package:recipespellbook/models/recipe_extras.dart' show CookEntry;
 import 'package:recipespellbook/providers/database_provider.dart';
-import 'package:recipespellbook/providers/pantry_cooking_provider.dart' show cookHistoryProvider;
-import 'package:recipespellbook/services/cook_history_service.dart';
+import 'package:recipespellbook/services/cooking_log_service.dart';
+import 'package:recipespellbook/services/cooking_service.dart';
 import 'package:recipespellbook/services/cooking_timer_alerts.dart';
 import 'package:recipespellbook/services/recipe_translation_service.dart';
 
 import '../../../ui/widgets/nutrition_widgets.dart';
 import '../../ui/widgets/font_size_control.dart';
-import '../../utils/duration_format.dart' show formatTimerLength;
-import '../../utils/platform_utils.dart' show isMobile, supportsSpeechRecognition;
+import '../../utils/duration_format.dart' show formatCountdown, formatTimerLength;
+import '../../utils/platform_utils.dart' show supportsSpeechRecognition;
+import '../../utils/servings_label.dart';
 import '../../utils/step_durations.dart';
 import '../../utils/responsive_utils.dart';
-import '../../utils/ingredient_utils.dart'
-    show scaleInstructionText, scaledIngredientLabel;
+import '../../utils/ingredient_utils.dart' show scaleInstructionText;
+import '../../utils/unit_conversion.dart';
+import '../../utils/voice_commands.dart';
+import 'cooking_log.dart';
+import 'cooking_timer_bar.dart' show showTimersDone;
 import '../../theme/app_colors.dart';
 // TODO: Kitchen Buddy hidden for now
 // import 'kitchen_buddy/kitchen_buddy_integration.dart';
 
-/// Launches cooking mode for a recipe
-void launchCookingMode(
+/// Launches cooking mode for a recipe. Completes when it is left.
+Future<void> launchCookingMode(
   BuildContext context,
   String recipeId, {
   double scaleFactor = 1.0,
+  UnitConversion conversion = UnitConversion.none,
   TranslatedRecipe? translatedRecipe,
   String? startAtStepId,
   int? startTimerSeconds,
 }) {
-  Navigator.of(context).push(
+  return Navigator.of(context).push<void>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (context) => CookingModeScreen(
         recipeId: recipeId,
         scaleFactor: scaleFactor,
+        conversion: conversion,
         translatedRecipe: translatedRecipe,
         startAtStepId: startAtStepId,
         startTimerSeconds: startTimerSeconds,
@@ -50,12 +58,29 @@ void launchCookingMode(
   );
 }
 
+/// Back to a recipe that is being cooked, over whatever [navigator] shows.
+Future<void> launchCookingModeOn(NavigatorState navigator, String recipeId, {CookingSession? session}) =>
+    navigator.push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => CookingModeScreen(
+          recipeId: recipeId,
+          scaleFactor: session?.scale ?? 1.0,
+          conversion: session?.conversion ?? UnitConversion.none,
+          translatedRecipe: session?.translation,
+        ),
+      ),
+    );
+
 class CookingModeScreen extends ConsumerStatefulWidget {
   final String recipeId;
 
   /// Recipe scale carried over from the recipe screen, so embedded amounts in
   /// the steps and the ingredient list match what the user scaled to. 1.0 = off.
   final double scaleFactor;
+
+  /// The units chosen on the recipe page.
+  final UnitConversion conversion;
 
   /// Optional view-only translation carried over from [RecipeScreen] so
   /// cooking mode shows the translated title, ingredients, and steps.
@@ -65,6 +90,7 @@ class CookingModeScreen extends ConsumerStatefulWidget {
     super.key,
     required this.recipeId,
     this.scaleFactor = 1.0,
+    this.conversion = UnitConversion.none,
     this.translatedRecipe,
     this.startAtStepId,
     this.startTimerSeconds,
@@ -79,8 +105,13 @@ class CookingModeScreen extends ConsumerStatefulWidget {
   ConsumerState<CookingModeScreen> createState() => _CookingModeScreenState();
 }
 
-class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
-    with WidgetsBindingObserver {
+class _CookingModeScreenState extends ConsumerState<CookingModeScreen> {
+  /// Keeps the recipes being cooked and their timers, which outlive this
+  /// screen.
+  late final CookingService _service;
+
+  /// The recipe on screen: where the cook is in it, and how it is read.
+  late CookingSession _session;
   Recipe? _recipe;
   List<Ingredient> _ingredients = [];
   List<Step> _steps = [];
@@ -92,20 +123,6 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   bool _isLoading = true;
   bool _showIngredients = false;
   bool _showNutrition = false;
-
-  // Timers. Several can run at once (the pasta and the sauce). Each keeps
-  // the moment it ends, so time in the background (a locked phone, another
-  // app) counts; the ticker only redraws them and rings the finished ones.
-  // A notification is scheduled for each end, for when the app is away.
-  final List<_CookTimer> _timers = [];
-  Timer? _ticker;
-  int _timerSerial = 0;
-
-  /// Notification ids of cooking timers: this number up, one per timer.
-  static const _timerNotificationBase = 7300000;
-
-  // Checked ingredients
-  final Set<String> _checkedIngredients = {};
 
   // Page controller for swipeable steps
   PageController _pageController = PageController();
@@ -120,36 +137,43 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   bool _voiceListening = false;
   String _lastVoiceText = '';
 
+  /// What the phone's recogniser listens for; null for its own language.
+  String? _voiceLocale;
+  bool _finishing = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _loadRecipe();
+    _service = ref.read(cookingServiceProvider);
+    _session = _service.open(
+      widget.recipeId,
+      scale: widget.scaleFactor,
+      conversion: widget.conversion,
+      translation: widget.translatedRecipe,
+    );
+    _service.screenOpened();
+    _loadRecipe(startAtStepId: widget.startAtStepId, startTimerSeconds: widget.startTimerSeconds);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    // Keep the screen on while cooking — nothing worse than your phone locking
+    // Keep the screen on while cooking: nothing worse than your phone locking
     // mid-recipe with messy hands.
     WakelockPlus.enable();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _ticker?.cancel();
-    // Leaving cooking mode ends its timers, the scheduled alerts too.
-    for (final t in _timers) {
-      CookingTimerAlerts.cancel(t.id);
-    }
+    // The timers go on without this screen.
+    if (!_isLoading) _service.leave(_session, stepCount: _steps.length);
+    _service.screenClosed();
     _pageController.dispose();
-    if (_voiceListening) _speech.stop();
+    if (_voiceListening) {
+      _speech
+        ..statusListener = null
+        ..errorListener = null
+        ..stop();
+    }
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     WakelockPlus.disable();
     super.dispose();
-  }
-
-  /// Back on screen: catch up at once with what ran out meanwhile.
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _tick();
   }
 
   // ── Voice control ────────────────────────────────────────────────
@@ -166,103 +190,110 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       if (mounted) setState(() => _voiceListening = false);
       return;
     }
+    try {
+      // Asks for the microphone, so not before the button is tapped.
+      _voiceAvailable = await _speech.initialize();
+    } catch (e) {
+      _voiceAvailable = false;
+    }
+    if (!mounted) return;
     if (!_voiceAvailable) {
-      // Lazy init — avoids the mic-permission prompt on screen open.
-      try {
-        _voiceAvailable = await _speech.initialize(
-          onStatus: (s) {
-            // Auto-restart after a "done" result so the user doesn't
-            // have to tap again between commands.
-            if (s == 'done' && _voiceListening && mounted) {
-              _speech.listen(
-                onResult: _handleVoiceResult,
-                listenFor: const Duration(seconds: 30),
-                partialResults: false,
-                cancelOnError: false,
-              );
-            }
-            if (s == 'notListening' && mounted) {
-              setState(() {});
-            }
-          },
-          onError: (e) {
-            // Don't tear down on transient "no_match" — that fires
-            // whenever the user just doesn't say anything in time.
-            debugPrint('[Voice] error: ${e.errorMsg}');
-          },
-        );
-      } catch (e) {
-        _voiceAvailable = false;
-      }
-      if (!_voiceAvailable) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.cookModeVoiceUnavailable)),
       );
-        }
-        return;
-      }
+      return;
     }
-    await _speech.listen(
-      onResult: _handleVoiceResult,
-      listenFor: const Duration(seconds: 30),
-      partialResults: false,
-      cancelOnError: false,
-    );
-    if (mounted) setState(() => _voiceListening = true);
+    // The recogniser is one for the whole app and keeps the listeners of the
+    // first screen that set it up, so they are set here every time.
+    _speech
+      ..statusListener = (status) {
+        // Go on listening after a result or a silence, so the cook does not
+        // have to tap again between commands.
+        if (status == stt.SpeechToText.doneStatus && _voiceListening && mounted) _listen();
+      }
+      // "Nothing understood" comes whenever nobody says anything in time.
+      ..errorListener = (e) => debugPrint('[Voice] error: ${e.errorMsg}');
+    final language = Localizations.localeOf(context).languageCode;
+    try {
+      final available = await _speech.locales();
+      final system = await _speech.systemLocale();
+      _voiceLocale = speechLocaleFor(
+        language,
+        available.map((l) => l.localeId),
+        system: system?.localeId,
+      );
+    } catch (_) {
+      _voiceLocale = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _voiceListening = true;
+      _lastVoiceText = '';
+    });
+    await _listen();
   }
 
-  void _handleVoiceResult(dynamic result) {
-    final text = (result.recognizedWords as String? ?? '').toLowerCase().trim();
+  Future<void> _listen() async {
+    try {
+      await _speech.listen(
+        onResult: _handleVoiceResult,
+        listenFor: const Duration(seconds: 30),
+        localeId: _voiceLocale,
+        listenOptions: stt.SpeechListenOptions(partialResults: false, cancelOnError: false),
+      );
+    } catch (e) {
+      debugPrint('[Voice] could not listen: $e');
+      if (mounted) setState(() => _voiceListening = false);
+    }
+  }
+
+  void _handleVoiceResult(SpeechRecognitionResult result) {
+    final text = result.recognizedWords.trim();
     if (text.isEmpty || !mounted) return;
     setState(() => _lastVoiceText = text);
-
-    // Match coarse commands. Short circuit on first hit so "set timer
-    // for the next ten minutes" doesn't also trigger "next".
-    if (_matches(text, const ['next', 'forward', 'continue'])) {
-      _nextStep();
-      return;
-    }
-    if (_matches(text, const ['back', 'previous', 'go back'])) {
-      _previousStep();
-      return;
-    }
-    if (_matches(text, const ['pause', 'stop', 'stop timer', 'cancel timer'])) {
-      if (_timers.isNotEmpty) _stopTimer(_timers.last);
-      return;
-    }
-    // "set timer for 5 minutes" / "timer 90 seconds"
-    final mTimer = RegExp(r'(?:set\s+)?timer\s+(?:for\s+)?(\d+)\s*(minute|minutes|min|second|seconds|sec)?')
-        .firstMatch(text);
-    if (mTimer != null) {
-      final n = int.tryParse(mTimer.group(1)!) ?? 0;
-      final unit = mTimer.group(2) ?? 'minute';
-      final seconds = unit.startsWith('sec') ? n : n * 60;
-      if (seconds > 0) _startTimer(seconds);
-      return;
+    final command = voiceCommandIn(text, Localizations.localeOf(context).languageCode);
+    switch (command?.action) {
+      case VoiceAction.next:
+        _nextStep();
+      case VoiceAction.previous:
+        _previousStep();
+      case VoiceAction.stopTimer:
+        final timer = _service.timersOf(_session.recipeId).lastOrNull ?? _service.timers.lastOrNull;
+        if (timer != null) _service.stopTimer(timer);
+      case VoiceAction.startTimer:
+        _startTimer(command!.seconds!);
+      case null:
     }
   }
 
-  bool _matches(String text, List<String> phrases) {
-    for (final p in phrases) {
-      if (text == p || text.contains(' $p ') || text.startsWith('$p ') || text.endsWith(' $p')) {
-        return true;
-      }
-    }
-    return false;
+  /// Go on with another recipe that is being cooked. This one keeps its
+  /// place.
+  void _switchTo(CookingSession session) {
+    if (session.recipeId == _session.recipeId) return;
+    session.lastOpened = DateTime.now();
+    setState(() {
+      _session = session;
+      _isLoading = true;
+      _showIngredients = false;
+      _showNutrition = false;
+    });
+    _loadRecipe();
   }
 
-  Future<void> _loadRecipe() async {
+  Future<void> _loadRecipe({String? startAtStepId, int? startTimerSeconds}) async {
     final dao = ref.read(recipeDaoProvider);
-    final recipe = await dao.getRecipeById(widget.recipeId);
+    final session = _session;
+    final recipe = await dao.getRecipeById(session.recipeId);
+    if (!mounted || !identical(session, _session)) return;
     if (recipe == null) {
-      if (mounted) Navigator.pop(context);
+      _service.finish(session.recipeId);
+      Navigator.pop(context);
       return;
     }
 
-    final ingredients = await dao.getIngredientsForRecipe(widget.recipeId);
+    final ingredients = await dao.getIngredientsForRecipe(session.recipeId);
     // Section headers are display-only dividers, not steps to cook through.
-    final allSteps = await dao.getStepsForRecipe(widget.recipeId);
+    final allSteps = await dao.getStepsForRecipe(session.recipeId);
     final steps = allSteps.where((s) => s.notes != '__header__').toList();
 
     // Load nutrition if available: one serving, as the recipe page shows it
@@ -274,7 +305,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       } catch (_) {}
     }
 
-    final translated = widget.translatedRecipe;
+    final translated = session.translation;
     final useTranslation = translated != null && translated.recipeId == recipe.id;
     final displayRecipe = useTranslation ? translated.applyToRecipe(recipe) : recipe;
     final displayIngredients = useTranslation ? translated.ingredients : ingredients;
@@ -282,6 +313,8 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
         ? translated.steps.where((s) => s.notes != '__header__').toList()
         : steps;
 
+    if (!mounted || !identical(session, _session)) return;
+    _sections.clear();
     var section = '';
     for (final s in useTranslation ? translated.steps : allSteps) {
       if (s.notes == '__header__') {
@@ -291,22 +324,23 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
       }
     }
 
-    if (!mounted) return;
-    final start = displaySteps.indexWhere((s) => s.id == widget.startAtStepId);
-    if (start > 0) {
-      _pageController.dispose();
-      _pageController = PageController(initialPage: start);
-      _currentStepIndex = start;
-    }
+    // The step asked for, else the one the cook was on.
+    final asked = displaySteps.indexWhere((s) => s.id == startAtStepId);
+    final start = asked >= 0 ? asked : session.step.clamp(0, displaySteps.isEmpty ? 0 : displaySteps.length - 1);
+    _pageController.dispose();
+    _pageController = PageController(initialPage: start);
+    session
+      ..step = start
+      ..title = displayRecipe.title;
     setState(() {
+      _currentStepIndex = start;
       _recipe = displayRecipe;
       _ingredients = displayIngredients;
       _steps = displaySteps;
       _nutrition = nutrition;
       _isLoading = false;
     });
-    final seconds = widget.startTimerSeconds;
-    if (seconds != null && start >= 0) _startStepTimer(start, seconds);
+    if (startTimerSeconds != null && asked >= 0) _startStepTimer(asked, startTimerSeconds);
   }
 
   void _nextStep() {
@@ -331,77 +365,37 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
 
   /// Start a timer of [seconds], called [label] (its length by default),
   /// beside any already running.
-  void _startTimer(int seconds, {String? label}) {
+  Future<void> _startTimer(int seconds, {String? label}) async {
     if (seconds <= 0) return;
     final l10n = AppLocalizations.of(context)!;
-    final timer = _CookTimer(
-      id: _timerNotificationBase + (_timerSerial++ % 1000),
+    await _service.startTimer(
+      recipeId: _session.recipeId,
+      recipeTitle: _session.title,
       label: label ?? formatTimerLength(l10n, seconds),
-      totalSeconds: seconds,
-      endsAt: DateTime.now().add(Duration(seconds: seconds)),
+      alertTitle: l10n.cookingTimerDone,
+      seconds: seconds,
     );
-    setState(() => _timers.add(timer));
-    _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-    CookingTimerAlerts.schedule(
-      id: timer.id,
-      at: timer.endsAt,
-      title: l10n.cookingTimerDone,
-      body: [?_recipe?.title, timer.label].join(', '),
-    );
+    if (mounted && await CookingTimerAlerts.shouldAskForExact()) await _askForExactAlarms();
   }
 
-  /// Redraw the timers and ring the ones that ran out. A phone that is not
-  /// showing the app leaves that to the scheduled notification, and rings
-  /// them here once it is back (see didChangeAppLifecycleState).
-  void _tick() {
-    if (!mounted || _timers.isEmpty) return;
-    final now = DateTime.now();
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    final away = isMobile && lifecycle != null && lifecycle != AppLifecycleState.resumed;
-    final done = <_CookTimer>[];
-    for (final t in _timers) {
-      final left = t.secondsLeft(now);
-      if (left <= 0) {
-        if (!away) done.add(t);
-      } else if (left <= 10 && !t.warned) {
-        t.warned = true;
-        HapticFeedback.mediumImpact();
-      }
-    }
-    setState(() => _timers.removeWhere(done.contains));
-    if (_timers.isEmpty) {
-      _ticker?.cancel();
-      _ticker = null;
-    }
-    if (done.isEmpty) return;
-    for (final t in done) {
-      // Rung here, on screen: take its notification back (also from the
-      // notification shade, when it was shown while the app was away).
-      CookingTimerAlerts.cancel(t.id);
-    }
-    HapticFeedback.heavyImpact();
-    _showTimerDoneDialog(done);
-  }
-
-  void _stopTimer(_CookTimer timer) {
-    CookingTimerAlerts.cancel(timer.id);
-    setState(() => _timers.remove(timer));
-    if (_timers.isEmpty) {
-      _ticker?.cancel();
-      _ticker = null;
-    }
-  }
-
-  void _showTimerDoneDialog(List<_CookTimer> done) {
+  /// Android holds alarms back while the phone sleeps unless the cook allows
+  /// exact ones. Without them the timer still rings, maybe a little late.
+  Future<void> _askForExactAlarms() async {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
+    final allow = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('⏰ ${l10n.cookingTimerDone}'),
-        content: Text([for (final t in done) t.label, l10n.cookingTimerFinished].join('\n')),
-        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionOk))],
+        title: Text(l10n.exactAlarmTitle),
+        content: Text(l10n.exactAlarmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.notNow)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.exactAlarmAllow)),
+        ],
       ),
     );
+    if (allow != true) return;
+    if (await CookingTimerAlerts.requestExact()) await _service.rescheduleAlerts();
   }
 
   /// A timer started from step [stepIndex]'s text: "Step 3 · 10 min".
@@ -444,25 +438,84 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
     );
   }
 
-  void _finishCooking() {
+  Future<void> _finishCooking() async {
     // TODO: Kitchen Buddy hidden for now
     // KitchenBuddyIntegration.onRecipeCooked(ref);
-    // Remember it was made today, so dinner suggestions can bring a
-    // favourite back once it has not been made for a while.
-    final container = ProviderScope.containerOf(context, listen: false);
-    CookHistoryService.recordCooked(widget.recipeId)
-        .then((_) => container.invalidate(cookHistoryProvider))
-        .catchError((_) {});
-    Navigator.pop(context);
+    if (_finishing) return;
+    _finishing = true;
+    final l10n = AppLocalizations.of(context)!;
+    final recipeId = _session.recipeId;
+    // The log also tells the dinner suggestions it was made today. It is
+    // written before the note is asked for, so closing the app loses nothing.
+    final log = ref.read(cookingLogProvider);
+    try {
+      final entry = await log.add(recipeId);
+      if (!mounted) return;
+      final answer = await showCookEntryDialog(
+        context,
+        title: l10n.cookLogFinished,
+        body: l10n.cookLogFinishedBody,
+        dismissLabel: l10n.onboardingSkip,
+        at: entry.at,
+      );
+      if (answer != null && answer.note.trim().isNotEmpty) {
+        await log.update(recipeId, CookEntry(id: entry.id, at: entry.at, note: answer.note));
+      }
+    } catch (e) {
+      debugPrint('[Cooking] could not write the cooking log: $e');
+    }
+    _service.finish(recipeId);
+    _finishing = false;
+    if (!mounted) return;
+    // Something else is still on the stove: go on with that.
+    final other = _service.sessions.lastOrNull;
+    if (other != null) {
+      _switchTo(other);
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   void _confirmExit() {
     Navigator.pop(context);
   }
 
+  /// Which recipes are being cooked, to go from one to the other.
+  Widget _recipeSwitcher(AppLocalizations l10n) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+        child: Row(
+          children: [
+            for (final s in _service.sessions)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 240),
+                  child: ChoiceChip(
+                    label: Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    tooltip: l10n.cookingSwitchTo(s.title),
+                    selected: s.recipeId == _session.recipeId,
+                    onSelected: (_) => _switchTo(s),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    ref.watch(cookingServiceProvider);
+    ref.listen(cookingServiceProvider, (_, service) {
+      final done = service.takeFinished();
+      if (done.isNotEmpty) showTimersDone(context, done);
+    });
+    final timers = [
+      ..._service.timersOf(_session.recipeId),
+      ..._service.timers.where((t) => t.recipeId != _session.recipeId),
+    ];
+    final servings = _recipe?.servings;
 
     if (_isLoading || _recipe == null) {
       return Scaffold(
@@ -507,6 +560,8 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
               onExit: _confirmExit,
             ),
 
+            if (_service.sessions.length > 1) _recipeSwitcher(l10n),
+
             if (_steps.isNotEmpty)
               _StepProgress(current: _currentStepIndex, total: _steps.length),
 
@@ -524,9 +579,9 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
                       child: Text(
                         _lastVoiceText.isNotEmpty
                             ? '"$_lastVoiceText"'
-                            : l10n.cookModeVoiceListening,
-                        style: TextStyle(color: context.appColors.textSecondary, fontSize: 12),
-                        maxLines: 1,
+                            : l10n.cookModeVoiceHint,
+                        style: TextStyle(color: context.appColors.textSecondary, fontSize: 13),
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -539,8 +594,12 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
               NutritionBanner(nutrition: _nutrition!),
 
             // Running timers, one row each.
-            for (final t in _timers)
-              _TimerBar(timer: t, onStop: () => _stopTimer(t)),
+            for (final t in timers)
+              _TimerBar(
+                timer: t,
+                recipeTitle: t.recipeId == _session.recipeId ? null : t.recipeTitle,
+                onStop: () => _service.stopTimer(t),
+              ),
 
             // Main content. The steps stay mounted under the ingredient list,
             // so closing the list comes back to the step the arrows are on
@@ -553,9 +612,11 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
                   _steps.isEmpty
                       ? Center(child: Text(l10n.instructionsEmpty, style: TextStyle(color: context.appColors.textPrimary)))
                       : PageView.builder(
+                          key: ValueKey(_session.recipeId),
                           controller: _pageController,
                           itemCount: _steps.length,
                           onPageChanged: (index) {
+                            _session.step = index;
                             setState(() => _currentStepIndex = index);
                             HapticFeedback.selectionClick();
                           },
@@ -567,20 +628,23 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
                             allIngredients: _ingredients,
                             allSteps: _steps,
                             stepIndex: index,
-                            scaleFactor: widget.scaleFactor,
+                            scaleFactor: _session.scale,
+                            conversion: _session.conversion,
+                            scaledTo: _session.scale == 1.0
+                                ? null
+                                : servingsCanScale(servings)
+                                    ? l10n.printLabelServes(scaleServingsLabel(servings!, _session.scale))
+                                    : scaleFactorLabel(_session.scale),
                             onStartTimer: (seconds) => _startStepTimer(index, seconds),
                           ),
                         ),
                   _IngredientsView(
                     ingredients: _ingredients,
-                    scaleFactor: widget.scaleFactor,
-                    checkedIds: _checkedIngredients,
+                    scaleFactor: _session.scale,
+                    conversion: _session.conversion,
+                    checkedIds: _session.checked,
                     onToggle: (id) => setState(() {
-                      if (_checkedIngredients.contains(id)) {
-                        _checkedIngredients.remove(id);
-                      } else {
-                        _checkedIngredients.add(id);
-                      }
+                      if (!_session.checked.remove(id)) _session.checked.add(id);
                     }),
                   ),
                 ],
@@ -594,7 +658,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
               onPrevious: _currentStepIndex > 0 ? _previousStep : null,
               onNext: _currentStepIndex < _steps.length - 1 ? _nextStep : null,
               onTimer: _showTimerPicker,
-              onFinish: _currentStepIndex == _steps.length - 1 ? _finishCooking : null,
+              onFinish: _currentStepIndex >= _steps.length - 1 ? _finishCooking : null,
             ),
           ],
         ),
@@ -602,30 +666,6 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
         ),
       ),
     );
-  }
-}
-
-/// One running timer: what it is called, how long it was set for and the
-/// moment it ends.
-class _CookTimer {
-  final int id;
-  final String label;
-  final int totalSeconds;
-  final DateTime endsAt;
-
-  /// Whether the "ten seconds left" buzz was given.
-  bool warned = false;
-
-  _CookTimer({
-    required this.id,
-    required this.label,
-    required this.totalSeconds,
-    required this.endsAt,
-  });
-
-  int secondsLeft(DateTime now) {
-    final ms = endsAt.difference(now).inMilliseconds;
-    return ms <= 0 ? 0 : (ms / 1000).ceil();
   }
 }
 
@@ -753,10 +793,13 @@ class _StepProgress extends StatelessWidget {
 }
 
 class _TimerBar extends StatelessWidget {
-  final _CookTimer timer;
+  final CookTimer timer;
+
+  /// The recipe it belongs to, when that is not the one on screen.
+  final String? recipeTitle;
   final VoidCallback onStop;
 
-  const _TimerBar({required this.timer, required this.onStop});
+  const _TimerBar({required this.timer, this.recipeTitle, required this.onStop});
 
   @override
   Widget build(BuildContext context) {
@@ -781,11 +824,11 @@ class _TimerBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(_formatTime(seconds), style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.bold, fontFeatures: const [FontFeature.tabularFigures()])),
+                    Text(formatCountdown(seconds), style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.bold, fontFeatures: const [FontFeature.tabularFigures()])),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        timer.label,
+                        [?recipeTitle, timer.label].join(', '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: context.appColors.textSecondary, fontSize: 13),
@@ -807,13 +850,6 @@ class _TimerBar extends StatelessWidget {
     );
   }
 
-  String _formatTime(int seconds) {
-    final hours = seconds ~/ 3600;
-    final mins = (seconds % 3600) ~/ 60;
-    final secs = seconds % 60;
-    final mmss = '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
-    return hours > 0 ? '$hours:$mmss' : mmss;
-  }
 }
 
 class _StepView extends ConsumerWidget {
@@ -825,11 +861,15 @@ class _StepView extends ConsumerWidget {
   final List<Step> allSteps;
   final int stepIndex;
   final double scaleFactor;
+  final UnitConversion conversion;
+
+  /// What it is scaled to ("Serves 6"), when it is.
+  final String? scaledTo;
 
   /// Start a timer of so many seconds (a time the step names).
   final ValueChanged<int> onStartTimer;
 
-  const _StepView({required this.step, this.section, required this.stepNumber, required this.totalSteps, required this.allIngredients, required this.allSteps, required this.stepIndex, this.scaleFactor = 1.0, required this.onStartTimer});
+  const _StepView({required this.step, this.section, required this.stepNumber, required this.totalSteps, required this.allIngredients, required this.allSteps, required this.stepIndex, this.scaleFactor = 1.0, this.conversion = UnitConversion.none, this.scaledTo, required this.onStartTimer});
 
   /// The times this step names, in seconds: its own duration, if it has one,
   /// then those in its text ("simmer for 10 minutes").
@@ -1103,7 +1143,7 @@ class _StepView extends ConsumerWidget {
     final where = [
       if (section != null) section!,
       '${l10n.stepNumber(stepNumber)} / $totalSteps',
-      if (scaleFactor != 1.0) '${scaleFactor}x',
+      ?scaledTo,
     ].join(', ');
     // A paragraph-long step is set smaller, so it still fits the screen.
     final size = instruction.length > 260 ? 22.0 : instruction.length > 140 ? 26.0 : 30.0;
@@ -1145,7 +1185,7 @@ class _StepView extends ConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 11),
                             child: Text(
-                              scaledIngredientLabel(ing.amount, ing.unit, ing.name, scaleFactor),
+                              shownIngredient(ing, scale: scaleFactor, conversion: conversion, units: LocalizedUnits.of(context)),
                               style: TextStyle(
                                 color: c.textPrimary,
                                 fontSize: 17 * fontScale,
@@ -1195,10 +1235,11 @@ class _StepView extends ConsumerWidget {
 class _IngredientsView extends ConsumerWidget {
   final List<Ingredient> ingredients;
   final double scaleFactor;
+  final UnitConversion conversion;
   final Set<String> checkedIds;
   final Function(String) onToggle;
 
-  const _IngredientsView({required this.ingredients, this.scaleFactor = 1.0, required this.checkedIds, required this.onToggle});
+  const _IngredientsView({required this.ingredients, this.scaleFactor = 1.0, this.conversion = UnitConversion.none, required this.checkedIds, required this.onToggle});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1235,7 +1276,7 @@ class _IngredientsView extends ConsumerWidget {
                     child: Text(
                       ing.notes == '__header__'
                           ? ing.name
-                          : scaledIngredientLabel(ing.amount, ing.unit, ing.name, scaleFactor),
+                          : shownIngredient(ing, scale: scaleFactor, conversion: conversion, units: LocalizedUnits.of(context)),
                       style: TextStyle(fontFamily: isHeader ? 'Fraunces' : null, fontWeight: isHeader ? FontWeight.w600 : null, color: isChecked ? context.appColors.textTertiary : context.appColors.textPrimary, fontSize: (isHeader ? 21 : 18) * fontScale, decoration: isChecked ? TextDecoration.lineThrough : null),
                     ),
                   ),

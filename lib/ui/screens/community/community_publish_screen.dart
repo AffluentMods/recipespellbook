@@ -20,6 +20,7 @@ import '../../widgets/sub_recipe_selection_sheet.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
+import '../../../utils/friendly_error.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart' show FileExistsCache;
@@ -235,7 +236,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
         title: TouchPageTitle(_isSingleRecipeMode ? l10n.publishSingleRecipeTitle : l10n.communityPublishCookbook),
         // Back: only show if we can return to step 1 (NOT in single-recipe mode).
         leading: _step > 1 && !_isPublishing && !_isSingleRecipeMode
-            ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => setState(() => _step = 1))
+            ? IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => setState(() => _step = 1))
             : null,
       ),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.isDesktopLayout(context) ? Responsive.kReadingMaxWidth : null, child: _step == 1
@@ -270,7 +271,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
 
     return cookbooksAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text(l10n.errorWithMessage(e.toString()))),
+      error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
       data: (cookbooks) {
         if (cookbooks.isEmpty) {
           return Center(
@@ -481,13 +482,26 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (status == 'done') ...[
-                  Icon(Icons.check_circle, size: 64, color: theme.accentText),
+                  // Held for a look first: "Published!" would not be true.
+                  Icon(progress!.underReview ? Icons.hourglass_top_rounded : Icons.check_circle,
+                      size: 64, color: theme.accentText),
                   const SizedBox(height: 16),
-                  Text(l10n.communityPublishDone, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    progress.underReview ? l10n.communityStatusUnderReview : l10n.communityPublishDone,
+                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (progress.underReview) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _isRepublish ? l10n.communityUpdateUnderReview : l10n.communityPublishUnderReview,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   if (rejected.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(
-                      l10n.communityPublishPhotosRejected(progress!.skippedImages),
+                      l10n.communityPublishPhotosRejected(progress.skippedImages),
                       style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
@@ -504,12 +518,12 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
                     const SizedBox(height: 8),
                     _RecipeTitleList(titles: unsupported),
                   ],
-                  if ((progress?.droppedPhotos ?? 0) > 0) ...[
+                  if (progress.droppedPhotos > 0) ...[
                     // Photos the server did not keep: sent again with the
                     // next update.
                     const SizedBox(height: 12),
                     Text(
-                      l10n.communityPublishPhotosDropped(progress!.droppedPhotos),
+                      l10n.communityPublishPhotosDropped(progress.droppedPhotos),
                       style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
@@ -647,6 +661,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
 
+    final l10n = AppLocalizations.of(context)!;
     publishProgressNotifier.value = const PublishProgress(status: 'preparing');
 
     final recipeDao = ref.read(recipeDaoProvider);
@@ -730,7 +745,7 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
       // An update keeps the publication's own tags in the form.
       if (!_isRepublish) _selectedTags = job.tagList;
     } catch (e) {
-      publishProgressNotifier.value = PublishProgress(status: 'error', errorMessage: e.toString());
+      publishProgressNotifier.value = PublishProgress(status: 'error', errorMessage: friendlyError(l10n, e));
       return;
     }
 
@@ -763,12 +778,10 @@ class _CommunityPublishScreenState extends ConsumerState<CommunityPublishScreen>
 
     if (_isRepublish && !result.detailsSaved) {
       AppSnackbar.warning(context, l10n.communityRepublishDetailsNotSaved);
-    } else if (_isRepublish) {
+    } else if (_isRepublish && result.status != 'pending_review') {
       AppSnackbar.success(context, l10n.communityRepublishSuccess);
-    } else if (result.status == 'pending_review') {
-      // Show under-review notice if flagged
-      AppSnackbar.warning(context, l10n.communityPublishUnderReview);
     }
+    // One that is under review says so on the page itself.
   }
 }
 

@@ -113,7 +113,7 @@ Future<void> pasteText(WidgetTester tester, String text) async {
   await tapTile(tester, 'Paste recipe text');
   await settle(tester);
   await tester.enterText(find.byType(TextField).last, text);
-  await tester.tap(find.text('Parse Recipe'));
+  await tester.tap(find.text('Parse recipe'));
   await sheetAnswered(tester);
 }
 

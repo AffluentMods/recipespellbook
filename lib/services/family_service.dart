@@ -4,8 +4,11 @@ import 'package:http/http.dart' as http;
 
 import '../database/seeded_defaults.dart';
 import 'auth_service.dart';
+import 'sync_refusals.dart';
 import 'collab_service.dart';
 import 'sync_service.dart';
+import '../utils/friendly_error.dart';
+import '../utils/app_text.dart';
 
 const _apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
 
@@ -41,7 +44,7 @@ class FamilyMemberInfo {
     sharePantry: json['sharePantry'] == true,
   );
 
-  String get displayName => name ?? email?.split('@').first ?? 'Unknown';
+  String get displayName => name ?? email?.split('@').first ?? AppText.current.shareUnknownMember;
   bool get isOwner => role == 'owner';
   bool get isAdmin => role == 'admin' || role == 'owner';
 }
@@ -205,18 +208,36 @@ class ShareJoinInfo {
   });
 }
 
-/// A temporary one-time share link.
+/// A share link: a one-time copy (24 hours) or a live invite to join.
 class ShareLinkInfo {
   final String code;
   final String url;
   final String resourceType;
   final String resourceId;
   final DateTime expiresAt;
+  final DateTime? createdAt;
+
+  /// What people who join through a live link may do; null for a one-time
+  /// link and from a server that does not say.
+  final String? permission;
+
+  /// 'collab' or 'snapshot'; null from a server that does not say.
+  final String? kind;
 
   const ShareLinkInfo({
     required this.code, required this.url, this.resourceType = '',
-    this.resourceId = '', required this.expiresAt,
+    this.resourceId = '', required this.expiresAt, this.createdAt, this.permission, this.kind,
   });
+
+  /// An invite people join through, until it is turned off. One-time links
+  /// last a day and live ones a century, which tells them apart on a server
+  /// that does not send the kind.
+  bool get isLive =>
+      kind != null ? kind == 'collab' : expiresAt.difference(DateTime.now()) > const Duration(days: 30);
+
+  /// Older links spell the shopping list type differently.
+  bool isFor(String type, String id) =>
+      resourceId == id && (resourceType == type || (type == 'shopping_list' && resourceType == 'shoppingList'));
 
   // The POST /v1/share response only returns { code, url, expiresAt }; the
   // list endpoint adds resourceType/resourceId. Tolerate either — casting a
@@ -228,6 +249,9 @@ class ShareLinkInfo {
     resourceType: (json['resourceType'] as String?) ?? '',
     resourceId: (json['resourceId'] as String?) ?? '',
     expiresAt: DateTime.parse(json['expiresAt'] as String),
+    createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? ''),
+    permission: json['permission'] as String?,
+    kind: json['kind'] as String?,
   );
 }
 
@@ -254,19 +278,26 @@ class FamilyService {
   //  FAMILY CRUD
   // ────────────────────────────────────
 
-  Future<FamilyInfo?> getFamily() async {
+  /// The family I am in, or null when there is none or it could not be
+  /// loaded. Where that matters, use [loadFamily].
+  Future<FamilyInfo?> getFamily() async => (await loadFamily()).family;
+
+  /// The family I am in. [failed]: it could not be loaded, so whether there
+  /// is one is not known; what was known before is kept.
+  Future<({FamilyInfo? family, bool failed})> loadFamily() async {
     try {
       final response = await _auth.get('/v1/family');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data['family'] != null) {
           _cachedFamily = FamilyInfo.fromJson(data['family']);
-          return _cachedFamily;
+        } else {
+          _cachedFamily = null;
         }
+        return (family: _cachedFamily, failed: false);
       }
     } catch (e) { debugPrint('[Family] getFamily: $e'); }
-    _cachedFamily = null;
-    return null;
+    return (family: _cachedFamily, failed: true);
   }
 
   /// Create a family owned by the current user. On failure [error] says why;
@@ -383,7 +414,13 @@ class FamilyService {
   Future<bool> removeMember(String targetUserId) async {
     try {
       final r = await _auth.delete('/v1/family/members/${Uri.encodeComponent(targetUserId)}');
-      if (r.statusCode == 200) { await getFamily(); return true; }
+      if (r.statusCode == 200) {
+        final codeBefore = _cachedFamily?.inviteCode;
+        final family = await getFamily();
+        // They know the family code. A newer server changes it by itself.
+        if (family != null && family.isOwner && family.inviteCode == codeBefore) await regenerateInviteCode();
+        return true;
+      }
     } catch (e) { debugPrint('[Family] remove: $e'); }
     return false;
   }
@@ -392,7 +429,9 @@ class FamilyService {
     try {
       final r = await _auth.post('/v1/family/regenerate-code', {});
       if (r.statusCode == 200) { await getFamily(); return jsonDecode(r.body)['inviteCode']; }
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return null;
   }
 
@@ -400,7 +439,9 @@ class FamilyService {
     try {
       final r = await _auth.patch('/v1/family', {'name': name});
       if (r.statusCode == 200) { await getFamily(); return true; }
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -408,7 +449,9 @@ class FamilyService {
     try {
       final r = await _auth.delete('/v1/family');
       if (r.statusCode == 200) { _cachedFamily = null; return true; }
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -416,8 +459,14 @@ class FamilyService {
   //  FAMILY SHARING (per-resource, per-member)
   // ────────────────────────────────────
 
-  /// Get all shares for a specific cookbook or list that I own.
-  Future<List<FamilyShareInfo>> getSharesForResource(String resourceType, String resourceId) async {
+  /// Who a cookbook or list I own is shared with; empty when it could not be
+  /// loaded (see [loadShares]).
+  Future<List<FamilyShareInfo>> getSharesForResource(String resourceType, String resourceId) async =>
+      await loadShares(resourceType, resourceId) ?? [];
+
+  /// Who a cookbook or list I own is shared with, or null when that could
+  /// not be loaded.
+  Future<List<FamilyShareInfo>?> loadShares(String resourceType, String resourceId) async {
     try {
       final r = await _auth.get('/v1/family/shares/${Uri.encodeComponent(resourceType)}/${Uri.encodeComponent(resourceId)}');
       if (r.statusCode == 200) {
@@ -425,7 +474,7 @@ class FamilyService {
         return (data['shares'] as List).map((s) => FamilyShareInfo.fromJson(s)).toList();
       }
     } catch (e) { debugPrint('[Family] getShares: $e'); }
-    return [];
+    return null;
   }
 
   /// Get all shares I've granted and received.
@@ -472,7 +521,9 @@ class FamilyService {
     try {
       final r = await _auth.patch('/v1/family/shares/${Uri.encodeComponent(shareId)}', {'permission': permission});
       return r.statusCode == 200;
-    } catch (_) {}
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 
@@ -480,9 +531,45 @@ class FamilyService {
   Future<bool> revokeShare(String shareId) async {
     try {
       final r = await _auth.delete('/v1/family/shares/${Uri.encodeComponent(shareId)}');
-      return r.statusCode == 200;
-    } catch (_) {}
+      return r.statusCode == 200 || r.statusCode == 404;
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
+  }
+
+  /// Takes a person off a cookbook or list of mine. They may still have the
+  /// live link and could walk back in, so that goes off too (a newer server
+  /// does it by itself). False when either did not go through.
+  Future<bool> removePerson(FamilyShareInfo share) async {
+    if (!await revokeShare(share.id)) return false;
+    return turnOffLiveLinks(share.resourceType, share.resourceId);
+  }
+
+  /// Turns off every live link to a cookbook or list of mine.
+  Future<bool> turnOffLiveLinks(String resourceType, String resourceId) async {
+    final links = await getMyShareLinks();
+    if (links == null) return false;
+    var ok = true;
+    for (final link in links) {
+      if (link.isLive && link.isFor(resourceType, resourceId)) ok = await revokeShareLink(link.code) && ok;
+    }
+    return ok;
+  }
+
+  /// Ends all access others have to a cookbook or list of mine: the live
+  /// link first, so nobody joins meanwhile, then everyone who is on it.
+  /// False when any of it did not go through; then it is still shared.
+  Future<bool> stopSharing(String resourceType, String resourceId) async {
+    if (!await turnOffLiveLinks(resourceType, resourceId)) return false;
+    final shares = await loadShares(resourceType, resourceId);
+    if (shares == null) return false;
+    var ok = true;
+    for (final share in shares) {
+      ok = await revokeShare(share.id) && ok;
+    }
+    if (ok && resourceType == 'shopping_list') await CollabService.instance.unmarkCollab(resourceId);
+    return ok;
   }
 
   /// Stop being a member of a cookbook or list someone else shares with me
@@ -554,9 +641,11 @@ class FamilyService {
   /// has the same id, so an unshared one is first moved to an id of this
   /// account's own, and so is any list the server says another account
   /// holds (409 list_id_taken).
+  ///
+  /// [rotate] turns the present link off and makes a new one.
   Future<ShareLinkInfo?> createCollabLink(
       String resourceType, String resourceId, String permission,
-      {Map<String, dynamic>? snapshot}) async {
+      {Map<String, dynamic>? snapshot, bool rotate = false}) async {
     try {
       final isList = resourceType == 'shopping_list';
       var id = resourceId;
@@ -572,6 +661,7 @@ class FamilyService {
             'kind': 'collab',
             'permission': permission,
             if (snapshot != null) 'snapshot': snapshot,
+            if (rotate) 'rotate': true,
           });
       var r = await send();
       if (isList && r.statusCode == 409 && _errorBody(r)?['error'] == 'list_id_taken') {
@@ -584,7 +674,8 @@ class FamilyService {
       if (r.statusCode == 201) {
         final link = ShareLinkInfo.fromJson(jsonDecode(r.body));
         return ShareLinkInfo(
-            code: link.code, url: link.url, resourceType: resourceType, resourceId: id, expiresAt: link.expiresAt);
+            code: link.code, url: link.url, resourceType: resourceType, resourceId: id, expiresAt: link.expiresAt,
+            permission: permission, kind: 'collab');
       }
       debugPrint('[Share] createCollabLink failed: ${_parseError(r)}');
     } catch (e) { debugPrint('[Share] createCollabLink: $e'); }
@@ -645,14 +736,55 @@ class FamilyService {
     String? since,
   }) async {
     try {
-      final r = await _auth.post('/v1/collab/push', {
+      return await _pushRows('/v1/collab/push', {
         if (since != null) 'since': since,
         'lists': lists,
         'items': items,
       });
-      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
     } catch (e) { debugPrint('[Collab] push: $e'); }
     return null;
+  }
+
+  /// Whether the server turned down shared items that name their aisle: it is
+  /// older than this app. Asked again when the app starts.
+  bool _aislesRefused = false;
+
+  /// Posts edits to shared things. An older server turns down all of them for
+  /// one row it cannot take; that row is left out and named in `rejected`.
+  Future<Map<String, dynamic>?> _pushRows(String path, Map<String, dynamic> body) async {
+    final refused = <SyncRefusal>[];
+    bool withoutAisles() {
+      var found = false;
+      for (final item in (body['items'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        if (item.containsKey('category')) {
+          item.remove('category');
+          found = true;
+        }
+      }
+      return found;
+    }
+
+    if (_aislesRefused) withoutAisles();
+    while (true) {
+      final r = await _auth.post(path, {'clientTime': DateTime.now().toUtc().toIso8601String(), ...body});
+      if (r.statusCode == 200) {
+        final answer = jsonDecode(r.body) as Map<String, dynamic>;
+        if (answer.containsKey('skipped')) _aislesRefused = false;
+        return refused.isEmpty
+            ? answer
+            : {...answer, 'rejected': [...?(answer['rejected'] as List?), for (final row in refused) row.toJson()]};
+      }
+      if (r.statusCode == 400 && r.body.contains('category') && withoutAisles()) {
+        _aislesRefused = true;
+        continue;
+      }
+      final bad = r.statusCode == 400 ? takeOutInvalidRows(r, body) : const <SyncRefusal>[];
+      if (bad.isEmpty) {
+        debugPrint('[Collab] $path failed: ${_parseError(r)}');
+        return null;
+      }
+      refused.addAll(bad.where((row) => row.id.isNotEmpty));
+    }
   }
 
   /// Push my edits to recipes in shared cookbooks I can edit (server enforces
@@ -663,34 +795,34 @@ class FamilyService {
     String? since,
   }) async {
     try {
-      final r = await _auth.post('/v1/collab/cookbook-push', {
+      return await _pushRows('/v1/collab/cookbook-push', {
         if (since != null) 'since': since,
         'recipes': recipes,
       });
-      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
-      debugPrint('[Collab] cookbook-push failed: ${_parseError(r)}');
     } catch (e) { debugPrint('[Collab] cookbook-push: $e'); }
     return null;
   }
 
-  /// List my active share links.
-  Future<List<ShareLinkInfo>> getMyShareLinks() async {
+  /// My active share links, or null when they could not be loaded.
+  Future<List<ShareLinkInfo>?> getMyShareLinks() async {
     try {
       final r = await _auth.get('/v1/share');
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
         return (data['links'] as List).map((l) => ShareLinkInfo.fromJson(l)).toList();
       }
-    } catch (_) {}
-    return [];
+    } catch (e) { debugPrint('[Share] my links: $e'); }
+    return null;
   }
 
-  /// Revoke a share link.
+  /// Turn a share link off. One that is gone already counts as off.
   Future<bool> revokeShareLink(String code) async {
     try {
       final r = await _auth.delete('/v1/share/${Uri.encodeComponent(code)}');
-      return r.statusCode == 200;
-    } catch (_) {}
+      return r.statusCode == 200 || r.statusCode == 404;
+    } catch (e) {
+      logError('Family', e);
+    }
     return false;
   }
 

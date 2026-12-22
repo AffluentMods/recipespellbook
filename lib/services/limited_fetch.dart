@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../utils/clip_request.dart' show isLocalOrPrivateHost;
+import '../utils/host_lookup.dart' if (dart.library.io) '../utils/host_lookup_io.dart';
 
 /// A GET that reads no more of the answer than [maxBytes].
 ///
@@ -40,7 +41,10 @@ Future<http.Response> getLimited(
     for (var hop = 0; hop <= maxHops; hop++) {
       if ((current.scheme != 'http' && current.scheme != 'https') ||
           current.host.isEmpty ||
-          (!allowPrivateHost && isLocalOrPrivateHost(current.host))) {
+          (!allowPrivateHost && isLocalOrPrivateHost(current.host)) ||
+          // The first address is the one the person gave. One a site sends the
+          // app on to must not lead into the home network by a public name.
+          (!allowPrivateHost && hop > 0 && await leadsToPrivateNetwork(c, current.host))) {
         throw http.ClientException('Blocked unsafe redirect or host', current);
       }
       final request = http.Request('GET', current)..followRedirects = false;
@@ -95,6 +99,11 @@ Future<http.Response> getLimited(
     own?.close();
   }
 }
+
+/// Whether the public name [host] resolves to an address on this device or in
+/// a private network. Only looked up for a [client] that really goes online.
+Future<bool> leadsToPrivateNetwork(http.Client client, String host) async =>
+    usesRealNetwork(client) && await resolvesToPrivateAddress(host);
 
 /// Whether [response] is larger than [maxBytes] by what [getLimited] read
 /// of it or by the length its headers state.

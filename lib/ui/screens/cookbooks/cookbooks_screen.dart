@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SliverConstraints, SliverGridLayout, SliverGridRegularTileLayout;
+import '../../../utils/avatar_url.dart';
 import '../../../utils/native_file_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,11 +34,13 @@ import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_image.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
+import '../../widgets/share_link_dialogs.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/app_controls.dart';
 import '../../../theme/tokens.dart';
 import '../../shell/shell_navigation.dart';
-
+import '../../../utils/text_scale.dart';
 /// One person with access to a shared cookbook (owner or shared-with member).
 class _CookbookMember {
   final String? name;
@@ -202,7 +206,7 @@ class _CookbooksScreenState extends ConsumerState<CookbooksScreen> {
       ),
       body: cookbooksAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('${l10n.errorGeneric}: $e')),
+        error: (e, st) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
         data: (cookbooks) {
           final filtered = _query.isEmpty
               ? cookbooks
@@ -428,13 +432,15 @@ class _CookbookGrid extends ConsumerWidget {
                 // 3:4 covers with a two-line caption, on every size.
                 sliver: SliverGrid.builder(
                   gridDelegate: desktop
-                      ? const SliverGridDelegateWithMaxCrossAxisExtent(
+                      ? _CoverGrid(
+                          captionGrowth: scaledHeight(context, 42) - 42,
                           maxCrossAxisExtent: 220,
                           mainAxisSpacing: Space.xxl,
                           crossAxisSpacing: Space.xl,
                           childAspectRatio: 0.62,
                         )
-                      : const SliverGridDelegateWithMaxCrossAxisExtent(
+                      : _CoverGrid(
+                          captionGrowth: scaledHeight(context, 48) - 48,
                           maxCrossAxisExtent: 200,
                           mainAxisSpacing: Space.xl,
                           crossAxisSpacing: Space.lg,
@@ -606,7 +612,7 @@ class _CookbookGrid extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.link),
               title: Text(l10n.oneTimeLink),
-              subtitle: Text(l10n.oneTimeLinkDescription),
+              subtitle: Text(l10n.shareCopyExplained),
               onTap: () {
                 Navigator.pop(ctx);
                 _createOneTimeLink(context, ref, cookbook);
@@ -616,8 +622,8 @@ class _CookbookGrid extends ConsumerWidget {
             // ── Family Share ──
             ListTile(
               leading: const Icon(Icons.family_restroom),
-              title: Text(l10n.familyShare),
-              subtitle: Text(l10n.familyShareDescription),
+              title: Text(l10n.familySheetCollaborateLive),
+              subtitle: Text(l10n.shareLiveExplained),
               trailing: _isFamilyTierUnlocked(ref)
                   ? null
                   : Icon(Icons.star, size: 16, color: Theme.of(context).accentText),
@@ -667,12 +673,18 @@ class _CookbookGrid extends ConsumerWidget {
       return;
     }
 
+    final recipes = await ref.read(recipeDaoProvider).getRecipesForCookbook(cookbook.id);
+    if (!context.mounted) return;
+    final includeNotes =
+        await askOneTimeLink(context, hasNotes: recipes.any((r) => r.notes?.trim().isNotEmpty ?? false));
+    if (includeNotes == null || !context.mounted) return;
+
     AppSnackbar.loading(context, AppLocalizations.of(context)!.generatingLink);
 
     try {
       // The link carries a copy of the cookbook (recipes and photos), so it
       // works without cloud sync and shows the cookbook as it is now.
-      final result = await createCookbookShareLink(ref.read(databaseProvider), cookbook);
+      final result = await createCookbookShareLink(ref.read(databaseProvider), cookbook, includeNotes: includeNotes);
       if (!context.mounted) return;
       AppSnackbar.dismiss(context);
 
@@ -690,7 +702,7 @@ class _CookbookGrid extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         AppSnackbar.dismiss(context);
-        AppSnackbar.error(context, AppLocalizations.of(context)!.errorWithMessage('$e'));
+        AppSnackbar.error(context, friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.failedToCreateLink));
       }
     }
   }
@@ -744,7 +756,7 @@ class _CookbookGrid extends ConsumerWidget {
                   onPressed: () {
                     SharePlus.instance.share(ShareParams(
                       text: link.url,
-                      subject: 'Shared from Recipe Spellbook',
+                      subject: AppLocalizations.of(ctx)!.cookbooksShareFromApp,
                       sharePositionOrigin: shareOrigin(ctx),
                     ));
                   },
@@ -891,7 +903,7 @@ class _CookbookGrid extends ConsumerWidget {
     } catch (e) {
       AppSnackbar.dismiss(context);
       if (context.mounted) {
-        AppSnackbar.error(context, l10n.mergeCookbooksFailed(e.toString()));
+        AppSnackbar.error(context, l10n.mergeCookbooksFailed(friendlyReason(l10n, e)));
       }
     }
   }
@@ -913,7 +925,7 @@ class _CookbookGrid extends ConsumerWidget {
               // the selected one.
               await deleteCookbookAndMoveOn(ref.read, cookbook.id);
             },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError),
             child: Text(l10n.actionDelete),
           ),
         ],
@@ -946,13 +958,42 @@ void _showCookbookMembers(BuildContext context, Cookbook cookbook, List<_Cookboo
           for (final m in members)
             ListTile(
               leading: _Avatar(member: m, size: 40),
-              title: Text(m.name ?? 'Member'),
+              title: Text(m.name ?? AppLocalizations.of(ctx)!.cookbookMember),
             ),
           const SizedBox(height: 8),
         ],
       ),
     ),
   );
+}
+
+/// The grid of covers, with room under each for a caption in larger text.
+class _CoverGrid extends SliverGridDelegateWithMaxCrossAxisExtent {
+  final double captionGrowth;
+  const _CoverGrid({
+    required this.captionGrowth,
+    required super.maxCrossAxisExtent,
+    super.mainAxisSpacing,
+    super.crossAxisSpacing,
+    super.childAspectRatio,
+  });
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final layout = super.getLayout(constraints) as SliverGridRegularTileLayout;
+    return SliverGridRegularTileLayout(
+      crossAxisCount: layout.crossAxisCount,
+      mainAxisStride: layout.mainAxisStride + captionGrowth,
+      crossAxisStride: layout.crossAxisStride,
+      childMainAxisExtent: layout.childMainAxisExtent + captionGrowth,
+      childCrossAxisExtent: layout.childCrossAxisExtent,
+      reverseCrossAxis: layout.reverseCrossAxis,
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _CoverGrid oldDelegate) =>
+      captionGrowth != oldDelegate.captionGrowth || super.shouldRelayout(oldDelegate);
 }
 
 /// Desktop cookbook tile: the cover as an object (3:4, rounded, hairline),
@@ -982,7 +1023,6 @@ class _DesktopCookbookTile extends ConsumerStatefulWidget {
 }
 
 class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
-  bool _hovered = false;
   final _menuKey = GlobalKey();
 
   void _openMenu() {
@@ -1002,20 +1042,18 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
         cookbook.imagePath!.isNotEmpty &&
         FileExistsCache.exists(cookbook.imagePath!);
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: Column(
+    return Clickable(
+      onTap: widget.onTap,
+      selected: widget.isSelected,
+      focusRadius: Radii.photoAll,
+      builder: (context, hovered) {
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AnimatedContainer(
               duration: Motion.fast,
               curve: Motion.standard,
-              transform: Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
+              transform: Matrix4.translationValues(0, hovered ? -3 : 0, 0),
               decoration: BoxDecoration(
                 borderRadius: Radii.photoAll,
                 border: widget.touch && !widget.isSelected
@@ -1026,9 +1064,9 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                       ),
                 boxShadow: widget.touch ? null : [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.shadow.withValues(alpha: _hovered ? 0.16 : 0.06),
-                    blurRadius: _hovered ? 22 : 8,
-                    offset: Offset(0, _hovered ? 10 : 3),
+                    color: Theme.of(context).colorScheme.shadow.withValues(alpha: hovered ? 0.16 : 0.06),
+                    blurRadius: hovered ? 22 : 8,
+                    offset: Offset(0, hovered ? 10 : 3),
                   ),
                 ],
               ),
@@ -1055,9 +1093,11 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                         Positioned(
                           left: Space.sm,
                           bottom: Space.sm,
-                          child: GestureDetector(
+                          child: Clickable(
                             onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                            child: _AvatarStack(members: widget.members),
+                            tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                            focusRadius: BorderRadius.circular(20),
+                            builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
                           ),
                         ),
                       if (widget.isSelected)
@@ -1076,7 +1116,7 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                           right: Space.sm,
                           child: AnimatedOpacity(
                             duration: Motion.fast,
-                            opacity: _hovered ? 1 : 0,
+                            opacity: hovered ? 1 : 0,
                             child: Material(
                               key: _menuKey,
                               color: c.surface.withValues(alpha: 0.9),
@@ -1136,8 +1176,8 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
               ],
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1246,9 +1286,11 @@ class _OpenCookbookCardState extends ConsumerState<_OpenCookbookCard> {
                     if (widget.members.length > 1)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: GestureDetector(
+                        child: Clickable(
                           onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                          child: _AvatarStack(members: widget.members),
+                          tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                          focusRadius: BorderRadius.circular(20),
+                          builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
                         ),
                       ),
                     IconButton(
@@ -1434,7 +1476,8 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasImg = member.avatarUrl != null && member.avatarUrl!.isNotEmpty;
+    final picture = avatarImage(member.avatarUrl);
+    final hasImg = picture != null;
     return Container(
       width: size,
       height: size,
@@ -1443,7 +1486,7 @@ class _Avatar extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         border: Border.all(color: borderColor ?? theme.colorScheme.surface, width: 2),
         image: hasImg
-            ? DecorationImage(image: NetworkImage(member.avatarUrl!), fit: BoxFit.cover)
+            ? DecorationImage(image: picture, fit: BoxFit.cover)
             : null,
       ),
       alignment: Alignment.center,

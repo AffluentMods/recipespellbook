@@ -12,9 +12,12 @@ import '../../../data/course_category_data.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
+import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/duration_format.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/community_image.dart';
 import '../community/community_recipe_full_screen.dart' show CommunityRecipeRouteExtra, communityRecipeLocation;
+import '../../widgets/app_controls.dart';
 
 // ═══════════════════════════════════════════════════════════════
 // "WHAT ARE YOU CRAVING?" — FULL-SCREEN DISCOVERY FLOW
@@ -64,6 +67,13 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  /// A category chosen for a mood that is no longer picked has no chip any
+  /// more, so it must not go on filtering unseen.
+  void _dropHiddenCategories() {
+    final offered = {for (final o in getCategoryOptionsForMoods(_selectedMoods)) o.id};
+    _selectedCategories.retainWhere(offered.contains);
   }
 
   void _goToStep(int step) {
@@ -189,12 +199,18 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
     final l10n = AppLocalizations.of(context)!;
     final titles = [l10n.cravingStep1Title, l10n.cravingStep2Title, l10n.cravingStep3Title, l10n.cravingResultsTitle];
 
-    return Scaffold(
+    // The system back goes one step back, like the arrow at the top.
+    return PopScope(
+      canPop: _currentStep == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goToStep(_currentStep - 1);
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(titles[_currentStep]),
         leading: _currentStep == 0
-            ? IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))
-            : IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => _goToStep(_currentStep - 1)),
+            ? IconButton(icon: const Icon(Icons.close), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.pop(context))
+            : IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => _goToStep(_currentStep - 1)),
         bottom: _currentStep < 3
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(4),
@@ -215,6 +231,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
           _buildSourceStep(),
           _buildResultsPage(),
         ],
+      ),
       ),
     );
   }
@@ -274,6 +291,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                     onTap: () {
                       setState(() {
                         isSelected ? _selectedMoods.remove(mood) : _selectedMoods.add(mood);
+                        _dropHiddenCategories();
                       });
                     },
                   );
@@ -286,6 +304,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
           showSkip: true,
           onSkip: () {
             _selectedMoods.clear();
+            _dropHiddenCategories();
             _goToStep(1);
           },
           onNext: () => _goToStep(1),
@@ -451,12 +470,10 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                   child: Row(
                     children: [
                       ..._selectedMoods.map((m) => _FilterChip(label: _moodLabel(l10n, m))),
-                      ..._selectedCategories.map((c) {
-                        final course = CourseData.getById(c);
-                        final cat = CategoryData.getById(c);
-                        return _FilterChip(label: course?.name ?? cat?.name ?? c);
-                      }),
-                      if (_selectedSource != null) _FilterChip(label: _sourceLabels(l10n, _selectedSource!).title.split(' ').first),
+                      for (final option in getCategoryOptionsForMoods(_selectedMoods))
+                        if (_selectedCategories.contains(option.id))
+                          _FilterChip(label: _categoryLabel(l10n, option.labelKey)),
+                      if (_selectedSource != null) _FilterChip(label: _sourceLabels(l10n, _selectedSource!).title),
                     ],
                   ),
                 ),
@@ -614,9 +631,11 @@ class _MoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedScale(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedScale(
         scale: isSelected ? 1.02 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedContainer(
@@ -696,9 +715,11 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedContainer(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(20),
+      builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -752,9 +773,11 @@ class _SourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Clickable(
       onTap: onTap,
-      child: AnimatedScale(
+      selected: isSelected,
+      focusRadius: BorderRadius.circular(16),
+      builder: (context, _) => AnimatedScale(
         scale: isSelected ? 1.02 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedContainer(
@@ -862,13 +885,14 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final timeStr = result.totalTimeMinutes > 0 ? '${result.totalTimeMinutes} min' : null;
+    final timeStr = formatDurationMinutes(AppLocalizations.of(context)!, result.totalTimeMinutes);
     final servStr = result.servings;
     final course = result.courseId != null ? CourseData.getById(result.courseId!) : null;
     final category = result.categoryId != null ? CategoryData.getById(result.categoryId!) : null;
+    final names = TaxonomyTranslator.of(context);
     final tags = <({String emoji, String name})>[
-      if (course != null) (emoji: course.emoji, name: course.name),
-      if (category != null) (emoji: category.emoji, name: category.name),
+      if (course != null) (emoji: course.emoji, name: names.translateCourse(course.id)),
+      if (category != null) (emoji: category.emoji, name: names.translateCategory(category.id)),
     ];
 
     return AnimatedContainer(
@@ -1006,7 +1030,10 @@ class _ResultCard extends StatelessWidget {
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.outline, size: 24),
+                      child: Semantics(
+                        expanded: isExpanded,
+                        child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.outline, size: 24),
+                      ),
                     ),
                   ],
                 ),

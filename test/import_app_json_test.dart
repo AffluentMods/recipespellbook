@@ -27,7 +27,8 @@ void main() {
       expect(recipe.servings, '4 servings');
       expect(recipe.prepTimeMinutes, 15);
       expect(recipe.cookTimeMinutes, 20);
-      expect(recipe.notes, 'Batter keeps one day.\n\nNutrition: Calories: 410');
+      expect(recipe.notes, 'Batter keeps one day.');
+      expect(recipe.nutritionJson, '{"calories":410.0}');
       expect(recipe.tags, ['Breakfast', 'Brunch']);
       expect(recipe.suggestedCourse, 'breakfast');
       expect(recipe.sourceUrl, 'https://example.com/lemon-ricotta-pancakes');
@@ -317,7 +318,7 @@ void main() {
       expect(paprika({'source': '', 'source_url': ''}).sourceUrl, isNull);
     });
 
-    test('difficulty and nutrition are kept in the notes', () {
+    test('difficulty is kept in the notes and nutrition in its fields', () {
       final recipe = paprika({
         'notes': 'Rest the batter.',
         'difficulty': 'Easy',
@@ -326,7 +327,7 @@ void main() {
 
       expect(
         recipe.notes,
-        'Rest the batter.\n\nSource: Example Kitchen\n\nDifficulty: Easy\n\nNutrition:\nCalories: 320\nFat: 9g',
+        'Rest the batter.\n\nSource: Example Kitchen\n\nDifficulty: Easy',
       );
     });
 

@@ -6,6 +6,7 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../services/onboarding_service.dart';
 import '../../widgets/new_recipe_dialog.dart';
 import '../book_scan/book_scan_entry.dart';
+import '../import/bring_recipes_screen.dart';
 import '../onboarding/book_intro_screen.dart';
 import 'home_desktop.dart';
 import 'home_mobile.dart';
@@ -13,6 +14,7 @@ import '../../../theme/tokens.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import '../../../theme/app_colors.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -32,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
 
     // Use the ROOT navigator so the onboarding covers the entire screen
     // including the bottom nav bar — prevents accidental dismissal
-    await Navigator.of(context, rootNavigator: true).push(
+    final choice = await Navigator.of(context, rootNavigator: true).push<BringRecipesChoice>(
       PageRouteBuilder(
         opaque: true,
         pageBuilder: (ctx, animation, secondaryAnimation) =>
@@ -45,6 +47,8 @@ class HomeScreen extends ConsumerWidget {
         },
       ),
     );
+    if (choice == null || !context.mounted) return;
+    await followBringRecipesChoice(context, choice, ref.read(selectedCookbookIdProvider) ?? 'starter');
   }
 
   @override
@@ -88,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
       },
       error: (e, _) {
         FlutterNativeSplash.remove();
-        return Scaffold(body: Center(child: Text('${AppLocalizations.of(context)!.errorGeneric}: $e')));
+        return Scaffold(body: Center(child: Text(friendlyError(AppLocalizations.of(context)!, e, what: AppLocalizations.of(context)!.errorLoadFailed))));
       },
     );
   }

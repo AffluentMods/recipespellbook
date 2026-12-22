@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../services/auth_service.dart';
 import '../utils/clip_request.dart' show isLocalOrPrivateHost;
+import '../utils/photo_paths.dart';
 import '../utils/platform_utils.dart';
 
 // ════════════════════════════════════════════
@@ -425,14 +426,8 @@ class ImageService {
   }
 
   /// Check if an imagePath is a server path (vs a local file path).
-  /// Server paths look like "userId/hash.ext" (no slashes besides the one).
-  static bool isServerPath(String? imagePath) {
-    if (imagePath == null || imagePath.isEmpty) return false;
-    // Local paths start with / (Unix) or C:\ (Windows)
-    if (imagePath.startsWith('/') || imagePath.contains(':\\')) return false;
-    // Server paths have exactly one slash: userId/filename
-    return imagePath.split('/').length == 2;
-  }
+  /// Server paths look like "userId/hash.ext" (see [isServerPhotoPath]).
+  static bool isServerPath(String? imagePath) => isServerPhotoPath(imagePath);
 
   // ════════════════════════════════════════════
   //  DELETE

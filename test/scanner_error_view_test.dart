@@ -32,7 +32,7 @@ void main() {
 
     expect(find.text('The camera or the barcode reader could not start.'), findsOneWidget);
     expect(find.textContaining('null object reference'), findsNothing);
-    await tester.tap(find.text('Try Again'));
+    await tester.tap(find.text('Try again'));
     expect(retries, 1);
   });
 
@@ -60,6 +60,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Allow camera access'), findsOneWidget);
-    expect(find.text('Try Again'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
   });
 }

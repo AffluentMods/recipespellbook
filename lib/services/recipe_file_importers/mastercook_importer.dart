@@ -4,8 +4,11 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 import '../../models/imported_recipe.dart';
+import '../imported_nutrition.dart';
+import 'import_photos.dart';
 import 'import_support.dart';
 import 'loose_xml.dart';
+import 'skipped_recipes.dart';
 
 /// Imports recipes from MasterCook (.mxp, .mx2, .mz2) files.
 ///
@@ -97,8 +100,13 @@ class MasterCookImporter {
       final end = n + 1 < starts.length ? starts[n + 1] : lines.length;
       try {
         final recipe = _parseBlock(lines, starts[n] + 1, end)?.toImported(filename);
-        if (recipe != null) recipes.add(recipe);
-      } catch (_) {}
+        if (recipe != null) {
+          ImportPhotos.release(recipe);
+          recipes.add(recipe);
+        }
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
     return recipes;
   }
@@ -122,8 +130,13 @@ class MasterCookImporter {
     for (final element in LooseXml.parse(content).whole('RcpE')) {
       try {
         final recipe = _parseElement(element, photo).toImported(filename);
-        if (recipe != null) recipes.add(recipe);
-      } catch (_) {}
+        if (recipe != null) {
+          ImportPhotos.release(recipe);
+          recipes.add(recipe);
+        }
+      } catch (_) {
+        SkippedRecipes.add();
+      }
     }
     return recipes;
   }
@@ -313,7 +326,12 @@ class MasterCookImporter {
       final colon = text.indexOf(':');
       final label = colon < 0 ? null : _trailerLabel(text.substring(0, colon));
       if (label != null) {
-        // Nutrition is not kept.
+        // Food exchanges and the codes of the ingredients are not kept.
+        if (text.toLowerCase().startsWith('per serving')) {
+          // "Per serving (excluding unknown items): 266 Calories; ...", with
+          // the fat's share of the calories in brackets behind it.
+          recipe.nutrition ??= ImportedNutrition.fromText(text.substring(colon + 1))?.json;
+        }
         field = label.isEmpty ? null : (kept[label] ??= StringBuffer());
         final value = text.substring(colon + 1).trim();
         if (field != null && value.isNotEmpty) {
@@ -700,6 +718,7 @@ class _MasterCookRecipe {
   String? copyright;
   String? notes;
   String? servingIdeas;
+  String? nutrition;
   String? wine;
   String? imageData;
 
@@ -933,6 +952,7 @@ class _MasterCookRecipe {
       cookTimeMinutes: cookMinutes,
       sourceUrl: link ?? source,
       notes: paragraphs.isEmpty ? null : paragraphs.join('\n\n'),
+      nutritionJson: nutrition,
       tags: categories.isEmpty ? null : categories.toList(),
       cuisine: cuisine,
       suggestedCourse: ImportSupport.courseFor(categories),

@@ -54,31 +54,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navShopping => '购物';
 
   @override
-  String get navSettings => '设置';
-
-  @override
-  String get homeGreeting => '欢迎回来！';
-
-  @override
-  String get homeQuickAccess => '快速访问';
-
-  @override
-  String get homeMealPlan => '今日餐食';
-
-  @override
-  String get homePinnedRecipes => '已固定食谱';
-
-  @override
   String get homeRecentRecipes => '最近浏览';
-
-  @override
-  String get homeNoMealsPlanned => '今天没有计划餐食';
-
-  @override
-  String get homeNoPinnedRecipes => '没有固定食谱';
-
-  @override
-  String get homeNoRecentRecipes => '没有最近食谱';
 
   @override
   String get recipesTitle => '食谱';
@@ -96,12 +72,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recipeEdit => '编辑食谱';
 
   @override
-  String get recipeDelete => '删除食谱';
-
-  @override
-  String get recipeDeleteConfirm => '确定要删除此食谱吗？';
-
-  @override
   String get recipeFavorite => '添加到收藏';
 
   @override
@@ -114,22 +84,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recipeUnpin => '取消固定';
 
   @override
-  String get recipeShare => '分享食谱';
-
-  @override
-  String get recipePrint => '打印食谱';
-
-  @override
   String get recipeDuplicate => '复制食谱';
 
   @override
-  String get recipeAddToMealPlan => '添加到餐食计划';
-
-  @override
   String get recipeAddToShoppingList => '添加到购物清单';
-
-  @override
-  String get recipeStartCooking => '开始烹饪';
 
   @override
   String get recipeFieldTitle => '标题';
@@ -153,15 +111,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recipeFieldServings => '份量';
 
   @override
-  String get recipeFieldPrepTime => '准备时间';
-
-  @override
-  String get recipeFieldCookTime => '烹饪时间';
-
-  @override
-  String get recipeFieldTotalTime => '总时间';
-
-  @override
   String get recipeFieldSource => '来源';
 
   @override
@@ -172,27 +121,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recipeFieldTags => '标签';
-
-  @override
-  String get recipeFieldRating => '评分';
-
-  @override
-  String get ratingCommon => '普通';
-
-  @override
-  String get ratingUncommon => '不常见';
-
-  @override
-  String get ratingRare => '稀有';
-
-  @override
-  String get ratingEpic => '史诗';
-
-  @override
-  String get ratingLegendary => '传奇';
-
-  @override
-  String get ratingUnrated => '未评分';
 
   @override
   String get minutesAbbrev => '分';
@@ -210,9 +138,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ingredientsEmpty => '未添加食材';
 
   @override
-  String get ingredientAdd => '添加食材';
-
-  @override
   String get ingredientPlaceholder => '例如：面粉2杯';
 
   @override
@@ -220,12 +145,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get instructionsEmpty => '未添加做法';
-
-  @override
-  String get instructionAdd => '添加步骤';
-
-  @override
-  String get instructionPlaceholder => '描述此步骤...';
 
   @override
   String stepNumber(int number) {
@@ -257,16 +176,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get isbnCreateBlankSubtitle => '从空白合集开始';
 
   @override
-  String get isbnPointCamera => '将相机对准封底的条形码';
-
-  @override
   String get isbnTypeLabel => 'ISBN';
 
   @override
   String get isbnTypeHint => '978-0-00-000000-0';
-
-  @override
-  String get isbnTypeHelp => '或输入条形码上方印的 ISBN';
 
   @override
   String get isbnLookUp => '查询';
@@ -682,23 +595,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recipeSourceOpen => '打开来源';
 
   @override
-  String get cookbookEdit => '编辑食谱书';
-
-  @override
   String get cookbookDelete => '删除食谱书';
 
   @override
   String get cookbookDeleteConfirm => '删除此食谱书及所有食谱吗？';
-
-  @override
-  String cookbookRecipeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count个食谱',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get shoppingDeli => '熟食';
@@ -737,40 +637,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerTitle => '餐食计划';
 
   @override
-  String get plannerEmpty => '没有计划餐食';
-
-  @override
-  String get plannerEmptySubtitle => '点击+添加餐食';
-
-  @override
   String get plannerAddMeal => '添加餐食';
 
   @override
-  String get plannerToday => '今天';
-
-  @override
-  String get plannerThisWeek => '本周';
-
-  @override
-  String get plannerBreakfast => '早餐';
-
-  @override
-  String get plannerLunch => '午餐';
-
-  @override
-  String get plannerDinner => '晚餐';
-
-  @override
-  String get plannerSnack => '零食';
-
-  @override
-  String get shoppingTitle => '购物清单';
-
-  @override
   String get addFirstItem => '添加第一个项目';
-
-  @override
-  String get addAMeal => '添加餐食';
 
   @override
   String get clearFilters => '清除筛选';
@@ -785,19 +655,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shoppingAddItem => '添加商品...';
 
   @override
-  String get shoppingCheckedItems => '已勾选商品';
-
-  @override
   String get shoppingClearChecked => '删除已勾选';
-
-  @override
-  String get shoppingClearAll => '全部删除';
-
-  @override
-  String get shoppingCategories => '购物类别';
-
-  @override
-  String get shoppingUncategorized => '未分类';
 
   @override
   String shoppingItemCount(int count) {
@@ -825,9 +683,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThemeMode => '主题模式';
 
   @override
-  String get settingsThemeModeSystem => '系统';
-
-  @override
   String get settingsThemeModeLight => '浅色';
 
   @override
@@ -846,12 +701,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMeasurementsMetric => '公制（毫升、克）';
 
   @override
-  String get settingsKitchenBuddy => '厨房小伙伴';
-
-  @override
-  String get settingsKitchenBuddySubtitle => '可以用金币换装的可爱小厨师伙伴';
-
-  @override
   String get settingsRecipes => '食谱';
 
   @override
@@ -862,9 +711,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsManageTags => '管理标签';
-
-  @override
-  String get settingsData => '数据';
 
   @override
   String get settingsExport => '导出数据';
@@ -879,12 +725,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsImportSubtitle => '从备份恢复';
 
   @override
-  String get settingsImportFromApps => '从其他应用导入';
-
-  @override
-  String get settingsImportFromAppsSubtitle => 'Paprika、Crouton、Mela等';
-
-  @override
   String get settingsAbout => '关于';
 
   @override
@@ -893,37 +733,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => '隐私政策';
-
-  @override
-  String get settingsTerms => '服务条款';
-
-  @override
-  String get settingsFeedback => '发送反馈';
-
-  @override
   String get importTitle => '导入';
 
   @override
-  String get importCreate => '创建';
-
-  @override
-  String get importCreateSubtitle => '编写自己的食谱';
-
-  @override
-  String get importSubtitle => '从URL、图片或文件';
-
-  @override
-  String get importChooseMethod => '如何添加食谱？';
-
-  @override
   String get importProgress => '正在导入食谱...';
-
-  @override
-  String get importFromURL => '从URL';
-
-  @override
-  String get importFromImage => '从图片';
 
   @override
   String get importFromFile => '从文件';
@@ -933,26 +746,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importProcessing => '处理中...';
-
-  @override
-  String get importSuccess => '食谱导入成功';
-
-  @override
-  String get importError => '导入食谱失败';
-
-  @override
-  String get importBulkTitle => '导入食谱';
-
-  @override
-  String importBulkFound(int count) {
-    return '找到$count个食谱';
-  }
-
-  @override
-  String get importBulkImportAll => '全部导入';
-
-  @override
-  String get importBulkImportFirst => '导入第一个';
 
   @override
   String get searchTitle => '搜索';
@@ -988,9 +781,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionClose => '关闭';
 
   @override
-  String get actionConfirm => '确认';
-
-  @override
   String get actionUndo => '撤销';
 
   @override
@@ -1018,12 +808,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNetwork => '网络错误。请检查连接。';
 
   @override
-  String get errorNotFound => '未找到';
-
-  @override
-  String get errorInvalidURL => '无效的URL';
-
-  @override
   String get successSaved => '保存成功';
 
   @override
@@ -1033,45 +817,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get successCopied => '已复制到剪贴板';
 
   @override
-  String get confirmDeleteTitle => '确认删除';
-
-  @override
   String get confirmDeleteMessage => '此操作无法撤销。';
 
   @override
   String get emptyStateTitle => '这里还没有内容';
 
   @override
-  String get emptyStateSubtitle => '添加第一个项目开始使用';
-
-  @override
-  String get dateToday => '今天';
-
-  @override
-  String get dateYesterday => '昨天';
-
-  @override
   String get dateTomorrow => '明天';
-
-  @override
-  String timeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count分钟',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count小时',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trashTitle => '回收站';
@@ -1086,9 +838,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trashRestore => '恢复';
 
   @override
-  String get trashRestored => '已恢复';
-
-  @override
   String get trashDeletePermanently => '永久删除';
 
   @override
@@ -1101,29 +850,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trashEmptied => '回收站已清空';
 
   @override
-  String get trashDeleted => '已删除';
-
-  @override
-  String get trashDeletedToday => '今天删除';
-
-  @override
-  String get trashDeletedYesterday => '昨天删除';
-
-  @override
-  String trashDeletedDaysAgo(int days) {
-    return '$days天前删除';
-  }
-
-  @override
   String get trashExpiresToday => '今天到期';
 
   @override
   String trashDaysLeft(int days) {
     return '还剩$days天';
   }
-
-  @override
-  String get cookingModeTitle => '烹饪模式';
 
   @override
   String get cookingSetTimer => '设置计时器';
@@ -1133,15 +865,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cookingTimerFinished => '计时器已结束。';
-
-  @override
-  String get cookingExitTitle => '退出烹饪模式？';
-
-  @override
-  String get cookingExitMessage => '您的进度将丢失。';
-
-  @override
-  String get cookingExit => '退出';
 
   @override
   String get cookingFinish => '完成';
@@ -1205,24 +928,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsQuickAccess => '快速访问';
 
   @override
-  String get settingsPlaceholders => '默认图片';
-
-  @override
   String get actionView => '查看';
 
   @override
   String get browseViewAll => '查看所有食谱';
-
-  @override
-  String browseRecipesTotal(int count) {
-    return '共$count个食谱';
-  }
-
-  @override
-  String get browseCourses => '菜品类型';
-
-  @override
-  String get browseCategories => '类别';
 
   @override
   String get browseNoCourse => '无菜品类型';
@@ -1252,64 +961,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentEmptySubtitle => '浏览过的食谱会显示在这里';
 
   @override
-  String get recentJustNow => '刚刚';
-
-  @override
-  String recentMinutesAgo(int count) {
-    return '$count分钟前';
-  }
-
-  @override
-  String recentHoursAgo(int count) {
-    return '$count小时前';
-  }
-
-  @override
-  String get recentYesterday => '昨天';
-
-  @override
-  String recentDaysAgo(int count) {
-    return '$count天前';
-  }
-
-  @override
-  String get importFromUrl => '从URL导入';
-
-  @override
-  String get importUrlHint => '食谱URL';
-
-  @override
-  String get importUrlPlaceholder => 'https://example.com/recipe';
-
-  @override
-  String get importFetch => '获取食谱';
-
-  @override
-  String get importFetching => '获取中...';
-
-  @override
   String get importPreview => '预览';
-
-  @override
-  String get importRecipeFound => '找到食谱！';
-
-  @override
-  String get importReviewSave => '查看并保存';
-
-  @override
-  String get importEditBeforeSave => '保存前可以编辑食谱';
-
-  @override
-  String get importSupportedSites => '支持的网站';
-
-  @override
-  String get importSupportedSitesInfo => '适用于大多数食谱网站！';
-
-  @override
-  String get importFromScan => '扫描食谱';
-
-  @override
-  String get importFromPdf => '从PDF导入';
 
   @override
   String get cookbookNew => '新建食谱书';
@@ -1321,39 +973,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cookbookNameHint => '例如：家庭食谱';
 
   @override
-  String get cookbookDescLabel => '描述';
-
-  @override
-  String get cookbookDescHint => '食谱合集...';
-
-  @override
-  String get cookbookAddCover => '添加封面';
-
-  @override
-  String get cookbookTapToAdd => '点击添加封面图片';
-
-  @override
-  String get cookbookDeleteTitle => '删除食谱书？';
-
-  @override
-  String cookbookDeleteMessage(int count) {
-    return '此食谱书包含$count个食谱，将移至回收站。';
-  }
-
-  @override
   String get cookbookCannotDelete => '不能删除唯一的食谱书';
 
   @override
   String get fontSizeTitle => '字体大小';
-
-  @override
-  String get fontSizeReset => '恢复默认';
-
-  @override
-  String get fontSizeSmaller => '缩小文字';
-
-  @override
-  String get fontSizeLarger => '放大文字';
 
   @override
   String get defaultCookbookName => '我的食谱';
@@ -1638,122 +1261,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get convertResetToOriginal => '恢复原始';
 
   @override
-  String get settingsRecipeLayout => '食谱布局';
-
-  @override
-  String get settingsRecipeLayoutDescription => '选择食材和做法的显示方式';
-
-  @override
-  String get settingsRecipeDisplay => '食谱显示';
-
-  @override
-  String get layoutStacked => '堆叠';
-
-  @override
-  String get layoutStackedDescription => '所有内容在可滚动列表中显示';
-
-  @override
-  String get layoutTabbed => '选项卡';
-
-  @override
-  String get layoutTabbedDescription => '在食材和做法之间滑动切换';
-
-  @override
-  String get recipeSwipeHint => '滑动切换部分';
-
-  @override
-  String get recipeIngredients => '食材';
-
-  @override
-  String get recipeInstructions => '做法';
-
-  @override
-  String get dateNextWeek => '下周';
-
-  @override
-  String get timeJustNow => '刚刚';
-
-  @override
-  String timeMinutesAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count分钟前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count小时前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count天前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeWeeksAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count周前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count个月前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count年前',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeInMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count分钟后',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeInHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count小时后',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String durationMinutes(int count) {
     return '$count分钟';
   }
@@ -1804,58 +1311,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String countItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String countSelected(int count) {
     return '已选$count项';
   }
 
   @override
-  String get errorGenericTitle => '错误';
-
-  @override
   String get errorGenericMessage => '出现错误，请重试。';
 
   @override
-  String get errorNetworkTitle => '连接错误';
-
-  @override
   String get errorNetworkMessage => '请检查网络连接并重试。';
-
-  @override
-  String get errorNotFoundTitle => '未找到';
-
-  @override
-  String get errorNotFoundMessage => '找不到请求的内容。';
-
-  @override
-  String get errorInvalidUrlTitle => '无效URL';
-
-  @override
-  String get errorInvalidUrlMessage => '请输入以http://或https://开头的有效URL';
-
-  @override
-  String get errorPermissionDenied => '访问被拒绝';
-
-  @override
-  String get errorStorageFull => '存储空间已满';
-
-  @override
-  String get errorFileNotFound => '找不到文件';
-
-  @override
-  String get errorUnsupportedFormat => '不支持的文件格式';
-
-  @override
-  String get errorParsingFailed => '处理内容失败';
 
   @override
   String get errorSaveFailed => '保存失败';
@@ -1864,19 +1328,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLoadFailed => '加载失败';
 
   @override
-  String get errorDeleteFailed => '删除失败';
-
-  @override
-  String get errorImportFailed => '导入失败';
-
-  @override
   String get errorExportFailed => '导出失败';
-
-  @override
-  String get errorCameraAccess => '无法访问相机';
-
-  @override
-  String get errorGalleryAccess => '无法访问相册';
 
   @override
   String get errorTimeout => '请求超时';
@@ -1885,93 +1337,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorServerError => '服务器错误，请稍后重试。';
 
   @override
-  String get errorNoRecipeFound => '此页面未找到食谱';
-
-  @override
-  String get errorInvalidRecipe => '无效的食谱数据';
-
-  @override
-  String get errorDuplicateRecipe => '此食谱已存在';
-
-  @override
-  String get validationRequired => '此字段为必填项';
-
-  @override
-  String validationTooShort(int min) {
-    return '至少需要$min个字符';
-  }
-
-  @override
-  String validationTooLong(int max) {
-    return '需少于$max个字符';
-  }
-
-  @override
-  String get validationInvalidEmail => '请输入有效的电子邮件地址';
-
-  @override
-  String get validationInvalidUrl => '请输入有效的URL';
-
-  @override
-  String get validationInvalidNumber => '请输入有效数字';
-
-  @override
-  String validationMinValue(int min) {
-    return '至少为$min';
-  }
-
-  @override
-  String validationMaxValue(int max) {
-    return '至多为$max';
-  }
-
-  @override
   String get photoTakePhoto => '拍照';
 
   @override
   String get photoChooseFromGallery => '从相册选择';
 
   @override
-  String get photoRemoveImage => '删除图片';
-
-  @override
   String get shareAsText => '文字';
 
   @override
-  String get shareAsImage => '图片';
-
-  @override
   String get shareAsFile => '作为文件分享';
-
-  @override
-  String get shareQrCode => '食谱二维码';
-
-  @override
-  String get languageSystem => '系统默认';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageSpanish => 'Español';
-
-  @override
-  String get languageGerman => 'Deutsch';
-
-  @override
-  String get scalingOriginal => '原始';
-
-  @override
-  String get scalingHalf => '一半';
-
-  @override
-  String get scalingDouble => '两倍';
-
-  @override
-  String get scalingTriple => '三倍';
-
-  @override
-  String get scalingCustom => '自定义';
 
   @override
   String scalingServings(int count) {
@@ -1985,27 +1360,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importRecipe => '导入食谱';
-
-  @override
-  String get importFile => '文件';
-
-  @override
-  String get importImage => '图片';
-
-  @override
-  String get importPaste => '粘贴';
-
-  @override
-  String get importPasteUrl => '粘贴食谱网址';
-
-  @override
-  String get importOr => 'OR';
-
-  @override
-  String get importSupportsFormats => '支持 Paprika、Mela、JSON、ZIP 导出文件';
-
-  @override
-  String get importFromSocialMedia => '从任何社交媒体平台或网站导入你的食谱。';
 
   @override
   String get tagsTitle => '标签';
@@ -2024,18 +1378,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tagsEnterName => '标签名称';
-
-  @override
-  String get tagsSearch => '搜索标签...';
-
-  @override
-  String get tagsSuggested => '推荐标签';
-
-  @override
-  String get tagsRecent => '最近使用';
-
-  @override
-  String get tagsAll => '所有标签';
 
   @override
   String get tagVegetarian => '素食';
@@ -2140,21 +1482,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagSpring => '春季';
 
   @override
-  String get settingsImagePlaceholders => '默认图片';
-
-  @override
-  String get settingsImagePlaceholdersSubtitle => '选择没有图片时显示的内容';
-
-  @override
-  String get settingsQuickAccessSubtitle => '配置快速访问';
-
-  @override
-  String get settingsManageCoursesSubtitle => '添加、编辑或删除菜品类型';
-
-  @override
-  String get settingsManageCategoriesSubtitle => '添加、编辑或删除类别';
-
-  @override
   String get settingsShoppingCategories => '购物类别';
 
   @override
@@ -2162,11 +1489,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shoppingIngredientMappings => '食材映射';
-
-  @override
-  String shoppingPriority(int priority) {
-    return '优先级：$priority';
-  }
 
   @override
   String get shoppingAddCategory => '添加类别';
@@ -2199,33 +1521,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String shoppingMovedTo(String ingredient, String category) {
-    return '\"$ingredient\"已移至$category';
-  }
-
-  @override
-  String shoppingResetToDefault(String ingredient) {
-    return '\"$ingredient\"已重置为默认';
-  }
-
-  @override
   String get actionReset => '重置';
 
   @override
-  String shoppingMappingMoved(String ingredient, String category) {
-    return '\"$ingredient\"已移至$category';
-  }
-
-  @override
-  String shoppingMappingReset(String ingredient) {
-    return '\"$ingredient\"已重置为默认';
-  }
-
-  @override
   String get addPhoto => '添加照片';
-
-  @override
-  String get addPhotoSubtitle => '点击从相册或相机选择';
 
   @override
   String get viewAllRecipes => '查看所有食谱';
@@ -2305,25 +1604,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryVegetable => '蔬菜';
 
   @override
-  String get or => '或';
-
-  @override
-  String get and => '和';
-
-  @override
-  String get wordOf => '的';
-
-  @override
-  String get items => '件';
-
-  @override
   String get more => '更多';
 
   @override
   String get moreLabel => '更多';
-
-  @override
-  String get less => '更少';
 
   @override
   String get all => '全部';
@@ -2338,31 +1622,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get custom => '自定义';
 
   @override
-  String get defaultValue => '默认';
-
-  @override
-  String get required => '必填';
-
-  @override
-  String get optional => '可选';
-
-  @override
   String get photoChooseGallery => '从相册选择';
-
-  @override
-  String get importFirstRecipe => '导入第一个';
-
-  @override
-  String get importAllRecipes => '全部导入';
 
   @override
   String get parseRecipe => '解析食谱';
 
   @override
   String get shareRecipe => '分享食谱';
-
-  @override
-  String get shareExport => '导出';
 
   @override
   String shareServings(int count) {
@@ -2383,38 +1649,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareFromApp => '从Recipe Spellbook分享 ✨';
 
   @override
-  String get shareCreatingCard => '正在创建食谱卡片...';
-
-  @override
-  String shareCheckRecipe(String title) {
-    return '查看此食谱：$title';
-  }
-
-  @override
-  String shareErrorImage(String error) {
-    return '创建图片出错：$error';
-  }
-
-  @override
-  String get editItem => '编辑商品';
-
-  @override
   String get selectAll => '全选';
 
   @override
-  String get selectNone => '取消选择';
-
-  @override
-  String get viewPlanner => '查看计划';
-
-  @override
-  String get planNow => '立即计划';
-
-  @override
   String get loadingText => '加载中...';
-
-  @override
-  String get errorText => '错误';
 
   @override
   String get errorLoadingMeals => '加载餐食出错';
@@ -2426,19 +1664,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get parsingRecipe => '正在处理食谱...';
 
   @override
-  String get noTextInImage => '图片中未找到文字';
-
-  @override
   String failedProcessImage(String error) {
     return '处理图片失败：$error';
-  }
-
-  @override
-  String get cookingModeExit => '退出烹饪模式';
-
-  @override
-  String cookingModeStep(int current, int total) {
-    return '第$current步 / 共$total步';
   }
 
   @override
@@ -2448,43 +1675,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cookingModeNext => '下一步';
 
   @override
-  String get cookingModeFinish => '完成';
-
-  @override
-  String get cookingModeCompleted => '食谱完成！';
-
-  @override
-  String get cookingModeGreatJob => '做得好！请享用。';
-
-  @override
-  String get mealPlanBreakfast => '早餐';
-
-  @override
-  String get mealPlanLunch => '午餐';
-
-  @override
-  String get mealPlanDinner => '晚餐';
-
-  @override
-  String get mealPlanSnack => '零食';
-
-  @override
-  String get mealPlanAddMeal => '添加餐食';
-
-  @override
-  String get mealPlanRemove => '从计划移除';
-
-  @override
-  String get mealPlanNoMeals => '没有计划餐食';
-
-  @override
-  String get mealPlanTapToAdd => '点击+添加餐食';
-
-  @override
   String get thisWeek => '本周';
-
-  @override
-  String get itemName => '商品名称';
 
   @override
   String get addToShoppingList => '添加到购物清单';
@@ -2498,30 +1689,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get scanToImport => '扫描导入食谱';
-
-  @override
-  String xOfY(int current, int total) {
-    return '共$total个中的第$current个';
-  }
-
-  @override
-  String addItems(int count) {
-    return '添加$count件';
-  }
-
-  @override
-  String failedToParse(String error) {
-    return '处理失败：$error';
-  }
-
-  @override
   String failedToImport(String error) {
     return '导入失败：$error';
   }
-
-  @override
-  String get groupBy => '分组方式';
 
   @override
   String get cookbookHint => '点击选择 • 长按编辑';
@@ -2530,73 +1700,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rename => '重命名';
 
   @override
-  String get renameCookbook => '重命名食谱书';
-
-  @override
   String get seeAll => '查看全部';
-
-  @override
-  String get imagePlaceholders => '默认图片';
-
-  @override
-  String get imagePlaceholdersSubtitle => '选择没有图片时显示的内容';
-
-  @override
-  String get homeScreenSection => '首页';
-
-  @override
-  String get quickAccessSubtitle => '设置快速访问中显示的内容';
-
-  @override
-  String get manageCoursesSubtitle => '添加、编辑或删除菜品类型';
-
-  @override
-  String get manageCategoriesSubtitle => '添加、编辑或删除类别';
-
-  @override
-  String get shoppingCategoriesSubtitle => '按货架区域整理商品';
-
-  @override
-  String get syncSection => '同步';
 
   @override
   String get cloudSync => '云端同步';
 
   @override
-  String get comingSoon => '即将推出';
-
-  @override
   String get resetApp => '重置应用';
-
-  @override
-  String get resetAppSubtitle => '永久删除所有数据';
 
   @override
   String get trashSubtitle => '已删除食谱（保留30天）';
 
   @override
-  String get importRecipeTitle => '导入食谱';
-
-  @override
-  String get importSocialMedia => '从社交媒体或任何网站导入食谱。';
-
-  @override
-  String get pasteRecipeUrl => '粘贴食谱URL';
-
-  @override
   String get orDivider => '或';
-
-  @override
-  String get fileOption => '文件';
-
-  @override
-  String get imageOption => '图片';
-
-  @override
-  String get pasteOption => '粘贴';
-
-  @override
-  String get supportedFormats => '支持Paprika、Mela、JSON、ZIP';
 
   @override
   String get pasteRecipeTitle => '粘贴食谱';
@@ -2605,47 +1721,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pasteRecipeHint => '在此粘贴食谱...';
 
   @override
-  String get quickAccessHelpIntro => '这些徽章表示食谱出现在这里的原因：';
-
-  @override
-  String get quickAccessHelpMealPlan => '今天的计划';
-
-  @override
-  String get quickAccessHelpPinned => '您固定了此食谱';
-
-  @override
-  String get quickAccessHelpRecent => '最近浏览';
-
-  @override
-  String get openCalendar => '打开日历';
-
-  @override
-  String get editNotes => '编辑备注';
-
-  @override
-  String get addNotesHint => '添加备注...';
-
-  @override
-  String get moveToAnotherDay => '移到另一天';
-
-  @override
-  String get addToPlan => '添加到计划';
-
-  @override
-  String importBulkQuestion(int count) {
-    return '导入全部$count个食谱还是逐个选择？';
-  }
-
-  @override
   String get importingRecipes => '正在导入食谱...';
-
-  @override
-  String importedRecipesCount(int count) {
-    return '已导入$count个食谱';
-  }
-
-  @override
-  String get extractingArchive => '正在解压缩...';
 
   @override
   String get themeSpellbook => '魔法书';
@@ -2666,91 +1742,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeRose => '玫瑰';
 
   @override
-  String get colorTheme => '颜色主题';
-
-  @override
-  String get colorThemeSubtitle => '选择配色方案';
-
-  @override
-  String get preview => '预览';
-
-  @override
-  String get previewPrimary => '主色';
-
-  @override
-  String get previewSecondary => '辅色';
-
-  @override
-  String get previewTertiary => '第三色';
-
-  @override
-  String get previewError => '错误';
-
-  @override
-  String get placeholderDescription => '选择食谱或食谱书没有图片时显示的内容。';
-
-  @override
-  String get recipePlaceholders => '食谱图片';
-
-  @override
-  String get cookbookPlaceholders => '食谱书图片';
-
-  @override
-  String get defaultImages => '默认图片';
-
-  @override
-  String get defaultImagesDescription => '食谱和食谱书的默认应用插图';
-
-  @override
-  String get themeBased => '基于主题';
-
-  @override
-  String get themeBasedDescription => '带有主题logo的渐变色';
-
-  @override
-  String get groupBySection => '按通道';
-
-  @override
-  String get groupByRecipe => '按食谱';
-
-  @override
-  String get groupByUngrouped => '不分组';
-
-  @override
-  String get copyAsText => '复制为文本';
-
-  @override
-  String get printList => '打印清单';
-
-  @override
-  String get manageLists => '管理清单';
-
-  @override
   String get newList => '新建';
 
   @override
-  String get newShoppingList => '新建购物清单';
-
-  @override
-  String get listNameHint => '清单名称';
-
-  @override
-  String get recipeLayoutSetting => '布局';
-
-  @override
-  String get recipeLayoutSettingSubtitle => '选择食谱显示方式';
-
-  @override
-  String get layoutTabbedOption => '选项卡视图';
-
-  @override
-  String get layoutStackedOption => '堆叠视图';
-
-  @override
   String get nutrientsTitle => '营养素';
-
-  @override
-  String get nutrientsSubtitle => '每份营养信息';
 
   @override
   String get addNutrients => '添加营养信息';
@@ -2798,18 +1793,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get perServing => '每份';
 
   @override
-  String get calculatingNutrients => '正在计算营养素...';
-
-  @override
   String get nutrientsCalculated => '营养素已计算';
-
-  @override
-  String nutrientsFailed(String error) {
-    return '营养素计算失败：$error';
-  }
-
-  @override
-  String get premiumFeature => '高级功能';
 
   @override
   String get exportCurrentCookbook => '导出当前食谱书';
@@ -2818,22 +1802,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exporting => '导出中...';
 
   @override
-  String get exportAllCookbooks => '导出所有食谱书';
-
-  @override
   String get importing => '导入中...';
-
-  @override
-  String get importFromJson => '从JSON导入';
-
-  @override
-  String get importFromJsonSubtitle => '选择备份文件';
-
-  @override
-  String get aboutDescription => '您整理、计划和烹饪美味餐食的魔法伴侣。';
-
-  @override
-  String get madeWithLove => '用❤️为全世界的厨师制作';
 
   @override
   String get resetAppWarning => '这将永久删除所有食谱、餐食计划、购物清单和设置。';
@@ -2854,55 +1823,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resetScopeLocal => '本地数据';
 
   @override
-  String get resetScopeCloud => '云端数据';
-
-  @override
   String get resetScopeAll => '所有数据和设置';
-
-  @override
-  String get resetEverything => '重置所有';
-
-  @override
-  String get resettingApp => '重置中...';
-
-  @override
-  String get appResetSuccess => '应用已重置';
-
-  @override
-  String get resetFailed => '重置失败';
-
-  @override
-  String get successAdded => '添加成功';
-
-  @override
-  String get selectToday => '选择今天';
-
-  @override
-  String get selectTomorrow => '选择明天';
-
-  @override
-  String get addedManually => '手动添加';
-
-  @override
-  String get unknownRecipe => '未知食谱';
-
-  @override
-  String get shoppingListEmpty => '购物清单为空';
-
-  @override
-  String get shoppingListEmptyHint => '添加商品或从食谱导入';
-
-  @override
-  String get settingsKitchenBuddyActive => '你的厨房小伙伴已准备好下厨！';
 
   @override
   String get shoppingCheckAll => '全部勾选';
 
   @override
   String get shoppingUncheckAll => '取消全部勾选';
-
-  @override
-  String get shoppingManageLists => '管理清单';
 
   @override
   String get shoppingNewList => '新建购物清单';
@@ -2920,51 +1847,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shoppingDeleteList => '删除清单？';
 
   @override
-  String get categoryProduce => '果蔬';
-
-  @override
-  String get categoryDairy => '乳制品';
-
-  @override
-  String get categoryMeat => '肉类';
-
-  @override
-  String get categoryBakery => '烘焙食品';
-
-  @override
-  String get categoryFrozen => '冷冻食品';
-
-  @override
-  String get categoryBeverages => '饮料';
-
-  @override
-  String get categoryPantry => '食品储藏室';
-
-  @override
-  String get categorySpices => '香料';
-
-  @override
-  String get categoryInternational => '进口食品';
-
-  @override
-  String get categorySnacks => '零食';
-
-  @override
-  String get categoryOther => '其他';
-
-  @override
-  String get from => '来自';
-
-  @override
-  String get deleted => '已删除';
-
-  @override
-  String get currently => '当前';
-
-  @override
-  String get autoDetect => '自动检测';
-
-  @override
   String get category => '类别';
 
   @override
@@ -2980,9 +1862,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagsSearchOrCreate => '搜索或创建标签...';
 
   @override
-  String get tagsNoResults => '未找到标签';
-
-  @override
   String get color => '颜色';
 
   @override
@@ -2993,12 +1872,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nutritionEmpty => '没有营养数据';
-
-  @override
-  String get nutritionEmptyHint => '编辑此食谱并从食材计算营养素';
-
-  @override
-  String get scaled => '已调整';
 
   @override
   String get nutritionCalculate => '计算营养素';
@@ -3027,16 +1900,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionIngredientBreakdown => '按食材细分';
 
   @override
-  String get nutritionIngredientsMatched => '已匹配食材';
-
-  @override
   String nutritionMatchedCount(int matched, int total) {
     return '$total个中匹配$matched个';
-  }
-
-  @override
-  String nutritionUncertainCount(int count) {
-    return '$count个待确认';
   }
 
   @override
@@ -3049,19 +1914,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionRecalculate => '重新计算';
 
   @override
-  String get nutritionOverwriteTitle => '覆盖营养数据？';
-
-  @override
-  String get nutritionOverwriteMessage => '此食谱已有营养数据，重新计算吗？';
-
-  @override
   String get nutritionCalculated => '营养素计算成功';
 
   @override
   String get nutritionSave => '保存营养素';
-
-  @override
-  String get nutritionSelectFood => '选择USDA食品';
 
   @override
   String get nutritionSearchFood => '搜索食品...';
@@ -3118,12 +1974,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionVitaminD => '维生素D';
 
   @override
-  String get layoutInfoText => '营养数据在两种布局中均显示。';
-
-  @override
-  String get settingsManageTagsSubtitle => '创建和整理标签';
-
-  @override
   String get nutritionTotal => '合计';
 
   @override
@@ -3175,57 +2025,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionMatchRate => '匹配率';
 
   @override
-  String get allergySettingsTitle => '过敏设置';
-
-  @override
-  String get allergyInfoText => '选择您的过敏原。Recipe Spellbook将在食谱含有这些成分时提醒您。';
-
-  @override
-  String allergySelectedCount(int count) {
-    return '已选$count种过敏原';
-  }
-
-  @override
-  String get allergySelectAll => '全选';
-
-  @override
   String get allergyClearAll => '全部清除';
-
-  @override
-  String get allergyMajorTitle => '主要过敏原';
-
-  @override
-  String get allergyMajorSubtitle => 'FDA认定食品过敏原';
 
   @override
   String get allergyAdditionalTitle => '其他过敏原';
 
   @override
-  String get allergyAdditionalSubtitle => '其他常见食物不耐受';
-
-  @override
-  String get allergyWillWarn => '将提醒您注意此过敏原';
-
-  @override
   String get allergyWarningTitle => '⚠️ 过敏警告';
 
   @override
-  String get allergyWarningTitlePossible => '⚠️ 可能的过敏原';
-
-  @override
-  String get allergyContains => '含有：';
-
-  @override
-  String get allergyMayContain => '可能含有：';
-
-  @override
-  String get allergyContainsAllergens => '含有过敏原';
-
-  @override
   String get allergyManageSettings => '管理过敏设置';
-
-  @override
-  String get allergyDetailsTitle => '过敏原详情';
 
   @override
   String get settingsAllergies => '过敏';
@@ -3285,16 +2094,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionCopyFromAuto => '从自动计算复制';
 
   @override
-  String get nutritionEstimatedDisclaimer => '基于USDA数据的估算值';
-
-  @override
   String get actionDiscard => '放弃';
 
   @override
   String get unsavedChangesTitle => '有未保存的更改';
-
-  @override
-  String get unsavedChangesMessage => '您有未保存的更改，要保存吗？';
 
   @override
   String get tagsEmptyTitle => '没有标签';
@@ -3329,12 +2132,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagsColorLabel => '颜色';
 
   @override
-  String get settingsKitchenBuddyEnabled => '赚取金币，给你的小伙伴换装！';
-
-  @override
-  String get settingsRecipeLayoutSubtitle => '自定义食谱显示';
-
-  @override
   String get shareLink => '链接';
 
   @override
@@ -3344,28 +2141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharePrint => '打印';
 
   @override
-  String get shareLinkDescription => '分享链接让他人查看此食谱。';
-
-  @override
-  String get shareLinkNote => '接收者需要Recipe Spellbook或可在网页查看。';
-
-  @override
   String get shareCreatingDocument => '正在创建文档...';
-
-  @override
-  String get editLayoutTitle => '编辑布局';
-
-  @override
-  String get editLayoutStacked => '堆叠';
-
-  @override
-  String get editLayoutTabbed => '选项卡';
-
-  @override
-  String get editLayoutStackedDesc => '所有部分在可滚动视图中';
-
-  @override
-  String get editLayoutTabbedDesc => '详情、食材、做法各有独立选项卡';
 
   @override
   String get tabDetails => '详情';
@@ -3377,120 +2153,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabInstructions => '做法';
 
   @override
-  String get stepImageAdd => '添加图片';
-
-  @override
-  String get stepImageChange => '更换图片';
-
-  @override
-  String get stepImageRemove => '删除图片';
-
-  @override
-  String get stepTimer => '计时器';
-
-  @override
-  String stepTimerMinutes(int minutes) {
-    return '$minutes分钟';
-  }
-
-  @override
-  String get recipeAddToCookbook => '添加到食谱书';
-
-  @override
-  String get recipeMoveToTrash => '移至回收站';
-
-  @override
-  String get tagsEmpty => '没有标签';
-
-  @override
   String get nutritionPerServingLabel => '每份';
 
   @override
   String get nutritionTotalLabel => '整个食谱';
 
   @override
-  String get trendingRecipes => '热门食谱';
-
-  @override
-  String get addShortcut => '添加Recipe Spellbook快捷方式';
-
-  @override
-  String get addShortcutSubtitle => '一个手势导入食谱';
-
-  @override
   String get importGuides => '阅读导入指南';
-
-  @override
-  String get useOnDesktop => '在电脑上使用Recipe Spellbook';
 
   @override
   String get inviteFriends => '邀请好友';
 
   @override
-  String get inviteFriendsTitle => '分享Recipe Spellbook';
-
-  @override
-  String get inviteFriendsSubtitle => '邀请朋友和家人一起烹饪！';
-
-  @override
-  String get shareApp => '分享应用';
-
-  @override
-  String get maybeLater => '以后再说';
-
-  @override
-  String get createAccount => '创建账户';
-
-  @override
-  String get upgradeToPremium => '升级到高级版';
-
-  @override
-  String get premiumSubtitle => '解锁同步、无限食谱等功能';
-
-  @override
-  String get leaderboards => '排行榜';
-
-  @override
-  String get achievements => '成就';
-
-  @override
-  String get cookingStats => '烹饪统计';
-
-  @override
-  String get stepByStepGuides => '分步指南';
-
-  @override
-  String get importGuidesSubtitle => '了解如何从您喜欢的应用和网站导入';
-
-  @override
-  String get importFromOtherApps => '从其他应用导入';
-
-  @override
-  String get orderOnline => '在线订购';
-
-  @override
   String get helpTitle => '帮助';
 
   @override
-  String get navMenu => '菜单';
-
-  @override
-  String get mealPlanTitle => '我的餐食计划';
-
-  @override
   String get noRecipesYet => '没有食谱';
-
-  @override
-  String get breakfast => '早餐';
-
-  @override
-  String get lunch => '午餐';
-
-  @override
-  String get dinner => '晚餐';
-
-  @override
-  String get snack => '零食';
 
   @override
   String get allergenGluten => '麸质';
@@ -3556,31 +2234,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allergyWarningContains => '含有';
 
   @override
-  String get allergyDismissForRecipe => '在此食谱中隐藏';
-
-  @override
-  String get allergyDismissUndo => '撤销';
-
-  @override
-  String get allergyWarningDismissed => '已隐藏此食谱的警告';
-
-  @override
   String get scaleCustom => '自定义';
 
   @override
-  String get scaleCustomTitle => '自定义倍数';
-
-  @override
-  String get scaleCustomHint => '输入数字（例如3/4输入0.75，2.5输入2.5）';
-
-  @override
-  String get scaleApply => '应用';
-
-  @override
   String get addStep => '添加步骤';
-
-  @override
-  String get noInstructionsYet => '没有做法';
 
   @override
   String get addFirstStep => '添加第一步';
@@ -3589,16 +2246,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enterInstruction => '输入做法...';
 
   @override
-  String get addStepImage => '为步骤添加图片';
-
-  @override
-  String get removeStep => '删除步骤';
-
-  @override
   String get plannerNoMeals => '没有计划餐食';
-
-  @override
-  String get plannerAddMealHint => '点击+添加餐食';
 
   @override
   String plannerMealAdded(String recipe, String mealType) {
@@ -3606,28 +2254,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get plannerShareMealPlan => '分享餐食计划';
-
-  @override
-  String get plannerAddWeekToShopping => '将本周添加到购物清单';
-
-  @override
-  String get plannerClearWeek => '清空本周';
-
-  @override
-  String get plannerClearWeekConfirm => '将删除本周所有计划餐食。';
-
-  @override
   String get plannerWeekCleared => '本周已清空';
 
   @override
-  String get plannerGoToToday => '跳转到今天';
-
-  @override
   String get plannerAddAnother => '再添加一餐';
-
-  @override
-  String get plannerSearchRecipes => '搜索食谱...';
 
   @override
   String get mealTypeBreakfast => '早餐';
@@ -3658,9 +2288,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shoppingByRecipe => '按食谱';
 
   @override
-  String get shoppingUngrouped => '不分组';
-
-  @override
   String get shoppingOrderOnline => '在线订购';
 
   @override
@@ -3676,95 +2303,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shoppingAddedManually => '手动添加';
 
   @override
-  String get shoppingEmptyList => '清单为空';
-
-  @override
-  String get shoppingEmptyHint => '点击+添加商品';
-
-  @override
   String get shoppingAddHint => '按回车键添加，然后输入下一个';
-
-  @override
-  String get categoryDeli => '熟食';
-
-  @override
-  String get categoryBreakfast => '早餐和麦片';
-
-  @override
-  String get categoryCanned => '罐头和汤品';
-
-  @override
-  String get categoryCondiments => '调味品、酱料和香料';
-
-  @override
-  String get categoryAlcohol => '啤酒、葡萄酒和烈酒';
-
-  @override
-  String get categoryBaby => '母婴用品';
-
-  @override
-  String get categoryBeauty => '美容和个人护理';
-
-  @override
-  String get categoryHousehold => '家居用品';
-
-  @override
-  String get categoryPet => '宠物用品';
-
-  @override
-  String importFromPlatform(String platform) {
-    return '从$platform导入';
-  }
-
-  @override
-  String importFromApp(String app) {
-    return '从$app导入';
-  }
-
-  @override
-  String get helpAddingRecipes => '添加食谱';
-
-  @override
-  String get helpAddingRecipesDesc => '在任意食谱书中点击+添加食谱。';
-
-  @override
-  String get helpImporting => '从应用导入';
-
-  @override
-  String get helpImportingDesc => '从Instagram、TikTok或任何网站分享食谱。';
-
-  @override
-  String get helpMealPlanning => '餐食计划';
-
-  @override
-  String get helpMealPlanningDesc => '点击计划选项卡规划每周餐食。';
-
-  @override
-  String get helpShopping => '购物清单';
-
-  @override
-  String get helpShoppingDesc => '向清单添加食材，商品按通道整理。';
-
-  @override
-  String get helpSyncing => '同步';
-
-  @override
-  String get helpSyncingDesc => '云端同步即将推出！';
-
-  @override
-  String get helpContactUs => '联系我们';
-
-  @override
-  String get helpContactUsDesc => '有问题？请发邮件至support@recipespellbook.app';
 
   @override
   String get navCommunity => '社区';
 
   @override
   String get navMore => '更多';
-
-  @override
-  String get navComingSoon => '即将推出';
 
   @override
   String get keyCtrl => 'Ctrl';
@@ -3991,9 +2536,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeNothingPlanned => '暂无计划';
 
   @override
-  String get homePlanAMeal => '安排一餐';
-
-  @override
   String get homeJumpBackIn => '继续浏览';
 
   @override
@@ -4027,12 +2569,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get groceriesButton => '购物';
 
   @override
-  String get shareButton => '分享';
-
-  @override
-  String get scaleRecipeButton => '调整';
-
-  @override
   String get convertUnitsButton => '换算';
 
   @override
@@ -4060,18 +2596,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteRecipeConfirm => '确定要删除此食谱吗？将移至回收站。';
 
   @override
-  String get addToShoppingListTitle => '添加到购物清单';
-
-  @override
   String get viewList => '查看清单';
-
-  @override
-  String get selectItems => '选择商品';
-
-  @override
-  String addToListCount(int count) {
-    return '添加$count件';
-  }
 
   @override
   String get yes => '是';
@@ -4086,13 +2611,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get delete => '删除';
 
   @override
-  String get save => '保存';
-
-  @override
   String get restore => '恢复';
-
-  @override
-  String get unselectAll => '取消选择';
 
   @override
   String get deleteStep => '删除步骤';
@@ -4101,37 +2620,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteSteps => '删除步骤';
 
   @override
-  String get deleteStepConfirm => '删除此步骤？';
-
-  @override
-  String deleteStepsConfirm(int count) {
-    return '删除$count个步骤？';
-  }
-
-  @override
-  String stepSelected(int count) {
-    return '已选$count个';
-  }
-
-  @override
-  String get selectAllSteps => '全选';
-
-  @override
-  String get gradientBased => '基于渐变';
-
-  @override
-  String get gradientBasedDescription => '主题的颜色渐变';
-
-  @override
   String get startCooking => '开始烹饪';
 
   @override
-  String get fontSizeLabel => '字体大小';
-
-  @override
-  String krogerLoginDenied(String error) {
-    return 'Kroger登录被拒绝：$error';
-  }
+  String get krogerLoginDenied => 'Kroger登录被拒绝。';
 
   @override
   String get krogerNoAuthCode => '未从Kroger收到授权码。';
@@ -4289,9 +2781,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importFileUnreadable => '无法读取该文件。';
 
   @override
-  String get importPdfMobileOnly => 'PDF 只能在移动应用中读取。在此设备上，请复制食谱文本并以文本方式粘贴。';
-
-  @override
   String get importPdfScanMobileOnly => '这个 PDF 是扫描件（页面图片），只有手机应用能读取。在此设备上，请复制食谱文字并使用“粘贴文字”。';
 
   @override
@@ -4302,11 +2791,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get productNotFound => '找不到产品';
-
-  @override
-  String barcodeNotFound(String barcode) {
-    return '找不到条形码的产品：\n$barcode';
-  }
 
   @override
   String get manualEntryHint => '您可以手动输入产品名称。';
@@ -4351,9 +2835,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanAnother => '再扫一个';
 
   @override
-  String get exportFormat => '导出格式';
-
-  @override
   String get gotIt => '明白了';
 
   @override
@@ -4363,31 +2844,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get today => '今天';
 
   @override
-  String get shareMealPlan => '分享餐食计划';
-
-  @override
   String get addWeekToShoppingList => '将本周添加到清单';
 
   @override
   String get clearThisWeek => '清空本周？';
 
   @override
-  String get clearWeekWarning => '将删除本周所有计划餐食。';
-
-  @override
-  String get goToToday => '跳转到今天';
-
-  @override
-  String get addAnotherMeal => '再添加一餐';
-
-  @override
   String get meal => '餐食';
-
-  @override
-  String get noMealsPlanned => '没有计划餐食';
-
-  @override
-  String get tapToAddMeal => '点击+添加';
 
   @override
   String get addMeal => '添加餐食';
@@ -4411,21 +2874,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shoppingListGenerator => '购物清单生成器';
-
-  @override
-  String reviewAndAdd(int count) {
-    return '查看并添加（$count件）';
-  }
-
-  @override
-  String addItemsToList(int count) {
-    return '向清单添加$count件';
-  }
-
-  @override
-  String addedItemsToShoppingList(int count) {
-    return '已向购物清单添加$count件';
-  }
 
   @override
   String get createNewList => '创建新清单';
@@ -4482,14 +2930,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localNoCloudWarning => '你没有使用云端同步，因此没有可恢复的备份';
 
   @override
-  String permanentDeleteWarning(String scope) {
-    return '这将永久删除$scope，此操作无法撤销。';
-  }
-
-  @override
-  String get dataResetComplete => '数据已重置';
-
-  @override
   String get noThanks => '不，谢谢';
 
   @override
@@ -4498,40 +2938,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get yesAddThem => '是，添加';
-
-  @override
   String get nutritionDisplay => '营养显示';
 
   @override
   String get nutritionDisplaySubtitle => '图表样式、可见营养素';
 
   @override
-  String get storeIntegrations => '商店集成';
-
-  @override
-  String get instacart => 'Instacart';
-
-  @override
   String get kroger => 'Kroger';
 
   @override
   String get connected => '已连接';
-
-  @override
-  String get setCustomApiKey => '设置自定义API密钥';
-
-  @override
-  String get useOwnInstacartKey => '使用自己的Instacart Connect密钥';
-
-  @override
-  String get instacartApiKey => 'Instacart API密钥';
-
-  @override
-  String get resetToDefaultKey => '重置为默认密钥';
-
-  @override
-  String get removeCustomKey => '删除自定义密钥';
 
   @override
   String get signInToKroger => '登录Kroger';
@@ -4549,9 +2965,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disconnect => '断开连接';
 
   @override
-  String get apiKeySaved => 'API密钥已保存';
-
-  @override
   String get findYourKrogerStore => '查找Kroger门店';
 
   @override
@@ -4563,111 +2976,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get menuImportSubtitle => 'Instagram、TikTok、网站...';
-
-  @override
-  String get menuSyncToMobile => '同步到手机';
-
-  @override
-  String get menuSyncToDesktop => '同步到电脑';
-
-  @override
-  String get menuTransferToPhone => '将数据传输到手机';
-
-  @override
-  String get menuTransferToDevice => '将数据传输到其他设备';
-
-  @override
-  String get menuProfile => '个人资料';
-
-  @override
-  String get menuProfileSubtitle => '查看统计和进度';
-
-  @override
-  String get menuAchievementsSubtitle => '解锁奖励';
-
-  @override
-  String get menuCosmetics => '外观';
-
-  @override
-  String get menuCosmeticsSubtitle => '自定义您的外观';
-
-  @override
-  String get menuLeaderboardsSubtitle => '与他人竞争';
-
-  @override
-  String get menuBossBattles => 'Boss战';
-
-  @override
-  String get menuBossBattlesSubtitle => '史诗级烹饪挑战';
-
-  @override
-  String get menuImportRecipes => '导入食谱';
-
-  @override
   String get menuHelpSupport => '帮助与支持';
-
-  @override
-  String menuAppVersion(String version) {
-    return 'Recipe Spellbook v$version';
-  }
-
-  @override
-  String get menuShareApp => '分享Recipe Spellbook';
-
-  @override
-  String get menuShareSubtitle => '邀请朋友和家人一起烹饪！';
 
   @override
   String get menuShareMessage => '来看看 Recipe Spellbook，最棒的食谱应用！https://recipespellbook.app/get';
 
   @override
   String get signIn => '登录';
-
-  @override
-  String get helpFromWebsite => '从网站';
-
-  @override
-  String get helpFromWebsiteDesc => '在任意食谱书中点击+，然后粘贴食谱URL。';
-
-  @override
-  String get helpFromSocial => '从Instagram或TikTok';
-
-  @override
-  String get helpFromSocialDesc => '复制食谱帖子的链接，点击+并粘贴。';
-
-  @override
-  String get helpFromPhoto => '从照片';
-
-  @override
-  String get helpFromPhotoDesc => '拍摄书中食谱的照片，点击+选择图片。';
-
-  @override
-  String get helpFromPdf => '从PDF';
-
-  @override
-  String get helpFromPdfDesc => '点击+选择文件导入PDF。';
-
-  @override
-  String get helpFromText => '从文本';
-
-  @override
-  String get helpFromTextDesc => '复制食谱文本，点击+然后选择粘贴。';
-
-  @override
-  String get helpFromPaprika => '从Paprika';
-
-  @override
-  String get helpFromPaprikaDesc => '在Paprika中进入导出，选择HTML格式。';
-
-  @override
-  String get helpFromOtherApps => '从其他应用';
-
-  @override
-  String get helpFromOtherAppsDesc => '大多数食谱应用都可以导出为HTML或文本格式。';
-
-  @override
-  String get helpCloudSync => '云端同步';
 
   @override
   String get accountTitle => '账户';
@@ -4679,12 +2994,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountSyncNow => '立即同步';
 
   @override
-  String get accountIntegrations => '集成';
-
-  @override
-  String get accountDangerZone => '危险区域';
-
-  @override
   String get purchasesRestored => '购买已成功恢复！';
 
   @override
@@ -4692,9 +3001,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreFailed => '恢复失败，请重试。';
-
-  @override
-  String get restorePurchasesLong => '恢复购买';
 
   @override
   String get cancelled => '已取消';
@@ -4706,22 +3012,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get renews => '续期';
 
   @override
-  String get plan => '套餐';
-
-  @override
-  String get upgradeDescription => '解锁云同步、智能导入等更多功能。';
-
-  @override
   String get syncDescription => '在设备之间同步您的食谱。';
 
   @override
-  String get sync => '同步';
-
-  @override
   String get signInToSync => '登录以同步';
-
-  @override
-  String get signInSyncDesc => '备份食谱、在多设备同步并解锁高级功能。';
 
   @override
   String get continueWithGoogle => '使用Google继续';
@@ -4733,37 +3027,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signOut => '登出';
 
   @override
-  String get signOutQuestion => '登出？';
-
-  @override
-  String get signOutDesc => '食谱将保留在此设备上。';
-
-  @override
   String get deleteAccount => '删除账户';
 
   @override
-  String get deleteAccountQuestion => '删除账户？';
-
-  @override
-  String get deleteAccountDesc => '这将永久删除您的账户和所有同步数据。\n\n本地保存的食谱不会被删除。';
-
-  @override
-  String get deletePermanently => '永久删除';
-
-  @override
   String get deleteAccountFailed => '删除账户失败。';
-
-  @override
-  String get signInToApp => '登录Recipe Spellbook';
-
-  @override
-  String get signInSyncLong => '同步食谱、解锁云端备份并访问Pro功能。';
-
-  @override
-  String get recipesStayOnDevice => '即使没有账户，食谱也会保留在此设备上。';
-
-  @override
-  String get upgradeToPro => '升级到Pro';
 
   @override
   String get affluentLabsPro => 'Affluent Labs Pro';
@@ -4785,29 +3052,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get manageSubscription => '管理订阅';
 
   @override
-  String get tierPremium => '高级';
-
-  @override
-  String get tierStandard => '标准';
-
-  @override
-  String get tierBasic => '基础';
-
-  @override
-  String get tierFree => '免费';
-
-  @override
-  String tierPlan(String tier) {
-    return '$tier方案';
-  }
-
-  @override
-  String get upgradeArrow => '升级 →';
-
-  @override
-  String get syncNow => '立即同步';
-
-  @override
   String get syncing => '同步中...';
 
   @override
@@ -4816,16 +3060,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notYetSynced => '尚未同步';
-
-  @override
-  String get cloudSyncSection => '云端同步';
-
-  @override
   String get noRecipesPlannedThisWeek => '本周没有计划食谱';
-
-  @override
-  String get todayBadge => '今天';
 
   @override
   String get noCourseAssigned => '未设置菜品类型';
@@ -4841,17 +3076,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get greatJobOrganizing => '整理得很好！';
-
-  @override
-  String countOfTotal(int count, int total) {
-    return '共$total个中的$count个';
-  }
-
-  @override
-  String get tapToAssignCourse => '点击设置菜品类型';
-
-  @override
-  String get tapToAssignCategory => '点击分配类别';
 
   @override
   String deleteCountRecipes(int count) {
@@ -4878,16 +3102,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setCategory => '设置类别';
-
-  @override
-  String courseSetForCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count个食谱',
-    );
-    return '已为$_temp0设置菜品类型';
-  }
 
   @override
   String categorySetForCount(int count) {
@@ -4919,36 +3133,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bulkFavorite => '收藏';
 
   @override
-  String get aiImportTitle => 'AI导入';
-
-  @override
   String get aiCopyPrompt => '复制提示词';
 
   @override
-  String get aiCopyPromptSubtitle => '将此提示词连同食谱粘贴到ChatGPT、Claude、Gemini或任何AI中。';
-
-  @override
   String get aiCopied => '已复制！';
-
-  @override
-  String get aiCopyToClipboard => '复制提示词';
-
-  @override
-  String get aiPreviewPrompt => '预览提示词';
-
-  @override
-  String get aiPasteOutput => '粘贴AI输出';
-
-  @override
-  String get aiPasteSubtitle => '粘贴AI的JSON或导入.json文件。';
-
-  @override
-  String get aiPasteFirst => '请先粘贴或加载JSON。';
-
-  @override
-  String aiFailedReadFile(String error) {
-    return '读取文件失败：$error';
-  }
 
   @override
   String get aiUntitledRecipe => '无标题食谱';
@@ -4958,9 +3146,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiImportToCookbook => '导入到食谱书';
-
-  @override
-  String get aiImportSuccess => '食谱导入成功！';
 
   @override
   String aiImportedInto(int count, String cookbook) {
@@ -4977,34 +3162,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiNoCookbook => '没有可导入的食谱书。请先添加一本食谱书。';
 
   @override
-  String get aiPreviewImport => '预览并导入';
-
-  @override
-  String get aiPromptCopied => '提示词已复制！将其连同食谱粘贴到任何AI中。';
-
-  @override
   String get aiLoadJsonFile => '加载.json文件';
-
-  @override
-  String get aiPaste => '粘贴';
 
   @override
   String get aiTipsTitle => '提示';
 
   @override
-  String get aiTip1 => '适用于ChatGPT、Claude、Gemini、Copilot或任何AI';
-
-  @override
-  String get aiTip2 => '您也可以拍摄食谱照片并与提示词一起粘贴';
-
-  @override
-  String get aiTip3 => 'AI可以转换手写、打印或网页食谱';
-
-  @override
-  String get aiTip4 => '如果JSON有错误，请让AI修正它';
-
-  @override
-  String aiServingsLabel(String count) {
+  String aiServingsLabel(int count) {
     return '$count人份';
   }
 
@@ -5044,44 +3208,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allWarningsRestored => '所有警告已恢复';
 
   @override
-  String dismissedWarnings(int count) {
-    return '$count个已隐藏';
-  }
-
-  @override
   String get restoringPurchases => '正在恢复购买...';
-
-  @override
-  String get restorePurchases => '恢复';
-
-  @override
-  String get compareAllPlans => '比较所有方案';
-
-  @override
-  String get oneTimeTab => '一次性';
-
-  @override
-  String get payOnceKeepForever => '一次付费，永久使用';
-
-  @override
-  String get cloudSyncFreeTrial => '免费试用 1 周';
-
-  @override
-  String get cloudSyncFeature => '云端同步';
-
-  @override
-  String get cloudSyncFamilyFeature => '云端同步+';
 
   @override
   String get unableToLoadProducts => '无法加载产品。';
 
   @override
   String get noOfferingsAvailable => '没有可用的产品。';
-
-  @override
-  String purchaseFailed(String error) {
-    return '购买失败：$error';
-  }
 
   @override
   String get hintProductExample => '例如：有机番茄酱';
@@ -5105,25 +3238,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get removeImage => '删除图片';
 
   @override
-  String get tipsPlaceholder => '提示、变体、存储说明...';
-
-  @override
   String get totalCalories => '总卡路里';
 
   @override
   String get caloriesPerServing => '卡路里/份';
 
   @override
-  String get totalNutrition => '合计';
-
-  @override
   String get linkRecipe => '关联食谱';
-
-  @override
-  String get addIngredient => '添加食材';
-
-  @override
-  String get searchRecipesToLink => '搜索要关联的食谱...';
 
   @override
   String linkToIngredient(String name) {
@@ -5134,14 +3255,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String errorSavingRecipe(String error) {
     return '保存出错：$error';
   }
-
-  @override
-  String deleteSelectedCount(int count) {
-    return '删除$count个';
-  }
-
-  @override
-  String get takeAPhoto => '拍照';
 
   @override
   String get defaultLabel => '默认';
@@ -5156,113 +3269,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get badgePinned => '已固定';
 
   @override
-  String get badgeRecentlyViewed => '最近浏览';
-
-  @override
-  String get displayOptions => '显示选项';
-
-  @override
-  String get showMealPlan => '显示餐食计划';
-
-  @override
-  String get showMealPlanSubtitle => '显示今天计划的食谱';
-
-  @override
-  String get showPinnedRecipes => '显示固定食谱';
-
-  @override
-  String get showPinnedSubtitle => '显示固定食谱';
-
-  @override
-  String get showRecentHistory => '显示最近记录';
-
-  @override
-  String get showRecentSubtitle => '显示最近浏览的食谱';
-
-  @override
-  String versionLabel(String version) {
-    return '版本 $version';
-  }
-
-  @override
-  String get measurementsUS => '杯、勺、盎司、°F';
-
-  @override
-  String get measurementsMetric => '毫升、克、°C';
-
-  @override
-  String defaultRecipesImported(int count) {
-    return '已导入$count个默认食谱！';
-  }
-
-  @override
-  String get shoppingListGeneratorTitle => '购物清单生成器';
-
-  @override
-  String get exitShoppingListGeneratorQuestion => '退出生成器？';
-
-  @override
   String reviewAndAddItems(int count) {
     return '查看并添加（$count件）';
   }
-
-  @override
-  String addedTotalItemsToList(int count) {
-    return '已向清单添加$count件';
-  }
-
-  @override
-  String scaleMultiplier(String scale) {
-    return '$scale倍';
-  }
-
-  @override
-  String get printIngredients => '食材';
-
-  @override
-  String get printInstructions => '做法';
-
-  @override
-  String get printNotes => '备注';
-
-  @override
-  String printPrep(int minutes) {
-    return '准备：$minutes分钟';
-  }
-
-  @override
-  String printCook(int minutes) {
-    return '烹饪：$minutes分钟';
-  }
-
-  @override
-  String get printFooter => '从Recipe Spellbook打印';
-
-  @override
-  String printPage(int current, int total) {
-    return '第$current/$total页';
-  }
-
-  @override
-  String get menuNavigation => '导航';
-
-  @override
-  String get menuImport => '导入';
-
-  @override
-  String get menuKitchenBuddyMode => '厨房小伙伴';
-
-  @override
-  String get menuSocial => '社交';
-
-  @override
-  String get menuApp => '应用';
-
-  @override
-  String get historyCount => '历史数量';
-
-  @override
-  String get historyCountSubtitle => '显示最近食谱的最大数量';
 
   @override
   String get restoreAllWarningsDesc => '这将重新激活所有食谱的过敏警告。';
@@ -5272,12 +3281,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get signInForPurchaseDesc => '购买前需要账户。';
-
-  @override
-  String get menuAchievements => '成就';
-
-  @override
-  String get menuLeaderboards => '排行榜';
 
   @override
   String get requiresPremium => '需要高级版';
@@ -5333,18 +3336,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signInDescription => '保存食谱，在多设备同步。';
 
   @override
-  String get signOutConfirmTitle => '登出？';
-
-  @override
-  String get signOutConfirmMessage => '食谱将保留在此设备上。';
-
-  @override
-  String get deleteAccountConfirmTitle => '删除账户？';
-
-  @override
-  String get deleteAccountConfirmMessage => '这将永久删除您的账户。\n\n本地食谱不会被删除。';
-
-  @override
   String planLabel(String label) {
     return '$label方案';
   }
@@ -5355,104 +3346,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String recipesMovedToTrash(int count) {
-    return '$count个食谱已移至回收站';
-  }
-
-  @override
   String recipesFavorited(int count) {
     return '$count个食谱已添加到收藏';
   }
 
   @override
-  String get upgradeRecipeSpellbook => '升级Recipe Spellbook';
-
-  @override
-  String get choosePlanSubtitle => '选择适合您厨房的方案';
-
-  @override
-  String get bestValue => '最佳价值';
-
-  @override
-  String get save16Badge => '节省16%';
-
-  @override
-  String get monthly => '月付';
-
-  @override
   String get signInRequiredBeforePurchase => '购买前需要登录';
 
   @override
-  String get terms => '条款';
-
-  @override
-  String get privacy => '隐私';
-
-  @override
-  String get comparePlans => '比较方案';
-
-  @override
-  String get featureCloudSyncPersonal => '云端同步（个人）';
-
-  @override
-  String get featurePhotosOnSteps => '步骤照片';
-
-  @override
-  String get featureCloudStorageLimited => '云存储：有限';
-
-  @override
-  String get featureFamilySharing5 => '家庭共享（30人）';
-
-  @override
-  String get featureCloudStorage => '云存储';
-
-  @override
-  String get featureSharedLists => '共享购物清单';
-
-  @override
-  String get featureSharedCookbooks => '共享食谱书';
-
-  @override
-  String get featureSharedMealPlan => '共享餐食计划';
-
-  @override
-  String get featureAutoBackups => '自动备份';
-
-  @override
-  String get featureFamilySharing10 => '家庭共享（10人）';
-
-  @override
-  String get featurePrioritySync => '优先同步';
-
-  @override
-  String get featureFutureAdvanced => '包含未来高级功能';
-
-  @override
-  String get tierCloudSync => '云端\n同步';
-
-  @override
-  String get tierCloudSyncPlus => '云端\n同步+';
-
-  @override
-  String get comparePrice => '价格';
-
-  @override
-  String get compareDeviceTransfer => '设备传输';
-
-  @override
-  String get qrCode => '二维码';
-
-  @override
-  String get cloud => '云端';
-
-  @override
-  String get comparePhotoStorage => '照片存储';
-
-  @override
   String get compareStepPhotos => '步骤照片';
-
-  @override
-  String get compareFamilySharing => '家庭共享';
 
   @override
   String get compareSharedLists => '共享清单';
@@ -5467,28 +3369,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get compareBackups => '备份';
 
   @override
-  String get compareCloudStorage => '云存储';
-
-  @override
-  String get compareCloudStorageBasic => '基础';
-
-  @override
-  String get compareCloudStorageStandard => '标准';
-
-  @override
-  String get compareCloudStorageExtended => '扩展';
-
-  @override
-  String get printOf => '/';
-
-  @override
   String get printRecipe => '打印';
-
-  @override
-  String get stackedLayout => '堆叠布局';
-
-  @override
-  String get tabbedLayout => '选项卡布局';
 
   @override
   String get printLabelIngredients => '食材';
@@ -5533,9 +3414,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learnMore => '了解更多';
 
   @override
-  String get retry => '重试';
-
-  @override
   String get upgrade => '升级';
 
   @override
@@ -5545,21 +3423,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mealTypeDessert => '甜点';
 
   @override
-  String get noContentToSave => '没有内容可保存';
-
-  @override
-  String get recipeSaved => '食谱已保存！';
-
-  @override
   String get qrScanningMobileOnly => '二维码扫描仅在移动端可用。';
-
-  @override
-  String get communityComingSoon => '社区功能即将推出！';
-
-  @override
-  String somethingWentWrong(String error) {
-    return '出现错误：$error';
-  }
 
   @override
   String starterRecipesAdded(int count) {
@@ -5582,9 +3446,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get addDayToShoppingList => '将今天添加到清单';
-
-  @override
-  String get sendDayToShoppingList => '将今天发送到清单';
 
   @override
   String get sectionSchedule => '日程';
@@ -5640,9 +3501,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerMoveToDate => '移到其他日期';
 
   @override
-  String get weekStartsOn => '周起始日';
-
-  @override
   String get monday => '周一';
 
   @override
@@ -5664,58 +3522,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSurpriseMe => '显示\'惊喜推荐\'卡片';
 
   @override
-  String get settingsSurpriseMeSubtitle => '在主屏幕上显示食谱建议卡片';
-
-  @override
   String get settingsNotifications => '通知';
 
   @override
-  String get settingsNotifCooking => '烹饪提醒';
-
-  @override
-  String get settingsNotifCookingSubtitle => '膳食计划提醒和烹饪提醒';
-
-  @override
   String get settingsNotifCommunity => '社区动态';
-
-  @override
-  String get settingsNotifCommunitySubtitle => '你的食谱的下载、评分和评论';
-
-  @override
-  String get settingsNotifAchievements => '成就';
-
-  @override
-  String get settingsNotifAchievementsSubtitle => '成就解锁和里程碑提醒';
-
-  @override
-  String get settingsNotifBuddy => '小伙伴提醒';
-
-  @override
-  String get settingsNotifBuddySubtitle => '厨房小伙伴的连续登录和金币奖励';
-
-  @override
-  String get settingsNotifManagePreferences => '管理通知偏好设置';
 
   @override
   String get settingsNotifNewDownloads => '新下载';
 
   @override
   String get settingsNotifNewDownloadsSubtitle => '当有人下载您发布的食谱时';
-
-  @override
-  String get settingsNotifRatingUpdates => '评分更新';
-
-  @override
-  String get settingsNotifRatingUpdatesSubtitle => '当您发布的食谱获得新评分时';
-
-  @override
-  String get settingsNotifComments => '评论';
-
-  @override
-  String get settingsNotifCommentsSubtitle => '当有人评论您的食谱时';
-
-  @override
-  String get settingsNotifSyncNote => '通知偏好设置与您的账户同步。';
 
   @override
   String get tuesday => '周二';
@@ -5745,18 +3561,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String shoppingAddError(String message) {
-    return '错误：$message';
-  }
-
-  @override
   String get editCookbook => '编辑食谱书';
 
   @override
   String get newCookbook => '新建食谱书';
-
-  @override
-  String get tapToAddCoverImage => '点击添加封面图片';
 
   @override
   String get cookbookDescriptionLabel => '描述';
@@ -5810,28 +3618,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareCookbook => '分享食谱书';
 
   @override
-  String get cookbookEmpty => '此食谱书没有可分享的食谱';
-
-  @override
-  String get recipes => '食谱';
-
-  @override
-  String get sendSuggestion => '发送建议';
-
-  @override
-  String get sendSuggestionSubtitle => '帮助我们改进Recipe Spellbook';
-
-  @override
-  String get reportBug => '报告错误';
-
-  @override
-  String get reportBugSubtitle => '有什么不正常吗？';
-
-  @override
   String get joinDiscord => '加入Discord';
-
-  @override
-  String get joinDiscordSubtitle => '获得帮助并分享食谱';
 
   @override
   String get mealTypeAppetizer => '开胃菜';
@@ -5870,16 +3657,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPrivacyPolicy => '隐私政策';
 
   @override
-  String get aboutPrivacyPolicySub => '我们如何处理您的数据';
-
-  @override
   String get aboutTermsOfService => '服务条款';
-
-  @override
-  String get aboutTermsOfServiceSub => '使用条件';
-
-  @override
-  String get aboutCommunity => '社区';
 
   @override
   String get aboutCommunitySub => '加入我们的Discord服务器';
@@ -5888,25 +3666,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutReportBug => '报告错误';
 
   @override
-  String get aboutReportBugSub => '帮助我们改进应用';
-
-  @override
   String get aboutRateApp => '评价应用';
-
-  @override
-  String get aboutRateAppSub => '在商店留下评价';
 
   @override
   String get aboutLicenses => '开源许可证';
 
   @override
-  String get aboutLicensesSub => '使用的第三方软件';
-
-  @override
   String get sortOrder => '排序方式';
-
-  @override
-  String get ingredientAddHeader => '添加标题';
 
   @override
   String get saveAsRecipe => '保存为食谱';
@@ -5933,15 +3699,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportCourses => '自定义菜品类型';
 
   @override
-  String get createRecipeManually => '或手动创建食谱';
-
-  @override
-  String get transferYourRecipes => '转移你的食谱';
-
-  @override
-  String get transferUpgradeBanner => '想要自动同步？升级到高级版即可在所有设备上云同步。';
-
-  @override
   String get transferCodeLength => '代码必须为6个字符';
 
   @override
@@ -5957,19 +3714,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferItemShoppingLists => '购物清单';
 
   @override
-  String get transferItemSettings => '应用设置';
-
-  @override
-  String get transferItemAccount => '账户登录（如果发送方已登录）';
-
-  @override
   String get codeCopied => '代码已复制！';
 
   @override
   String get transferTitle => '传输数据';
-
-  @override
-  String get transferReceiveSubtitle => '输入代码或扫描发送设备上的QR码';
 
   @override
   String get transferPreparing => '正在准备你的数据...';
@@ -5984,7 +3732,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferReady => '准备传输';
 
   @override
-  String get transferCodeExpires => '此代码将在 1 小时后过期';
+  String get transferCodeExpires => '此代码 15 分钟内有效';
 
   @override
   String transferCodeExpiresAt(String time) {
@@ -6082,40 +3830,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferPointCamera => '对准发送设备上的QR码';
 
   @override
-  String get labelPrepMin => '准备（分钟）';
-
-  @override
-  String get labelCookMin => '烹饪（分钟）';
-
-  @override
-  String get labelTotalCal => '总卡路里';
-
-  @override
-  String get labelCalPerServing => '每份卡路里';
-
-  @override
   String get tooltipViewSize => '查看大小';
-
-  @override
-  String get pantryClearTitle => '清空食材柜？';
 
   @override
   String get pantryAddHint => '添加物品到食材柜...';
 
   @override
-  String get pantryAddStaples => '添加所有常备食材';
-
-  @override
   String get pantrySearchHint => '搜索食材柜...';
-
-  @override
-  String get settingsRecipesShopping => '食谱和购物';
-
-  @override
-  String get settingsAdvanced => '高级设置';
-
-  @override
-  String get settingsAdvancedSubtitle => '标签、菜品类型、分类等';
 
   @override
   String get settingsRestoreDefaults => '恢复默认食谱';
@@ -6133,19 +3854,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeleteDataSubtitle => '清除应用或云数据';
 
   @override
-  String get settingsUpgradeSubtitle => '云同步、照片等';
-
-  @override
   String get settingsTextSizeSubtitle => '调整整个应用的文字大小';
 
   @override
-  String get settingsGoogleOrApple => 'Google或Apple';
-
-  @override
   String get alwaysVisible => '始终显示';
-
-  @override
-  String get chartNumbers => '数字';
 
   @override
   String get chartDonut => '甜甜圈图';
@@ -6160,9 +3872,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionCustomScale => '自定义比例';
 
   @override
-  String get nutritionScaleLabel => '比例倍数';
-
-  @override
   String get nutritionScaleHint => '例如 0.5、1.5、3.0';
 
   @override
@@ -6173,9 +3882,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calAbbrev => '卡';
-
-  @override
-  String get nutritionServingSizeHint => '例如 1杯、100g';
 
   @override
   String get shoppingExportList => '导出清单';
@@ -6256,31 +3962,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mealPlanThisWeekend => '本周末';
 
   @override
-  String get menuKitchenBuddy => '厨房小伙伴';
-
-  @override
-  String get menuTools => '工具';
-
-  @override
-  String get menuSupport => '支持';
-
-  @override
-  String get menuHowCanWeHelp => '我们能帮您什么？';
-
-  @override
-  String get menuGetInTouch => '联系我们或浏览指南。';
-
-  @override
   String get menuVisitWebsite => '访问我们的网站';
-
-  @override
-  String get feedbackTitleLabel => '标题';
-
-  @override
-  String get feedbackDetailsLabel => '详情';
-
-  @override
-  String get feedbackDescriptionLabel => '描述';
 
   @override
   String get menuSigningIn => '正在登录…';
@@ -6292,9 +3974,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagsSave => '保存标签';
 
   @override
-  String get recipeFieldCategories => '分类';
-
-  @override
   String get selectCategories => '选择分类';
 
   @override
@@ -6304,34 +3983,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noMatchesFound => '未找到匹配项';
 
   @override
-  String get taxonomyAddCategoryNew => '添加为新分类';
-
-  @override
-  String get ingredientSubstitutionsTitle => '食材替代';
-
-  @override
   String get ingredientSubstitutionsSearch => '搜索食材...';
 
   @override
   String get ingredientSubstitutionsSearchAll => '搜索所有替代';
-
-  @override
-  String get ingredientName => '食材名称';
-
-  @override
-  String get ingredientNameHint => '例如 姜黄、芝麻酱、味噌';
-
-  @override
-  String get ingredientBulkHint => '每行输入一种食材：\n\n2杯面粉\n1茶匙盐\n3个鸡蛋';
-
-  @override
-  String get viewPlans => '查看方案';
-
-  @override
-  String get renewsLabel => '续订';
-
-  @override
-  String get upgradeToProUnlock => '升级到Pro版解锁';
 
   @override
   String get kitchenBuddyTitle => '厨房小伙伴';
@@ -6425,39 +4080,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textSizeExtraLarge => '特大';
 
   @override
-  String get resetDataClearedDesc => '所有数据已成功清除。\n\n你想导入10个默认的入门食谱吗？';
-
-  @override
-  String get yesImport => '是的，导入';
-
-  @override
-  String get importingDefaultRecipes => '正在导入默认食谱...';
-
-  @override
-  String get checking => '检查中...';
-
-  @override
-  String get connectedTapToManage => '已连接，点击管理';
-
-  @override
-  String get notConnected => '未连接';
-
-  @override
-  String get tapToSignIn => '点击登录';
-
-  @override
-  String get noneSelected => '未选择';
-
-  @override
-  String get partialBackup => '部分备份';
-
-  @override
-  String get settingsShopping => '购物和计划';
-
-  @override
-  String get settingsManage => '管理';
-
-  @override
   String get manageTags => '管理标签';
 
   @override
@@ -6480,9 +4102,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get communityMyPublications => '我的发布';
-
-  @override
-  String get communitySearchCookbooks => '搜索食谱书...';
 
   @override
   String get communitySortRecent => '最新';
@@ -6508,16 +4127,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityPublish => '发布';
 
   @override
-  String communityByPublisher(String name) {
-    return '由$name发布';
-  }
-
-  @override
-  String communityRecipeCount(int count) {
-    return '$count个食谱';
-  }
-
-  @override
   String get communityPublishCookbook => '发布食谱书';
 
   @override
@@ -6533,36 +4142,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityNoCookbooksToPublish => '没有可发布的食谱书';
 
   @override
-  String get communityPublishInfo => '食谱书至少需要 5 个食谱才能发布。你的食谱将作为快照分享，更新不会同步。';
-
-  @override
-  String get communitySelectCookbook => '选择要发布的食谱书';
-
-  @override
   String communityNeedMinRecipes(int count) {
     return '至少需要5个食谱才能发布（当前有$count个）';
   }
 
   @override
-  String get communityPublishConfirmTitle => '发布到社区？';
-
-  @override
-  String communityPublishConfirmMessage(String name, int count) {
-    return '这将公开分享\"$name\"（$count个食谱）。任何人都可以浏览和下载。\n\n你可以随时取消发布。';
-  }
-
-  @override
-  String communityPublishSuccess(String name) {
-    return '\"$name\"已发布到社区！';
-  }
-
-  @override
   String get communityPublishFailed => '发布失败';
-
-  @override
-  String communityRecipeCountNeedMore(int count) {
-    return '$count个食谱（需要5个以上）';
-  }
 
   @override
   String get communityNoPublicationsYet => '还没有发布';
@@ -6574,28 +4159,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityUnpublish => '取消发布';
 
   @override
-  String get communityUnpublishConfirmTitle => '取消发布？';
-
-  @override
-  String communityUnpublishConfirmMessage(String title) {
-    return '从社区移除\"$title\"？已下载的用户将保留他们的副本。';
-  }
-
-  @override
   String communityUnpublishSuccess(String title) {
     return '\"$title\"已取消发布';
   }
 
   @override
   String get communityUnpublishFailed => '取消发布失败';
-
-  @override
-  String get communityRemovedByModeration => '已被审核移除';
-
-  @override
-  String communityPublicationStats(int recipeCount, int downloadCount, String timeAgo) {
-    return '$recipeCount个食谱，$downloadCount次下载，$timeAgo';
-  }
 
   @override
   String get communityPublicationNotFound => '未找到发布内容';
@@ -6619,9 +4188,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityReportOther => '其他';
 
   @override
-  String get communityReportSuccess => '举报已提交，谢谢！';
-
-  @override
   String get communitySignInToReport => '登录以举报内容';
 
   @override
@@ -6631,22 +4197,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String communityDownloadSuccess(String title, int count) {
     return '已下载\"$title\",,添加了$count个食谱！';
   }
-
-  @override
-  String communityDownloadFailedError(String error) {
-    return '下载失败：$error';
-  }
-
-  @override
-  String communityDownloadCount(int count) {
-    return '$count次下载';
-  }
-
-  @override
-  String get communityDownloading => '正在下载...';
-
-  @override
-  String get communityDownloadToMyCookbooks => '下载到我的食谱书';
 
   @override
   String communityPrepTime(int minutes) {
@@ -6699,12 +4249,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get savingLabel => '正在保存...';
 
   @override
-  String get emptyHeader => '（空标题）';
-
-  @override
-  String get emptyIngredient => '（空食材）';
-
-  @override
   String get recipeUpdated => '食谱已更新！';
 
   @override
@@ -6750,9 +4294,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get instructionsAddStepsGuide => '添加步骤来指导食谱制作';
 
   @override
-  String get pinchToZoomPreview => '捏合缩放，这是你的照片效果预览';
-
-  @override
   String ingredientCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6768,12 +4309,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ingredientTip => '提示：每行输入一种食材。每种食材后按回车键。';
-
-  @override
-  String get cookbookEditSubtitle => '重命名、封面照片';
-
-  @override
-  String get shareCookbookSubtitle => '链接、家庭或社区';
 
   @override
   String shareNamedCookbook(String name) {
@@ -6836,22 +4371,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upgradeButton => '升级';
 
   @override
-  String publishMinRecipes(int count) {
-    return '至少需要10个食谱才能发布（当前有$count个）';
-  }
-
-  @override
-  String get publishConfirmTitle => '发布到社区？';
-
-  @override
-  String publishConfirmMessage(String name, int count) {
-    return '\"$name\"（$count个食谱）将公开显示。任何人都可以浏览和下载。\n\n你可以随时从社区→我的发布中移除。';
-  }
-
-  @override
-  String get publishButton => '发布';
-
-  @override
   String get selectCourse => '选择菜品类型';
 
   @override
@@ -6892,11 +4411,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importingRecipe => '正在导入食谱…';
 
   @override
-  String errorWithMessage(String message) {
-    return '错误：$message';
-  }
-
-  @override
   String get minutesPrepSuffix => '分钟准备';
 
   @override
@@ -6914,9 +4428,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get familyCopyLink => '复制链接';
 
   @override
-  String get familyCreate => '创建家庭';
-
-  @override
   String get familyCreateFailed => '创建家庭失败';
 
   @override
@@ -6929,28 +4440,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get familyDelete => '删除家庭';
 
   @override
-  String get familyDeleteConfirm => '确定要删除此家庭吗？所有成员将被移除。';
-
-  @override
   String get familyDeleted => '家庭已删除';
-
-  @override
-  String get familyEnterInviteCode => '输入邀请码';
 
   @override
   String get familyInvite => '邀请成员';
 
   @override
-  String get familyJoinAction => '加入';
-
-  @override
   String get familyJoinFailed => '加入家庭失败';
-
-  @override
-  String get familyJoinTitle => '加入家庭';
-
-  @override
-  String get familyJoinWithCode => '使用代码加入';
 
   @override
   String familyJoined(String familyName) {
@@ -6962,9 +4458,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get familyLeaveAction => '离开';
-
-  @override
-  String get familyLeaveConfirm => '确定要离开此家庭吗？';
 
   @override
   String get familyLeft => '已离开家庭';
@@ -6995,18 +4488,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get familyNewCodeGenerated => '新邀请码已生成';
 
   @override
-  String get familyOwner => '拥有者';
-
-  @override
   String get familyRegenerateCode => '重新生成代码';
 
   @override
   String get familyRemoveMember => '移除成员';
-
-  @override
-  String familyRemoveMemberConfirm(String displayName) {
-    return '从家庭中移除$displayName？';
-  }
 
   @override
   String get familyRename => '重命名家庭';
@@ -7054,19 +4539,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get integrationsConnectedManage => '已连接，点击管理';
 
   @override
-  String get integrationsNotConnected => '未连接';
-
-  @override
   String get integrationsTapToSignIn => '点击登录';
 
   @override
   String get nutritionCalculateFromEdit => '从编辑界面计算';
-
-  @override
-  String get nutritionCaloriesAlwaysShow => '始终显示卡路里';
-
-  @override
-  String get nutritionChartStyle => '图表样式';
 
   @override
   String get nutritionResetDefaults => '重置为默认';
@@ -7078,35 +4554,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutritionTapToCalculate => '点击计算营养';
 
   @override
-  String get nutritionVisibleNutrients => '可见营养素';
-
-  @override
-  String pantryAddedStaples(int count) {
-    return '已添加$count种常备食材到食材柜';
-  }
-
-  @override
-  String get pantryClearAll => '全部清除';
-
-  @override
-  String get pantryClearMessage => '从食材柜中移除所有物品？';
-
-  @override
-  String get pantryCommonStaples => '常备食材';
-
-  @override
-  String get pantryEmpty => '你的食材柜是空的';
-
-  @override
-  String get pantryEmptySubtitle => '添加你常备的食材';
-
-  @override
   String get pantryInfoMessage => '食材柜中的物品在添加食谱食材时将从购物清单中排除。';
-
-  @override
-  String pantryItemCount(int count) {
-    return '$count个物品';
-  }
 
   @override
   String get mealPlanAddTitle => '添加到餐食计划';
@@ -7208,20 +4656,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String countSaves(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 次收藏',
-    );
-    return '$_temp0';
-  }
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String countPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 张照片',
+      other: '$countString 次收藏',
     );
     return '$_temp0';
   }
@@ -7254,17 +4695,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get previewSavedRecipe => '已保存';
 
   @override
-  String cookbookDownloadAll(int count) {
-    return '下载全部 $count 道食谱';
-  }
-
-  @override
-  String get cookbookChooseRecipes => '挑选食谱';
-
-  @override
-  String get cookbookInside => '本食谱集内容';
-
-  @override
   String cookbookSize(String size) {
     return '$size MB';
   }
@@ -7282,9 +4712,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get publicationPushUpdate => '发布更新';
-
-  @override
-  String get publicationChanged => '已更改';
 
   @override
   String publicationsChangedCount(int count) {
@@ -7397,23 +4824,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get publicationNotRated => '暂无评分';
 
   @override
-  String get publicationStatRecipes => '食谱';
-
-  @override
-  String get publicationStatSaves => '收藏';
-
-  @override
-  String get publicationStatRating => '评分';
-
-  @override
-  String unpublishConfirmTitle(String name) {
-    return '要下架 $name 吗?';
-  }
-
-  @override
-  String get unpublishCancel => '保持发布';
-
-  @override
   String get communityKindRecipe => '食谱';
 
   @override
@@ -7423,25 +4833,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preparationTitle => '做法';
 
   @override
-  String get settingsBrowseCommunity => '浏览社区';
-
-  @override
-  String get settingsBrowseCommunitySubtitle => '发现公开的食谱书';
-
-  @override
-  String get settingsCommunity => '社区';
-
-  @override
   String get settingsFamily => '家庭';
-
-  @override
-  String get settingsIntegrations => '集成';
-
-  @override
-  String get settingsMyPublications => '我的发布';
-
-  @override
-  String get settingsMyPublicationsSubtitle => '管理你已发布的食谱书';
 
   @override
   String get settingsShoppingPlanning => '购物和计划';
@@ -7516,12 +4908,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String shoppingExportTitle(String name) {
     return '导出\"$name\"';
   }
-
-  @override
-  String get shoppingFamilyShare => '家庭分享';
-
-  @override
-  String get shoppingFamilyShareSubtitle => '与家人或通过一次性链接分享清单';
 
   @override
   String get shoppingFromPhoto => '从照片';
@@ -7616,9 +5002,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shoppingTapToCreateShoppableList => '点击创建可购物清单';
 
   @override
-  String get swipeToSwitch => '滑动切换分区';
-
-  @override
   String get syncFailed => '同步失败';
 
   @override
@@ -7645,20 +5028,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textSizePreview => '预览';
 
   @override
-  String get transferDeviceDesktop => '桌面端';
-
-  @override
-  String get transferDeviceMobileApp => '移动应用';
-
-  @override
-  String get transferDeviceThisDevice => '此设备';
-
-  @override
-  String transferExplanation(String currentDevice, String targetDevice) {
-    return '将所有食谱、食谱书和餐食计划从$currentDevice移至$targetDevice。这是一次性复制，不是同步。';
-  }
-
-  @override
   String transferImportedSuccess(int count) {
     return '$count个项目导入成功。';
   }
@@ -7667,67 +5036,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferOr => '或';
 
   @override
-  String transferReceiveOn(String device) {
-    return '在$device上接收';
-  }
-
-  @override
-  String transferSendFrom(String device) {
-    return '从$device发送';
-  }
-
-  @override
-  String transferSendSubtitle(String device) {
-    return '生成一个代码给你的$device接收';
-  }
-
-  @override
   String get importGuidesTitle => '导入指南';
 
   @override
   String get importGuidesOpenInBrowser => '在浏览器中打开指南';
 
   @override
-  String get importGuideHeroTitle => '从任何地方导入你的食谱';
-
-  @override
-  String get importGuideHeroSubtitle => '点击下方任意指南查看带截图的分步说明。';
-
-  @override
-  String get importGuideQuickTipLabel => '快速提示';
-
-  @override
-  String get importGuideQuickTipText => '最快的方法？复制任何食谱链接并分享到 Recipe Spellbook。几乎任何应用都适用。';
-
-  @override
-  String get importGuideWebButton => '网页';
-
-  @override
   String get importGuideFollowInBrowser => '在浏览器中跟随操作';
-
-  @override
-  String get importGuideTagPopular => '热门';
-
-  @override
-  String get importGuideTagEasiest => '最简单';
-
-  @override
-  String get importGuideDifficultyEasy => '简单';
-
-  @override
-  String get importGuideDifficultyMedium => '中等';
-
-  @override
-  String get importGuideTime15Sec => '15秒';
-
-  @override
-  String get importGuideTime30Sec => '30秒';
-
-  @override
-  String get importGuideTime1Min => '1分钟';
-
-  @override
-  String get importGuideTime2To5Min => '2-5分钟';
 
   @override
   String importGuideStepsCount(int count) {
@@ -7735,31 +5050,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importGuideCategorySocial => '社交媒体';
-
-  @override
-  String get importGuideCategoryWebsites => '网站';
-
-  @override
-  String get importGuideCategoryPhotos => '照片和文件';
-
-  @override
   String get importGuideCategoryOtherApps => '其他食谱应用';
-
-  @override
-  String get importGuideCategoryAi => 'AI导入';
-
-  @override
-  String get importGuideTagNew => '新功能';
-
-  @override
-  String get importGuideScreenshotNeeded => '需要截图';
-
-  @override
-  String get importGuideGifNeeded => '需要GIF';
-
-  @override
-  String get importGuideVideoNeeded => '需要视频';
 
   @override
   String get importGuideInstagramTitle => 'Instagram';
@@ -7786,7 +5077,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideInstagramStep3Desc => '滑动应用行并点击Recipe Spellbook。如果看不到，点击\"更多\"在列表中找到它。';
 
   @override
-  String get importGuideInstagramStep3Tip => '在Android上，你也可以复制链接并在应用中粘贴。';
+  String get importGuideInstagramStep3Tip => '也可以复制链接，在应用中点按 + 并粘贴。';
 
   @override
   String get importGuideInstagramStep4Title => '查看提取的食谱';
@@ -7960,10 +5251,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuidePhotoStep1Tip => '最佳效果：使用良好光线，保持稳定，确保整个食谱在画面内。避免阴影。';
 
   @override
-  String get importGuidePhotoStep2Title => '点击+然后\"从照片\"';
+  String get importGuidePhotoStep2Title => '点按 +，然后选“扫描页面或照片”';
 
   @override
-  String get importGuidePhotoStep2Desc => '打开Recipe Spellbook，点击+，选择\"从照片\"。从相册选择照片或拍摄新照片。';
+  String get importGuidePhotoStep2Desc => '打开 Recipe Spellbook，点按 +，选择“扫描页面或照片”。';
 
   @override
   String get importGuidePhotoStep3Title => 'AI扫描文字';
@@ -7993,16 +5284,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuidePdfStep1Desc => '适用于下载的食谱PDF、电子食谱书、扫描文档或通过邮件分享的PDF。';
 
   @override
-  String get importGuidePdfStep2Title => '点击+然后\"从PDF\"';
+  String get importGuidePdfStep2Title => '点按 +，然后选“导入文件”';
 
   @override
-  String get importGuidePdfStep2Desc => '打开Recipe Spellbook，点击+，选择\"从PDF\"，然后选择你的文件。';
+  String get importGuidePdfStep2Desc => '打开 Recipe Spellbook，点按 +，选择“导入文件”。';
 
   @override
-  String get importGuidePdfStep3Title => '选择食谱页面';
+  String get importGuidePdfStep3Title => '选择食谱';
 
   @override
-  String get importGuidePdfStep3Desc => '如果PDF有多页，选择包含你要导入食谱的页面。';
+  String get importGuidePdfStep3Desc => 'PDF 中找到的所有食谱都会列出。取消勾选不需要的食谱。';
 
   @override
   String get importGuidePdfStep4Title => '查看并保存';
@@ -8023,19 +5314,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideTextStep1Desc => '从短信、邮件、笔记应用、WhatsApp或其他任何地方复制食谱文本。';
 
   @override
-  String get importGuideTextStep2Title => '点击+然后\"从文本\"';
+  String get importGuideTextStep2Title => '点按 +，然后选“粘贴食谱文本”';
 
   @override
-  String get importGuideTextStep2Desc => '打开Recipe Spellbook，点击+，选择\"从文本\"。';
+  String get importGuideTextStep2Desc => '打开 Recipe Spellbook，点按 +，选择“粘贴食谱文本”。';
 
   @override
   String get importGuideTextStep3Title => '粘贴你的食谱';
 
   @override
-  String get importGuideTextStep3Desc => '将复制的文本粘贴到文本框中。AI会自动分离标题、食材和步骤。';
+  String get importGuideTextStep3Desc => '将复制的文字粘贴到输入框。应用会将其分为标题、食材和步骤。';
 
   @override
-  String get importGuideTextStep3Tip => '即使是未格式化的文本也可以。AI 能智能解析食材用量和步骤说明。';
+  String get importGuideTextStep3Tip => '没有格式也可以。有“食材”“做法”等标题时会更准确。';
 
   @override
   String get importGuideTextStep4Title => '查看并保存';
@@ -8053,7 +5344,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideAiStep1Title => '打开AI导入';
 
   @override
-  String get importGuideAiStep1Desc => '前往首页，点击+添加食谱，选择导入，然后点击AI按钮。';
+  String get importGuideAiStep1Desc => '点按 + 添加食谱，然后选择“AI（ChatGPT、Claude等）”。';
 
   @override
   String get importGuideAiStep2Title => '复制提示词';
@@ -8083,7 +5374,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideOtherAppsTitle => '其他食谱应用';
 
   @override
-  String get importGuideOtherAppsSubtitle => 'Mealime、CopyMeThat、AnyList、Cookmate等';
+  String get importGuideOtherAppsSubtitle => '任何可以导出食谱的应用';
 
   @override
   String get importGuideOtherAppsStep1Title => '从你当前的应用导出';
@@ -8092,7 +5383,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideOtherAppsStep1Desc => '大多数食谱应用支持导出为JSON、HTML或文本。查看它们的设置 > 导出或备份部分。';
 
   @override
-  String get importGuideOtherAppsStep1Tip => '常见格式：JSON（最佳）、HTML、PDF或纯文本。JSON保留最多数据。';
+  String get importGuideOtherAppsStep1Tip => 'JSON 保留的信息最多。HTML、PDF、Word 和纯文本也可以。如果应用无法导出，请复制食谱文字并使用“粘贴食谱文本”。';
 
   @override
   String get importGuideOtherAppsStep2Title => '将文件传到你的设备';
@@ -8104,37 +5395,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideOtherAppsStep3Title => '通过设置导入';
 
   @override
-  String get importGuideOtherAppsStep3Desc => '在Recipe Spellbook中，前往设置 > 数据 > 导入，选择导出的文件。应用支持JSON、HTML和常见食谱格式。';
+  String get importGuideOtherAppsStep3Desc => '在 Recipe Spellbook 中点按 +，选择“导入文件”，然后选取导出的文件。';
 
   @override
   String get importGuideOtherAppsStep4Title => '检查你的食谱';
 
   @override
-  String get importGuideOtherAppsStep4Desc => '导入的食谱会出现在默认食谱书中。之后你可以将它们重新整理到不同的食谱书中。';
+  String get importGuideOtherAppsStep4Desc => '食谱会放入当前打开的食谱书，之后可以移到其他食谱书。';
 
   @override
   String get importGuideDeviceTransferTitle => '设备传输';
 
   @override
-  String get importGuideDeviceTransferSubtitle => '无需账户在手机之间移动食谱';
+  String get importGuideDeviceTransferSubtitle => '用代码将食谱复制到新设备';
 
   @override
   String get importGuideDeviceTransferStep1Title => '在旧设备上打开传输';
 
   @override
-  String get importGuideDeviceTransferStep1Desc => '在旧手机上，打开Recipe Spellbook并前往菜单 > 设备传输 > 发送。';
+  String get importGuideDeviceTransferStep1Desc => '在旧设备上登录，打开设置中的“传输数据”，选择“我的食谱在这台设备上”。';
 
   @override
   String get importGuideDeviceTransferStep2Title => '获取传输代码';
 
   @override
-  String get importGuideDeviceTransferStep2Desc => '会生成一个6位字符的代码。此代码在15分钟内有效。';
+  String get importGuideDeviceTransferStep2Desc => '会显示一个 6 位代码，15 分钟内有效。';
 
   @override
   String get importGuideDeviceTransferStep3Title => '在新设备上输入代码';
 
   @override
-  String get importGuideDeviceTransferStep3Desc => '在新手机上，安装Recipe Spellbook并前往菜单 > 设备传输 > 接收。输入代码。';
+  String get importGuideDeviceTransferStep3Desc => '在新设备上打开设置中的“传输数据”，选择“这是新设备”并输入代码。新设备无需账号。';
 
   @override
   String get importGuideDeviceTransferStep4Title => '食谱已传输！';
@@ -8147,12 +5438,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faqTitle => '常见问题';
-
-  @override
-  String get faqHeroTitle => '常见问题';
-
-  @override
-  String get faqHeroSubtitle => '查找常见功能的答案和分步指南。';
 
   @override
   String get faqHowToGuides => '操作指南';
@@ -8184,7 +5469,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faqAddHeadersStep2Title => '添加标题';
 
   @override
-  String get faqAddHeadersStep2Desc => '点击「添加标题」按钮来插入一个分区标题。';
+  String get faqAddHeadersStep2Desc => '点击食材下方的“小节”，或步骤下方的“添加小节”。';
 
   @override
   String get faqAddHeadersStep3Title => '打开标题菜单';
@@ -8196,10 +5481,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faqAddHeadersStep4Title => '重新排列标题';
 
   @override
-  String get faqAddHeadersStep4Desc => '点击排序顺序来重新排列。拖动≡图标来上下移动标题。';
-
-  @override
-  String get faqAddHeadersStep4Tip => '您可以通过长按左侧的≡（两条线）图标来拖动标题。';
+  String get faqAddHeadersStep4Desc => '拖动≡图标来上下移动标题。';
 
   @override
   String get faqAddHeadersStep5Title => '保存更改';
@@ -8413,14 +5695,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityDownloadTextOnlySubtitle => '更快下载，无图片';
 
   @override
-  String get communityTapToPreview => '点击食谱预览';
-
-  @override
-  String communityImageCountLabel(int count) {
-    return '$count 张图片';
-  }
-
-  @override
   String get communityYourRating => '你的评分：';
 
   @override
@@ -8448,18 +5722,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityNotes => '备注';
 
   @override
-  String get communityStatPrep => '准备';
-
-  @override
-  String get communityStatCook => '烹饪';
-
-  @override
-  String get communityStatTotal => '总计';
-
-  @override
-  String get communityStatServings => '份量';
-
-  @override
   String communityStepDuration(int minutes) {
     return '$minutes 分钟';
   }
@@ -8481,12 +5743,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get communityEditFailed => '更新发布失败';
-
-  @override
-  String get communityNoRatingsYet => '暂无评分';
-
-  @override
-  String get communityStatusPublished => '已发布';
 
   @override
   String get communityStatusUnderReview => '审核中';
@@ -8515,17 +5771,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityPublishDone => '已发布！';
 
   @override
-  String communityPublishImagesSkipped(int count) {
-    return '$count 张图片被跳过（被审核拒绝）';
-  }
-
-  @override
   String communityPublishRejected(int count) {
     return '$count 张被审核拒绝';
   }
-
-  @override
-  String get communityConfigurePublication => '配置发布';
 
   @override
   String get communityPublishTitle => '标题';
@@ -8549,32 +5797,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityPublishIncludeImagesSubtitle => '上传食谱图片。图片将进行安全检查。';
 
   @override
-  String get communityPublishSummary => '摘要';
-
-  @override
-  String communityPublishRecipesSummary(int count) {
-    return '$count 个食谱';
-  }
-
-  @override
-  String get communityPublishImagesWillUpload => '图片将被上传';
-
-  @override
-  String get communityPublishTextOnlyNoImages => '仅文字（无图片）';
-
-  @override
   String get communityPublishTryAgain => '重试';
 
   @override
   String communityPublishUploadInProgress(int current, int total) {
     return '发布中... ($current/$total 张图片)';
   }
-
-  @override
-  String get surpriseMeTitle => '给我惊喜！';
-
-  @override
-  String get surpriseMeSubtitle => '今天做什么菜？';
 
   @override
   String get hintNutritionCalculator => '你知道吗？点击营养图标即可自动计算任何食谱的营养价值。';
@@ -8757,37 +5985,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareShoppingList => '共享购物清单';
 
   @override
-  String get shareOneTimeLink => '一次性链接';
-
-  @override
-  String get shareOneTimeLinkSubtitle => '免费 • 24小时有效 • 仅查看/下载';
-
-  @override
   String get shareGenerateLink => '生成链接';
 
   @override
-  String get shareFamilyShare => '家庭共享';
-
-  @override
-  String get shareFamilySyncSubtitle => '实时同步，按成员设置权限';
-
-  @override
-  String get shareFamilyCreateJoin => '创建或加入家庭以共享';
-
-  @override
-  String get shareFamilyUpgradeMessage => '升级到Cloud Sync，与家人实时共享食谱本和清单。';
-
-  @override
   String get shareFamilySignIn => '登录以使用家庭共享';
-
-  @override
-  String get shareFamilySetupInSettings => '在设置 → 家庭共享中创建或加入家庭';
-
-  @override
-  String get shareSharedWith => '已共享给';
-
-  @override
-  String get shareRevoked => '共享已撤销';
 
   @override
   String get shareSignInRequired => '登录以创建共享链接';
@@ -8796,120 +5997,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareCreateFailed => '创建链接失败';
 
   @override
-  String get shareNoFamilyMembers => '没有其他家庭成员可共享';
-
-  @override
-  String get shareAddFamilyMembers => '添加家庭成员';
-
-  @override
-  String get shareWith => '共享给';
-
-  @override
-  String shareSharedWithMember(String name) {
-    return '已与$name共享';
-  }
-
-  @override
-  String get shareShareFailed => '共享失败';
-
-  @override
   String get shareLinkCopied => '链接已复制！';
-
-  @override
-  String shareLinkExpiresIn(int hours) {
-    return '$hours小时后过期';
-  }
-
-  @override
-  String get shareRevoke => '撤销';
 
   @override
   String get shareUpgrade => '升级';
 
   @override
-  String get sharePermReadOnly => '只读';
-
-  @override
-  String get sharePermAddOnly => '仅添加';
-
-  @override
-  String get sharePermFullEdit => '完全编辑';
-
-  @override
-  String get sharePermFullAccess => '完全访问';
-
-  @override
-  String get sharePermViewRecipes => '可查看食谱';
-
-  @override
-  String get sharePermAddRecipes => '可添加新食谱';
-
-  @override
-  String get sharePermEditRecipes => '可编辑任何食谱';
-
-  @override
-  String get sharePermViewItems => '可查看项目';
-
-  @override
-  String get sharePermAddItems => '可添加项目，编辑自己的';
-
-  @override
-  String get sharePermEditItems => '可编辑和删除项目';
-
-  @override
   String get shareUnknownMember => '未知';
-
-  @override
-  String get subscriptionTitle => '订阅';
-
-  @override
-  String get subscriptionUpgradeToPro => '升级到Pro';
-
-  @override
-  String get subscriptionUnlockFeatures => '解锁云同步、智能导入等功能。';
-
-  @override
-  String get subscriptionViewPlans => '查看方案';
-
-  @override
-  String get subscriptionRestored => '购买已成功恢复！';
-
-  @override
-  String get subscriptionNoPurchases => '未找到以前的购买记录。';
-
-  @override
-  String subscriptionRestoreFailed(String error) {
-    return '恢复失败：$error';
-  }
-
-  @override
-  String get subscriptionRestorePurchases => '恢复购买';
-
-  @override
-  String subscriptionCancelledUntil(String date) {
-    return '已取消：可使用至 $date';
-  }
-
-  @override
-  String get subscriptionRenews => '续订日期';
-
-  @override
-  String get subscriptionPlan => '方案';
-
-  @override
-  String get subscriptionLifetime => '终身：永不过期';
-
-  @override
-  String get subscriptionManage => '管理订阅';
-
-  @override
-  String get subscriptionUnknownDate => '未知';
-
-  @override
-  String get subscriptionUpgradeToUnlock => '升级到Pro以解锁';
-
-  @override
-  String get subscriptionProBadge => 'PRO';
 
   @override
   String get customThemeTitle => '自定义主题';
@@ -8961,12 +6055,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customThemeLivePreview => '实时预览';
 
   @override
-  String get settingsUserFallback => '用户';
-
-  @override
-  String get settingsManageSection => '管理';
-
-  @override
   String get settingsExportNone => '未选择';
 
   @override
@@ -8976,25 +6064,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSystemLanguage => '系统';
 
   @override
-  String get tierFamily => '家庭';
-
-  @override
-  String get tierCreator => '创作者';
-
-  @override
   String get tierFreeName => '免费';
 
   @override
   String get tierPremiumName => '高级版';
-
-  @override
-  String get tierCloudSyncName => 'Cloud Sync';
-
-  @override
-  String get tierCloudSyncFamilyName => 'Cloud Sync 家庭版';
-
-  @override
-  String get tierCreatorName => '创作者';
 
   @override
   String get nutritionEstimated => '估算值';
@@ -9032,18 +6105,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nutrientSugar => '糖';
 
   @override
-  String get appearanceCustomThemeRequiresPremium => '自定义主题需要高级版';
-
-  @override
   String get appearancePremiumBadge => '高级版';
 
   @override
   String get substitutionsAll => '全部';
-
-  @override
-  String substitutionsCount(int count, String category) {
-    return '$count种替代品 • $category';
-  }
 
   @override
   String get colorPickerTitle => '选择颜色';
@@ -9097,11 +6162,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagPickerExampleHint => '例如：约会之夜';
 
   @override
-  String drawerProTier(String tier) {
-    return 'Pro，$tier';
-  }
-
-  @override
   String get accountStoreFallback => '商店';
 
   @override
@@ -9111,22 +6171,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityUnpublishDialogMessage => '食谱书将从社区中移除，你的食谱不会受到影响。';
 
   @override
-  String get communityPublishAnotherCookbook => '+ 发布另一本食谱书';
-
-  @override
-  String get communityShareMoreWithCommunity => '与社区分享更多';
-
-  @override
   String get communityUploading => '上传中...';
-
-  @override
-  String get communityStatRecipes => '食谱';
-
-  @override
-  String get communityStatDownloads => '下载';
-
-  @override
-  String get communityStatRating => '评分';
 
   @override
   String get communityRemovedByModerator => '此食谱书已被管理员移除。';
@@ -9148,16 +6193,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get communityPublishToShare => '发布食谱书，与大家分享你的食谱吧！';
-
-  @override
-  String communityFromCookbook(String name) {
-    return '来自 $name';
-  }
-
-  @override
-  String communityIngredientsCount(int count) {
-    return '$count 种食材';
-  }
 
   @override
   String communitySaveRecipeTo(String title) {
@@ -9238,28 +6273,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityDeselectAllRecipes => '取消全选';
 
   @override
-  String communitySelectedOfTotal(int selected, int total) {
-    return '已选 $selected/$total';
-  }
-
-  @override
-  String communityDownloadRecipes(int count) {
-    return '下载 $count 个食谱';
-  }
-
-  @override
-  String get communityNotCurrentlyRated => '暂无评分';
-
-  @override
   String get communityCannotRateOwnCookbook => '不能给自己的食谱书评分';
-
-  @override
-  String get communitySelectIndividualRecipes => '选择单个食谱';
-
-  @override
-  String communityWithImages(String size) {
-    return '$size（含图片）';
-  }
 
   @override
   String get communitySaveRecipe => '保存食谱';
@@ -9279,18 +6293,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String communityFailedToSave(String error) {
-    return '保存失败：$error';
-  }
-
-  @override
-  String get communitySaveToMyCookbooks => '保存到我的食谱书';
-
-  @override
   String get communityViewCookbook => '查看食谱书';
-
-  @override
-  String get communityPublishInProgress => '正在发布，请先取消上传';
 
   @override
   String get communityUnknownError => '未知错误';
@@ -9302,15 +6305,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityCancelUpload => '取消上传';
 
   @override
-  String get communityCancelling => '正在取消...';
-
-  @override
   String get communityPublishingFailed => '发布失败';
-
-  @override
-  String communityTagsSummary(int count) {
-    return '$count 个标签';
-  }
 
   @override
   String get creatorNotFound => '未找到创作者';
@@ -9321,27 +6316,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get creatorStatRecipes => '食谱';
-
-  @override
-  String get creatorStatCookbooks => '食谱书';
-
-  @override
-  String get creatorStatDownloads => '下载';
-
-  @override
-  String get creatorStatAvgRating => '平均评分';
-
-  @override
-  String get creatorPublishedCookbooks => '已发布的食谱书';
-
-  @override
   String get creatorNoCookbooksYet => '还没有已发布的食谱书';
-
-  @override
-  String creatorRecipesCount(int count) {
-    return '$count 个食谱';
-  }
 
   @override
   String get follow => '关注';
@@ -9350,46 +6325,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get following => '关注中';
 
   @override
-  String get unfollow => '取消关注';
-
-  @override
   String get followers => '粉丝';
 
   @override
   String get followingLabel => '关注中';
-
-  @override
-  String get cannotFollowSelf => '不能关注自己';
-
-  @override
-  String get paywallUpgradeTitle => '升级 Recipe Spellbook';
-
-  @override
-  String get paywallSubtitle => '你的食谱，在每台设备上。\n永远。';
-
-  @override
-  String get paywallPremiumTitle => '高级版';
-
-  @override
-  String get paywallFamilyTitle => '家庭版';
-
-  @override
-  String get paywallPremiumFeature1 => '所有设备云同步';
-
-  @override
-  String get paywallPremiumFeature2 => '分步骤照片';
-
-  @override
-  String get paywallPremiumFeature3 => '自动备份';
-
-  @override
-  String get paywallFamilyFeature1 => '包含高级版全部功能';
-
-  @override
-  String get paywallFamilyFeature2 => '最多30位家庭成员同步';
-
-  @override
-  String get paywallFamilyFeature3 => '共享食谱书和购物清单';
 
   @override
   String paywallGetPlan(String planName, String planPrice) {
@@ -9397,46 +6336,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get paywallRestorePurchases => '恢复购买';
-
-  @override
   String get paywallCompleteYourPurchase => '完成购买';
 
   @override
-  String get paywallCompleteMessage => '完成购买后，点击下方的\'刷新\'来激活。';
-
-  @override
   String get paywallRefresh => '刷新';
-
-  @override
-  String get paywallYoureAllSet => '一切就绪！';
 
   @override
   String get paywallPurchaseNotDetected => '尚未检测到购买，请再刷新一次试试。';
 
   @override
   String get paywallWebComingSoon => '网页端购买即将上线';
-
-  @override
-  String get paywallWebMessage => '目前可在 Android 或 iOS 上升级，同步到所有设备。';
-
-  @override
-  String get paywallFreeLabel => '免费';
-
-  @override
-  String get paywallPremiumLabel => '高级版';
-
-  @override
-  String get paywallFamilyLabel => '家庭版';
-
-  @override
-  String get paywallUnlimitedRecipes => '无限食谱';
-
-  @override
-  String get paywallCloudSync => '云同步';
-
-  @override
-  String get paywallFamilySharing => '家庭共享';
 
   @override
   String get adminModerationPanel => '审核面板';
@@ -9532,33 +6441,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountFailedToUploadImage => '上传图片失败';
 
   @override
-  String get accountDisplayNameHint => '显示名称';
-
-  @override
-  String get menuDrawerYourStuff => '我的内容';
-
-  @override
-  String get menuDrawerOrganize => '整理你的食谱收藏';
-
-  @override
-  String get menuDrawerImportSubtitle => '从任意 URL、照片或文件导入';
-
-  @override
-  String get menuDrawerTransferSubtitle => '在设备之间转移食谱';
-
-  @override
-  String get menuDrawerApp => '应用';
-
-  @override
-  String get menuDrawerSettingsSubtitle => '主题、语言和偏好设置';
-
-  @override
-  String get moreAddRecipes => '添加食谱';
-
-  @override
-  String get moreSharing => '共享与家庭';
-
-  @override
   String get moreScanProduct => '扫描商品条形码';
 
   @override
@@ -9570,35 +6452,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String menuDrawerCouldNotOpenLink(String error) {
-    return '无法打开链接：$error';
-  }
-
-  @override
   String get menuDrawerCouldNotOpenEmail => '无法打开邮件客户端';
-
-  @override
-  String menuDrawerCouldNotOpenEmailError(String error) {
-    return '无法打开邮件：$error';
-  }
 
   @override
   String get menuDrawerGuest => '游客';
 
   @override
-  String get menuDrawerCommunity => '社区';
-
-  @override
-  String get menuDrawerPublishToBuildStats => '发布食谱书，开始积累你的统计数据';
-
-  @override
-  String get menuDrawerRecipesUploaded => '已上传\n食谱';
-
-  @override
   String get menuDrawerDownloads => '下载';
-
-  @override
-  String get menuDrawerRating => '评分';
 
   @override
   String get recipeListCopyToCookbook => '复制到食谱书';
@@ -9617,52 +6477,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recipeListCreateAnotherFirst => '请先创建另一本食谱书';
-
-  @override
-  String get recipeListSortNewest => '最新';
-
-  @override
-  String get recipeListSortOldest => '最早';
-
-  @override
-  String get recipeListSortRating => '评分';
-
-  @override
-  String get recipeListSortQuickest => '最快';
-
-  @override
-  String get recipeListSizeSmall => '小';
-
-  @override
-  String get recipeListSizeMedium => '中';
-
-  @override
-  String get recipeListSizeLarge => '大';
-
-  @override
   String get recipeListPinned => '已置顶';
-
-  @override
-  String get recipeListDeselectAll => '取消全选';
-
-  @override
-  String get recipeListSelectAll => '全选';
-
-  @override
-  String get plannerPreviousWeek => '上一周';
 
   @override
   String get plannerNextWeek => '下一周';
 
   @override
   String get plannerMoreOptions => '更多选项';
-
-  @override
-  String get homeScreenSwitchCookbook => '切换食谱书';
-
-  @override
-  String get homeScreenNewCookbook => '新建食谱书';
 
   @override
   String get shareViewerSharedRecipe => '共享食谱';
@@ -9681,31 +6502,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importIssues => '导入问题';
-
-  @override
-  String trashPermanentlyDeleteConfirm(int count) {
-    return '永久删除 $count 个食谱？此操作无法撤销。';
-  }
-
-  @override
-  String trashDeletingRecipes(int count) {
-    return '正在删除 $count 个食谱...';
-  }
-
-  @override
   String get trashDeletingAllRecipes => '正在删除食谱...';
 
   @override
-  String cookbooksError(String error) {
-    return '错误：$error';
-  }
-
-  @override
   String get cookbooksShareFromApp => '来自 Recipe Spellbook 的分享';
-
-  @override
-  String get cookbooksPublishFailed => '发布失败';
 
   @override
   String get displayName => '显示名称';
@@ -9729,40 +6529,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communitySection => '社区';
 
   @override
-  String get subscriptionSection => '订阅';
-
-  @override
   String get integrationsSection => '集成';
-
-  @override
-  String get dangerZoneSection => '危险操作';
-
-  @override
-  String get unlockPremium => '解锁高级版';
-
-  @override
-  String get oneTimePurchaseDesc => '一次性购买，永久拥有，无订阅';
-
-  @override
-  String get viewPlansPrice => '查看方案：\$6.99';
-
-  @override
-  String get premiumActive => '高级版：已激活';
-
-  @override
-  String get familyActive => '家庭版：已激活';
 
   @override
   String get cloudSyncEnabled => '云同步已启用';
 
   @override
   String get sharedWithMembers => '最多与30名成员共享';
-
-  @override
-  String get yourForever => '永久拥有';
-
-  @override
-  String get publishCookbookToStart => '发布食谱书，开始积累你的统计数据';
 
   @override
   String get removePhoto => '移除照片';
@@ -9777,7 +6550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAccountWarning => '以下内容将被删除：\n· 所有保存的食谱\n· 所有食谱书\n· 社区发布内容\n· 所有账号数据\n\n此操作无法撤销。';
 
   @override
-  String get typeDeleteToConfirmAccount => '输入 DELETE 以确认：';
+  String get typeDeleteToConfirmAccount => '输入 删除 以确认：';
 
   @override
   String get deleteForever => '永久删除';
@@ -9809,9 +6582,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportOther => '其他';
 
   @override
-  String get submitReport => '提交举报';
-
-  @override
   String get reportSubmitted => '感谢你的举报，我们会尽快审核。';
 
   @override
@@ -9824,13 +6594,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pendingAccountReports => '账号举报';
 
   @override
-  String get accountReportsResolved => '账号举报已处理';
-
-  @override
   String get accountReportDismissed => '账号举报已驳回';
-
-  @override
-  String get communityTrending => '热门';
 
   @override
   String get communitySearchTags => '搜索标签...';
@@ -9839,9 +6603,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String communityNoTagsFound(String query) {
     return '未找到\"$query\"相关标签';
   }
-
-  @override
-  String get communityConfirm => '确认';
 
   @override
   String get cravingCardTitle => '想吃什么？';
@@ -10072,16 +6833,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallPlanPremium => '高级版';
 
   @override
-  String get paywallPricePremium => '\$6.99';
-
-  @override
-  String get paywallSublinePremium => '一次性，永久拥有';
-
-  @override
   String get paywallFeatureCloudSync => '跨设备云同步';
-
-  @override
-  String get paywallFeatureStepPhotos => '分步骤照片';
 
   @override
   String get paywallFeatureAutoBackups => '自动备份';
@@ -10090,22 +6842,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallPlanFamily => '家庭版';
 
   @override
-  String get paywallSublineFamily => '一次性，与30人共享';
-
-  @override
-  String get paywallFeatureEverythingPremium => '包含高级版全部功能';
-
-  @override
   String get paywallFeatureFamilySync => '最多30位家庭成员同步';
-
-  @override
-  String get paywallFeatureSharedCookbooks => '共享食谱书和购物清单';
-
-  @override
-  String get paywallPriceAnchor => '大多数食谱应用每月收费 \$5-10。这个不一样。';
-
-  @override
-  String get paywallTrustLine => '一次付款，永久拥有。';
 
   @override
   String get paywallPrivacyPolicy => '隐私政策';
@@ -10121,18 +6858,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paywallWebComingSoonDesc => '网页端应用内购买即将推出，请先使用移动端应用订阅。';
-
-  @override
-  String get paywallCompareFree => '免费';
-
-  @override
-  String get paywallCompareUnlimitedRecipes => '无限食谱';
-
-  @override
-  String get paywallCompareCloudSync => '云同步';
-
-  @override
-  String get paywallCompareFamilySharing => '家庭共享';
 
   @override
   String linkCurrentlyLinked(int count) {
@@ -10174,9 +6899,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bulkMoveLabel => '移动';
-
-  @override
-  String get bulkPinned => '已置顶';
 
   @override
   String get recipeListCreateCookbookFirst => '请先创建另一本食谱书';
@@ -10256,9 +6978,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareViewerExpiredLabel => '已过期';
-
-  @override
-  String get shareViewerFailed => '加载共享食谱失败';
 
   @override
   String get shareViewerNoConnection => '无网络连接';
@@ -10388,12 +7107,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get communityDownload => '下载';
 
   @override
-  String get exportFullZip => '完整备份 (ZIP)';
-
-  @override
-  String get exportFullZipSubtitle => '所有数据 + 图片打包为便携归档';
-
-  @override
   String get importFromFileSubtitle => '支持 .json 和 .zip 备份文件';
 
   @override
@@ -10421,16 +7134,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportJsonCustom => '自定义 JSON 导出';
 
   @override
-  String get editAsText => '按文本编辑';
-
-  @override
   String get editAsList => '按列表编辑';
 
   @override
   String get stepsBulkEditHint => '每个步骤之间用空行分隔';
-
-  @override
-  String get stepsBulkEditImagesWarning => '如果更改步骤数量，部分步骤图片可能会丢失。';
 
   @override
   String get publishToCommunity => '发布到社区';
@@ -10439,19 +7146,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get publishSingleRecipeTitle => '发布食谱';
 
   @override
-  String get publishSingleRecipeBody => '将此食谱分享到社区动态。更新不会自动同步，需要重新发布才能推送更改。';
-
-  @override
-  String get publishSingleRecipeAction => '发布';
-
-  @override
-  String get publishSingleRecipeSuccess => '已发布！';
-
-  @override
   String get creatorsYouFollow => '你关注的创作者';
-
-  @override
-  String get noCreatorsYouFollow => '关注创作者，即可在此查看他们的最新发布。';
 
   @override
   String get shoppingAlsoAddToMealPlan => '同时加入膳食计划';
@@ -10561,13 +7256,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get publicationUnpublished => '已取消发布';
-
-  @override
   String get cookModeVoiceTitle => '语音控制';
-
-  @override
-  String get cookModeVoiceListening => '正在聆听… 说 “next”、“back”、“pause” 或 “set timer”';
 
   @override
   String get cookModeVoiceUnavailable => '此设备不支持语音控制';
@@ -10642,12 +7331,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get communitySearchYourRecipes => '搜索你的食谱…';
-
-  @override
-  String get chartCompactDonut => '紧凑';
-
-  @override
-  String get nutritionPaletteTitle => '配色方案';
 
   @override
   String get paletteClassic => '经典';
@@ -10793,9 +7476,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareViewerJoinFailed => '无法加入，请重试。';
 
   @override
-  String get familyJoinWithCodeOrLink => '使用代码或链接加入';
-
-  @override
   String get familySignInToUse => '登录后即可创建或加入家庭。';
 
   @override
@@ -10878,9 +7558,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get familyErrorAlreadyInFamily => '你已在一个家庭中。请先离开，再加入其他家庭。';
-
-  @override
-  String get familyErrorInvalidCode => '该邀请码无效。请检查邀请码，或索取新链接。';
 
   @override
   String get familyJoinScreenTitle => '家庭邀请';
@@ -11071,21 +7748,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addRecipeSheetTitle => '添加食谱';
 
   @override
-  String get addRecipeSheetSubtitle => '粘贴来自 Instagram、TikTok、网站等任何地方的链接。';
-
-  @override
-  String addRecipeSheetPlatformLink(String platform) {
-    return '$platform 链接';
-  }
-
-  @override
   String get addRecipeSheetLinkHint => '粘贴食谱链接…';
 
   @override
   String get addRecipeSheetPasteFromClipboard => '从剪贴板粘贴链接';
-
-  @override
-  String get addRecipeSheetImportFromLink => '从链接导入食谱';
 
   @override
   String addRecipeSheetImportFrom(String platform) {
@@ -11096,25 +7762,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addRecipeSheetImportRecipe => '导入食谱';
 
   @override
-  String get addRecipeSheetOtherWay => '或用其他方式';
-
-  @override
-  String get addRecipeSheetPhoto => '照片';
-
-  @override
-  String get addRecipeSheetPasteText => '粘贴文本';
-
-  @override
-  String get addRecipeSheetAi => 'AI';
-
-  @override
-  String get addRecipeSheetScan => '扫描';
-
-  @override
   String get addRecipeSheetHowToImport => '导入方法';
-
-  @override
-  String get addRecipeSheetTypeItIn => '手动输入';
 
   @override
   String addRecipeSheetGrabbing(String platform) {
@@ -11160,9 +7808,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String addRecipeAddToShoppingFailed(String error) {
     return '无法添加到购物清单：$error';
   }
-
-  @override
-  String get paywallHeadline => '与家人同步\n食谱、食谱书等更多内容';
 
   @override
   String get recipeEnhanceWithAi => '用 AI 优化';
@@ -11238,9 +7883,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get familySheetSendCopy => '发送副本';
-
-  @override
-  String get familySheetSendCopySubtitle => '对方可导入的一次性快照（24 小时后过期）';
 
   @override
   String get familySheetInviteCopied => '邀请链接已复制，可以发给任何人。';
@@ -11572,18 +8214,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authSignedOut => '已退出登录';
 
   @override
-  String get accountStatFollowers => '粉丝';
-
-  @override
-  String get accountStatFollowing => '关注';
-
-  @override
   String get settingsSwitchedToImported => '已切换到导入的食谱书';
 
   @override
-  String resetFailedNothingDeleted(String error) {
-    return '重置失败，未删除任何数据。（$error）';
-  }
+  String get resetFailedNothingDeleted => '重置失败，未删除任何数据。';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -11993,19 +8627,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pantryCookMissingLabel => '缺少：';
-
-  @override
-  String pantryCookHaveIt(String item) {
-    return '有$item吗？点按即可加入储藏室';
-  }
-
-  @override
-  String pantryCookMoreMissing(int count) {
-    return '还有 $count 样';
-  }
-
-  @override
   String get pantryCookAddMissing => '添加缺少的';
 
   @override
@@ -12291,12 +8912,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pantryMoveToNow => '移到现有食材';
 
   @override
-  String get moreKitchen => '厨房';
-
-  @override
-  String get moreMyPantrySubtitle => '现有食材和常备食材';
-
-  @override
   String get faqPantryTitle => '如何使用储藏室';
 
   @override
@@ -12382,9 +8997,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guidesTipTitle => '第一次使用？';
 
   @override
-  String get guidesTipBody => '带图片的简短指南，介绍每项功能怎么用。';
-
-  @override
   String get guidesTipOpen => '查看指南';
 
   @override
@@ -12454,7 +9066,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faqCommStep2Title => '下载一本食谱书';
 
   @override
-  String get faqCommStep2Desc => '打开一本食谱书，点“下载全部食谱”。只想要其中几道就点“选择单个食谱”。';
+  String get faqCommStep2Desc => '打开一本食谱书，用底部的按钮保存全部食谱。只想要其中几道就点“选择部分”。';
 
   @override
   String get faqCommStep2Tip => '作者改进了你下载过的食谱书时，应用会提供新版本，并保留你自己的修改。';
@@ -12485,12 +9097,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bulkNutritionAllCookbooks => '你的所有食谱书';
-
-  @override
-  String get bulkNutritionLibraryTitle => '计算所有食谱的营养素';
-
-  @override
-  String get bulkNutritionLibrarySubtitle => '为你所有食谱书中的食谱补全营养信息';
 
   @override
   String bulkNutritionMissing(int count) {
@@ -12644,11 +9250,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String pantryCookLineFrom(String ingredient, String items) {
-    return '$ingredient：$items';
-  }
-
-  @override
   String get cookingStopTimer => '停止计时器';
 
   @override
@@ -12744,7 +9345,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileImportNotText => '此文件已损坏或不是文本文件。';
 
   @override
-  String get fileImportRichText => '不支持富文本文件。请将食谱另存为纯文本后重试。';
+  String get fileImportRichText => '此文档中没有文字。请将食谱另存为纯文本后重试。';
 
   @override
   String get fileImportUnknownXml => '此 XML 文件不是本应用可读取的食谱导出文件。';
@@ -12857,9 +9458,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get barcodeRecordIncomplete => '此记录似乎不完整。部分信息可能缺失或已过时。';
 
   @override
-  String get importGuidePopularTag => '热门';
-
-  @override
   String get importGuideOpenInApp => '在 Recipe Spellbook 中打开';
 
   @override
@@ -12885,7 +9483,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String importGuidePickFile(String file) {
-    return '打开 Recipe Spellbook，点按 +，选择“文件”，然后选择 $file 文件。';
+    return '打开 Recipe Spellbook，点按 +，选择“导入文件”，然后选取 $file 文件。';
   }
 
   @override
@@ -12953,7 +9551,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideRecipeKeeperStep2Tip => '建议导出为 ZIP。它包含你所有的食谱照片。';
 
   @override
-  String get importGuideRecipeKeeperStep3 => '打开 Recipe Spellbook，点按 +，选择“文件”，然后选择导出的 ZIP 或 HTML 文件。';
+  String get importGuideRecipeKeeperStep3 => '打开 Recipe Spellbook，点按 +，选择“导入文件”，然后选取 ZIP / HTML 文件。';
 
   @override
   String get importGuideRecipeKeeperStep4 => '所有食谱都会被自动识别。检查后连同照片一起导入。';
@@ -13332,9 +9930,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHomeScreenSubtitle => '选择首页显示的内容';
 
   @override
-  String get homeSettingsIntro => '关闭不用的部分，让首页更整洁。问候语、搜索栏和添加按钮始终保留。';
-
-  @override
   String get homeSettingsGroupPlanning => '计划';
 
   @override
@@ -13344,58 +9939,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSectionLibraryChips => '资料库快捷方式';
 
   @override
-  String get homeSectionLibraryChipsDesc => '搜索栏下方的所有食谱、收藏和食谱书';
-
-  @override
-  String get homeSectionNextSevenDaysDesc => '未来一周计划的餐食';
-
-  @override
   String get homeSectionShoppingList => '购物清单';
-
-  @override
-  String get homeSectionShoppingListDesc => '还有多少东西要买';
-
-  @override
-  String get homeSectionWhatCanIMakeDesc => '储藏室能做多少道食谱';
-
-  @override
-  String get homeSectionDinnerDesc => '几个晚餐建议，各附理由';
-
-  @override
-  String get homeSectionJumpBackInDesc => '今日餐食、置顶和最近浏览的食谱';
-
-  @override
-  String get homeSectionFavoritesDesc => '一排显示你收藏的食谱';
 
   @override
   String get homeSectionBrowse => '菜品类型和类别';
 
   @override
-  String get homeSectionBrowseDesc => '按菜品类型和类别浏览食谱书';
-
-  @override
-  String get homeSectionCookbooksDesc => '你的食谱书架，点一下即可切换';
-
-  @override
-  String get homeSectionCravingDesc => '按你的心情推荐食谱';
-
-  @override
   String get homeSectionGuides => '指南提示';
-
-  @override
-  String get homeSectionGuidesDesc => '第一次使用？显示使用指南的卡片，直到你关闭它';
 
   @override
   String get homeSectionBackup => '备份提醒';
 
   @override
-  String get homeSectionBackupDesc => '云同步关闭且食谱没有备份时的提醒';
-
-  @override
   String get homeSectionCookbookUpdates => '食谱书更新';
-
-  @override
-  String get homeSectionCookbookUpdatesDesc => '来自社区的食谱书有更新时的通知';
 
   @override
   String get homeJumpBackInMeals => '今天计划的餐食';
@@ -13565,7 +10121,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String saveTranslationConfirmMessage(String language) {
-    return '这将用$language翻译替换食谱库中的原始食谱文本。';
+    return '食谱库中的食谱将变为$language译文。原文会保留，你可以随时恢复。';
   }
 
   @override
@@ -13662,20 +10218,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String countFollowers(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 位粉丝',
+      other: '$countString 位粉丝',
     );
     return '$_temp0';
   }
 
   @override
   String communityRatedBy(String rating, int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 人评分，平均 $rating',
+      other: '$countString 人评分，平均 $rating',
     );
     return '$_temp0';
   }
@@ -13687,10 +10249,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String communityPublishedTotal(int count, String saves) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已发布 $count 个，共 $saves',
+      other: '已发布 $countString 个，共 $saves',
     );
     return '$_temp0';
   }
@@ -13986,4 +10551,1183 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLightOrDark => '浅色或深色';
+
+  @override
+  String get recipeTitleMissing => '请先填写食谱标题';
+
+  @override
+  String get servingsFewer => '减少份量';
+
+  @override
+  String get servingsMore => '增加份量';
+
+  @override
+  String cookLogSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '做过$count次，最近一次是$date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookLogTitle => '烹饪记录';
+
+  @override
+  String get cookLogNote => '备注（可选）';
+
+  @override
+  String get cookLogNoteHint => '下次少放点盐';
+
+  @override
+  String get cookLogFinished => '请享用';
+
+  @override
+  String get cookLogFinishedBody => '已加入烹饪记录。有什么下次要记住的吗？';
+
+  @override
+  String get cookLogAdded => '已加入烹饪记录';
+
+  @override
+  String get cookLogDeleteConfirm => '要删除这条烹饪记录吗？';
+
+  @override
+  String cookLogDate(String date) {
+    return '烹饪日期：$date';
+  }
+
+  @override
+  String get morePhotosTitle => '更多照片';
+
+  @override
+  String morePhotosCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String photoPosition(int current, int total) {
+    return '第 $current 张，共 $total 张';
+  }
+
+  @override
+  String get videoLinkLabel => '视频链接';
+
+  @override
+  String get videoLinkInvalid => '这不是网页链接';
+
+  @override
+  String videoWatch(String site) {
+    return '在 $site 观看视频';
+  }
+
+  @override
+  String get videoOpenFailed => '无法打开视频';
+
+  @override
+  String get cookingReturn => '返回烹饪';
+
+  @override
+  String cookingSwitchTo(String recipe) {
+    return '切换到$recipe';
+  }
+
+  @override
+  String get exactAlarmTitle => '让计时器准时响起';
+
+  @override
+  String get exactAlarmBody => '手机休眠时，Android 可能会将计时器推迟几分钟。请在下一个屏幕上允许 Recipe Spellbook 使用闹钟和提醒，以便准时通知你。';
+
+  @override
+  String get exactAlarmAllow => '打开设置';
+
+  @override
+  String get cookModeVoiceHint => '正在聆听。请说“下一步”“返回”“停止”或“计时5分钟”';
+
+  @override
+  String get communitySignInToBlock => '登录后才能屏蔽他人';
+
+  @override
+  String get communityBlock => '屏蔽';
+
+  @override
+  String communityBlockPerson(String name) {
+    return '屏蔽 $name';
+  }
+
+  @override
+  String communityBlockTitle(String name) {
+    return '要屏蔽 $name 吗？';
+  }
+
+  @override
+  String get communityBlockBody => '对方的食谱书和食谱将从你的社区中消失，你们也不再互相关注。已保存的食谱会留在你的食谱库中。你可以随时在账户中取消屏蔽。';
+
+  @override
+  String communityBlocked(String name) {
+    return '已屏蔽 $name';
+  }
+
+  @override
+  String communityBlockedHereOnly(String name) {
+    return '已在此设备上隐藏 $name。暂时无法保存到你的账户，因此你的其他设备可能仍会显示对方分享的内容。';
+  }
+
+  @override
+  String get communityUnblock => '取消屏蔽';
+
+  @override
+  String communityUnblocked(String name) {
+    return '已取消屏蔽 $name';
+  }
+
+  @override
+  String get communityUnblockFailed => '无法取消屏蔽。请检查网络连接后重试。';
+
+  @override
+  String communityYouBlocked(String name) {
+    return '你已屏蔽 $name';
+  }
+
+  @override
+  String get communityYouBlockedBody => '取消屏蔽后即可再次看到对方分享的内容。';
+
+  @override
+  String get communityReportRecipeTitle => '举报此食谱';
+
+  @override
+  String get communityReportSentTitle => '举报已发送';
+
+  @override
+  String communityReportSentBody(String name) {
+    return '谢谢，我们会尽快查看。你也可以屏蔽 $name，这样就不会再看到对方分享的内容。';
+  }
+
+  @override
+  String get communityReportNote => '备注（可选）';
+
+  @override
+  String get communityReportNoteHint => '告诉我们哪里有问题，以便更快找到。';
+
+  @override
+  String get communityReportSend => '发送举报';
+
+  @override
+  String get blockedPeople => '已屏蔽的人';
+
+  @override
+  String get blockedPeopleIntro => '你不会看到这些人在社区中分享的内容。';
+
+  @override
+  String get blockedPeopleEmpty => '你还没有屏蔽任何人。可以在对方的主页，或在其社区分享内容的菜单中屏蔽。';
+
+  @override
+  String get blockedOnThisDevice => '目前仅在此设备上';
+
+  @override
+  String get adminOpenAndReview => '打开并查看';
+
+  @override
+  String get adminBan => '封禁';
+
+  @override
+  String get adminWarn => '警告';
+
+  @override
+  String adminBanTitle(String name) {
+    return '要封禁 $name 吗？';
+  }
+
+  @override
+  String get adminBanBody => '对方将在所有设备上退出登录且无法再次登录，其发布的内容会在社区中隐藏。你可以在“已处理的账户举报”中撤销。';
+
+  @override
+  String adminWarnTitle(String name) {
+    return '要警告 $name 吗？';
+  }
+
+  @override
+  String get adminWarnBody => '举报将以记录警告的方式结束。对方的账户和已发布内容保持不变。';
+
+  @override
+  String adminBanned(String name) {
+    return '已封禁 $name';
+  }
+
+  @override
+  String adminWarned(String name) {
+    return '已记录对 $name 的警告';
+  }
+
+  @override
+  String get adminUnban => '解除封禁';
+
+  @override
+  String adminUnbanned(String name) {
+    return '$name 可以重新登录了';
+  }
+
+  @override
+  String get adminUnbanFailed => '无法解除封禁。服务器可能尚不支持此操作。';
+
+  @override
+  String get adminHandledReports => '已处理的账户举报';
+
+  @override
+  String adminRemoveTitle(String title) {
+    return '要移除“$title”吗？';
+  }
+
+  @override
+  String get adminRemoveBody => '它将对所有人从社区中消失。他人已保存的副本不受影响。';
+
+  @override
+  String adminApprovedItem(String title) {
+    return '“$title”已发布';
+  }
+
+  @override
+  String adminRemovedItem(String title) {
+    return '已移除“$title”';
+  }
+
+  @override
+  String get adminLoadPartFailed => '部分内容无法加载。请刷新重试。';
+
+  @override
+  String get adminReasonNone => '未说明原因';
+
+  @override
+  String get adminReasonBadText => '可能包含不允许的词语';
+
+  @override
+  String get adminReasonUserReport => '有人举报';
+
+  @override
+  String get adminReasonUnscanned => '照片未经自动检查。请先查看再做决定。';
+
+  @override
+  String get communityUpdateUnderReview => '已保存。你的更改正在审核，通过后即会显示。';
+
+  @override
+  String publicationsUpdateAllUnderReview(int count, String titles) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个正在审核：$titles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLiveExplained => '加入的人会实时看到你的更改。链接在你关闭之前一直有效。';
+
+  @override
+  String get shareCopyExplained => '当前内容的副本。任何拿到链接的人都可以在 24 小时内打开并保存。之后的更改不会包含在内。';
+
+  @override
+  String get shareNotesHint => '关闭时，你的笔记不会分享。你的评分永远不会分享。';
+
+  @override
+  String get shareTurnOff => '关闭';
+
+  @override
+  String get shareLiveLinkOff => '链接已关闭。已加入的人不受影响。';
+
+  @override
+  String get shareCopyLinkOff => '链接已失效';
+
+  @override
+  String get shareTurnOffFailed => '无法关闭链接，它仍然有效。请检查网络连接后重试。';
+
+  @override
+  String get shareStop => '停止分享';
+
+  @override
+  String shareStopTitle(String name) {
+    return '要停止分享“$name”吗？';
+  }
+
+  @override
+  String get shareStopBody => '邀请链接将失效，其他人都会失去访问权限。你自己的设备上不会删除任何内容。';
+
+  @override
+  String get shareStopFailed => '未能完全停止分享，可能仍有人可以访问。请检查网络连接后重试。';
+
+  @override
+  String shareRemovePersonTitle(String name) {
+    return '要移除 $name 吗？';
+  }
+
+  @override
+  String get shareRemovePersonBody => '对方将失去访问权限。邀请链接也会失效，以免对方再次加入。要邀请其他人，请创建新链接。';
+
+  @override
+  String sharePersonRemoved(String name) {
+    return '$name 已无法访问';
+  }
+
+  @override
+  String get shareRemoveFailed => '未能完全移除对方。请检查网络连接后重试。';
+
+  @override
+  String get sharePermissionFailed => '无法更改权限。请重试。';
+
+  @override
+  String get shareLoadFailed => '无法加载谁有访问权限。请检查网络连接。';
+
+  @override
+  String shareHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还可使用 $countString 小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myShareLinks => '我分享的链接';
+
+  @override
+  String get myShareLinksEmpty => '目前没有有效的链接。你分享的链接会显示在这里，方便你关闭。';
+
+  @override
+  String get myShareLinksLive => '实时链接';
+
+  @override
+  String get myShareLinksCopies => '一次性链接';
+
+  @override
+  String get familyLoadFailed => '无法加载你的家庭。请检查网络连接后重试。';
+
+  @override
+  String get familyActionFailed => '操作未成功，没有任何更改。请检查网络连接后重试。';
+
+  @override
+  String familyRemoveEnds(String name) {
+    return '$name 将失去家庭共享的食谱书和清单，家人也会失去对方共享的内容。对方还会退出家庭储藏室。家庭代码会更改，重新加入需要新的邀请。';
+  }
+
+  @override
+  String get familyLeaveEnds => '你将失去家庭与你共享的食谱书和清单，家人也会失去你共享的内容。你还会退出家庭储藏室。你自己的食谱会保留。重新加入需要邀请。';
+
+  @override
+  String get familyDeleteEnds => '所有成员都会被移除。你们互相共享的食谱书、清单和家庭储藏室将不再共享，家庭代码也会失效。每个人保留自己的食谱。此操作无法撤销。';
+
+  @override
+  String get premiumGet => '获取高级版';
+
+  @override
+  String get priceBeforePay => '付款前会显示价格。';
+
+  @override
+  String get priceLoadAgain => '重新加载价格';
+
+  @override
+  String get purchaseNotAllowed => '此设备或商店账户已关闭购买功能。请检查商店设置。';
+
+  @override
+  String get purchaseUnavailable => '商店目前无法出售高级版。请稍后再试。';
+
+  @override
+  String get purchaseOtherAccount => '此购买属于另一个 Recipe Spellbook 账户。请登录该账户使用。';
+
+  @override
+  String get purchaseBusy => '另一笔购买仍在进行中。请稍等。';
+
+  @override
+  String get purchaseDidNotGoThrough => '购买未完成。请稍后重试。';
+
+  @override
+  String get filterWithIngredients => '含有这些食材';
+
+  @override
+  String get filterWithoutIngredients => '不含这些食材';
+
+  @override
+  String get filterAddIngredient => '添加食材';
+
+  @override
+  String get filterMaxTime => '最长用时';
+
+  @override
+  String get filterMinRating => '最低评分';
+
+  @override
+  String filterStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 星及以上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterFavoritesOnly => '仅收藏';
+
+  @override
+  String get filterAllergyFree => '不含我的过敏原';
+
+  @override
+  String get filterSaved => '已保存的筛选';
+
+  @override
+  String get filterSave => '保存此筛选';
+
+  @override
+  String get filterName => '筛选名称';
+
+  @override
+  String filterDeleted(String name) {
+    return '已删除“$name”';
+  }
+
+  @override
+  String get plannerCopyDay => '复制这一天';
+
+  @override
+  String get plannerCopyWeek => '复制这一周';
+
+  @override
+  String get plannerCopyTo => '复制到';
+
+  @override
+  String get plannerCopyWeekTo => '选择目标周中的任意一天';
+
+  @override
+  String plannerMealsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 餐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerMealsAlreadyThere => '这些餐食在那里已有计划';
+
+  @override
+  String get plannerSaveMenu => '将本周保存为菜单';
+
+  @override
+  String get plannerMenus => '我的菜单';
+
+  @override
+  String get plannerMenusEmpty => '还没有菜单。保存喜欢的一周，随时可以再次使用。';
+
+  @override
+  String get plannerMenuName => '菜单名称';
+
+  @override
+  String plannerMenuSaved(String name) {
+    return '已将“$name”保存到菜单';
+  }
+
+  @override
+  String plannerMenuDeleted(String name) {
+    return '已删除“$name”';
+  }
+
+  @override
+  String get plannerMenuStart => '菜单的第一天';
+
+  @override
+  String plannerMealCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 餐',
+      zero: '没有餐食',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRepeatWeekly => '每周重复';
+
+  @override
+  String get plannerRepeatHowLong => '再重复几周？';
+
+  @override
+  String plannerWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutrition => '营养';
+
+  @override
+  String get plannerNutritionPerPerson => '每人';
+
+  @override
+  String plannerNutritionMissing(int missing, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$total 餐中有 $missing 餐没有营养信息，未计入',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNutritionNone => '计划中的食谱都还没有营养信息。可以在食谱页面添加。';
+
+  @override
+  String get plannerNutritionWeekTotal => '整周';
+
+  @override
+  String get plannerSendToCalendar => '发送到日历';
+
+  @override
+  String get plannerSendToCalendarHint => '生成任何日历应用都能打开的日历文件（.ics）。再次发送会更新相同的日程。';
+
+  @override
+  String get plannerThisDay => '这一天';
+
+  @override
+  String get plannerChooseDates => '选择日期';
+
+  @override
+  String get plannerCalendarSaved => '日历文件已保存';
+
+  @override
+  String get plannerNoMealsInDates => '这些日期没有计划餐食';
+
+  @override
+  String get sharedChooseCookbookMessage => '为你分享的内容选择一本食谱书。';
+
+  @override
+  String get clipPastePrompt => '这份食谱较长，浏览器已将其复制。点按“粘贴食谱”即可导入。';
+
+  @override
+  String get clipPasteAction => '粘贴食谱';
+
+  @override
+  String get clipReadPageInstead => '改为读取网页';
+
+  @override
+  String get clipPasteOther => '剪贴板中现在是其他内容。请从浏览器再次保存食谱，或改为读取网页。';
+
+  @override
+  String get translateSentToGoogle => '食谱文字会发送给 Google 进行翻译。';
+
+  @override
+  String get translateIncludeNotes => '包括我的备注';
+
+  @override
+  String get savedTranslationNote => '此文字是已保存的译文。';
+
+  @override
+  String get backToOriginal => '恢复原文';
+
+  @override
+  String get backToOriginalMessage => '食谱将恢复为翻译前的文字。此后对文字所做的更改将丢失。';
+
+  @override
+  String get backToOriginalDone => '已恢复原文';
+
+  @override
+  String get bringRecipesTitle => '从其他应用导入我的食谱';
+
+  @override
+  String get bringRecipesQuestion => '你的食谱现在在哪里？';
+
+  @override
+  String get bringRecipesHaveFile => '我已有文件';
+
+  @override
+  String get bringRecipesOtherDevice => '另一台设备上的 Recipe Spellbook';
+
+  @override
+  String get bringRecipesChooseFile => '选择文件';
+
+  @override
+  String get guideCopyLinkTitle => '复制链接';
+
+  @override
+  String get guideCopyLinkDesc => '在浏览器中打开食谱，复制网页地址。';
+
+  @override
+  String get guidePasteLinkTitle => '粘贴到这里';
+
+  @override
+  String get guidePasteLinkDesc => '在 Recipe Spellbook 中点击 +，然后点击粘贴。';
+
+  @override
+  String get guidesFastestBodyDesktop => '复制食谱网页的地址，点击 +，然后点击粘贴。';
+
+  @override
+  String get allergyNothingFound => '未发现您的过敏原。请务必查看标签。';
+
+  @override
+  String get allergyNotChecked => '无法检查此食谱的过敏原。请自行查看食材和标签。';
+
+  @override
+  String get allergyPartlyChecked => '部分食材无法检查。';
+
+  @override
+  String barcodeAllergyContains(String allergens) {
+    return '含有:$allergens';
+  }
+
+  @override
+  String barcodeAllergyTraces(String allergens) {
+    return '可能含有微量:$allergens';
+  }
+
+  @override
+  String get barcodeAllergyNone => '未列出您的过敏原。请查看标签确认。';
+
+  @override
+  String get barcodeAllergyUnknown => '没有此产品的过敏原信息。请查看标签。';
+
+  @override
+  String get shoppingFavoriteAdd => '添加到收藏';
+
+  @override
+  String get shoppingFavoriteRemove => '从收藏中移除';
+
+  @override
+  String get shoppingFavoritesEmpty => '给清单中的物品加星标,即可在此一键添加。';
+
+  @override
+  String get shoppingRepeat => '重复';
+
+  @override
+  String get shoppingRepeatNever => '从不';
+
+  @override
+  String shoppingRepeatEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '每$count天',
+      one: '每天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRepeatAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加$count个重复物品',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemNote => '备注';
+
+  @override
+  String get sessionEndedMessage => '请重新登录以继续同步。';
+
+  @override
+  String get signOutEverywhere => '在所有设备上退出登录';
+
+  @override
+  String get signOutEverywhereBody => '使用您账号的其他手机、平板和电脑都会退出登录。本设备保持登录。';
+
+  @override
+  String get signOutEverywhereDone => '您的其他设备均已退出登录。';
+
+  @override
+  String get signOutEverywhereFailed => '操作未成功。请检查网络连接后重试。';
+
+  @override
+  String get accountSwitchTitle => '这些食谱是谁的？';
+
+  @override
+  String accountSwitchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本设备上有来自另一个账号的 $count 个食谱。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSwitchAdd => '将这些食谱添加到此账号';
+
+  @override
+  String get accountSwitchAddDetail => '它们会成为您自己的食谱，并与您的其他设备同步。';
+
+  @override
+  String get accountSwitchSeparate => '分开保存';
+
+  @override
+  String get accountSwitchSeparateDetail => '您将在此设备上拥有自己的食谱库。不会删除任何内容：另一个账号重新登录后，其食谱会恢复显示。';
+
+  @override
+  String get syncStatusTitle => '同步状态';
+
+  @override
+  String get syncStatusDetail => '查看哪些内容已保存到云端，哪些还没有';
+
+  @override
+  String get syncStatusLast => '上次同步';
+
+  @override
+  String get syncStatusNever => '尚无';
+
+  @override
+  String get syncStatusAllGood => '所有内容都已保存到云端。';
+
+  @override
+  String get syncStatusOff => 'Cloud Sync 已关闭。您的食谱仅保存在本设备上。';
+
+  @override
+  String syncStatusPhotosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 张照片未上传到云端',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncRefusedTitle => '无法同步';
+
+  @override
+  String get syncRefusedIntro => '这些内容目前仅保存在本设备上。其他内容会继续同步。';
+
+  @override
+  String syncRefusedTooLong(String field) {
+    return '内容过长：$field。缩短后即可同步。';
+  }
+
+  @override
+  String syncRefusedField(String field) {
+    return '此处有问题：$field。请检查后重新保存食谱。';
+  }
+
+  @override
+  String get syncRefusedTooLarge => '此食谱过大，无法同步。请缩短或拆成两个。';
+
+  @override
+  String get syncRefusedOther => '服务器未接受此食谱。请打开检查后重新保存。';
+
+  @override
+  String syncRefusedRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 项内容（如购物项或计划餐食）未被接受',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupTitle => '自动备份';
+
+  @override
+  String get autoBackupDetail => '自动保存食谱和照片的完整副本';
+
+  @override
+  String get autoBackupHowOften => '频率';
+
+  @override
+  String get autoBackupDaily => '每天';
+
+  @override
+  String get autoBackupWeekly => '每周';
+
+  @override
+  String get autoBackupKeep => '保留的备份数量';
+
+  @override
+  String get autoBackupFolder => '文件夹';
+
+  @override
+  String get autoBackupInApp => '应用内';
+
+  @override
+  String get autoBackupInAppHint => '卸载应用后，应用内的备份会丢失。请不时分享一份，另存到其他地方。';
+
+  @override
+  String get autoBackupChooseFolder => '选择文件夹';
+
+  @override
+  String get autoBackupUseApp => '保存在应用内';
+
+  @override
+  String get autoBackupLast => '上次备份';
+
+  @override
+  String get autoBackupNow => '立即备份';
+
+  @override
+  String get autoBackupRunning => '正在备份...';
+
+  @override
+  String get autoBackupDone => '备份已保存。';
+
+  @override
+  String get autoBackupFailed => '无法保存备份。之前的备份仍然保留。';
+
+  @override
+  String get autoBackupNoSpace => '空间不足，无法备份。请释放空间后重试。';
+
+  @override
+  String get autoBackupNoFolder => '应用无法保存到此文件夹。请另选一个。';
+
+  @override
+  String get autoBackupList => '已保存的备份';
+
+  @override
+  String get autoBackupRestoreTitle => '恢复此备份？';
+
+  @override
+  String get autoBackupRestoreBody => '将添加此处缺少的食谱。此处较新的食谱保持不变。不会删除任何内容。';
+
+  @override
+  String get safetyCopiesTitle => '安全副本';
+
+  @override
+  String get safetyCopiesDetail => '回到更新、恢复或重置之前的状态';
+
+  @override
+  String get safetyCopiesEmpty => '还没有安全副本。应用会在更新、恢复或重置之前自动创建，并保留最近三份。';
+
+  @override
+  String get safetyCopyUpgrade => '应用更新前';
+
+  @override
+  String get safetyCopyRestore => '恢复前';
+
+  @override
+  String get safetyCopyReset => '删除本地数据前';
+
+  @override
+  String get safetyCopyGoBack => '回到副本前';
+
+  @override
+  String get safetyCopyUse => '回到此副本';
+
+  @override
+  String get safetyCopyUseTitle => '回到此副本？';
+
+  @override
+  String safetyCopyUseBody(String date) {
+    return '您的食谱将回到 $date 的状态。当前状态也会保留为副本，因此可以撤销。';
+  }
+
+  @override
+  String get safetyCopyUsed => '完成。您的食谱已恢复。';
+
+  @override
+  String get safetyCopyFailed => '无法使用此副本。未做任何更改。';
+
+  @override
+  String get trashRecipesHeading => '食谱';
+
+  @override
+  String trashCookbookDelete(String name) {
+    return '要永久删除“$name”及其中的所有食谱吗？此操作无法撤销。';
+  }
+
+  @override
+  String get resetSaving => '正在先将所有内容保存到云端...';
+
+  @override
+  String get resetNotSaved => '未能将所有内容保存到云端。仅存于本设备的内容将会丢失。';
+
+  @override
+  String restorePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 张照片无法恢复。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreDiskFull => '本设备空间不足，因此未导入任何内容。请释放空间后重试。';
+
+  @override
+  String get restoreAlreadyHere => '此备份中的所有内容均已存在。';
+
+  @override
+  String autoBackupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '缺少 $count 张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoBackupIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已保存，但缺少 $count 张照片。请在联网后重新备份。之前的完整备份会保留。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyCopyUseSync => '云端同步已开启，因此您的其他设备也会一起恢复。此后添加的内容不会被删除，会在下次同步时重新出现。其他设备上尚未同步到这里的较新更改会保留。';
+
+  @override
+  String get accountSwitchOtherTitle => '这些内容是谁的？';
+
+  @override
+  String get accountSwitchOtherBody => '本设备上有另一个账号的内容，例如购物清单、计划的餐食或食材库存。';
+
+  @override
+  String get accountSwitchOtherAdd => '添加到此账号';
+
+  @override
+  String get accountSwitchOtherAddDetail => '它们会成为您自己的内容，并与您的其他设备同步。';
+
+  @override
+  String get accountSwitchOtherSeparate => '您会在这里拥有自己的资料库。不会删除任何内容：该账号再次登录后，其他内容会重新出现。';
+
+  @override
+  String get sharedOnlyFirstFile => '仅导入第一个文件。请逐个分享其余文件。';
+
+  @override
+  String get errorTryAgainHint => '请重试。';
+
+  @override
+  String get errorDeviceFull => '此设备空间不足。请清理空间后重试。';
+
+  @override
+  String get communityPublishTooLarge => '这本食谱的照片太多，无法发布。请去掉一些后重试。';
+
+  @override
+  String importRecipesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此文件中有 $count 个食谱无法读取，未列出。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUntickHint => '取消勾选不想导入的食谱。';
+
+  @override
+  String aiKeepCount(int count, int total) {
+    return '将导入 $total 个中的 $count 个。';
+  }
+
+  @override
+  String get aiNothingSelected => '未选择任何内容';
+
+  @override
+  String get aiHidePrompt => '隐藏提示词';
+
+  @override
+  String get aiViewPrompt => '查看提示词';
+
+  @override
+  String aiIncludeRecipe(String title) {
+    return '导入$title';
+  }
+
+  @override
+  String aiLeaveOutRecipe(String title) {
+    return '不导入$title';
+  }
+
+  @override
+  String unitsDefaultIs(String system) {
+    return '默认：$system';
+  }
+
+  @override
+  String get unitsDefaultOriginal => '默认：始终按原文';
+
+  @override
+  String get unitsChangeDefault => '在设置中更改默认值';
+
+  @override
+  String recipesMovedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个食谱移至“$name”',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipesCopiedTo(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个食谱复制到“$name”',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickAccessSortPriority => '优先级';
+
+  @override
+  String get listGenPickAll => '请为每种食材选择食谱';
+
+  @override
+  String listGenTooManyRecipes(int count) {
+    return '仅使用前 $count 个食谱，部分关联食谱可能缺失。';
+  }
+
+  @override
+  String get listGenLinksTooDeep => '这些食谱的关联层级很深，部分食谱可能缺失。';
+
+  @override
+  String get storeListTitle => 'Recipe Spellbook 购物清单';
+
+  @override
+  String storeCreatingList(String store) {
+    return '正在 $store 上创建清单...';
+  }
+
+  @override
+  String nutriWarnFiber(int grams) {
+    return '膳食纤维（$grams 克）似乎过高。大多数食谱总共为 5 至 30 克。';
+  }
+
+  @override
+  String nutriWarnSugar(int sugar, int carbs) {
+    return '糖（$sugar 克）超过总碳水化合物（$carbs 克）。请检查食材匹配。';
+  }
+
+  @override
+  String nutriWarnProtein(int grams) {
+    return '蛋白质（$grams 克）异常偏高。请检查食材匹配。';
+  }
+
+  @override
+  String nutriWarnCalories(int calories) {
+    return '热量与蛋白质、碳水化合物和脂肪不符。预计约为 $calories 千卡。';
+  }
+
+  @override
+  String nutriWarnFat(int grams) {
+    return '脂肪（$grams 克）似乎偏高。请检查黄油和油的用量。';
+  }
+
+  @override
+  String importedFromSource(String source) {
+    return '导入自 $source';
+  }
+
+  @override
+  String get importedFromWeb => '从网页导入';
+
+  @override
+  String get backupCollecting => '正在收集数据...';
+
+  @override
+  String backupDownloadingPhotos(int count) {
+    return '正在下载 $count 张照片...';
+  }
+
+  @override
+  String get backupWriting => '正在写入数据...';
+
+  @override
+  String get backupCompressing => '正在压缩...';
+
+  @override
+  String backupWritingPhotos(int count) {
+    return '正在写入包含 $count 张照片的备份...';
+  }
+
+  @override
+  String get exportSaveRecipes => '保存食谱';
+
+  @override
+  String get exportSaveBackup => '保存完整备份';
+
+  @override
+  String get exportSubject => 'Recipe Spellbook 导出';
+
+  @override
+  String get backupSubject => 'Recipe Spellbook 完整备份';
+
+  @override
+  String get importedCookbookName => '导入的食谱集';
+
+  @override
+  String nameImported(String name) {
+    return '$name（导入）';
+  }
+
+  @override
+  String nameCopy(String name) {
+    return '$name（副本）';
+  }
+
+  @override
+  String get communityAnonymousChef => '匿名厨师';
+
+  @override
+  String get untitled => '无标题';
+
+  @override
+  String recipeRestingNote(String time) {
+    return '静置或冷藏：$time';
+  }
+
+  @override
+  String get shareSomeone => '某人';
+
+  @override
+  String get cookbookMember => '成员';
+
+  @override
+  String guidePictureLabel(String title) {
+    return '截图：$title';
+  }
+
+  @override
+  String get viewPhoto => '查看照片';
+
+  @override
+  String ratingOutOfFive(int stars) {
+    return '$stars 星（共 5 星）';
+  }
+
+  @override
+  String colorPosition(int current, int total) {
+    return '颜色 $current/$total';
+  }
+
+  @override
+  String iconPosition(int current, int total) {
+    return '图标 $current/$total';
+  }
+
+  @override
+  String get plannerClearTime => '清除时间';
+
+  @override
+  String get colorHue => '色相';
+
+  @override
+  String get colorShade => '亮度';
 }

@@ -5,6 +5,11 @@
          app update clears scheduled alarms, and this lets
          flutter_local_notifications put them back. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Cooking timers ring on time while the phone sleeps. From Android 14
+         the cook has to allow it, asked the first time a timer starts;
+         without it the alert may come a little late. Not USE_EXACT_ALARM:
+         Google Play keeps that one for alarm clock and calendar apps. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Voice control in cooking mode (speech_to_text) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Android 11+ package visibility: needed to bind to the on-device
@@ -72,6 +77,30 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+            </intent-filter>
+
+            <!-- Share a PDF or a recipe file. Exports of recipe apps have endings
+                 Android has no type for and come as octet-stream. The app says so
+                 when a file holds no recipe. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="application/rtf" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="text/rtf" />
             </intent-filter>
 
             <!-- Share multiple images -->

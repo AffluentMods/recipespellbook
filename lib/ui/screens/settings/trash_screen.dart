@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../utils/native_file_image.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../../utils/friendly_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
@@ -17,6 +18,13 @@ import '../../widgets/app_controls.dart';
 final deletedRecipesProvider = StreamProvider<List<Recipe>>((ref) {
   final dao = ref.watch(recipeDaoProvider);
   return dao.watchDeletedRecipes();
+});
+
+/// Cookbooks in the trash, each with the number of recipes a restore brings back.
+final deletedCookbooksProvider = StreamProvider<List<(Cookbook, int)>>((ref) {
+  final dao = ref.watch(cookbookDaoProvider);
+  return dao.watchDeletedCookbooks().asyncMap(
+      (cookbooks) async => [for (final c in cookbooks) (c, await dao.countTrashedWith(c))]);
 });
 
 class TrashScreen extends ConsumerStatefulWidget {
@@ -66,6 +74,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final deletedRecipesAsync = ref.watch(deletedRecipesProvider);
+    final cookbooks = ref.watch(deletedCookbooksProvider).value ?? const [];
     final c = context.appColors;
 
     return Scaffold(
@@ -74,7 +83,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         leading: _selectMode
             ? IconButton(
                 icon: const Icon(Icons.close),
-                onPressed: _deselectAll,
+                tooltip: AppLocalizations.of(context)!.selectionClear,
+          onPressed: _deselectAll,
               )
             : null,
         backgroundColor: c.surface,
@@ -119,9 +129,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       ),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: deletedRecipesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('${l10n.errorGeneric}: $e')),
+        error: (e, _) => Center(child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed))),
         data: (recipes) {
-          if (recipes.isEmpty) {
+          if (recipes.isEmpty && cookbooks.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -161,12 +171,25 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               itemCount: recipes.length + 2,
               itemBuilder: (context, i) {
                 if (i == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.lg),
-                    child: Text(
-                      l10n.trashIntro,
-                      style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
-                    ),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.lg),
+                        child: Text(
+                          l10n.trashIntro,
+                          style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary),
+                        ),
+                      ),
+                      if (cookbooks.isNotEmpty && !_selectMode) ...[
+                        TouchGroupLabel(l10n.cookbooksTitle),
+                        TouchGroup(
+                          margin: EdgeInsets.zero,
+                          children: [for (final (cookbook, count) in cookbooks) _cookbookRow(cookbook, count)],
+                        ),
+                        if (recipes.isNotEmpty) TouchGroupLabel(l10n.trashRecipesHeading),
+                      ],
+                    ],
                   );
                 }
                 if (i == recipes.length + 1) {
@@ -216,6 +239,53 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
   }
 
+  Widget _cookbookRow(Cookbook cookbook, int count) {
+    final l10n = AppLocalizations.of(context)!;
+    final daysLeft = _daysUntilPermanentDelete(cookbook.deletedAt);
+    return TouchRow(
+      icon: Icons.menu_book_outlined,
+      title: cookbook.name,
+      subtitle: '${l10n.recipeCount(count)}\n'
+          '${daysLeft <= 0 ? l10n.trashExpiresToday : l10n.trashDaysLeft(daysLeft)}',
+      chevron: false,
+      trailing: _RestoreButton(onPressed: () => _restoreCookbook(cookbook)),
+      onTap: () => _showTrashActions(
+        context,
+        onRestore: () => _restoreCookbook(cookbook),
+        onDelete: () => _confirmCookbookDelete(cookbook),
+      ),
+    );
+  }
+
+  Future<void> _restoreCookbook(Cookbook cookbook) async {
+    final l10n = AppLocalizations.of(context)!;
+    await ref.read(cookbookDaoProvider).restoreCookbook(cookbook.id);
+    if (mounted) AppSnackbar.success(context, l10n.trashRestoredMessage(cookbook.name));
+  }
+
+  Future<void> _confirmCookbookDelete(Cookbook cookbook) async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.delete_forever, color: Theme.of(ctx).colorScheme.error),
+        title: Text(l10n.trashDeletePermanently),
+        content: Text(l10n.trashCookbookDelete(cookbook.name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.actionDelete),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    await ref.read(cookbookDaoProvider).permanentlyDeleteCookbook(cookbook.id);
+    if (mounted) AppSnackbar.info(context, l10n.successDeleted);
+  }
+
   int _daysUntilPermanentDelete(DateTime? deletedAt) {
     if (deletedAt == null) return 30;
     final expiryDate = deletedAt.add(const Duration(days: 30));
@@ -223,7 +293,13 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     return expiryDate.difference(now).inDays;
   }
 
-  void _showRecipeActions(BuildContext context, WidgetRef ref, Recipe recipe) {
+  void _showRecipeActions(BuildContext context, WidgetRef ref, Recipe recipe) => _showTrashActions(
+        context,
+        onRestore: () => _restoreRecipe(context, ref, recipe),
+        onDelete: () => _showPermanentDeleteConfirmation(context, ref, recipe),
+      );
+
+  void _showTrashActions(BuildContext context, {required VoidCallback onRestore, required VoidCallback onDelete}) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     Responsive.showAdaptiveSheet(
@@ -238,7 +314,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               title: Text(l10n.trashRestore),
               onTap: () {
                 Navigator.pop(ctx);
-                _restoreRecipe(context, ref, recipe);
+                onRestore();
               },
             ),
             ListTile(
@@ -246,7 +322,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               title: Text(l10n.trashDeletePermanently, style: TextStyle(color: theme.colorScheme.error)),
               onTap: () {
                 Navigator.pop(ctx);
-                _showPermanentDeleteConfirmation(context, ref, recipe);
+                onDelete();
               },
             ),
           ],
@@ -400,6 +476,28 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   }
 }
 
+class _RestoreButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const _RestoreButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        shape: const StadiumBorder(),
+        elevation: 0,
+        backgroundColor: c.fill,
+        foregroundColor: c.textPrimary,
+      ),
+      child: Text(AppLocalizations.of(context)!.trashRestore),
+    );
+  }
+}
+
 class _DeletedRecipeRow extends StatelessWidget {
   final Recipe recipe;
   final int daysLeft;
@@ -485,18 +583,7 @@ class _DeletedRecipeRow extends StatelessWidget {
               ),
               if (!selectMode) ...[
                 const SizedBox(width: Space.sm),
-                FilledButton(
-                  onPressed: onRestore,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                    shape: const StadiumBorder(),
-                    elevation: 0,
-                    backgroundColor: c.fill,
-                    foregroundColor: c.textPrimary,
-                  ),
-                  child: Text(l10n.trashRestore),
-                ),
+                _RestoreButton(onPressed: onRestore),
               ],
             ],
           ),

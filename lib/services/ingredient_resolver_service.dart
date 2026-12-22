@@ -248,28 +248,24 @@ class IngredientResolverService {
       List<MultiLinkConflict> resolvedConflicts,
       RecipeDao dao,
       ) async {
-    final existingIds = previousResult.recipes.map((r) => r.recipeId).toSet();
-
     final newTasks = <_ResolveTask>[];
     for (final conflict in resolvedConflicts) {
       for (final selectedId in conflict.selectedRecipeIds) {
-        if (!existingIds.contains(selectedId)) {
-          final option = conflict.options
-              .where((o) => o.recipeId == selectedId)
-              .firstOrNull;
-          final parentNode = previousResult.recipes
-              .where((r) => r.recipeId == conflict.parentRecipeId)
-              .firstOrNull;
-          if (option == null || parentNode == null) continue;
-          newTasks.add(_ResolveTask(
-            recipeId: selectedId,
-            depth: parentNode.depth + 1,
-            parentRecipeId: conflict.parentRecipeId,
-            parentIngredientId: conflict.ingredient.id,
-            cumulativeScale: parentNode.scale * option.scale,
-            ancestors: {parentNode.recipeId},
-          ));
-        }
+        final option = conflict.options
+            .where((o) => o.recipeId == selectedId)
+            .firstOrNull;
+        final parentNode = previousResult.recipes
+            .where((r) => r.recipeId == conflict.parentRecipeId)
+            .firstOrNull;
+        if (option == null || parentNode == null) continue;
+        newTasks.add(_ResolveTask(
+          recipeId: selectedId,
+          depth: parentNode.depth + 1,
+          parentRecipeId: conflict.parentRecipeId,
+          parentIngredientId: conflict.ingredient.id,
+          cumulativeScale: parentNode.scale * option.scale,
+          ancestors: _pathTo(parentNode, previousResult.recipes),
+        ));
       }
     }
 
@@ -283,14 +279,10 @@ class IngredientResolverService {
       );
     }
 
-    final newResult = await _resolveRecipes(
-      newTasks,
-      dao,
-      existingVisited: existingIds,
-    );
+    final newResult = await _resolveRecipes(newTasks, dao);
 
     return RecipeResolutionResult(
-      recipes: [...previousResult.recipes, ...newResult.recipes],
+      recipes: _oncePerRecipe([...previousResult.recipes, ...newResult.recipes]),
       conflicts: newResult.conflicts,
       hitRecipeLimit:
       previousResult.hitRecipeLimit || newResult.hitRecipeLimit,
@@ -303,13 +295,62 @@ class IngredientResolverService {
     );
   }
 
+  /// The recipe and everything it is used in, so a choice that leads back
+  /// there is seen as a circle.
+  static Set<String> _pathTo(ResolvedRecipeNode node, List<ResolvedRecipeNode> recipes) {
+    final path = <String>{};
+    ResolvedRecipeNode? current = node;
+    while (current != null && path.add(current.recipeId)) {
+      final parent = current.parentRecipeId;
+      current = recipes.where((r) => r.recipeId == parent).firstOrNull;
+    }
+    return path;
+  }
+
+  /// A sauce used in two of the recipes is one recipe to shop for, made in
+  /// the two amounts together.
+  static List<ResolvedRecipeNode> _oncePerRecipe(List<ResolvedRecipeNode> nodes) {
+    final byRecipe = <String, List<ResolvedRecipeNode>>{};
+    for (final node in nodes) {
+      (byRecipe[node.recipeId] ??= []).add(node);
+    }
+    return [
+      for (final same in byRecipe.values) same.length == 1 ? same.single : _together(same),
+    ];
+  }
+
+  static ResolvedRecipeNode _together(List<ResolvedRecipeNode> same) {
+    // One the user picked stays a picked one.
+    final first = same.firstWhere((n) => n.isRoot, orElse: () => same.first);
+    final scale = same.fold(0.0, (sum, n) => sum + n.scale);
+    return ResolvedRecipeNode(
+      recipeId: first.recipeId,
+      title: first.title,
+      imagePath: first.imagePath,
+      directIngredients: [
+        for (final ri in first.directIngredients)
+          ResolvedIngredient(
+            ingredient: ri.ingredient,
+            sourceRecipeId: ri.sourceRecipeId,
+            sourceRecipeName: ri.sourceRecipeName,
+            effectiveScale: scale,
+          ),
+      ],
+      linkedIngredients: first.linkedIngredients,
+      parentRecipeId: first.parentRecipeId,
+      parentIngredientId: first.parentIngredientId,
+      depth: first.depth,
+      scale: scale,
+      plannedServings: first.plannedServings,
+    );
+  }
+
   // ─── Core BFS engine ────────────────────────────────────────
 
   static Future<RecipeResolutionResult> _resolveRecipes(
       List<_ResolveTask> initialTasks,
-      RecipeDao dao, {
-        Set<String>? existingVisited,
-      }) async {
+      RecipeDao dao,
+      ) async {
     final recipes = <ResolvedRecipeNode>[];
     final conflicts = <MultiLinkConflict>[];
     final cycles = <String>{};
@@ -331,8 +372,7 @@ class IngredientResolverService {
 
       // Cycle detection along the current ancestry path (allows diamond DAGs
       // where two different recipes legitimately share a sub-recipe).
-      if (task.ancestors.contains(task.recipeId) ||
-          (existingVisited != null && existingVisited.contains(task.recipeId))) {
+      if (task.ancestors.contains(task.recipeId)) {
         cycles.add(task.recipeId);
         debugPrint('[IngredientResolver] Cycle: ${task.recipeId}');
         continue;
@@ -408,6 +448,8 @@ class IngredientResolverService {
             options: options,
           ));
 
+          // A recipe used twice asks once.
+          if (conflicts.any((c) => c.ingredient.id == ing.id)) continue;
           conflicts.add(MultiLinkConflict(
             parentRecipeId: recipe.id,
             parentRecipeName: recipe.title,
@@ -433,7 +475,7 @@ class IngredientResolverService {
     }
 
     return RecipeResolutionResult(
-      recipes: recipes,
+      recipes: _oncePerRecipe(recipes),
       conflicts: conflicts,
       hitRecipeLimit: hitRecipeLimit,
       hitDepthLimit: hitDepthLimit,

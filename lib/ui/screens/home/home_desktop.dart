@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../data/course_category_data.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/collab_provider.dart';
@@ -12,11 +11,15 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart' show dinnerDay;
 import '../../../providers/quick_access_provider.dart';
+import '../../../providers/recipe_taxonomy_provider.dart';
 import '../../../providers/settings_provider.dart';
+import '../../../providers/today_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
+import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/app_text.dart';
 import '../../shell/shell_navigation.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/backup_reminder_banner.dart';
@@ -25,6 +28,7 @@ import '../../widgets/new_recipe_dialog.dart';
 import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_cards.dart';
 import '../../widgets/recipe_image.dart' show FileExistsCache;
+import '../../widgets/taxonomy_picker_sheet.dart' show courseOptions;
 import '../book_scan/book_scan_entry.dart';
 import '../cookbooks/cookbook_update_sheet.dart';
 import '../craving/craving_screen.dart';
@@ -32,7 +36,7 @@ import '../pantry_cooking/pantry_cooking_widgets.dart';
 import '../../widgets/guides_tip_card.dart';
 import 'home_edit_button.dart';
 import 'home_week.dart';
-
+import '../../../utils/text_scale.dart';
 /// The desktop home: a dashboard that uses the width instead of stretching the
 /// phone stack. The next meal beside the shopping list, the seven days ahead
 /// in photos, then recipe rows (jump back in, favourites), quick browse chips and
@@ -83,7 +87,7 @@ class DesktopHome extends ConsumerWidget {
     final subtitle = [
       cookbook?.name ?? l10n.appTitle,
       l10n.countRecipes(recipes.length),
-      DateFormat.MMMMEEEEd(locale).format(DateTime.now()),
+      DateFormat.MMMMEEEEd(locale).format(ref.watch(todayProvider)),
     ].join(', ');
 
     return Scaffold(
@@ -264,19 +268,21 @@ class AddRecipeSplitButton extends StatelessWidget {
               child: Text(l10n.importGuides),
             ),
           ],
-          builder: (context, controller, _) => Tooltip(
-            message: l10n.moreLabel,
-            waitDuration: const Duration(milliseconds: 600),
-            child: FilledButton(
-              onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-              style: ButtonStyle(
-                shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
-                  borderRadius: BorderRadius.horizontal(right: Radius.circular(Radii.md)),
-                )),
-                padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                minimumSize: const WidgetStatePropertyAll(Size(34, 36)),
+          builder: (context, controller, _) => MergeSemantics(
+            child: Tooltip(
+              message: l10n.moreLabel,
+              waitDuration: const Duration(milliseconds: 600),
+              child: FilledButton(
+                onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+                style: ButtonStyle(
+                  shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+                    borderRadius: BorderRadius.horizontal(right: Radius.circular(Radii.md)),
+                  )),
+                  padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                  minimumSize: const WidgetStatePropertyAll(Size(34, 36)),
+                ),
+                child: const Icon(Icons.expand_more_rounded, size: 18),
               ),
-              child: const Icon(Icons.expand_more_rounded, size: 18),
             ),
           ),
         ),
@@ -455,7 +461,7 @@ class _ShoppingGlanceCardState extends ConsumerState<_ShoppingGlanceCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        unchecked.isEmpty ? list?.name ?? l10n.navShopping : l10n.homeToBuy(unchecked.length),
+                        unchecked.isEmpty ? (list == null ? l10n.navShopping : shownListName(l10n, list.id, list.name)) : l10n.homeToBuy(unchecked.length),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -465,14 +471,18 @@ class _ShoppingGlanceCardState extends ConsumerState<_ShoppingGlanceCard> {
                             ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => goToDestination(ref, ShellDestination.shopping),
-                      style: TextButton.styleFrom(
-                        foregroundColor: c.accentText,
-                        visualDensity: VisualDensity.compact,
-                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    Flexible(
+                      // Gives way only in large text.
+                      flex: textGrowth(context) > 1.3 ? 1 : 0,
+                      child: TextButton(
+                        onPressed: () => goToDestination(ref, ShellDestination.shopping),
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.accentText,
+                          visualDensity: VisualDensity.compact,
+                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                        child: Text(l10n.homeOpenList),
                       ),
-                      child: Text(l10n.homeOpenList),
                     ),
                   ],
                 ),
@@ -558,7 +568,7 @@ class _RecipeRowSection extends ConsumerWidget {
     if (recipes.isEmpty) return const SizedBox.shrink();
     final columns = ((width + _gap) / (_maxTile + _gap)).ceil().clamp(2, 10);
     final tileWidth = (width - _gap * (columns - 1)) / columns;
-    final tileHeight = tileWidth * 3 / 4 + RecipeGridCard.textBlockHeight + 2;
+    final tileHeight = RecipeGridCard.heightFor(context, tileWidth);
     final shown = recipes.take(columns).toList();
     final dao = ref.read(recipeDaoProvider);
     return Column(
@@ -592,28 +602,21 @@ class _RecipeRowSection extends ConsumerWidget {
 
 // ── Quick browse chips (courses) ──
 
-class _BrowseSection extends StatelessWidget {
+class _BrowseSection extends ConsumerWidget {
   final List<Recipe> recipes;
   final String cookbookId;
   const _BrowseSection({required this.recipes, required this.cookbookId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator(l10n);
-    final counts = <String, int>{};
-    for (final r in recipes) {
-      final id = r.courseId?.toLowerCase();
-      if (id == null) continue;
-      for (final course in CourseData.courses) {
-        if (course.id == id || course.name.toLowerCase() == id) {
-          counts[course.id] = (counts[course.id] ?? 0) + 1;
-          break;
-        }
-      }
-    }
-    final courses = CourseData.courses.where((co) => (counts[co.id] ?? 0) > 0).toList()
-      ..sort((a, b) => (counts[b.id] ?? 0).compareTo(counts[a.id] ?? 0));
+    final own = ref.watch(customCoursesProvider(cookbookId)).valueOrNull ?? const <CustomCourse>[];
+    final counts = RecipeTaxonomy(courses: own).count(recipes).courses;
+    final courses = [
+      for (final e in courseOptions(translator, own))
+        if (counts.containsKey(e.$1)) e,
+    ]..sort((a, b) => counts[b.$1]!.compareTo(counts[a.$1]!));
     if (courses.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -623,15 +626,15 @@ class _BrowseSection extends StatelessWidget {
           spacing: Space.sm,
           runSpacing: Space.sm,
           children: [
-            for (final course in courses)
+            for (final (id, emoji, name) in courses)
               _BrowseChip(
-                emoji: course.emoji,
-                label: translator.translateCourse(course.name),
-                count: counts[course.id] ?? 0,
+                emoji: emoji,
+                label: name,
+                count: counts[id]!,
                 onTap: () => context.push(Uri(path: '/recipes', queryParameters: {
                   'cookbook': cookbookId,
-                  'course': course.id,
-                  'title': translator.translateCourse(course.name),
+                  'course': id,
+                  'title': name,
                 }).toString()),
               ),
           ],
