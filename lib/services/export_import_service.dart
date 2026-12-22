@@ -791,7 +791,10 @@ class ExportImportService {
   /// somewhere: only a sheet the user closed without choosing counts as no,
   /// and where the platform cannot tell, it counts as shared.
   /// Where files cannot be shared (Linux) this offers Save as instead.
-  Future<bool> _shareZip(File file, Rect? sharePositionOrigin) async {
+  static Future<bool> shareBackupFile(String path, {Rect? sharePositionOrigin}) =>
+      _shareZip(File(path), sharePositionOrigin);
+
+  static Future<bool> _shareZip(File file, Rect? sharePositionOrigin) async {
     if (!supportsFileSharing) {
       final outcome = await shareOrSaveFile(file.path,
           subject: 'Recipe Spellbook Full Backup', sharePositionOrigin: sharePositionOrigin);

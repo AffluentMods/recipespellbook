@@ -160,7 +160,7 @@ void main() {
 
   test('photos that could not be brought back are counted and told', () async {
     final phone = phones('phone')..use();
-    final data = backup(changed: DateTime(2026, 9, 1));
+    final data = throughFile(backup(changed: DateTime(2026, 9, 1)));
     final recipe = ((data['cookbooks'] as List).single as Map)['recipes'][0] as Map<String, dynamic>;
     recipe['imageBase64'] = 'not base64 at all!';
     recipe['steps'] = [

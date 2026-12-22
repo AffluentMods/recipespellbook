@@ -14,6 +14,7 @@ class File {
 
   Future<bool> exists() async => false;
   bool existsSync() => false;
+  void deleteSync({bool recursive = false}) {}
   Future<Uint8List> readAsBytes() async => Uint8List(0);
   Future<String> readAsString() async => '';
   Stream<List<int>> openRead([int? start, int? end]) => const Stream.empty();

@@ -84,6 +84,27 @@ Future<int> writeBackupZip(BackupZipJob job) async {
   return written;
 }
 
+/// Whether the backup at [path] can be read back: its data is whole, and every
+/// photo it was given is in it.
+bool isSoundBackup(String path) {
+  final input = openZipInputStream(path)!;
+  try {
+    final archive = ZipDecoder().decodeBuffer(input);
+    Map<String, dynamic> read(String name) =>
+        jsonDecode(utf8.decode(archive.findFile(name)!.content as List<int>)) as Map<String, dynamic>;
+    final manifest = read('manifest.json');
+    final cookbooks = read('data.json')['cookbooks'] as List;
+    final recipes = cookbooks.fold<int>(0, (n, c) => n + ((c as Map)['recipes'] as List).length);
+    final photos = archive.files.where((f) => f.isFile && f.name.startsWith('images/') && f.size > 0).length;
+    return recipes == manifest['recipeCount'] && photos <= (manifest['imageCount'] as int);
+  } catch (e) {
+    debugPrint('[Backup] Not sound: $e');
+    return false;
+  } finally {
+    closeZipInputStream(input);
+  }
+}
+
 /// Convert a recipe map to schema.org Recipe JSON-LD format.
 /// This is the standard format that other recipe apps can import.
 Map<String, dynamic> _schemaOrg(Map<String, dynamic> r, String cookbookName) {

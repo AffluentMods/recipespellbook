@@ -40,6 +40,7 @@ import '../ui/screens/settings/home_screen_settings_screen.dart';
 import '../ui/screens/settings/ingredient_layout_settings_screen.dart';
 import '../ui/screens/settings/notification_settings_screen.dart';
 import '../ui/screens/settings/account_screen.dart';
+import '../ui/screens/settings/auto_backup_screen.dart';
 import '../ui/screens/settings/safety_copies_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
 import '../ui/screens/settings/sync_status_screen.dart';
@@ -449,6 +450,11 @@ final router = GoRouter(
           path: syncStatusPath,
           name: 'sync-status',
           builder: (context, state) => const SyncStatusScreen(),
+        ),
+        GoRoute(
+          path: autoBackupPath,
+          name: 'automatic-backups',
+          builder: (context, state) => const AutoBackupScreen(),
         ),
         GoRoute(
           path: safetyCopiesPath,

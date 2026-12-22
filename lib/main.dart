@@ -25,6 +25,8 @@ import 'ui/shell/desktop_title_bar.dart';
 import 'ui/widgets/command_palette.dart';
 import 'ui/widgets/shortcuts_cheat_sheet.dart';
 import 'package:app_links/app_links.dart';
+import 'services/auto_backup_service.dart';
+import 'services/feature_gate.dart';
 import 'services/ingredient_suggestion_service.dart';
 import 'services/notification_service.dart';
 import 'services/ocr_service.dart';
@@ -276,6 +278,7 @@ class _AppLifecycleManager extends ConsumerStatefulWidget {
 class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     with WidgetsBindingObserver {
   bool _initialized = false;
+  Timer? _backupTimer;
 
   @override
   void initState() {
@@ -356,6 +359,8 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
 
     // 5. Auto-sync on launch if eligible (after subscription is resolved)
     ref.read(syncProvider.notifier).autoSync();
+    // A backup that is due waits until the app has settled.
+    _backupTimer = Timer(const Duration(seconds: 20), _backUpIfDue);
 
     // 6. Auto-cleanup trashed recipes older than 30 days. With Cloud Sync the
     //    sync does it, once it has heard from the other devices.
@@ -823,6 +828,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     if (state == AppLifecycleState.resumed && _initialized) {
       // Auto-sync when app comes back to foreground
       ref.read(syncProvider.notifier).autoSync();
+      _backUpIfDue();
     }
     // Home screen widgets: catch a new day on resume, and leave them current
     // (e.g. a different shopping list picked) as the app goes to the
@@ -834,9 +840,16 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     if (state == AppLifecycleState.resumed) PrepReminderService.instance.scheduleRefresh();
   }
 
+  void _backUpIfDue() {
+    if (!mounted) return;
+    AutoBackupService.instance.runIfDue(ref.read(databaseProvider),
+        unlocked: ref.read(subscriptionProvider).hasFeature(GatedFeature.backups));
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _backupTimer?.cancel();
     _deepLinkSub?.cancel();
     _shareMediaSub?.cancel();
     HomeWidgetService.instance.stop();

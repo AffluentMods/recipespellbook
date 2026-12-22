@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/ui/screens/settings/pantry_screen.dart';
+import 'package:recipespellbook/ui/screens/settings/auto_backup_screen.dart';
 import 'package:recipespellbook/ui/screens/settings/safety_copies_screen.dart';
 import 'package:recipespellbook/ui/screens/settings/sync_status_screen.dart';
 import '../../../data/app_enums.dart';
@@ -313,6 +314,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: l10n.syncStatusTitle,
               subtitle: l10n.syncStatusDetail,
               onTap: () => _open(const SyncStatusScreen(), route: syncStatusPath),
+            ),
+          if (!kIsWeb && _m(l10n.autoBackupTitle, 'backup restore folder daily weekly'))
+            TouchRow(
+              icon: Icons.backup_outlined,
+              title: l10n.autoBackupTitle,
+              subtitle: l10n.autoBackupDetail,
+              onTap: () => _open(const AutoBackupScreen(), route: autoBackupPath),
             ),
           if (!kIsWeb && _m(l10n.safetyCopiesTitle, 'backup restore undo update'))
             TouchRow(
