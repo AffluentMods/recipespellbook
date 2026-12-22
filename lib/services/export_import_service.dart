@@ -1684,7 +1684,8 @@ class ExportImportService {
         (recipe['isFavorite'] is bool && recipe['isFavorite'] != local.isFavorite) ||
         (recipe['isPinned'] is bool && recipe['isPinned'] != local.isPinned) ||
         (recipe.containsKey('rating') && (recipe['rating'] ?? 0) != (local.rating ?? 0)) ||
-        (local.extrasJson == null && (recipe['extras'] is String || recipe['extraPhotos'] is List)) ||
+        (local.extrasJson == null &&
+            (recipe['extras'] is String || recipe['extrasJson'] is String || recipe['extraPhotos'] is List)) ||
         (bringsImage(recipe) && local.imagePath == null)) {
       return false;
     }
