@@ -68,7 +68,7 @@ bool _isNearWhole(double value) {
   // tsp → tbsp (3 tsp = 1 tbsp)
   if (_isTsp(normalized) && amount >= 3.0) {
     final tbsp = amount / 3.0;
-    if (_isCleanFraction(tbsp)) {
+    if (isCleanAmount(tbsp)) {
       return (formatAmount(tbsp), 'tbsp');
     }
   }
@@ -76,7 +76,7 @@ bool _isNearWhole(double value) {
   // tbsp → cup (16 tbsp = 1 cup, so 4 tbsp = ¼ cup)
   if (_isTbsp(normalized) && amount >= 4.0) {
     final cups = amount / 16.0;
-    if (_isCleanFraction(cups)) {
+    if (isCleanAmount(cups)) {
       return (formatAmount(cups), 'cup');
     }
   }
@@ -84,7 +84,7 @@ bool _isNearWhole(double value) {
   // cups → quart (4 cups = 1 quart)
   if (_isCup(normalized) && amount >= 4.0) {
     final qt = amount / 4.0;
-    if (_isCleanFraction(qt)) {
+    if (isCleanAmount(qt)) {
       return (formatAmount(qt), 'quart');
     }
   }
@@ -92,7 +92,7 @@ bool _isNearWhole(double value) {
   // oz → lb (16 oz = 1 lb)
   if (normalized == 'oz' && amount >= 16.0) {
     final lb = amount / 16.0;
-    if (_isCleanFraction(lb)) {
+    if (isCleanAmount(lb)) {
       return (formatAmount(lb), 'lb');
     }
   }
@@ -100,7 +100,7 @@ bool _isNearWhole(double value) {
   // g → kg (1000 g = 1 kg)
   if (normalized == 'g' && amount >= 1000.0) {
     final kg = amount / 1000.0;
-    if (_isCleanFraction(kg)) {
+    if (isCleanAmount(kg)) {
       return (formatAmount(kg), 'kg');
     }
   }
@@ -108,7 +108,7 @@ bool _isNearWhole(double value) {
   // ml → l (1000 ml = 1 l)
   if (normalized == 'ml' && amount >= 1000.0) {
     final l = amount / 1000.0;
-    if (_isCleanFraction(l)) {
+    if (isCleanAmount(l)) {
       return (formatAmount(l), 'l');
     }
   }
@@ -151,7 +151,7 @@ String? _fractionGlyphFor(double frac) {
 }
 
 /// Check if a value maps to a "clean" displayable fraction (or whole number).
-bool _isCleanFraction(double value) {
+bool isCleanAmount(double value) {
   if (!value.isFinite) return false;
   if (_isNearWhole(value)) return true;
   return _fractionGlyphFor(value - value.floorToDouble()) != null;
@@ -354,7 +354,7 @@ String scaleInstructionText(
 
     final afterSpace = rest.replaceFirst(RegExp(r'^[ \t]+'), '');
 
-    final bounds = _amountBounds(whole, afterSpace);
+    final bounds = readAmount(whole, afterSpace);
     if (bounds == null) return whole;
     final (low, high) = bounds;
 
@@ -377,7 +377,7 @@ String scaleInstructionText(
       // "20 C/68 F", "24 C (75 F)": the same temperature given both ways.
       if (_thenFahrenheit.hasMatch(afterSpace)) return whole;
       final cupOf = degrees.group(2);
-      final isCup = unit != null && _normalizeUnit(unit) == 'cup';
+      final isCup = unit != null && normalizeUnit(unit) == 'cup';
       if (isCup &&
           rest.startsWith('C') &&
           (cupOf == null || _startsClause(foldAccents(cupOf)))) {
@@ -537,7 +537,7 @@ final _amountRange =
 /// [parseAmountRange] for an amount whose unit is known. The unit settles what
 /// a "1,250" means, which on its own is not guessed at. [unitText] is the unit,
 /// or the text after the amount that starts with one.
-(double, double)? _amountBounds(String amount, String unitText) {
+(double, double)? readAmount(String amount, String unitText) {
   final bounds = parseAmountRange(amount);
   if (bounds != null) return bounds;
   final single = _quantityValue(amount.trim(), unitText);
@@ -561,7 +561,7 @@ final _amountRange =
   final a = amount.trim();
   if (a.isEmpty || factor == 1.0) return (a, unit);
 
-  final bounds = _amountBounds(a, unit);
+  final bounds = readAmount(a, unit);
   if (bounds == null) return (a, unit);
   final (low, high) = bounds;
   final write = format ?? formatAmount;
@@ -782,7 +782,7 @@ double? _quantityValue(String quantity, String after) {
   if (!_groupedDigits.hasMatch(quantity)) return parseAmount(quantity);
   final unit = _unitPattern.firstMatch(after.trimLeft());
   if (unit == null) return null;
-  final thousands = const {'g', 'ml'}.contains(_normalizeUnit(unit.group(0)!));
+  final thousands = const {'g', 'ml'}.contains(normalizeUnit(unit.group(0)!));
   return double.parse(quantity.replaceFirst(',', thousands ? '' : '.'));
 }
 
@@ -910,7 +910,7 @@ ParsedIngredient parseIngredient(String text, {bool ranges = false}) {
       );
     }
     // A measure of nothing measures nothing: "0 g salt" is just salt.
-    if (!zeroAmount) unit = _normalizeUnit(unitMatch.group(0)!);
+    if (!zeroAmount) unit = normalizeUnit(unitMatch.group(0)!);
     // "400g/14oz spaghetti" gives the amount twice. The measures after the
     // first go behind the name, where a note belongs: "spaghetti (14oz)".
     final others = <String>[];
@@ -1141,7 +1141,8 @@ final _spaces = RegExp(r'\s+');
 final _frenchSpoon = RegExp(
     r'^c(?:uill?(?:[èée]r[ée]?e?s?)?)?\s*[àa]\s*(soupe|table|s|caf[ée]|th[ée]|c)$');
 
-String _normalizeUnit(String unit) {
+/// The unit under its one short name: "Tablespoons" and "tbs." are "tbsp".
+String normalizeUnit(String unit) {
   unit = unit.toLowerCase().replaceAll('.', '').trim();
   unit = unit.replaceFirst(_pluralMarker, '').replaceAll(_spaces, ' ');
   final spoon = _frenchSpoon.firstMatch(unit);
@@ -1237,8 +1238,8 @@ String getShoppingCategory(String ingredientName, {Map<String, String>? userMapp
   }
 
   // 2b. Disambiguate spice-sized ingredients (e.g. "1 tsp pepper" → spices)
-  if (_spiceBySizeAmbiguous.contains(normalized)) {
-    final parsed = parseIngredient(ingredientName);
+  final parsed = parseIngredient(ingredientName);
+  if (_spiceBySizeAmbiguous.contains(normalizeIngredientName(parsed.name))) {
     if (parsed.unit != null && _spiceSizedUnits.contains(parsed.unit!.toLowerCase())) {
       return 'spices';
     }
@@ -1383,56 +1384,6 @@ const _phraseKeywords = <String, List<String>>{
     'egg noodles', // prevent "egg" hitting dairy before grains
   ],
 };
-
-// Unit compatibility and combination functions
-bool areUnitsCompatible(String? unit1, String? unit2) {
-  if (unit1 == null || unit2 == null) return unit1 == unit2;
-  if (unit1 == unit2) return true;
-  final volumeUnits = {'cup', 'tbsp', 'tsp', 'ml', 'l', 'pint', 'quart', 'gallon', 'oz', 'fl oz'};
-  final weightUnits = {'g', 'kg', 'lb', 'oz'};
-  if (volumeUnits.contains(unit1) && volumeUnits.contains(unit2)) return true;
-  if (weightUnits.contains(unit1) && weightUnits.contains(unit2)) return true;
-  return false;
-}
-
-(double, String?) combineAmounts(double amount1, String? unit1, double amount2, String? unit2) {
-  if (unit1 == null && unit2 == null) return (amount1 + amount2, null);
-  if (unit1 == unit2) return (amount1 + amount2, unit1);
-  if (unit1 == null) return (amount2, unit2);
-  if (unit2 == null) return (amount1, unit1);
-
-  const volumeToMl = {
-    'cup': 236.588, 'tbsp': 14.787, 'tsp': 4.929,
-    'ml': 1.0, 'l': 1000.0, 'pint': 473.176, 'quart': 946.353, 'gallon': 3785.41,
-    'oz': 29.5735, 'fl oz': 29.5735,
-  };
-  const weightToG = {'g': 1.0, 'kg': 1000.0, 'lb': 453.592, 'oz': 28.3495};
-
-  if (volumeToMl.containsKey(unit1) && volumeToMl.containsKey(unit2)) {
-    final totalMl = (amount1 * volumeToMl[unit1]!) + (amount2 * volumeToMl[unit2]!);
-    return _chooseBestVolumeUnit(totalMl);
-  }
-  if (weightToG.containsKey(unit1) && weightToG.containsKey(unit2)) {
-    final totalG = (amount1 * weightToG[unit1]!) + (amount2 * weightToG[unit2]!);
-    return _chooseBestWeightUnit(totalG);
-  }
-  return (amount1, unit1);
-}
-
-(double, String) _chooseBestVolumeUnit(double ml) {
-  if (ml >= 3785) return (ml / 3785.41, 'gallon');
-  if (ml >= 946) return (ml / 946.353, 'quart');
-  if (ml >= 236) return (ml / 236.588, 'cup');
-  if (ml >= 14.787) return (ml / 14.787, 'tbsp');
-  if (ml >= 4.929) return (ml / 4.929, 'tsp');
-  return (ml, 'ml');
-}
-
-(double, String) _chooseBestWeightUnit(double g) {
-  if (g >= 453.592) return (g / 453.592, 'lb');
-  if (g >= 28.3495) return (g / 28.3495, 'oz');
-  return (g, 'g');
-}
 
 /// EXPANDED shopping category keywords - matches Instacart/grocery store layout
 const shoppingCategoryKeywords = <String, List<String>>{

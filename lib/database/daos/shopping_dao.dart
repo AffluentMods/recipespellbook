@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
-import '../../utils/ingredient_utils.dart';
+import '../../utils/shopping_amounts.dart';
 import '../database.dart';
 import '../sync_journal.dart';
 import '../tables/shopping_categories.dart';
@@ -222,257 +222,203 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
     });
   }
 
-  // ============ SMART STACKING ============
+  // ============ ADDING ============
 
-  /// Add ingredients from a recipe with smart stacking.
+  /// Puts [lines] on a list. Every way to add goes through here: typing,
+  /// suggestions, paste, photo, barcode, recipes, the generator, the pantry.
   ///
-  /// When the same ingredient already exists on the list (from another recipe or manually),
-  /// amounts are combined and source recipes are tracked. When adding from the same recipe
-  /// at a different scale, only that recipe's contribution is updated.
-  ///
-  /// [ingredients] should contain maps with keys: name, amount (optional), unit (optional), categoryId
-  /// Returns ({int added, int combined}) count of new vs stacked items.
+  /// A line joins an unchecked item that is the same thing to buy, and what
+  /// was on that item stays: the amounts typed by hand, its note, its aisle
+  /// and the shares of other recipes. With [recipeId], only the share of that
+  /// recipe is replaced, so adding it again at another scale counts once.
+  /// Lines without a recipe add up.
+  Future<ShoppingAdded> addLines({
+    required String listId,
+    required List<ShoppingLine> lines,
+    String? recipeId,
+    String recipeName = '',
+    Map<String, String>? userMappings,
+  }) async {
+    final wanted = <String, List<ShoppingLine>>{};
+    for (final line in lines) {
+      if (line.name.trim().isNotEmpty) (wanted[line.mergeKey] ??= []).add(line);
+    }
+    if (wanted.isEmpty) return const ShoppingAdded([]);
+    final fromRecipe = recipeId != null && recipeId.isNotEmpty;
+
+    return transaction(() async {
+      final mappings = userMappings ?? await getUserIngredientMappings();
+      final onList = await (select(shoppingListItems)
+            ..where((t) => t.listId.equals(listId) & t.isChecked.equals(false) & t.deletedAt.isNull()))
+          .get();
+      final byKey = <String, ShoppingListItem>{};
+      for (final item in onList) {
+        byKey.putIfAbsent(ShoppingLine.typed(item.name).mergeKey, () => item);
+      }
+
+      final changes = <ShoppingChange>[];
+      for (final MapEntry(:key, value: same) in wanted.entries) {
+        final first = same.first;
+        final amounts = [for (final line in same) ...line.amounts];
+        final added = _sourcesFrom(amounts, first.name,
+            recipeId: fromRecipe ? recipeId : '', recipeName: fromRecipe ? recipeName : '');
+        final item = byKey[key];
+        if (item == null) {
+          final id = _newItemId();
+          final name = same.length == 1 && first.typed != null ? first.typed! : shoppingLabel(amounts, first.name);
+          await insertItem(ShoppingListItemsCompanion.insert(
+            id: id,
+            listId: listId,
+            name: name,
+            shoppingCategoryId: Value(first.categoryId ?? shoppingAisleFor(first.label, userMappings: mappings)),
+            sortOrder: Value(changes.length),
+            recipeId: Value(fromRecipe ? recipeId : null),
+            note: Value(fromRecipe ? ShoppingSourceTracker.encodeSources(added) : null),
+          ));
+          changes.add(ShoppingChange(id: id, name: name));
+          continue;
+        }
+
+        final before = _sourcesOf(item);
+        final after = [...before];
+        final own = fromRecipe ? after.indexWhere((s) => s['recipeId'] == recipeId) : -1;
+        if (own >= 0) {
+          after.removeWhere((s) => s['recipeId'] == recipeId);
+          after.insertAll(own, added);
+        } else {
+          after.addAll(added);
+        }
+        final name = _sameTotal(before, after) ? item.name : _labelOf(after);
+        final note = ShoppingSourceTracker.encodeNote(after, userNote: ShoppingSourceTracker.userNote(item.note));
+        await (update(shoppingListItems)..where((t) => t.id.equals(item.id))).write(ShoppingListItemsCompanion(
+          name: Value(name),
+          note: Value(note),
+          recipeId: Value(fromRecipe ? recipeId : item.recipeId),
+          shoppingCategoryId: Value(item.shoppingCategoryId ??
+              first.categoryId ??
+              shoppingAisleFor(first.label, userMappings: mappings)),
+          updatedAt: Value(DateTime.now()),
+        ));
+        changes.add(ShoppingChange(id: item.id, name: name, before: item));
+      }
+      return ShoppingAdded(changes);
+    });
+  }
+
+  /// Takes back one change of [addLines]: a new item goes, an item that was
+  /// on the list already gets back what it was.
+  Future<void> undoAdd(ShoppingChange change) async {
+    final before = change.before;
+    if (before == null) return deleteItem(change.id);
+    await (update(shoppingListItems)..where((t) => t.id.equals(change.id))).write(ShoppingListItemsCompanion(
+      name: Value(before.name),
+      note: Value(before.note),
+      recipeId: Value(before.recipeId),
+      shoppingCategoryId: Value(before.shoppingCategoryId),
+      updatedAt: Value(DateTime.now()),
+    ));
+  }
+
+  static int _itemCount = 0;
+
+  /// Unique also for items made in the same instant.
+  static String _newItemId() => 'item_${DateTime.now().microsecondsSinceEpoch}_${_itemCount++}';
+
+  /// [addLines] for the ingredients of a recipe, as maps with name, amount,
+  /// unit and categoryId.
   Future<({int added, int combined})> addItemsFromRecipeWithStacking({
     required String listId,
     required String recipeId,
     required String recipeName,
     required List<Map<String, String?>> ingredients,
   }) async {
-    int addedCount = 0;
-    int combinedCount = 0;
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    // ── Pre-aggregate within this recipe ──────────────────────────────
-    // A single recipe can list the same ingredient multiple times — e.g.
-    // "1 cup heavy cream" for the sauce + "2 cups heavy cream" for whipping.
-    // Without this pass, the per-source stacking below would overwrite
-    // each previous entry (since they share recipeId), losing all but the
-    // last occurrence. Sum same-named ingredients into one entry per name
-    // BEFORE matching against the existing list.
-    final aggregated = <String, Map<String, String?>>{};
-    for (final ing in ingredients) {
-      final ingredientName = ing['name'] ?? '';
-      if (ingredientName.isEmpty) continue;
-      final normalized = normalizeIngredientName(ingredientName);
-
-      if (!aggregated.containsKey(normalized)) {
-        aggregated[normalized] = Map<String, String?>.from(ing);
-        continue;
-      }
-
-      // Same ingredient appears again — try to combine amounts
-      final existing = aggregated[normalized]!;
-      final existingAmt = parseAmount(existing['amount'] ?? '');
-      final newAmt = parseAmount(ing['amount'] ?? '');
-      if (existingAmt == null || newAmt == null) {
-        // One of them isn't parseable — keep whichever has an amount
-        if (existingAmt == null && newAmt != null) {
-          aggregated[normalized] = Map<String, String?>.from(ing);
-        }
-        continue;
-      }
-
-      final (sumAmt, sumUnit) = combineAmounts(
-        existingAmt,
-        existing['unit']?.isNotEmpty == true ? existing['unit'] : null,
-        newAmt,
-        ing['unit']?.isNotEmpty == true ? ing['unit'] : null,
-      );
-      final (fmtAmt, fmtUnit) = sumUnit != null && sumUnit.isNotEmpty
-          ? formatScaledWithUnit(sumAmt, sumUnit)
-          : (formatAmount(sumAmt), sumUnit ?? '');
-      existing['amount'] = fmtAmt;
-      existing['unit'] = fmtUnit;
-    }
-
-    return transaction(() async {
-      // Get all unchecked items in the list for matching
-      final existingItems = await (select(shoppingListItems)
-        ..where((t) => t.listId.equals(listId) & t.isChecked.equals(false) & t.deletedAt.isNull()))
-          .get();
-
-      // Build a lookup: normalizedName → existing item
-      final existingByName = <String, ShoppingListItem>{};
-      for (final item in existingItems) {
-        final parsed = parseIngredient(item.name);
-        final normalized = normalizeIngredientName(parsed.name);
-        existingByName[normalized] = item;
-      }
-
-      for (final ing in aggregated.values) {
-        final ingredientName = ing['name'] ?? '';
-        if (ingredientName.isEmpty) continue;
-
-        final amount = ing['amount'] ?? '';
-        final unit = ing['unit'] ?? '';
-        final categoryId = ing['categoryId'] ?? 'other';
-
-        // Build display name for this ingredient
-        final displayParts = <String>[];
-        if (amount.isNotEmpty) displayParts.add(amount);
-        if (unit.isNotEmpty) displayParts.add(unit);
-        displayParts.add(ingredientName);
-        final displayName = displayParts.join(' ');
-
-        // Create a source entry for this recipe
-        final newSource = <String, String>{
-          'recipeId': recipeId,
-          'recipeName': recipeName,
-          'amount': amount,
-          'unit': unit,
-          'ingredientName': ingredientName,
-        };
-
-        // Check for existing matching item
-        final normalized = normalizeIngredientName(ingredientName);
-        final existing = existingByName[normalized];
-
-        if (existing != null) {
-          // Found a match! Combine amounts
-          final sources = ShoppingSourceTracker.parseSources(existing.note);
-
-          if (sources.isEmpty && existing.recipeId != null) {
-            // Legacy item with recipeId but no source tracking — bootstrap it
-            final existingParsed = parseIngredient(existing.name);
-            sources.add(<String, String>{
-              'recipeId': existing.recipeId!,
-              'recipeName': '', // Will be resolved at display time
-              'amount': existingParsed.amount != null ? formatAmount(existingParsed.amount!) : '',
-              'unit': existingParsed.unit ?? '',
-              'ingredientName': existingParsed.name,
-            });
-          }
-
-          // Check if this recipe already contributed to this item
-          final existingSourceIdx = sources.indexWhere(
-                (s) => s['recipeId'] == recipeId,
-          );
-
-          if (existingSourceIdx >= 0) {
-            // Update existing recipe contribution (re-scaling case)
-            sources[existingSourceIdx] = newSource;
-          } else {
-            // Add new recipe source
-            sources.add(newSource);
-          }
-
-          // Recalculate combined display name
-          final combinedName = _buildCombinedDisplayName(sources);
-          final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
-
-          await (update(shoppingListItems)..where((t) => t.id.equals(existing.id)))
-              .write(ShoppingListItemsCompanion(
-            name: Value(combinedName),
-            note: Value(sourcesJson),
-            recipeId: Value(recipeId), // Keep most recent recipe as primary
-            shoppingCategoryId: Value(categoryId),
-            updatedAt: Value(DateTime.now()),
-          ));
-
-          combinedCount++;
-        } else {
-          // No match - insert new item with source tracking
-          final sources = [newSource];
-          final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
-          final itemId = 'item_${now}_$addedCount';
-
-          await insertItem(ShoppingListItemsCompanion.insert(
-            id: itemId,
-            listId: listId,
-            name: displayName,
-            shoppingCategoryId: Value(categoryId),
-            sortOrder: Value(addedCount),
-            recipeId: Value(recipeId),
-            note: Value(sourcesJson),
-          ));
-
-          // Add to lookup so subsequent ingredients in this batch can stack
-          final newItem = await (select(shoppingListItems)
-            ..where((t) => t.id.equals(itemId)))
-              .getSingleOrNull();
-          if (newItem != null) {
-            existingByName[normalized] = newItem;
-          }
-
-          addedCount++;
-        }
-      }
-
-      return (added: addedCount, combined: combinedCount);
-    });
+    final result = await addLines(
+      listId: listId,
+      recipeId: recipeId,
+      recipeName: recipeName,
+      lines: [
+        for (final ing in ingredients)
+          ShoppingLine(
+            name: ing['name'] ?? '',
+            amounts: [(amount: ing['amount'] ?? '', unit: ing['unit'] ?? '')],
+            categoryId: ing['categoryId'],
+          ),
+      ],
+    );
+    return (added: result.added, combined: result.combined);
   }
 
-  /// Build a combined display name from multiple sources
-  String _buildCombinedDisplayName(List<Map<String, String>> sources) {
-    if (sources.isEmpty) return '';
-    if (sources.length == 1) {
-      final s = sources.first;
-      final parts = <String>[];
-      if (s['amount']?.isNotEmpty == true) parts.add(s['amount']!);
-      if (s['unit']?.isNotEmpty == true) parts.add(s['unit']!);
-      parts.add(s['ingredientName'] ?? '');
-      return parts.join(' ');
-    }
+  static List<Map<String, String>> _sourcesFrom(
+    List<AmountAndUnit> amounts,
+    String name, {
+    required String recipeId,
+    required String recipeName,
+  }) {
+    // One entry for what adds up to one amount, which older versions can read.
+    final total = parseShoppingLabel(shoppingLabel(amounts, name)).amounts;
+    final written = amounts.where((a) => a.amount.isNotEmpty || a.unit.isNotEmpty).toList();
+    final entries = written.length <= 1 ? written : (total.length < written.length ? total : written);
+    return [
+      for (final entry in entries.isEmpty ? const [(amount: '', unit: '')] : entries)
+        {
+          'recipeId': recipeId,
+          'recipeName': recipeName,
+          'amount': entry.amount,
+          'unit': entry.unit,
+          'ingredientName': name,
+        },
+    ];
+  }
 
-    // Multiple sources - try to combine amounts
-    final ingredientName = sources.first['ingredientName'] ?? '';
-    double totalAmount = 0;
-    String? commonUnit;
-    bool canCombine = true;
-    bool hasAmounts = false;
+  /// What an item is made of. An item without sources was typed, or comes
+  /// from a version that only kept the recipe.
+  static List<Map<String, String>> _sourcesOf(ShoppingListItem item) {
+    final sources = ShoppingSourceTracker.parseSources(item.note);
+    if (sources.isNotEmpty) return sources;
+    final label = parseShoppingLabel(item.name);
+    return _sourcesFrom(label.amounts, label.name, recipeId: item.recipeId ?? '', recipeName: '');
+  }
 
-    for (final source in sources) {
-      final amtStr = source['amount'] ?? '';
-      final unitStr = source['unit'] ?? '';
+  static Iterable<AmountAndUnit> _amountsOf(List<Map<String, String>> sources) =>
+      sources.map((s) => (amount: s['amount'] ?? '', unit: s['unit'] ?? ''));
 
-      if (amtStr.isEmpty) continue;
+  static String _labelOf(List<Map<String, String>> sources) =>
+      shoppingLabel(_amountsOf(sources), sources.first['ingredientName'] ?? '');
 
-      hasAmounts = true;
-      final parsed = parseAmount(amtStr);
-      if (parsed == null) {
-        canCombine = false;
-        break;
-      }
+  static bool _sameTotal(List<Map<String, String>> a, List<Map<String, String>> b) =>
+      addAmounts(_amountsOf(a)) == addAmounts(_amountsOf(b));
 
-      if (commonUnit == null) {
-        commonUnit = unitStr;
-        totalAmount = parsed;
-      } else if (unitStr == commonUnit || (unitStr.isEmpty && commonUnit.isEmpty)) {
-        totalAmount += parsed;
-      } else if (areUnitsCompatible(
-        unitStr.isEmpty ? null : unitStr,
-        commonUnit.isEmpty ? null : commonUnit,
-      )) {
-        // Compatible units - combine using unit conversion
-        final combined = combineAmounts(
-          totalAmount,
-          commonUnit.isEmpty ? null : commonUnit,
-          parsed,
-          unitStr.isEmpty ? null : unitStr,
-        );
-        totalAmount = combined.$1;
-        commonUnit = combined.$2 ?? '';
-      } else {
-        canCombine = false;
-        break;
-      }
-    }
+  /// What an item becomes when the user rewrites it: the new text is what
+  /// they want to buy, so the recipes stay named on it without their amounts.
+  Future<void> renameItem(String id, String name) async {
+    final item = await (select(shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (item == null || item.name == name) return;
+    final sources = ShoppingSourceTracker.parseSources(item.note);
+    if (sources.isEmpty) return updateItem(id, name: name).then((_) {});
+    final label = parseShoppingLabel(name);
+    final recipes = <String, Map<String, String>>{
+      for (final s in sources)
+        if (s['recipeId']?.isNotEmpty ?? false)
+          s['recipeId']!: {...s, 'amount': '', 'unit': '', 'ingredientName': label.name},
+    };
+    await updateItem(
+      id,
+      name: name,
+      note: ShoppingSourceTracker.encodeNote(
+        [..._sourcesFrom(label.amounts, label.name, recipeId: '', recipeName: ''), ...recipes.values],
+        userNote: ShoppingSourceTracker.userNote(item.note),
+      ),
+    );
+  }
 
-    if (canCombine && hasAmounts) {
-      final parts = <String>[];
-      parts.add(formatAmount(totalAmount));
-      if (commonUnit?.isNotEmpty == true) parts.add(commonUnit!);
-      parts.add(ingredientName);
-      return parts.join(' ');
-    }
-
-    // Can't combine - just show the ingredient name
-    final s = sources.first;
-    final parts = <String>[];
-    if (s['amount']?.isNotEmpty == true) parts.add(s['amount']!);
-    if (s['unit']?.isNotEmpty == true) parts.add(s['unit']!);
-    parts.add(ingredientName);
-    return parts.join(' ');
+  /// Sets or clears the user's own note, next to the recipes of the item.
+  Future<void> setUserNote(String id, String text) async {
+    final item = await (select(shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (item == null) return;
+    final note = ShoppingSourceTracker.encodeNote(ShoppingSourceTracker.parseSources(item.note), userNote: text.trim());
+    if (note == item.note) return;
+    await (update(shoppingListItems)..where((t) => t.id.equals(id)))
+        .write(ShoppingListItemsCompanion(note: Value(note), updatedAt: Value(DateTime.now())));
   }
 
   /// Remove all items contributed by a specific recipe from the list.
@@ -495,23 +441,21 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
           continue;
         }
 
-        // Remove this recipe's contribution
-        sources.removeWhere((s) => s['recipeId'] == recipeId);
+        if (!sources.any((s) => s['recipeId'] == recipeId)) continue;
+        final left = [
+          for (final s in sources)
+            if (s['recipeId'] != recipeId) s,
+        ];
 
-        if (sources.isEmpty) {
-          // No sources left - delete the item
+        if (left.isEmpty) {
           await deleteItem(item.id);
         } else {
-          // Recalculate combined display
-          final combinedName = _buildCombinedDisplayName(sources);
-          final sourcesJson = ShoppingSourceTracker.encodeSources(sources);
-          final newPrimaryRecipe = sources.isNotEmpty ? sources.first['recipeId'] : null;
-
+          final primary = left.map((s) => s['recipeId'] ?? '').where((id) => id.isNotEmpty).firstOrNull;
           await (update(shoppingListItems)..where((t) => t.id.equals(item.id)))
               .write(ShoppingListItemsCompanion(
-            name: Value(combinedName),
-            note: Value(sourcesJson),
-            recipeId: Value(newPrimaryRecipe),
+            name: Value(_sameTotal(sources, left) ? item.name : _labelOf(left)),
+            note: Value(ShoppingSourceTracker.encodeNote(left, userNote: ShoppingSourceTracker.userNote(item.note))),
+            recipeId: Value(primary),
             updatedAt: Value(DateTime.now()),
           ));
         }
@@ -602,23 +546,6 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
 
   // ============ BULK OPERATIONS ============
 
-  Future<void> addItemsFromRecipe({
-    required String listId,
-    required String recipeId,
-    required List<String> ingredients,
-  }) async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    for (var i = 0; i < ingredients.length; i++) {
-      await insertItem(ShoppingListItemsCompanion.insert(
-        id: 'item_${now}_$i',
-        listId: listId,
-        name: ingredients[i],
-        sortOrder: Value(i),
-        recipeId: Value(recipeId),
-      ));
-    }
-  }
-
   Future<Map<String, List<ShoppingListItem>>> getItemsGroupedByCategory(String listId) async {
     final items = await getItemsForList(listId);
     final grouped = <String, List<ShoppingListItem>>{};
@@ -643,62 +570,138 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
   }
 }
 
+// ============ ADDING HELPERS ============
+
+/// One thing to put on a shopping list.
+class ShoppingLine {
+  const ShoppingLine({required this.name, this.amounts = const [], this.categoryId}) : typed = null;
+
+  /// A line the way someone wrote it. A new item keeps exactly this text.
+  factory ShoppingLine.typed(String text) {
+    final label = parseShoppingLabel(text);
+    return ShoppingLine._(name: label.name, amounts: label.amounts, typed: text.trim());
+  }
+
+  const ShoppingLine._({required this.name, required this.amounts, required this.typed, this.categoryId});
+
+  ShoppingLine inAisle(String? categoryId) =>
+      ShoppingLine._(name: name, amounts: amounts, typed: typed, categoryId: categoryId);
+
+  final String name;
+  final List<AmountAndUnit> amounts;
+  final String? typed;
+
+  /// The aisle when the caller knows it, else it is looked up.
+  final String? categoryId;
+
+  String get mergeKey => shoppingMergeKey(name, unit: amounts.firstOrNull?.unit ?? '');
+  String get label => typed ?? shoppingLabel(amounts, name);
+}
+
+/// What [ShoppingDao.addLines] did to one item.
+class ShoppingChange {
+  const ShoppingChange({required this.id, required this.name, this.before});
+
+  final String id;
+
+  /// The name of the item now.
+  final String name;
+
+  /// The item as it was, or null when it is new.
+  final ShoppingListItem? before;
+}
+
+class ShoppingAdded {
+  const ShoppingAdded(this.changes);
+
+  final List<ShoppingChange> changes;
+
+  int get added => changes.where((c) => c.before == null).length;
+  int get combined => changes.length - added;
+}
+
 // ============ SOURCE TRACKING HELPER ============
 
-/// Parses and encodes recipe source tracking data stored in the `note` field.
+/// Parses and encodes what an item is made of, stored in the `note` field.
 ///
-/// Source JSON format stored in note:
 /// ```json
 /// [{"recipeId":"abc","recipeName":"Pancakes","amount":"2","unit":"cups","ingredientName":"flour"}]
 /// ```
+///
+/// An entry without a recipeId was typed by hand. The user's own note is
+/// plain text, or the last entry, marked with "userNote", when there are
+/// sources too. Older versions show it there like the name of a source.
 class ShoppingSourceTracker {
+  static const _userNote = 'userNote';
+
   /// Parse sources from the note field. Returns empty list if no sources.
-  static List<Map<String, String>> parseSources(String? note) {
-    if (note == null || note.isEmpty) return [];
+  static List<Map<String, String>> parseSources(String? note) =>
+      [for (final entry in _entries(note) ?? const <Map<String, String>>[]) if (entry[_userNote] == null) entry];
+
+  /// Null when [note] is plain text.
+  static List<Map<String, String>>? _entries(String? note) {
+    if (note == null || !note.trimLeft().startsWith('[')) return null;
     try {
-      if (!note.trimLeft().startsWith('[')) return [];
-      final decoded = jsonDecode(note) as List;
-      return decoded.map((e) {
-        final map = e as Map<String, dynamic>;
-        return map.map((k, v) => MapEntry(k, v?.toString() ?? ''));
-      }).toList();
+      return [
+        for (final entry in jsonDecode(note) as List)
+          (entry as Map<String, dynamic>).map((k, v) => MapEntry(k, v?.toString() ?? '')),
+      ];
     } catch (_) {
-      return [];
+      return null;
     }
   }
 
+  /// What the user wrote about the item, or null.
+  static String? userNote(String? note) {
+    if (note == null || note.trim().isEmpty) return null;
+    final entries = _entries(note);
+    if (entries == null) return note.trim();
+    return entries.where((e) => e[_userNote] != null).firstOrNull?['recipeName'];
+  }
+
   /// Encode sources to JSON for storage in the note field.
-  static String encodeSources(List<Map<String, String>> sources) {
-    return jsonEncode(sources);
+  static String encodeSources(List<Map<String, String>> sources) => jsonEncode(sources);
+
+  /// The note field for [sources] and the note of the user. Things typed by
+  /// hand need no sources until a recipe joins them.
+  static String? encodeNote(List<Map<String, String>> sources, {String? userNote}) {
+    final text = userNote == null || userNote.isEmpty ? null : userNote;
+    if (!sources.any((s) => s['recipeId']?.isNotEmpty ?? false)) return text;
+    return encodeSources([
+      ...sources,
+      if (text != null)
+        {
+          'recipeId': '',
+          'recipeName': text,
+          'amount': '',
+          'unit': '',
+          'ingredientName': sources.first['ingredientName'] ?? '',
+          _userNote: '1',
+        },
+    ]);
   }
 
   /// Check if a note field contains source tracking data.
-  static bool hasSources(String? note) {
-    if (note == null || note.isEmpty) return false;
-    return note.trimLeft().startsWith('[') && parseSources(note).isNotEmpty;
-  }
+  static bool hasSources(String? note) => parseSources(note).isNotEmpty;
 
   /// Get recipe IDs from sources.
-  static List<String> getRecipeIds(String? note) {
-    return parseSources(note)
-        .map((s) => s['recipeId'] ?? '')
-        .where((id) => id.isNotEmpty)
-        .toList();
-  }
+  static List<String> getRecipeIds(String? note) =>
+      {for (final s in parseSources(note)) s['recipeId'] ?? ''}.where((id) => id.isNotEmpty).toList();
 
-  /// Get a human-readable breakdown of sources.
-  /// Returns list of records with recipeId, recipeName, and amount detail.
+  /// What each recipe adds to an item. A recipeName is empty for what was
+  /// typed by hand.
   static List<({String recipeId, String recipeName, String detail})> getSourceBreakdown(String? note) {
     final sources = parseSources(note);
-    return sources.map((s) {
-      final parts = <String>[];
-      if (s['amount']?.isNotEmpty == true) parts.add(s['amount']!);
-      if (s['unit']?.isNotEmpty == true) parts.add(s['unit']!);
-      return (
-      recipeId: s['recipeId'] ?? '',
-      recipeName: s['recipeName'] ?? 'Unknown',
-      detail: parts.join(' '),
-      );
-    }).toList();
+    return [
+      for (final id in {for (final s in sources) s['recipeId'] ?? ''})
+        (
+          recipeId: id,
+          recipeName: sources.firstWhere((s) => (s['recipeId'] ?? '') == id)['recipeName'] ?? '',
+          detail: addAmounts([
+            for (final s in sources)
+              if ((s['recipeId'] ?? '') == id) (amount: s['amount'] ?? '', unit: s['unit'] ?? ''),
+          ]),
+        ),
+    ];
   }
 }

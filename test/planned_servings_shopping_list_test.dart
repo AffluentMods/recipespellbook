@@ -122,7 +122,7 @@ void main() {
     // Step 2: the planner's recipes are planned already, so it doesn't offer
     // to plan them again; beans from both recipes are one line.
     expect(find.text('Also add to meal plan'), findsNothing);
-    expect(find.textContaining('2 ¾ cup black beans', findRichText: true), findsOneWidget);
+    expect(find.textContaining('2 ¾ cups black beans', findRichText: true), findsOneWidget);
     expect(find.textContaining('3-4 ½', findRichText: true), findsOneWidget);
     expect(find.textContaining('1 cup', findRichText: true), findsOneWidget);
 
@@ -131,7 +131,7 @@ void main() {
 
     final items = (await tester.runAsync(() => db.select(db.shoppingListItems).get()))!;
     final names = items.map((i) => i.name).toList();
-    expect(names, contains('2 ¾ cup black beans'));
+    expect(names, contains('2 ¾ cups black beans'));
     expect(names, contains('3-4 ½ cloves garlic'));
     expect(names, contains('1 cup long grain rice'));
     expect(names, hasLength(3));

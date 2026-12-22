@@ -37,6 +37,11 @@ import '../../../services/sync_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/family_service.dart';
 import '../../../utils/ingredient_utils.dart';
+import '../../../utils/avatar_url.dart';
+import '../../../utils/shopping_aisles.dart';
+import '../../../utils/shopping_amounts.dart';
+import '../../../services/shopping_favorites.dart';
+import 'widgets/favorite_items.dart';
 import 'widgets/quick_add_panel.dart';
 import '../../widgets/app_refresh_indicator.dart';
 import '../../widgets/app_snackbar.dart';
@@ -99,35 +104,6 @@ final _shoppingSelectionProvider =
     StateNotifierProvider<_ShoppingSelectionNotifier, Set<String>>(
         (ref) => _ShoppingSelectionNotifier());
 
-/// Emoji for a built-in shopping category id (falls back to a box).
-String _categoryEmoji(String categoryId) {
-  switch (categoryId) {
-    case 'produce': return '🥬';
-    case 'dairy': return '🥛';
-    case 'meat': return '🥩';
-    case 'seafood': return '🐟';
-    case 'bakery': return '🍞';
-    case 'frozen': return '🧊';
-    case 'pantry': return '🥫';
-    case 'spices': return '🧂';
-    case 'beverages': return '🥤';
-    case 'snacks': return '🍿';
-    case 'international': return '🌍';
-    case 'deli': return '🥓';
-    case 'breakfast': return '🥣';
-    case 'canned': return '🥫';
-    case 'condiments': return '🍯';
-    case 'grains': return '🌾';
-    case 'baking': return '🧁';
-    case 'baby': return '👶';
-    case 'pet': return '🐕';
-    case 'household': return '🧹';
-    case 'personal': return '🧴';
-    case 'alcohol': return '🍷';
-    default: return '📦';
-  }
-}
-
 /// Header shown in place of the normal shopping header while multi-selecting:
 /// a close button + "N selected".
 class _SelectionHeader extends StatelessWidget {
@@ -188,6 +164,10 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   void initState() {
     super.initState();
     _restoreCurrentList();
+    // Not in the way of the list opening.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) addDueFavorites(context, ref);
+    });
     _restoreGroupMode();
     _loadUserMappings();
     _loadSharedStatus();
@@ -438,7 +418,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         onItemChecked: _onItemChecked,
         onItemUnchecked: _onItemUnchecked,
         onCategoryChanged: _onItemCategoryChanged,
-        onMappingsChanged: _loadUserMappings,
         banner: CollabService.instance.isCollab(_currentListId) &&
                 !CollabService.instance.canEdit(_currentListId)
             ? Padding(
@@ -565,8 +544,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     await shoppingDao.updateItem(itemId, shoppingCategoryId: newCategoryId);
 
     // Save to user mappings for future use
-    final normalized = normalizeIngredientName(ingredientName);
-    await mappingsDao.setMapping(normalized, newCategoryId);
+    await mappingsDao.setMapping(aisleMemoryKey(ingredientName), newCategoryId);
 
     // Refresh local cache
     _loadUserMappings();
@@ -585,27 +563,34 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   SelectionActionBar _buildSelectionBar() {
     final l10n = AppLocalizations.of(context)!;
     Set<String> sel() => ref.read(_shoppingSelectionProvider);
+    // Moving takes an item off this list too.
+    final canDelete = CollabService.instance.canDelete(_currentListId);
+    final category = SelectionAction(
+        icon: Icons.label_outline,
+        label: l10n.shoppingSelectCategory,
+        onTap: () => _bulkChangeCategory(sel()));
     return SelectionActionBar(
       actions: [
         SelectionAction(
             icon: Icons.check_box_outlined,
             label: l10n.shoppingMarkBought,
             onTap: () => _bulkToggleChecked(sel())),
-        SelectionAction(
-            icon: Icons.drive_file_move_outlined,
-            label: l10n.shoppingMoveToList,
-            onTap: () => _bulkMoveToList(sel())),
-        SelectionAction(
-            icon: Icons.label_outline,
-            label: l10n.shoppingSelectCategory,
-            onTap: () => _bulkChangeCategory(sel())),
+        if (canDelete) ...[
+          SelectionAction(
+              icon: Icons.drive_file_move_outlined,
+              label: l10n.shoppingMoveToList,
+              onTap: () => _bulkMoveToList(sel())),
+          category,
+        ],
       ],
-      destructive: SelectionAction(
-        icon: Icons.delete_outline,
-        label: l10n.actionDelete,
-        destructive: true,
-        onTap: () => _bulkDelete(sel()),
-      ),
+      destructive: canDelete
+          ? SelectionAction(
+              icon: Icons.delete_outline,
+              label: l10n.actionDelete,
+              destructive: true,
+              onTap: () => _bulkDelete(sel()),
+            )
+          : category,
       count: ref.read(_shoppingSelectionProvider).length,
       onClear: _clearSelection,
     );
@@ -710,7 +695,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     final items = await _selectedItems(ids);
     for (final it in items) {
       await dao.updateItem(it.id, shoppingCategoryId: newCategoryId);
-      await mappingsDao.setMapping(normalizeIngredientName(it.name), newCategoryId);
+      await mappingsDao.setMapping(aisleMemoryKey(it.name), newCategoryId);
     }
     _clearSelection();
     await _loadUserMappings();
@@ -744,7 +729,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                           ?.copyWith(fontWeight: FontWeight.bold)),
                 ),
                 ...categories.map((cat) => ListTile(
-                      leading: Text(_categoryEmoji(cat.id),
+                      leading: Text(ShoppingAisles.emojiOf(cat.id),
                           style: const TextStyle(fontSize: 22)),
                       title: Text(cat.name),
                       onTap: () => Navigator.pop(ctx, cat.id),
@@ -1287,6 +1272,15 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 const SizedBox(height: 8),
                 const SheetHandle(top: 0),
                 const SizedBox(height: 16),
+                if (CollabService.instance.canEdit(_currentListId))
+                  ListTile(
+                    leading: const Icon(Icons.star_outline_rounded),
+                    title: Text(l10n.favoritesTitle),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      showFavoriteItems(context, listId: _currentListId);
+                    },
+                  ),
                 ListTile(
                   leading: const Icon(Icons.check_box),
                   title: Text(l10n.shoppingCheckAll),
@@ -1297,7 +1291,8 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                   title: Text(l10n.shoppingUncheckAll),
                   onTap: () { Navigator.pop(ctx); shoppingDao.uncheckAllItems(_currentListId); },
                 ),
-                ListTile(
+                if (CollabService.instance.canDelete(_currentListId))
+                  ListTile(
                   leading: const Icon(Icons.delete_sweep),
                   title: Text(l10n.shoppingClearChecked),
                   onTap: () {
@@ -1396,13 +1391,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
       }
 
       final shoppingDao = ref.read(shoppingDaoProvider);
-      final id = 'item_${DateTime.now().millisecondsSinceEpoch}';
-      await shoppingDao.insertItem(ShoppingListItemsCompanion.insert(
-        id: id,
-        listId: _currentListId,
-        name: itemName,
-        sortOrder: const drift.Value(0),
-      ));
+      await shoppingDao.addLines(listId: _currentListId, lines: [ShoppingLine.typed(itemName)]);
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       AppSnackbar.info(context, l10n.shoppingAddedItemName(itemName));
@@ -1613,7 +1602,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                       builder: (_) => _AddItemFullScreen(
                         listId: _currentListId,
                         userMappings: _userMappings,
-                        onItemAdded: _loadUserMappings,
                         autoOpenTextImport: true,
                       ),
                     ),
@@ -1694,7 +1682,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         builder: (_) => _AddItemFullScreen(
           listId: _currentListId,
           userMappings: _userMappings,
-          onItemAdded: _loadUserMappings,
         ),
       ),
     );
@@ -1732,7 +1719,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                   listId: _currentListId,
                   userMappings: _userMappings,
                   onClose: () => setState(() => _quickAddOpen = false),
-                  onItemAdded: _loadUserMappings,
                 )
               : const SizedBox(height: double.infinity),
         ),
@@ -1996,7 +1982,7 @@ class _ShopAvatarStack extends StatelessWidget {
           color: theme.colorScheme.primaryContainer,
           border: Border.all(color: theme.colorScheme.surface, width: 2),
           image: hasImg
-              ? DecorationImage(image: NetworkImage(m.avatarUrl!), fit: BoxFit.cover)
+              ? DecorationImage(image: NetworkImage(resolveAvatarUrl(m.avatarUrl!)), fit: BoxFit.cover)
               : null,
         ),
         alignment: Alignment.center,
@@ -2690,28 +2676,16 @@ class _SendingProgressDialogState extends State<_SendingProgressDialog> {
   }
 }
 
-// ============ BULK ITEM HELPER ============
-
-class _BulkItem {
-  String displayName;
-  int count;
-  double totalAmount;
-  String? unit;
-  _BulkItem({required this.displayName, required this.count, required this.totalAmount, this.unit});
-}
-
 // ============ ADD ITEM – FULL SCREEN WITH AUTOCOMPLETE ============
 
 class _AddItemFullScreen extends ConsumerStatefulWidget {
   final String listId;
   final Map<String, String> userMappings;
-  final VoidCallback onItemAdded;
   final bool autoOpenTextImport;
 
   const _AddItemFullScreen({
     required this.listId,
     required this.userMappings,
-    required this.onItemAdded,
     this.autoOpenTextImport = false,
   });
 
@@ -2724,7 +2698,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   List<IngredientResult> _suggestions = [];
-  final List<String> _recentlyAdded = [];
+  final List<ShoppingChange> _recentlyAdded = [];
   bool _serviceReady = false;
 
   @override
@@ -2776,54 +2750,30 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
     if (mounted) setState(() => _suggestions = results);
   }
 
-  void _addItem([String? overrideName]) {
+  Future<void> _addItem([String? overrideName]) async {
     final text = (overrideName ?? _controller.text).trim();
     if (text.isEmpty) return;
-
-    final shoppingDao = ref.read(shoppingDaoProvider);
-    final mappingsDao = ref.read(userIngredientMappingsDaoProvider);
-    final normalized = normalizeIngredientName(text);
-
-    final categoryId =
-    getShoppingCategory(text, userMappings: widget.userMappings);
-
-    final id = 'item_${DateTime.now().millisecondsSinceEpoch}';
-    shoppingDao.insertItem(ShoppingListItemsCompanion.insert(
-      id: id,
-      listId: widget.listId,
-      name: text,
-      sortOrder: const drift.Value(0),
-      shoppingCategoryId: drift.Value(categoryId),
-    ));
-
-    if (!widget.userMappings.containsKey(normalized)) {
-      mappingsDao.setMapping(normalized, categoryId);
-      widget.onItemAdded();
-    }
-
-    setState(() {
-      _recentlyAdded.insert(0, text);
-      if (_recentlyAdded.length > 10) _recentlyAdded.removeLast();
-    });
-
     _controller.clear();
     _ensureKeyboardVisible();
+    await _addLines([text]);
   }
 
-  void _onSuggestionTap(String suggestion) {
-    final currentText = _controller.text;
-    final prefixMatch = RegExp(
-      r'^((?:[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s*[½¼¾⅓⅔⅛⅜⅝⅞]?|\d+\s+\d+/\d+|\d+\.\d+|\d+/\d+|\d+)'
-      r'\s*'
-      r'(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kg|g|grams?|ml|liters?|l|quarts?|qt|pints?|pt|gallons?|gal|pinch(?:es)?|bunch(?:es)?|cloves?|cans?|sticks?|slices?|pieces?|heads?|stalks?|sprigs?|handfuls?|dashes?|drops?|packages?|pkgs?|bags?|boxes?|bottles?|jars?|containers?)?'
-      r'\s*(?:of\s+)?)',
-      caseSensitive: false,
-    ).firstMatch(currentText);
-
-    final prefix = prefixMatch?.group(0) ?? '';
-    final fullText = '$prefix$suggestion'.trim();
-    _addItem(fullText);
+  Future<int> _addLines(List<String> lines) async {
+    final added = await ref.read(shoppingDaoProvider).addLines(
+          listId: widget.listId,
+          lines: [for (final line in lines) ShoppingLine.typed(line)],
+          userMappings: widget.userMappings,
+        );
+    if (mounted) {
+      setState(() {
+        _recentlyAdded.insertAll(0, added.changes.reversed);
+        if (_recentlyAdded.length > 30) _recentlyAdded.removeRange(30, _recentlyAdded.length);
+      });
+    }
+    return added.changes.length;
   }
+
+  void _onSuggestionTap(String suggestion) => _addItem(withSuggestion(_controller.text, suggestion));
 
   @override
   void dispose() {
@@ -2877,6 +2827,11 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                 ),
               ),
             ),
+          IconButton(
+            icon: const Icon(Icons.star_outline_rounded),
+            tooltip: l10n.favoritesTitle,
+            onPressed: () => showFavoriteItems(context, listId: widget.listId),
+          ),
           TextButton.icon(
             onPressed: () => _showImportOptions(context),
             icon: const Icon(Icons.download_outlined, size: 20),
@@ -3003,10 +2958,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
       itemBuilder: (context, index) {
         final result = _suggestions[index];
         final query = _controller.text.trim().toLowerCase();
-        final strippedQuery = IngredientSuggestionService.instance
-            .isLoaded
-            ? _stripForHighlight(query)
-            : query;
+        final strippedQuery = foodInTyped(query);
 
         return _SuggestionTile(
           name: result.name,
@@ -3018,17 +2970,6 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
         );
       },
     );
-  }
-
-  String _stripForHighlight(String input) {
-    final pattern = RegExp(
-      r'^(?:[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s*[½¼¾⅓⅔⅛⅜⅝⅞]?|\d+\s+\d+/\d+|\d+\.\d+|\d+/\d+|\d+)'
-      r'\s*'
-      r'(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kg|g|grams?|ml|liters?|l|quarts?|qt|pints?|pt|gallons?|gal|pinch(?:es)?|bunch(?:es)?|cloves?|cans?|sticks?|slices?|pieces?|heads?|stalks?|sprigs?|handfuls?|dashes?|drops?|packages?|pkgs?|bags?|boxes?|bottles?|jars?|containers?)?'
-      r'\s*(?:of\s+)?',
-      caseSensitive: false,
-    );
-    return input.replaceFirst(pattern, '').trim();
   }
 
   Widget _buildRecentlyAdded(ThemeData theme, bool isDark) {
@@ -3071,19 +3012,20 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                   padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4, right: 4),
                   child: Row(
                     children: [
-                      Text(IngredientImages.getEmoji(item),
+                      Text(IngredientImages.getEmoji(foodInTyped(item.name)),
                           style: const TextStyle(fontSize: 16)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(item, style: theme.textTheme.bodyMedium),
+                        child: Text(item.name, style: theme.textTheme.bodyMedium),
                       ),
-                      IconButton(
-                        icon: Icon(Icons.close, size: 18,
-                            color: theme.colorScheme.outline),
-                        visualDensity: VisualDensity.compact,
-                        tooltip: l10n.shoppingRemoveFromList,
-                        onPressed: () => _removeRecentItem(idx, item),
-                      ),
+                      if (item.before != null || CollabService.instance.canDelete(widget.listId))
+                        IconButton(
+                          icon: Icon(Icons.close, size: 18,
+                              color: theme.colorScheme.outline),
+                          visualDensity: VisualDensity.compact,
+                          tooltip: item.before == null ? l10n.shoppingRemoveFromList : l10n.actionUndo,
+                          onPressed: () => _removeRecentItem(item),
+                        ),
                     ],
                   ),
                 ),
@@ -3096,8 +3038,8 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
   }
 
   /// Edit a recently-added item's name
-  void _editRecentItem(int index, String currentName) {
-    final editController = TextEditingController(text: currentName);
+  void _editRecentItem(int index, ShoppingChange item) {
+    final editController = TextEditingController(text: item.name);
     final l10n = AppLocalizations.of(context)!;
 
     showDialog(
@@ -3111,7 +3053,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
           onSubmitted: (_) {
-            _applyRecentEdit(ctx, index, currentName, editController.text.trim());
+            _applyRecentEdit(ctx, index, item, editController.text.trim());
           },
         ),
         actions: [
@@ -3121,7 +3063,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
           ),
           FilledButton(
             onPressed: () => _applyRecentEdit(
-                ctx, index, currentName, editController.text.trim()),
+                ctx, index, item, editController.text.trim()),
             child: Text(l10n.actionSave),
           ),
         ],
@@ -3130,39 +3072,18 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
     _ensureKeyboardVisible();
   }
 
-  void _applyRecentEdit(BuildContext ctx, int index, String oldName, String newName) {
-    if (newName.isEmpty) {
-      Navigator.pop(ctx);
-      return;
-    }
-    final shoppingDao = ref.read(shoppingDaoProvider);
-
-    shoppingDao.getItemsForList(widget.listId).then((items) {
-      final match = items.where((i) => i.name == oldName).firstOrNull;
-      if (match != null) {
-        shoppingDao.updateItem(match.id, name: newName);
-      }
-    });
-
-    setState(() {
-      _recentlyAdded[index] = newName;
-    });
+  void _applyRecentEdit(BuildContext ctx, int index, ShoppingChange item, String newName) {
     Navigator.pop(ctx);
+    if (newName.isEmpty) return;
+    ref.read(shoppingDaoProvider).renameItem(item.id, newName);
+    setState(() => _recentlyAdded[index] = ShoppingChange(id: item.id, name: newName, before: item.before));
     _ensureKeyboardVisible();
   }
 
-  /// Remove item from shopping list and from recently-added
-  void _removeRecentItem(int index, String itemName) {
-    final shoppingDao = ref.read(shoppingDaoProvider);
-
-    shoppingDao.getItemsForList(widget.listId).then((items) {
-      final match = items.where((i) => i.name == itemName).firstOrNull;
-      if (match != null) shoppingDao.deleteItem(match.id);
-    });
-
-    setState(() {
-      _recentlyAdded.removeAt(index);
-    });
+  /// Takes back what was just added; an item it joined is as it was before.
+  void _removeRecentItem(ShoppingChange item) {
+    ref.read(shoppingDaoProvider).undoAdd(item);
+    setState(() => _recentlyAdded.remove(item));
     _ensureKeyboardVisible();
   }
 
@@ -3396,7 +3317,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
 
   /// Show OCR results for review before adding
   void _showOcrPreview(String rawText) {
-    final lines = _parseTextToLines(rawText);
+    final lines = shoppingLinesFrom(rawText);
     final selected = List<bool>.filled(lines.length, true);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
@@ -3467,20 +3388,8 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
     );
   }
 
-  List<String> _parseTextToLines(String rawText) {
-    return rawText
-        .split(RegExp(r'[\n\r]+'))
-        .map((line) => line.trim())
-        .map((line) => line.replaceFirst(RegExp(r'^[\-\•\*\→\>]\s*'), ''))
-        .map((line) => line.replaceFirst(RegExp(r'^\d+[\.\)]\s*'), ''))
-        .map((line) => line.replaceFirst(RegExp(r'^[☐☑✓✔]\s*'), ''))
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty && line.length > 1)
-        .toList();
-  }
-
   void _processImportedLines(String rawText) {
-    final lines = _parseTextToLines(rawText);
+    final lines = shoppingLinesFrom(rawText);
     if (lines.isEmpty) {
       AppSnackbar.warning(context, AppLocalizations.of(context)!.noItemsFoundInText);
       return;
@@ -3488,118 +3397,11 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
     _showOcrPreview(rawText);
   }
 
-  void _bulkAddItems(List<String> items) async {
+  Future<void> _bulkAddItems(List<String> items) async {
     if (items.isEmpty) return;
-
-    final shoppingDao = ref.read(shoppingDaoProvider);
-    final mappingsDao = ref.read(userIngredientMappingsDaoProvider);
-
-    // 1. Consolidate duplicates within the imported batch
-    //    Parse each item to extract amount/name, then group by normalized name
-    final consolidated = <String, _BulkItem>{};
-    for (final text in items) {
-      final parsed = parseIngredient(text);
-      final normalized = normalizeIngredientName(parsed.name);
-      final amount = parsed.amount ?? 1.0;
-      if (consolidated.containsKey(normalized)) {
-        consolidated[normalized]!.totalAmount += amount;
-        consolidated[normalized]!.count++;
-        // Keep the longest display name (most descriptive)
-        if (parsed.name.length > consolidated[normalized]!.displayName.length) {
-          consolidated[normalized]!.displayName = parsed.name;
-          consolidated[normalized]!.unit = parsed.unit;
-        }
-      } else {
-        consolidated[normalized] = _BulkItem(
-          displayName: parsed.name,
-          count: 1,
-          totalAmount: amount,
-          unit: parsed.unit,
-        );
-      }
-    }
-
-    // 2. Check against existing unchecked items in the list
-    final existingItems = await shoppingDao.getItemsForList(widget.listId);
-    final existingByNorm = <String, ShoppingListItem>{};
-    for (final item in existingItems) {
-      if (item.isChecked) continue;
-      final norm = normalizeIngredientName(parseIngredient(item.name).name);
-      existingByNorm[norm] = item;
-    }
-
-    int addedCount = 0;
-    int mergedCount = 0;
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    for (final entry in consolidated.entries) {
-      final normalized = entry.key;
-      final bulk = entry.value;
-      final categoryId =
-          getShoppingCategory(bulk.displayName, userMappings: widget.userMappings);
-
-      final existing = existingByNorm[normalized];
-      if (existing != null) {
-        // Merge into existing item — combine amounts
-        final existingParsed = parseIngredient(existing.name);
-        final existingAmt = existingParsed.amount ?? 1.0;
-        final newAmt = existingAmt + bulk.totalAmount;
-        final qtyStr = newAmt == newAmt.roundToDouble()
-            ? '${newAmt.round()}'
-            : newAmt.toStringAsFixed(1);
-        final unit = existingParsed.unit ?? bulk.unit ?? '';
-        final namePart = existingParsed.name;
-        final display = unit.isNotEmpty
-            ? '$qtyStr $unit $namePart'
-            : (newAmt > 1 ? '$qtyStr $namePart' : namePart);
-
-        await shoppingDao.updateItem(existing.id,
-          name: display,
-          shoppingCategoryId: categoryId,
-        );
-        mergedCount++;
-      } else {
-        // New item — build display with amount/unit if present
-        final unit = bulk.unit ?? '';
-        final amt = bulk.totalAmount;
-        final amtStr = amt == amt.roundToDouble() ? '${amt.round()}' : amt.toStringAsFixed(1);
-        final hasAmount = amt > 1 || unit.isNotEmpty;
-        final display = hasAmount
-            ? (unit.isNotEmpty ? '$amtStr $unit ${bulk.displayName}' : '$amtStr ${bulk.displayName}')
-            : bulk.displayName;
-
-        final id = 'item_${now}_$addedCount';
-        await shoppingDao.insertItem(ShoppingListItemsCompanion.insert(
-          id: id,
-          listId: widget.listId,
-          name: display,
-          sortOrder: drift.Value(addedCount),
-          shoppingCategoryId: drift.Value(categoryId),
-        ));
-        addedCount++;
-      }
-
-      if (!widget.userMappings.containsKey(normalized)) {
-        mappingsDao.setMapping(normalized, categoryId);
-      }
-    }
-
-    widget.onItemAdded();
-
+    final count = await _addLines(items);
     if (!mounted) return;
-
-    setState(() {
-      for (final entry in consolidated.entries) {
-        _recentlyAdded.insert(0, entry.value.displayName);
-      }
-      while (_recentlyAdded.length > 30) {
-        _recentlyAdded.removeLast();
-      }
-    });
-
-    final l10n = AppLocalizations.of(context)!;
-    final total = addedCount + mergedCount;
-    AppSnackbar.info(context, l10n.shoppingItemsAddedCount(total));
+    AppSnackbar.info(context, AppLocalizations.of(context)!.shoppingItemsAddedCount(count));
     _ensureKeyboardVisible();
   }
 
@@ -3853,35 +3655,20 @@ class _SectionGroupedList extends ConsumerWidget {
     final dbCategories = ref.watch(shoppingCategoriesProvider).valueOrNull ?? const <ShoppingCategory>[];
     return Builder(
       builder: (context) {
-        final categoryNameMap = <String, String>{for (final c in dbCategories) c.id: c.name};
-
-        String resolveCategoryName(String id) {
-          // Check DB first for custom categories
-          if (categoryNameMap.containsKey(id)) return categoryNameMap[id]!;
-          // Fall back to built-in display name
-          return getShoppingCategoryDisplayName(id);
-        }
+        final aisles = ShoppingAisles(dbCategories);
 
         // Group items by category
         final grouped = <String, List<ShoppingListItem>>{};
         for (final item in items) {
           String category = item.shoppingCategoryId ?? '';
           if (category.isEmpty) {
-            category = getShoppingCategory(item.name, userMappings: userMappings);
+            category = shoppingAisleFor(item.name, userMappings: userMappings);
           }
+          category = aisles.idOf(category);
           grouped.putIfAbsent(category, () => []).add(item);
         }
 
-        // Sort categories
-        final sortedKeys = grouped.keys.toList()..sort((a, b) {
-          final order = ['produce', 'dairy', 'meat', 'seafood', 'bakery', 'deli', 'frozen',
-            'breakfast', 'canned', 'pasta', 'grains', 'baking', 'condiments',
-            'oil', 'spices', 'snacks', 'beverages', 'alcohol', 'baby',
-            'beauty', 'household', 'pet', 'international', 'other'];
-          final aIdx = order.indexOf(a);
-          final bIdx = order.indexOf(b);
-          return (aIdx == -1 ? 999 : aIdx).compareTo(bIdx == -1 ? 999 : bIdx);
-        });
+        final sortedKeys = grouped.keys.toList()..sort(aisles.compare);
 
         // Build section widgets for each category
         final sectionWidgets = <Widget>[
@@ -3890,7 +3677,7 @@ class _SectionGroupedList extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ShopGroupLabel(resolveCategoryName(category), count: grouped[category]!.length),
+                _ShopGroupLabel(aisles.nameOf(category), count: grouped[category]!.length),
                 _ItemGroup(children: [
                   for (final item in grouped[category]!)
                     _ShoppingItemTile(
@@ -4054,7 +3841,10 @@ class _ShoppingItemTile extends ConsumerWidget {
     // Collaboration permission on this list ('read'/'check'/'add'/'full', or
     // null for my own lists). Restricted members can't add/remove/edit.
     final canEdit = CollabService.instance.canEdit(listId);
+    final canDelete = CollabService.instance.canDelete(listId);
     final canCheck = CollabService.instance.canCheck(listId);
+    final userNote = ShoppingSourceTracker.userNote(item.note);
+    final l10n = AppLocalizations.of(context)!;
 
     final c = context.appColors;
     final done = item.isChecked || pendingCheck;
@@ -4071,7 +3861,7 @@ class _ShoppingItemTile extends ConsumerWidget {
         key: Key(item.id),
         // Disable swipe-to-delete during selection, or when I can't edit this
         // shared list (view / check-only member).
-        direction: (selecting || !canEdit) ? DismissDirection.none : DismissDirection.endToStart,
+        direction: (selecting || !canDelete) ? DismissDirection.none : DismissDirection.endToStart,
         background: Container(
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 20),
@@ -4097,6 +3887,7 @@ class _ShoppingItemTile extends ConsumerWidget {
                   sortOrder: drift.Value(deletedItem.sortOrder),
                   note: drift.Value(deletedItem.note),
                   shoppingCategoryId: drift.Value(deletedItem.shoppingCategoryId),
+                  recipeId: drift.Value(deletedItem.recipeId),
                 ));
               },
             ),
@@ -4226,6 +4017,11 @@ class _ShoppingItemTile extends ConsumerWidget {
                                 decorationColor: c.textTertiary,
                               ),
                             ),
+                        if (userNote != null)
+                          Text(
+                            userNote,
+                            style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
+                          ),
                         if (showRecipeLink && hasMultipleSources && !item.isChecked)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
@@ -4256,7 +4052,7 @@ class _ShoppingItemTile extends ConsumerWidget {
                                         ),
                                         Flexible(
                                           child: Text(
-                                            '${source.recipeName}$detail',
+                                            '${source.recipeId.isEmpty ? l10n.shoppingAddedManually : source.recipeName}$detail',
                                             style: theme.textTheme.bodySmall?.copyWith(
                                               color: source.recipeId.isNotEmpty
                                                   ? theme.accentText
@@ -4337,6 +4133,9 @@ void _showShoppingItemEditor(
   final l10n = AppLocalizations.of(context)!;
   final shoppingDao = ref.read(shoppingDaoProvider);
   final controller = TextEditingController(text: item.name);
+  final noteController = TextEditingController(text: ShoppingSourceTracker.userNote(item.note) ?? '');
+  // An "add" member can neither delete here nor move, which deletes too.
+  final canDelete = CollabService.instance.canDelete(item.listId);
 
   Responsive.showAdaptiveSheet(
     context,
@@ -4364,10 +4163,19 @@ void _showShoppingItemEditor(
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: noteController,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.shoppingItemNote,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
             const SizedBox(height: 16),
 
             _CategoryDropdown(
-              currentCategoryId: item.shoppingCategoryId ?? getShoppingCategory(item.name, userMappings: userMappings),
+              currentCategoryId: item.shoppingCategoryId ?? shoppingAisleFor(item.name, userMappings: userMappings),
               onChanged: (newCategoryId) {
                 onCategoryChanged(item.id, item.name, newCategoryId);
                 Navigator.pop(ctx);
@@ -4375,8 +4183,10 @@ void _showShoppingItemEditor(
             ),
             const SizedBox(height: 8),
 
+            FavoriteItemControls(item: item),
+
             // Move to another shopping list
-            ListTile(
+            if (canDelete) ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.drive_file_move_outlined),
               title: Text(l10n.shoppingMoveToList),
@@ -4422,7 +4232,7 @@ void _showShoppingItemEditor(
 
             Row(
               children: [
-                Expanded(
+                if (canDelete) Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () {
                       // Snapshot before delete so we can restore if
@@ -4454,14 +4264,15 @@ void _showShoppingItemEditor(
                     label: Text(l10n.actionDelete, style: TextStyle(color: theme.colorScheme.error)),
                   ),
                 ),
-                const SizedBox(width: 12),
+                if (canDelete) const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed: () {
-                      if (controller.text.trim().isNotEmpty) {
-                        shoppingDao.updateItem(item.id, name: controller.text.trim());
-                      }
+                    onPressed: () async {
+                      final name = controller.text.trim();
+                      final note = noteController.text;
                       Navigator.pop(ctx);
+                      if (name.isNotEmpty) await shoppingDao.renameItem(item.id, name);
+                      await shoppingDao.setUserNote(item.id, note);
                     },
                     child: Text(l10n.actionSave),
                   ),
@@ -4473,7 +4284,10 @@ void _showShoppingItemEditor(
         )),
       ),
     ),
-  ).whenComplete(controller.dispose);
+  ).whenComplete(() {
+    controller.dispose();
+    noteController.dispose();
+  });
 }
 
 // ============ GROUPS ============
@@ -4605,7 +4419,7 @@ class _CategoryDropdown extends ConsumerWidget {
                   value: cat.id,
                   child: Row(
                     children: [
-                      Text(_getCategoryEmoji(cat.id)),
+                      Text(ShoppingAisles.emojiOf(cat.id)),
                       const SizedBox(width: 8),
                       Text(cat.name),
                     ],
@@ -4637,34 +4451,6 @@ class _CategoryDropdown extends ConsumerWidget {
         .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m.group(1)} ${m.group(2)}')
         .replaceFirst(categoryId[0], categoryId[0].toUpperCase());
   }
-
-  String _getCategoryEmoji(String categoryId) {
-    switch (categoryId) {
-      case 'produce': return '🥬';
-      case 'dairy': return '🥛';
-      case 'meat': return '🥩';
-      case 'seafood': return '🐟';
-      case 'bakery': return '🍞';
-      case 'frozen': return '🧊';
-      case 'pantry': return '🥫';
-      case 'spices': return '🧂';
-      case 'beverages': return '🥤';
-      case 'snacks': return '🍿';
-      case 'international': return '🌍';
-      case 'deli': return '🥓';
-      case 'breakfast': return '🥣';
-      case 'canned': return '🥫';
-      case 'condiments': return '🍯';
-      case 'grains': return '🌾';
-      case 'baking': return '🧁';
-      case 'baby': return '👶';
-      case 'pet': return '🐕';
-      case 'household': return '🧹';
-      case 'personal': return '🧴';
-      case 'alcohol': return '🍷';
-      default: return '📦';
-    }
-  }
 }
 
 // ============ CHECKED SECTION ============
@@ -4688,6 +4474,7 @@ class _CheckedSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final canDelete = CollabService.instance.canDelete(listId);
     final shoppingDao = ref.read(shoppingDaoProvider);
 
     return Column(
@@ -4705,7 +4492,7 @@ class _CheckedSection extends ConsumerWidget {
                   context,
                   ref,
                   items,
-                  removeFromList: () => shoppingDao.deleteCheckedItems(listId),
+                  removeFromList: canDelete ? () => shoppingDao.deleteCheckedItems(listId) : null,
                 ),
                 icon: const Icon(Icons.kitchen_outlined, size: 17),
                 label: Text(l10n.shoppingPutAway),
@@ -4715,7 +4502,7 @@ class _CheckedSection extends ConsumerWidget {
                   visualDensity: VisualDensity.compact,
                 ),
               ),
-              TextButton(
+              if (canDelete) TextButton(
                 onPressed: () {
                   shoppingDao.deleteCheckedItems(listId);
                   // TODO: Kitchen Buddy hidden for now

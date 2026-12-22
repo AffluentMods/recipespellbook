@@ -65,11 +65,18 @@ class CollabService {
   String? permissionFor(String listId) => _permissions[listId];
   bool isCollab(String listId) => _collabListIds.contains(listId);
 
-  /// Whether I can add / remove / rename on [listId]. True for a non-collab
+  /// Whether I can add and change items on [listId]. True for a non-collab
   /// list (my own) or an owner / full / add member.
   bool canEdit(String listId) {
     final p = _permissions[listId];
     return p == null || p == 'full' || p == 'add';
+  }
+
+  /// Whether I can take items off [listId]. The server puts back what an
+  /// "add" member deletes, so they must not be offered it.
+  bool canDelete(String listId) {
+    final p = _permissions[listId];
+    return p == null || p == 'full';
   }
 
   /// Whether I can at least tick items off on [listId] (everything but view-only).

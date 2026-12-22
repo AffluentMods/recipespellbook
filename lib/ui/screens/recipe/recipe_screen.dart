@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 
-import '../../../data/allergen_data.dart';
 import '../../../data/app_enums.dart';
 import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
