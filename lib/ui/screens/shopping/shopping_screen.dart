@@ -1835,7 +1835,7 @@ class _ModernHeader extends StatelessWidget {
                             ),
                             const SizedBox(width: Space.xs),
                             Icon(Icons.expand_more_rounded, color: c.accentText),
-                            // Items waiting in OTHER lists — tap to switch.
+                            // Items waiting in OTHER lists: tap to switch.
                             if (otherListsCount > 0) ...[
                               const SizedBox(width: Space.xs),
                               Tooltip(
