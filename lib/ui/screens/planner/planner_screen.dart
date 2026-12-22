@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/prep_reminder_provider.dart';
 import '../../../providers/settings_provider.dart';
+import '../../../providers/today_provider.dart';
 import '../../../utils/planned_servings.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/recipe_title.dart';
@@ -32,8 +33,11 @@ import '../pantry_cooking/pantry_cooking_widgets.dart' show DinnerSuggestionsSec
 // ============ PROVIDERS ============
 
 final selectedPlannerDateProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
+  // Today stays today when the day changes; a day the user chose stays put.
+  ref.listen(todayProvider, (before, now) {
+    if (ref.controller.state == before) ref.controller.state = now;
+  });
+  return ref.read(todayProvider);
 });
 
 /// Meals (recipe-joined) for a [start, end) range — powers the Month grid in one

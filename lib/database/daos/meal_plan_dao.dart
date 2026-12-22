@@ -77,6 +77,26 @@ class MealPlanDao extends DatabaseAccessor<AppDatabase> with _$MealPlanDaoMixin 
     return into(mealPlans).insert(mealPlan);
   }
 
+  /// Plans several meals at once.
+  Future<void> insertMealPlans(Iterable<MealPlansCompanion> meals) =>
+      batch((b) => b.insertAll(mealPlans, meals.toList()));
+
+  /// Puts deleted meals back (Undo). Dated now and taken off the list of
+  /// deletions, or the next sync would delete them again.
+  Future<void> restoreMealPlans(Iterable<MealPlan> meals) => transaction(() async {
+        final now = DateTime.now();
+        for (final m in meals) {
+          await into(mealPlans).insertOnConflictUpdate(m.toCompanion(false).copyWith(updatedAt: Value(now)));
+          await SyncJournal.forgetDeletion(attachedDatabase, SyncJournal.mealPlans, m.id);
+        }
+      });
+
+  Future<void> deleteMealPlans(Iterable<String> ids) => transaction(() async {
+        final all = ids.toList();
+        await (delete(mealPlans)..where((t) => t.id.isIn(all))).go();
+        await SyncJournal.recordDeletions(attachedDatabase, SyncJournal.mealPlans, all);
+      });
+
   /// Whether [recipeId] is already planned as [mealType] on [date]'s day.
   Future<bool> isRecipePlanned({
     required String recipeId,
