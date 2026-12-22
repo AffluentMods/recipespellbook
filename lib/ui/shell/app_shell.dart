@@ -15,6 +15,7 @@ import '../../utils/platform_utils.dart';
 import '../../utils/responsive_utils.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/auth_error_message.dart';
+import '../widgets/cooking_timer_bar.dart';
 import '../widgets/selection_action_bar.dart';
 import 'desktop_sidebar.dart';
 import 'shell_navigation.dart';
@@ -175,7 +176,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && handlesBack) _onSystemBack();
       },
-      child: _buildLayout(context),
+      child: CookingTimerFrame(child: _buildLayout(context)),
     );
   }
 
