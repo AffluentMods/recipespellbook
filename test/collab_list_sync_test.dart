@@ -20,6 +20,10 @@ class _Server {
   /// What each shared-list push carried.
   final pushes = <List<Map<String, dynamic>>>[];
 
+  /// Items with this name fail the whole push, like on an older server.
+  String? badName;
+  final clientTimes = <Object?>[];
+
   /// Items the server sends back with every shared-list push or pull.
   List<Map<String, dynamic>> items = [];
 
@@ -41,6 +45,15 @@ class _Server {
         switch (request.url.path) {
           case '/v1/collab/push':
             final sent = jsonDecode(request.body) as Map<String, dynamic>;
+            clientTimes.add(sent['clientTime']);
+            final bad = (sent['items'] as List).indexWhere((i) => badName != null && (i as Map)['name'] == badName);
+            if (bad >= 0) {
+              return json({
+                'details': [
+                  {'path': 'items.$bad.name', 'message': 'Too big'},
+                ],
+              }, 400);
+            }
             pushes.add((sent['items'] as List).cast<Map<String, dynamic>>());
             final during = duringPush;
             duringPush = null;
@@ -142,6 +155,46 @@ void main() {
       await followUp;
       expect(server.pushes, hasLength(2));
       expect(server.pushes[1].singleWhere((i) => i['id'] == 'milk')['quantity'], '2');
+    }, () => server.client);
+  });
+
+  test('Undo of a deletion that went out sends the item back, dated after it', () async {
+    await http.runWithClient(() async {
+      await shared(pushedAt: DateTime(2026, 2, 1));
+      await addItem('milk', 'Milk');
+      final before = await item('milk');
+      await db.shoppingDao.deleteItem('milk');
+      await CollabService.instance.syncNow();
+      final deletedAt = DateTime.parse(server.pushes[0].single['deletedAt'] as String);
+      await db.shoppingDao.insertItem(before.toCompanion(false));
+      await CollabService.instance.syncNow();
+      final sent = server.pushes[1].where((i) => i['id'] == 'milk');
+      expect(sent, hasLength(1), reason: 'the deletion is not sent again');
+      expect(sent.single['deletedAt'], isNull);
+      expect(DateTime.parse(sent.single['updatedAt'] as String).isAfter(deletedAt), isTrue);
+      expect(server.clientTimes, everyElement(isNotNull));
+    }, () => server.client);
+  });
+
+  test('the aisle travels, cleared fields are cleared, and one bad item does not stop the rest', () async {
+    await http.runWithClient(() async {
+      await shared(pushedAt: DateTime(2026, 2, 1));
+      await addItem('milk', 'Milk', updatedAt: DateTime.now());
+      await addItem('bad', 'Too long', updatedAt: DateTime.now());
+      await (db.update(db.shoppingListItems)..where((i) => i.id.equals('milk')))
+          .write(const ShoppingListItemsCompanion(shoppingCategoryId: Value('dairy'), quantity: Value(null)));
+      server.badName = 'Too long';
+      server.items = [
+        {'id': 'eggs', 'listId': 'shared', 'name': 'Eggs', 'category': 'produce'},
+        {'id': 'soap', 'listId': 'shared', 'name': 'Soap', 'category': 'their-own-aisle'},
+      ];
+      await CollabService.instance.syncNow();
+      final sent = server.pushes.single.single;
+      expect(sent['category'], 'dairy');
+      expect(sent.containsKey('quantity'), isTrue);
+      expect(sent['quantity'], isNull);
+      expect((await item('eggs')).shoppingCategoryId, 'produce');
+      expect((await item('soap')).shoppingCategoryId, isNull);
     }, () => server.client);
   });
 

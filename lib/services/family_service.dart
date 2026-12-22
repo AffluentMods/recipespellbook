@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../database/seeded_defaults.dart';
 import 'auth_service.dart';
+import 'sync_refusals.dart';
 import 'collab_service.dart';
 import 'sync_service.dart';
 
@@ -645,14 +646,34 @@ class FamilyService {
     String? since,
   }) async {
     try {
-      final r = await _auth.post('/v1/collab/push', {
+      return await _pushRows('/v1/collab/push', {
         if (since != null) 'since': since,
         'lists': lists,
         'items': items,
       });
-      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
     } catch (e) { debugPrint('[Collab] push: $e'); }
     return null;
+  }
+
+  /// Posts edits to shared things. An older server turns down all of them for
+  /// one row it cannot take; that row is left out and named in `rejected`.
+  Future<Map<String, dynamic>?> _pushRows(String path, Map<String, dynamic> body) async {
+    final refused = <SyncRefusal>[];
+    while (true) {
+      final r = await _auth.post(path, {'clientTime': DateTime.now().toUtc().toIso8601String(), ...body});
+      if (r.statusCode == 200) {
+        final answer = jsonDecode(r.body) as Map<String, dynamic>;
+        return refused.isEmpty
+            ? answer
+            : {...answer, 'rejected': [...?(answer['rejected'] as List?), for (final row in refused) row.toJson()]};
+      }
+      final bad = r.statusCode == 400 ? takeOutInvalidRows(r, body) : const <SyncRefusal>[];
+      if (bad.isEmpty) {
+        debugPrint('[Collab] $path failed: ${_parseError(r)}');
+        return null;
+      }
+      refused.addAll(bad.where((row) => row.id.isNotEmpty));
+    }
   }
 
   /// Push my edits to recipes in shared cookbooks I can edit (server enforces
@@ -663,12 +684,10 @@ class FamilyService {
     String? since,
   }) async {
     try {
-      final r = await _auth.post('/v1/collab/cookbook-push', {
+      return await _pushRows('/v1/collab/cookbook-push', {
         if (since != null) 'since': since,
         'recipes': recipes,
       });
-      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
-      debugPrint('[Collab] cookbook-push failed: ${_parseError(r)}');
     } catch (e) { debugPrint('[Collab] cookbook-push: $e'); }
     return null;
   }

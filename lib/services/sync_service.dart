@@ -1884,8 +1884,16 @@ class SyncService {
       // Stored times have whole seconds: an edit in the second the push
       // started looks the same as the copy that went out, so it stays dirty.
       final startSecond = _wholeSecond(startedAt);
+      // A recipe the server will not take stays marked, so that the pull
+      // leaves the edit alone. One it passed over (a newer copy is there, or
+      // the owner took the right to edit away) gets the owner's copy back.
+      final refused = ((resp['rejected'] as List?) ?? const []).map(SyncRefusal.fromJson).nonNulls.toList();
+      await (await SyncRefusals.of(userId)).update({SyncJournal.recipes: pushIds.toSet()}, refused);
+      final refusedIds = {for (final r in refused) r.id};
+      if ((resp['skipped'] as List?)?.isNotEmpty ?? false) _sharedFromScratch = true;
       final clear = <String>[];
       for (final id in pushIds) {
+        if (refusedIds.contains(id)) continue;
         final current = await (db.select(db.recipes)..where((r) => r.id.equals(id))).getSingleOrNull();
         if (current == null ||
             (current.updatedAt == pushedStamp[id] && current.updatedAt.isBefore(startSecond))) {
