@@ -141,21 +141,11 @@ class _RecipeFilterSheetState extends ConsumerState<RecipeFilterSheet> {
 
     return Column(
       children: [
-        const SheetHandle(top: Space.md),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.md, Space.sm),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.searchFilters,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              if (!_filter.isEmpty)
-                TextButton(onPressed: () => _set(RecipeFilter.none), child: Text(l10n.actionClear)),
-            ],
-          ),
+        SheetTitle(
+          l10n.searchFilters,
+          trailing: _filter.isEmpty
+              ? null
+              : TextButton(onPressed: () => _set(RecipeFilter.none), child: Text(l10n.actionClear)),
         ),
         Expanded(
           child: ListView(
@@ -176,18 +166,27 @@ class _RecipeFilterSheetState extends ConsumerState<RecipeFilterSheet> {
                     ),
                 ]),
               ],
-              _Heading(l10n.filterWithIngredients, first: saved.isEmpty),
-              _IngredientFilter(
-                key: const ValueKey('with'),
-                values: _filter.withIngredients,
-                onChanged: (v) => _set(_filter.copyWith(withIngredients: v)),
-              ),
-              _Heading(l10n.filterWithoutIngredients),
-              _IngredientFilter(
-                key: const ValueKey('without'),
-                values: _filter.withoutIngredients,
-                onChanged: (v) => _set(_filter.copyWith(withoutIngredients: v)),
-              ),
+              const SizedBox(height: Space.sm),
+              chips([
+                TouchChip(
+                  icon: _filter.favoritesOnly ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  label: l10n.filterFavoritesOnly,
+                  selected: _filter.favoritesOnly,
+                  onTap: () => _set(_filter.copyWith(favoritesOnly: !_filter.favoritesOnly)),
+                ),
+                if (canCheckAllergies)
+                  TouchChip(
+                    icon: Icons.health_and_safety_outlined,
+                    label: l10n.filterAllergyFree,
+                    selected: _filter.allergyFree,
+                    onTap: () => _set(_filter.copyWith(allergyFree: !_filter.allergyFree)),
+                  ),
+              ]),
+              if (canCheckAllergies && _filter.allergyFree)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.sm),
+                  child: Text(l10n.allergyCheckLabel, style: TextStyle(fontSize: 13.5, height: 1.35, color: c.textTertiary)),
+                ),
               _Heading(l10n.filterMaxTime),
               chips([
                 for (final m in {..._minutes, ?_filter.maxMinutes}.toList()..sort())
@@ -207,31 +206,24 @@ class _RecipeFilterSheetState extends ConsumerState<RecipeFilterSheet> {
                     selected: _filter.minRating == stars,
                     onTap: () => _rate(stars),
                     child: TouchChip(
-                      label: '$stars \u2605',
+                      icon: Icons.star_rounded,
+                      label: '$stars',
                       selected: _filter.minRating == stars,
                       onTap: () => _rate(stars),
                     ),
                   ),
               ]),
-              const SizedBox(height: Space.lg),
-              TouchGroup(
-                margin: EdgeInsets.zero,
-                children: [
-                  TouchSwitchRow(
-                    icon: Icons.favorite_border_rounded,
-                    label: l10n.filterFavoritesOnly,
-                    value: _filter.favoritesOnly,
-                    onChanged: (v) => _set(_filter.copyWith(favoritesOnly: v)),
-                  ),
-                  if (canCheckAllergies)
-                    TouchSwitchRow(
-                      icon: Icons.health_and_safety_outlined,
-                      label: l10n.filterAllergyFree,
-                      detail: l10n.allergyCheckLabel,
-                      value: _filter.allergyFree,
-                      onChanged: (v) => _set(_filter.copyWith(allergyFree: v)),
-                    ),
-                ],
+              _Heading(l10n.filterWithIngredients),
+              _IngredientFilter(
+                key: const ValueKey('with'),
+                values: _filter.withIngredients,
+                onChanged: (v) => _set(_filter.copyWith(withIngredients: v)),
+              ),
+              _Heading(l10n.filterWithoutIngredients),
+              _IngredientFilter(
+                key: const ValueKey('without'),
+                values: _filter.withoutIngredients,
+                onChanged: (v) => _set(_filter.copyWith(withoutIngredients: v)),
               ),
               _Heading(l10n.coursesTitle),
               chips([

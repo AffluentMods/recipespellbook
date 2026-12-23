@@ -2039,7 +2039,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get allergyAdditionalTitle => '추가 알레르겐';
 
   @override
-  String get allergyWarningTitle => '⚠️ 알레르기 경고';
+  String get allergyWarningTitle => '알레르기 경고';
 
   @override
   String get allergyManageSettings => '알레르기 설정 관리';
@@ -2863,6 +2863,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clearThisWeek => '이번 주를 지우시겠습니까?';
+
+  @override
+  String get plannerClearWeekAction => '이번 주 비우기';
 
   @override
   String get meal => '식사';
@@ -3976,6 +3979,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mealPlanDate => '날짜';
+
+  @override
+  String get mealPlanOtherDay => '다른 날';
 
   @override
   String get mealPlanThisWeekend => '이번 주말';
@@ -10649,9 +10655,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoLinkInvalid => '웹 링크가 아닙니다';
 
   @override
-  String videoWatch(String site) {
-    return '$site에서 동영상 보기';
-  }
+  String get videoWatch => '동영상 보기';
 
   @override
   String get videoOpenFailed => '동영상을 열 수 없습니다';

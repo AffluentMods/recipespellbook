@@ -9,6 +9,7 @@ import '../../../providers/cookbook_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/app_controls.dart';
 
 class ManageCategoriesScreen extends ConsumerStatefulWidget {
   const ManageCategoriesScreen({super.key});
@@ -47,8 +48,9 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
     final translator = TaxonomyTranslator.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsManageCategories),
+      appBar: touchAppBar(
+        context,
+        l10n.settingsManageCategories,
         actions: [
           if (Responsive.useNavRail(context))
             IconButton(

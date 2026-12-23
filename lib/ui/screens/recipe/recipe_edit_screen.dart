@@ -2706,12 +2706,12 @@ class _RatingSelector extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(l10n.rating, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-      const SizedBox(height: 8),
+      Text(l10n.rating, style: LabeledField.labelStyle(context)),
+      const SizedBox(height: Space.xs + 2),
       Row(children: List.generate(5, (index) {
         final starIndex = index + 1;
         final isSelected = starIndex <= rating;
-        return Clickable(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), tooltip: l10n.ratingOutOfFive(starIndex), selected: starIndex == rating, builder: (context, _) => Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? Theme.of(context).accentText : theme.colorScheme.outline, size: 36)));
+        return Clickable(onTap: () => onChanged(starIndex == rating ? 0 : starIndex), tooltip: l10n.ratingOutOfFive(starIndex), selected: starIndex == rating, builder: (context, _) => Padding(padding: const EdgeInsets.only(right: 4), child: Icon(isSelected ? Icons.star_rounded : Icons.star_outline_rounded, color: isSelected ? context.appColors.accent : theme.colorScheme.outline, size: 36)));
       })),
     ]);
   }

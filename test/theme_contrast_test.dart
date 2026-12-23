@@ -29,6 +29,9 @@ void main() {
     atLeast(4.5, 'second container', scheme.onSecondaryContainer, scheme.secondaryContainer);
     atLeast(4.5, 'third container', scheme.onTertiaryContainer, scheme.tertiaryContainer);
     atLeast(4.5, 'delete button', scheme.onError, scheme.error);
+    atLeast(4.5, 'words in an error box', scheme.onErrorContainer, scheme.errorContainer);
+    atLeast(4.5, 'body text in an error box', c.textPrimary, scheme.errorContainer);
+    atLeast(3, 'sign in an error box', scheme.error, scheme.errorContainer);
     atLeast(4.5, 'snack bar', theme.snackBarTheme.contentTextStyle!.color!, theme.snackBarTheme.backgroundColor!);
     final fields = theme.inputDecorationTheme;
     final typing = (fields.focusedBorder! as OutlineInputBorder).borderSide.color;

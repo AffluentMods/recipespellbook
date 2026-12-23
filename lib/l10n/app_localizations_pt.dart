@@ -2095,7 +2095,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allergyAdditionalTitle => 'Alérgenos adicionais';
 
   @override
-  String get allergyWarningTitle => '⚠️ Aviso de Alergia';
+  String get allergyWarningTitle => 'Aviso de alergia';
 
   @override
   String get allergyManageSettings => 'Gerenciar configurações de alergias';
@@ -2929,6 +2929,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clearThisWeek => 'Limpar esta semana?';
 
   @override
+  String get plannerClearWeekAction => 'Limpar esta semana';
+
+  @override
   String get meal => 'Refeição';
 
   @override
@@ -3055,7 +3058,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get menuHelpSupport => 'Ajuda & Suporte';
+  String get menuHelpSupport => 'Ajuda & suporte';
 
   @override
   String get menuShareMessage => 'Confira o Recipe Spellbook - o melhor aplicativo de receitas! https://recipespellbook.app/get';
@@ -3863,7 +3866,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get codeCopied => 'Código copiado!';
 
   @override
-  String get transferTitle => 'Transferir Dados';
+  String get transferTitle => 'Transferir dados';
 
   @override
   String get transferPreparing => 'Preparando seus dados...';
@@ -3934,7 +3937,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transferAccountSynced => 'Sessão iniciada pelo remetente';
 
   @override
-  String get transferScanQr => 'Escanear Código QR';
+  String get transferScanQr => 'Escanear código QR';
 
   @override
   String get transferScanQrDesc => 'Aponte sua câmera para o QR do outro dispositivo';
@@ -3997,7 +4000,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsRestoreDefaultsConfirm => 'Adicionar 10 receitas iniciais ao seu livro de receitas? As receitas existentes não serão afetadas.';
 
   @override
-  String get settingsDeleteData => 'Excluir Dados';
+  String get settingsDeleteData => 'Excluir dados';
 
   @override
   String get settingsDeleteDataSubtitle => 'Apagar dados do app ou da nuvem';
@@ -4018,7 +4021,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unitKcal => 'kcal';
 
   @override
-  String get nutritionCustomScale => 'Escala Personalizada';
+  String get nutritionCustomScale => 'Escala personalizada';
 
   @override
   String get nutritionScaleHint => 'ex.: 0,5, 1,5, 3,0';
@@ -4027,7 +4030,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionSet => 'Definir';
 
   @override
-  String get nutritionApplyRecalculate => 'Aplicar e Recalcular';
+  String get nutritionApplyRecalculate => 'Aplicar e recalcular';
 
   @override
   String get calAbbrev => 'Cal';
@@ -4108,7 +4111,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mealPlanDate => 'Data';
 
   @override
-  String get mealPlanThisWeekend => 'Este Fim de Semana';
+  String get mealPlanOtherDay => 'Outro dia';
+
+  @override
+  String get mealPlanThisWeekend => 'Este fim de semana';
 
   @override
   String get menuVisitWebsite => 'Visitar nosso Site';
@@ -4120,7 +4126,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get menuSignInSync => 'Entre para sincronizar e fazer backup';
 
   @override
-  String get tagsSave => 'Salvar Tags';
+  String get tagsSave => 'Salvar tags';
 
   @override
   String get selectCategories => 'Selecionar categorias';
@@ -4226,10 +4232,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textSizeLarge => 'Grande';
 
   @override
-  String get textSizeExtraLarge => 'Extra Grande';
+  String get textSizeExtraLarge => 'Extra grande';
 
   @override
-  String get manageTags => 'Gerenciar Tags';
+  String get manageTags => 'Gerenciar tags';
 
   @override
   String tagsApplied(int count) {
@@ -4262,7 +4268,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get communityMyPublications => 'Minhas Publicações';
+  String get communityMyPublications => 'Minhas publicações';
 
   @override
   String get communitySortRecent => 'Recentes';
@@ -4271,7 +4277,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communitySortPopular => 'Populares';
 
   @override
-  String get communitySortMostDownloaded => 'Mais Baixados';
+  String get communitySortMostDownloaded => 'Mais baixados';
 
   @override
   String communityNoResultsFor(String query) {
@@ -4288,7 +4294,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communityPublish => 'Publicar';
 
   @override
-  String get communityPublishCookbook => 'Publicar Livro';
+  String get communityPublishCookbook => 'Publicar livro';
 
   @override
   String get communitySignInToPublish => 'Entre para publicar';
@@ -4297,7 +4303,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get communitySignInToPublishMessage => 'Você precisa de uma conta para compartilhar livros com a comunidade.';
 
   @override
-  String get communityGoToSettings => 'Ir para Configurações';
+  String get communityGoToSettings => 'Ir para configurações';
 
   @override
   String get communityNoCookbooksToPublish => 'Nenhum livro para publicar';
@@ -4509,19 +4515,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareAsTextDescription => 'Enviar itens da lista como texto';
 
   @override
-  String get oneTimeLink => 'Link de Uso Único';
+  String get oneTimeLink => 'Link de uso único';
 
   @override
   String get oneTimeLinkDescription => 'Grátis • Expira em 24h • Qualquer pessoa pode baixar';
 
   @override
-  String get familyShare => 'Compartilhamento Familiar';
+  String get familyShare => 'Compartilhamento familiar';
 
   @override
   String get familyShareDescription => 'Sincronização em tempo real com membros da família';
 
   @override
-  String get postToCommunity => 'Publicar na Comunidade';
+  String get postToCommunity => 'Publicar na comunidade';
 
   @override
   String get postToCommunityDescription => 'Publique para qualquer pessoa descobrir e baixar';
@@ -4536,7 +4542,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get failedToCreateLink => 'Falha ao criar link';
 
   @override
-  String get linkCreated => 'Link Criado!';
+  String get linkCreated => 'Link criado!';
 
   @override
   String get expiresIn24Hours => 'Expira em 24 horas';
@@ -4556,10 +4562,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get upgradeButton => 'Atualizar';
 
   @override
-  String get selectCourse => 'Selecionar Tipo de Prato';
+  String get selectCourse => 'Selecionar tipo de prato';
 
   @override
-  String get selectCategory => 'Selecionar Categoria';
+  String get selectCategory => 'Selecionar categoria';
 
   @override
   String get taxonomyNone => 'Nenhum';
@@ -4610,25 +4616,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familyCodeCopied => 'Código de convite copiado!';
 
   @override
-  String get familyCopyLink => 'Copiar Link';
+  String get familyCopyLink => 'Copiar link';
 
   @override
   String get familyCreateFailed => 'Falha ao criar família';
 
   @override
-  String get familyCreateTitle => 'Criar Família';
+  String get familyCreateTitle => 'Criar família';
 
   @override
   String get familyCreated => 'Família criada!';
 
   @override
-  String get familyDelete => 'Excluir Família';
+  String get familyDelete => 'Excluir família';
 
   @override
   String get familyDeleted => 'Família excluída';
 
   @override
-  String get familyInvite => 'Convidar Membros';
+  String get familyInvite => 'Convidar membros';
 
   @override
   String get familyJoinFailed => 'Falha ao entrar na família';
@@ -4639,7 +4645,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get familyLeave => 'Sair da Família';
+  String get familyLeave => 'Sair da família';
 
   @override
   String get familyLeaveAction => 'Sair';
@@ -4679,13 +4685,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familyNewCodeGenerated => 'Novo código de convite gerado';
 
   @override
-  String get familyRegenerateCode => 'Regenerar Código';
+  String get familyRegenerateCode => 'Regenerar código';
 
   @override
-  String get familyRemoveMember => 'Remover Membro';
+  String get familyRemoveMember => 'Remover membro';
 
   @override
-  String get familyRename => 'Renomear Família';
+  String get familyRename => 'Renomear família';
 
   @override
   String familyShareMessage(String inviteCode, String shareLink) {
@@ -4699,7 +4705,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get familyShareUpgradeMessage => 'Atualize para compartilhar livros com membros da família em tempo real.';
 
   @override
-  String get familySharing => 'Compartilhamento Familiar';
+  String get familySharing => 'Compartilhamento familiar';
 
   @override
   String get familySharingDescription => 'Compartilhe livros, listas de compras e planos de refeições com sua família.';
@@ -4736,7 +4742,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutritionCalculateFromEdit => 'Calcular pela tela de edição';
 
   @override
-  String get nutritionResetDefaults => 'Redefinir para Padrão';
+  String get nutritionResetDefaults => 'Redefinir para padrão';
 
   @override
   String get nutritionSettingsLink => 'Configurações de nutrição';
@@ -5042,7 +5048,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsFamily => 'Família';
 
   @override
-  String get settingsShoppingPlanning => 'Compras e Planejamento';
+  String get settingsShoppingPlanning => 'Compras e planejamento';
 
   @override
   String shoppingAddCountItems(int count) {
@@ -5056,7 +5062,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get shoppingAddIngredient => 'Adicionar Ingrediente';
+  String get shoppingAddIngredient => 'Adicionar ingrediente';
 
   @override
   String shoppingAddedItemName(String name) {
@@ -5146,13 +5152,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingImportTextHint => '2 xícaras de farinha\npeito de frango\n500g de carne moída\nleite\n...';
 
   @override
-  String get shoppingImportedList => 'Lista Importada';
+  String get shoppingImportedList => 'Lista importada';
 
   @override
   String get shoppingIngredientHint => 'ex.: peito de frango, azeite de oliva';
 
   @override
-  String get shoppingIngredientName => 'Nome do Ingrediente';
+  String get shoppingIngredientName => 'Nome do ingrediente';
 
   @override
   String shoppingIngredientsAvailable(int count) {
@@ -6120,7 +6126,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get hintTagSystem => 'Marque receitas com tags para filtrar com facilidade. Crie tags personalizadas como \'Rápido\', \'Favorito\' etc.';
 
   @override
-  String get allergyMyAllergies => 'Minhas Alergias';
+  String get allergyMyAllergies => 'Minhas alergias';
 
   @override
   String get allergyDisabledTab => 'Desativadas';
@@ -6143,25 +6149,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutrientCalories => 'Calorias';
 
   @override
-  String get nutrientTotalFat => 'Gordura Total';
+  String get nutrientTotalFat => 'Gordura total';
 
   @override
-  String get nutrientSaturatedFat => 'Gordura Saturada';
+  String get nutrientSaturatedFat => 'Gordura saturada';
 
   @override
-  String get nutrientTransFat => 'Gordura Trans';
+  String get nutrientTransFat => 'Gordura trans';
 
   @override
-  String get nutrientMonounsaturatedFat => 'Gordura Monoinsaturada';
+  String get nutrientMonounsaturatedFat => 'Gordura monoinsaturada';
 
   @override
-  String get nutrientPolyunsaturatedFat => 'Gordura Poli-insaturada';
+  String get nutrientPolyunsaturatedFat => 'Gordura poli-insaturada';
 
   @override
   String get nutrientCarbohydrates => 'Carboidratos';
 
   @override
-  String get nutrientFiber => 'Fibra Alimentar';
+  String get nutrientFiber => 'Fibra alimentar';
 
   @override
   String get nutrientSugars => 'Açúcares';
@@ -6227,7 +6233,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nutrientNiacinB3 => 'Niacina (B3)';
 
   @override
-  String get nutrientPantothenicAcidB5 => 'Ácido Pantotênico (B5)';
+  String get nutrientPantothenicAcidB5 => 'Ácido pantotênico (B5)';
 
   @override
   String get nutrientVitaminB6 => 'Vitamina B6';
@@ -8417,7 +8423,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String nutritionCalCount(int count) {
-    return '$count cal';
+    return '$count kcal';
   }
 
   @override
@@ -9654,7 +9660,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pressBackAgainToExit => 'Pressione voltar novamente para sair';
 
   @override
-  String get mealPlanNextWeekend => 'Próximo Fim de Semana';
+  String get mealPlanNextWeekend => 'Próximo fim de semana';
 
   @override
   String shoppingAlreadyPlanned(String when) {
@@ -11078,9 +11084,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get videoLinkInvalid => 'Isto não é um link da web';
 
   @override
-  String videoWatch(String site) {
-    return 'Ver o vídeo em $site';
-  }
+  String get videoWatch => 'Ver o vídeo';
 
   @override
   String get videoOpenFailed => 'Não foi possível abrir o vídeo';

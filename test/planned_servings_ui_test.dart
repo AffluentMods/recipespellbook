@@ -315,7 +315,7 @@ void main() {
       expect(find.text('Our usual'), findsOneWidget);
 
       // Closed and opened again, it starts at the household's number.
-      await tester.tap(find.byIcon(Icons.close));
+      Navigator.of(tester.element(find.text('Our usual'))).pop();
       await _settle(tester);
       await tester.tap(find.text('Plan it'));
       await _settle(tester);

@@ -4,7 +4,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
-import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/responsive_utils.dart';
 import '../app_snackbar.dart';
@@ -149,7 +148,6 @@ class _ReportFormState extends State<_ReportForm> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     return SafeArea(
       child: SingleChildScrollView(
@@ -158,17 +156,7 @@ class _ReportFormState extends State<_ReportForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHandle(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.sm),
-              child: Text(
-                widget.title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontSize: 20, fontWeight: FontWeight.w600, color: c.textPrimary),
-              ),
-            ),
+            SheetTitle(widget.title),
             RadioGroup<String>(
               groupValue: _reason,
               onChanged: (v) => setState(() => _reason = v),

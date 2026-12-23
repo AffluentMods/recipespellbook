@@ -198,7 +198,7 @@ void main() {
       final l10n = lookupAppLocalizations(const Locale('en'));
       await show(tester, AllergyBanner(recipeId: 'r', lines: [line('butter')]));
       expect(find.textContaining('butter'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pump();
       await tester.tap(find.text(l10n.yes));
       await settle(tester);
@@ -223,6 +223,20 @@ void main() {
       await tester.pump();
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
       expect(find.textContaining('butter'), findsNothing);
+      await done(tester);
+    });
+
+    testWidgets('a recipe that is not in the library: closing only hides the warning', (tester) async {
+      db = (await tester.runAsync(openDb))!;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await show(tester, AllergyBanner(recipeId: 'shared', lines: [line('butter')], canTurnOff: false));
+      expect(find.text(l10n.allergyWarningTitle), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await settle(tester);
+      expect(find.text(l10n.allergyWarningTitle), findsNothing);
+      expect(find.text(l10n.allergyDisablePrompt), findsNothing);
+      final scope = ProviderScope.containerOf(tester.element(find.byType(AllergyBanner)));
+      expect(scope.read(dismissedAllergyWarningsProvider), isEmpty);
       await done(tester);
     });
 

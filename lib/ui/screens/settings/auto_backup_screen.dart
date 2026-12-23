@@ -19,6 +19,7 @@ import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/backup_restore.dart';
 import 'sync_status_screen.dart' show formatMoment;
+import '../../widgets/sheet_chrome.dart';
 
 const autoBackupPath = '/settings/backups';
 
@@ -89,10 +90,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
         context,
         builder: (sheet) => SafeArea(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.sm),
-              child: Text(title, style: Theme.of(sheet).textTheme.titleMedium),
-            ),
+            SheetTitle(title),
             for (final (value, label) in choices)
               ListTile(
                 title: Text(label),

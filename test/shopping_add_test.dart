@@ -1,9 +1,12 @@
 // Adding to the shopping list: amounts add up only when they can, typed
 // amounts and notes stay, and what people paste or tap is kept as written.
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recipespellbook/database/database.dart';
+import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/services/ingredient_resolver_service.dart';
 import 'package:recipespellbook/services/shopping_favorites.dart';
 import 'package:recipespellbook/utils/ingredient_utils.dart';
@@ -262,6 +265,20 @@ void main() {
       await db.shoppingDao.updateShoppingCategorySortOrder(aisles.idOf('spices'), -1);
       final moved = ShoppingAisles(await db.shoppingDao.getAllShoppingCategories());
       expect((['produce', 'spices']..sort(moved.compare)).first, 'spices');
+    });
+
+    test('built-in aisles are named in the app language, a renamed one keeps its name', () async {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final de = lookupAppLocalizations(const Locale('de'));
+      var aisles = ShoppingAisles(await db.shoppingDao.getAllShoppingCategories());
+      expect(aisles.nameOf('produce', en), 'Produce');
+      expect(aisles.nameOf('cannedGoods', en), 'Canned Goods');
+      expect(aisles.nameOf('produce', de), de.shoppingProduce);
+      expect(aisles.nameOf('dairy', de), de.shoppingDairy);
+      await db.shoppingDao.updateShoppingCategoryName('produce', 'Greens');
+      aisles = ShoppingAisles(await db.shoppingDao.getAllShoppingCategories());
+      expect(aisles.nameOf('produce', de), 'Greens');
+      expect(ShoppingAisles(const []).nameOf('produce', de), de.shoppingProduce, reason: 'before the aisles are read');
     });
   });
 

@@ -3736,7 +3736,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergyWarningTitle.
   ///
   /// In en, this message translates to:
-  /// **'⚠️ Allergy warning'**
+  /// **'Allergy warning'**
   String get allergyWarningTitle;
 
   /// No description provided for @allergyManageSettings.
@@ -5196,6 +5196,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear this week?'**
   String get clearThisWeek;
+
+  /// Planner menu: takes every meal off the week shown. The confirmation that follows asks clearThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this week'**
+  String get plannerClearWeekAction;
 
   /// No description provided for @meal.
   ///
@@ -7134,6 +7140,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date'**
   String get mealPlanDate;
+
+  /// Add to meal plan: beside Today and Tomorrow, opens a calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get mealPlanOtherDay;
 
   /// No description provided for @mealPlanThisWeekend.
   ///
@@ -14203,10 +14215,10 @@ abstract class AppLocalizations {
   /// **'{count} manually edited'**
   String nutriSheetManuallyEdited(int count);
 
-  /// Calories, short form, e.g. '250 cal'.
+  /// Calories, short form, e.g. '250 kcal'.
   ///
   /// In en, this message translates to:
-  /// **'{count} cal'**
+  /// **'{count} kcal'**
   String nutritionCalCount(int count);
 
   /// Short unit label shown under a calorie number.
@@ -18217,11 +18229,11 @@ abstract class AppLocalizations {
   /// **'This is not a web link'**
   String get videoLinkInvalid;
 
-  /// Recipe page: opens the video link in the browser or its app; the placeholder is the site, such as youtube.com.
+  /// Recipe page: opens the video link in the browser or its app
   ///
   /// In en, this message translates to:
-  /// **'Watch the video on {site}'**
-  String videoWatch(String site);
+  /// **'Watch the video'**
+  String get videoWatch;
 
   /// The video link could not be opened.
   ///

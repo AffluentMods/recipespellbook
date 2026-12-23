@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
+import '../../utils/responsive_utils.dart';
 import '../../utils/platform_utils.dart';
 
 /// Data class for a context menu item.
@@ -71,6 +72,8 @@ class _AppContextMenu {
   void show(BuildContext context, Offset position) {
     final theme = Theme.of(context);
     final c = context.appColors;
+    // A finger needs taller rows than a mouse.
+    final touch = !Responsive.isDesktopLayout(context);
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     // The overlay may be a nested navigator's (e.g. inside the desktop shell's
     // content panel), so convert the global pointer position into its space.
@@ -98,15 +101,17 @@ class _AppContextMenu {
             : c.textPrimary;
         return PopupMenuItem<void>(
           onTap: item.onTap,
-          height: 34,
+          height: touch ? 46 : 34,
           padding: const EdgeInsets.symmetric(horizontal: Space.md),
           child: Row(
             children: [
-              Icon(item.icon, size: 17, color: item.isDestructive ? color : c.textTertiary),
+              Icon(item.icon, size: touch ? 21 : 17, color: item.isDestructive ? color : c.textTertiary),
               const SizedBox(width: Space.md),
-              Text(
-                item.label,
-                style: TextStyle(color: color, fontSize: 13.5),
+              Flexible(
+                child: Text(
+                  item.label,
+                  style: TextStyle(color: color, fontSize: touch ? 16 : 13.5),
+                ),
               ),
             ],
           ),

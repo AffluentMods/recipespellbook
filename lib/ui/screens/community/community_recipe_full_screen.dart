@@ -15,6 +15,7 @@ import '../../../services/recipe_translation_service.dart';
 import '../../../utils/duration_format.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/native_file_image.dart';
+import '../../widgets/allergy_banner.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/community/author_row.dart';
@@ -331,24 +332,7 @@ class _CommunityRecipeFullScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Icon(Icons.translate_rounded, color: theme.accentText),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.chooseLanguage,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              SheetTitle(l10n.chooseLanguage),
               const TranslateSheetOptions(),
               const SizedBox(height: 8),
               const Divider(height: 1),
@@ -458,7 +442,7 @@ class _CommunityRecipeFullScreenState
         label: l10n.communitySaveToMine,
         onPressed: () => _showSavePicker(context, ref, widget.recipe, publicationId),
       ),
-      body: Responsive.constrainWidth(context, child: SingleChildScrollView(
+      body: Responsive.constrainWidth(context, maxWidth: 860, child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -528,6 +512,15 @@ class _CommunityRecipeFullScreenState
               if (!_isTranslating && !_showTranslated) const TranslateNotice(),
             ],
             const SizedBox(height: Space.lg),
+            AllergyBanner(
+              recipeId: widget.recipe.id ?? publicationId,
+              lines: [
+                for (final i in widget.recipe.ingredients)
+                  if (i.notes != '__header__') (name: i.name, notes: i.notes),
+              ],
+              canTurnOff: false,
+            ),
+            const SizedBox(height: Space.sm),
 
             // Desktop: ingredients beside the steps, as on a recipe's own
             // page, instead of one narrow list down a wide window.
@@ -601,16 +594,10 @@ class _CommunityRecipeFullScreenState
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         return SafeArea(child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.communitySaveRecipeTo(recipe.title), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.communitySaveRecipeTo(recipe.title)),
             if (cookbooks.isEmpty)
               ListTile(
                 leading: const Icon(Icons.info_outline),

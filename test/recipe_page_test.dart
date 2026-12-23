@@ -200,7 +200,7 @@ void main() {
         extras: '{"videoUrl":"https://www.youtube.com/watch?v=a","photos":'
             '[{"id":"a","serverPath":"u/a.jpg"},{"id":"b","serverPath":"u/b.jpg"}]}');
     await _show(tester, db, size: const Size(390, 844));
-    expect(find.text('Watch the video on youtube.com'), findsOneWidget);
+    expect(find.text('Watch the video'), findsOneWidget);
     final pager = find.byType(RecipePhotoPager);
     expect(pager, findsOneWidget);
     await tester.drag(pager, const Offset(-350, 0));

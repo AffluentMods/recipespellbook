@@ -2143,7 +2143,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get allergyAdditionalTitle => 'Dodatkowe alergeny';
 
   @override
-  String get allergyWarningTitle => '⚠️ Ostrzeżenie o alergii';
+  String get allergyWarningTitle => 'Ostrzeżenie o alergii';
 
   @override
   String get allergyManageSettings => 'Zarządzaj ustawieniami alergii';
@@ -3003,6 +3003,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get clearThisWeek => 'Wyczyścić ten tydzień?';
+
+  @override
+  String get plannerClearWeekAction => 'Wyczyść ten tydzień';
 
   @override
   String get meal => 'Posiłek';
@@ -4224,6 +4227,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Data';
+
+  @override
+  String get mealPlanOtherDay => 'Inny dzień';
 
   @override
   String get mealPlanThisWeekend => 'W ten weekend';
@@ -6294,7 +6300,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get hintTagSystem => 'Taguj przepisy dla łatwego filtrowania: twórz własne tagi jak \'Szybki\', \'Ulubiony\' itp.';
 
   @override
-  String get allergyMyAllergies => 'Moje Alergie';
+  String get allergyMyAllergies => 'Moje alergie';
 
   @override
   String get allergyDisabledTab => 'Wyłączone';
@@ -11430,9 +11436,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get videoLinkInvalid => 'To nie jest link internetowy';
 
   @override
-  String videoWatch(String site) {
-    return 'Obejrzyj film na $site';
-  }
+  String get videoWatch => 'Obejrzyj film';
 
   @override
   String get videoOpenFailed => 'Nie udało się otworzyć filmu';

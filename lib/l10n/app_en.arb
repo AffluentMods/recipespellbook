@@ -993,7 +993,7 @@
   "nutritionMatchRate": "Match rate",
   "allergyClearAll": "Clear all",
   "allergyAdditionalTitle": "Other allergens",
-  "allergyWarningTitle": "⚠️ Allergy warning",
+  "allergyWarningTitle": "Allergy warning",
   "allergyManageSettings": "Manage allergy settings",
   "settingsAllergies": "Allergies",
   "settingsAllergiesSubtitle": "Set up allergen warnings",
@@ -1408,6 +1408,10 @@
   "today": "Today",
   "addWeekToShoppingList": "Add week to shopping list",
   "clearThisWeek": "Clear this week?",
+  "plannerClearWeekAction": "Clear this week",
+  "@plannerClearWeekAction": {
+    "description": "Planner menu: takes every meal off the week shown. The confirmation that follows asks clearThisWeek."
+  },
   "meal": "Meal",
   "addMeal": "Add meal",
   "addToDay": "Add to {dayName}",
@@ -2054,6 +2058,10 @@
   "importReviewItems": "Review items",
   "importNoItemsDetected": "No items detected",
   "mealPlanDate": "Date",
+  "mealPlanOtherDay": "Another day",
+  "@mealPlanOtherDay": {
+    "description": "Add to meal plan: beside Today and Tomorrow, opens a calendar"
+  },
   "mealPlanThisWeekend": "This weekend",
   "menuVisitWebsite": "Visit our website",
   "menuSigningIn": "Signing in…",
@@ -4586,9 +4594,9 @@
       }
     }
   },
-  "nutritionCalCount": "{count} cal",
+  "nutritionCalCount": "{count} kcal",
   "@nutritionCalCount": {
-    "description": "Calories, short form, e.g. '250 cal'.",
+    "description": "Calories, short form, e.g. '250 kcal'.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7132,14 +7140,9 @@
   "@videoLinkInvalid": {
     "description": "Recipe editor: the text in the video link field is no web address."
   },
-  "videoWatch": "Watch the video on {site}",
+  "videoWatch": "Watch the video",
   "@videoWatch": {
-    "description": "Recipe page: opens the video link in the browser or its app; the placeholder is the site, such as youtube.com.",
-    "placeholders": {
-      "site": {
-        "type": "String"
-      }
-    }
+    "description": "Recipe page: opens the video link in the browser or its app"
   },
   "videoOpenFailed": "The video could not be opened",
   "@videoOpenFailed": {

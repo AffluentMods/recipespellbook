@@ -27,6 +27,7 @@ import '../../widgets/macro_ring.dart';
 import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 const _shareApiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
 
@@ -107,7 +108,8 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_title(l10n)),
+        titleSpacing: 0,
+        title: TouchPageTitle(_title(l10n)),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,

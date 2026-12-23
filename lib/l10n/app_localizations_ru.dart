@@ -2149,7 +2149,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allergyAdditionalTitle => 'Дополнительные аллергены';
 
   @override
-  String get allergyWarningTitle => '⚠️ Предупреждение об аллергии';
+  String get allergyWarningTitle => 'Предупреждение об аллергии';
 
   @override
   String get allergyManageSettings => 'Управление настройками аллергий';
@@ -2993,6 +2993,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clearThisWeek => 'Очистить эту неделю?';
+
+  @override
+  String get plannerClearWeekAction => 'Очистить эту неделю';
 
   @override
   String get meal => 'Блюдо';
@@ -4222,6 +4225,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Дата';
+
+  @override
+  String get mealPlanOtherDay => 'Другой день';
 
   @override
   String get mealPlanThisWeekend => 'В эти выходные';
@@ -11502,9 +11508,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoLinkInvalid => 'Это не ссылка на сайт';
 
   @override
-  String videoWatch(String site) {
-    return 'Смотреть видео на $site';
-  }
+  String get videoWatch => 'Смотреть видео';
 
   @override
   String get videoOpenFailed => 'Не удалось открыть видео';

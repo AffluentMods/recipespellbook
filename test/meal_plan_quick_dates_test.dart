@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/providers/settings_provider.dart';
 import 'package:recipespellbook/ui/widgets/add_to_meal_plan_dialogue.dart';
+import 'package:recipespellbook/ui/widgets/app_controls.dart';
 import 'package:recipespellbook/utils/meal_plan_quick_dates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,7 +95,7 @@ void main() {
     }
 
     bool lit(WidgetTester tester, String label) =>
-        tester.widget<Text>(find.text(label)).style?.fontWeight == FontWeight.bold;
+        tester.widget<TouchChip>(find.widgetWithText(TouchChip, label)).selected;
 
     testWidgets('lights only the pick that is the chosen day', (tester) async {
       await openSheet(tester);
@@ -104,9 +105,7 @@ void main() {
         WeekendPick.nextWeekend => 'Next weekend',
         WeekendPick.weekdayName => 'Sunday',
       };
-      // The date field reads "Today", so pick the chip, the second match.
-      final today = find.text('Today').last;
-      expect(tester.widget<Text>(today).style?.fontWeight, FontWeight.bold);
+      expect(lit(tester, 'Today'), isTrue);
       expect(lit(tester, 'Tomorrow'), isFalse);
       expect(lit(tester, third), isFalse);
 
@@ -114,16 +113,12 @@ void main() {
       await tester.pump();
       expect(lit(tester, third), isTrue);
       expect(lit(tester, 'Tomorrow'), isFalse);
-      expect(tester.widget<Text>(find.text('Today')).style?.fontWeight, isNot(FontWeight.bold),
-          reason: 'only the chip is left reading Today');
+      expect(lit(tester, 'Today'), isFalse);
 
-      await tester.tap(find.text('Tomorrow').last);
+      await tester.tap(find.text('Tomorrow'));
       await tester.pump();
       expect(lit(tester, third), isFalse);
-      expect(
-        tester.widget<Text>(find.text('Tomorrow').last).style?.fontWeight,
-        FontWeight.bold,
-      );
+      expect(lit(tester, 'Tomorrow'), isTrue);
       expect(tester.takeException(), isNull);
     });
   });

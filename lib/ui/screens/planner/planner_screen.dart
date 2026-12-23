@@ -33,7 +33,7 @@ import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/color_picker_dialog.dart';
 import '../../widgets/planned_servings_stepper.dart';
-import '../../widgets/recipe_cards.dart' show servingsLabel;
+import '../../widgets/recipe_cards.dart' show recipeMetaLine, servingsLabel;
 import '../../widgets/recipe_image.dart';
 import '../../widgets/selection_action_bar.dart';
 import '../../widgets/sheet_chrome.dart';
@@ -660,14 +660,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.plannerChangeMealType,
-                  style: Theme.of(ctx)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.plannerChangeMealType),
             for (final (mt, emoji) in _plannerMealTypes)
               ListTile(
                 leading: Text(emoji, style: const TextStyle(fontSize: 22)),
@@ -706,24 +699,14 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         ),
         child: Column(
           children: [
-            if (!Responsive.isDesktopLayout(context)) ...[
-              const SizedBox(height: 12),
-              const SheetHandle(top: 0),
-            ],
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Text(l10n.calendar, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _goToToday();
-                    },
-                    child: Text(l10n.today),
-                  ),
-                ],
+            SheetTitle(
+              l10n.calendar,
+              trailing: TextButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _goToToday();
+                },
+                child: Text(l10n.today),
               ),
             ),
             Expanded(
@@ -831,7 +814,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                 ),
               ListTile(
                 leading: Icon(Icons.delete_sweep, color: context.appColors.destructive),
-                title: Text(l10n.clearThisWeek, style: TextStyle(color: context.appColors.destructive)),
+                title: Text(l10n.plannerClearWeekAction, style: TextStyle(color: context.appColors.destructive)),
                 subtitle: Text(range),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -2223,7 +2206,7 @@ class _PlannerCard extends StatelessWidget {
 
 /// The agenda of a single day by the hour. A meal shows as a coloured block
 /// beside its time, and a stretch of hours with nothing in it folds into one
-/// line ("9:00 AM ... 11:00 AM"). Tapping the line opens it, and every open
+/// line ("9:00 AM - 11:00 AM"). Tapping the line opens it, and every open
 /// hour offers a "+" to add a meal at that slot. The day runs from morning to
 /// night, widened to include any meals outside that.
 class _DayTimeline extends ConsumerStatefulWidget {
@@ -2309,7 +2292,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
 
     Widget meal(MealPlanWithRecipe p) {
       final block = _TimedMeal(
-        time: _clock(base, _startMinutes(p)),
+        time: _clock(context, _startMinutes(p)),
         onAdd: () => widget.onAddAt(TimeOfDay(hour: _startMinutes(p) ~/ 60, minute: 0)),
         child: _MealBlock(
           key: ValueKey(p.mealPlan.id),
@@ -2340,7 +2323,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
         final end = last;
         rows.add(_FoldedHours(
           key: ValueKey('fold-$first'),
-          label: '${_clock(base, first * 60)} ... ${_clock(base, end * 60)}',
+          label: '${_clock(context, first * 60)} - ${_clock(context, end * 60)}',
           onOpen: () => setState(() {
             for (var x = first; x <= end; x++) {
               _openHours.add(x);
@@ -2530,7 +2513,7 @@ class _HourRow extends StatelessWidget {
               SizedBox(
                 width: 72,
                 child: Text(
-                  _clock(base, hour * 60),
+                  _clock(context, hour * 60),
                   style: TextStyle(
                     fontSize: 13,
                     color: c.textTertiary,
@@ -2560,7 +2543,7 @@ class _HourRow extends StatelessWidget {
             SizedBox(
               width: 72,
               child: Text(
-                _clock(base, hour * 60),
+                _clock(context, hour * 60),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.outline,
                   fontWeight: FontWeight.w600,
@@ -2620,11 +2603,12 @@ String _mealBlockEmoji(String type) {
   }
 }
 
-/// [minutes] after midnight of [base]'s day, as a time of day. Built from
-/// the calendar fields: adding a Duration counts real hours, and on the day
-/// the clocks change "7 PM" came out as 6 or 8 PM.
-String _clock(DateTime base, int minutes) =>
-    DateFormat.jm().format(DateTime(base.year, base.month, base.day, 0, minutes));
+/// [minutes] after midnight as a time of day, the way the language and the
+/// device's 24-hour setting write it.
+String _clock(BuildContext context, int minutes) => MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
 
 /// Whether a meal on [day] of [recipe] needs prep the day before (something
 /// to thaw, soak or marinate, or hours ahead). Days that have passed say
@@ -3383,12 +3367,7 @@ Future<String?> _pickMealTypeSheet(BuildContext context) {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 8),
-          const SheetHandle(top: 0),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(l10n.plannerChangeMealType, style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-          ),
+          SheetTitle(l10n.plannerChangeMealType),
           for (final (mt, emoji) in _plannerMealTypes)
             ListTile(
               leading: Text(emoji, style: const TextStyle(fontSize: 22)),
@@ -3542,34 +3521,36 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
       ),
       child: Material(type: MaterialType.transparency, child: LayoutBuilder(builder: (context, box) => Column(
         children: [
-          const SizedBox(height: 12),
-          const SheetHandle(top: 0),
-
           // Header. With large text it scrolls, so the recipes keep their room.
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: math.max(120, box.maxHeight - 160)),
             child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(Space.xl, Space.xxl, Space.xl, Space.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.addToDay(dayName),
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
+                SheetTitle(l10n.addToDay(dayName), inset: false),
+                const SizedBox(height: Space.sm),
 
                 // Meal type chips
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _MealTypeChip(emoji: '🌅', label: l10n.mealTypeBreakfast, isSelected: _selectedMealType == 'Breakfast', onTap: () => setState(() => _selectedMealType = 'Breakfast')),
-                    _MealTypeChip(emoji: '☀️', label: l10n.mealTypeLunch, isSelected: _selectedMealType == 'Lunch', onTap: () => setState(() => _selectedMealType = 'Lunch')),
-                    _MealTypeChip(emoji: '🌙', label: l10n.mealTypeDinner, isSelected: _selectedMealType == 'Dinner', onTap: () => setState(() => _selectedMealType = 'Dinner')),
-                    _MealTypeChip(emoji: '🥗', label: l10n.mealTypeAppetizer, isSelected: _selectedMealType == 'Appetizer', onTap: () => setState(() => _selectedMealType = 'Appetizer')),
-                    _MealTypeChip(emoji: '🍰', label: l10n.mealTypeDessert, isSelected: _selectedMealType == 'Dessert', onTap: () => setState(() => _selectedMealType = 'Dessert')),
-                    _MealTypeChip(emoji: '🍪', label: l10n.mealTypeSnack, isSelected: _selectedMealType == 'Snack', onTap: () => setState(() => _selectedMealType = 'Snack')),
+                    for (final (type, label) in [
+                      ('Breakfast', l10n.mealTypeBreakfast),
+                      ('Lunch', l10n.mealTypeLunch),
+                      ('Dinner', l10n.mealTypeDinner),
+                      ('Appetizer', l10n.mealTypeAppetizer),
+                      ('Dessert', l10n.mealTypeDessert),
+                      ('Snack', l10n.mealTypeSnack),
+                    ])
+                      TouchChip(
+                        label: label,
+                        emoji: _mealBlockEmoji(type),
+                        selected: _selectedMealType == type,
+                        onTap: () => setState(() => _selectedMealType = type),
+                      ),
                   ],
                 ),
 
@@ -3577,49 +3558,30 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
 
                 // Optional time — sets MealPlans.time so the day-view timeline
                 // places this meal precisely (otherwise it uses a default slot).
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: InkWell(
-                    onTap: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: _selectedTime ?? _defaultMealTime(_selectedMealType),
-                      );
-                      if (picked != null && mounted) setState(() => _selectedTime = picked);
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: _selectedTime != null ? context.appColors.accent : theme.colorScheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.schedule, size: 16, color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              _selectedTime != null ? _selectedTime!.format(context) : AppLocalizations.of(context)!.plannerSetTime,
-                              style: TextStyle(
-                                color: _selectedTime != null ? context.appColors.onAccent : theme.colorScheme.onSurface,
-                                fontWeight: _selectedTime != null ? FontWeight.bold : FontWeight.normal,
-                              ),
-                            ),
-                          ),
-                          if (_selectedTime != null) ...[
-                            const SizedBox(width: 8),
-                            Clickable(
-                              onTap: () => setState(() => _selectedTime = null),
-                              tooltip: AppLocalizations.of(context)!.plannerClearTime,
-                              builder: (context, _) => Icon(Icons.close, size: 15, color: context.appColors.onAccent),
-                            ),
-                          ],
-                        ],
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: TouchChip(
+                        icon: Icons.schedule_rounded,
+                        label: _selectedTime?.format(context) ?? l10n.plannerSetTime,
+                        selected: _selectedTime != null,
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: _selectedTime ?? _defaultMealTime(_selectedMealType),
+                          );
+                          if (picked != null && mounted) setState(() => _selectedTime = picked);
+                        },
                       ),
                     ),
-                  ),
+                    if (_selectedTime != null)
+                      IconButton(
+                        icon: Icon(Icons.close_rounded, size: 18, color: context.appColors.textSecondary),
+                        tooltip: l10n.plannerClearTime,
+                        onPressed: () => setState(() => _selectedTime = null),
+                      ),
+                  ],
                 ),
 
                 const SizedBox(height: 10),
@@ -3753,55 +3715,6 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
   }
 }
 
-// ============ MEAL TYPE CHIP ============
-
-class _MealTypeChip extends StatelessWidget {
-  final String emoji;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _MealTypeChip({
-    required this.emoji,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Clickable(
-      onTap: onTap,
-      selected: isSelected,
-      focusRadius: BorderRadius.circular(20),
-      builder: (context, _) => AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? context.appColors.accent : theme.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? context.appColors.onAccent : theme.colorScheme.onSurface,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ============ RECIPE SELECT TILE ============
 
 class _RecipeSelectTile extends StatelessWidget {
@@ -3812,8 +3725,7 @@ class _RecipeSelectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
+    final meta = recipeMetaLine(AppLocalizations.of(context)!, recipe);
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -3838,14 +3750,9 @@ class _RecipeSelectTile extends StatelessWidget {
         child: Text(normalizeTitle(recipe.title).title,
             maxLines: 2, overflow: TextOverflow.ellipsis),
       ),
-      subtitle: Text(
-        [
-          if (recipe.prepTimeMinutes != null) '${recipe.prepTimeMinutes}${l10n.minutesPrepSuffix}',
-          if (recipe.cookTimeMinutes != null) '${recipe.cookTimeMinutes}${l10n.minutesCookSuffix}',
-        ].join(' • '),
-        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-      ),
-      trailing: Icon(Icons.add_circle_outline, color: context.appColors.accentText),
+      subtitle: meta.isEmpty
+          ? null
+          : Text(meta, style: TextStyle(fontSize: 13, color: context.appColors.textTertiary)),
       onTap: onTap,
     );
   }

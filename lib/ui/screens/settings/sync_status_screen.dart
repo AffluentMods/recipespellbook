@@ -111,8 +111,17 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: Space.huge),
           children: [
-            if (!on)
-              line(l10n.syncStatusOff)
+            if (!on) ...[
+              const SizedBox(height: Space.md),
+              TouchGroup(children: [
+                TouchRow(icon: Icons.cloud_off_outlined, title: l10n.syncStatusOff, chevron: false),
+                TouchRow(
+                  icon: Icons.person_outline_rounded,
+                  title: l10n.accountTitle,
+                  onTap: () => context.push('/settings/account'),
+                ),
+              ]),
+            ]
             else if (status == null)
               const Padding(
                 padding: EdgeInsets.all(Space.xxl),

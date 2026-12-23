@@ -15,6 +15,7 @@ import 'package:recipespellbook/providers/cookbook_provider.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/services/pantry_service.dart';
 import 'package:recipespellbook/ui/screens/pantry_cooking/pantry_cooking_screen.dart';
+import 'package:recipespellbook/ui/widgets/app_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> settle(WidgetTester tester, {int rounds = 4}) async {
@@ -31,6 +32,11 @@ Future<void> settleUntil(WidgetTester tester, bool Function() done, {int rounds 
 }
 
 bool showing(String text) => find.text(text).evaluate().isNotEmpty;
+
+/// A filter chip and the number of recipes on it.
+Finder chip(String label, int count) => find.byWidgetPredicate(
+      (w) => w is TouchChip && w.label == label && w.count == count,
+    );
 
 void main() {
   drift.driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -113,7 +119,7 @@ void main() {
     expect(find.text('Omelette'), findsOneWidget);
     expect(find.text('Pancakes'), findsOneWidget);
     expect(find.text('Green Curry'), findsNothing, reason: 'nothing of it is in the pantry');
-    expect(find.text('Ready now'), findsOneWidget);
+    expect(find.text('Ready now'), findsNWidgets(2), reason: 'the chip and the omelette');
     expect(find.text('Need milk'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Omelette')).dy,
@@ -122,11 +128,11 @@ void main() {
     );
 
     // Quick filter: ready now.
-    await tester.tap(find.text('Ready now, 1'));
+    await tester.tap(chip('Ready now', 1));
     await settle(tester, rounds: 1);
     expect(find.text('Pancakes'), findsNothing);
-    await tester.ensureVisible(find.text('Missing 1 to 2, 1'));
-    await tester.tap(find.text('Missing 1 to 2, 1'));
+    await tester.ensureVisible(chip('Missing 1 to 2', 1));
+    await tester.tap(chip('Missing 1 to 2', 1));
     await settle(tester, rounds: 1);
     expect(find.text('Omelette'), findsNothing);
     expect(find.text('Pancakes'), findsOneWidget);
@@ -138,16 +144,16 @@ void main() {
 
     // The line under the recipe opens what it needs; "I have this" puts the
     // item in the pantry and the recipe is ready.
-    await tester.ensureVisible(find.text('All, 2'));
-    await tester.tap(find.text('All, 2'));
+    await tester.ensureVisible(chip('All', 2));
+    await tester.tap(chip('All', 2));
     await settle(tester, rounds: 1);
     await tester.tap(find.text('Need milk'));
     await settle(tester, rounds: 3);
     expect(find.text('2 of 3 in your pantry'), findsOneWidget);
     expect(find.text('milk'), findsOneWidget);
     await tester.tap(find.text('I have this'));
-    await settleUntil(tester, () => showing('Ready now, 2'));
-    expect(find.text('Ready now, 2'), findsOneWidget);
+    await settleUntil(tester, () => chip('Ready now', 2).evaluate().isNotEmpty);
+    expect(chip('Ready now', 2), findsOneWidget);
     final saved = await tester.runAsync(() => PantryService.instance.getAll());
     expect(saved, contains('milk'));
 
@@ -226,8 +232,8 @@ void main() {
     await open(tester, db, const Size(420, 900), waitFor: 'Tiki Punch');
 
     // Lava Flow is ready: its garnish is named, not missing.
-    expect(find.text('Ready now, 1'), findsOneWidget);
-    await tester.tap(find.text('Ready now'));
+    expect(chip('Ready now', 1), findsOneWidget);
+    await tester.tap(find.text('Ready now').last);
     await settle(tester, rounds: 3);
     expect(find.text('Optional: maraschino cherry'), findsOneWidget);
     expect(find.text('I have this'), findsNothing);
@@ -245,8 +251,8 @@ void main() {
     await tester.tap(find.text('Need maraschino cherry'));
     await settle(tester, rounds: 3);
     await tester.tap(find.text('I have this'));
-    await settleUntil(tester, () => showing('Ready now, 2'));
-    expect(find.text('Ready now, 2'), findsOneWidget);
+    await settleUntil(tester, () => chip('Ready now', 2).evaluate().isNotEmpty);
+    expect(chip('Ready now', 2), findsOneWidget);
     expect(await tester.runAsync(() => PantryService.instance.getAll()), contains('maraschino cherry'));
     expect(find.text('Optional: maraschino cherry'), findsNothing, reason: 'the cherry is in the pantry now');
 

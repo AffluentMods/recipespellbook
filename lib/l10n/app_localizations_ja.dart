@@ -2031,7 +2031,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allergyAdditionalTitle => '追加アレルゲン';
 
   @override
-  String get allergyWarningTitle => '⚠️ アレルギー警告';
+  String get allergyWarningTitle => 'アレルギー警告';
 
   @override
   String get allergyManageSettings => 'アレルギー設定を管理';
@@ -2853,6 +2853,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clearThisWeek => '今週をクリアしますか？';
+
+  @override
+  String get plannerClearWeekAction => '今週をクリア';
 
   @override
   String get meal => '食事';
@@ -3962,6 +3965,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mealPlanDate => '日付';
+
+  @override
+  String get mealPlanOtherDay => '別の日';
 
   @override
   String get mealPlanThisWeekend => '今週末';
@@ -10621,9 +10627,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoLinkInvalid => 'ウェブのリンクではありません';
 
   @override
-  String videoWatch(String site) {
-    return '$siteで動画を見る';
-  }
+  String get videoWatch => '動画を見る';
 
   @override
   String get videoOpenFailed => '動画を開けませんでした';

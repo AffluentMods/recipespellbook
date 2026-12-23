@@ -284,22 +284,7 @@ Future<void> showIngredientSubsSheet(BuildContext context, String ingredientName
         ),
         child: Material(type: MaterialType.transparency, child: Column(
           children: [
-            // Handle
-            const SheetHandle(top: 12),
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.ingredientSubstitutesFor(ingredientName),
-                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            SheetTitle(l10n.ingredientSubstitutesFor(ingredientName)),
             // Content
             Expanded(
               child: entry != null

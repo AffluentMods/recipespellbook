@@ -64,30 +64,30 @@ void main() {
     ));
     await _settle(tester);
 
-    expect(label('6:00 AM ... 8:00 AM'), findsOneWidget);
+    expect(label('6:00 AM - 8:00 AM'), findsOneWidget);
     expect(label('9:00 AM'), findsOneWidget, reason: 'beside the porridge');
-    expect(label('10:00 AM ... 1:00 PM'), findsOneWidget);
+    expect(label('10:00 AM - 1:00 PM'), findsOneWidget);
     expect(label('2:30 PM'), findsOneWidget, reason: 'the meal\'s own time');
-    expect(label('3:00 PM ... 10:00 PM'), findsOneWidget);
+    expect(label('3:00 PM - 10:00 PM'), findsOneWidget);
     expect(label('11:00 AM'), findsNothing);
 
-    await tester.tap(label('10:00 AM ... 1:00 PM'));
+    await tester.tap(label('10:00 AM - 1:00 PM'));
     await _settle(tester, rounds: 2);
     for (final hour in ['10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM']) {
       expect(label(hour), findsOneWidget);
     }
-    expect(label('3:00 PM ... 10:00 PM'), findsOneWidget, reason: 'the others stay folded');
+    expect(label('3:00 PM - 10:00 PM'), findsOneWidget, reason: 'the others stay folded');
 
     // An empty day keeps the usual meal times, folded around them.
     container.read(selectedPlannerDateProvider.notifier).state = DateTime(2026, 11, 18);
     await _settle(tester);
-    for (final row in ['6:00 AM ... 7:00 AM', '8:00 AM', '9:00 AM ... 11:00 AM', '12:00 PM', '1:00 PM ... 5:00 PM', '6:00 PM']) {
+    for (final row in ['6:00 AM - 7:00 AM', '8:00 AM', '9:00 AM - 11:00 AM', '12:00 PM', '1:00 PM - 5:00 PM', '6:00 PM']) {
       expect(label(row), findsOneWidget);
     }
 
     container.read(selectedPlannerDateProvider.notifier).state = day;
     await _settle(tester);
-    expect(label('10:00 AM ... 1:00 PM'), findsOneWidget, reason: 'folded again');
+    expect(label('10:00 AM - 1:00 PM'), findsOneWidget, reason: 'folded again');
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox());

@@ -16,6 +16,12 @@ Future<LibraryChoice?> askWhoseRecipes(BuildContext context, AuthUser user, int 
     barrierDismissible: false,
     builder: (ctx) {
       final c = ctx.appColors;
+      Widget choice(Widget row) => Material(
+            color: c.surface,
+            borderRadius: Radii.xlAll,
+            clipBehavior: Clip.antiAlias,
+            child: row,
+          );
       return AlertDialog(
         title: Text(recipes == 0 ? l10n.accountSwitchOtherTitle : l10n.accountSwitchTitle),
         scrollable: true,
@@ -27,7 +33,7 @@ Future<LibraryChoice?> askWhoseRecipes(BuildContext context, AuthUser user, int 
                 style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary)),
             const SizedBox(height: Space.lg),
             // First, as the one that cannot mix two people's recipes.
-            TouchGroup(children: [
+            choice(
               TouchRow(
                 icon: Icons.folder_shared_outlined,
                 title: l10n.accountSwitchSeparate,
@@ -35,6 +41,9 @@ Future<LibraryChoice?> askWhoseRecipes(BuildContext context, AuthUser user, int 
                 chevron: false,
                 onTap: () => Navigator.pop(ctx, LibraryChoice.separate),
               ),
+            ),
+            const SizedBox(height: Space.sm),
+            choice(
               TouchRow(
                 icon: Icons.library_add_outlined,
                 title: recipes == 0 ? l10n.accountSwitchOtherAdd : l10n.accountSwitchAdd,
@@ -42,7 +51,7 @@ Future<LibraryChoice?> askWhoseRecipes(BuildContext context, AuthUser user, int 
                 chevron: false,
                 onTap: () => Navigator.pop(ctx, LibraryChoice.add),
               ),
-            ]),
+            ),
           ],
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel))],

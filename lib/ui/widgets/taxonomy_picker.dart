@@ -7,11 +7,13 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/cookbook_provider.dart';
 import '../../providers/database_provider.dart';
 import '../../utils/responsive_utils.dart';
+import '../../utils/taxonomy_translator.dart';
 import '../../utils/friendly_error.dart';
 import 'app_snackbar.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
 import 'app_controls.dart';
+import '../../theme/tokens.dart';
 
 /// A unified item that can be either a built-in or custom course/category
 class TaxonomyItem {
@@ -28,6 +30,13 @@ class TaxonomyItem {
     this.isCustom = false,
     this.isBuiltIn = false,
   });
+
+  /// A built-in one in the app's language; the user's own keeps its name.
+  TaxonomyItem courseIn(AppLocalizations l10n) => _named(TaxonomyTranslator(l10n).translateCourse);
+  TaxonomyItem categoryIn(AppLocalizations l10n) => _named(TaxonomyTranslator(l10n).translateCategory);
+
+  TaxonomyItem _named(String Function(String) translate) =>
+      isBuiltIn ? TaxonomyItem(id: id, name: translate(name), emoji: emoji, isBuiltIn: true) : this;
 }
 
 /// Common emoji suggestions based on food-related keywords
@@ -133,7 +142,7 @@ class _CoursePickerState extends ConsumerState<CoursePicker> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final selectedItem = _resolvedItem;
+    final selectedItem = _resolvedItem?.courseIn(l10n);
 
     return LabeledField(
       label: l10n.recipeFieldCourse,
@@ -230,7 +239,7 @@ class _CategoryPickerState extends ConsumerState<CategoryPicker> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final selectedItems = _resolvedItems;
+    final selectedItems = [for (final item in _resolvedItems) item.categoryIn(l10n)];
 
     return LabeledField(
       label: l10n.recipeFieldCategory,
@@ -351,8 +360,13 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
       }
     }
 
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
-      _allItems = [...builtIn, ...customItems];
+      _allItems = [
+        for (final item in builtIn) widget.type == _TaxonomyType.course ? item.courseIn(l10n) : item.categoryIn(l10n),
+        ...customItems,
+      ];
       _filteredItems = _allItems;
       _isLoading = false;
     });
@@ -402,21 +416,15 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
     final canCreate = query.isNotEmpty && !_allItems.any((i) => i.name.toLowerCase() == query.toLowerCase());
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(24)),
+            decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: EdgeInsets.only(bottom: bottomPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHandle(top: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(children: [
-                Text(widget.title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                const Spacer(),
-                TextButton(onPressed: () => Navigator.of(context).pop(''), child: Text(l10n.taxonomyNone)),
-              ]),
+            SheetTitle(
+              widget.title,
+              trailing: TextButton(onPressed: () => Navigator.of(context).pop(''), child: Text(l10n.taxonomyNone)),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
@@ -424,7 +432,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
                 controller: _searchController,
                 decoration: InputDecoration(
                   hintText: l10n.searchOrCreateNew, prefixIcon: const Icon(Icons.search),
-                  filled: true, fillColor: theme.colorScheme.surfaceContainerHighest,
+                  filled: true, fillColor: context.appColors.card,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
                 onChanged: _filterItems,
@@ -543,8 +551,10 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
       logError('Taxonomy', e);
     }
 
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
-      _allItems = [...builtIn, ...customItems];
+      _allItems = [for (final item in builtIn) item.categoryIn(l10n), ...customItems];
       _filteredItems = _allItems;
       _isLoading = false;
     });
@@ -596,26 +606,22 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
     final canCreate = query.isNotEmpty && !_allItems.any((i) => i.name.toLowerCase() == query.toLowerCase());
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(24)),
+            decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: EdgeInsets.only(bottom: bottomPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHandle(top: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(children: [
-                Expanded(
-                  child: Text(l10n.selectCategories, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
-                ),
+            SheetTitle(
+              l10n.selectCategories,
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (_selectedIds.isNotEmpty)
                   TextButton(onPressed: () => setState(() => _selectedIds.clear()), child: Text(l10n.actionClear)),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(_selectedIds.toList()),
                   child: Text(_selectedIds.isNotEmpty ? l10n.doneWithCount(_selectedIds.length) : l10n.actionDone),
                 ),
+                const SizedBox(width: Space.sm),
               ]),
             ),
 
@@ -645,7 +651,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
                 controller: _searchController,
                 decoration: InputDecoration(
                   hintText: l10n.searchOrCreateNew, prefixIcon: const Icon(Icons.search),
-                  filled: true, fillColor: theme.colorScheme.surfaceContainerHighest,
+                  filled: true, fillColor: context.appColors.card,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
                 onChanged: _filterItems,

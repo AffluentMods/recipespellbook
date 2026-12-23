@@ -383,7 +383,10 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                   ),
                 ],
               ),
-              Wrap(
+              // Lined up with the words above: a text button pads its label.
+              Transform.translate(
+                offset: const Offset(-Space.md, 0),
+                child: Wrap(
                 children: [
                   TextButton(
                     onPressed: () {
@@ -402,6 +405,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                       child: Text(l10n.familyRegenerateCode),
                     ),
                 ],
+              ),
               ),
             ]),
 

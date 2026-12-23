@@ -799,15 +799,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                 height: MediaQuery.of(ctx).size.height * 0.7,
                 child: Column(
                   children: [
+                    SheetTitle(l10n.communityPickRecipeToPublish),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.sm),
                       child: Column(
                         children: [
-                          Text(
-                            l10n.communityPickRecipeToPublish,
-                            style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 12),
                           TextField(
                             autofocus: true,
                             decoration: InputDecoration(
@@ -1133,16 +1129,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         return SafeArea(child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.communitySaveRecipeTo(recipe.title), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.communitySaveRecipeTo(recipe.title)),
             if (cookbooks.isEmpty)
               ListTile(
                 leading: const Icon(Icons.add_circle_outline),

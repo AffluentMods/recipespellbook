@@ -16,14 +16,16 @@ class AppTheme {
     // Swap only the family; keep each role's size / weight / colour / spacing.
     // The single variable TTF resolves its weight from fontWeight (wght axis).
     TextStyle? serif(TextStyle? s) => s?.copyWith(fontFamily: 'Fraunces');
+    // Headings of pages, sheets and dialogs share one weight.
+    TextStyle? heading(TextStyle? s) => serif(s)?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2);
     return base.copyWith(
       displayLarge: serif(base.displayLarge),
       displayMedium: serif(base.displayMedium),
       displaySmall: serif(base.displaySmall),
       headlineLarge: serif(base.headlineLarge),
       headlineMedium: serif(base.headlineMedium),
-      headlineSmall: serif(base.headlineSmall),
-      titleLarge: serif(base.titleLarge),
+      headlineSmall: heading(base.headlineSmall),
+      titleLarge: heading(base.titleLarge),
     );
   }
   /// Build a light ThemeData for the given app theme.
@@ -73,20 +75,14 @@ class AppTheme {
     // The "elevated" color used for cards, drawers, sheets, dialogs
     final elevatedSurface = palette.surface;
 
-    // surfaceContainer* hierarchy — all derived from background for consistency
+    // surfaceContainer* hierarchy: steps from the page towards the quiet fill
+    // (chips, secondary buttons), so a box never looks greyed out next to them.
+    Color toFill(double t) => Color.lerp(palette.background, palette.secondaryContainer, t)!;
     final surfaceContainerLowest = palette.background;
-    final surfaceContainerLow = isDark
-        ? Color.lerp(palette.background, Colors.white, 0.03)!
-        : Color.lerp(palette.background, Colors.black, 0.01)!;
-    final surfaceContainer = isDark
-        ? Color.lerp(palette.background, Colors.white, 0.05)!
-        : Color.lerp(palette.background, Colors.black, 0.02)!;
-    final surfaceContainerHigh = isDark
-        ? Color.lerp(palette.background, Colors.white, 0.08)!
-        : Color.lerp(palette.background, Colors.black, 0.03)!;
-    final surfaceContainerHighest = isDark
-        ? Color.lerp(palette.background, Colors.white, 0.12)!
-        : Color.lerp(palette.background, Colors.black, 0.05)!;
+    final surfaceContainerLow = toFill(isDark ? 0.2 : 0.12);
+    final surfaceContainer = toFill(isDark ? 0.35 : 0.3);
+    final surfaceContainerHigh = toFill(isDark ? 0.55 : 0.5);
+    final surfaceContainerHighest = toFill(isDark ? 0.85 : 0.75);
 
     // Words on a button filled with the main colour, and the main colour used
     // as words, both have to be readable in every theme (custom ones too).
@@ -104,6 +100,10 @@ class AppTheme {
         [palette.background, elevatedSurface],
       ),
     );
+    // The box behind an error or a warning. Left out, Material fills it with
+    // the error colour itself, and red words in it could not be read.
+    final errorBox = Color.alphaBlend(roles.destructive.withValues(alpha: isDark ? 0.16 : 0.1), palette.background);
+
     // Where the keyboard is: a tint on rows, a ring on buttons. Only drawn
     // while keys are used, never after a touch.
     final focusTint = roles.accentText.withValues(alpha: 0.24);
@@ -150,6 +150,8 @@ class AppTheme {
           : palette.onBackground,
       error: roles.destructive,
       onError: labelOn(roles.destructive, Colors.white),
+      errorContainer: errorBox,
+      onErrorContainer: readableOn(roles.destructive, [errorBox]),
 
       // KEY CHANGE: surface = background-based so ALL M3 widgets default dark/tinted
       surface: isDark
@@ -269,6 +271,7 @@ class AppTheme {
         backgroundColor: elevatedSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titleTextStyle: pageTitle.copyWith(fontSize: 21, letterSpacing: -0.2, color: palette.onSurface),
       ),
 
       // ── Bottom sheet — elevated surface ──

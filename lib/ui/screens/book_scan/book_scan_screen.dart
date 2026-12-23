@@ -948,23 +948,7 @@ class _BookScanScreenState extends ConsumerState<BookScanScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: Space.sm),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.sm),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  _titleOf(item, l10n),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.textPrimary,
-                      ),
-                ),
-              ),
-            ),
+            SheetTitle(_titleOf(item, l10n)),
             ListTile(
               leading: const Icon(Icons.edit_outlined),
               title: Text(l10n.actionEdit),
@@ -2014,7 +1998,6 @@ class _SplitSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
-    final theme = Theme.of(context);
 
     return AdaptiveDraggableSheet(
       initialChildSize: 0.8,
@@ -2023,33 +2006,12 @@ class _SplitSheet extends StatelessWidget {
       expand: false,
       builder: (ctx, controller) => Column(
         children: [
-          const SizedBox(height: Space.sm),
-          const SheetHandle(top: 0),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.bookScanSplit,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: c.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: Space.xs),
-                Text(
-                  l10n.bookScanSplitHelp,
-                  style: TextStyle(fontSize: 14, height: 1.4, color: c.textSecondary),
-                ),
-                if (edited) ...[
-                  const SizedBox(height: Space.md),
-                  ScanNotice(icon: Icons.info_outline_rounded, text: l10n.bookScanSplitEditedNote),
-                ],
-              ],
+          SheetTitle(l10n.bookScanSplit, subtitle: l10n.bookScanSplitHelp),
+          if (edited)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.sm),
+              child: ScanNotice(icon: Icons.info_outline_rounded, text: l10n.bookScanSplitEditedNote),
             ),
-          ),
           Divider(height: 1, thickness: 1, color: c.hairline),
           Expanded(
             child: ListView.builder(

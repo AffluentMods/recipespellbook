@@ -11,6 +11,7 @@ import '../../../utils/clip_request.dart';
 import '../../widgets/new_recipe_dialog.dart' show friendlyImportError;
 import 'choose_import_cookbook.dart';
 import 'import_preview_screen.dart';
+import '../../widgets/app_controls.dart';
 
 /// The route the browser extension's clip links open (see [ClipRequest]),
 /// on [parentNavigatorKey] when given.
@@ -152,7 +153,7 @@ class _ClipImportScreenState extends ConsumerState<ClipImportScreen> {
     final error = _error;
     final title = widget.clip?.title;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.clipScreenTitle)),
+      appBar: touchAppBar(context, l10n.clipScreenTitle),
       body: SafeArea(
         child: Center(
           child: Padding(

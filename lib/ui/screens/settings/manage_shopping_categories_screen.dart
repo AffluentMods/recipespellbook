@@ -7,8 +7,10 @@ import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
 import '../../../utils/ingredient_utils.dart';
+import '../../../utils/shopping_aisles.dart';
 import '../../../theme/app_colors.dart';
 import '../../widgets/app_controls.dart';
+import '../../widgets/sheet_chrome.dart';
 
 class ManageShoppingCategoriesScreen extends ConsumerStatefulWidget {
   const ManageShoppingCategoriesScreen({super.key});
@@ -205,7 +207,7 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
             onReorder: _reorderCategories,
             itemBuilder: (context, index) {
               final cat = _categories[index];
-              final displayName = formatCategoryDisplayName(cat.name, l10n);
+              final displayName = _nameOf(cat, l10n);
               final emoji = getCategoryEmoji(cat.id.isNotEmpty ? cat.id : cat.name);
               final color = getCategoryColor(cat.id.isNotEmpty ? cat.id : cat.name);
 
@@ -265,6 +267,11 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
     );
   }
 
+  String _nameOf(ShoppingCategory cat, AppLocalizations l10n) {
+    final label = ShoppingAisles.labelOf(cat.id, cat.name, l10n);
+    return label == cat.name ? formatCategoryDisplayName(cat.name, l10n) : label;
+  }
+
   void _addCategory() {
     final l10n = AppLocalizations.of(context)!;
     final nameController = TextEditingController();
@@ -306,7 +313,8 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
 
   void _editCategory(ShoppingCategory cat) {
     final l10n = AppLocalizations.of(context)!;
-    final nameController = TextEditingController(text: cat.name);
+    final shown = _nameOf(cat, l10n);
+    final nameController = TextEditingController(text: shown);
 
     showDialog(
       context: context,
@@ -324,9 +332,11 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: () async {
-              if (nameController.text.trim().isNotEmpty) {
+              final name = nameController.text.trim();
+              if (name.isNotEmpty) {
                 final dao = ref.read(shoppingDaoProvider);
-                await dao.updateShoppingCategoryName(cat.id, nameController.text.trim());
+                // Left as it was, a built-in name goes on following the app's language.
+                if (name != shown) await dao.updateShoppingCategoryName(cat.id, name);
                 if (ctx.mounted) Navigator.pop(ctx);
                 await _loadCategories();
               }
@@ -345,7 +355,7 @@ class _CategoriesTabState extends ConsumerState<_CategoriesTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.shoppingDeleteCategory),
-        content: Text(l10n.shoppingDeleteCategoryMessage(cat.name)),
+        content: Text(l10n.shoppingDeleteCategoryMessage(_nameOf(cat, l10n))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
           FilledButton(
@@ -565,10 +575,7 @@ class _MappingsTabState extends ConsumerState<_MappingsTab> {
                       child: ListView(
                         shrinkWrap: true,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(l10n.shoppingSelectCategory, style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                          ),
+                          SheetTitle(l10n.shoppingSelectCategory),
                           ...categories.map((cat) => ListTile(
                             leading: Text(getCategoryEmoji(cat), style: const TextStyle(fontSize: 20)),
                             title: Text(formatCategoryDisplayName(cat, l10n)),
@@ -629,26 +636,17 @@ class _MappingsTabState extends ConsumerState<_MappingsTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.shoppingCategoryFor(mapping.ingredient),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  if (!mapping.isBuiltIn)
-                    TextButton(
+            SheetTitle(
+              l10n.shoppingCategoryFor(mapping.ingredient),
+              trailing: mapping.isBuiltIn
+                  ? null
+                  : TextButton(
                       onPressed: () {
                         Navigator.pop(ctx);
                         _resetToDefault(mapping);
                       },
                       child: Text(l10n.actionReset),
                     ),
-                ],
-              ),
             ),
             const Divider(height: 1),
             Flexible(

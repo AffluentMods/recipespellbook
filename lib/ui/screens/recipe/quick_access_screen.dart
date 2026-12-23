@@ -169,9 +169,9 @@ class _QuickAccessScreenState extends ConsumerState<QuickAccessScreen> {
       backgroundColor: touch ? c.surface : null,
       appBar: AppBar(
         backgroundColor: touch ? c.surface : null,
-        centerTitle: touch ? false : null,
-        titleSpacing: touch && Navigator.of(context).canPop() ? 0 : null,
-        title: touch ? TouchPageTitle(l10n.settingsQuickAccess) : Text(l10n.settingsQuickAccess),
+        centerTitle: false,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
+        title: TouchPageTitle(l10n.settingsQuickAccess),
         actions: [
           // View size
           PopupMenuButton<_ViewSize>(

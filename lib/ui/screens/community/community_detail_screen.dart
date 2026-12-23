@@ -334,15 +334,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
-              const SheetHandle(top: 0),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  selectedIndices != null ? l10n.communitySaveRecipeCount(recipeCount) : l10n.communityDownloadOptions,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
+              SheetTitle(selectedIndices != null ? l10n.communitySaveRecipeCount(recipeCount) : l10n.communityDownloadOptions),
 
               // Destination: new or existing cookbook
               Padding(
@@ -380,18 +372,12 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
     Responsive.showAdaptiveSheet(
       context,
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         final l10n = AppLocalizations.of(ctx)!;
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
-              const SheetHandle(top: 0),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.communityDownloadOptions, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              ),
+              SheetTitle(l10n.communityDownloadOptions),
               ListTile(
                 leading: const Icon(Icons.image),
                 title: Text(l10n.communityDownloadWithImages(d.downloadSizeLabel)),
@@ -426,12 +412,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 12),
-                const SheetHandle(top: 0),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l10n.communityChooseCookbook, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                ),
+                SheetTitle(l10n.communityChooseCookbook),
                 if (cookbooks.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(16),
@@ -514,11 +495,8 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                   child: ListView(
                     controller: scrollController,
                     children: [
-                      Center(
-                        child: const SheetHandle(top: 0, bottom: 16),
-                      ),
-                      Text(l10n.communityEditCookbook, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 16),
+                      SheetTitle(l10n.communityEditCookbook, inset: false),
+                      const SizedBox(height: Space.sm),
                       TextField(
                         controller: titleCtrl,
                         decoration: InputDecoration(

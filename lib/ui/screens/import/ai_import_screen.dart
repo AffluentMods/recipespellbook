@@ -451,7 +451,8 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.importFromAI),
+        titleSpacing: 0,
+        title: TouchPageTitle(l10n.importFromAI),
       ),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.isDesktopLayout(context) ? Responsive.kReadingMaxWidth : null, child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),

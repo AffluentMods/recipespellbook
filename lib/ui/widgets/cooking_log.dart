@@ -166,23 +166,23 @@ class CookedLine extends StatelessWidget {
     return Clickable(
       onTap: () => showCookingLog(context, recipeId),
       builder: (context, hovered) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 36),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.restaurant_rounded, size: 17, color: c.textTertiary),
-            const SizedBox(width: Space.sm),
+            Icon(Icons.restaurant_rounded, size: 15, color: c.textTertiary),
+            const SizedBox(width: Space.xs + 2),
             Flexible(
               child: Text(
                 text,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13.5,
                   color: hovered ? c.textPrimary : c.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, size: 20, color: c.textTertiary),
+            Icon(Icons.chevron_right_rounded, size: 18, color: c.textTertiary),
           ],
         ),
       ),
@@ -273,14 +273,7 @@ class _CookingLogSheetState extends ConsumerState<_CookingLogSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SheetHandle(top: 8, bottom: 8),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.sm),
-                child: Text(
-                  l10n.cookLogTitle,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: c.textPrimary),
-                ),
-              ),
+              SheetTitle(l10n.cookLogTitle),
               if (entries != null)
                 Flexible(
                   child: ListView(

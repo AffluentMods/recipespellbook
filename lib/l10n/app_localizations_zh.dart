@@ -2031,7 +2031,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allergyAdditionalTitle => '其他过敏原';
 
   @override
-  String get allergyWarningTitle => '⚠️ 过敏警告';
+  String get allergyWarningTitle => '过敏警告';
 
   @override
   String get allergyManageSettings => '管理过敏设置';
@@ -2848,6 +2848,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearThisWeek => '清空本周？';
+
+  @override
+  String get plannerClearWeekAction => '清空本周';
 
   @override
   String get meal => '餐食';
@@ -3957,6 +3960,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mealPlanDate => '日期';
+
+  @override
+  String get mealPlanOtherDay => '其他日期';
 
   @override
   String get mealPlanThisWeekend => '本周末';
@@ -10617,9 +10623,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoLinkInvalid => '这不是网页链接';
 
   @override
-  String videoWatch(String site) {
-    return '在 $site 观看视频';
-  }
+  String get videoWatch => '观看视频';
 
   @override
   String get videoOpenFailed => '无法打开视频';

@@ -114,7 +114,7 @@ class _SignedOutBody extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         authErrorMessage(l10n, error!),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onErrorContainer),
                       ),
                     ),
                     IconButton(
@@ -370,13 +370,9 @@ class _ProfileHeaderState extends ConsumerState<_ProfileHeader> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Drag handle
-                    Center(
-                      child: const SheetHandle(top: 0),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(l10n.editDisplayName, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 16),
+                    const SheetHandle(top: 0, bottom: Space.sm),
+                    SheetTitle(l10n.editDisplayName, inset: false),
+                    const SizedBox(height: Space.sm),
                     Text(l10n.displayName, style: theme.textTheme.labelLarge),
                     const SizedBox(height: 6),
                     TextField(

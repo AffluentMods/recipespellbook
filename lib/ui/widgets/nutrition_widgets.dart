@@ -390,29 +390,12 @@ class _NutritionEditSheetState extends State<NutritionEditSheet> {
           ),
           child: Material(type: MaterialType.transparency, child: Column(
             children: [
-              // Handle
-              const SheetHandle(top: 12),
-
-              // Header
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Icon(Icons.local_fire_department, color: theme.accentText),
-                    const SizedBox(width: 12),
-                    Text(
-                      l10n.addNutrients,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.close),
+              SheetTitle(
+                l10n.addNutrients,
+                trailing: IconButton(
+                  icon: const Icon(Icons.close_rounded),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
+                  onPressed: () => Navigator.pop(context),
                 ),
               ),
 

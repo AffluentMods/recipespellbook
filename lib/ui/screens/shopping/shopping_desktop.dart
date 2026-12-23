@@ -710,7 +710,7 @@ class _DesktopItemsList extends ConsumerWidget {
       if (groupMode == ShoppingGroupMode.recipe) {
         return key.isEmpty ? l10n.shoppingAddedManually : (recipeTitles[key] ?? l10n.shoppingAddedManually);
       }
-      return aisles.nameOf(key);
+      return aisles.nameOf(key, l10n);
     }
 
     final order = <ShoppingListItem>[

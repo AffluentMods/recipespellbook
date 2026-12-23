@@ -314,7 +314,8 @@ class _ZoomablePhotoState extends State<_ZoomablePhoto> {
       );
 }
 
-/// "Watch the video on youtube.com": opens in the site's app or the browser.
+/// "Watch the video": opens in the site's app or the browser. The tooltip
+/// names the site.
 class RecipeVideoLine extends StatelessWidget {
   const RecipeVideoLine({super.key, required this.url});
 
@@ -334,20 +335,22 @@ class RecipeVideoLine extends StatelessWidget {
     final c = context.appColors;
     return Clickable(
       onTap: () => _open(context),
+      tooltip: videoSiteOf(url),
       builder: (context, hovered) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 32),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.play_circle_outline_rounded, size: 20, color: c.accentText),
-            const SizedBox(width: Space.sm),
+            Icon(Icons.play_circle_outline_rounded, size: 17, color: c.accentText),
+            const SizedBox(width: Space.xs + 2),
             Flexible(
               child: Text(
-                AppLocalizations.of(context)!.videoWatch(videoSiteOf(url)),
+                AppLocalizations.of(context)!.videoWatch,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13.5,
+                  height: 1.35,
                   fontWeight: FontWeight.w600,
                   color: c.accentText,
                   decoration: hovered ? TextDecoration.underline : null,

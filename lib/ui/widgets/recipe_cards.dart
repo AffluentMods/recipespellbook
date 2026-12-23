@@ -73,7 +73,7 @@ class RecipeGridCard extends StatelessWidget {
 
   /// Height of the text block under the image: room for a two-line title and
   /// the meta line, so every card in a row lines up. Grows with the text.
-  static double textBlockHeight(BuildContext context) => 18 + scaledHeight(context, 64);
+  static double textBlockHeight(BuildContext context) => 13 + scaledHeight(context, 56);
 
   /// Height of a whole card [width] wide with a 4:3 photo.
   static double heightFor(BuildContext context, double width) =>
@@ -130,7 +130,7 @@ class RecipeGridCard extends StatelessWidget {
             Positioned(
               top: Space.sm,
               left: Space.sm,
-              child: _SelectionDot(selected: selected),
+              child: _SelectionDot(selected: selected, size: 26),
             )
           else if (badge != null)
             Positioned(top: Space.sm, left: Space.sm, child: badge!),
@@ -194,7 +194,7 @@ class RecipeGridCard extends StatelessWidget {
                         meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13.5, color: c.textTertiary),
+                        style: TextStyle(fontSize: 13.5, height: 1.2, color: c.textTertiary),
                       ),
                     ],
                   ],

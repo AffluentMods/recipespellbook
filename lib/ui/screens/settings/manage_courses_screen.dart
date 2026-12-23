@@ -9,6 +9,7 @@ import '../../../providers/database_provider.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/taxonomy_translator.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/app_controls.dart';
 
 class ManageCoursesScreen extends ConsumerStatefulWidget {
   const ManageCoursesScreen({super.key});
@@ -50,8 +51,9 @@ class _ManageCoursesScreenState extends ConsumerState<ManageCoursesScreen> {
     final translator = TaxonomyTranslator.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsManageCourses),
+      appBar: touchAppBar(
+        context,
+        l10n.settingsManageCourses,
         actions: [
           if (Responsive.useNavRail(context))
             IconButton(

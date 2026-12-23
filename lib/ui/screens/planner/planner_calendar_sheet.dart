@@ -68,14 +68,7 @@ Future<void> sendPlanToCalendar(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHandle(top: Space.md),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xs),
-              child: Text(
-                l10n.plannerSendToCalendar,
-                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
+            SheetTitle(l10n.plannerSendToCalendar),
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.md),
               child: Text(

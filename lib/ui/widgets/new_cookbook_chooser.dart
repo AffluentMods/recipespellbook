@@ -4,6 +4,8 @@ import 'package:recipespellbook/l10n/app_localizations.dart';
 
 import '../../utils/platform_utils.dart';
 import '../../utils/responsive_utils.dart';
+import 'sheet_chrome.dart';
+import '../../theme/tokens.dart';
 
 /// "New cookbook" entry point: start an empty cookbook, or add a printed one
 /// from its ISBN barcode (scanned on phones, typed anywhere).
@@ -29,15 +31,12 @@ Future<void> showNewCookbookChooser(BuildContext context) {
           );
       return SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.only(bottom: Space.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                child: Text(l10n.cookbookAdd, style: theme.textTheme.titleLarge),
-              ),
+              SheetTitle(l10n.cookbookAdd),
               option(Icons.create_new_folder_outlined, l10n.isbnCreateBlank,
                   l10n.isbnCreateBlankSubtitle, '/cookbook/new/edit'),
               option(supportsBarcodeScanner ? Icons.qr_code_scanner_rounded : Icons.menu_book_rounded,

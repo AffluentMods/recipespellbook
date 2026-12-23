@@ -146,14 +146,7 @@ class _MenusSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SheetHandle(top: Space.md),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.sm),
-            child: Text(
-              l10n.plannerMenus,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
+          SheetTitle(l10n.plannerMenus),
           if (menus != null && menus.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxxl),

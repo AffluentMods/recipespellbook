@@ -24,6 +24,7 @@ import '../../utils/share_origin.dart';
 import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
 import 'app_controls.dart';
+import '../../theme/tokens.dart';
 
 /// Strip emoji characters that even Unicode fonts struggle with in PDFs.
 String _stripEmojiForPdf(String text) {
@@ -63,51 +64,21 @@ class _RecipeShareSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.only(bottom: Space.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(Icons.share, color: context.appColors.textPrimary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.shareRecipe,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              recipe.title,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 20),
-
-            // Share options — scrollable to prevent overflow on narrow screens
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            SheetTitle(l10n.shareRecipe, subtitle: recipe.title),
+            const SizedBox(height: Space.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.md),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _ShareOption(
                     icon: Icons.link,
@@ -137,7 +108,6 @@ class _RecipeShareSheet extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -872,33 +842,33 @@ class _ShareOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
 
-    return Clickable(
-      onTap: onTap,
-      builder: (context, _) => Column(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              shape: BoxShape.circle,
+    // Equal shares of the width: five fit a phone, whatever the words.
+    return Expanded(
+      child: Clickable(
+        onTap: onTap,
+        builder: (context, _) => Column(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: c.fill, shape: BoxShape.circle),
+              child: Icon(icon, color: c.textPrimary, size: 24),
             ),
-            child: Icon(icon, color: theme.colorScheme.onPrimaryContainer, size: 24),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: 70,
-            child: Text(
-              label,
-              style: theme.textTheme.labelSmall,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            const SizedBox(height: Space.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                label,
+                style: TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w500, color: c.textPrimary),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

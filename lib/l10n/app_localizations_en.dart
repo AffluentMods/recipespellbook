@@ -2092,7 +2092,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allergyAdditionalTitle => 'Other allergens';
 
   @override
-  String get allergyWarningTitle => '⚠️ Allergy warning';
+  String get allergyWarningTitle => 'Allergy warning';
 
   @override
   String get allergyManageSettings => 'Manage allergy settings';
@@ -2930,6 +2930,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearThisWeek => 'Clear this week?';
+
+  @override
+  String get plannerClearWeekAction => 'Clear this week';
 
   @override
   String get meal => 'Meal';
@@ -4109,6 +4112,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Date';
+
+  @override
+  String get mealPlanOtherDay => 'Another day';
 
   @override
   String get mealPlanThisWeekend => 'This weekend';
@@ -8426,7 +8432,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nutritionCalCount(int count) {
-    return '$count cal';
+    return '$count kcal';
   }
 
   @override
@@ -11087,9 +11093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoLinkInvalid => 'This is not a web link';
 
   @override
-  String videoWatch(String site) {
-    return 'Watch the video on $site';
-  }
+  String get videoWatch => 'Watch the video';
 
   @override
   String get videoOpenFailed => 'The video could not be opened';

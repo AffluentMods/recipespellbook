@@ -16,6 +16,7 @@ import 'package:recipespellbook/providers/cookbook_provider.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
 import 'package:recipespellbook/services/pantry_service.dart';
 import 'package:recipespellbook/ui/screens/pantry_cooking/pantry_cooking_screen.dart';
+import 'package:recipespellbook/ui/widgets/app_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _settle(WidgetTester tester, {int rounds = 4}) async {
@@ -32,6 +33,11 @@ Future<void> _settleUntil(WidgetTester tester, bool Function() done, {int rounds
 }
 
 bool _showing(String text) => find.text(text).evaluate().isNotEmpty;
+
+/// A filter chip and the number of recipes on it.
+Finder _chip(String label, int count) => find.byWidgetPredicate(
+      (w) => w is TouchChip && w.label == label && w.count == count,
+    );
 
 void main() {
   drift.driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -108,7 +114,7 @@ void main() {
       expect(find.text('Omelette'), findsNothing, reason: 'in another cookbook');
       expect(find.text('5 items in your pantry, 2 recipes in Cocktails use them'), findsOneWidget);
       expect(find.text('Cocktails'), findsOneWidget, reason: 'the cookbook chip, to change or clear it');
-      expect(find.text('All, 2'), findsOneWidget, reason: 'the counts follow the cookbook');
+      expect(_chip('All', 2), findsOneWidget, reason: 'the counts follow the cookbook');
 
       // "All cookbooks" is the first entry of the menu.
       await tester.ensureVisible(find.text('Cocktails'));
@@ -122,7 +128,7 @@ void main() {
       expect(find.text('Omelette'), findsOneWidget);
       expect(find.text('Mojito'), findsOneWidget);
       expect(find.text('5 items in your pantry, 3 recipes use them'), findsOneWidget);
-      expect(find.text('All, 3'), findsOneWidget);
+      expect(_chip('All', 3), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await close(tester, db);
@@ -157,7 +163,7 @@ void main() {
       expect(find.text('Omelette'), findsOneWidget, reason: '$selected');
       expect(find.text('Mojito'), findsOneWidget, reason: '$selected');
       expect(find.text('5 items in your pantry, 3 recipes use them'), findsOneWidget, reason: '$selected');
-      expect(find.text('All, 3'), findsOneWidget, reason: '$selected');
+      expect(_chip('All', 3), findsOneWidget, reason: '$selected');
 
       await close(tester, db);
     }

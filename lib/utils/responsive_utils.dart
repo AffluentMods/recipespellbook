@@ -286,7 +286,7 @@ class Responsive {
     bool? useRootNavigator,
     // Bottom-sheet-only presentation overrides (phones/tablets). The desktop
     // dialog ignores them: it sizes with [desktopMaxWidth]/[desktopMaxHeight]
-    // and always uses the dialog theme's surface and corners.
+    // and always uses the page tone and its own corners.
     BoxConstraints? constraints,
     Color? backgroundColor,
     ShapeBorder? shape,
@@ -299,6 +299,9 @@ class Responsive {
         useRootNavigator: useRootNavigator ?? false,
         builder: (ctx) => Dialog(
           insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+          // The page tone, as in a bottom sheet, so the lighter cards inside
+          // still stand out from it.
+          backgroundColor: Theme.of(ctx).colorScheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(

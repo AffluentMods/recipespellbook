@@ -644,7 +644,8 @@ class TouchRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// Show a disclosure chevron (navigates somewhere). Off for actions that
-  /// open a sheet or dialog in place and for rows with a control.
+  /// open a sheet or dialog in place (with a [value] those get the sign for
+  /// a choice) and for rows with a control.
   final bool chevron;
   final bool destructive;
   final Color? iconColor;
@@ -680,12 +681,16 @@ class TouchRow extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 22,
-                  color: destructive ? c.destructive : (iconColor ?? c.textSecondary),
+                // The same column as the icon of a [TouchSwitchRow].
+                SizedBox(
+                  width: 24,
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: destructive ? c.destructive : (iconColor ?? c.textSecondary),
+                  ),
                 ),
-                const SizedBox(width: Space.lg - 1),
+                const SizedBox(width: Space.lg),
               ],
               Expanded(
                 child: Column(
@@ -705,7 +710,7 @@ class TouchRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        maxLines: 2,
+                        maxLines: 5,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 14,
@@ -745,6 +750,14 @@ class TouchRow extends StatelessWidget {
                   size: 20,
                   color: c.textTertiary.withValues(alpha: 0.7),
                 ),
+              ] else if (value != null && onTap != null) ...[
+                // Picks one of a few, in place.
+                const SizedBox(width: Space.xs),
+                Icon(
+                  Icons.unfold_more_rounded,
+                  size: 18,
+                  color: c.textTertiary.withValues(alpha: 0.7),
+                ),
               ] else
                 const SizedBox(width: Space.xs),
             ],
@@ -769,7 +782,7 @@ class TouchSwitchRow extends SwitchListTile {
   }) : super(
           secondary: icon == null ? null : Icon(icon, size: 22),
           contentPadding: EdgeInsetsDirectional.fromSTEB(Space.lg + indent, 2, Space.md, 2),
-          title: Text(label, style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w500)),
+          title: Text(label, style: const TextStyle(fontSize: 16, height: 1.25, letterSpacing: 0.25, fontWeight: FontWeight.w500)),
           subtitle: detail == null ? null : Text(detail, style: const TextStyle(fontSize: 14, height: 1.3)),
         );
 }
@@ -848,17 +861,20 @@ class TouchPageTitle extends StatelessWidget {
             color: context.appColors.textPrimary,
           ),
     );
-    return LayoutBuilder(
-      builder: (context, box) => box.maxWidth.isFinite
-          ? FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth / 0.75),
-                child: title,
-              ),
-            )
-          : title,
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: Space.sm),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth.isFinite
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 0.75),
+                  child: title,
+                ),
+              )
+            : title,
+      ),
     );
   }
 }
@@ -1260,11 +1276,34 @@ class TouchChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const TouchChip({super.key, required this.label, required this.selected, required this.onTap});
+
+  /// Shown before the label, in its colour.
+  final IconData? icon;
+
+  /// A small picture before the label.
+  final String? emoji;
+
+  /// How many things the choice holds, quieter than the label.
+  final int? count;
+
+  const TouchChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    this.emoji,
+    this.count,
+  });
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    final ink = selected ? c.surface : c.textPrimary;
+    final text = Text(
+      label,
+      style: TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w500, color: ink),
+    );
     return Semantics(
       selected: selected,
       button: true,
@@ -1276,15 +1315,29 @@ class TouchChip extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.3,
-                fontWeight: FontWeight.w500,
-                color: selected ? c.surface : c.textPrimary,
-              ),
-            ),
+            child: icon == null && emoji == null && count == null
+                ? text
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 18, color: ink),
+                        const SizedBox(width: Space.xs + 2),
+                      ],
+                      if (emoji != null) ...[
+                        ExcludeSemantics(child: Text(emoji!, style: const TextStyle(fontSize: 14, height: 1.3))),
+                        const SizedBox(width: Space.xs + 2),
+                      ],
+                      Flexible(child: text),
+                      if (count != null) ...[
+                        const SizedBox(width: Space.xs + 2),
+                        Text(
+                          '$count',
+                          style: TextStyle(fontSize: 13, height: 1.3, color: selected ? ink : c.textTertiary),
+                        ),
+                      ],
+                    ],
+                  ),
           ),
         ),
       ),
@@ -1425,6 +1478,13 @@ class LabeledField extends StatelessWidget {
   final Widget child;
   const LabeledField({super.key, required this.label, required this.child});
 
+  /// How the name of a form field looks, for the ones that are not a field.
+  static TextStyle labelStyle(BuildContext context) => TextStyle(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w600,
+        color: context.appColors.textSecondary,
+      );
+
   @override
   Widget build(BuildContext context) {
     return MergeSemantics(
@@ -1437,11 +1497,7 @@ class LabeledField extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-                color: context.appColors.textSecondary,
-              ),
+              style: labelStyle(context),
             ),
           ),
           child,
