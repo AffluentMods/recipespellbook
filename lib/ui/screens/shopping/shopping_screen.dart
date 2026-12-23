@@ -664,14 +664,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.shoppingMoveToList,
-                  style: Theme.of(pickCtx)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.shoppingMoveToList),
             ...lists.map((l) => ListTile(
                   leading: const Icon(Icons.list_alt),
                   title: Text(shownListName(AppLocalizations.of(context)!, l.id, l.name)),
@@ -724,14 +717,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
             return ListView(
               controller: scroll,
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l10n.shoppingSelectCategory,
-                      style: Theme.of(ctx)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold)),
-                ),
+                SheetTitle(l10n.shoppingSelectCategory),
                 ...categories.map((cat) => ListTile(
                       leading: Text(ShoppingAisles.emojiOf(cat.id),
                           style: const TextStyle(fontSize: 22)),
@@ -756,7 +742,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   // ────────────────────────────────────
 
   void _showShareSheet(BuildContext context, {String? listId, String? listName}) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final id = listId ?? _currentListId;
     final name = listName ?? _currentListName;
@@ -767,13 +752,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.shareNamedList(name),
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.shareNamedList(name)),
 
             // ── One-Time Link ──
             ListTile(
@@ -932,7 +911,6 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
   }
 
   void _showListSwitcher(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final shoppingDao = ref.read(shoppingDaoProvider);
     // Per-list unchecked counts to show beside each list name.
@@ -952,24 +930,15 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SheetHandle(top: Space.md),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.md, Space.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(l10n.shoppingLists,
-                            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                      ),
-                      TextButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          _createNewList(context);
-                        },
-                        icon: const Icon(Icons.add_rounded, size: 20),
-                        label: Text(l10n.actionNew),
-                      ),
-                    ],
+                SheetTitle(
+                  l10n.shoppingLists,
+                  trailing: TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _createNewList(context);
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                    label: Text(l10n.actionNew),
                   ),
                 ),
                 Flexible(
@@ -1198,8 +1167,16 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     ).whenComplete(controller.dispose);
   }
 
-  void _deleteList(BuildContext context, ShoppingList list) {
+  Future<void> _deleteList(BuildContext context, ShoppingList list) async {
     final l10n = AppLocalizations.of(context)!;
+    // Someone else's list is left, never deleted: deleting it would take
+    // its items away from everyone on it.
+    if (!_sharedListCounts.containsKey(list.id)) {
+      final joined = await CollabService.instance.isJoinedList(list.id);
+      if (!context.mounted) return;
+      if (joined == null) return AppSnackbar.error(context, l10n.shareLoadFailed);
+      if (joined) return _leaveList(context, list);
+    }
     final shoppingDao = ref.read(shoppingDaoProvider);
     final shareCount = _sharedListCounts[list.id] ?? 0;
     final isShared = shareCount > 0;
@@ -1242,12 +1219,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 _sharedListCounts.remove(list.id);
               }
               await shoppingDao.deleteList(list.id);
-              if (list.id == _currentListId) {
-                // The built-in list may be the one just deleted (or gone
-                // long ago): pick one that is there, and save the choice.
-                final next = await _fallbackList(excluding: list.id);
-                if (mounted) _setCurrentList(next.id, next.name);
-              }
+              await _moveOnFrom(list.id);
             },
             style: FilledButton.styleFrom(backgroundColor: context.appColors.destructive),
             child: Text(l10n.actionDelete),
@@ -1255,6 +1227,41 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         ],
       ),
     );
+  }
+
+  /// Asks, then leaves a list someone else shares with this account.
+  Future<void> _leaveList(BuildContext context, ShoppingList list) async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.shoppingLeaveList),
+        content: Text(l10n.shoppingLeaveListConfirm(shownListName(l10n, list.id, list.name))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: context.appColors.destructive),
+            child: Text(l10n.familyLeaveAction),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    if (!await CollabService.instance.leaveSharedList(list.id)) {
+      if (context.mounted) AppSnackbar.error(context, l10n.shoppingLeaveListFailed);
+      return;
+    }
+    await _moveOnFrom(list.id);
+  }
+
+  /// The list [id] is gone. When it was the open one, another takes its
+  /// place: the built-in list may be the one that went (or gone long ago), so
+  /// pick one that is there, and save the choice.
+  Future<void> _moveOnFrom(String id) async {
+    if (id != _currentListId) return;
+    final next = await _fallbackList(excluding: id);
+    if (mounted) _setCurrentList(next.id, next.name);
   }
 
   void _showMoreOptions(BuildContext context) {
@@ -1457,16 +1464,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  l10n.shoppingExportTitle(_currentListName),
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
+              SheetTitle(l10n.shoppingExportTitle(_currentListName)),
               const SizedBox(height: 16),
               ListTile(
                 leading: Container(
@@ -1561,16 +1559,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  l10n.shoppingImportShoppingList,
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
+              SheetTitle(l10n.shoppingImportShoppingList),
               const SizedBox(height: 16),
               ListTile(
                 leading: Container(
@@ -2177,19 +2166,9 @@ class _OrderOnlineSheetState extends State<_OrderOnlineSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Handle
-              const SheetHandle(top: 0),
-              const SizedBox(height: 20),
-
-              // Title
-              Text(l10n.shoppingSendToStore,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(l10n.shoppingItems(widget.itemCount),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.outline)),
-              const SizedBox(height: 20),
+              const SheetHandle(top: 0, bottom: Space.sm),
+              SheetTitle(l10n.shoppingSendToStore, subtitle: l10n.shoppingItems(widget.itemCount), inset: false),
+              const SizedBox(height: Space.md),
 
               // Providers
               _SectionLabel(
@@ -2802,6 +2781,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
@@ -2815,10 +2795,8 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
           tooltip: l10n.actionClose,
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          l10n.shoppingAddItems,
-          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: TouchPageTitle(l10n.shoppingAddItems),
+        titleSpacing: 0,
         centerTitle: false,
         actions: [
           if (_recentlyAdded.isNotEmpty)
@@ -2879,9 +2857,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                   style: theme.textTheme.bodyLarge,
                   decoration: InputDecoration(
                     hintText: l10n.shoppingAddItemHintLong,
-                    hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.outline.withValues(alpha: 0.5),
-                    ),
+                    hintStyle: theme.textTheme.bodyLarge?.copyWith(color: colors.textTertiary),
                     filled: true,
                     fillColor: isDark
                         ? theme.colorScheme.surfaceContainerHighest
@@ -2911,23 +2887,23 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                               _ensureKeyboardVisible();
                             },
                           ),
-                        Container(
-                          margin: const EdgeInsets.only(right: 6),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: IconButton(
-                            icon: Icon(Icons.arrow_upward,
-                                color: theme.colorScheme.onPrimary, size: 20),
+                        // Filled once there is something to add.
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: IconButton.filled(
+                            icon: const Icon(Icons.arrow_upward_rounded, size: 20),
                             tooltip: l10n.shoppingAddItem,
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 36,
+                            style: IconButton.styleFrom(
+                              backgroundColor: colors.accent,
+                              foregroundColor: colors.onAccent,
+                              disabledBackgroundColor: colors.fill,
+                              disabledForegroundColor: colors.textTertiary,
+                              fixedSize: const Size.square(38),
+                              minimumSize: const Size.square(38),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            padding: EdgeInsets.zero,
-                            onPressed:
-                            _controller.text.trim().isNotEmpty ? _addItem : null,
+                            onPressed: _controller.text.trim().isNotEmpty ? _addItem : null,
                           ),
                         ),
                       ],
@@ -2939,9 +2915,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
                 const SizedBox(height: 6),
                 Text(
                   l10n.shoppingAddHint,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.6),
-                  ),
+                  style: TextStyle(fontSize: 13, color: colors.textTertiary),
                 ),
               ],
             ),
@@ -3118,17 +3092,7 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  l10n.shoppingImportItems,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
+              SheetTitle(l10n.shoppingImportItems),
               const SizedBox(height: 16),
               ListTile(
                 leading: Container(
@@ -3435,17 +3399,14 @@ class _AddItemFullScreenState extends ConsumerState<_AddItemFullScreen>
             const SizedBox(height: 16),
             Text(
               l10n.shoppingStartTyping,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.outline.withValues(alpha: 0.6),
-              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: context.appColors.textSecondary),
             ),
             if (_serviceReady) ...[
               const SizedBox(height: 4),
               Text(
                 l10n.shoppingIngredientsAvailable(IngredientSuggestionService.instance.count),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.4),
-                ),
+                style: TextStyle(fontSize: 13, color: context.appColors.textTertiary),
               ),
             ],
           ],
@@ -3691,7 +3652,7 @@ class _SectionGroupedList extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ShopGroupLabel(aisles.nameOf(category), count: grouped[category]!.length),
+                _ShopGroupLabel(aisles.nameOf(category, AppLocalizations.of(context)!), count: grouped[category]!.length),
                 _ItemGroup(children: [
                   for (final item in grouped[category]!)
                     _ShoppingItemTile(
@@ -4167,10 +4128,9 @@ void _showShoppingItemEditor(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: const SheetHandle(top: 0)),
-            const SizedBox(height: 20),
-            Text(l10n.shoppingEditItem, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
+            const SheetHandle(top: 0),
+            SheetTitle(l10n.shoppingEditItem, inset: false),
+            const SizedBox(height: Space.sm),
 
             TextField(
               controller: controller,
@@ -4222,11 +4182,7 @@ void _showShoppingItemEditor(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(l10n.shoppingMoveToList,
-                              style: Theme.of(pickCtx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                        ),
+                        SheetTitle(l10n.shoppingMoveToList),
                         ...lists.map((l) => ListTile(
                               leading: const Icon(Icons.list_alt),
                               title: Text(shownListName(AppLocalizations.of(context)!, l.id, l.name)),
@@ -4330,9 +4286,10 @@ class _ShopGroupLabel extends StatelessWidget {
                   Flexible(
                     child: Text(
                       text.toUpperCase(),
-                      maxLines: 1,
+                      // Beside buttons a long name takes a second line.
+                      maxLines: trailing != null ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: c.textTertiary),
+                      style: TextStyle(fontSize: 11.5, height: trailing != null ? 1.2 : null, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: c.textTertiary),
                     ),
                   ),
                   if (count != null) ...[
@@ -4437,7 +4394,7 @@ class _CategoryDropdown extends ConsumerWidget {
                     children: [
                       Text(ShoppingAisles.emojiOf(cat.id)),
                       const SizedBox(width: 8),
-                      Text(cat.name),
+                      Text(ShoppingAisles.labelOf(cat.id, cat.name, l10n)),
                     ],
                   ),
                 )),

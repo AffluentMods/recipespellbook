@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/responsive_utils.dart';
+import 'sheet_chrome.dart';
+import '../../theme/tokens.dart';
 
 /// Font size scale provider for recipe reading
 final recipeFontScaleProvider = StateNotifierProvider<RecipeFontScaleNotifier, double>((ref) {
@@ -103,11 +105,8 @@ class FontSizeSheet extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            l10n.textSize,
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 24),
+          SheetTitle(l10n.textSize, inset: false),
+          const SizedBox(height: Space.md),
 
           // Preview text
           Container(

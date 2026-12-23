@@ -324,30 +324,28 @@ class SupportedLanguage {
   final String code;
   final String name;
   final String nativeName;
-  final String flag;
 
   const SupportedLanguage({
     required this.code,
     required this.name,
     required this.nativeName,
-    required this.flag,
   });
 }
 
 const supportedLanguages = [
-  SupportedLanguage(code: 'system', name: 'System', nativeName: 'System', flag: '🌐'),
-  SupportedLanguage(code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸'),
-  SupportedLanguage(code: 'es', name: 'Spanish', nativeName: 'Español', flag: '🇪🇸'),
-  SupportedLanguage(code: 'de', name: 'German', nativeName: 'Deutsch', flag: '🇩🇪'),
-  SupportedLanguage(code: 'fr', name: 'French', nativeName: 'Français', flag: '🇫🇷'),
-  SupportedLanguage(code: 'it', name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹'),
-  SupportedLanguage(code: 'pt', name: 'Portuguese', nativeName: 'Português', flag: '🇧🇷'),
-  SupportedLanguage(code: 'nl', name: 'Dutch', nativeName: 'Nederlands', flag: '🇳🇱'),
-  SupportedLanguage(code: 'pl', name: 'Polish', nativeName: 'Polski', flag: '🇵🇱'),
-  SupportedLanguage(code: 'ru', name: 'Russian', nativeName: 'Русский', flag: '🇷🇺'),
-  SupportedLanguage(code: 'ja', name: 'Japanese', nativeName: '日本語', flag: '🇯🇵'),
-  SupportedLanguage(code: 'ko', name: 'Korean', nativeName: '한국어', flag: '🇰🇷'),
-  SupportedLanguage(code: 'zh', name: 'Chinese', nativeName: '中文', flag: '🇨🇳'),
+  SupportedLanguage(code: 'system', name: 'System', nativeName: 'System'),
+  SupportedLanguage(code: 'en', name: 'English', nativeName: 'English'),
+  SupportedLanguage(code: 'es', name: 'Spanish', nativeName: 'Español'),
+  SupportedLanguage(code: 'de', name: 'German', nativeName: 'Deutsch'),
+  SupportedLanguage(code: 'fr', name: 'French', nativeName: 'Français'),
+  SupportedLanguage(code: 'it', name: 'Italian', nativeName: 'Italiano'),
+  SupportedLanguage(code: 'pt', name: 'Portuguese', nativeName: 'Português'),
+  SupportedLanguage(code: 'nl', name: 'Dutch', nativeName: 'Nederlands'),
+  SupportedLanguage(code: 'pl', name: 'Polish', nativeName: 'Polski'),
+  SupportedLanguage(code: 'ru', name: 'Russian', nativeName: 'Русский'),
+  SupportedLanguage(code: 'ja', name: 'Japanese', nativeName: '日本語'),
+  SupportedLanguage(code: 'ko', name: 'Korean', nativeName: '한국어'),
+  SupportedLanguage(code: 'zh', name: 'Chinese', nativeName: '中文'),
 ];
 
 const supportedLocaleCodes = ['en', 'es', 'de', 'fr', 'it', 'pt', 'nl', 'pl', 'ru', 'ja', 'ko', 'zh'];

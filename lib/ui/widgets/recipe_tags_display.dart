@@ -8,10 +8,14 @@ class RecipeTagsDisplay extends ConsumerWidget {
   final String recipeId;
   final bool compact;
 
+  /// Around the chips, only while the recipe has tags.
+  final EdgeInsets padding;
+
   const RecipeTagsDisplay({
     super.key,
     required this.recipeId,
     this.compact = false,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -25,10 +29,13 @@ class RecipeTagsDisplay extends ConsumerWidget {
         final tags = snapshot.data ?? [];
         if (tags.isEmpty) return const SizedBox.shrink();
 
-        return Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: tags.map((tag) => _TagChip(tag: tag, compact: compact)).toList(),
+        return Padding(
+          padding: padding,
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: tags.map((tag) => _TagChip(tag: tag, compact: compact)).toList(),
+          ),
         );
       },
     );

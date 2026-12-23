@@ -266,7 +266,8 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: _exitSelection,
               ),
-              title: Text(l10n.selectAllBar(_selectedIds.length, _currentVisibleRecipes.length)),
+              titleSpacing: 0,
+              title: TouchPageTitle(l10n.selectAllBar(_selectedIds.length, _currentVisibleRecipes.length)),
               actions: [
                 TextButton(
                   onPressed: () => _selectAll(_currentVisibleRecipes),
@@ -1170,14 +1171,8 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         return SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(height: 8),
-          const SheetHandle(top: 0),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(l10n.recipeListCopyToCookbook, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-          ),
+          SheetTitle(l10n.recipeListCopyToCookbook),
           Flexible(
             child: ListView(
               shrinkWrap: true,
@@ -1238,14 +1233,8 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         return SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(height: 8),
-          const SheetHandle(top: 0),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(l10n.recipeListMoveToCookbook, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-          ),
+          SheetTitle(l10n.recipeListMoveToCookbook),
           Flexible(
             child: ListView(
               shrinkWrap: true,

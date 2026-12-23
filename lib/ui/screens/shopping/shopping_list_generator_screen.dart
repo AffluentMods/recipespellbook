@@ -21,6 +21,7 @@ import '../../../utils/app_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/app_controls.dart';
+import '../../../theme/tokens.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // SHOPPING LIST GENERATOR SCREEN
@@ -283,7 +284,8 @@ class _ShoppingListGeneratorScreenState
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.shoppingListGenerator),
+          titleSpacing: 0,
+          title: TouchPageTitle(l10n.shoppingListGenerator),
           leading: IconButton(
             icon: const Icon(Icons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -666,7 +668,7 @@ class _ShoppingListGeneratorScreenState
         child: Row(
           children: [
             Text(
-              aisles.nameOf(id).toUpperCase(),
+              aisles.nameOf(id, AppLocalizations.of(context)!).toUpperCase(),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: context.appColors.textSecondary,
                 fontWeight: FontWeight.w700,
@@ -687,7 +689,7 @@ class _ShoppingListGeneratorScreenState
         final amountStr = addAmounts(item.amounts);
         final fromMultiple = item.sourceRecipes.length > 1;
         widgets.add(Padding(
-          padding: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
+          padding: const EdgeInsets.symmetric(vertical: 5),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -695,13 +697,13 @@ class _ShoppingListGeneratorScreenState
                 children: [
                   Text(
                     IngredientImages.getEmoji(item.name, unit: item.amounts.firstOrNull?.unit),
-                    style: const TextStyle(fontSize: 15),
+                    style: const TextStyle(fontSize: 18),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.md),
                   Expanded(
                     child: Text.rich(
                       TextSpan(
-                        style: theme.textTheme.bodySmall,
+                        style: TextStyle(fontSize: 15, height: 1.3, color: context.appColors.textPrimary),
                         children: [
                           if (amountStr.isNotEmpty)
                             TextSpan(
@@ -718,13 +720,10 @@ class _ShoppingListGeneratorScreenState
               ),
               if (fromMultiple)
                 Padding(
-                  padding: const EdgeInsets.only(left: 23, top: 1),
+                  padding: const EdgeInsets.only(left: 34, top: 1),
                   child: Text(
                     item.sourceRecipes.join(', '),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: context.appColors.textTertiary,
-                      fontStyle: FontStyle.italic,
-                    ),
+                    style: TextStyle(fontSize: 13, color: context.appColors.textTertiary),
                   ),
                 ),
             ],
@@ -842,13 +841,14 @@ class _ShoppingListGeneratorScreenState
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(
                   children: [
-                    Icon(Icons.storefront_outlined, size: 16, color: context.appColors.textSecondary),
-                    const SizedBox(width: 8),
-                    Text(
-                      AppLocalizations.of(context)!.combinedIngredients,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: context.appColors.textSecondary,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context)!.combinedIngredients,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: context.appColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -1590,44 +1590,38 @@ class _ScaleSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.appColors;
     const presets = [0.5, 1.0, 2.0, 3.0];
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.straighten, size: 14, color: theme.colorScheme.outline),
-        const SizedBox(width: 4),
         ...presets.map((p) {
           final isActive = (scale - p).abs() < 0.01;
           final label = p == 0.5 ? '½×' : '${p.round()}×';
           return Padding(
-            padding: const EdgeInsets.only(left: 2),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => onChanged(p),
-              child: Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? context.appColors.accent.withValues(alpha: 0.25)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isActive
-                        ? context.appColors.accent
-                        : theme.colorScheme.outline.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                    color: isActive
-                        ? context.appColors.accentText
-                        : theme.colorScheme.outline,
-                    fontSize: 11,
+            padding: const EdgeInsets.only(left: Space.xs),
+            child: Semantics(
+              button: true,
+              selected: isActive,
+              child: Material(
+                color: isActive ? c.textPrimary : c.fill,
+                borderRadius: Radii.mdAll,
+                child: InkWell(
+                  borderRadius: Radii.mdAll,
+                  onTap: () => onChanged(p),
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 40, minHeight: 36),
+                    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+                    alignment: Alignment.center,
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: isActive ? c.surface : c.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1739,64 +1733,41 @@ class _ListDestinationPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return Card(
+      // The same width as the card under it.
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(Icons.shopping_bag_outlined,
-                    size: 18, color: context.appColors.textSecondary),
-                const SizedBox(width: 8),
-                Text(
-                  AppLocalizations.of(context)!.addToList,
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
+            Text(
+              l10n.addToList,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: context.appColors.textPrimary),
             ),
             const SizedBox(height: 10),
 
-            if (existingLists.isNotEmpty)
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  ...existingLists.map((list) {
-                    final isSelected =
-                        !isCreatingNewList && selectedListId == list.id;
-                    return ChoiceChip(
-                      label: Text(shownListName(AppLocalizations.of(context)!, list.id, list.name)),
-                      selected: isSelected,
-                      onSelected: (_) => onListSelected(list.id),
-                      selectedColor:
-                      context.appColors.accent.withValues(alpha: 0.3),
-                    );
-                  }),
-                  ActionChip(
-                    avatar: const Icon(Icons.add, size: 16),
-                    label: Text(l10n.newList),
-                    onPressed: onCreateNewList,
-                    backgroundColor: isCreatingNewList
-                        ? theme.colorScheme.primaryContainer
-                        : null,
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                for (final list in existingLists)
+                  TouchChip(
+                    label: shownListName(l10n, list.id, list.name),
+                    selected: !isCreatingNewList && selectedListId == list.id,
+                    onTap: () => onListSelected(list.id),
                   ),
-                ],
-              )
-            else
-              ActionChip(
-                avatar: const Icon(Icons.add, size: 16),
-                label: Text(l10n.createNewList),
-                onPressed: onCreateNewList,
-                backgroundColor: isCreatingNewList
-                    ? theme.colorScheme.primaryContainer
-                    : null,
-              ),
+                TouchChip(
+                  icon: Icons.add_rounded,
+                  label: existingLists.isEmpty ? l10n.createNewList : l10n.newList,
+                  selected: isCreatingNewList,
+                  onTap: onCreateNewList,
+                ),
+              ],
+            ),
 
             if (isCreatingNewList) ...[
               const SizedBox(height: 12),
@@ -1987,12 +1958,12 @@ class _MealPlanToggleCard extends StatelessWidget {
           if (plannedNote case final note?)
             Padding(
               padding: const EdgeInsets.fromLTRB(46, 0, 12, 10),
-              child: Text(
+              child: SizedBox(width: double.infinity, child: Text(
                 note,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
-              ),
+              )),
             ),
           // Date + meal type row, only when enabled
           if (enabled)

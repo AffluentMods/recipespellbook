@@ -133,7 +133,6 @@ class _BulkNutritionSheetState extends State<BulkNutritionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
 
@@ -184,26 +183,7 @@ class _BulkNutritionSheetState extends State<BulkNutritionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHandle(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.bulkNutritionAction,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.cookbook?.name ?? l10n.bulkNutritionAllCookbooks,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
-                  ),
-                ],
-              ),
-            ),
+            SheetTitle(l10n.bulkNutritionAction, subtitle: widget.cookbook?.name ?? l10n.bulkNutritionAllCookbooks),
             body,
             Divider(height: 1, color: c.hairline),
             Padding(

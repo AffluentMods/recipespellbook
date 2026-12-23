@@ -118,7 +118,8 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_l10n.recipeEnhanceWithAi),
+        titleSpacing: 0,
+        title: TouchPageTitle(_l10n.recipeEnhanceWithAi),
         leading: _enhanced != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back),

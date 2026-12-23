@@ -505,8 +505,8 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !_loading,
-        title: Text(l10n.importPreview),
-        centerTitle: true,
+        titleSpacing: _loading ? 24 : 0,
+        title: TouchPageTitle(l10n.importPreview),
         actions: [
           if (_duplicateCount > 0)
             TextButton.icon(
@@ -938,15 +938,6 @@ class _RecipePreviewCard extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              if (onRenameTitle != null)
-                                Clickable(
-                                  onTap: () => _showRenameDialog(context),
-                                  tooltip: AppLocalizations.of(context)!.importRenameRecipe,
-                                  builder: (context, _) => Padding(
-                                    padding: const EdgeInsets.only(left: 4),
-                                    child: Icon(Icons.edit, size: 16, color: theme.colorScheme.outline),
-                                  ),
-                                ),
                               if (isDuplicate) ...[
                                 const SizedBox(width: 8),
                                 _DuplicateBadge(
@@ -992,6 +983,14 @@ class _RecipePreviewCard extends StatelessWidget {
                         ],
                       ),
                     ),
+
+                    if (onRenameTitle != null)
+                      IconButton(
+                        onPressed: () => _showRenameDialog(context),
+                        tooltip: AppLocalizations.of(context)!.importRenameRecipe,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(Icons.edit_outlined, size: 19, color: context.appColors.textSecondary),
+                      ),
 
                     // Expand chevron
                     AnimatedRotation(

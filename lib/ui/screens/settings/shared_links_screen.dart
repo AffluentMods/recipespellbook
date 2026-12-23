@@ -144,6 +144,8 @@ class _SharedLinksScreenState extends ConsumerState<SharedLinksScreen> {
       _ => l10n.widgetShoppingListTitle,
     };
     final name = _names[link.code];
+    // As wide as its word: a short one would be centred in a wider button.
+    final compact = TextButton.styleFrom(minimumSize: const Size(0, 44));
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.xs),
       child: Column(
@@ -164,9 +166,13 @@ class _SharedLinksScreenState extends ConsumerState<SharedLinksScreen> {
             ].join('\n'),
             style: TextStyle(fontSize: 14, height: 1.35, color: c.textTertiary),
           ),
-          Wrap(
+          // Lined up with the words above: a text button pads its label.
+          Transform.translate(
+            offset: const Offset(-Space.md, 0),
+            child: Wrap(
             children: [
               TextButton(
+                style: compact,
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: link.url));
                   AppSnackbar.success(context, l10n.shareLinkCopied);
@@ -175,6 +181,7 @@ class _SharedLinksScreenState extends ConsumerState<SharedLinksScreen> {
               ),
               Builder(
                 builder: (button) => TextButton(
+                  style: compact,
                   onPressed: () => SharePlus.instance.share(ShareParams(
                     text: link.url,
                     subject: l10n.shareFromApp,
@@ -185,10 +192,11 @@ class _SharedLinksScreenState extends ConsumerState<SharedLinksScreen> {
               ),
               TextButton(
                 onPressed: _busy.contains(link.code) ? null : () => _turnOff(link),
-                style: TextButton.styleFrom(foregroundColor: c.destructive),
+                style: compact.merge(TextButton.styleFrom(foregroundColor: c.destructive)),
                 child: Text(l10n.shareTurnOff),
               ),
             ],
+          ),
           ),
         ],
       ),

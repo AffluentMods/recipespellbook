@@ -222,6 +222,15 @@ void main() {
     expect(asked, hasLength(1));
   });
 
+  test('the starter cookbook in another language is nobody\'s own', () async {
+    await (db().update(db().cookbooks)..where((c) => c.id.equals('starter')))
+        .write(const CookbooksCompanion(name: Value('Meine Rezepte')));
+    expect(await container.read(libraryProvider).hasOwnThings(), isFalse);
+    await (db().update(db().cookbooks)..where((c) => c.id.equals('starter')))
+        .write(const CookbooksCompanion(name: Value('Omas Buch')));
+    expect(await container.read(libraryProvider).hasOwnThings(), isTrue);
+  });
+
   test('only starter recipes here: nothing to ask', () async {
     await signIn(_anna);
     await signIn(_ben);

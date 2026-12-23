@@ -286,14 +286,7 @@ class _CookbookUpdateSheetState extends State<CookbookUpdateSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SheetHandle(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.sm),
-            child: Text(
-              l10n.cookbookUpdateSheetTitle(_name),
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
+          SheetTitle(l10n.cookbookUpdateSheetTitle(_name)),
           body,
           if (!_loading && plan != null && !_failed && !_upToDate) ...[
             Divider(height: 1, color: c.hairline),

@@ -88,7 +88,7 @@ void main() {
     await _settle(tester, rounds: 2);
     expect(find.text('Nov 16 to Nov 22'), findsNWidgets(2), reason: 'under both actions');
 
-    await tester.tap(find.text('Clear this week?'));
+    await tester.tap(find.text('Clear this week'));
     await _settle(tester, rounds: 2);
     expect(
       find.text('This will remove all meals planned from Nov 16 to Nov 22. This cannot be undone.'),

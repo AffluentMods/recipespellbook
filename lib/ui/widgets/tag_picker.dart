@@ -9,6 +9,7 @@ import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
 import 'app_controls.dart';
+import '../../theme/tokens.dart';
 
 /// A widget that displays selected tags and allows adding/removing tags
 class TagPicker extends ConsumerStatefulWidget {
@@ -59,10 +60,11 @@ class _TagPickerState extends ConsumerState<TagPicker> {
           children: [
             Text(
               l10n.tagsTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: LabeledField.labelStyle(context),
             ),
             const Spacer(),
-            TextButton.icon(
+            // With no tags yet, the box below is the button.
+            if (_selectedTagIds.isNotEmpty) TextButton.icon(
               onPressed: () => _showTagSelector(context),
               icon: const Icon(Icons.add, size: 18),
               label: Text(l10n.tagsAdd),
@@ -90,30 +92,25 @@ class _TagPickerState extends ConsumerState<TagPicker> {
                 onTap: () => _showTagSelector(context),
                 focusRadius: BorderRadius.circular(12),
                 builder: (context, _) => Container(
-                  padding: const EdgeInsets.all(16),
+                  constraints: const BoxConstraints(minHeight: 56),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
+                    color: context.appColors.fill,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                      style: BorderStyle.solid,
-                    ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.label_outline, color: theme.colorScheme.outline),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.tagsNoTags,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.outline,
+                      Icon(Icons.add_rounded, size: 21, color: theme.accentText),
+                      const SizedBox(width: Space.md),
+                      Expanded(
+                        child: Text(
+                          l10n.tagsAdd,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: theme.accentText,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(Icons.add_circle_outline,
-                        color: theme.accentText,
-                        size: 20,
                       ),
                     ],
                   ),
@@ -263,25 +260,12 @@ class _TagSelectorSheetState extends ConsumerState<_TagSelectorSheet> {
       builder: (context, scrollController) {
         return Column(
           children: [
-            // Handle
-            const SheetHandle(top: 12),
-
-            // Header
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Text(
-                    l10n.tagsSelect,
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: () => _showCreateTagDialog(context, l10n),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(l10n.tagsCreateNew),
-                  ),
-                ],
+            SheetTitle(
+              l10n.tagsSelect,
+              trailing: TextButton.icon(
+                onPressed: () => _showCreateTagDialog(context, l10n),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.tagsCreateNew),
               ),
             ),
 

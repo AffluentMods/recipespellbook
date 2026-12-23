@@ -11,6 +11,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/join_with_link_dialog.dart';
 import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
+import '../../widgets/app_controls.dart';
 
 /// Opened by a family invite link (`/family/join/<code>`) or a pasted code.
 /// Shows who's inviting and asks "Join the Smiths?" before joining; signs the
@@ -117,7 +118,8 @@ class _FamilyJoinScreenState extends ConsumerState<FamilyJoinScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.familyJoinScreenTitle),
+        titleSpacing: 0,
+        title: TouchPageTitle(l10n.familyJoinScreenTitle),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,

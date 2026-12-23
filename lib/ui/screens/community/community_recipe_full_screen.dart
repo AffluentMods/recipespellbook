@@ -10,11 +10,13 @@ import '../../../providers/settings_provider.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
+import '../../../services/allergy_check_service.dart' show AllergyLine;
 import '../../../services/community_recipe_saver.dart';
 import '../../../services/recipe_translation_service.dart';
 import '../../../utils/duration_format.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/native_file_image.dart';
+import '../../widgets/allergy_banner.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/community/author_row.dart';
@@ -84,6 +86,9 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
   bool _loading = true;
   bool _notFound = false;
 
+  /// The recipes this one links to; null when they are not known.
+  List<CommunityRecipe>? _linked;
+
   @override
   void initState() {
     super.initState();
@@ -98,16 +103,23 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
     if (!mounted) return;
     final recipes = fetched.detail?.recipes;
     CommunityRecipe? found;
+    List<CommunityRecipe>? linked;
     if (recipes != null) {
       final index = widget.recipeId != null
           ? indexOfCommunityRecipe(recipes, recipeId: widget.recipeId, title: widget.preview?.title)
           : (widget.recipeIndex >= 0 && widget.recipeIndex < recipes.length ? widget.recipeIndex : null);
-      if (index != null) found = recipes[index];
+      if (index != null) {
+        found = recipes[index];
+        linked = linkedCommunityRecipes(recipes, index);
+      }
     }
     setState(() {
       _loading = false;
       // A preview stays on screen when the rest does not load.
-      if (found != null) _recipe = found;
+      if (found != null) {
+        _recipe = found;
+        _linked = linked;
+      }
       _publisher = fetched.detail?.publisher ?? _publisher;
       _single = fetched.detail?.isSingleRecipe ?? _single;
       _notFound = found == null && (fetched.notFound || recipes != null);
@@ -132,6 +144,11 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
       return CommunityRecipeFullScreen(
         publicationId: widget.publicationId,
         recipe: recipe,
+        linked: _linked != null
+            ? AsyncData(_linked!)
+            : _loading
+                ? const AsyncLoading()
+                : const AsyncError('linked recipes unknown', StackTrace.empty),
         publisher: publisher,
         singleRecipe: _single,
       );
@@ -177,6 +194,10 @@ class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
   final CommunityRecipe recipe;
   final String publicationId;
 
+  /// The recipes its ingredients link to, for the allergy warning. An error
+  /// when they are not known: then it does not say that nothing was found.
+  final AsyncValue<List<CommunityRecipe>> linked;
+
   /// Who shared it; known once the publication has loaded.
   final CommunityPublisher? publisher;
 
@@ -187,6 +208,7 @@ class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
     super.key,
     required this.recipe,
     required this.publicationId,
+    required this.linked,
     this.publisher,
     this.singleRecipe = false,
   });
@@ -227,6 +249,11 @@ class _CommunityRecipeFullScreenState
       _isTranslating = false;
     }
   }
+
+  static List<AllergyLine> _allergyLines(CommunityRecipe recipe) => [
+        for (final i in recipe.ingredients)
+          if (i.notes != '__header__') (name: i.name, notes: i.notes),
+      ];
 
   String _effectiveAppLanguage(BuildContext context) {
     final setting = ref.watch(settingsProvider.select((s) => s.languageCode));
@@ -331,24 +358,7 @@ class _CommunityRecipeFullScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Icon(Icons.translate_rounded, color: theme.accentText),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.chooseLanguage,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              SheetTitle(l10n.chooseLanguage),
               const TranslateSheetOptions(),
               const SizedBox(height: 8),
               const Divider(height: 1),
@@ -458,7 +468,7 @@ class _CommunityRecipeFullScreenState
         label: l10n.communitySaveToMine,
         onPressed: () => _showSavePicker(context, ref, widget.recipe, publicationId),
       ),
-      body: Responsive.constrainWidth(context, child: SingleChildScrollView(
+      body: Responsive.constrainWidth(context, maxWidth: 860, child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xxxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -528,6 +538,13 @@ class _CommunityRecipeFullScreenState
               if (!_isTranslating && !_showTranslated) const TranslateNotice(),
             ],
             const SizedBox(height: Space.lg),
+            AllergyBanner(
+              recipeId: widget.recipe.id ?? publicationId,
+              lines: _allergyLines(widget.recipe),
+              linked: widget.linked.whenData((recipes) => [for (final r in recipes) _allergyLines(r)]),
+              canTurnOff: false,
+            ),
+            const SizedBox(height: Space.sm),
 
             // Desktop: ingredients beside the steps, as on a recipe's own
             // page, instead of one narrow list down a wide window.
@@ -601,16 +618,10 @@ class _CommunityRecipeFullScreenState
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         return SafeArea(child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.communitySaveRecipeTo(recipe.title), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.communitySaveRecipeTo(recipe.title)),
             if (cookbooks.isEmpty)
               ListTile(
                 leading: const Icon(Icons.info_outline),

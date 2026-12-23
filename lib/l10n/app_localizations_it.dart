@@ -2098,7 +2098,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get allergyAdditionalTitle => 'Allergeni aggiuntivi';
 
   @override
-  String get allergyWarningTitle => '⚠️ Avviso allergia';
+  String get allergyWarningTitle => 'Avviso allergia';
 
   @override
   String get allergyManageSettings => 'Gestisci impostazioni allergie';
@@ -2932,6 +2932,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clearThisWeek => 'Cancellare questa settimana?';
 
   @override
+  String get plannerClearWeekAction => 'Svuota questa settimana';
+
+  @override
   String get meal => 'Pasto';
 
   @override
@@ -3058,7 +3061,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get menuHelpSupport => 'Aiuto & Supporto';
+  String get menuHelpSupport => 'Aiuto & supporto';
 
   @override
   String get menuShareMessage => 'Scopri Recipe Spellbook - la migliore app di ricette! https://recipespellbook.app/get';
@@ -3753,6 +3756,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Lascia la lista';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return 'Lasciare \"$name\"? Sparisce da questo dispositivo e resta com\'è per il proprietario e per gli altri. Per riaverla, chiedi un nuovo invito.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Impossibile lasciare la lista. Controlla la connessione e riprova.';
+
+  @override
   String get cookbookLeave => 'Lascia il ricettario';
 
   @override
@@ -4109,6 +4123,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Data';
+
+  @override
+  String get mealPlanOtherDay => 'Un altro giorno';
 
   @override
   String get mealPlanThisWeekend => 'Questo fine settimana';
@@ -6146,25 +6163,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nutrientCalories => 'Calorie';
 
   @override
-  String get nutrientTotalFat => 'Grassi Totali';
+  String get nutrientTotalFat => 'Grassi totali';
 
   @override
-  String get nutrientSaturatedFat => 'Grassi Saturi';
+  String get nutrientSaturatedFat => 'Grassi saturi';
 
   @override
-  String get nutrientTransFat => 'Grassi Trans';
+  String get nutrientTransFat => 'Grassi trans';
 
   @override
-  String get nutrientMonounsaturatedFat => 'Grassi Monoinsaturi';
+  String get nutrientMonounsaturatedFat => 'Grassi monoinsaturi';
 
   @override
-  String get nutrientPolyunsaturatedFat => 'Grassi Polinsaturi';
+  String get nutrientPolyunsaturatedFat => 'Grassi polinsaturi';
 
   @override
   String get nutrientCarbohydrates => 'Carboidrati';
 
   @override
-  String get nutrientFiber => 'Fibra Alimentare';
+  String get nutrientFiber => 'Fibra alimentare';
 
   @override
   String get nutrientSugars => 'Zuccheri';
@@ -6230,7 +6247,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nutrientNiacinB3 => 'Niacina (B3)';
 
   @override
-  String get nutrientPantothenicAcidB5 => 'Acido Pantotenico (B5)';
+  String get nutrientPantothenicAcidB5 => 'Acido pantotenico (B5)';
 
   @override
   String get nutrientVitaminB6 => 'Vitamina B6';
@@ -8420,7 +8437,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String nutritionCalCount(int count) {
-    return '$count cal';
+    return '$count kcal';
   }
 
   @override
@@ -11081,9 +11098,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get videoLinkInvalid => 'Questo non è un link web';
 
   @override
-  String videoWatch(String site) {
-    return 'Guarda il video su $site';
-  }
+  String get videoWatch => 'Guarda il video';
 
   @override
   String get videoOpenFailed => 'Impossibile aprire il video';

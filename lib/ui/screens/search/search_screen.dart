@@ -570,20 +570,11 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
       builder: (ctx) {
-        final theme = Theme.of(ctx);
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  move ? l10n.moveToCookbook : l10n.copyToCookbook,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
+              SheetTitle(move ? l10n.moveToCookbook : l10n.copyToCookbook),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
@@ -1044,18 +1035,7 @@ class _SearchResultCard extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                recipe.title,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            SheetTitle(recipe.title),
             ListTile(
               leading: Icon(recipe.isFavorite ? Icons.favorite_border : Icons.favorite, color: context.appColors.favorite),
               title: Text(recipe.isFavorite ? l10n.recipeUnfavorite : l10n.recipeFavorite),
@@ -1105,7 +1085,6 @@ class _SearchResultCard extends ConsumerWidget {
   }
 
   void _showCookbookPicker(BuildContext context, WidgetRef ref, Recipe recipe, {required bool move}) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final cookbooks = ref.read(cookbooksProvider);
 
@@ -1134,13 +1113,7 @@ class _SearchResultCard extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(height: 8),
-                  const SheetHandle(top: 0),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(move ? l10n.moveToCookbook : l10n.copyToCookbook, style: theme.textTheme.titleMedium),
-                  ),
+                  SheetTitle(move ? l10n.moveToCookbook : l10n.copyToCookbook),
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -329,7 +329,8 @@ class _CommunityMyPublicationsScreenState extends ConsumerState<CommunityMyPubli
                 tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
                 onPressed: () => Navigator.pop(ctx, false),
               ),
-              title: Text(l10n.communityEditPublication),
+              titleSpacing: 0,
+              title: TouchPageTitle(l10n.communityEditPublication),
               actions: [
                 FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),

@@ -30,6 +30,9 @@ import '../../utils/voice_commands.dart';
 import 'cooking_log.dart';
 import 'cooking_timer_bar.dart' show showTimersDone;
 import '../../theme/app_colors.dart';
+import 'app_controls.dart';
+import 'sheet_chrome.dart';
+import '../../theme/tokens.dart';
 // TODO: Kitchen Buddy hidden for now
 // import 'kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -411,26 +414,29 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen> {
     final l10n = AppLocalizations.of(context)!;
     Responsive.showAdaptiveSheet(
       context,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(24),
+      builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.cookingSetTimer, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _TimerChip(label: '1 ${l10n.minutesAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(60); }),
-                _TimerChip(label: '5 ${l10n.minutesAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(300); }),
-                _TimerChip(label: '10 ${l10n.minutesAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(600); }),
-                _TimerChip(label: '15 ${l10n.minutesAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(900); }),
-                _TimerChip(label: '30 ${l10n.minutesAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(1800); }),
-                _TimerChip(label: '45 ${l10n.minutesAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(2700); }),
-                _TimerChip(label: '1 ${l10n.hoursAbbrev}', onTap: () { Navigator.pop(ctx); _startTimer(3600); }),
-              ],
+            SheetTitle(l10n.cookingSetTimer),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.xl),
+              child: Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.sm,
+                children: [
+                  for (final minutes in const [1, 5, 10, 15, 30, 45, 60])
+                    TouchChip(
+                      label: formatTimerLength(l10n, minutes * 60),
+                      selected: false,
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        _startTimer(minutes * 60);
+                      },
+                    ),
+                ],
+              ),
             ),
           ],
         ),
@@ -1366,17 +1372,5 @@ class _BottomBar extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _TimerChip extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _TimerChip({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(label: Text(label), onPressed: onTap);
   }
 }

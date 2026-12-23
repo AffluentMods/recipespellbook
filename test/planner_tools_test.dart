@@ -183,12 +183,12 @@ void main() {
     final planner = await _open(tester, size: const Size(320, 900));
     await _more(tester, 'Nutrition');
     // The week first: two stews, and lunch that nobody knows anything about.
-    expect(find.text('1000 cal'), findsOneWidget);
+    expect(find.text('1000 kcal'), findsOneWidget);
     expect(find.text('1 of 3 meals has no nutrition and is not counted'), findsOneWidget);
     expect(find.text('Wednesday'), findsOneWidget);
     await tester.tap(find.text('Mon, Nov 16'));
     await _settle(tester);
-    expect(find.text('500 cal'), findsNWidgets(2));
+    expect(find.text('500 kcal'), findsNWidgets(2));
     expect(find.text('20 g'), findsOneWidget);
     expect(find.text('Leftovers'), findsWidgets);
     expect(find.text('No nutrition data'), findsOneWidget);

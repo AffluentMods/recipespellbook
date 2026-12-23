@@ -399,24 +399,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
-              const SheetHandle(top: 0),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Icon(Icons.translate_rounded, color: theme.accentText),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.chooseLanguage,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              SheetTitle(l10n.chooseLanguage),
               TranslateSheetOptions(
                 hasNotes: (_recipe!.notes ?? '').trim().isNotEmpty,
                 includeNotes: _translateNotes,
@@ -626,6 +609,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             !CollabService.instance.canEditCookbook(_recipe!.cookbookId);
     final extras = RecipeExtras.parse(_recipe!.extrasJson);
     final video = videoLinkOf(extras.videoUrl);
+    final hasSource = _recipe!.sourceUrl?.trim().isNotEmpty ?? false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -661,8 +645,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           ],
         ),
         _RecipeMetaLine(recipe: _recipe!),
-        const SizedBox(height: 12),
-        RecipeTagsDisplay(recipeId: widget.recipeId),
+        RecipeTagsDisplay(recipeId: widget.recipeId, padding: const EdgeInsets.only(top: Space.md)),
         if (display.description != null && display.description!.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
@@ -670,17 +653,20 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.5, color: c.textSecondary),
           ),
         ],
-        if (_recipe!.sourceUrl != null && _recipe!.sourceUrl!.trim().isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: RecipeSourceLine(source: _recipe!.sourceUrl!),
+        // Where it came from and its video share a line, and wrap when a
+        // cookbook's name is long.
+        if (hasSource || video != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.sm),
+            child: Wrap(
+              spacing: Space.xl,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (hasSource) RecipeSourceLine(source: _recipe!.sourceUrl!),
+                if (video != null) RecipeVideoLine(url: video),
+              ],
+            ),
           ),
-        ],
-        if (video != null) ...[
-          const SizedBox(height: 4),
-          RecipeVideoLine(url: video),
-        ],
         CookedLine(recipeId: widget.recipeId, entries: extras.cookLog),
         const SizedBox(height: 16),
         _RecipeActions(
@@ -986,7 +972,8 @@ class _RecipeMetaLine extends StatelessWidget {
   }
 }
 
-/// Plan it, buy for it, share it: quiet pills under the title.
+/// Plan it, buy for it, share it: a row of equal buttons on a phone, quiet
+/// pills beside "Start cooking" where there is room.
 class _RecipeActions extends StatelessWidget {
   final VoidCallback onAddToMealPlan;
   final VoidCallback onAddToShopping;
@@ -1024,16 +1011,81 @@ class _RecipeActions extends StatelessWidget {
           icon: Icon(icon, size: 18),
           label: Text(label),
         );
-    return Wrap(
-      spacing: Space.sm,
-      runSpacing: Space.sm,
-      children: [
-        if (onCook != null) HeaderPill(label: l10n.startCooking, onPressed: onCook),
-        pill(Icons.calendar_today_outlined, l10n.mealPlanButton, onAddToMealPlan),
-        pill(Icons.shopping_basket_outlined, l10n.groceriesButton, onAddToShopping),
-        pill(Icons.restaurant_rounded, l10n.communityICookedThis, onCooked),
-        if (onShare != null) pill(Icons.ios_share_rounded, l10n.actionShare, onShare!),
-      ],
+    final actions = <(IconData, String, VoidCallback)>[
+      (Icons.calendar_today_outlined, l10n.mealPlanButton, onAddToMealPlan),
+      (Icons.shopping_basket_outlined, l10n.groceriesButton, onAddToShopping),
+      (Icons.restaurant_rounded, l10n.communityICookedThis, onCooked),
+      if (onShare != null) (Icons.ios_share_rounded, l10n.actionShare, onShare!),
+    ];
+
+    // Large text needs the width of a pill; four across would break words.
+    final tiles = onCook == null && MediaQuery.textScalerOf(context).scale(12) <= 15;
+    if (!tiles) {
+      return Wrap(
+        spacing: Space.sm,
+        runSpacing: Space.sm,
+        children: [
+          if (onCook != null) HeaderPill(label: l10n.startCooking, onPressed: onCook),
+          for (final (icon, label, onTap) in actions) pill(icon, label, onTap),
+        ],
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, (icon, label, onTap)) in actions.indexed) ...[
+              if (i > 0) const SizedBox(width: Space.sm),
+              Expanded(child: _ActionTile(icon: icon, label: label, onTap: onTap)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the four buttons under a recipe's title: its picture over its name.
+class _ActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _ActionTile({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: c.fill,
+        borderRadius: Radii.lgAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: 10),
+              child: Column(
+                children: [
+                  Icon(icon, size: 21, color: c.textPrimary),
+                  const SizedBox(height: 5),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: c.textPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1122,10 +1174,12 @@ class _AmountsBar extends StatelessWidget {
                   child: InkWell(
                     onTap: onOpenScaleSheet,
                     borderRadius: Radii.mdAll,
-                    child: Padding(
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             label,
@@ -1175,16 +1229,10 @@ class _AmountsBar extends StatelessWidget {
           color: theme.colorScheme.surface,
           borderRadius: SheetPresentation.surfaceRadius(ctx),
         ),
-        padding: const EdgeInsets.all(20),
         child: Material(type: MaterialType.transparency, child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Center(
-              child: const SheetHandle(top: 0),
-            ),
-            const SizedBox(height: 20),
-            Text(units.convertUnitsTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
+            SheetTitle(units.convertUnitsTitle),
             ListTile(
               leading: Icon(Icons.straighten, color: unitConversion == UnitConversion.toImperial ? theme.accentText : null),
               title: Text(units.convertMetricToImperial),
@@ -1356,29 +1404,17 @@ class _ScaleSheetState extends State<_ScaleSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: const SheetHandle(top: 0),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(l10n.scaleRecipe,
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-              const Spacer(),
-              Text(
-                readout,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: scaled ? accent : theme.colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            base != null ? '${_fmtScale(_scale)}, ${l10n.scaleOriginal(widget.servings!)}' : l10n.scaleAdjustQuantities,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+          const SheetHandle(top: 0, bottom: Space.sm),
+          SheetTitle(
+            l10n.scaleRecipe,
+            subtitle: base != null
+                ? '${_fmtScale(_scale)}, ${l10n.scaleOriginal(widget.servings!)}'
+                : l10n.scaleAdjustQuantities,
+            inset: false,
+            trailing: Text(
+              readout,
+              style: theme.textTheme.titleLarge?.copyWith(color: scaled ? theme.accentText : theme.colorScheme.onSurface),
+            ),
           ),
           const SizedBox(height: 8),
           // Slider (fine control). The max grows to fit an out-of-range custom
@@ -2152,7 +2188,7 @@ class _RecipeAppBar extends StatelessWidget {
   }) {
     final c = context.appColors;
     final width = MediaQuery.sizeOf(context).width;
-    final expandedHeight = (width * 0.72).clamp(230.0, 360.0);
+    final expandedHeight = (width * 0.66).clamp(220.0, 360.0);
     final topPad = MediaQuery.paddingOf(context).top;
     return SliverAppBar(
       expandedHeight: expandedHeight,
@@ -2319,7 +2355,6 @@ class _RecipeAppBar extends StatelessWidget {
   }
 
   void _showCookbookPicker(BuildContext context, {required bool move}) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final cookbooks = ref.read(cookbooksProvider);
 
@@ -2338,16 +2373,7 @@ class _RecipeAppBar extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(height: 8),
-                    const SheetHandle(top: 0),
-                    const SizedBox(height: 16),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        move ? l10n.moveToCookbook : l10n.copyToCookbook,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
+                    SheetTitle(move ? l10n.moveToCookbook : l10n.copyToCookbook),
                     const SizedBox(height: 12),
                     // ── Create new cookbook inline ──
                     Padding(

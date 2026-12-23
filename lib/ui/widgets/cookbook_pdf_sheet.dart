@@ -191,7 +191,6 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
 
@@ -242,25 +241,9 @@ class _CookbookPdfSheetState extends State<CookbookPdfSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHandle(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.cookbookPdfAction,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    count == null ? widget.cookbook.name : '${widget.cookbook.name}, ${l10n.recipeCount(count)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: c.textSecondary),
-                  ),
-                ],
-              ),
+            SheetTitle(
+              l10n.cookbookPdfAction,
+              subtitle: count == null ? widget.cookbook.name : '${widget.cookbook.name}, ${l10n.recipeCount(count)}',
             ),
             body,
             Divider(height: 1, color: c.hairline),

@@ -1272,7 +1272,7 @@ String getShoppingCategory(String ingredientName, {Map<String, String>? userMapp
         return canonicalCategoryId(entry.key);
       }
       // Check if the ingredient contains the keyword
-      if (lower.contains(keyword) && keyword.length >= 4) {
+      if (keyword.length >= 4 && !_wholeWordsOnly.contains(keyword) && lower.contains(keyword)) {
         return canonicalCategoryId(entry.key);
       }
     }
@@ -1280,6 +1280,9 @@ String getShoppingCategory(String ingredientName, {Map<String, String>? userMapp
 
   return 'other';
 }
+
+/// Cuts of meat that hide in other words: "ground cumin", "roasted peanuts".
+const _wholeWordsOnly = {'round', 'roast'};
 
 /// Normalize legacy/alias category IDs to canonical IDs matching LocalizedDefaults
 String canonicalCategoryId(String id) {
@@ -1436,7 +1439,7 @@ const shoppingCategoryKeywords = <String, List<String>>{
   'meat': [
     // Beef
     'beef', 'steak', 'ribeye', 'sirloin', 'filet', 'tenderloin', 'flank', 'skirt',
-    'brisket', 'chuck', 'round', 'ground beef', 'hamburger', 'roast', 'prime rib',
+    'brisket', 'chuck', 'round', 'ground beef', 'ground meat', 'hamburger', 'roast', 'prime rib',
     'short rib', 'oxtail', 'beef stew',
     // Pork
     'pork', 'pork chop', 'pork loin', 'pork tenderloin', 'pork belly', 'ham',

@@ -61,7 +61,6 @@ class _PlannerNutritionSheetState extends ConsumerState<PlannerNutritionSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
     final locale = Localizations.localeOf(context).toString();
     final start = widget.weekStart;
     final plans = ref.watch(mealPlansForRangeProvider((start: start, end: addDays(start, 7)))).valueOrNull;
@@ -75,17 +74,13 @@ class _PlannerNutritionSheetState extends ConsumerState<PlannerNutritionSheet> {
 
     return ListView(
       controller: widget.scrollController,
+      // The dialog on a computer is as tall as what is in it.
+      shrinkWrap: !SheetPresentation.isBottomSheetOf(context),
       padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xxxl),
       children: [
-        const SheetHandle(top: Space.md),
-        const SizedBox(height: Space.md),
-        Text(
-          l10n.plannerNutrition,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 2),
-        Text(l10n.plannerNutritionPerPerson, style: TextStyle(fontSize: 14.5, color: c.textSecondary)),
-        const SizedBox(height: Space.lg),
+        const SheetHandle(top: Space.md, bottom: Space.sm),
+        SheetTitle(l10n.plannerNutrition, subtitle: l10n.plannerNutritionPerPerson, inset: false),
+        const SizedBox(height: Space.sm),
         TouchSegmented<bool>(
           expand: true,
           segments: [

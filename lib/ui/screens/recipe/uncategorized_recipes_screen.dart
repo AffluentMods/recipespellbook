@@ -89,7 +89,8 @@ class _UncategorizedRecipesScreenState
                 tooltip: AppLocalizations.of(context)!.selectionClear,
           onPressed: _exitSelection,
         ),
-        title: Text(l10n.selectedCount(_selectedIds.length)),
+        titleSpacing: 0,
+        title: TouchPageTitle(l10n.selectedCount(_selectedIds.length)),
       )
           : AppBar(
         backgroundColor: context.appColors.surface,

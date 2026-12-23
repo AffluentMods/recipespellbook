@@ -97,6 +97,21 @@ int? indexOfCommunityRecipe(List<CommunityRecipe> recipes, {String? recipeId, St
   return i >= 0 ? i : null;
 }
 
+/// The recipes that number [index] of [recipes] links to, and those they
+/// link to in turn. Null when a link points at a recipe that is not there.
+List<CommunityRecipe>? linkedCommunityRecipes(List<CommunityRecipe> recipes, int index) {
+  final seen = {index};
+  final queue = [index];
+  while (queue.isNotEmpty) {
+    for (final link in recipes[queue.removeLast()].recipeLinks) {
+      final to = link.linkedRecipeIndex;
+      if (to < 0 || to >= recipes.length) return null;
+      if (seen.add(to)) queue.add(to);
+    }
+  }
+  return [for (final i in seen.skip(1)) recipes[i]];
+}
+
 /// A shared recipe (the snapshot behind a one-time share link) as Community
 /// recipes, so it saves through the same writer: the recipe first, then the
 /// sub-recipes that travel with it, its ingredients linked to them. In a

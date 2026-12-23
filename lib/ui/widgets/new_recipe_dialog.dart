@@ -1401,7 +1401,6 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -1418,20 +1417,9 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SheetHandle(top: 0),
-                  const SizedBox(height: Space.lg),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      l10n.addRecipeSheetTitle,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w600,
-                        color: c.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: Space.lg),
+                  const SheetHandle(top: 0, bottom: Space.sm),
+                  SheetTitle(l10n.addRecipeSheetTitle, inset: false),
+                  const SizedBox(height: Space.sm),
                   _linkField(context),
                   const SizedBox(height: Space.lg),
                   TouchGroup(
@@ -1593,13 +1581,12 @@ class _TextInputSheetState extends State<_TextInputSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: const SheetHandle(top: 0)),
-            const SizedBox(height: 20),
-            Row(children: [
-              Expanded(child: Text(l10n.pasteRecipeTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
-              TextButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste, size: 18), label: Text(l10n.actionPaste)),
-            ]),
-            const SizedBox(height: 16),
+            SheetTitle(
+              l10n.pasteRecipeTitle,
+              inset: false,
+              trailing: TextButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste, size: 18), label: Text(l10n.actionPaste)),
+            ),
+            const SizedBox(height: Space.sm),
             Flexible(
               child: TextField(
                 controller: _controller,

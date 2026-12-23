@@ -65,19 +65,21 @@ class LibrarySwitcher {
     final found = await db.customSelect(
         'SELECT EXISTS (SELECT 1 FROM recipes r LEFT JOIN cookbooks c ON c.id = r.cookbook_id '
         '  WHERE r.deleted_at IS NOT NULL AND c.shared_owner_id IS NULL) '
-        'OR EXISTS (SELECT 1 FROM cookbooks WHERE shared_owner_id IS NULL AND (id <> ?1 OR name <> ?2)) '
+        'OR EXISTS (SELECT 1 FROM cookbooks WHERE shared_owner_id IS NULL AND id <> ?1) '
         'OR EXISTS (SELECT 1 FROM shopping_list_items) '
-        'OR EXISTS (SELECT 1 FROM shopping_lists WHERE id <> ?3) '
+        'OR EXISTS (SELECT 1 FROM shopping_lists WHERE id <> ?2) '
         'OR EXISTS (SELECT 1 FROM meal_plans) '
         'OR EXISTS (SELECT 1 FROM custom_categories) '
         'OR EXISTS (SELECT 1 FROM custom_courses) '
         'OR EXISTS (SELECT 1 FROM tags WHERE is_built_in = 0) AS n',
         variables: [
           Variable.withString(SeededDefaults.starterCookbookId),
-          Variable.withString('My Recipes'),
           Variable.withString(SeededDefaults.defaultListId),
         ]).getSingle();
     if (found.read<bool>('n')) return true;
+    // The starter cookbook is named in the app's language.
+    final starter = await db.cookbookDao.getCookbookById(SeededDefaults.starterCookbookId);
+    if (starter != null && starter.sharedOwnerId == null && !SeededDefaults.isStarterName(starter.name)) return true;
     for (final doc in await db.select(db.userDocs).get()) {
       if (UserDocItems.decode(doc.json).any((i) => !i.deleted)) return true;
     }

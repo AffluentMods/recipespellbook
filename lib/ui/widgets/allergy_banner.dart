@@ -15,12 +15,20 @@ import 'app_snackbar.dart';
 /// ingredients it is about, or a line saying nothing was found or that the
 /// recipe could not be checked. Nothing at all without allergies set.
 class AllergyBanner extends ConsumerStatefulWidget {
-  const AllergyBanner({super.key, required this.recipeId, required this.lines});
+  const AllergyBanner({super.key, required this.recipeId, required this.lines, this.linked, this.canTurnOff = true});
 
   final String recipeId;
 
-  /// The recipe's own ingredients. Linked recipes are looked up here.
+  /// Whether closing the warning asks to turn it off for this recipe. Not for
+  /// one that is not in the library: closing it hides it for this visit.
+  final bool canTurnOff;
+
+  /// The recipe's own ingredients.
   final List<AllergyLine> lines;
+
+  /// The ingredients of its linked recipes, for one that is not in the
+  /// library. Null looks them up there.
+  final AsyncValue<List<List<AllergyLine>>>? linked;
 
   @override
   ConsumerState<AllergyBanner> createState() => _AllergyBannerState();
@@ -53,7 +61,8 @@ class _AllergyBannerState extends ConsumerState<AllergyBanner> {
     if (allergies.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
 
-    final linked = ref.watch(linkedAllergyLinesProvider(widget.recipeId));
+    final AsyncValue<List<List<AllergyLine>>> linked =
+        widget.linked ?? ref.watch(linkedAllergyLinesProvider(widget.recipeId));
     final check = _checkFor(
       allergies,
       // An empty recipe counts as one that could not be read.
@@ -82,86 +91,74 @@ class _AllergyBannerState extends ConsumerState<AllergyBanner> {
 
   Widget _warning(AppLocalizations l10n, Map<Allergen, List<String>> shown, {required bool complete}) {
     final theme = Theme.of(context);
-    final onColor = theme.colorScheme.onErrorContainer;
-    final body = theme.textTheme.bodySmall?.copyWith(color: onColor);
+    final scheme = theme.colorScheme;
+    final body = TextStyle(fontSize: 15, height: 1.4, color: context.appColors.textPrimary);
     return Semantics(
       container: true,
       liveRegion: true,
-      child: Material(
-        color: theme.colorScheme.errorContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: theme.colorScheme.error),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.xs, Space.xs, Space.xs),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: scheme.error, width: 1.5),
         ),
-        clipBehavior: Clip.antiAlias,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: scheme.error, size: 22),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Text(
+                    l10n.allergyWarningTitle,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onErrorContainer),
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(Icons.close_rounded, color: context.appColors.textSecondary, size: 20),
+                  tooltip: l10n.allergyDismissTooltip,
+                  onPressed: () => setState(() {
+                    _closed.addAll(shown.keys);
+                    if (widget.canTurnOff) _asking = shown.keys.toSet();
+                  }),
+                ),
+              ],
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              child: Row(
+              padding: const EdgeInsetsDirectional.only(end: Space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: onColor, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.allergyWarningTitle,
-                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: onColor),
+                  Text(l10n.allergyWarningContains, style: body),
+                  for (final MapEntry(key: allergen, value: names) in shown.entries)
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                          text: allergen.getLocalizedName(l10n),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        const SizedBox(height: 4),
-                        Text(l10n.allergyWarningContains, style: body),
-                        for (final MapEntry(key: allergen, value: names) in shown.entries)
-                          Text.rich(
-                            TextSpan(children: [
-                              TextSpan(
-                                text: allergen.getLocalizedName(l10n),
-                                style: const TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                              TextSpan(text: ': ${names.join(', ')}'),
-                            ]),
-                            style: body,
-                          ),
-                        if (!complete) ...[
-                          const SizedBox(height: 4),
-                          Text(l10n.allergyPartlyChecked, style: body),
-                        ],
-                      ],
+                        TextSpan(text: ': ${names.join(', ')}'),
+                      ]),
+                      style: body,
                     ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.close, color: onColor, size: 20),
-                    tooltip: l10n.allergyDismissTooltip,
-                    onPressed: () => setState(() {
-                      _closed.addAll(shown.keys);
-                      _asking = shown.keys.toSet();
-                    }),
-                  ),
+                  if (!complete) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(l10n.allergyPartlyChecked, style: body),
+                  ],
                 ],
               ),
             ),
-            InkWell(
-              onTap: () => context.push('/settings/allergies'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                color: theme.colorScheme.error.withValues(alpha: 0.15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.settings, size: 16, color: theme.colorScheme.error),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        l10n.allergyManageSettings,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.error,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.onErrorContainer,
+                  padding: const EdgeInsetsDirectional.only(end: Space.md),
                 ),
+                onPressed: () => context.push('/settings/allergies'),
+                child: Text(l10n.allergyManageSettings),
               ),
             ),
           ],

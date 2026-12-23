@@ -429,22 +429,20 @@ class _CookbookGrid extends ConsumerWidget {
                 ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(side, open == null ? Space.sm : 0, side, desktop ? Space.huge : Space.xl),
-                // 3:4 covers with a two-line caption, on every size.
+                // 3:4 covers, with room for a two-line name and the count.
                 sliver: SliverGrid.builder(
                   gridDelegate: desktop
                       ? _CoverGrid(
-                          captionGrowth: scaledHeight(context, 42) - 42,
+                          caption: Space.md + scaledHeight(context, 52),
                           maxCrossAxisExtent: 220,
                           mainAxisSpacing: Space.xxl,
                           crossAxisSpacing: Space.xl,
-                          childAspectRatio: 0.62,
                         )
                       : _CoverGrid(
-                          captionGrowth: scaledHeight(context, 48) - 48,
+                          caption: Space.md + scaledHeight(context, 60),
                           maxCrossAxisExtent: 200,
                           mainAxisSpacing: Space.xl,
                           crossAxisSpacing: Space.lg,
-                          childAspectRatio: 0.58,
                         ),
                   itemCount: rest.length,
                   itemBuilder: (context, index) {
@@ -591,7 +589,6 @@ class _CookbookGrid extends ConsumerWidget {
   }
 
   void _showShareSheet(BuildContext context, WidgetRef ref, Cookbook cookbook) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     Responsive.showAdaptiveSheet(
@@ -600,17 +597,11 @@ class _CookbookGrid extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.shareNamedCookbook(cookbook.name),
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
+            SheetTitle(l10n.shareNamedCookbook(cookbook.name)),
 
             // ── One-Time Link ──
             ListTile(
-              leading: const Icon(Icons.link),
+              leading: const Icon(Icons.link_rounded),
               title: Text(l10n.oneTimeLink),
               subtitle: Text(l10n.shareCopyExplained),
               onTap: () {
@@ -621,12 +612,15 @@ class _CookbookGrid extends ConsumerWidget {
 
             // ── Family Share ──
             ListTile(
-              leading: const Icon(Icons.family_restroom),
+              leading: const Icon(Icons.group_outlined),
               title: Text(l10n.familySheetCollaborateLive),
               subtitle: Text(l10n.shareLiveExplained),
               trailing: _isFamilyTierUnlocked(ref)
                   ? null
-                  : Icon(Icons.star, size: 16, color: Theme.of(context).accentText),
+                  : Text(
+                      l10n.tierPremiumName,
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: context.appColors.accentText),
+                    ),
               onTap: () {
                 Navigator.pop(ctx);
                 if (!_isFamilyTierUnlocked(ref)) {
@@ -944,12 +938,7 @@ void _showCookbookMembers(BuildContext context, Cookbook cookbook, List<_Cookboo
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SheetHandle(top: Space.md),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-            child: Text(cookbook.name,
-                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-          ),
+          SheetTitle(cookbook.name),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(AppLocalizations.of(ctx)!.cookbookPeopleTitle,
@@ -967,25 +956,25 @@ void _showCookbookMembers(BuildContext context, Cookbook cookbook, List<_Cookboo
   );
 }
 
-/// The grid of covers, with room under each for a caption in larger text.
+/// The grid of 3:4 covers, with [caption] more height under each.
 class _CoverGrid extends SliverGridDelegateWithMaxCrossAxisExtent {
-  final double captionGrowth;
+  final double caption;
   const _CoverGrid({
-    required this.captionGrowth,
+    required this.caption,
     required super.maxCrossAxisExtent,
     super.mainAxisSpacing,
     super.crossAxisSpacing,
-    super.childAspectRatio,
   });
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final layout = super.getLayout(constraints) as SliverGridRegularTileLayout;
+    final height = layout.childCrossAxisExtent * 4 / 3 + caption;
     return SliverGridRegularTileLayout(
       crossAxisCount: layout.crossAxisCount,
-      mainAxisStride: layout.mainAxisStride + captionGrowth,
+      mainAxisStride: height + mainAxisSpacing,
       crossAxisStride: layout.crossAxisStride,
-      childMainAxisExtent: layout.childMainAxisExtent + captionGrowth,
+      childMainAxisExtent: height,
       childCrossAxisExtent: layout.childCrossAxisExtent,
       reverseCrossAxis: layout.reverseCrossAxis,
     );
@@ -993,7 +982,7 @@ class _CoverGrid extends SliverGridDelegateWithMaxCrossAxisExtent {
 
   @override
   bool shouldRelayout(covariant _CoverGrid oldDelegate) =>
-      captionGrowth != oldDelegate.captionGrowth || super.shouldRelayout(oldDelegate);
+      caption != oldDelegate.caption || super.shouldRelayout(oldDelegate);
 }
 
 /// Desktop cookbook tile: the cover as an object (3:4, rounded, hairline),
@@ -1146,10 +1135,11 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
                     children: [
                       Text(
                         cookbook.name,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: widget.touch ? 16 : 14,
+                          height: 1.25,
                           fontWeight: FontWeight.w600,
                           color: c.textPrimary,
                         ),
@@ -1354,7 +1344,6 @@ class _MergeCookbooksSheetState extends State<_MergeCookbooksSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final canMerge = _selectedIds.length >= 2;
 
@@ -1362,32 +1351,7 @@ class _MergeCookbooksSheetState extends State<_MergeCookbooksSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 8),
-          const SheetHandle(top: 0),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Row(
-              children: [
-                Icon(Icons.merge_type, color: theme.accentText),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.mergeCookbooksTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        l10n.cravingCountSelected(_selectedIds.length),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          SheetTitle(l10n.mergeCookbooksTitle, subtitle: l10n.cravingCountSelected(_selectedIds.length)),
           // New cookbook name field
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),

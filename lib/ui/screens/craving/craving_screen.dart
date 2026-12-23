@@ -207,7 +207,8 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
       },
       child: Scaffold(
       appBar: AppBar(
-        title: Text(titles[_currentStep]),
+        titleSpacing: 0,
+        title: TouchPageTitle(titles[_currentStep]),
         leading: _currentStep == 0
             ? IconButton(icon: const Icon(Icons.close), tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.pop(context))
             : IconButton(icon: const Icon(Icons.arrow_back), tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => _goToStep(_currentStep - 1)),
@@ -241,36 +242,12 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
   // ═══════════════════════════════════════════════════════════════
 
   Widget _buildMoodStep() {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final count = _selectedMoods.length;
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.cravingPickOneOrMore,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
-              ),
-              const SizedBox(height: 2),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Text(
-                  count == 0 ? l10n.cravingMoodHint : l10n.cravingCountSelected(count),
-                  key: ValueKey('count_$count'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: count > 0 ? context.appColors.accentText : theme.colorScheme.outline.withValues(alpha: 0.6),
-                    fontWeight: count > 0 ? FontWeight.w600 : FontWeight.normal,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _StepHint(l10n.cravingPickOneOrMore, count == 0 ? l10n.cravingMoodHint : l10n.cravingCountSelected(count), picked: count > 0),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -278,7 +255,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
               context,
               maxWidth: 640,
               child: GridView.count(
-                crossAxisCount: 2,
+                crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 3 : 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.2,
@@ -320,43 +297,22 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
   // ═══════════════════════════════════════════════════════════════
 
   Widget _buildCategoryStep() {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final options = getCategoryOptionsForMoods(_selectedMoods);
     final count = _selectedCategories.length;
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.cravingCategoryHint,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
-              ),
-              const SizedBox(height: 2),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Text(
-                  count == 0 ? l10n.cravingCategoryNarrowHint : l10n.cravingCountSelected(count),
-                  key: ValueKey('cat_count_$count'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: count > 0 ? context.appColors.accentText : theme.colorScheme.outline.withValues(alpha: 0.6),
-                    fontWeight: count > 0 ? FontWeight.w600 : FontWeight.normal,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _StepHint(l10n.cravingCategoryHint, count == 0 ? l10n.cravingCategoryNarrowHint : l10n.cravingCountSelected(count), picked: count > 0),
         Expanded(
-          child: Responsive.constrainWidth(
-            context,
-            maxWidth: 640,
+          // The choices start at the top, under their hint.
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 640),
+              width: double.infinity,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -374,6 +330,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
                   );
                 }).toList(),
               ),
+            ),
             ),
           ),
         ),
@@ -614,6 +571,39 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
 // ═══════════════════════════════════════════════════════════════
 // REUSABLE WIDGETS
 // ═══════════════════════════════════════════════════════════════
+
+/// What to do on a step, and under it a hint or how many are picked.
+class _StepHint extends StatelessWidget {
+  final String text;
+  final String detail;
+  final bool picked;
+  const _StepHint(this.text, this.detail, {required this.picked});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 640),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, style: TextStyle(fontSize: 16, color: c.textSecondary)),
+          const SizedBox(height: 2),
+          Text(
+            detail,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: picked ? FontWeight.w600 : FontWeight.w400,
+              color: picked ? c.accentText : c.textTertiary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _MoodTile extends StatelessWidget {
   final String emoji;

@@ -4,7 +4,6 @@ import '../../data/course_category_data.dart' as taxonomy;
 import '../../database/daos/custom_taxonomy_dao.dart';
 import '../../database/database.dart';
 import '../../l10n/app_localizations.dart';
-import '../../theme/tokens.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/taxonomy_translator.dart';
 import 'sheet_chrome.dart';
@@ -46,10 +45,7 @@ Future<String?> showTaxonomyPicker(
       builder: (ctx, scroll) => SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.md),
-              child: Text(course ? l10n.setCourse : l10n.setCategory, style: Theme.of(ctx).textTheme.titleLarge),
-            ),
+            SheetTitle(course ? l10n.setCourse : l10n.setCategory),
             Expanded(
               child: ListView(
                 controller: scroll,

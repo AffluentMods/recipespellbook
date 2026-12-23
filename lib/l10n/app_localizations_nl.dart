@@ -2089,7 +2089,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get allergyAdditionalTitle => 'Aanvullende allergenen';
 
   @override
-  String get allergyWarningTitle => '⚠️ Allergiewaarschuwing';
+  String get allergyWarningTitle => 'Allergiewaarschuwing';
 
   @override
   String get allergyManageSettings => 'Allergieënstellingen beheren';
@@ -2929,6 +2929,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get clearThisWeek => 'Deze week wissen?';
 
   @override
+  String get plannerClearWeekAction => 'Deze week wissen';
+
+  @override
   String get meal => 'Maaltijd';
 
   @override
@@ -3055,7 +3058,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get menuHelpSupport => 'Help & Ondersteuning';
+  String get menuHelpSupport => 'Help & ondersteuning';
 
   @override
   String get menuShareMessage => 'Bekijk Recipe Spellbook - de beste recepten-app! https://recipespellbook.app/get';
@@ -3750,6 +3753,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Lijst verlaten';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '\"$name\" verlaten? De lijst verdwijnt van dit apparaat en blijft zoals hij is voor de eigenaar en alle anderen. Vraag om een nieuwe uitnodiging om hem terug te krijgen.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Kon de lijst niet verlaten. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
   String get cookbookLeave => 'Kookboek verlaten';
 
   @override
@@ -4027,7 +4041,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nutritionSet => 'Instellen';
 
   @override
-  String get nutritionApplyRecalculate => 'Toepassen & Herberekenen';
+  String get nutritionApplyRecalculate => 'Toepassen & herberekenen';
 
   @override
   String get calAbbrev => 'Cal';
@@ -4106,6 +4120,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Datum';
+
+  @override
+  String get mealPlanOtherDay => 'Andere dag';
 
   @override
   String get mealPlanThisWeekend => 'Dit weekend';
@@ -5042,7 +5059,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsFamily => 'Gezin';
 
   @override
-  String get settingsShoppingPlanning => 'Boodschappen & Planning';
+  String get settingsShoppingPlanning => 'Boodschappen & planning';
 
   @override
   String shoppingAddCountItems(int count) {
@@ -6120,7 +6137,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get hintTagSystem => 'Tag recepten om makkelijk te filteren. Maak eigen tags zoals \'Snel\', \'Favoriet\', enz.';
 
   @override
-  String get allergyMyAllergies => 'Mijn Allergieën';
+  String get allergyMyAllergies => 'Mijn allergieën';
 
   @override
   String get allergyDisabledTab => 'Uitgeschakeld';
@@ -11089,9 +11106,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get videoLinkInvalid => 'Dit is geen weblink';
 
   @override
-  String videoWatch(String site) {
-    return 'Bekijk de video op $site';
-  }
+  String get videoWatch => 'Bekijk de video';
 
   @override
   String get videoOpenFailed => 'De video kon niet worden geopend';

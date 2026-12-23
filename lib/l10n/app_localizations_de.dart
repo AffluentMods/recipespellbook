@@ -655,7 +655,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerTitle => 'Mahlzeitenplaner';
 
   @override
-  String get plannerAddMeal => 'Mahlzeit Hinzufügen';
+  String get plannerAddMeal => 'Mahlzeit hinzufügen';
 
   @override
   String get addFirstItem => 'Erstes Element hinzufügen';
@@ -762,7 +762,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importFromFile => 'Aus Datei importieren';
 
   @override
-  String get importFromText => 'Aus Text Importieren';
+  String get importFromText => 'Aus Text importieren';
 
   @override
   String get importProcessing => 'Wird verarbeitet...';
@@ -884,7 +884,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get cookingSetTimer => 'Timer Einstellen';
+  String get cookingSetTimer => 'Timer einstellen';
 
   @override
   String get cookingTimerDone => 'Timer Fertig!';
@@ -896,19 +896,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cookingFinish => 'Fertig';
 
   @override
-  String get taxonomyAddCourse => 'Gang Hinzufügen';
+  String get taxonomyAddCourse => 'Gang hinzufügen';
 
   @override
-  String get taxonomyEditCourse => 'Gang Bearbeiten';
+  String get taxonomyEditCourse => 'Gang bearbeiten';
 
   @override
   String get taxonomyDeleteCourse => 'Gang Löschen?';
 
   @override
-  String get taxonomyAddCategory => 'Kategorie Hinzufügen';
+  String get taxonomyAddCategory => 'Kategorie hinzufügen';
 
   @override
-  String get taxonomyEditCategory => 'Kategorie Bearbeiten';
+  String get taxonomyEditCategory => 'Kategorie bearbeiten';
 
   @override
   String get taxonomyDeleteCategory => 'Kategorie Löschen?';
@@ -920,7 +920,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taxonomyCustom => 'Benutzerdefiniert';
 
   @override
-  String get taxonomyRestoreDefaults => 'Standards Wiederherstellen';
+  String get taxonomyRestoreDefaults => 'Standards wiederherstellen';
 
   @override
   String get taxonomyDefaultsRestored => 'Benutzerdefinierte Einträge gelöscht, Standards wiederhergestellt';
@@ -957,7 +957,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionView => 'Anzeigen';
 
   @override
-  String get browseViewAll => 'Alle Rezepte Anzeigen';
+  String get browseViewAll => 'Alle Rezepte anzeigen';
 
   @override
   String get browseNoCourse => 'Kein Gang';
@@ -1373,13 +1373,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoTakePhoto => 'Foto aufnehmen';
 
   @override
-  String get photoChooseFromGallery => 'Aus Galerie Wählen';
+  String get photoChooseFromGallery => 'Aus Galerie wählen';
 
   @override
   String get shareAsText => 'Text';
 
   @override
-  String get shareAsFile => 'Als Datei Teilen';
+  String get shareAsFile => 'Als Datei teilen';
 
   @override
   String scalingServings(int count) {
@@ -1393,19 +1393,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get importRecipe => 'Rezept Importieren';
+  String get importRecipe => 'Rezept importieren';
 
   @override
   String get tagsTitle => 'Tags';
 
   @override
-  String get tagsSelect => 'Tags Auswählen';
+  String get tagsSelect => 'Tags auswählen';
 
   @override
   String get tagsNoTags => 'Noch keine Tags';
 
   @override
-  String get tagsCreate => 'Tag Erstellen';
+  String get tagsCreate => 'Tag erstellen';
 
   @override
   String get tagsCreateNew => 'Neuen Tag erstellen';
@@ -1564,7 +1564,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionReset => 'Zurücksetzen';
 
   @override
-  String get addPhoto => 'Foto Hinzufügen';
+  String get addPhoto => 'Foto hinzufügen';
 
   @override
   String get viewAllRecipes => 'Alle Rezepte anzeigen';
@@ -2083,7 +2083,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allergyAdditionalTitle => 'Zusätzliche Allergene';
 
   @override
-  String get allergyWarningTitle => '⚠️ Allergie-Warnung';
+  String get allergyWarningTitle => 'Allergie-Warnung';
 
   @override
   String get allergyManageSettings => 'Allergie-Einstellungen verwalten';
@@ -2923,6 +2923,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clearThisWeek => 'Diese Woche löschen?';
 
   @override
+  String get plannerClearWeekAction => 'Diese Woche leeren';
+
+  @override
   String get meal => 'Mahlzeit';
 
   @override
@@ -3738,6 +3741,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Liste verlassen';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '\"$name\" verlassen? Sie verschwindet von diesem Gerät und bleibt für den Besitzer und alle anderen, wie sie ist. Um sie wiederzubekommen, bitte um eine neue Einladung.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Die Liste konnte nicht verlassen werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
   String get cookbookLeave => 'Kochbuch verlassen';
 
   @override
@@ -4094,6 +4108,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Datum';
+
+  @override
+  String get mealPlanOtherDay => 'Anderer Tag';
 
   @override
   String get mealPlanThisWeekend => 'Dieses Wochenende';
@@ -11029,9 +11046,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get videoLinkInvalid => 'Das ist kein Web-Link';
 
   @override
-  String videoWatch(String site) {
-    return 'Video auf $site ansehen';
-  }
+  String get videoWatch => 'Video ansehen';
 
   @override
   String get videoOpenFailed => 'Das Video konnte nicht geöffnet werden';

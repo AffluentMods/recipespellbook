@@ -198,7 +198,7 @@ void main() {
       final l10n = lookupAppLocalizations(const Locale('en'));
       await show(tester, AllergyBanner(recipeId: 'r', lines: [line('butter')]));
       expect(find.textContaining('butter'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pump();
       await tester.tap(find.text(l10n.yes));
       await settle(tester);
@@ -223,6 +223,41 @@ void main() {
       await tester.pump();
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
       expect(find.textContaining('butter'), findsNothing);
+      await done(tester);
+    });
+
+    testWidgets('a recipe that is not in the library: closing only hides the warning', (tester) async {
+      db = (await tester.runAsync(openDb))!;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await show(tester, AllergyBanner(recipeId: 'shared', lines: [line('butter')], canTurnOff: false));
+      expect(find.text(l10n.allergyWarningTitle), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await settle(tester);
+      expect(find.text(l10n.allergyWarningTitle), findsNothing);
+      expect(find.text(l10n.allergyDisablePrompt), findsNothing);
+      final scope = ProviderScope.containerOf(tester.element(find.byType(AllergyBanner)));
+      expect(scope.read(dismissedAllergyWarningsProvider), isEmpty);
+      await done(tester);
+    });
+
+    testWidgets('a recipe that is not in the library brings its linked recipes', (tester) async {
+      db = (await tester.runAsync(openDb))!;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      Widget banner(AsyncValue<List<List<AllergyLine>>> linked) => AllergyBanner(
+          key: UniqueKey(), recipeId: 'shared', lines: [line('noodles')], linked: linked, canTurnOff: false);
+      // Still loading: no word that nothing was found.
+      await show(tester, banner(const AsyncLoading()));
+      expect(find.byType(Text), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, banner(const AsyncError('offline', StackTrace.empty)));
+      expect(find.text(l10n.allergyNotChecked), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, banner(AsyncData([[line('peanut butter')]])));
+      expect(find.text(l10n.allergyWarningTitle), findsOneWidget);
+      expect(find.textContaining('peanut butter'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, banner(AsyncData([[line('rice')]])));
+      expect(find.text(l10n.allergyNothingFound), findsOneWidget);
       await done(tester);
     });
 

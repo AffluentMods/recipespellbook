@@ -195,25 +195,7 @@ class _SubRecipeSelectionContentState extends State<_SubRecipeSelectionContent> 
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                _title(l10n),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                l10n.subRecipeSheetSubtitle(subRecipeCount),
-                style: TextStyle(color: theme.colorScheme.outline, fontSize: 12),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 12),
+            SheetTitle(_title(l10n), subtitle: l10n.subRecipeSheetSubtitle(subRecipeCount)),
             Flexible(
               child: ListView.builder(
                 shrinkWrap: true,

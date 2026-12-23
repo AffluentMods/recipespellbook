@@ -254,18 +254,7 @@ class NutritionSettingsScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SheetHandle(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.md),
-                  child: Text(
-                    title,
-                    style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                        ),
-                  ),
-                ),
+                SheetTitle(title),
                 TouchGroup(children: [
                   for (final (value, label, picture) in options)
                     Semantics(
@@ -737,13 +726,14 @@ class _NutritionWidgetState extends State<NutritionWidget> {
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: Space.sm),
           Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary),
+            // "Kohlenhydrate" gets a little smaller instead of cut off.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary)),
             ),
           ),
+          const SizedBox(width: Space.sm),
           Text(
             '${formatNutrientAmount(grams)} g',
             style: theme.textTheme.bodyMedium?.copyWith(

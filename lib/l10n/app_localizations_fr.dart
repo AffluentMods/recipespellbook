@@ -2098,7 +2098,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allergyAdditionalTitle => 'Allergènes supplémentaires';
 
   @override
-  String get allergyWarningTitle => '⚠️ Avertissement d\'allergie';
+  String get allergyWarningTitle => 'Avertissement d\'allergie';
 
   @override
   String get allergyManageSettings => 'Gérer les paramètres d\'allergies';
@@ -2932,6 +2932,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearThisWeek => 'Effacer cette semaine ?';
 
   @override
+  String get plannerClearWeekAction => 'Vider cette semaine';
+
+  @override
   String get meal => 'Repas';
 
   @override
@@ -3058,7 +3061,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get menuHelpSupport => 'Aide & Support';
+  String get menuHelpSupport => 'Aide & support';
 
   @override
   String get menuShareMessage => 'Découvrez Recipe Spellbook - la meilleure application de recettes ! https://recipespellbook.app/get';
@@ -3759,6 +3762,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Quitter la liste';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return 'Quitter \"$name\" ? Elle disparaît de cet appareil et reste telle quelle pour son propriétaire et les autres. Pour la retrouver, demandez une nouvelle invitation.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Impossible de quitter la liste. Vérifiez votre connexion et réessayez.';
+
+  @override
   String get cookbookLeave => 'Quitter le livre';
 
   @override
@@ -4115,6 +4129,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mealPlanDate => 'Date';
+
+  @override
+  String get mealPlanOtherDay => 'Un autre jour';
 
   @override
   String get mealPlanThisWeekend => 'Ce week-end';
@@ -6129,7 +6146,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hintTagSystem => 'Étiquetez vos recettes pour un filtrage facile : créez des tags comme \'Rapide\', \'Favori\', etc.';
 
   @override
-  String get allergyMyAllergies => 'Mes Allergies';
+  String get allergyMyAllergies => 'Mes allergies';
 
   @override
   String get allergyDisabledTab => 'Désactivées';
@@ -8426,7 +8443,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nutritionCalCount(int count) {
-    return '$count cal';
+    return '$count kcal';
   }
 
   @override
@@ -11087,9 +11104,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get videoLinkInvalid => 'Ce n\'est pas un lien web';
 
   @override
-  String videoWatch(String site) {
-    return 'Voir la vidéo sur $site';
-  }
+  String get videoWatch => 'Voir la vidéo';
 
   @override
   String get videoOpenFailed => 'Impossible d\'ouvrir la vidéo';

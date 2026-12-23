@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../database/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/database_provider.dart';
-import '../../theme/app_colors.dart';
 import 'app_snackbar.dart';
 import '../../utils/responsive_utils.dart';
 import 'sheet_chrome.dart';
@@ -116,31 +115,16 @@ class _ManageTagsSheetState extends ConsumerState<_ManageTagsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return Column(
       children: [
-        // Handle
-        const SheetHandle(top: 12),
-        // Header
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(Icons.label, color: context.appColors.textSecondary),
-              const SizedBox(width: 12),
-              Text(
-                l10n.manageTags,
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => _showCreateTagDialog(context),
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(l10n.tagsAddNew),
-              ),
-            ],
+        SheetTitle(
+          l10n.manageTags,
+          trailing: TextButton.icon(
+            onPressed: () => _showCreateTagDialog(context),
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(l10n.tagsAddNew),
           ),
         ),
         const Divider(height: 1),

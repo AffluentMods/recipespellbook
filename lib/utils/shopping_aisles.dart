@@ -1,6 +1,7 @@
 import '../data/localized_defaults.dart';
 import '../database/database.dart';
 import '../database/seeded_defaults.dart';
+import '../l10n/app_localizations.dart';
 import 'ingredient_utils.dart';
 
 /// The aisles of the shopping list, in the order of the user's shopping
@@ -36,7 +37,16 @@ class ShoppingAisles {
 
   int compare(String a, String b) => _placeOf(a).compareTo(_placeOf(b));
 
-  String nameOf(String id) => _names[id] ?? getShoppingCategoryDisplayName(id);
+  String nameOf(String id, AppLocalizations l10n) => labelOf(id, _names[id], l10n);
+
+  /// What to call an aisle on screen. The built-in ones are stored in
+  /// English, so they are translated here; one the user named keeps its name.
+  static String labelOf(String id, String? name, AppLocalizations l10n) {
+    final builtIn = canonicalCategoryId(SeededDefaults.seedIdOf(id));
+    final english = getShoppingCategoryDisplayName(builtIn);
+    if (name != null && name != english) return name;
+    return l10n.localeName.startsWith('en') ? english : LocalizedDefaults(l10n).getShoppingCategoryDisplayName(builtIn);
+  }
 
   static final _emojis = {for (final c in LocalizedDefaults.sortedShoppingCategories) c.id: c.emoji};
 

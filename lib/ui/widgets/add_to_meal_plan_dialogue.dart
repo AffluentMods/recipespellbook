@@ -10,11 +10,14 @@ import '../../utils/meal_plan_quick_dates.dart';
 import '../../utils/planned_servings.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/friendly_error.dart';
+import '../../utils/recipe_title.dart';
+import 'app_controls.dart';
 import 'app_snackbar.dart';
 import 'planned_servings_stepper.dart';
 import 'recipe_cards.dart' show servingsLabel;
 import 'sheet_chrome.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/tokens.dart';
 // TODO: Kitchen Buddy hidden for now
 // import 'kitchen_buddy/kitchen_buddy_integration.dart';
 
@@ -192,6 +195,8 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
     final l10n = AppLocalizations.of(context)!;
     final picks = QuickPlanDates.forDay(DateTime.now());
     final selectedDay = DateUtils.dateOnly(_selectedDate);
+    final otherDay = selectedDay != picks.today && selectedDay != picks.tomorrow && selectedDay != picks.weekend;
+    final heading = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.appColors.textSecondary);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -202,173 +207,76 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
           color: theme.colorScheme.surface,
           borderRadius: SheetPresentation.surfaceRadius(context),
         ),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
         child: Material(type: MaterialType.transparency, child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: Space.xxl),
           child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: const SheetHandle(top: 0),
+            SheetTitle(
+              l10n.mealPlanAddTitle,
+              subtitle: normalizeTitle(widget.recipeTitle).title,
+              inset: false,
             ),
-            const SizedBox(height: 14),
-            // Header
-            Row(
-              children: [
-                Icon(Icons.calendar_month, color: theme.accentText),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.mealPlanAddTitle,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.md),
 
-            // Recipe name
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.restaurant, size: 20, color: theme.accentText),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      widget.recipeTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Date picker
-            Text(l10n.mealPlanDate, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: _pickDate,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  border: Border.all(color: theme.colorScheme.outline),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.calendar_today, size: 20, color: theme.accentText),
-                    const SizedBox(width: 12),
-                    Text(_formatDate(_selectedDate), style: theme.textTheme.bodyLarge),
-                    const Spacer(),
-                    const Icon(Icons.arrow_drop_down),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Quick date buttons: three different days, each lit only when
-            // it is the chosen date.
-            Row(
-              children: [
-                _QuickDateButton(
-                  label: l10n.today,
-                  isSelected: selectedDay == picks.today,
-                  onTap: () => setState(() => _selectedDate = picks.today),
-                ),
-                const SizedBox(width: 8),
-                _QuickDateButton(
-                  label: l10n.dateTomorrow,
-                  isSelected: selectedDay == picks.tomorrow,
-                  onTap: () => setState(() => _selectedDate = picks.tomorrow),
-                ),
-                const SizedBox(width: 8),
-                _QuickDateButton(
-                  label: _weekendLabel(l10n, picks),
-                  isSelected: selectedDay == picks.weekend,
-                  onTap: () => setState(() => _selectedDate = picks.weekend),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Meal type
-            Text(l10n.mealPlanMealLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
+            // Three different days, each lit only when it is the chosen one,
+            // and the calendar for any other.
+            Text(l10n.mealPlanDate, style: heading),
+            const SizedBox(height: Space.sm),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _mealTypeKeys.map((type) {
-                final isSelected = type == _selectedMealType;
-                return ChoiceChip(
-                  label: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _getMealIcon(type),
-                        size: 18,
-                        color: isSelected ? theme.colorScheme.onPrimaryContainer : null,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(_localizedMealType(context, type)),
-                    ],
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                for (final (label, day) in [
+                  (l10n.today, picks.today),
+                  (l10n.dateTomorrow, picks.tomorrow),
+                  (_weekendLabel(l10n, picks), picks.weekend),
+                ])
+                  TouchChip(
+                    label: label,
+                    selected: selectedDay == day,
+                    onTap: () => setState(() => _selectedDate = day),
                   ),
-                  selected: isSelected,
-                  onSelected: (_) => _selectMealType(type),
-                );
-              }).toList(),
+                TouchChip(
+                  icon: Icons.calendar_today_outlined,
+                  label: otherDay ? _formatDate(_selectedDate) : l10n.mealPlanOtherDay,
+                  selected: otherDay,
+                  onTap: _pickDate,
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.xl),
 
-            // Time — auto-filled from the detected meal type, tappable to change.
-            InkWell(
-              onTap: _pickTime,
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.schedule, size: 18, color: theme.accentText),
-                    const SizedBox(width: 8),
-                    Text(
-                      _selectedTime.format(context),
-                      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(Icons.edit, size: 14, color: theme.colorScheme.outline),
-                  ],
-                ),
-              ),
+            // Meal type, and its usual time: tap to change it.
+            Text(l10n.mealPlanMealLabel, style: heading),
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                for (final type in _mealTypeKeys)
+                  TouchChip(
+                    label: _localizedMealType(context, type),
+                    emoji: _mealEmoji(type),
+                    selected: type == _selectedMealType,
+                    onTap: () => _selectMealType(type),
+                  ),
+              ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: Space.md),
+            TouchChip(
+              icon: Icons.schedule_rounded,
+              label: _selectedTime.format(context),
+              selected: false,
+              onTap: _pickTime,
+            ),
+            const SizedBox(height: Space.xl),
 
             // How many people: starts at the household's usual number or the
             // recipe's own servings; the recipe itself never changes.
-            Text(l10n.plannedServingsHeading, style: theme.textTheme.labelLarge),
+            Text(l10n.plannedServingsHeading, style: heading),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -399,16 +307,9 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
             // Add button
             SizedBox(
               width: double.infinity,
-              child: FilledButton.icon(
+              child: FilledButton(
                 onPressed: _isSaving ? null : _addToMealPlan,
-                icon: _isSaving
-                    ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-                    : const Icon(Icons.add),
-                label: Text(_isSaving ? l10n.mealPlanAdding : l10n.mealPlanAddTitle),
+                child: Text(_isSaving ? l10n.mealPlanAdding : l10n.mealPlanAddTitle),
               ),
             ),
             const SizedBox(height: 8),
@@ -457,7 +358,7 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
 
       if (mounted) {
         Navigator.of(context).pop();
-        AppSnackbar.success(context, AppLocalizations.of(context)!.addedToMealPlan(_selectedMealType, _formatDate(_selectedDate)));
+        AppSnackbar.success(context, AppLocalizations.of(context)!.addedToMealPlan(_localizedMealType(context, _selectedMealType), _formatDate(_selectedDate)));
       }
     } catch (e) {
       if (mounted) {
@@ -489,65 +390,13 @@ class _AddToMealPlanSheetState extends State<_AddToMealPlanSheet> {
     }
   }
 
-  IconData _getMealIcon(String mealType) {
-    switch (mealType) {
-      case 'Breakfast':
-        return Icons.free_breakfast;
-      case 'Lunch':
-        return Icons.lunch_dining;
-      case 'Dinner':
-        return Icons.dinner_dining;
-      case 'Snack':
-        return Icons.cookie;
-      case 'Appetizer':
-        return Icons.tapas;
-      case 'Dessert':
-        return Icons.cake;
-      default:
-        return Icons.restaurant;
-    }
-  }
-}
-
-class _QuickDateButton extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _QuickDateButton({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        child: Material(
-          color: isSelected ? theme.colorScheme.primaryContainer : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: isSelected ? theme.colorScheme.onPrimaryContainer : null,
-                  fontWeight: isSelected ? FontWeight.bold : null,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  String _mealEmoji(String mealType) => switch (mealType) {
+        'Breakfast' => '🌅',
+        'Lunch' => '☀️',
+        'Dinner' => '🌙',
+        'Snack' => '🍪',
+        'Appetizer' => '🥗',
+        'Dessert' => '🍰',
+        _ => '🍽️',
+      };
 }

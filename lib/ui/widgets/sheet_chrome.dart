@@ -65,7 +65,9 @@ class SheetFrame extends StatelessWidget {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          child,
+          // As wide as the sheet: short content would otherwise sit in a
+          // narrow box in the middle of the screen.
+          SizedBox(width: double.infinity, child: child),
           const Positioned(
             top: handleTop,
             left: 0,
@@ -130,6 +132,75 @@ class SheetHandle extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: top, bottom: bottom),
       child: const Center(child: _GrabHandle()),
+    );
+  }
+}
+
+/// The heading of a sheet: one size and one place for all of them, on the left
+/// where the page titles are. It brings the space the grab handle needs, so
+/// nothing goes above it.
+class SheetTitle extends StatelessWidget {
+  final String text;
+
+  /// One quiet line under the heading.
+  final String? subtitle;
+
+  /// A button on the right: New, Close, None.
+  final Widget? trailing;
+
+  /// False in a sheet that already pads its content at the sides.
+  final bool inset;
+
+  const SheetTitle(this.text, {super.key, this.subtitle, this.trailing, this.inset = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            text,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: c.textPrimary),
+          ),
+        ),
+        if (subtitle != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.xxs),
+            child: Text(
+              subtitle!,
+              style: TextStyle(fontSize: 14.5, height: 1.35, color: c.textSecondary),
+            ),
+          ),
+      ],
+    );
+    // With large text there is no room beside the heading: the button goes
+    // under it.
+    final stacked = trailing != null && MediaQuery.textScalerOf(context).scale(16) >= 16 * 1.5;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        inset ? Space.xl : 0,
+        inset ? Space.xxl : 0,
+        !inset ? 0 : trailing == null ? Space.xl : Space.sm,
+        Space.sm,
+      ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [heading, Align(alignment: AlignmentDirectional.centerEnd, child: trailing)],
+            )
+          : Row(
+              children: [
+                Expanded(child: heading),
+                if (trailing != null) ...[const SizedBox(width: Space.sm), trailing!],
+              ],
+            ),
     );
   }
 }

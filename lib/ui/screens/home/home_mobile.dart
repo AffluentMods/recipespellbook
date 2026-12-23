@@ -321,11 +321,6 @@ class _Header extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-                                    Icon(
-                                      Icons.expand_more_rounded,
-                                      size: 18,
-                                      color: c.accentText,
-                                    ),
                                     if (recipeCount > 0 && !large)
                                       Text(
                                         ', ${l10n.countRecipes(recipeCount)}',
@@ -334,6 +329,11 @@ class _Header extends ConsumerWidget {
                                           color: c.textTertiary,
                                         ),
                                       ),
+                                    Icon(
+                                      Icons.expand_more_rounded,
+                                      size: 18,
+                                      color: c.accentText,
+                                    ),
                                   ],
                                 ),
                                 // Large text: the count gets a line of its own.
@@ -1064,7 +1064,6 @@ void showCookbookPicker(BuildContext context, WidgetRef ref) {
     context,
     builder: (ctx) {
       final c = ctx.appColors;
-      final t = Theme.of(ctx);
       Widget thumb(Cookbook cb) {
         final path = cb.imagePath;
         final hasImage =
@@ -1095,32 +1094,14 @@ void showCookbookPicker(BuildContext context, WidgetRef ref) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SheetHandle(top: Space.md),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.xl,
-                  Space.md,
-                  Space.sm,
-                  Space.sm,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.sidebarSwitchCookbook,
-                        style: t.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        context.push('/cookbooks');
-                      },
-                      child: Text(l10n.manage),
-                    ),
-                  ],
+              SheetTitle(
+                l10n.sidebarSwitchCookbook,
+                trailing: TextButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    context.push('/cookbooks');
+                  },
+                  child: Text(l10n.manage),
                 ),
               ),
               Flexible(

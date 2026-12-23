@@ -396,15 +396,9 @@ class _CommonIngredientsSheetState extends ConsumerState<_CommonIngredientsSheet
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SheetHandle(top: 0),
-                  const SizedBox(height: Space.md),
-                  Text(
-                    l10n.pantryCommonTitle,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w600, color: c.textPrimary),
-                  ),
+                  const SheetHandle(top: 0, bottom: Space.sm),
+                  SheetTitle(l10n.pantryCommonTitle, subtitle: l10n.pantryCommonHint, inset: false),
                   const SizedBox(height: Space.xs),
-                  Text(l10n.pantryCommonHint, style: TextStyle(fontSize: 15, height: 1.35, color: c.textSecondary)),
-                  const SizedBox(height: Space.md),
                   TouchSegmented<bool>(
                     segments: [
                       TouchSegment(value: true, label: l10n.pantryCookAlwaysHave),

@@ -163,7 +163,8 @@ class _CustomThemeScreenState extends ConsumerState<CustomThemeScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.customThemeTitle),
+        titleSpacing: 0,
+        title: TouchPageTitle(l10n.customThemeTitle),
         actions: [
           FilledButton.icon(
             onPressed: _save,

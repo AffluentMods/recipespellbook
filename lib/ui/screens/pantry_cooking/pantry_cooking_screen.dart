@@ -238,17 +238,9 @@ Future<void> showPantrySheet(BuildContext context) {
               Space.xl + MediaQuery.viewInsetsOf(ctx).bottom,
             ),
             children: [
-              const SheetHandle(top: 0),
-              const SizedBox(height: Space.md),
-              Text(
-                l10n.myPantry,
-                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: c.textPrimary,
-                    ),
-              ),
-              const SizedBox(height: Space.md),
+              const SheetHandle(top: 0, bottom: Space.sm),
+              SheetTitle(l10n.myPantry, inset: false),
+              const SizedBox(height: Space.xs),
               const PantryQuickAdd(),
               const SizedBox(height: Space.xl),
               const PantryBasicsEditor(),
@@ -376,11 +368,12 @@ class _Results extends ConsumerWidget {
         children: [
           for (final f in PantryFilter.values) ...[
             TouchChip(
-              label: '${switch (f) {
+              label: switch (f) {
                 PantryFilter.all => l10n.pantryCookFilterAll,
                 PantryFilter.readyNow => l10n.pantryCookFilterReady,
                 PantryFilter.missingFew => l10n.pantryCookFilterFew,
-              }}, ${count(f)}',
+              },
+              count: count(f),
               selected: filter == f,
               onTap: () => onFilter(f),
             ),
@@ -739,18 +732,7 @@ class _MatchDetails extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHandle(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xs),
-              child: Text(
-                normalizeTitle(match.recipe.recipe.title).title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: c.textPrimary,
-                    ),
-              ),
-            ),
+            SheetTitle(normalizeTitle(match.recipe.recipe.title).title),
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
               child: Text(

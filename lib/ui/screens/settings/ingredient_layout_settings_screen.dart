@@ -17,9 +17,7 @@ class IngredientLayoutSettingsScreen extends ConsumerWidget {
     final current = settings.ingredientLayout;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsIngredientLayout),
-      ),
+      appBar: touchAppBar(context, l10n.settingsIngredientLayout),
       body: Responsive.constrainWidth(context, maxWidth: Responsive.settingsListMaxWidth, child: ListView(
         padding: const EdgeInsets.all(16),
         children: [

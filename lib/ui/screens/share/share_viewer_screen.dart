@@ -27,6 +27,7 @@ import '../../widgets/macro_ring.dart';
 import '../../widgets/person_avatar.dart';
 import '../../widgets/sign_in_prompt.dart';
 import '../../../theme/app_colors.dart';
+import '../../widgets/app_controls.dart';
 
 const _shareApiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.recipespellbook.app');
 
@@ -107,7 +108,8 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_title(l10n)),
+        titleSpacing: 0,
+        title: TouchPageTitle(_title(l10n)),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -460,25 +462,31 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
       final items = (_data?['items'] as List?) ?? const [];
       final base = DateTime.now().microsecondsSinceEpoch;
       final newListId = 'list_shr_$base';
-      await db.into(db.shoppingLists).insert(ShoppingListsCompanion.insert(
-        id: newListId,
-        name: (sl['name'] as String?) ?? AppText.current.defaultShoppingListName,
-        color: drift.Value(sl['color'] as String?),
-      ));
-      var i = 0;
-      for (final raw in items) {
-        final it = raw as Map;
-        await db.into(db.shoppingListItems).insert(ShoppingListItemsCompanion.insert(
-          id: 'item_shr_${base}_${i++}',
-          listId: newListId,
-          name: (it['name'] as String?) ?? '',
-          quantity: drift.Value(it['quantity'] as String?),
-          unit: drift.Value(it['unit'] as String?),
-          isChecked: drift.Value(it['isChecked'] as bool? ?? false),
-          note: drift.Value(it['note'] as String?),
-          sortOrder: drift.Value((it['sortOrder'] as num?)?.toInt() ?? 0),
+      final name = ((sl['name'] as String?) ?? '').trim();
+      // All of it or nothing, and an item the app cannot hold (no name) is
+      // no reason to refuse the rest.
+      await db.transaction(() async {
+        await db.into(db.shoppingLists).insert(ShoppingListsCompanion.insert(
+          id: newListId,
+          name: name.isEmpty ? AppText.current.defaultShoppingListName : name,
+          color: drift.Value(sl['color'] as String?),
         ));
-      }
+        var i = 0;
+        for (final it in items.whereType<Map>()) {
+          final itemName = ((it['name'] as String?) ?? '').trim();
+          if (itemName.isEmpty) continue;
+          await db.into(db.shoppingListItems).insert(ShoppingListItemsCompanion.insert(
+            id: 'item_shr_${base}_${i++}',
+            listId: newListId,
+            name: itemName.length > 200 ? itemName.substring(0, 200) : itemName,
+            quantity: drift.Value(it['quantity'] as String?),
+            unit: drift.Value(it['unit'] as String?),
+            isChecked: drift.Value(it['isChecked'] as bool? ?? false),
+            note: drift.Value(it['note'] as String?),
+            sortOrder: drift.Value((it['sortOrder'] as num?)?.toInt() ?? 0),
+          ));
+        }
+      });
       if (mounted) {
         AppSnackbar.success(context, AppLocalizations.of(context)!.shareViewerAddedToLists);
         context.go('/shopping');

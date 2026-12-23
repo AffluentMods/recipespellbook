@@ -57,6 +57,7 @@ import 'trash_screen.dart';
 import '../premium/family_screen.dart';
 import '../../widgets/planned_servings_stepper.dart';
 import '../../widgets/sheet_chrome.dart';
+import '../../widgets/translate_widgets.dart';
 
 // ════════════════════════════════════════════════════════════
 //  SETTINGS SCREEN
@@ -836,7 +837,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       borderRadius: SheetPresentation.surfaceRadius(sheetCtx),
       child: SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _SheetTitle(l10n.settingsImport),
+          SheetTitle(l10n.settingsImport),
           ListTile(
             leading: const Icon(Icons.file_open), title: Text(l10n.importFromFile), subtitle: Text(l10n.importFromFileSubtitle),
             onTap: () async {
@@ -1243,22 +1244,6 @@ class _GroupRows extends StatelessWidget {
   }
 }
 
-/// The title of a picker sheet.
-class _SheetTitle extends StatelessWidget {
-  final String text;
-  const _SheetTitle(this.text);
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 21, fontWeight: FontWeight.w600),
-        ),
-      );
-}
-
 class _ResetOptionTile extends StatelessWidget {
   final IconData icon; final String title; final String subtitle; final Color color; final VoidCallback onTap;
   const _ResetOptionTile({required this.icon, required this.title, required this.subtitle, required this.color, required this.onTap});
@@ -1332,14 +1317,11 @@ class _TextScaleTile extends StatelessWidget {
     double temp = currentScale;
     Responsive.showAdaptiveSheet(context, builder: (ctx) => StatefulBuilder(
       builder: (ctx, ss) => SafeArea(child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xl),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SheetHandle(top: 0),
-          const SizedBox(height: 20),
-          _SheetTitle(l10n.textSize),
-          const SizedBox(height: 8),
-          Text(l10n.settingsTextSizeSubtitle, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 24),
+          SheetTitle(l10n.textSize, subtitle: l10n.settingsTextSizeSubtitle, inset: false),
+          const SizedBox(height: Space.sm),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(12)),
@@ -1386,9 +1368,9 @@ class _MeasurementSystemTile extends StatelessWidget {
       chevron: false,
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _SheetTitle(l10n.settingsMeasurements),
-          ListTile(leading: const Text('\u{1F1FA}\u{1F1F8}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsUS), subtitle: Text(l10n.usUnits), trailing: currentSystem == MeasurementSystem.us ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.us); Navigator.pop(context); }),
-          ListTile(leading: const Text('\u{1F30D}', style: TextStyle(fontSize: 24)), title: Text(l10n.settingsMeasurementsMetric), subtitle: Text(l10n.metricUnits), trailing: currentSystem == MeasurementSystem.metric ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.metric); Navigator.pop(context); }),
+          SheetTitle(l10n.settingsMeasurements),
+          ListTile(title: Text(l10n.settingsMeasurementsUS), subtitle: Text(l10n.usUnits), trailing: currentSystem == MeasurementSystem.us ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.us); Navigator.pop(context); }),
+          ListTile(title: Text(l10n.settingsMeasurementsMetric), subtitle: Text(l10n.metricUnits), trailing: currentSystem == MeasurementSystem.metric ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onSystemSelected(MeasurementSystem.metric); Navigator.pop(context); }),
           const SizedBox(height: 16),
         ])));
       },
@@ -1421,7 +1403,7 @@ class _WeekStartDayTile extends StatelessWidget {
       chevron: false,
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _SheetTitle(l10n.settingsWeekStartDay),
+          SheetTitle(l10n.settingsWeekStartDay),
           for (final d in [1,2,3,4,5,6,7])
             ListTile(title: Text(_name(context, d)), trailing: currentDay == d ? Icon(Icons.check, color: theme.accentText) : null, onTap: () { onDaySelected(d); Navigator.pop(context); }),
           const SizedBox(height: 16),
@@ -1455,23 +1437,15 @@ class _HouseholdServingsTile extends StatelessWidget {
   }
 
   void _showPicker(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     int? current = people > 0 ? people : null;
     Responsive.showAdaptiveSheet(context, builder: (ctx) => StatefulBuilder(
       builder: (ctx, ss) => SafeArea(child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xl),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SheetHandle(top: 0),
-          const SizedBox(height: 20),
-          _SheetTitle(l10n.settingsHouseholdServings),
-          const SizedBox(height: 8),
-          Text(
-            l10n.settingsHouseholdServingsHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 20),
+          SheetTitle(l10n.settingsHouseholdServings, subtitle: l10n.settingsHouseholdServingsHint, inset: false),
+          const SizedBox(height: Space.md),
           PlannedServingsStepper(
             value: current,
             recipeServings: null,
@@ -1505,12 +1479,10 @@ class _LanguageTile extends StatelessWidget {
   final ValueChanged<String> onLanguageSelected;
   const _LanguageTile({required this.currentLanguage, required this.onLanguageSelected});
 
-  String? get _currentName {
-    for (final lang in supportedLanguages) {
-      if (lang.code == currentLanguage) return '${lang.flag} ${lang.nativeName}';
-    }
-    return null;
-  }
+  static const _system = 'system';
+
+  String _name(AppLocalizations l10n, SupportedLanguage lang) =>
+      lang.code == _system ? l10n.settingsSystemLanguage : lang.nativeName;
 
   @override
   Widget build(BuildContext context) {
@@ -1518,19 +1490,27 @@ class _LanguageTile extends StatelessWidget {
     return TouchRow(
       icon: Icons.language,
       title: l10n.settingsLanguage,
-      value: _currentName ?? '\u{1F310} ${l10n.settingsSystemLanguage}',
+      value: _name(
+        l10n,
+        supportedLanguages.firstWhere((lang) => lang.code == currentLanguage, orElse: () => supportedLanguages.first),
+      ),
       chevron: false,
       onTap: () {
         Responsive.showAdaptiveSheet(context, builder: (context) => DraggableScrollableSheet(
           expand: false, initialChildSize: 0.6, maxChildSize: 0.85, minChildSize: 0.3,
           builder: (context, sc) => SafeArea(child: Column(children: [
-            const SizedBox(height: 8),
-            const SheetHandle(top: 0),
-            _SheetTitle(l10n.settingsLanguage),
+            SheetTitle(l10n.settingsLanguage),
             Expanded(child: ListView(controller: sc, children: [
               ...supportedLanguages.map((lang) => ListTile(
-                leading: Text(lang.flag, style: const TextStyle(fontSize: 24)),
-                title: Text(lang.nativeName), subtitle: Text(lang.name),
+                leading: SizedBox(
+                  width: 30,
+                  child: lang.code == _system
+                      ? Icon(Icons.language_rounded, color: context.appColors.textSecondary)
+                      : LanguageFlag(lang.code),
+                ),
+                title: Text(_name(l10n, lang)),
+                // Only where it adds something: not "English, English".
+                subtitle: lang.code == _system || lang.name == lang.nativeName ? null : Text(lang.name),
                 trailing: currentLanguage == lang.code ? Icon(Icons.check, color: Theme.of(context).accentText) : null,
                 onTap: () { onLanguageSelected(lang.code); Navigator.pop(context); },
               )),
@@ -1589,10 +1569,12 @@ class _ExportOptionsSheetState extends State<_ExportOptionsSheet> {
       color: theme.colorScheme.surfaceContainerLow,
       borderRadius: SheetPresentation.surfaceRadius(context),
       child: SafeArea(child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _SheetTitle(l.settingsExport),
-          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, Space.xs),
+            child: SheetTitle(l.settingsExport, inset: false),
+          ),
 
           // ── Primary: save backup to device (normal "Save as…") ──
           if (widget.onSaveFullZip != null)
