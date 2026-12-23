@@ -3865,6 +3865,17 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Opuść listę';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return 'Opuścić \"$name\"? Zniknie z tego urządzenia, a dla właściciela i pozostałych nic się nie zmieni. Aby ją odzyskać, poproś o nowe zaproszenie.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Nie udało się opuścić listy. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
   String get cookbookLeave => 'Opuść książkę';
 
   @override

@@ -1325,6 +1325,9 @@
       }
     }
   },
+  "shoppingLeaveList": "Sair da lista",
+  "shoppingLeaveListConfirm": "Sair de \"{name}\"? Ela sai deste dispositivo e continua igual para o dono e os outros. Para voltar, peça um novo convite.",
+  "shoppingLeaveListFailed": "Não foi possível sair da lista. Verifique sua conexão e tente novamente.",
   "cookbookLeave": "Sair do livro",
   "cookbookLeaveConfirm": "Sair de \"{name}\"? Ele sai deste dispositivo e o dono fica com todas as receitas. Para voltar, peça um novo convite.",
   "cookbookLeaveFailed": "Não foi possível sair do livro. Verifique sua conexão e tente novamente.",

@@ -23,12 +23,17 @@ class TaxonomyItem {
   final bool isCustom;
   final bool isBuiltIn;
 
+  /// The English name of a built-in one shown in another language, so that
+  /// searching for it finds this one instead of offering to make a second.
+  final String? englishName;
+
   const TaxonomyItem({
     required this.id,
     required this.name,
     required this.emoji,
     this.isCustom = false,
     this.isBuiltIn = false,
+    this.englishName,
   });
 
   /// A built-in one in the app's language; the user's own keeps its name.
@@ -36,7 +41,16 @@ class TaxonomyItem {
   TaxonomyItem categoryIn(AppLocalizations l10n) => _named(TaxonomyTranslator(l10n).translateCategory);
 
   TaxonomyItem _named(String Function(String) translate) =>
-      isBuiltIn ? TaxonomyItem(id: id, name: translate(name), emoji: emoji, isBuiltIn: true) : this;
+      isBuiltIn
+          ? TaxonomyItem(id: id, name: translate(name), emoji: emoji, isBuiltIn: true, englishName: name)
+          : this;
+
+  /// Whether a search for [query] (lower case) finds it.
+  bool matches(String query) =>
+      name.toLowerCase().contains(query) || (englishName?.toLowerCase().contains(query) ?? false);
+
+  /// Whether [query] (lower case) is its whole name.
+  bool isNamed(String query) => name.toLowerCase() == query || englishName?.toLowerCase() == query;
 }
 
 /// Common emoji suggestions based on food-related keywords
@@ -375,7 +389,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
   void _filterItems(String query) {
     final lower = query.toLowerCase().trim();
     setState(() {
-      _filteredItems = lower.isEmpty ? _allItems : _allItems.where((item) => item.name.toLowerCase().contains(lower)).toList();
+      _filteredItems = lower.isEmpty ? _allItems : _allItems.where((item) => item.matches(lower)).toList();
     });
   }
 
@@ -413,7 +427,7 @@ class _TaxonomyPickerSheetState extends ConsumerState<_TaxonomyPickerSheet> {
     final l10n = AppLocalizations.of(context)!;
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
     final query = _searchController.text.trim();
-    final canCreate = query.isNotEmpty && !_allItems.any((i) => i.name.toLowerCase() == query.toLowerCase());
+    final canCreate = query.isNotEmpty && !_allItems.any((i) => i.isNamed(query.toLowerCase()));
 
     return Container(
             decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(24)),
@@ -563,7 +577,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
   void _filterItems(String query) {
     final lower = query.toLowerCase().trim();
     setState(() {
-      _filteredItems = lower.isEmpty ? _allItems : _allItems.where((item) => item.name.toLowerCase().contains(lower)).toList();
+      _filteredItems = lower.isEmpty ? _allItems : _allItems.where((item) => item.matches(lower)).toList();
     });
   }
 
@@ -603,7 +617,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
     final l10n = AppLocalizations.of(context)!;
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
     final query = _searchController.text.trim();
-    final canCreate = query.isNotEmpty && !_allItems.any((i) => i.name.toLowerCase() == query.toLowerCase());
+    final canCreate = query.isNotEmpty && !_allItems.any((i) => i.isNamed(query.toLowerCase()));
 
     return Container(
             decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(24)),
@@ -614,7 +628,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
           children: [
             SheetTitle(
               l10n.selectCategories,
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              trailing: Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (_selectedIds.isNotEmpty)
                   TextButton(onPressed: () => setState(() => _selectedIds.clear()), child: Text(l10n.actionClear)),
                 FilledButton(
@@ -625,9 +639,11 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
               ]),
             ),
 
-            // Selected chips
+            // Selected chips: many of them scroll, so the list keeps its room.
             if (_selectedIds.isNotEmpty)
-              Padding(
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.2),
+                child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: Wrap(
                   spacing: 6,
@@ -642,6 +658,7 @@ class _MultiCategoryPickerSheetState extends ConsumerState<_MultiCategoryPickerS
                       deleteIconColor: theme.colorScheme.error,
                     );
                   }).toList(),
+                ),
                 ),
               ),
 

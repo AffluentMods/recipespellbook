@@ -3612,6 +3612,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'リストから退出';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '「$name」から退出しますか？このデバイスから消えますが、所有者とほかの人のリストはそのまま残ります。戻るには新しい招待をもらってください。';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'リストから退出できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
   String get cookbookLeave => 'レシピ本から退出';
 
   @override

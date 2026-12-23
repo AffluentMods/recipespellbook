@@ -270,6 +270,30 @@ class CollabService {
     return true;
   }
 
+  /// Whether [listId] is someone else's list that I joined, not one of mine
+  /// that others are on. Null when the server has to say and cannot be asked.
+  Future<bool?> isJoinedList(String listId) async {
+    if (!isCollab(listId)) return false;
+    final permission = _permissions[listId];
+    if (permission != null && permission != 'full') return true; // the owner has everything
+    return _family.isSharedWithMe('shopping_list', listId);
+  }
+
+  /// Leave a list someone else shares with this account: the server stops
+  /// sharing it with me, and it goes from this device. Its items are not
+  /// deleted for anyone: they stay the owner's. False when the server could
+  /// not be told; then nothing changes here.
+  Future<bool> leaveSharedList(String listId) async {
+    final db = _db;
+    if (db == null) return false;
+    if (!await _family.leaveSharedResource('shopping_list', listId)) return false;
+    // A sync that began before that may still bring the list back.
+    await _running;
+    await SyncService.instance.runAsRemote(() => db.shoppingDao.removeSharedListLocally(listId));
+    await unmarkCollab(listId);
+    return true;
+  }
+
   /// Flag a recipe as locally edited in a shared cookbook so the next sync
   /// pushes it through the /collab cookbook channel. No-op for non-shared
   /// cookbooks (only shared-in recipes need the write-back channel).
@@ -361,11 +385,15 @@ class CollabService {
       // the table, so they come from the sync journal (which remembers each
       // item's list) and go out as soft-deletes. The main sync keeps these
       // entries until this push has sent them (see SyncJournal.acknowledge).
+      final listsHere = (await db.select(db.shoppingLists).get()).map((l) => l.id).toSet();
       for (final del in await SyncJournal.pendingDeletions(db)) {
         if (del.entity != SyncJournal.shoppingListItems) continue;
         final listId = del.parentId;
         if (listId == null || !_collabListIds.contains(listId)) continue;
         if (since != null && !del.at.isAfter(since)) continue;
+        // Gone together with the whole list here: that takes nothing off the
+        // list of the others.
+        if (!listsHere.contains(listId)) continue;
         pushItems.add({'id': del.id, 'listId': listId, 'updatedAt': _iso(del.at), 'deletedAt': _iso(del.at)});
       }
 

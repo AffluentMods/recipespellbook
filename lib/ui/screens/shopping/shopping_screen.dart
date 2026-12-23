@@ -1167,8 +1167,16 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     ).whenComplete(controller.dispose);
   }
 
-  void _deleteList(BuildContext context, ShoppingList list) {
+  Future<void> _deleteList(BuildContext context, ShoppingList list) async {
     final l10n = AppLocalizations.of(context)!;
+    // Someone else's list is left, never deleted: deleting it would take
+    // its items away from everyone on it.
+    if (!_sharedListCounts.containsKey(list.id)) {
+      final joined = await CollabService.instance.isJoinedList(list.id);
+      if (!context.mounted) return;
+      if (joined == null) return AppSnackbar.error(context, l10n.shareLoadFailed);
+      if (joined) return _leaveList(context, list);
+    }
     final shoppingDao = ref.read(shoppingDaoProvider);
     final shareCount = _sharedListCounts[list.id] ?? 0;
     final isShared = shareCount > 0;
@@ -1211,12 +1219,7 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                 _sharedListCounts.remove(list.id);
               }
               await shoppingDao.deleteList(list.id);
-              if (list.id == _currentListId) {
-                // The built-in list may be the one just deleted (or gone
-                // long ago): pick one that is there, and save the choice.
-                final next = await _fallbackList(excluding: list.id);
-                if (mounted) _setCurrentList(next.id, next.name);
-              }
+              await _moveOnFrom(list.id);
             },
             style: FilledButton.styleFrom(backgroundColor: context.appColors.destructive),
             child: Text(l10n.actionDelete),
@@ -1224,6 +1227,41 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
         ],
       ),
     );
+  }
+
+  /// Asks, then leaves a list someone else shares with this account.
+  Future<void> _leaveList(BuildContext context, ShoppingList list) async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.shoppingLeaveList),
+        content: Text(l10n.shoppingLeaveListConfirm(shownListName(l10n, list.id, list.name))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: context.appColors.destructive),
+            child: Text(l10n.familyLeaveAction),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    if (!await CollabService.instance.leaveSharedList(list.id)) {
+      if (context.mounted) AppSnackbar.error(context, l10n.shoppingLeaveListFailed);
+      return;
+    }
+    await _moveOnFrom(list.id);
+  }
+
+  /// The list [id] is gone. When it was the open one, another takes its
+  /// place: the built-in list may be the one that went (or gone long ago), so
+  /// pick one that is there, and save the choice.
+  Future<void> _moveOnFrom(String id) async {
+    if (id != _currentListId) return;
+    final next = await _fallbackList(excluding: id);
+    if (mounted) _setCurrentList(next.id, next.name);
   }
 
   void _showMoreOptions(BuildContext context) {

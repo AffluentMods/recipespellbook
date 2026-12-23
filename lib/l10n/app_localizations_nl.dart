@@ -3753,6 +3753,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Lijst verlaten';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '\"$name\" verlaten? De lijst verdwijnt van dit apparaat en blijft zoals hij is voor de eigenaar en alle anderen. Vraag om een nieuwe uitnodiging om hem terug te krijgen.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Kon de lijst niet verlaten. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
   String get cookbookLeave => 'Kookboek verlaten';
 
   @override

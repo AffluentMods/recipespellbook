@@ -1325,6 +1325,9 @@
       }
     }
   },
+  "shoppingLeaveList": "Lijst verlaten",
+  "shoppingLeaveListConfirm": "\"{name}\" verlaten? De lijst verdwijnt van dit apparaat en blijft zoals hij is voor de eigenaar en alle anderen. Vraag om een nieuwe uitnodiging om hem terug te krijgen.",
+  "shoppingLeaveListFailed": "Kon de lijst niet verlaten. Controleer je verbinding en probeer het opnieuw.",
   "cookbookLeave": "Kookboek verlaten",
   "cookbookLeaveConfirm": "\"{name}\" verlaten? Het verdwijnt van dit apparaat en de eigenaar houdt alle recepten. Vraag om een nieuwe uitnodiging om het terug te krijgen.",
   "cookbookLeaveFailed": "Kon het kookboek niet verlaten. Controleer je verbinding en probeer het opnieuw.",

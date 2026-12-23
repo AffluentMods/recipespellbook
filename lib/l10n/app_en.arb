@@ -1906,6 +1906,23 @@
       }
     }
   },
+  "shoppingLeaveList": "Leave list",
+  "@shoppingLeaveList": {
+    "description": "Dialog title for a shopping list someone else shares with you: stop being a member instead of deleting it."
+  },
+  "shoppingLeaveListConfirm": "Leave \"{name}\"? It goes from this device, and stays as it is for the owner and everyone else. To get it back, ask for a new invite.",
+  "@shoppingLeaveListConfirm": {
+    "description": "Confirmation before leaving a shared shopping list.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingLeaveListFailed": "Could not leave the list. Check your connection and try again.",
+  "@shoppingLeaveListFailed": {
+    "description": "Shown when leaving a shared shopping list did not reach the server."
+  },
   "cookbookLeave": "Leave cookbook",
   "@cookbookLeave": {
     "description": "Menu item and dialog title for a cookbook someone else shares with you: stop being a member instead of deleting it."

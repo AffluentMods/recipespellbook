@@ -3607,6 +3607,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => '退出清单';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '退出\"$name\"？它会从此设备上移除，所有者和其他人的清单保持不变。若要重新加入，请索取新的邀请。';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => '无法退出清单。请检查网络连接后重试。';
+
+  @override
   String get cookbookLeave => '退出食谱书';
 
   @override

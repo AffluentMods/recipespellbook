@@ -61,7 +61,7 @@ Future<void> _openAndTap(WidgetTester tester, _Server server) async {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: CommunityRecipeFullScreen(recipe: _recipe, publicationId: 'p1'),
+        home: CommunityRecipeFullScreen(recipe: _recipe, publicationId: 'p1', linked: AsyncData([])),
       ),
     ));
     await settle(tester);

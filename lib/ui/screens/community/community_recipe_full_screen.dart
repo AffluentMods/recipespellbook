@@ -10,6 +10,7 @@ import '../../../providers/settings_provider.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/community_blocks.dart';
 import '../../../services/community_service.dart';
+import '../../../services/allergy_check_service.dart' show AllergyLine;
 import '../../../services/community_recipe_saver.dart';
 import '../../../services/recipe_translation_service.dart';
 import '../../../utils/duration_format.dart';
@@ -85,6 +86,9 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
   bool _loading = true;
   bool _notFound = false;
 
+  /// The recipes this one links to; null when they are not known.
+  List<CommunityRecipe>? _linked;
+
   @override
   void initState() {
     super.initState();
@@ -99,16 +103,23 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
     if (!mounted) return;
     final recipes = fetched.detail?.recipes;
     CommunityRecipe? found;
+    List<CommunityRecipe>? linked;
     if (recipes != null) {
       final index = widget.recipeId != null
           ? indexOfCommunityRecipe(recipes, recipeId: widget.recipeId, title: widget.preview?.title)
           : (widget.recipeIndex >= 0 && widget.recipeIndex < recipes.length ? widget.recipeIndex : null);
-      if (index != null) found = recipes[index];
+      if (index != null) {
+        found = recipes[index];
+        linked = linkedCommunityRecipes(recipes, index);
+      }
     }
     setState(() {
       _loading = false;
       // A preview stays on screen when the rest does not load.
-      if (found != null) _recipe = found;
+      if (found != null) {
+        _recipe = found;
+        _linked = linked;
+      }
       _publisher = fetched.detail?.publisher ?? _publisher;
       _single = fetched.detail?.isSingleRecipe ?? _single;
       _notFound = found == null && (fetched.notFound || recipes != null);
@@ -133,6 +144,11 @@ class _CommunityRecipeLoaderScreenState extends State<CommunityRecipeLoaderScree
       return CommunityRecipeFullScreen(
         publicationId: widget.publicationId,
         recipe: recipe,
+        linked: _linked != null
+            ? AsyncData(_linked!)
+            : _loading
+                ? const AsyncLoading()
+                : const AsyncError('linked recipes unknown', StackTrace.empty),
         publisher: publisher,
         singleRecipe: _single,
       );
@@ -178,6 +194,10 @@ class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
   final CommunityRecipe recipe;
   final String publicationId;
 
+  /// The recipes its ingredients link to, for the allergy warning. An error
+  /// when they are not known: then it does not say that nothing was found.
+  final AsyncValue<List<CommunityRecipe>> linked;
+
   /// Who shared it; known once the publication has loaded.
   final CommunityPublisher? publisher;
 
@@ -188,6 +208,7 @@ class CommunityRecipeFullScreen extends ConsumerStatefulWidget {
     super.key,
     required this.recipe,
     required this.publicationId,
+    required this.linked,
     this.publisher,
     this.singleRecipe = false,
   });
@@ -228,6 +249,11 @@ class _CommunityRecipeFullScreenState
       _isTranslating = false;
     }
   }
+
+  static List<AllergyLine> _allergyLines(CommunityRecipe recipe) => [
+        for (final i in recipe.ingredients)
+          if (i.notes != '__header__') (name: i.name, notes: i.notes),
+      ];
 
   String _effectiveAppLanguage(BuildContext context) {
     final setting = ref.watch(settingsProvider.select((s) => s.languageCode));
@@ -514,10 +540,8 @@ class _CommunityRecipeFullScreenState
             const SizedBox(height: Space.lg),
             AllergyBanner(
               recipeId: widget.recipe.id ?? publicationId,
-              lines: [
-                for (final i in widget.recipe.ingredients)
-                  if (i.notes != '__header__') (name: i.name, notes: i.notes),
-              ],
+              lines: _allergyLines(widget.recipe),
+              linked: widget.linked.whenData((recipes) => [for (final r in recipes) _allergyLines(r)]),
               canTurnOff: false,
             ),
             const SizedBox(height: Space.sm),

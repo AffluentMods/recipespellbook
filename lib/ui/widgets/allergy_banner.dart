@@ -15,7 +15,7 @@ import 'app_snackbar.dart';
 /// ingredients it is about, or a line saying nothing was found or that the
 /// recipe could not be checked. Nothing at all without allergies set.
 class AllergyBanner extends ConsumerStatefulWidget {
-  const AllergyBanner({super.key, required this.recipeId, required this.lines, this.canTurnOff = true});
+  const AllergyBanner({super.key, required this.recipeId, required this.lines, this.linked, this.canTurnOff = true});
 
   final String recipeId;
 
@@ -23,8 +23,12 @@ class AllergyBanner extends ConsumerStatefulWidget {
   /// one that is not in the library: closing it hides it for this visit.
   final bool canTurnOff;
 
-  /// The recipe's own ingredients. Linked recipes are looked up here.
+  /// The recipe's own ingredients.
   final List<AllergyLine> lines;
+
+  /// The ingredients of its linked recipes, for one that is not in the
+  /// library. Null looks them up there.
+  final AsyncValue<List<List<AllergyLine>>>? linked;
 
   @override
   ConsumerState<AllergyBanner> createState() => _AllergyBannerState();
@@ -57,7 +61,8 @@ class _AllergyBannerState extends ConsumerState<AllergyBanner> {
     if (allergies.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
 
-    final linked = ref.watch(linkedAllergyLinesProvider(widget.recipeId));
+    final AsyncValue<List<List<AllergyLine>>> linked =
+        widget.linked ?? ref.watch(linkedAllergyLinesProvider(widget.recipeId));
     final check = _checkFor(
       allergies,
       // An empty recipe counts as one that could not be read.

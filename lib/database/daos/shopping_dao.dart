@@ -100,6 +100,13 @@ class ShoppingDao extends DatabaseAccessor<AppDatabase> with _$ShoppingDaoMixin 
     });
   }
 
+  /// Takes a list of someone else's off this device. Nothing is recorded as
+  /// deleted: it stays theirs.
+  Future<void> removeSharedListLocally(String id) => SyncJournal.applyingRemote(() => transaction(() async {
+        await (delete(shoppingListItems)..where((t) => t.listId.equals(id))).go();
+        await (delete(shoppingLists)..where((t) => t.id.equals(id))).go();
+      }));
+
   /// Item id → list id for the items matching [where].
   Future<Map<String, String>> _itemIds(Expression<bool> where) async {
     final q = selectOnly(shoppingListItems)

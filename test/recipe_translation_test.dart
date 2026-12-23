@@ -883,6 +883,7 @@ void main() {
             home: CommunityRecipeFullScreen(
               publicationId: 'pub_1',
               recipe: commRecipe,
+              linked: AsyncData([]),
             ),
           ),
         ),
@@ -951,6 +952,7 @@ void main() {
               home: CommunityRecipeFullScreen(
                 publicationId: 'pub_1',
                 recipe: recipe,
+                linked: const AsyncData([]),
               ),
             ),
           );

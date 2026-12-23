@@ -1325,6 +1325,9 @@
       }
     }
   },
+  "shoppingLeaveList": "リストから退出",
+  "shoppingLeaveListConfirm": "「{name}」から退出しますか？このデバイスから消えますが、所有者とほかの人のリストはそのまま残ります。戻るには新しい招待をもらってください。",
+  "shoppingLeaveListFailed": "リストから退出できませんでした。接続を確認してもう一度お試しください。",
   "cookbookLeave": "レシピ本から退出",
   "cookbookLeaveConfirm": "「{name}」から退出しますか？このデバイスから消えますが、レシピはすべて所有者の元に残ります。戻るには新しい招待をもらってください。",
   "cookbookLeaveFailed": "レシピ本から退出できませんでした。接続を確認してもう一度お試しください。",

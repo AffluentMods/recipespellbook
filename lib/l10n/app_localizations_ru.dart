@@ -3863,6 +3863,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Покинуть список';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return 'Покинуть \"$name\"? Список исчезнет с этого устройства, а у владельца и остальных останется как есть. Чтобы вернуться, попросите новое приглашение.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Не удалось покинуть список. Проверьте подключение и попробуйте снова.';
+
+  @override
   String get cookbookLeave => 'Покинуть книгу';
 
   @override

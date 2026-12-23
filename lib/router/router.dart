@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/screens/cookbooks/cookbook_edit_screen.dart';
@@ -422,10 +423,13 @@ final router = GoRouter(
             final shown = extra is CommunityRecipeRouteExtra
                 ? extra
                 : (extra is CommunityRecipe ? CommunityRecipeRouteExtra(extra) : null);
-            if (shown != null && shown.complete) {
+            // One that links to other recipes loads them too: the allergy
+            // warning is about those as well.
+            if (shown != null && shown.complete && shown.recipe.recipeLinks.isEmpty) {
               return CommunityRecipeFullScreen(
                 publicationId: id,
                 recipe: shown.recipe,
+                linked: const AsyncData([]),
               );
             }
             return CommunityRecipeLoaderScreen(

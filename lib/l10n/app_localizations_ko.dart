@@ -3623,6 +3623,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => '목록에서 나가기';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '\"$name\"에서 나갈까요? 이 기기에서 사라지며, 소유자와 다른 사람들에게는 그대로 남습니다. 다시 참여하려면 새 초대를 요청하세요.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => '목록에서 나가지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
   String get cookbookLeave => '요리책에서 나가기';
 
   @override

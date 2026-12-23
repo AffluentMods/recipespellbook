@@ -1325,6 +1325,9 @@
       }
     }
   },
+  "shoppingLeaveList": "退出清单",
+  "shoppingLeaveListConfirm": "退出\"{name}\"？它会从此设备上移除，所有者和其他人的清单保持不变。若要重新加入，请索取新的邀请。",
+  "shoppingLeaveListFailed": "无法退出清单。请检查网络连接后重试。",
   "cookbookLeave": "退出食谱书",
   "cookbookLeaveConfirm": "退出\"{name}\"？它会从此设备上移除，所有食谱仍归所有者。若要重新加入，请索取新的邀请。",
   "cookbookLeaveFailed": "无法退出食谱书。请检查网络连接后重试。",

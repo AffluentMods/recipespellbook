@@ -3759,6 +3759,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Salir de la lista';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return '¿Salir de \"$name\"? Desaparece de este dispositivo y sigue igual para el propietario y los demás. Para recuperarla, pide una nueva invitación.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'No se pudo salir de la lista. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
   String get cookbookLeave => 'Salir del recetario';
 
   @override

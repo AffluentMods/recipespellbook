@@ -1325,6 +1325,9 @@
       }
     }
   },
+  "shoppingLeaveList": "Opuść listę",
+  "shoppingLeaveListConfirm": "Opuścić \"{name}\"? Zniknie z tego urządzenia, a dla właściciela i pozostałych nic się nie zmieni. Aby ją odzyskać, poproś o nowe zaproszenie.",
+  "shoppingLeaveListFailed": "Nie udało się opuścić listy. Sprawdź połączenie i spróbuj ponownie.",
   "cookbookLeave": "Opuść książkę",
   "cookbookLeaveConfirm": "Opuścić \"{name}\"? Zniknie z tego urządzenia, a właściciel zachowa wszystkie przepisy. Aby ją odzyskać, poproś o nowe zaproszenie.",
   "cookbookLeaveFailed": "Nie udało się opuścić książki. Sprawdź połączenie i spróbuj ponownie.",

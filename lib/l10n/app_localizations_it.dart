@@ -3756,6 +3756,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Lascia la lista';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return 'Lasciare \"$name\"? Sparisce da questo dispositivo e resta com\'è per il proprietario e per gli altri. Per riaverla, chiedi un nuovo invito.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Impossibile lasciare la lista. Controlla la connessione e riprova.';
+
+  @override
   String get cookbookLeave => 'Lascia il ricettario';
 
   @override

@@ -3756,6 +3756,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get shoppingLeaveList => 'Leave list';
+
+  @override
+  String shoppingLeaveListConfirm(String name) {
+    return 'Leave \"$name\"? It goes from this device, and stays as it is for the owner and everyone else. To get it back, ask for a new invite.';
+  }
+
+  @override
+  String get shoppingLeaveListFailed => 'Could not leave the list. Check your connection and try again.';
+
+  @override
   String get cookbookLeave => 'Leave cookbook';
 
   @override

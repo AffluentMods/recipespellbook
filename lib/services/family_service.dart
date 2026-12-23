@@ -572,6 +572,21 @@ class FamilyService {
     return ok;
   }
 
+  /// Whether a cookbook or list is someone else's, shared with me. Null when
+  /// the server could not be asked.
+  Future<bool?> isSharedWithMe(String resourceType, String resourceId) async {
+    try {
+      final r = await _auth.get('/v1/family/shares');
+      if (r.statusCode != 200) return null;
+      return ((jsonDecode(r.body) as Map)['received'] as List? ?? const [])
+          .whereType<Map>()
+          .any((s) => s['resourceType'] == resourceType && s['resourceId'] == resourceId);
+    } catch (e) {
+      debugPrint('[Family] isSharedWithMe: $e');
+      return null;
+    }
+  }
+
   /// Stop being a member of a cookbook or list someone else shares with me
   /// (a family share or a joined invite link alike). True when no share of
   /// it is left for me, also when there was none; false when the server

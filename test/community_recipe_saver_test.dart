@@ -13,6 +13,7 @@ import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/community_cookbook_writer.dart';
 import 'package:recipespellbook/services/community_recipe_saver.dart';
+import 'package:recipespellbook/services/community_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -133,6 +134,20 @@ void main() {
 
   Future<Recipe> recipeTitled(String title) async =>
       (await (db.select(db.recipes)..where((r) => r.title.equals(title))).get()).single;
+
+  test('the linked recipes of a recipe, theirs too, and unknown ones', () {
+    CommunityRecipe recipe(String title, List<int> links) => CommunityRecipe(
+          title: title,
+          ingredients: const [],
+          steps: const [],
+          tags: const [],
+          recipeLinks: [for (final i in links) CommunityRecipeLink(ingredientIndex: 0, linkedRecipeIndex: i)],
+        );
+    final recipes = [recipe('Soup', [1]), recipe('Stock', [2]), recipe('Spice mix', [0]), recipe('Salad', [])];
+    expect(linkedCommunityRecipes(recipes, 0)!.map((r) => r.title), ['Stock', 'Spice mix']);
+    expect(linkedCommunityRecipes(recipes, 3), isEmpty);
+    expect(linkedCommunityRecipes([recipe('Soup', [7])], 0), isNull);
+  });
 
   test('saves the whole recipe, not the feed preview: photos, tags, nutrition, notes, source', () async {
     final result = await withServer(() => saver.save(publicationId: 'pub1', recipeId: 'r-soup', title: 'Onion Soup', cookbookId: 'mine'));

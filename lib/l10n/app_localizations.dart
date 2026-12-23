@@ -6481,6 +6481,24 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{name}\"?'**
   String cookbookDeleteConfirmNamed(String name);
 
+  /// Dialog title for a shopping list someone else shares with you: stop being a member instead of deleting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave list'**
+  String get shoppingLeaveList;
+
+  /// Confirmation before leaving a shared shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave \"{name}\"? It goes from this device, and stays as it is for the owner and everyone else. To get it back, ask for a new invite.'**
+  String shoppingLeaveListConfirm(String name);
+
+  /// Shown when leaving a shared shopping list did not reach the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not leave the list. Check your connection and try again.'**
+  String get shoppingLeaveListFailed;
+
   /// Menu item and dialog title for a cookbook someone else shares with you: stop being a member instead of deleting it.
   ///
   /// In en, this message translates to:

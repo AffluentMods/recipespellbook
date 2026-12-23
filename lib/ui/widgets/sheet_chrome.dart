@@ -179,6 +179,9 @@ class SheetTitle extends StatelessWidget {
           ),
       ],
     );
+    // With large text there is no room beside the heading: the button goes
+    // under it.
+    final stacked = trailing != null && MediaQuery.textScalerOf(context).scale(16) >= 16 * 1.5;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         inset ? Space.xl : 0,
@@ -186,12 +189,18 @@ class SheetTitle extends StatelessWidget {
         !inset ? 0 : trailing == null ? Space.xl : Space.sm,
         Space.sm,
       ),
-      child: Row(
-        children: [
-          Expanded(child: heading),
-          if (trailing != null) ...[const SizedBox(width: Space.sm), trailing!],
-        ],
-      ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [heading, Align(alignment: AlignmentDirectional.centerEnd, child: trailing)],
+            )
+          : Row(
+              children: [
+                Expanded(child: heading),
+                if (trailing != null) ...[const SizedBox(width: Space.sm), trailing!],
+              ],
+            ),
     );
   }
 }

@@ -240,6 +240,27 @@ void main() {
       await done(tester);
     });
 
+    testWidgets('a recipe that is not in the library brings its linked recipes', (tester) async {
+      db = (await tester.runAsync(openDb))!;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      Widget banner(AsyncValue<List<List<AllergyLine>>> linked) => AllergyBanner(
+          key: UniqueKey(), recipeId: 'shared', lines: [line('noodles')], linked: linked, canTurnOff: false);
+      // Still loading: no word that nothing was found.
+      await show(tester, banner(const AsyncLoading()));
+      expect(find.byType(Text), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, banner(const AsyncError('offline', StackTrace.empty)));
+      expect(find.text(l10n.allergyNotChecked), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, banner(AsyncData([[line('peanut butter')]])));
+      expect(find.text(l10n.allergyWarningTitle), findsOneWidget);
+      expect(find.textContaining('peanut butter'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, banner(AsyncData([[line('rice')]])));
+      expect(find.text(l10n.allergyNothingFound), findsOneWidget);
+      await done(tester);
+    });
+
     testWidgets('says nothing found, not checked, or nothing without allergies', (tester) async {
       db = (await tester.runAsync(openDb))!;
       final l10n = lookupAppLocalizations(const Locale('en'));
