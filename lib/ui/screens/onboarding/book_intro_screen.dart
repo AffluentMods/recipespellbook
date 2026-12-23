@@ -448,16 +448,14 @@ class _RecipeBookViewer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
+    return CustomPaint(
       // Aged-paper base: warm center falling off to darker, worn edges.
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.2),
-          radius: 1.35,
-          colors: [_parchCenter, _parchMid, _parchEdge],
-          stops: [0.0, 0.55, 1.0],
-        ),
-      ),
+      painter: const PageGlowPainter(RadialGradient(
+        center: Alignment(0, -0.2),
+        radius: 1.35,
+        colors: [_parchCenter, _parchMid, _parchEdge],
+        stops: [0.0, 0.55, 1.0],
+      )),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -467,14 +465,12 @@ class _RecipeBookViewer extends StatelessWidget {
           ),
           // Edge vignette — the page's worn, shadowed border.
           const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  radius: 1.35,
-                  colors: [Color(0x00000000), Color(0x00000000), _vignette],
-                  stops: [0.0, 0.7, 1.0],
-                ),
-              ),
+            child: CustomPaint(
+              painter: PageGlowPainter(RadialGradient(
+                radius: 1.35,
+                colors: [Color(0x00000000), Color(0x00000000), _vignette],
+                stops: [0.0, 0.7, 1.0],
+              )),
             ),
           ),
           // Inner printed keyline, like a book's page border.
@@ -1011,6 +1007,29 @@ class _GeneratedTileFallback extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A round gradient over the whole page, painted small and scaled up. Some
+/// graphics chips work out round gradients in 16-bit numbers, which run out
+/// 256 pixels from the middle and leave a hard-edged disc.
+class PageGlowPainter extends CustomPainter {
+  final RadialGradient gradient;
+  const PageGlowPainter(this.gradient);
+
+  static const _scale = 32.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final small = Offset.zero & (size / _scale);
+    canvas
+      ..save()
+      ..scale(_scale)
+      ..drawRect(small, Paint()..shader = gradient.createShader(small))
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(PageGlowPainter oldDelegate) => oldDelegate.gradient != gradient;
 }
 
 /// Low-opacity speckle grain so the parchment reads as paper, not a flat

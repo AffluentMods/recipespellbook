@@ -125,6 +125,31 @@ class _DesktopTitleBarState extends ConsumerState<DesktopTitleBar>
   }
 }
 
+/// The app under its title bar. The bar sits above the Navigator, so it
+/// brings the overlay its tooltips need. The overlay covers the window, so
+/// they can hang over the page; clicks below the bar go through to the page.
+class DesktopWindowFrame extends StatelessWidget {
+  final Widget child;
+  const DesktopWindowFrame({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: kDesktopTitleBarHeight),
+        child: child,
+      ),
+      Overlay.wrap(
+        child: const Align(
+          alignment: Alignment.topCenter,
+          child: DesktopTitleBar(),
+        ),
+      ),
+    ],
+  );
+}
+
 class _WindowButton extends StatefulWidget {
   final IconData icon;
   final String tooltip;

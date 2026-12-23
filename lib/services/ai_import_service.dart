@@ -1133,7 +1133,7 @@ class AiImportService {
 
   static String? _validateShoppingItems(List items) {
     if (items.isEmpty) {
-      return 'Items array is empty — need at least one item.';
+      return 'Items array is empty, need at least one item.';
     }
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
@@ -1286,7 +1286,7 @@ Rules:
 - "category" must be one of: Produce, Dairy, Meat, Seafood, Bakery, Deli, Frozen, Breakfast, Canned, Pasta, Grains, Baking, Condiments, Oil, Spices, Snacks, Beverages, Alcohol, Baby, Beauty, Household, Pet, International, Other
 - "note" is for extra details like "organic", "large", brand preferences, etc.
 - Combine duplicate items (e.g. if "eggs" appears twice, combine into one entry)
-- Output valid JSON only — no markdown, no backticks, no commentary
+- Output valid JSON only, no markdown, no backticks, no commentary
 ''';
   }
 
@@ -1296,7 +1296,7 @@ Rules:
 
   /// Generate the recipe prompt template for users to copy.
   static String generateRecipePrompt() {
-    return '''Convert the following recipe(s) into this exact JSON format. You may import one recipe or many recipes at once. This works with any format — text, spreadsheets, screenshots, emails, websites, or anything else.
+    return '''Convert the following recipe(s) into this exact JSON format. You may import one recipe or many recipes at once. This works with any format: text, spreadsheets, screenshots, emails, websites, or anything else.
 
 {
   "title": "Recipe Name",
@@ -1371,16 +1371,16 @@ For MIXED imports (multiple standalone recipes AND multiple linked sets in one p
 This is the PREFERRED format for any multi-recipe import.
 
 Rules:
-- You can import any number of recipes at once (1, 5, 20, 100+) — just wrap them in a JSON array
+- You can import any number of recipes at once (1, 5, 20, 100+), just wrap them in a JSON array
 - Each recipe in the array uses the exact same format shown above
 - If a recipe has components that are themselves recipes (e.g. a cake with separate frosting, filling, crust recipes), use the linked format above
-- CRITICAL: Output ONE top-level JSON value. Do NOT output multiple separate JSON blobs separated by blank lines — that is invalid JSON. Combine everything into one array or object.
+- CRITICAL: Output ONE top-level JSON value. Do NOT output multiple separate JSON blobs separated by blank lines, that is invalid JSON. Combine everything into one array or object.
 - "amount" is a string (supports fractions like "1/2", "1 1/2") or null
 - "unit" is a string (cups, tbsp, tsp, oz, lb, g, kg, ml, etc.) or null if not applicable (e.g. "3 eggs")
 - "notes" on ingredients is for prep details like "diced", "room temperature", "melted"
 - INGREDIENT HEADERS: If a recipe has ingredient sections (e.g. "For the sauce", "For the dough"), add a header ingredient with "notes": "__header__" and "name" set to the section title. Set amount and unit to null for headers.
 - STEP HEADERS: If the method has distinct phases or sub-recipes (e.g. "Make the sauce", "Cook the pasta", "Assemble"), add a header step with "notes": "__header__" and "instruction" set to the section title (omit or null durationMinutes). Put the steps for each phase directly after its header. Whenever ingredients and steps share the same sections, use the SAME section titles for both so the recipe reads as clean matching sections on the Ingredients and Instructions tabs.
-- Only add headers when the recipe clearly has separate sections/phases. Do NOT add headers when there is just one group. For a recipe with 2+ components or sub-recipes that are followed together in one recipe (not linked as separate recipes), USE headers to group both the ingredients and the steps of each component — do not flatten everything into one list.
+- Only add headers when the recipe clearly has separate sections/phases. Do NOT add headers when there is just one group. For a recipe with 2+ components or sub-recipes that are followed together in one recipe (not linked as separate recipes), USE headers to group both the ingredients and the steps of each component, do not flatten everything into one list.
 - "durationMinutes" on steps is optional (null if not specified)
 - "course" must be one of: Appetizer, Beverage, Breakfast, Brunch, Dessert, Main Dish, Sauce, Side Dish, Snack
 - "category" must be one of: Bean, Beverage, Bread, Burrito/Taco, Casserole, Chicken/Steak/Meat, Dessert, Fish, Fruit, Muffin, Pasta, Rice, Salad, Sandwich, Sauce, Soup, Vegetable
@@ -1388,8 +1388,8 @@ Rules:
 - "tags" is an array of short descriptive tags like "quick", "weeknight", "comfort food", "spicy", "gluten-free"
 - Pick the single best-matching course and category for each recipe
 - Keep step instructions clear and concise
-- AMOUNTS IN STEPS: When a step uses an ingredient, include its quantity from the ingredient list inline, so the cook never has to scroll back up. Write "Combine 1/4 cup lime juice and 1/3 cup chopped cilantro" — NOT "Combine lime juice and cilantro". Distribute each ingredient's amount across the step(s) that use it (e.g. if 2 cups flour is added in two stages, say "1 cup" each time). Keep the ingredient list itself unchanged with the full amounts.
-- Output valid JSON only — no markdown, no backticks, no commentary
+- AMOUNTS IN STEPS: When a step uses an ingredient, include its quantity from the ingredient list inline, so the cook never has to scroll back up. Write "Combine 1/4 cup lime juice and 1/3 cup chopped cilantro", NOT "Combine lime juice and cilantro". Distribute each ingredient's amount across the step(s) that use it (e.g. if 2 cups flour is added in two stages, say "1 cup" each time). Keep the ingredient list itself unchanged with the full amounts.
+- Output valid JSON only, no markdown, no backticks, no commentary
 ''';
   }
 
@@ -1464,12 +1464,12 @@ Rules:
 
   /// The enhance system prompt — reformat for readability, faithful to content.
   static String generateEnhancePrompt() {
-    return '''You are reformatting an EXISTING recipe to make it clearer and easier to follow. Return the SAME recipe as improved JSON in the exact format below. Output ONE JSON object only — no markdown, no backticks, no commentary.
+    return '''You are reformatting an EXISTING recipe to make it clearer and easier to follow. Return the SAME recipe as improved JSON in the exact format below. Output ONE JSON object only, no markdown, no backticks, no commentary.
 
 DO (formatting and structure only):
 - Add SECTION HEADERS where the recipe has distinct parts. An ingredient header is an entry with "notes": "__header__", "name" set to the section title, and amount/unit null. A step header is a step with "notes": "__header__" and "instruction" set to the section title. Use the SAME section titles for matching ingredient and step sections (e.g. "For the sauce").
-- INLINE the exact ingredient amounts into the steps that use them, so the cook never scrolls back up. Write "Add the 1/2 cup cream and 2 oz vodka" — not "Add the cream and vodka". Distribute an amount across the steps that use it. Keep the ingredient list amounts unchanged.
-- Improve wording/clarity of steps and fill in obviously-missing metadata (course, category) — only when clearly implied.
+- INLINE the exact ingredient amounts into the steps that use them, so the cook never scrolls back up. Write "Add the 1/2 cup cream and 2 oz vodka", not "Add the cream and vodka". Distribute an amount across the steps that use it. Keep the ingredient list amounts unchanged.
+- Improve wording/clarity of steps and fill in obviously-missing metadata (course, category), only when clearly implied.
 
 DO NOT (never change the actual recipe):
 - Do NOT add, remove, rename, or re-quantify ingredients. Keep every ingredient and its exact amount/unit.
@@ -1502,7 +1502,7 @@ RULES:
 - "course" must be one of: Appetizer, Beverage, Breakfast, Brunch, Dessert, Main Dish, Sauce, Side Dish, Snack
 - "category" must be one of: Bean, Beverage, Bread, Burrito/Taco, Casserole, Chicken/Steak/Meat, Dessert, Fish, Fruit, Muffin, Pasta, Rice, Salad, Sandwich, Sauce, Soup, Vegetable
 - Only add headers if the recipe genuinely has separate sections. A simple one-part recipe needs no headers.
-- Output valid JSON only — no markdown, no backticks, no commentary.''';
+- Output valid JSON only, no markdown, no backticks, no commentary.''';
   }
 
   /// Parse a pasted enhance result into a single recipe map (lenient about

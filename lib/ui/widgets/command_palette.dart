@@ -37,7 +37,9 @@ class CommandPaletteHost extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final open = ref.watch(commandPaletteOpenProvider);
-    return Stack(children: [child, if (open) const _CommandPaletteOverlay()]);
+    // It sits above the Navigator, so it brings the overlay its search field
+    // needs for the text menu and for selecting.
+    return Stack(children: [child, if (open) Overlay.wrap(child: const _CommandPaletteOverlay())]);
   }
 }
 
@@ -652,17 +654,28 @@ class _CommandPaletteOverlayState extends ConsumerState<_CommandPaletteOverlay>
                                       color: c.textTertiary,
                                     ),
                                   ),
-                                  const Spacer(),
-                                  Keycap(
-                                    shortcutLabel(context, '/'),
-                                    dense: true,
-                                  ),
-                                  const SizedBox(width: Space.xs + 2),
-                                  Text(
-                                    l10n.shortcutsTitle,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: c.textTertiary,
+                                  const SizedBox(width: Space.lg),
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Keycap(
+                                          shortcutLabel(context, '/'),
+                                          dense: true,
+                                        ),
+                                        const SizedBox(width: Space.xs + 2),
+                                        Flexible(
+                                          child: Text(
+                                            l10n.shortcutsTitle,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              color: c.textTertiary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
