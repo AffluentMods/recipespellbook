@@ -253,12 +253,7 @@ class RecipeSpellbookApp extends ConsumerWidget {
           // command palette and keyboard-shortcuts cheat sheet overlays (their
           // ⌘/Ctrl+K and ⌘/Ctrl+/ bindings live in AppShortcuts).
           if (isDesktop) {
-            result = Column(
-              children: [
-                const DesktopTitleBar(),
-                Expanded(child: result),
-              ],
-            );
+            result = DesktopWindowFrame(child: result);
           }
           if (!isMobile) {
             result = ShortcutsCheatSheetHost(
