@@ -179,12 +179,12 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e223': AdditiveInfo(
     name: 'Sodium Metabisulphite (E223)',
-    description: 'Preservative in wine and dried fruits. Sulfite — may affect asthma sufferers.',
+    description: 'Preservative in wine and dried fruits. Sulfite, may affect asthma sufferers.',
     concern: AdditiveConcernLevel.moderate,
   ),
   'en:e224': AdditiveInfo(
     name: 'Potassium Metabisulphite (E224)',
-    description: 'Preservative and antioxidant. Sulfite — same concerns as E220.',
+    description: 'Preservative and antioxidant. Sulfite, same concerns as E220.',
     concern: AdditiveConcernLevel.moderate,
   ),
   'en:e249': AdditiveInfo(
@@ -282,7 +282,7 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e321': AdditiveInfo(
     name: 'BHT - Butylated Hydroxytoluene (E321)',
-    description: 'Synthetic antioxidant. Controversial — some evidence of endocrine disruption.',
+    description: 'Synthetic antioxidant. Controversial: some evidence of endocrine disruption.',
     concern: AdditiveConcernLevel.caution,
   ),
   'en:e330': AdditiveInfo(
@@ -335,7 +335,7 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e407': AdditiveInfo(
     name: 'Carrageenan (E407)',
-    description: 'Thickener from red seaweed. Controversial — some research links it to gut inflammation.',
+    description: 'Thickener from red seaweed. Controversial: some research links it to gut inflammation.',
     concern: AdditiveConcernLevel.moderate,
   ),
   'en:e410': AdditiveInfo(
@@ -415,7 +415,7 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e471': AdditiveInfo(
     name: 'Mono and Diglycerides of Fatty Acids (E471)',
-    description: 'Common emulsifier in bread and margarine. Often derived from animal fats — not always vegan.',
+    description: 'Common emulsifier in bread and margarine. Often derived from animal fats, so not always vegan.',
     concern: AdditiveConcernLevel.moderate,
   ),
   'en:e472e': AdditiveInfo(
@@ -521,7 +521,7 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e631': AdditiveInfo(
     name: 'Disodium Inosinate (E631)',
-    description: 'Flavor enhancer often paired with MSG. Typically derived from meat or fish — not vegan.',
+    description: 'Flavor enhancer often paired with MSG. Typically derived from meat or fish, so not vegan.',
     concern: AdditiveConcernLevel.moderate,
   ),
   'en:e635': AdditiveInfo(
@@ -544,7 +544,7 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e503': AdditiveInfo(
     name: 'Ammonium Carbonates (E503)',
-    description: 'Raising agent in cookies and crackers. Generally safe — ammonia evaporates during baking.',
+    description: 'Raising agent in cookies and crackers. Generally safe: ammonia evaporates during baking.',
     concern: AdditiveConcernLevel.safe,
   ),
   'en:e504': AdditiveInfo(
@@ -592,7 +592,7 @@ const Map<String, AdditiveInfo> additiveDatabase = {
   ),
   'en:e575': AdditiveInfo(
     name: 'Glucono Delta-Lactone (E575)',
-    description: 'Acidifier and raising agent. Natural — found in honey and fruit juices. Generally safe.',
+    description: 'Acidifier and raising agent. Natural, found in honey and fruit juices. Generally safe.',
     concern: AdditiveConcernLevel.safe,
   ),
 
