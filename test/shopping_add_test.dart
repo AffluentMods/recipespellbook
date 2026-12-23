@@ -282,6 +282,17 @@ void main() {
     });
   });
 
+  test('ground spices are not meat, ground meat is', () {
+    for (final spice in ['ground cumin', '2 tsp ground cinnamon', 'ground coriander', 'smoked paprika, ground']) {
+      expect(shoppingAisleFor(spice), 'spices', reason: spice);
+    }
+    for (final meat in ['ground beef', 'ground bison', 'ground meat', 'ground round', 'pork roast', 'round steak']) {
+      expect(shoppingAisleFor(meat), 'meat', reason: meat);
+    }
+    expect(shoppingAisleFor('ground coffee'), 'beverages');
+    expect(shoppingAisleFor('roasted peanuts'), 'snacks');
+  });
+
   test('pepper by the spoon is a spice', () {
     expect(shoppingAisleFor('1 tsp pepper'), 'spices');
     expect(getShoppingCategory('bell pepper'), 'produce');

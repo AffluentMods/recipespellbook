@@ -258,7 +258,7 @@ void main() {
       await settleUntil(tester, () => find.text('Duplicate').evaluate().isNotEmpty);
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
 
-      await tester.tap(find.byIcon(Icons.edit));
+      await tester.tap(find.byIcon(Icons.edit_outlined));
       await settle(tester);
       await tester.enterText(find.byType(TextField), 'Buttermilk Waffles');
       await tester.tap(find.text('Rename'));
@@ -277,7 +277,7 @@ void main() {
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.edit));
+      await tester.tap(find.byIcon(Icons.edit_outlined));
       await settle(tester);
       await tester.enterText(find.byType(TextField), 'Belgian Waffles');
       await tester.tap(find.text('Rename'));
