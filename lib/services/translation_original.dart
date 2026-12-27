@@ -9,6 +9,22 @@ import 'collab_service.dart';
 abstract final class TranslationOriginal {
   static bool isKept(Recipe recipe) => RecipeExtras.parse(recipe.extrasJson).original != null;
 
+  /// Original ingredient names keyed by ingredient id when a translation was
+  /// saved over [recipe], so ingredient emojis stay tied to the original food.
+  static Map<String, String> ingredientNames(Recipe recipe) {
+    final original = RecipeExtras.parse(recipe.extrasJson).original;
+    if (original == null) return const {};
+    final out = <String, String>{};
+    for (final row in _rows(original['ingredients'], 'name')) {
+      final id = row['id'];
+      final name = row['name'];
+      if (id is String && id.isNotEmpty && name is String && name.isNotEmpty) {
+        out[id] = name;
+      }
+    }
+    return out;
+  }
+
   /// What `extras_json` of [recipe] holds once its text is kept. A recipe
   /// that was translated before keeps the text it had first.
   static String? keep(Recipe recipe, List<Ingredient> ingredients, List<Step> steps) {

@@ -226,6 +226,8 @@ class _CommunityRecipeFullScreenState
   bool _showTranslated = false;
   bool _isTranslating = false;
   bool _showSteps = false;
+  bool _userChoseOriginal = false;
+  String? _lastAutoTranslateTarget;
 
   @override
   void initState() {
@@ -247,6 +249,8 @@ class _CommunityRecipeFullScreenState
       _translatedLang = null;
       _showTranslated = false;
       _isTranslating = false;
+      _userChoseOriginal = false;
+      _lastAutoTranslateTarget = null;
     }
   }
 
@@ -262,7 +266,23 @@ class _CommunityRecipeFullScreenState
     return normalizeLanguageCode(Localizations.localeOf(context).languageCode) ?? 'en';
   }
 
-  Future<void> _translateTo(String targetLangCode) async {
+  void _maybeAutoTranslate(String appLang) {
+    if (_lastAutoTranslateTarget != null && _lastAutoTranslateTarget != appLang) {
+      _userChoseOriginal = false;
+      _lastAutoTranslateTarget = null;
+    }
+    if (_userChoseOriginal || _isTranslating) return;
+    if (_detectedLanguage == null || _detectedLanguage == appLang) return;
+    if (_showTranslated && _translatedLang == appLang) return;
+    if (_lastAutoTranslateTarget == appLang) return;
+    _lastAutoTranslateTarget = appLang;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _userChoseOriginal || _isTranslating) return;
+      _translateTo(appLang, silent: true);
+    });
+  }
+
+  Future<void> _translateTo(String targetLangCode, {bool silent = false}) async {
     if (_isTranslating) return;
     final l10n = AppLocalizations.of(context)!;
     final normTarget = normalizeLanguageCode(targetLangCode) ?? targetLangCode;
@@ -270,6 +290,7 @@ class _CommunityRecipeFullScreenState
     final currentPubId = widget.publicationId;
     final currentFp =
         RecipeTranslationService.fingerprintForCommunity(currentRecipe);
+    if (!silent) _userChoseOriginal = false;
 
     if (_translated != null && _translatedLang == normTarget) {
       setState(() => _showTranslated = true);
@@ -291,6 +312,10 @@ class _CommunityRecipeFullScreenState
               currentFp) {
         return;
       }
+      if (silent && _userChoseOriginal) {
+        setState(() => _isTranslating = false);
+        return;
+      }
       setState(() {
         _translated = result;
         _translatedLang = normTarget;
@@ -301,7 +326,7 @@ class _CommunityRecipeFullScreenState
       debugPrint('[CommunityRecipeFullScreen] Translation failed: $e');
       if (!mounted) return;
       setState(() => _isTranslating = false);
-      AppSnackbar.info(context, l10n.translationFailed);
+      if (!silent) AppSnackbar.info(context, l10n.translationFailed);
     }
   }
 
@@ -331,6 +356,7 @@ class _CommunityRecipeFullScreenState
   }
 
   void _showOriginal() {
+    _userChoseOriginal = true;
     if (!_showTranslated) return;
     setState(() => _showTranslated = false);
   }
@@ -409,6 +435,7 @@ class _CommunityRecipeFullScreenState
     final publicationId = widget.publicationId;
     final recipe = (_showTranslated && _translated != null) ? _translated! : widget.recipe;
     final appLang = _effectiveAppLanguage(context);
+    _maybeAutoTranslate(appLang);
     final languageMismatch =
         _detectedLanguage != null && _detectedLanguage != appLang;
     final hasImage = recipe.imagePath != null && recipe.imagePath!.isNotEmpty;
@@ -421,7 +448,12 @@ class _CommunityRecipeFullScreenState
             recipe.ingredients[i].notes != '__header__' &&
             recipe.ingredients[i - 1].notes != '__header__')
           Divider(height: 1, thickness: 1, color: c.hairline),
-        _IngredientRow(ingredient: recipe.ingredients[i]),
+        _IngredientRow(
+          ingredient: recipe.ingredients[i],
+          emojiIngredient: i < widget.recipe.ingredients.length
+              ? widget.recipe.ingredients[i]
+              : recipe.ingredients[i],
+        ),
       ],
     ];
     final stepsSection = <Widget>[];
@@ -693,7 +725,8 @@ class _SectionTitle extends StatelessWidget {
 
 class _IngredientRow extends StatelessWidget {
   final CommunityIngredient ingredient;
-  const _IngredientRow({required this.ingredient});
+  final CommunityIngredient? emojiIngredient;
+  const _IngredientRow({required this.ingredient, this.emojiIngredient});
 
   @override
   Widget build(BuildContext context) {
@@ -701,6 +734,7 @@ class _IngredientRow extends StatelessWidget {
     if (ingredient.notes == '__header__') return _SectionTitle(ingredient.name);
 
     final c = context.appColors;
+    final emojiSource = emojiIngredient ?? ingredient;
     final amount = [ingredient.amount, ingredient.unit]
         .whereType<String>()
         .where((s) => s.isNotEmpty)
@@ -712,7 +746,7 @@ class _IngredientRow extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Text(
-              IngredientImages.getEmoji(ingredient.name, unit: ingredient.unit),
+              IngredientImages.getEmoji(emojiSource.name, unit: emojiSource.unit),
               style: const TextStyle(fontSize: 18),
             ),
           ),

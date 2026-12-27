@@ -30,6 +30,7 @@ import '../../../providers/settings_provider.dart';
 import '../../../services/image_service.dart';
 import '../../../services/recipe_print_service.dart';
 import '../../../services/recipe_translation_service.dart';
+import '../../../services/translation_original.dart';
 import '../../../services/shopping_list_generator.dart';
 import '../../../services/allergen_detector.dart';
 import '../../../services/collab_service.dart';
@@ -112,7 +113,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   TranslatedRecipe? _translation;
   bool _showTranslated = false;
   bool _isTranslating = false;
-  bool _translateNotes = false;
+  bool _translateNotes = true;
+  bool _userChoseOriginal = false;
+  String? _lastAutoTranslateTarget;
+
+  Map<String, String> get _originalIngredientNames {
+    final recipe = _recipe;
+    final saved = recipe == null
+        ? const <String, String>{}
+        : TranslationOriginal.ingredientNames(recipe);
+    return {
+      for (final i in _ingredients) i.id: saved[i.id] ?? i.name,
+    };
+  }
 
   Recipe get _displayRecipe =>
       (_showTranslated && _translation != null) ? _translation!.applyToRecipe(_recipe!) : _recipe!;
@@ -179,6 +192,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   void didUpdateWidget(covariant RecipeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.recipeId != widget.recipeId) {
+      _translation = null;
+      _showTranslated = false;
+      _isTranslating = false;
+      _userChoseOriginal = false;
+      _lastAutoTranslateTarget = null;
       _viewTimer.start(widget.recipeId);
       _loadRecipe();
     }
@@ -275,11 +293,29 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     }
   }
 
-  Future<void> _translateTo(String targetLangCode) async {
+  void _maybeAutoTranslate(String appLang) {
+    if (_recipe == null || _isLoading) return;
+    if (_lastAutoTranslateTarget != null && _lastAutoTranslateTarget != appLang) {
+      _userChoseOriginal = false;
+      _lastAutoTranslateTarget = null;
+    }
+    if (_userChoseOriginal || _isTranslating) return;
+    if (_detectedLanguage == null || _detectedLanguage == appLang) return;
+    if (_showTranslated && _translation?.targetLang == appLang) return;
+    if (_lastAutoTranslateTarget == appLang) return;
+    _lastAutoTranslateTarget = appLang;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _userChoseOriginal || _isTranslating) return;
+      _translateTo(appLang, silent: true);
+    });
+  }
+
+  Future<void> _translateTo(String targetLangCode, {bool silent = false}) async {
     final recipe = _recipe;
     if (recipe == null || _isTranslating) return;
     final l10n = AppLocalizations.of(context)!;
     final normTarget = normalizeLanguageCode(targetLangCode) ?? targetLangCode;
+    if (!silent) _userChoseOriginal = false;
 
     // If we already hold this exact translation in state, just toggle it on.
     if (_translation != null &&
@@ -306,6 +342,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         setState(() => _isTranslating = false);
         return;
       }
+      if (silent && _userChoseOriginal) {
+        setState(() => _isTranslating = false);
+        return;
+      }
       setState(() {
         _translation = RecipeTranslationService.rehydrateOnCurrent(
           result,
@@ -319,11 +359,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       debugPrint('[RecipeScreen] Translation failed: $e');
       if (!mounted || widget.recipeId != recipe.id) return;
       setState(() => _isTranslating = false);
-      AppSnackbar.info(context, l10n.translationFailed);
+      if (!silent) AppSnackbar.info(context, l10n.translationFailed);
     }
   }
 
   void _showOriginal() {
+    _userChoseOriginal = true;
     if (!_showTranslated) return;
     setState(() => _showTranslated = false);
   }
@@ -602,6 +643,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     final c = context.appColors;
     final display = _displayRecipe;
     final appLang = _effectiveAppLanguage(context);
+    _maybeAutoTranslate(appLang);
     final languageMismatch =
         _detectedLanguage != null && _detectedLanguage != appLang;
     final readOnlyShared =
@@ -696,7 +738,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         ),
         if (!_isTranslating && !_showTranslated) const TranslateNotice(),
         ],
-        SavedTranslationBar(recipe: _recipe!, canEdit: !readOnlyShared, onRestored: _loadRecipe),
+        SavedTranslationBar(
+          recipe: _recipe!,
+          canEdit: !readOnlyShared,
+          onRestored: () {
+            _userChoseOriginal = true;
+            _loadRecipe();
+          },
+        ),
         const SizedBox(height: 12),
         AllergyBanner(
           key: ValueKey('allergy-${widget.recipeId}'),
@@ -803,6 +852,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                         ],
                         _IngredientsTab(
                           ingredients: _displayIngredients,
+                          originalIngredientNames: _originalIngredientNames,
                           recipeId: widget.recipeId,
                           scaleFactor: _scaleFactor,
                           l10n: l10n,
@@ -902,6 +952,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           // Ingredients tab (starts here) — nutrition now lives at the bottom.
           _IngredientsTab(
             ingredients: _displayIngredients,
+            originalIngredientNames: _originalIngredientNames,
             recipeId: widget.recipeId,
             scaleFactor: _scaleFactor,
             l10n: l10n,
@@ -1596,6 +1647,7 @@ final _checkedItemsProvider =
 /// leading untitled box.
 class _CollapsibleIngredientList extends ConsumerWidget {
   final List<Ingredient> ingredients;
+  final Map<String, String> originalIngredientNames;
   final String recipeId;
   final double scaleFactor;
   final UnitConversion unitConversion;
@@ -1603,6 +1655,7 @@ class _CollapsibleIngredientList extends ConsumerWidget {
 
   const _CollapsibleIngredientList({
     required this.ingredients,
+    this.originalIngredientNames = const {},
     required this.recipeId,
     required this.scaleFactor,
     this.unitConversion = UnitConversion.none,
@@ -1638,6 +1691,7 @@ class _CollapsibleIngredientList extends ConsumerWidget {
           _IngredientSectionBox(
             header: s.header,
             items: s.items,
+            originalIngredientNames: originalIngredientNames,
             recipeId: recipeId,
             scaleFactor: scaleFactor,
             unitConversion: unitConversion,
@@ -1653,6 +1707,7 @@ class _CollapsibleIngredientList extends ConsumerWidget {
 class _IngredientSectionBox extends ConsumerWidget {
   final Ingredient? header;
   final List<Ingredient> items;
+  final Map<String, String> originalIngredientNames;
   final String recipeId;
   final double scaleFactor;
   final UnitConversion unitConversion;
@@ -1661,6 +1716,7 @@ class _IngredientSectionBox extends ConsumerWidget {
   const _IngredientSectionBox({
     required this.header,
     required this.items,
+    this.originalIngredientNames = const {},
     required this.recipeId,
     required this.scaleFactor,
     required this.unitConversion,
@@ -1692,6 +1748,7 @@ class _IngredientSectionBox extends ConsumerWidget {
         for (final ing in items)
           _CheckableIngredientRow(
             ingredient: ing,
+            emojiSourceName: originalIngredientNames[ing.id],
             recipeId: recipeId,
             scaleFactor: scaleFactor,
             unitConversion: unitConversion,
@@ -1708,6 +1765,7 @@ class _IngredientSectionBox extends ConsumerWidget {
 
 class _IngredientsTab extends ConsumerWidget {
   final List<Ingredient> ingredients;
+  final Map<String, String> originalIngredientNames;
   final String recipeId;
   final double scaleFactor;
   final AppLocalizations l10n;
@@ -1724,6 +1782,7 @@ class _IngredientsTab extends ConsumerWidget {
 
   const _IngredientsTab({
     required this.ingredients,
+    this.originalIngredientNames = const {},
     required this.recipeId,
     required this.scaleFactor,
     required this.l10n,
@@ -1754,7 +1813,7 @@ class _IngredientsTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (header != null) SelectionContainer.disabled(child: header!),
-          _CollapsibleIngredientList(ingredients: ingredients, recipeId: recipeId, scaleFactor: scaleFactor, unitConversion: unitConversion, ingredientLinksMap: ingredientLinksMap),
+          _CollapsibleIngredientList(ingredients: ingredients, originalIngredientNames: originalIngredientNames, recipeId: recipeId, scaleFactor: scaleFactor, unitConversion: unitConversion, ingredientLinksMap: ingredientLinksMap),
           const SizedBox(height: 16),
           _LargeAddToShoppingButton(onTap: onAddToShopping),
           if (footer != null) footer!,
@@ -2780,6 +2839,7 @@ class _SectionHeader extends StatelessWidget {
 
 class _CheckableIngredientRow extends ConsumerWidget {
   final Ingredient ingredient;
+  final String? emojiSourceName;
   final String recipeId;
   final double scaleFactor;
   final UnitConversion unitConversion;
@@ -2790,6 +2850,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
   final String? headerId;
   const _CheckableIngredientRow({
     required this.ingredient,
+    this.emojiSourceName,
     required this.recipeId,
     required this.scaleFactor,
     this.unitConversion = UnitConversion.none,
@@ -2892,7 +2953,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
             ExcludeSemantics(
               child: Opacity(
                 opacity: isChecked ? 0.5 : 1,
-                child: Text(IngredientImages.getEmoji(ingredient.name), style: const TextStyle(fontSize: 18)),
+                child: Text(IngredientImages.getEmoji(emojiSourceName ?? ingredient.name), style: const TextStyle(fontSize: 18)),
               ),
             ),
             const SizedBox(width: 10),

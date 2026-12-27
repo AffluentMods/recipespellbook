@@ -474,7 +474,7 @@ class RecipeTranslationService {
     required List<Ingredient> ingredients,
     required List<Step> steps,
     required String targetLang,
-    bool includeNotes = false,
+    bool includeNotes = true,
   }) async {
     final normTarget = normalizeLanguageCode(targetLang) ?? targetLang;
     final fp = fingerprintFor(recipe, ingredients, steps);
@@ -494,15 +494,15 @@ class RecipeTranslationService {
   }
 
   /// Translate [recipe], [ingredients], and [steps] into [targetLang].
-  /// Uses the cache unless [forceRefresh] is true. The notes, which are the
-  /// user's own, stay as they are without [includeNotes].
+  /// Uses the cache unless [forceRefresh] is true. Notes are included by
+  /// default unless [includeNotes] is false.
   Future<TranslatedRecipe> translateRecipe({
     required Recipe recipe,
     required List<Ingredient> ingredients,
     required List<Step> steps,
     required String targetLang,
     String? sourceLang,
-    bool includeNotes = false,
+    bool includeNotes = true,
     bool forceRefresh = false,
   }) async {
     final gen = _cacheGeneration;

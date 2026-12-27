@@ -217,8 +217,8 @@ void main() {
       expect(hits, 1);
       expect(first.title, 'es: Classic Garlic Butter Chicken');
       expect(first.description, startsWith('es: Seared chicken'));
-      // The notes are the user's own and stay out of it.
-      expect(first.notes, recipe.notes);
+      // Notes are translated by default.
+      expect(first.notes, 'es: ${recipe.notes}');
       // Header sentinel is untouched, header text is translated.
       expect(first.ingredients[0].notes, '__header__');
       expect(first.ingredients[0].name, 'es: For the Sauce');
@@ -263,16 +263,31 @@ void main() {
       expect(asked.single.queryParameters, isNot(contains('q')));
     });
 
-    test('notes are sent only when the user asks for it, and both answers are kept', () async {
+    test('notes are translated by default, and can still be excluded when asked', () async {
       final sent = <String>[];
       RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null, onText: sent.add);
-      Future<TranslatedRecipe> translate({required bool notes}) => RecipeTranslationService.instance.translateRecipe(
-          recipe: _sampleRecipe(), ingredients: const [], steps: const [], targetLang: 'es', includeNotes: notes);
+      Future<TranslatedRecipe> translate({bool? notes}) => RecipeTranslationService.instance.translateRecipe(
+          recipe: _sampleRecipe(),
+          ingredients: const [],
+          steps: const [],
+          targetLang: 'es',
+          includeNotes: notes ?? true);
 
+      // Default includes notes.
+      final defaultResult = await RecipeTranslationService.instance.translateRecipe(
+        recipe: _sampleRecipe(),
+        ingredients: const [],
+        steps: const [],
+        targetLang: 'es',
+      );
+      expect(defaultResult.notes, startsWith('es: Serve over warm rice'));
+      expect(defaultResult.notesIncluded, isTrue);
+      expect(sent.single, contains('warm rice'));
+
+      // Explicitly excluding notes skips them and caches separately.
       expect((await translate(notes: false)).notes, _sampleRecipe().notes);
-      expect(sent.single, isNot(contains('warm rice')));
-      expect((await translate(notes: true)).notes, startsWith('es: Serve over warm rice'));
       expect(sent, hasLength(2));
+      expect(sent.last, isNot(contains('warm rice')));
       expect((await translate(notes: false)).notesIncluded, isFalse);
       expect(sent, hasLength(2));
     });
@@ -724,7 +739,7 @@ void main() {
       expect(closed, isTrue);
     }
 
-    testWidgets('shows Translate banner when app language differs, toggles original', (tester) async {
+    testWidgets('auto-translates on open when app language differs, keeps emojis, translates notes, and toggles original', (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -732,7 +747,24 @@ void main() {
       SharedPreferences.setMockInitialValues({'languageCode': 'es'});
       final db = (await tester.runAsync(seedEnglishRecipe))!;
       final container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
-      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+      // Return a translated ingredient name that would never match English emoji keywords.
+      RecipeTranslationService.instance.debugHttpClient = MockClient((req) async {
+        final q = _sentText(req);
+        final out = q.split('\n[[[RSB_SEP]]]\n').map((part) {
+          if (part == 'unsalted butter') return 'mantequilla sin sal';
+          if (part == 'garlic') return 'ajo';
+          return 'es: $part';
+        }).join('\n[[[RSB_SEP]]]\n');
+        return http.Response(
+          jsonEncode([
+            [
+              [out, q]
+            ]
+          ]),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -750,46 +782,44 @@ void main() {
           ),
         ),
       );
-      await pumpRounds(tester, rounds: 8);
+      await pumpRounds(tester, rounds: 10);
 
-      // App is Spanish, recipe is English -> Translate banner is shown.
-      expect(find.text('Traducir a Español'), findsOneWidget);
-      expect(find.text('El texto de la receta se envía a Google para traducirlo.'), findsOneWidget);
-
-      // Tap translate -> recipe title updates and Show original appears.
-      await tester.ensureVisible(find.text('Traducir a Español'));
-      await tester.tap(find.text('Traducir a Español'));
-      await pumpRounds(tester, rounds: 6);
-
+      // App is Spanish, recipe is English -> automatically translated on open,
+      // including notes, while keeping the original ingredient emojis.
       expect(find.textContaining('es: Classic Garlic Butter Chicken'), findsWidgets);
+      expect(find.textContaining('es: Serve over warm rice', findRichText: true), findsWidgets);
+      expect(find.text('🧈'), findsOneWidget);
+      expect(find.text('🧄'), findsOneWidget);
       expect(find.text('Ver original'), findsOneWidget);
       expect(find.text('Guardar traducción'), findsOneWidget);
 
-      // Tap Show original -> original title returns immediately.
+      // Tap Show original -> original title returns and stays without re-auto-translating.
       await tester.ensureVisible(find.text('Ver original'));
       await tester.tap(find.text('Ver original'));
-      await tester.pump();
+      await pumpRounds(tester, rounds: 4);
 
       expect(find.text('Classic Garlic Butter Chicken'), findsWidgets);
       expect(find.text('Traducir a Español'), findsOneWidget);
+      expect(find.text('🧈'), findsOneWidget);
 
-      // The list of languages offers to take the notes along.
-      await tester.tap(find.byIcon(Icons.language_rounded).first);
-      await pumpRounds(tester);
-      expect(find.text('Incluir mis notas'), findsOneWidget);
-      await tester.tap(find.text('Incluir mis notas'));
-      await pumpRounds(tester, rounds: 2);
-      await tester.tap(find.widgetWithText(ListTile, 'Español'));
-      await pumpRounds(tester);
-      expect(find.textContaining('es: Serve over warm rice', findRichText: true), findsWidgets);
+      // Tap Translate again -> switches back to translated view.
+      await tester.ensureVisible(find.text('Traducir a Español'));
+      await tester.tap(find.text('Traducir a Español'));
+      await pumpRounds(tester, rounds: 4);
+      expect(find.textContaining('es: Classic Garlic Butter Chicken'), findsWidgets);
+      expect(find.text('🧈'), findsOneWidget);
 
-      // Saved over the recipe, the original is one tap away.
+      // Saved over the recipe, original emojis stay intact and original is one tap away.
       await tester.ensureVisible(find.text('Guardar traducción'));
       await tester.tap(find.text('Guardar traducción'));
       await pumpRounds(tester);
       await tester.tap(find.text('Guardar'));
       await pumpRounds(tester, rounds: 12);
       expect(find.text('Volver al original'), findsOneWidget);
+      expect(find.text('🧈'), findsOneWidget);
+      expect(find.text('🧄'), findsOneWidget);
+
+      // Restoring original keeps original displayed without immediately re-translating.
       await tester.ensureVisible(find.text('Volver al original'));
       await tester.tap(find.text('Volver al original'));
       await pumpRounds(tester);
@@ -849,13 +879,28 @@ void main() {
       }
     });
 
-    testWidgets('CommunityRecipeFullScreen translates and toggles original', (tester) async {
+    testWidgets('CommunityRecipeFullScreen auto-translates, keeps emojis, and toggles original', (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
       SharedPreferences.setMockInitialValues({'languageCode': 'es'});
-      RecipeTranslationService.instance.debugHttpClient = _mockGoogleClient(null);
+      RecipeTranslationService.instance.debugHttpClient = MockClient((req) async {
+        final q = _sentText(req);
+        final out = q.split('\n[[[RSB_SEP]]]\n').map((part) {
+          if (part == 'butter') return 'mantequilla';
+          return 'es: $part';
+        }).join('\n[[[RSB_SEP]]]\n');
+        return http.Response(
+          jsonEncode([
+            [
+              [out, q]
+            ]
+          ]),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
 
       const commRecipe = CommunityRecipe(
         title: 'Classic Garlic Butter Chicken',
@@ -888,25 +933,22 @@ void main() {
           ),
         ),
       );
-      await pumpRounds(tester, rounds: 4);
+      await pumpRounds(tester, rounds: 6);
 
-      expect(find.text('Traducir a Español'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Traducir a Español'));
-      await tester.tap(find.text('Traducir a Español'));
-      await pumpRounds(tester, rounds: 4);
-
+      // Auto-translated on open and original butter emoji is preserved.
       expect(find.text('es: Classic Garlic Butter Chicken'), findsOneWidget);
+      expect(find.text('🧈'), findsOneWidget);
       expect(find.text('Ver original'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Ver original'));
       await tester.tap(find.text('Ver original'));
-      await tester.pump();
+      await pumpRounds(tester, rounds: 4);
 
       expect(find.text('Classic Garlic Butter Chicken'), findsOneWidget);
+      expect(find.text('Traducir a Español'), findsOneWidget);
     });
 
-    testWidgets('CommunityRecipeFullScreen resets translation when recipe body changes with same title', (tester) async {
+    testWidgets('CommunityRecipeFullScreen re-translates when recipe body changes with same title', (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -958,19 +1000,16 @@ void main() {
           );
 
       await tester.pumpWidget(buildApp(recipeV1));
-      await pumpRounds(tester, rounds: 4);
-
-      await tester.ensureVisible(find.text('Traducir a Español'));
-      await tester.tap(find.text('Traducir a Español'));
-      await pumpRounds(tester, rounds: 4);
+      await pumpRounds(tester, rounds: 6);
       expect(find.text('Ver original'), findsOneWidget);
+      expect(find.textContaining('es: butter', findRichText: true), findsOneWidget);
 
-      // Update widget with same id/title/publicationId but different body.
+      // Update widget with same id/title/publicationId but different body -> resets and translates V2.
       await tester.pumpWidget(buildApp(recipeV2));
-      await tester.pump();
+      await pumpRounds(tester, rounds: 6);
 
-      expect(find.text('Ver original'), findsNothing);
-      expect(find.text('Traducir a Español'), findsOneWidget);
+      expect(find.text('Ver original'), findsOneWidget);
+      expect(find.textContaining('es: salted butter', findRichText: true), findsOneWidget);
     });
   });
 }
