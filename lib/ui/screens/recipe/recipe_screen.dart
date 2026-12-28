@@ -192,6 +192,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   void didUpdateWidget(covariant RecipeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.recipeId != widget.recipeId) {
+      _isLoading = true;
       _translation = null;
       _showTranslated = false;
       _isTranslating = false;
@@ -294,7 +295,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   }
 
   void _maybeAutoTranslate(String appLang) {
-    if (_recipe == null || _isLoading) return;
+    if (_recipe == null || _recipe!.id != widget.recipeId || _isLoading) return;
     if (_lastAutoTranslateTarget != null && _lastAutoTranslateTarget != appLang) {
       _userChoseOriginal = false;
       _lastAutoTranslateTarget = null;
@@ -342,7 +343,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         setState(() => _isTranslating = false);
         return;
       }
-      if (silent && _userChoseOriginal) {
+      if (silent && (_userChoseOriginal || _effectiveAppLanguage(context) != normTarget)) {
         setState(() => _isTranslating = false);
         return;
       }
@@ -2579,10 +2580,10 @@ class _RecipeAppBar extends StatelessWidget {
     // Check if the recipe has linked sub-recipes — if so, show the selection sheet
     // so the user can decide which to delete (with usage counts).
     final linked = await dao.getLinkedRecipes(recipe.id);
+    if (!context.mounted) return;
 
     if (linked.isEmpty) {
       // No sub-recipes — simple confirmation dialog
-      if (!context.mounted) return;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -2893,12 +2894,21 @@ class _CheckableIngredientRow extends ConsumerWidget {
     );
     final note = ingredientNote(ingredient);
 
-    final matchingAllergens = AllergenDetector.allergensIn(
-      ingredient.name,
-      notes: ingredient.notes,
-      among: userAllergies,
-      language: Localizations.localeOf(context).languageCode,
-    );
+    final localeLang = Localizations.localeOf(context).languageCode;
+    final matchingAllergens = {
+      ...AllergenDetector.allergensIn(
+        ingredient.name,
+        notes: ingredient.notes,
+        among: userAllergies,
+        language: localeLang,
+      ),
+      if (emojiSourceName != null && emojiSourceName != ingredient.name)
+        ...AllergenDetector.allergensIn(
+          emojiSourceName!,
+          notes: ingredient.notes,
+          among: userAllergies,
+        ),
+    }.toList();
 
     final touch = !Responsive.isDesktopLayout(context);
     final c = context.appColors;

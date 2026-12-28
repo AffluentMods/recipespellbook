@@ -156,6 +156,9 @@ class RecipeTranslationService {
     _cacheGeneration++;
     _memoryCache.clear();
     _communityMemoryCache.clear();
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.remove(_prefsKey))
+        .catchError((_) => false);
   }
 
   /// Reset caches for tests.
@@ -530,7 +533,7 @@ class RecipeTranslationService {
       return idx;
     }
 
-    final titleIdx = addSlot(recipe.title);
+    final titleIdx = recipe.title.trim().isNotEmpty ? addSlot(recipe.title) : null;
     final descIdx = (recipe.description != null && recipe.description!.trim().isNotEmpty)
         ? addSlot(recipe.description!)
         : null;
@@ -561,11 +564,13 @@ class RecipeTranslationService {
       stepIndices.add((instruction: instrIdx, notes: noteIdx));
     }
 
-    final translatedTexts = await _translateBatch(
-      slots,
-      targetLang: normTarget,
-      sourceLang: normSource,
-    );
+    final translatedTexts = slots.isEmpty
+        ? const <String>[]
+        : await _translateBatch(
+            slots,
+            targetLang: normTarget,
+            sourceLang: normSource,
+          );
 
     final translatedIngredients = <Ingredient>[];
     for (var i = 0; i < ingredients.length; i++) {
@@ -593,7 +598,7 @@ class RecipeTranslationService {
       sourceLang: normSource,
       targetLang: normTarget,
       fingerprint: fp,
-      title: translatedTexts[titleIdx],
+      title: titleIdx != null ? translatedTexts[titleIdx] : recipe.title,
       description: descIdx != null ? translatedTexts[descIdx] : recipe.description,
       notes: notesIdx != null ? translatedTexts[notesIdx] : recipe.notes,
       ingredients: translatedIngredients,
@@ -751,7 +756,7 @@ class RecipeTranslationService {
       return idx;
     }
 
-    final titleIdx = addSlot(recipe.title);
+    final titleIdx = recipe.title.trim().isNotEmpty ? addSlot(recipe.title) : null;
     final descIdx = (recipe.description != null && recipe.description!.trim().isNotEmpty)
         ? addSlot(recipe.description!)
         : null;
@@ -782,11 +787,13 @@ class RecipeTranslationService {
       stepIndices.add((instruction: instrIdx, notes: noteIdx));
     }
 
-    final translatedTexts = await _translateBatch(
-      slots,
-      targetLang: normTarget,
-      sourceLang: normSource,
-    );
+    final translatedTexts = slots.isEmpty
+        ? const <String>[]
+        : await _translateBatch(
+            slots,
+            targetLang: normTarget,
+            sourceLang: normSource,
+          );
 
     final translatedIngredients = <CommunityIngredient>[
       for (var i = 0; i < recipe.ingredients.length; i++)
@@ -822,7 +829,7 @@ class RecipeTranslationService {
 
     final result = CommunityRecipe(
       id: recipe.id,
-      title: translatedTexts[titleIdx],
+      title: titleIdx != null ? translatedTexts[titleIdx] : recipe.title,
       description: descIdx != null ? translatedTexts[descIdx] : recipe.description,
       servings: recipe.servings,
       prepTimeMinutes: recipe.prepTimeMinutes,

@@ -703,15 +703,17 @@ class ExportImportService {
 
     if (isWeb) {
       // Web has no file system — in-memory is the only option there.
+      // FilePicker.saveFile initiates the browser download and returns null on web.
       final zip = await exportFullZipWithReport(options: options, onProgress: onProgress);
-      final result = await FilePicker.platform.saveFile(
+      await FilePicker.platform.saveFile(
         dialogTitle: AppText.current.exportSaveBackup,
         fileName: filename,
         type: FileType.custom,
         allowedExtensions: ['zip'],
         bytes: zip.bytes,
       );
-      return BackupExportResult(done: result != null, photosLeftOut: zip.photosLeftOut);
+      await BackupReminderService.markBackupDone();
+      return BackupExportResult(done: true, photosLeftOut: zip.photosLeftOut);
     }
 
     if (isDesktop) {

@@ -3040,6 +3040,7 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
 
   Future<void> _handleUnlink(Recipe recipe) async {
     await widget.onUnlink(recipe.id);
+    if (!mounted) return;
     setState(() {
       _linked.removeWhere((r) => r.id == recipe.id);
       _available.add(recipe);
@@ -3222,13 +3223,12 @@ class _RecipeLinkScreenState extends State<_RecipeLinkScreen> {
                       recipe: recipe,
                       onLink: () async {
                         await widget.onLinkFromOtherCookbook(recipe);
+                        if (!mounted) return;
                         setState(() {
                           _otherCookbook.removeWhere((r) => r.id == recipe.id);
                         });
                         // Refresh links
-                        if (mounted) {
-                          Navigator.pop(context, true);
-                        }
+                        Navigator.pop(context, true);
                       },
                       subtitle: l10n.linkWillBeCopied,
                     )),

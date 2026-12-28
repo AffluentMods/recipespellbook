@@ -14,6 +14,7 @@ import '../../../services/allergy_check_service.dart' show AllergyLine;
 import '../../../services/community_recipe_saver.dart';
 import '../../../services/recipe_translation_service.dart';
 import '../../../utils/duration_format.dart';
+import '../../../data/localized_units.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../utils/native_file_image.dart';
 import '../../widgets/allergy_banner.dart';
@@ -312,7 +313,7 @@ class _CommunityRecipeFullScreenState
               currentFp) {
         return;
       }
-      if (silent && _userChoseOriginal) {
+      if (silent && (_userChoseOriginal || _effectiveAppLanguage(context) != normTarget)) {
         setState(() => _isTranslating = false);
         return;
       }
@@ -324,7 +325,13 @@ class _CommunityRecipeFullScreenState
       });
     } catch (e) {
       debugPrint('[CommunityRecipeFullScreen] Translation failed: $e');
-      if (!mounted) return;
+      if (!mounted ||
+          widget.recipe.id != currentRecipe.id ||
+          widget.publicationId != currentPubId ||
+          RecipeTranslationService.fingerprintForCommunity(widget.recipe) !=
+              currentFp) {
+        return;
+      }
       setState(() => _isTranslating = false);
       if (!silent) AppSnackbar.info(context, l10n.translationFailed);
     }
@@ -735,7 +742,10 @@ class _IngredientRow extends StatelessWidget {
 
     final c = context.appColors;
     final emojiSource = emojiIngredient ?? ingredient;
-    final amount = [ingredient.amount, ingredient.unit]
+    final localizedUnit = (ingredient.unit != null && ingredient.unit!.isNotEmpty)
+        ? LocalizedUnits.of(context).localizeUnit(ingredient.unit!)
+        : null;
+    final amount = [ingredient.amount, localizedUnit]
         .whereType<String>()
         .where((s) => s.isNotEmpty)
         .join(' ');

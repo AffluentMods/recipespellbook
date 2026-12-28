@@ -189,8 +189,8 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen> {
       return;
     }
     if (_voiceListening) {
-      await _speech.stop();
       if (mounted) setState(() => _voiceListening = false);
+      await _speech.stop();
       return;
     }
     try {
@@ -308,18 +308,24 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen> {
       } catch (_) {}
     }
 
-    final translated = session.translation;
-    final useTranslation = translated != null && translated.recipeId == recipe.id;
-    final displayRecipe = useTranslation ? translated.applyToRecipe(recipe) : recipe;
-    final displayIngredients = useTranslation ? translated.ingredients : ingredients;
-    final displaySteps = useTranslation
+    final rawTranslated = session.translation;
+    final useTranslation = rawTranslated != null &&
+        rawTranslated.recipeId == recipe.id &&
+        rawTranslated.fingerprint ==
+            RecipeTranslationService.fingerprintFor(recipe, ingredients, allSteps);
+    final translated = useTranslation
+        ? RecipeTranslationService.rehydrateOnCurrent(rawTranslated, ingredients, allSteps)
+        : null;
+    final displayRecipe = translated != null ? translated.applyToRecipe(recipe) : recipe;
+    final displayIngredients = translated != null ? translated.ingredients : ingredients;
+    final displaySteps = translated != null
         ? translated.steps.where((s) => s.notes != '__header__').toList()
         : steps;
 
     if (!mounted || !identical(session, _session)) return;
     _sections.clear();
     var section = '';
-    for (final s in useTranslation ? translated.steps : allSteps) {
+    for (final s in translated != null ? translated.steps : allSteps) {
       if (s.notes == '__header__') {
         section = s.instruction.trim();
       } else if (section.isNotEmpty) {

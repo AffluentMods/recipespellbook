@@ -1276,7 +1276,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
 
           if (!countStarted) {
             countStarted = true;
-            refreshCount();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (ctx.mounted) refreshCount();
+            });
           }
 
           // Build the tag list to show (search results or trending + curated fallback)
@@ -1328,7 +1330,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                               padding: const EdgeInsets.only(right: 6),
                               child: InputChip(
                                 label: Text(label, style: const TextStyle(fontSize: 12)),
-                                onDeleted: () => setSheetState(() => sheetTags.remove(tagId)),
+                                onDeleted: () {
+                                  setSheetState(() => sheetTags.remove(tagId));
+                                  refreshCount();
+                                },
                                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 visualDensity: VisualDensity.compact,
                                 selectedColor: theme.colorScheme.primaryContainer,
@@ -1548,7 +1553,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      debounceTimer?.cancel();
+      countTimer?.cancel();
+      tagSearchController.dispose();
+    });
   }
 }
 
