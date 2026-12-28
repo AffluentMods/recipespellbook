@@ -21,6 +21,15 @@ class SubstitutionCatalog {
   /// [IngredientSubEntry.category] stays the English one: see [categoryName].
   final List<IngredientSubEntry> entries;
 
+  /// English ingredient name for [entry] (for English-keyed emoji lookups).
+  String englishIngredientFor(IngredientSubEntry entry) {
+    final idx = entries.indexOf(entry);
+    if (idx >= 0 && idx < allSubstitutions.length) {
+      return allSubstitutions[idx].ingredient;
+    }
+    return entry.ingredient;
+  }
+
   final _Terms _own;
   final _Terms _english;
 
