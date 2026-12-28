@@ -82,7 +82,7 @@ class _IngredientSubstitutionsScreenState
         : category == null
             ? catalog.search(query)
             : catalog.entries.where((e) => e.category == category).toList();
-    final showCategoryLabel = category == null;
+    final showCategoryLabel = query.isNotEmpty;
 
     return Scaffold(
       backgroundColor: c.surface,
