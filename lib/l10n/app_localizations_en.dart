@@ -11979,6 +11979,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Your devices could not sync. If you changed one of these recipes on another device, that change will be deleted too.';
+
+  @override
+  String get trashEmptyAnyway => 'Empty anyway';
+
+  @override
+  String get trashNotEmptied => 'The trash was not emptied, because you left the page during the sync.';
+
+  @override
+  String get trashAccountChanged =>
+      'The trash was not emptied, because the account changed during the sync.';
+
+  @override
   String get resetSaving => 'Saving everything to the cloud first...';
 
   @override
@@ -12025,6 +12038,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'Cloud Sync is on, so your other devices go back too. What you added since then is not deleted and comes back with the next sync. Newer changes from another device that are not here yet are kept.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'Cloud Sync is on, so your other devices go back too, and what was added goes to the trash there as well. Shopping lists, planned meals and tags added since then are not deleted and come back with the next sync. Newer changes from another device that are not here yet are kept.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cookbooks',
+      one: '1 cookbook',
+    );
+    return 'Added since then: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recipes',
+      one: '1 recipe',
+    );
+    return 'Added since then: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks cookbooks',
+      one: '1 cookbook',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes recipes',
+      one: '1 recipe',
+    );
+    return 'Added since then: $_temp0 and $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'them',
+      one: 'it',
+    );
+    return 'Move $_temp0 to the trash';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'The trash keeps things for 30 days, and you can restore them from there.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Otherwise, what was added is only in the copy of how your recipes are now.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Done. Your recipes are back. The ones added since are in the trash.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Your recipes are back, but what was added since could not be moved to the trash.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'What was added has changed in the meantime. Nothing has been done yet.';
 
   @override
   String get accountSwitchOtherTitle => 'Whose things are these?';

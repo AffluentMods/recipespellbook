@@ -11498,6 +11498,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => '您的设备未能同步。如果您在另一台设备上更改过其中某个食谱，该更改也会被删除。';
+
+  @override
+  String get trashEmptyAnyway => '仍然清空';
+
+  @override
+  String get trashNotEmptied => '由于您在同步期间离开了页面，回收站未清空。';
+
+  @override
+  String get trashAccountChanged => '由于同步期间账户发生了变化，回收站未清空。';
+
+  @override
   String get resetSaving => '正在先将所有内容保存到云端...';
 
   @override
@@ -11541,6 +11553,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => '云端同步已开启，因此您的其他设备也会一起恢复。此后添加的内容不会被删除，会在下次同步时重新出现。其他设备上尚未同步到这里的较新更改会保留。';
+
+  @override
+  String get safetyCopyUseSyncTrash => '云端同步已开启，因此您的其他设备也会一起恢复，添加的内容在那些设备上也会移到回收站。此后添加的购物清单、计划的餐食和标签不会被删除，会在下次同步时重新出现。其他设备上尚未同步到这里的较新更改会保留。';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 本食谱书',
+    );
+    return '此后添加：$_temp0。';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个食谱',
+    );
+    return '此后添加：$_temp0。';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks 本食谱书',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes 个食谱',
+    );
+    return '此后添加：$_temp0和 $_temp1。';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return '移到回收站';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => '回收站中的内容会保留 30 天，可以从那里恢复。';
+
+  @override
+  String get safetyCopyAddedLeft => '否则，添加的内容将只保留在当前状态的副本中。';
+
+  @override
+  String get safetyCopyUsedTrash => '完成。您的食谱已恢复。此后添加的内容已移到回收站。';
+
+  @override
+  String get safetyCopyAddedNotTrashed => '您的食谱已恢复，但此后添加的内容无法移到回收站。';
+
+  @override
+  String get safetyCopyAddedChanged => '在此期间，添加的内容发生了变化。尚未执行任何操作。';
 
   @override
   String get accountSwitchOtherTitle => '这些内容是谁的？';

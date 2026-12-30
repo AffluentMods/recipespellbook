@@ -11530,6 +11530,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => '기기를 동기화하지 못했습니다. 다른 기기에서 이 레시피 중 하나를 변경했다면 그 변경 내용도 삭제됩니다.';
+
+  @override
+  String get trashEmptyAnyway => '그래도 비우기';
+
+  @override
+  String get trashNotEmptied => '동기화 중에 페이지를 나가서 휴지통을 비우지 않았습니다.';
+
+  @override
+  String get trashAccountChanged => '동기화 중에 계정이 바뀌어서 휴지통을 비우지 않았습니다.';
+
+  @override
   String get resetSaving => '먼저 모든 항목을 클라우드에 저장하는 중...';
 
   @override
@@ -11573,6 +11585,65 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => '클라우드 동기화가 켜져 있어 다른 기기도 함께 되돌아갑니다. 그 이후에 추가한 항목은 삭제되지 않으며 다음 동기화 때 다시 나타납니다. 아직 여기에 없는 다른 기기의 최신 변경 사항은 유지됩니다.';
+
+  @override
+  String get safetyCopyUseSyncTrash => '클라우드 동기화가 켜져 있어 다른 기기도 함께 되돌아가고, 추가한 항목은 다른 기기에서도 휴지통으로 이동합니다. 그 이후에 추가한 쇼핑 목록, 계획한 식사, 태그는 삭제되지 않으며 다음 동기화 때 다시 나타납니다. 아직 여기에 없는 다른 기기의 최신 변경 사항은 유지됩니다.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '요리책 $count개',
+    );
+    return '그 이후에 추가한 항목: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '레시피 $count개',
+    );
+    return '그 이후에 추가한 항목: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '요리책 $cookbooks개',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '레시피 $recipes개',
+    );
+    return '그 이후에 추가한 항목: $_temp0와 $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return '휴지통으로 이동';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => '휴지통에 30일 동안 보관되며 그곳에서 복원할 수 있습니다.';
+
+  @override
+  String get safetyCopyAddedLeft => '이동하지 않으면 추가한 항목은 현재 상태의 사본에만 남습니다.';
+
+  @override
+  String get safetyCopyUsedTrash => '완료했습니다. 레시피가 돌아왔습니다. 그 이후에 추가한 항목은 휴지통에 있습니다.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => '레시피는 돌아왔지만, 그 이후에 추가한 항목을 휴지통으로 옮기지 못했습니다.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      '그사이에 추가된 항목이 바뀌었습니다. 아직 아무것도 실행되지 않았습니다.';
 
   @override
   String get accountSwitchOtherTitle => '누구의 데이터인가요?';

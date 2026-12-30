@@ -11970,6 +11970,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Não foi possível sincronizar seus dispositivos. Se você alterou uma dessas receitas em outro dispositivo, essa alteração também será excluída.';
+
+  @override
+  String get trashEmptyAnyway => 'Esvaziar mesmo assim';
+
+  @override
+  String get trashNotEmptied => 'A lixeira não foi esvaziada porque você saiu da página durante a sincronização.';
+
+  @override
+  String get trashAccountChanged =>
+      'A lixeira não foi esvaziada porque a conta mudou durante a sincronização.';
+
+  @override
   String get resetSaving => 'Salvando tudo na nuvem primeiro...';
 
   @override
@@ -12016,6 +12029,69 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'A sincronização na nuvem está ativada, então seus outros aparelhos também voltam atrás. O que você adicionou desde então não é apagado e volta na próxima sincronização. Mudanças mais recentes de outro aparelho que ainda não estão aqui são mantidas.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'A sincronização na nuvem está ativada, então seus outros aparelhos também voltam atrás e o que foi adicionado vai para a lixeira neles também. Listas de compras, refeições planejadas e tags adicionadas desde então não são apagadas e voltam na próxima sincronização. Mudanças mais recentes de outro aparelho que ainda não estão aqui são mantidas.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livros de receitas',
+      one: '1 livro de receitas',
+    );
+    return 'Adicionado desde então: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count receitas',
+      one: '1 receita',
+    );
+    return 'Adicionado desde então: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks livros de receitas',
+      one: '1 livro de receitas',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes receitas',
+      one: '1 receita',
+    );
+    return 'Adicionado desde então: $_temp0 e $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'Mover para a lixeira';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'A lixeira guarda tudo por 30 dias, e você pode restaurar de lá.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Caso contrário, o que foi adicionado ficará só na cópia de como suas receitas estão agora.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Pronto. Suas receitas voltaram. O que foi adicionado desde então está na lixeira.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Suas receitas voltaram, mas não foi possível mover para a lixeira o que foi adicionado desde então.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'O que foi adicionado mudou nesse meio-tempo. Nada foi feito ainda.';
 
   @override
   String get accountSwitchOtherTitle => 'De quem são estas coisas?';

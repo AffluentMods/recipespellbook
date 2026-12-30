@@ -11502,6 +11502,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'デバイスを同期できませんでした。別のデバイスでこれらのレシピを変更していた場合、その変更も削除されます。';
+
+  @override
+  String get trashEmptyAnyway => 'それでも空にする';
+
+  @override
+  String get trashNotEmptied => '同期中にページを離れたため、ゴミ箱は空になっていません。';
+
+  @override
+  String get trashAccountChanged => '同期中にアカウントが変わったため、ゴミ箱は空になっていません。';
+
+  @override
   String get resetSaving => '先にすべてをクラウドに保存しています...';
 
   @override
@@ -11545,6 +11557,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'クラウド同期がオンのため、他の端末も元に戻ります。その後に追加したものは削除されず、次の同期で戻ってきます。まだこの端末に届いていない、他の端末での新しい変更は残ります。';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'クラウド同期がオンのため、他の端末も元に戻り、追加したものは他の端末でもゴミ箱に入ります。その後に追加した買い物リスト、予定した食事、タグは削除されず、次の同期で戻ってきます。まだこの端末に届いていない、他の端末での新しい変更は残ります。';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'レシピ本$count冊',
+    );
+    return 'その後に追加したもの：$_temp0。';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'レシピ$count件',
+    );
+    return 'その後に追加したもの：$_temp0。';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: 'レシピ本$cookbooks冊',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: 'レシピ$recipes件',
+    );
+    return 'その後に追加したもの：$_temp0と$_temp1。';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'ゴミ箱に移動する';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'ゴミ箱の中身は30日間残り、そこから復元できます。';
+
+  @override
+  String get safetyCopyAddedLeft => '移動しない場合、追加したものは今の状態のコピーにだけ残ります。';
+
+  @override
+  String get safetyCopyUsedTrash => '完了しました。レシピが戻りました。その後に追加したものはゴミ箱にあります。';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'レシピは戻りましたが、その後に追加したものをゴミ箱に移動できませんでした。';
+
+  @override
+  String get safetyCopyAddedChanged => 'その間に、追加されたものが変わりました。まだ何も実行されていません。';
 
   @override
   String get accountSwitchOtherTitle => 'これは誰のデータですか？';

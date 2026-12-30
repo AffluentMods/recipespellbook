@@ -2296,11 +2296,6 @@ class SyncService {
         n++;
         continue;
       }
-      // In the trash on another device: into the trash here too, with what is
-      // in it. Its recipes that arrive with it carry their own date.
-      if (deletedAt != null && here[id] != null && here[id]!.deletedAt == null) {
-        await db.cookbookDao.trashCookbook(id, at: deletedAt, edited: false);
-      }
       final name = (d['name'] as String?)?.trim();
       if (name == null || name.isEmpty) continue;
       // Cookbooks arriving via a share are stamped with the owner's user id so
@@ -2317,6 +2312,10 @@ class SyncService {
           imageServerPath: Value(cover.server),
           createdAt: Value(_parseDate(d['createdAt'])),
           updatedAt: Value(ctx.localizeNullable(_parseDateNullable(d['updatedAt']))),
+          // In the trash on another device: here too, but not the recipes in it.
+          // They come as rows of their own, except one that was edited here
+          // since or never known there. The cloud has that as live, and this
+          // device would delete it everywhere on emptying its trash.
           deletedAt: Value(deletedAt),
           sharedOwnerId: owner != null ? Value(owner) : const Value.absent(),
         ),

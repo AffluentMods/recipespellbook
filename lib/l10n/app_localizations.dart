@@ -19651,6 +19651,30 @@ abstract class AppLocalizations {
   /// **'Delete \"{name}\" and all recipes in it for good? This cannot be undone.'**
   String trashCookbookDelete(String name);
 
+  /// Question when the sync before emptying the trash did not work; the button is trashEmptyAnyway
+  ///
+  /// In en, this message translates to:
+  /// **'Your devices could not sync. If you changed one of these recipes on another device, that change will be deleted too.'**
+  String get trashSyncFailed;
+
+  /// Button of trashSyncFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Empty anyway'**
+  String get trashEmptyAnyway;
+
+  /// Message when the user leaves the trash page while it syncs before emptying
+  ///
+  /// In en, this message translates to:
+  /// **'The trash was not emptied, because you left the page during the sync.'**
+  String get trashNotEmptied;
+
+  /// Message when another account signed in, or the user signed out, during the sync before emptying the trash
+  ///
+  /// In en, this message translates to:
+  /// **'The trash was not emptied, because the account changed during the sync.'**
+  String get trashAccountChanged;
+
   /// Shown while the app syncs before it deletes the data on this device
   ///
   /// In en, this message translates to:
@@ -19698,6 +19722,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cloud Sync is on, so your other devices go back too. What you added since then is not deleted and comes back with the next sync. Newer changes from another device that are not here yet are kept.'**
   String get safetyCopyUseSync;
+
+  /// In the place of safetyCopyUseSync when safetyCopyMoveAdded is ticked. The last sentence is the same
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync is on, so your other devices go back too, and what was added goes to the trash there as well. Shopping lists, planned meals and tags added since then are not deleted and come back with the next sync. Newer changes from another device that are not here yet are kept.'**
+  String get safetyCopyUseSyncTrash;
+
+  /// In the question before going back to a safety copy: what is newer than the copy
+  ///
+  /// In en, this message translates to:
+  /// **'Added since then: {count, plural, =1{1 cookbook} other{{count} cookbooks}}.'**
+  String safetyCopyAddedCookbooks(int count);
+
+  /// Like safetyCopyAddedCookbooks, when only recipes were added
+  ///
+  /// In en, this message translates to:
+  /// **'Added since then: {count, plural, =1{1 recipe} other{{count} recipes}}.'**
+  String safetyCopyAddedRecipes(int count);
+
+  /// Like safetyCopyAddedCookbooks. The recipes in the added cookbooks are counted too
+  ///
+  /// In en, this message translates to:
+  /// **'Added since then: {cookbooks, plural, =1{1 cookbook} other{{cookbooks} cookbooks}} and {recipes, plural, =1{1 recipe} other{{recipes} recipes}}.'**
+  String safetyCopyAddedBoth(int cookbooks, int recipes);
+
+  /// Checkbox below safetyCopyAddedBoth. count is how many things were added; leave it out where the sentence works without
+  ///
+  /// In en, this message translates to:
+  /// **'Move {count, plural, =1{it} other{them}} to the trash'**
+  String safetyCopyMoveAdded(int count);
+
+  /// Small line of the checkbox safetyCopyMoveAdded
+  ///
+  /// In en, this message translates to:
+  /// **'The trash keeps things for 30 days, and you can restore them from there.'**
+  String get safetyCopyMoveAddedDetail;
+
+  /// Without Cloud Sync, while safetyCopyMoveAdded is not ticked: what becomes of the things added since
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise, what was added is only in the copy of how your recipes are now.'**
+  String get safetyCopyAddedLeft;
+
+  /// In the place of safetyCopyUsed when safetyCopyMoveAdded was ticked
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Your recipes are back. The ones added since are in the trash.'**
+  String get safetyCopyUsedTrash;
+
+  /// In the place of safetyCopyUsedTrash when the library is back, but moving what was added since to the trash failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your recipes are back, but what was added since could not be moved to the trash.'**
+  String get safetyCopyAddedNotTrashed;
+
+  /// First line of the question before going back to a safety copy when it is shown again, because the added cookbooks and recipes were no longer those it showed
+  ///
+  /// In en, this message translates to:
+  /// **'What was added has changed in the meantime. Nothing has been done yet.'**
+  String get safetyCopyAddedChanged;
 
   /// Title of the question when another account signs in and there are no recipes here, but other things
   ///

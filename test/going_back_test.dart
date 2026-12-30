@@ -113,7 +113,7 @@ void main() {
   Future<void> sync() => server.run(syncOk);
   Future<void> goBack() async {
     final copy = (await SafetyCopies.list()).lastWhere((c) => c.reason == SafetyReason.restore);
-    expect(await container.read(libraryProvider).goBackTo(copy), isTrue);
+    expect(await container.read(libraryProvider).goBackTo(copy), WentBack.yes);
   }
 
   /// A synced library, a copy of it, then changes that are synced too.

@@ -12337,6 +12337,19 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Nie udało się zsynchronizować Twoich urządzeń. Jeśli któryś z tych przepisów został zmieniony na innym urządzeniu, ta zmiana też zostanie usunięta.';
+
+  @override
+  String get trashEmptyAnyway => 'Opróżnij mimo to';
+
+  @override
+  String get trashNotEmptied => 'Kosz nie został opróżniony, ponieważ strona została zamknięta podczas synchronizacji.';
+
+  @override
+  String get trashAccountChanged =>
+      'Kosz nie został opróżniony, ponieważ podczas synchronizacji zmieniło się konto.';
+
+  @override
   String get resetSaving => 'Najpierw zapisuję wszystko w chmurze...';
 
   @override
@@ -12383,6 +12396,77 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'Synchronizacja z chmurą jest włączona, więc inne urządzenia też wrócą do tego stanu. To, co dodano od tego czasu, nie zostanie usunięte i wróci przy następnej synchronizacji. Nowsze zmiany z innego urządzenia, których tu jeszcze nie ma, zostaną zachowane.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'Synchronizacja z chmurą jest włączona, więc inne urządzenia też wrócą do tego stanu, a to, co dodano, także tam trafi do kosza. Listy zakupów, zaplanowane posiłki i tagi dodane od tego czasu nie zostaną usunięte i wrócą przy następnej synchronizacji. Nowsze zmiany z innego urządzenia, których tu jeszcze nie ma, zostaną zachowane.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count książki kucharskiej',
+      many: '$count książek kucharskich',
+      few: '$count książki kucharskie',
+      one: '$count książkę kucharską',
+    );
+    return 'Dodano od tego czasu: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count przepisu',
+      many: '$count przepisów',
+      few: '$count przepisy',
+      one: '$count przepis',
+    );
+    return 'Dodano od tego czasu: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks książki kucharskiej',
+      many: '$cookbooks książek kucharskich',
+      few: '$cookbooks książki kucharskie',
+      one: '$cookbooks książkę kucharską',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes przepisu',
+      many: '$recipes przepisów',
+      few: '$recipes przepisy',
+      one: '$recipes przepis',
+    );
+    return 'Dodano od tego czasu: $_temp0 i $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'Przenieś do kosza';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'Kosz przechowuje wszystko przez 30 dni i można to stamtąd przywrócić.';
+
+  @override
+  String get safetyCopyAddedLeft => 'W przeciwnym razie to, co dodano, będzie tylko w kopii obecnego stanu.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Gotowe. Twoje przepisy wróciły. To, co dodano od tego czasu, jest w koszu.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Twoje przepisy wróciły, ale tego, co dodano od tego czasu, nie udało się przenieść do kosza.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'W międzyczasie zmieniło się to, co dodano. Nic jeszcze nie zostało zrobione.';
 
   @override
   String get accountSwitchOtherTitle => 'Czyje to rzeczy?';

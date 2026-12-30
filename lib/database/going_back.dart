@@ -1,10 +1,15 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../models/user_doc_items.dart';
+import 'connection.dart' as connection;
 import 'database.dart';
 import 'sync_journal.dart';
+
+/// The ids of cookbooks and recipes that were added since a safety copy.
+typedef Added = ({Set<String> cookbooks, Set<String> recipes});
 
 /// Makes going back to a safety copy hold with Cloud Sync.
 ///
@@ -16,7 +21,11 @@ import 'sync_journal.dart';
 /// that wins and is not lost.
 ///
 /// What was added since the copy is not deleted anywhere: with Cloud Sync on
-/// it comes back. Cookbooks and lists of others stay as they are there.
+/// it comes back. Who does not want that has the cookbooks and recipes among
+/// it put in the trash instead (removeAdded), on every device and for as long
+/// as anything stays there. Lists, planned meals, tags and the like have no
+/// trash and come back either way. Cookbooks and lists of others stay as they
+/// are there.
 abstract final class GoingBack {
   /// Later than the version that is replaced, whose date can be some seconds
   /// off after a pull (see SyncService), and by more than the two seconds the
@@ -29,17 +38,42 @@ abstract final class GoingBack {
     'image_path', 'image_server_path',
   };
 
+  /// The cookbooks and recipes of the user's own that [db] has, outside the
+  /// trash, and the database file [copy] does not know: what can go to the
+  /// trash. Changes nothing. Null when the copy cannot be read.
+  static Future<Added?> addedSince(AppDatabase db, String copy) async {
+    try {
+      // Only the ids: the copy can be of an older version of the app.
+      final ids = await connection.readTexts(copy, const [
+        'SELECT json_group_array(id) FROM cookbooks',
+        'SELECT json_group_array(id) FROM recipes',
+      ]);
+      if (ids.length != 2) return null;
+      final [cookbooks, recipes] = [for (final list in ids) (jsonDecode(list) as List).cast<String>()];
+      final added = await _added(db, 'main', cookbooks, recipes, live: true);
+      return (cookbooks: added.cookbooks.toSet(), recipes: added.recipes.toSet());
+    } catch (e) {
+      debugPrint('[GoingBack] Could not compare with a safety copy: $e');
+      return null;
+    }
+  }
+
   /// [db] has just been put back. [before] is the copy of how it was until
   /// then, [syncedUntil] when that was last synced (null for never).
+  /// [toTrash]: the ones added since that the user was shown ([addedSince])
+  /// and wants in the trash. Anything else that was added comes back.
   static Future<void> settle(
     AppDatabase db,
     String before, {
     DateTime? syncedUntil,
     Set<String> sharedLists = const {},
+    Added? toTrash,
   }) async {
     await db.customStatement('ATTACH DATABASE ? AS before', [before]);
     try {
       await db.transaction(() async {
+        // First, so that below they are rows that are different now.
+        if (toTrash != null) await _trashAdded(db, toTrash);
         final dates = {
           for (final entity in SyncJournal.tables.keys)
             entity: await _dates(db, entity, syncedUntil, sharedLists),
@@ -63,6 +97,110 @@ abstract final class GoingBack {
       await db.customStatement('DETACH DATABASE before');
     }
     db.markTablesUpdated(db.allTables);
+  }
+
+  /// The sync gives a row another id when another account has one with the
+  /// same (SyncService, re-keying), as every install starts with the same
+  /// cookbook. It is still the same row.
+  static final _rekeyed = RegExp(r'(~[0-9a-f]{10})+$');
+  static String _firstId(String id) => id.replaceFirst(_rekeyed, '');
+
+  /// The user's own cookbooks and recipes in the database [schema] that are
+  /// not among [cookbooks] and [recipes]; with [live] only those outside the
+  /// trash.
+  static Future<({List<String> cookbooks, List<String> recipes})> _added(
+      AppDatabase db, String schema, Iterable<String> cookbooks, Iterable<String> recipes,
+      {bool live = false}) async {
+    Future<List<String>> without(Iterable<String> known, String query) async {
+      final then = {for (final id in known) _firstId(id)};
+      return [
+        for (final row in await db.customSelect(query).get())
+          if (!then.contains(_firstId(row.read<String>('id')))) row.read<String>('id'),
+      ];
+    }
+
+    const mine = 'c.shared_owner_id IS NULL '
+        'AND c.id NOT IN (SELECT id FROM main.cookbooks WHERE shared_owner_id IS NOT NULL)';
+    return (
+      cookbooks: await without(cookbooks,
+          "SELECT c.id FROM $schema.cookbooks c WHERE $mine${live ? ' AND c.deleted_at IS NULL' : ''}"),
+      recipes: await without(recipes,
+          'SELECT r.id FROM $schema.recipes r JOIN $schema.cookbooks c ON c.id = r.cookbook_id '
+          "WHERE $mine${live ? ' AND r.deleted_at IS NULL' : ''}"),
+    );
+  }
+
+  /// Puts what was added since in the trash of the library that is back, whole,
+  /// so that it can be restored from there. All of it at one moment, which is
+  /// how a cookbook finds its recipes again (CookbookDao.restoreCookbook).
+  /// What was in the trash already keeps its own date, and what is not in
+  /// [confirmed] is left out: nobody was asked about it. The own categories and
+  /// courses of a cookbook have no trash: they are there while it is, and lists
+  /// leave them out while it is in the trash. The rows come with the
+  /// dates they had; [_dates] then finds them different and moves them on.
+  static Future<void> _trashAdded(AppDatabase db, Added confirmed) async {
+    Future<List<String>> texts(String query, [List<String>? among]) async => [
+          for (final row in await db.customSelect(query, variables: [
+            if (among != null) Variable.withString(jsonEncode(among)),
+          ]).get())
+            row.read<String>('id'),
+        ];
+    final cookbooksHere = await texts('SELECT id FROM main.cookbooks');
+    final recipesHere = await texts('SELECT id FROM main.recipes');
+    final added = await _added(db, 'before', cookbooksHere, recipesHere);
+    final live = await _added(db, 'before', cookbooksHere, recipesHere, live: true);
+    final unseenCookbooks = live.cookbooks.toSet().difference(confirmed.cookbooks);
+    final unseenRecipes = live.recipes.toSet().difference(confirmed.recipes);
+    final cookbooks = [for (final id in added.cookbooks) if (!unseenCookbooks.contains(id)) id];
+
+    // Cookbooks that are here under the id they had before the sync gave them
+    // another: the recipes added to one go there.
+    final byFirst = {for (final id in cookbooksHere) _firstId(id): id};
+    final moved = {
+      for (final id in await texts('SELECT id FROM before.cookbooks'))
+        if (!cookbooksHere.contains(id))
+          if (byFirst[_firstId(id)] case final here?) id: here,
+    };
+    // Not those in a cookbook that is left out.
+    final inside = (await texts('SELECT id FROM before.recipes WHERE cookbook_id IN (SELECT value FROM json_each(?))',
+            [...cookbooksHere, ...cookbooks, ...moved.keys]))
+        .toSet();
+    final recipes = [
+      for (final id in added.recipes)
+        if (inside.contains(id) && !unseenRecipes.contains(id)) id,
+    ];
+    final tags = await texts(
+        'SELECT DISTINCT tag_id AS id FROM before.recipe_tags WHERE recipe_id IN (SELECT value FROM json_each(?))',
+        recipes);
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    for (final (table, key, ids) in [
+      ('cookbooks', 'id', cookbooks),
+      ('custom_categories', 'cookbook_id', cookbooks),
+      ('custom_courses', 'cookbook_id', cookbooks),
+      ('recipes', 'id', recipes),
+      ('ingredients', 'recipe_id', recipes),
+      ('steps', 'recipe_id', recipes),
+      ('tags', 'id', tags),
+      ('recipe_tags', 'recipe_id', recipes),
+      ('recipe_links', 'source_recipe_id', recipes),
+    ]) {
+      // By name: a database that was upgraded has them in another order.
+      final columns = [for (final c in db.allTables.firstWhere((t) => t.actualTableName == table).$columns) c.name];
+      final trashed = table == 'cookbooks' || table == 'recipes';
+      final values = [
+        for (final c in columns)
+          if (trashed && c == 'deleted_at')
+            'COALESCE(deleted_at, $now)'
+          else if (table == 'recipes' && c == 'cookbook_id')
+            'COALESCE((SELECT j.value FROM json_each(?) j WHERE j.key = cookbook_id), cookbook_id)'
+          else
+            c,
+      ];
+      await db.customStatement(
+          'INSERT OR IGNORE INTO main.$table (${columns.join(', ')}) SELECT ${values.join(', ')} '
+          'FROM before.$table WHERE $key IN (SELECT value FROM json_each(?))',
+          [if (table == 'recipes') jsonEncode(moved), jsonEncode(ids)]);
+    }
   }
 
   /// Whether two rows have the same photo: the file, or its place in the
