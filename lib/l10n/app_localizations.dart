@@ -9526,7 +9526,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGuideAiStep1Desc.
   ///
   /// In en, this message translates to:
-  /// **'Tap + to add a recipe, then choose \"AI (ChatGPT, Claude, etc.)\".'**
+  /// **'Tap + to add a recipe, choose \"Import with AI\", then open \"Use your own AI\".'**
   String get importGuideAiStep1Desc;
 
   /// No description provided for @importGuideAiStep2Title.
@@ -14059,12 +14059,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load this recipe.'**
   String get enhanceLoadFailed;
 
-  /// No description provided for @enhanceIntroTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clean up this recipe with any AI'**
-  String get enhanceIntroTitle;
-
   /// No description provided for @enhanceIntroBody.
   ///
   /// In en, this message translates to:
@@ -14184,6 +14178,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get enhanceRemoved;
+
+  /// The AI gave the recipe back as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed'**
+  String get enhanceNoChanges;
+
+  /// Short label in the list of what the AI changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps reordered'**
+  String get enhanceStepsReordered;
+
+  /// How many ingredients have another name, amount, unit or note.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients changed: {count}'**
+  String enhanceIngredientsChanged(int count);
+
+  /// How many steps say it in other words.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps reworded: {count}'**
+  String enhanceStepsReworded(int count);
+
+  /// How many steps have another time.
+  ///
+  /// In en, this message translates to:
+  /// **'Step times changed: {count}'**
+  String enhanceStepTimesChanged(int count);
+
+  /// A field with a longer text that the AI changed, for example "Changed: Notes".
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {field}'**
+  String enhanceFieldChanged(String field);
+
+  /// An ingredient that links to another recipe has a new name.
+  ///
+  /// In en, this message translates to:
+  /// **'The link to \"{recipe}\" is now on \"{ingredient}\".'**
+  String enhanceLinkMoved(String recipe, String ingredient);
+
+  /// An ingredient that linked to another recipe is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'The link to \"{recipe}\" will be removed: no ingredient fits it any more.'**
+  String enhanceLinkLost(String recipe);
+
+  /// Shown above the button that accepts the changes, after the recipe was changed elsewhere (a sync, another window).
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe was changed in the meantime, so nothing was saved yet. The changes shown are now against the newest version. Accept them only if they should replace it.'**
+  String get enhanceRecipeChanged;
+
+  /// Shown instead of the changes when the recipe was deleted elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe was deleted in the meantime, so nothing was saved.'**
+  String get enhanceRecipeDeleted;
 
   /// No description provided for @aiRecipesFound.
   ///
@@ -20004,6 +20058,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brightness'**
   String get colorShade;
+
+  /// Shown over the box to paste a recipe in, after a site refused the app
+  ///
+  /// In en, this message translates to:
+  /// **'This site blocks automatic recipe imports. Copy the recipe text from the page and paste it here instead.'**
+  String get importBlockedPasteHere;
+
+  /// Button, and the row on the Add a recipe sheet: read a recipe with the built-in AI
+  ///
+  /// In en, this message translates to:
+  /// **'Import with AI'**
+  String get aiImportAction;
+
+  /// Under aiImportAction on the Add a recipe sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Turns any recipe text into a recipe'**
+  String get aiImportTileSub;
+
+  /// Explains the box where the text for the built-in AI goes
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the text of a recipe, however messy. The AI sorts it into ingredients and steps.'**
+  String get aiImportIntro;
+
+  /// Heading of the page that improves a saved recipe with the built-in AI
+  ///
+  /// In en, this message translates to:
+  /// **'Fix or improve this recipe'**
+  String get aiFixTitle;
+
+  /// Button that has the built-in AI improve the recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Fix with AI'**
+  String get aiFixAction;
+
+  /// Label of the optional box that says what the AI should change
+  ///
+  /// In en, this message translates to:
+  /// **'What should change? (optional)'**
+  String get aiFixLabel;
+
+  /// Hint in the box labelled aiFixLabel
+  ///
+  /// In en, this message translates to:
+  /// **'For example: use grams, or make it for 2'**
+  String get aiFixExample;
+
+  /// Heading of the part that opens to use ChatGPT, Claude or another AI by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own AI'**
+  String get aiOwnTitle;
+
+  /// Under aiOwnTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a prompt into ChatGPT, Claude or another AI, then paste its answer here'**
+  String get aiOwnSubtitle;
+
+  /// How often a free account may still use the built-in AI
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 free try left} other{{count} free tries left}}'**
+  String aiTriesLeft(int count);
+
+  /// Shown to someone who is signed out, and on the sign-in sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use the built-in AI. The first tries are free.'**
+  String get aiSignInFirst;
+
+  /// Shown over the Upgrade button once the free tries are used up
+  ///
+  /// In en, this message translates to:
+  /// **'To continue using this feature, please upgrade.'**
+  String get aiUpgradeToContinue;
+
+  /// While the built-in AI reads or improves a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is working on it. This can take a minute.'**
+  String get aiWorking;
+
+  /// Title of the question asked once before text is sent to the built-in AI
+  ///
+  /// In en, this message translates to:
+  /// **'Send this text to the AI?'**
+  String get aiConsentTitle;
+
+  /// Text of the question asked once before text is sent to the built-in AI. Anthropic is a company name
+  ///
+  /// In en, this message translates to:
+  /// **'The recipe text goes through our server to Anthropic, the company whose AI reads it. Your name and email are not sent, and we do not keep the text. You are asked this only once.'**
+  String get aiConsentBody;
+
+  /// Button that agrees to aiConsentBody
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get aiConsentAgree;
+
+  /// The built-in AI found no recipe in the text
+  ///
+  /// In en, this message translates to:
+  /// **'The AI found no recipe in that text. Make sure the ingredients or the steps are in it.'**
+  String get aiErrNoRecipe;
+
+  /// The built-in AI would not work on the text
+  ///
+  /// In en, this message translates to:
+  /// **'The AI could not work with this text.'**
+  String get aiErrRefused;
+
+  /// The text is longer than the built-in AI takes
+  ///
+  /// In en, this message translates to:
+  /// **'That is too much text for the AI at once. Try it with less.'**
+  String get aiErrTooLarge;
+
+  /// The built-in AI did not finish in time
+  ///
+  /// In en, this message translates to:
+  /// **'The AI took too long. Try again, or with less text.'**
+  String get aiErrTooLong;
+
+  /// The built-in AI failed this time
+  ///
+  /// In en, this message translates to:
+  /// **'The AI could not do it this time. Try again in a moment.'**
+  String get aiErrBusy;
+
+  /// The built-in AI is switched off. The part called aiOwnTitle is below this message
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in AI is not available right now. You can still use your own AI below.'**
+  String get aiErrUnavailable;
+
+  /// Too many uses of the built-in AI in a short time
+  ///
+  /// In en, this message translates to:
+  /// **'You have used the AI a lot in a short time. Try again later.'**
+  String get aiErrRateLimited;
+
+  /// No connection to the server
+  ///
+  /// In en, this message translates to:
+  /// **'The AI needs the internet. Check your connection and try again.'**
+  String get aiErrOffline;
+
+  /// Line in the list of what Premium includes
+  ///
+  /// In en, this message translates to:
+  /// **'Import and fix recipes with the built-in AI'**
+  String get paywallFeatureAi;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

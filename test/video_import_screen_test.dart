@@ -108,6 +108,10 @@ void main() {
     expect(screen.sourceText, contains('The crispiest smashed potatoes you will ever make'));
     expect(screen.sourceUrl, 'https://www.tiktok.com/@spudlife/video/7309876543210987654');
     expect(screen.photoUrl, startsWith('https://p16-sign-va.tiktokcdn.com/'));
+    // The built-in AI has the text in its box.
+    expect(tester.widget<TextField>(find.descendant(of: find.byType(AiImportScreen), matching: find.byType(TextField))).controller!.text, screen.sourceText);
+    await tester.tap(find.text(en.aiOwnTitle));
+    await settle(tester);
     expect(find.text(en.aiVideoTextIncluded), findsOneWidget);
 
     // The prompt that is copied carries the caption along.
@@ -117,6 +121,8 @@ void main() {
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.ensureVisible(find.byIcon(Icons.copy));
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.copy));
     await tester.pump();
     expect(copied, contains('HERE IS THE TEXT OF THE VIDEO:'));

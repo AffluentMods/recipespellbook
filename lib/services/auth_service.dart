@@ -648,9 +648,10 @@ class AuthService {
   /// Make an authenticated GET request to the main API.
   Future<http.Response> get(String path, {Duration? timeout}) => _authRequest('GET', path, timeout: timeout);
 
-  /// Make an authenticated POST request to the main API.
-  Future<http.Response> post(String path, Map<String, dynamic> body, {Duration? timeout}) =>
-      _authRequest('POST', path, body: body, timeout: timeout);
+  /// Make an authenticated POST request to the main API. Closing [client]
+  /// drops the request.
+  Future<http.Response> post(String path, Map<String, dynamic> body, {Duration? timeout, http.Client? client}) =>
+      _authRequest('POST', path, body: body, timeout: timeout, client: client);
 
   /// Make an authenticated PUT request to the main API.
   Future<http.Response> put(String path, Map<String, dynamic> body, {Duration? timeout}) =>
@@ -765,9 +766,10 @@ class AuthService {
   }
 
   /// Make an authenticated HTTP request.
-  Future<http.Response> _authRequest(String method, String path, {Map<String, dynamic>? body, Duration? timeout}) async {
+  Future<http.Response> _authRequest(String method, String path,
+      {Map<String, dynamic>? body, Duration? timeout, http.Client? client}) async {
     final jwt = _currentJwt;
-    final response = await _send(method, path, body: body, timeout: timeout);
+    final response = await _send(method, path, body: body, timeout: timeout, client: client);
     if (response.statusCode == 401 && jwt != null && jwt == _currentJwt && response.body.trimLeft().startsWith('{')) {
       unawaited(_confirmRejected(jwt));
     }
@@ -779,6 +781,7 @@ class AuthService {
       String path, {
         Map<String, dynamic>? body,
         Duration? timeout,
+        http.Client? client,
       }) async {
     final uri = Uri.parse('$_apiBaseUrl$path');
     final headers = <String, String>{
@@ -791,7 +794,7 @@ class AuthService {
       case 'GET':
         return http.get(uri, headers: headers).timeout(t);
       case 'POST':
-        return http.post(uri, headers: headers, body: body != null ? jsonEncode(body) : null)
+        return (client?.post ?? http.post)(uri, headers: headers, body: body != null ? jsonEncode(body) : null)
             .timeout(t);
       case 'PUT':
         return http.put(uri, headers: headers, body: body != null ? jsonEncode(body) : null)

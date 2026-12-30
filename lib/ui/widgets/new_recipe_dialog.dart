@@ -30,6 +30,7 @@ import '../../services/shared_import.dart';
 import '../../services/video_recipe_import.dart';
 import '../screens/book_scan/book_scan_entry.dart';
 import '../screens/import/ai_import_screen.dart';
+import '../screens/import/choose_import_cookbook.dart';
 import '../screens/import/import_guides_screen.dart';
 import '../screens/import/import_preview_screen.dart';
 import '../screens/import/video_import_ui.dart';
@@ -57,12 +58,15 @@ Future<void> showNewRecipeDialog(BuildContext context, String cookbookId) =>
 /// [shared] is what another app shared to this one: it is imported straight
 /// away, the way it would be if it were pasted or picked here.
 /// [pickFile] opens the file picker straight away.
+/// [askCookbook] asks which cookbook a recipe goes to once there is one,
+/// instead of putting it into [cookbookId].
 Future<void> showImportDialog(
   BuildContext context,
   String cookbookId, {
   bool autoScanBarcode = false,
   bool pickFile = false,
   SharedImport? shared,
+  bool askCookbook = false,
 }) {
   return Responsive.showAdaptiveSheet(
     context,
@@ -71,6 +75,7 @@ Future<void> showImportDialog(
       autoScanBarcode: autoScanBarcode,
       pickFile: pickFile,
       shared: shared,
+      askCookbook: askCookbook,
     ),
   );
 }
@@ -158,11 +163,13 @@ class _ImportRecipeSheet extends ConsumerStatefulWidget {
   final bool autoScanBarcode;
   final bool pickFile;
   final SharedImport? shared;
+  final bool askCookbook;
   const _ImportRecipeSheet({
     required this.cookbookId,
     this.autoScanBarcode = false,
     this.pickFile = false,
     this.shared,
+    this.askCookbook = false,
   });
 
   @override
@@ -270,6 +277,28 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     AppSnackbar.success(context, message);
   }
 
+  /// Whether this sheet is still the page on top. Closing it when it was
+  /// swiped away would close the page under it instead (a blank screen on
+  /// phones).
+  bool get _onTop => mounted && ModalRoute.of(context)?.isCurrent == true;
+
+  /// The cookbook the recipe goes to, asked for now when it was left open.
+  /// Null when the user backs out: the sheet is then still there.
+  Future<String?> _targetCookbook() async {
+    if (!widget.askCookbook) return widget.cookbookId;
+    if (!_onTop) return null;
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final chosen = await chooseImportCookbook(context, ref.read, message: l10n.sharedChooseCookbookMessage);
+      if (chosen.none) _showError(l10n.clipNoCookbook);
+      return chosen.id;
+    } catch (e) {
+      debugPrint('[Import] Could not list the cookbooks: $e');
+      _showError(l10n.addRecipeLinkUnreadable);
+      return null;
+    }
+  }
+
   // ========== SHARED FROM ANOTHER APP ==========
   /// Imports what another app shared, with the same code as when it is
   /// pasted or picked here.
@@ -292,7 +321,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       final written = text.isEmpty ? const <ImportedRecipe>[] : RecipeImportEngine.parseTextMulti(text);
       if (written.any((r) => r.ingredients.isNotEmpty && r.instructions.isNotEmpty)) {
         if (written.length == 1) written.single.imagePath = photos.first;
-        _showImportPreview(written, sourceText: text);
+        await _showImportPreview(written, sourceText: text);
         return;
       }
       if (!supportsOcr) return _showError(AppLocalizations.of(context)!.importPhotoMobileOnly);
@@ -378,24 +407,29 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     var failure = l10n.importNoRecipeAtLink;
     final cancellation = _begin(l10n.importProgress);
     var recipes = const <ImportedRecipe>[];
+    var blocked = false;
     try {
       recipes = await RecipeImportEngine.parseAllFromUrl(url);
     } catch (e) {
+      blocked = e is WebImportException && e.problem == WebImportProblem.blocked;
       failure = friendlyImportError(e, l10n);
     }
     if (_stopped(cancellation)) return dropFolder();
     _hideLoading();
     if (recipes.any(hasRecipeContent)) {
       dropFolder();
-      _showImportPreview(recipes, sourceUrl: url);
+      await _showImportPreview(recipes, sourceUrl: url);
       return;
     }
     if (otherwise.any(hasRecipeContent)) {
-      if (!_showImportPreview(otherwise, sourceText: sourceText, temporaryFolder: temporaryFolder)) dropFolder();
-    } else {
-      dropFolder();
-      _showError(failure);
+      if (!await _showImportPreview(otherwise, sourceText: sourceText, temporaryFolder: temporaryFolder)) dropFolder();
+      return;
     }
+    dropFolder();
+    // The page opens in a browser, only not for the app: its text can come
+    // in by hand.
+    if (blocked && _onTop) return _importFromText(message: l10n.importBlockedPasteHere, sourceUrl: url);
+    _showError(failure);
   }
 
   /// Reads the recipe of a YouTube, TikTok or Instagram video from its
@@ -426,11 +460,11 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
 
     final recipe = result?.recipe;
     if (result != null && recipe != null && hasRecipeContent(recipe)) {
-      _showImportPreview([recipe], sourceUrl: result.video.link.url, videoTextSource: result.source);
+      await _showImportPreview([recipe], sourceUrl: result.video.link.url, videoTextSource: result.source);
       return;
     }
     if (otherwise.any(hasRecipeContent)) {
-      _showImportPreview(otherwise, sourceText: sourceText);
+      await _showImportPreview(otherwise, sourceText: sourceText);
       return;
     }
     if (result == null || !result.hasTextForAi) {
@@ -438,11 +472,25 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       return;
     }
     if (!await askForVideoAiImport(context) || !mounted) return;
-    // Only while this sheet is still on top, as for the preview.
-    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (!_onTop) return;
     final navigator = Navigator.of(context);
     navigator.pop();
-    navigator.push(videoAiImportRoute(result, widget.cookbookId));
+    navigator.push(videoAiImportRoute(result, widget.cookbookId, askCookbook: widget.askCookbook));
+  }
+
+  /// Leaves this sheet for the AI import, with [text] in its box.
+  void _openAiImport({String? text, String? sourceUrl}) {
+    if (!_onTop) return;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push(MaterialPageRoute(
+      builder: (_) => AiImportScreen(
+        cookbookId: widget.cookbookId,
+        askCookbook: widget.askCookbook,
+        sourceText: text,
+        sourceUrl: sourceUrl,
+      ),
+    ));
   }
 
   // A link ends where something comes that no address holds: a space, a
@@ -553,14 +601,14 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       }
       if (OwnExport.matches(decoded)) {
         _hideLoading();
-        _processOwnExportFormat(OwnExport.recipes(decoded as Map), nothingFound: noRecipe);
+        await _processOwnExportFormat(OwnExport.recipes(decoded as Map), nothingFound: noRecipe);
         return;
       }
 
       final recipes = RecipeImportEngine.parseFromFileBulk(body, 'pasted.json');
       _hideLoading();
       if (recipes.any(hasRecipeContent)) {
-        _showImportPreview(recipes, sourceText: body);
+        await _showImportPreview(recipes, sourceText: body);
         return;
       }
       _showError(noRecipe);
@@ -588,7 +636,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         _showError(l10n.addRecipeNoRecipeInText);
         return;
       }
-      _showImportPreview(recipes, sourceText: text);
+      await _showImportPreview(recipes, sourceText: text);
     } catch (e) {
       _hideLoading();
       _showError(friendlyImportError(e, l10n));
@@ -637,7 +685,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
           _showError(l10n.scanProductNoRecipe);
           break;
         }
-        _showImportPreview([recipe]);
+        await _showImportPreview([recipe]);
         break;
 
       case 'addToShopping':
@@ -915,7 +963,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       }
 
       _hideLoading();
-      handedOver = _showImportPreview(recipes, sourceText: withoutPageBreaks(text), temporaryFolder: workFolder);
+      handedOver = await _showImportPreview(recipes, sourceText: withoutPageBreaks(text), temporaryFolder: workFolder);
     } catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
@@ -1023,7 +1071,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       }
 
       _hideLoading();
-      _showImportPreview(recipes, sourceText: result.text);
+      await _showImportPreview(recipes, sourceText: result.text);
     } catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
@@ -1032,13 +1080,17 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   }
 
   // ========== TEXT IMPORT ==========
-  Future<void> _importFromText() async {
+  /// Asks for the text of a recipe. [message] says why, and [sourceUrl] is
+  /// the page the text is from, when a link could not be read.
+  Future<void> _importFromText({String? message, String? sourceUrl}) async {
     final l10n = AppLocalizations.of(context)!;
-    final text = await Responsive.showAdaptiveSheet<String>(
+    final pasted = await Responsive.showAdaptiveSheet<_PastedText>(
       context,
-      builder: (ctx) => const _TextInputSheet(),
+      builder: (ctx) => _TextInputSheet(message: message),
     );
-    if (text == null || text.isEmpty) return;
+    if (pasted == null || pasted.text.isEmpty || !mounted) return;
+    final text = pasted.text;
+    if (pasted.useAi) return _openAiImport(text: text, sourceUrl: sourceUrl);
 
     _showLoading(l10n.parsingRecipe);
     try {
@@ -1046,10 +1098,15 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       final recipes = RecipeImportEngine.parseTextMulti(text);
       _hideLoading();
       if (!recipes.any(hasRecipeContent)) {
-        _showError(l10n.importNoRecipeInText);
+        if (await askForAiImport(context, message: l10n.importNoRecipeInText)) {
+          _openAiImport(text: text, sourceUrl: sourceUrl);
+        }
         return;
       }
-      _showImportPreview(recipes, sourceText: text);
+      for (final recipe in recipes) {
+        recipe.sourceUrl ??= sourceUrl;
+      }
+      await _showImportPreview(recipes, sourceText: text, sourceUrl: sourceUrl);
     } catch (e) {
       _hideLoading();
       _showError(l10n.failedToImport(friendlyReason(l10n, e)));
@@ -1195,9 +1252,11 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     return photo ? _FileKind.photo : null;
   }
 
-  void _createManually() {
+  Future<void> _createManually() async {
+    final cookbookId = await _targetCookbook();
+    if (cookbookId == null || !_onTop) return;
     Navigator.of(context).pop();
-    context.push('/cookbook/${widget.cookbookId}/new-recipe');
+    context.push('/cookbook/$cookbookId/new-recipe');
   }
 
   /// Unified file import using FileImportDispatcher.
@@ -1228,7 +1287,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         if (_stopped(cancellation)) return;
         if (exported != null) {
           _hideLoading();
-          handedOver = _processOwnExportFormat(
+          handedOver = await _processOwnExportFormat(
             exported,
             nothingFound: l10n.importNoRecipeInFile,
             temporaryFolder: photoFolder,
@@ -1252,7 +1311,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         _showError(l10n.importNoRecipeInFile);
         return;
       }
-      handedOver = _showImportPreview(recipes, temporaryFolder: photoFolder, unreadable: skipped);
+      handedOver = await _showImportPreview(recipes, temporaryFolder: photoFolder, unreadable: skipped);
     } on FileImportException catch (e) {
       if (_stopped(cancellation)) return;
       _hideLoading();
@@ -1282,11 +1341,11 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
   /// a backup. Its [recipes] go through the preview like any others, into the
   /// cookbook that is open, and keep everything the file says about them.
   /// Returns whether the preview took [temporaryFolder] over.
-  bool _processOwnExportFormat(
+  Future<bool> _processOwnExportFormat(
     List<ImportedRecipe> recipes, {
     required String nothingFound,
     String? temporaryFolder,
-  }) {
+  }) async {
     if (!mounted) return false;
     if (!recipes.any(hasRecipeContent)) {
       _showError(nothingFound);
@@ -1301,18 +1360,17 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
 
   /// Opens the preview of [recipes]. False when it could not be shown, and
   /// [temporaryFolder] is then still the caller's to delete.
-  bool _showImportPreview(
+  Future<bool> _showImportPreview(
     List<ImportedRecipe> recipes, {
     String? sourceUrl,
     String? sourceText,
     VideoTextSource? videoTextSource,
     String? temporaryFolder,
     int unreadable = 0,
-  }) {
-    // Only while this sheet is still on top: if it was swiped away while the
-    // import finished, pop would close the page under it instead (a blank
-    // screen on phones).
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+  }) async {
+    if (!_onTop) return false;
+    final cookbookId = await _targetCookbook();
+    if (cookbookId == null || !_onTop) return false;
     // Navigate to the full import preview screen
     Navigator.of(context).pop(); // Close the new recipe dialog first
     Navigator.of(context).push(
@@ -1320,7 +1378,7 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
         fullscreenDialog: true,
         builder: (_) => ImportPreviewScreen(
           recipes: recipes,
-          cookbookId: widget.cookbookId,
+          cookbookId: cookbookId,
           sourceUrl: sourceUrl,
           sourceText: sourceText,
           videoTextSource: videoTextSource,
@@ -1438,12 +1496,14 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
                           icon: Icons.document_scanner_outlined,
                           title: l10n.bookScanTile,
                           subtitle: l10n.bookScanMoreSubtitle,
-                          onTap: () {
+                          onTap: () async {
+                            final cookbookId = await _targetCookbook();
+                            if (cookbookId == null || !_onTop || !context.mounted) return;
                             // The sheet closes first, so start from a context
                             // that outlives it.
                             final root = Navigator.of(context, rootNavigator: true).context;
                             Navigator.pop(context);
-                            startBookScan(root, cookbookId: widget.cookbookId);
+                            startBookScan(root, cookbookId: cookbookId);
                           },
                         ),
                       TouchRow(
@@ -1460,14 +1520,9 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
                       ),
                       TouchRow(
                         icon: Icons.auto_awesome_outlined,
-                        title: l10n.importGuideAiTitle,
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => AiImportScreen(cookbookId: widget.cookbookId)),
-                          );
-                        },
+                        title: l10n.aiImportAction,
+                        subtitle: l10n.aiImportTileSub,
+                        onTap: _openAiImport,
                       ),
                       if (supportsBarcodeScanner)
                         TouchRow(
@@ -1548,8 +1603,13 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
 
 // ============ TEXT INPUT SHEET ============
 
+/// What was pasted, and whether the AI is to read it.
+typedef _PastedText = ({String text, bool useAi});
+
 class _TextInputSheet extends StatefulWidget {
-  const _TextInputSheet();
+  /// Why the text is asked for, over the box.
+  final String? message;
+  const _TextInputSheet({this.message});
   @override
   State<_TextInputSheet> createState() => _TextInputSheetState();
 }
@@ -1562,7 +1622,12 @@ class _TextInputSheetState extends State<_TextInputSheet> {
 
   Future<void> _paste() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (data?.text != null) setState(() => _controller.text = data!.text!);
+    if (data?.text != null && mounted) setState(() => _controller.text = data!.text!);
+  }
+
+  void _done({required bool useAi}) {
+    final text = _controller.text.trim();
+    Navigator.pop(context, text.isEmpty ? null : (text: text, useAi: useAi));
   }
 
   @override
@@ -1586,6 +1651,13 @@ class _TextInputSheetState extends State<_TextInputSheet> {
               inset: false,
               trailing: TextButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste, size: 18), label: Text(l10n.actionPaste)),
             ),
+            if (widget.message case final message?) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(message, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+              ),
+              const SizedBox(height: Space.md),
+            ],
             const SizedBox(height: Space.sm),
             Flexible(
               child: TextField(
@@ -1596,9 +1668,15 @@ class _TextInputSheetState extends State<_TextInputSheet> {
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed: () { final text = _controller.text.trim(); Navigator.pop(context, text.isEmpty ? null : text); },
+              onPressed: () => _done(useAi: false),
               icon: const Icon(Icons.auto_fix_high),
               label: Text(l10n.parseRecipe),
+            ),
+            const SizedBox(height: Space.sm),
+            OutlinedButton.icon(
+              onPressed: () => _done(useAi: true),
+              icon: const Icon(Icons.auto_awesome_outlined),
+              label: Text(l10n.aiImportAction),
             ),
           ],
         ),

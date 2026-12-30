@@ -5361,7 +5361,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importGuideAiStep1Title => '打开AI导入';
 
   @override
-  String get importGuideAiStep1Desc => '点按 + 添加食谱，然后选择“AI（ChatGPT、Claude等）”。';
+  String get importGuideAiStep1Desc => '点按 + 添加食谱，选择“用 AI 导入”，然后打开“使用您自己的 AI”。';
 
   @override
   String get importGuideAiStep2Title => '复制提示词';
@@ -7925,9 +7925,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enhanceLoadFailed => '无法加载此食谱。';
 
   @override
-  String get enhanceIntroTitle => '用任何 AI 整理这个食谱';
-
-  @override
   String get enhanceIntroBody => '它会添加分节标题，把准确用量写进每个步骤，并整理格式，不会改动你的食材或做法。你的照片、评分和备注都会保留。';
 
   @override
@@ -7997,6 +7994,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enhanceRemoved => '删除';
+
+  @override
+  String get enhanceNoChanges => '没有变化';
+
+  @override
+  String get enhanceStepsReordered => '步骤顺序已调整';
+
+  @override
+  String enhanceIngredientsChanged(int count) {
+    return '更改的食材：$count';
+  }
+
+  @override
+  String enhanceStepsReworded(int count) {
+    return '改写的步骤：$count';
+  }
+
+  @override
+  String enhanceStepTimesChanged(int count) {
+    return '更改时间的步骤：$count';
+  }
+
+  @override
+  String enhanceFieldChanged(String field) {
+    return '已更改：$field';
+  }
+
+  @override
+  String enhanceLinkMoved(String recipe, String ingredient) {
+    return '指向“$recipe”的链接现在位于“$ingredient”。';
+  }
+
+  @override
+  String enhanceLinkLost(String recipe) {
+    return '指向“$recipe”的链接将被移除：已没有对应的食材。';
+  }
+
+  @override
+  String get enhanceRecipeChanged => '此食谱在此期间已被更改，因此尚未保存任何内容。现在显示的是与最新版本相比的更改。仅当您想用它们替换最新版本时才接受。';
+
+  @override
+  String get enhanceRecipeDeleted => '此食谱在此期间已被删除，因此未保存任何内容。';
 
   @override
   String aiRecipesFound(int count) {
@@ -11745,4 +11784,89 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get colorShade => '亮度';
+
+  @override
+  String get importBlockedPasteHere => '该网站阻止自动导入食谱。请从页面复制食谱文字，然后粘贴到这里。';
+
+  @override
+  String get aiImportAction => '用 AI 导入';
+
+  @override
+  String get aiImportTileSub => '把任何文字变成食谱';
+
+  @override
+  String get aiImportIntro => '粘贴食谱文字，再乱也没关系。AI 会将其整理成食材和步骤。';
+
+  @override
+  String get aiFixTitle => '修正或改进这份食谱';
+
+  @override
+  String get aiFixAction => '用 AI 修正';
+
+  @override
+  String get aiFixLabel => '需要改什么？（可选）';
+
+  @override
+  String get aiFixExample => '例如：改用克，或改成 2 人份';
+
+  @override
+  String get aiOwnTitle => '使用您自己的 AI';
+
+  @override
+  String get aiOwnSubtitle => '将提示词复制到 ChatGPT、Claude 或其他 AI，再把回答粘贴到这里';
+
+  @override
+  String aiTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还可免费使用 $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSignInFirst => '登录后即可使用内置 AI。前几次免费。';
+
+  @override
+  String get aiUpgradeToContinue => '如需继续使用此功能，请升级。';
+
+  @override
+  String get aiWorking => 'AI 正在处理，可能需要一分钟。';
+
+  @override
+  String get aiConsentTitle => '要将这段文字发送给 AI 吗？';
+
+  @override
+  String get aiConsentBody => '食谱文字会经由我们的服务器发送给提供 AI 的公司 Anthropic。不会发送您的姓名和邮箱，我们也不保存这些文字。此问题只会询问一次。';
+
+  @override
+  String get aiConsentAgree => '同意并继续';
+
+  @override
+  String get aiErrNoRecipe => 'AI 没有在这段文字中找到食谱。请确认其中包含食材或步骤。';
+
+  @override
+  String get aiErrRefused => 'AI 无法处理这段文字。';
+
+  @override
+  String get aiErrTooLarge => '一次给 AI 的文字太多了。请减少后再试。';
+
+  @override
+  String get aiErrTooLong => 'AI 用时过长。请重试，或减少文字。';
+
+  @override
+  String get aiErrBusy => 'AI 这次没能完成。请稍后再试。';
+
+  @override
+  String get aiErrUnavailable => '内置 AI 目前不可用。您仍可在下方使用自己的 AI。';
+
+  @override
+  String get aiErrRateLimited => '您在短时间内多次使用了 AI。请稍后再试。';
+
+  @override
+  String get aiErrOffline => 'AI 需要联网。请检查网络连接后重试。';
+
+  @override
+  String get paywallFeatureAi => '用内置 AI 导入和修正食谱';
 }

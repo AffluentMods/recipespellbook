@@ -2,13 +2,19 @@ import UIKit
 import UniformTypeIdentifiers
 import share_handler_ios_models
 
-/// Copies what was shared into the App Group and hands it over the way the
-/// app's side of share_handler reads it.
+/// Copies what was shared into the App Group and leaves it there for the app
+/// (WaitingShares in AppDelegate.swift).
 @MainActor
 final class SharedItemReader {
-    /// The key share_handler uses, repeated in the link that opens the app.
-    static let payloadKey = "ShareKey"
+    /// Names this share: its file among those that wait for the app, the folder
+    /// of its attachments, and the link that opens the app. The time comes
+    /// first, so that the names sort by age.
+    let id = String(format: "%013.0f-", Date().timeIntervalSince1970 * 1000) + UUID().uuidString
+
+    private static let maxWaiting = 10
     private static let folderName = "SharedRecipes"
+    /// One JSON file for each share the app has not taken yet.
+    private static let waitingName = "WaitingShares"
 
     private(set) var attachments: [SharedAttachment] = []
     private(set) var texts: [String] = []
@@ -194,17 +200,17 @@ final class SharedItemReader {
 
     // MARK: The App Group
 
-    private func groupFolder() throws -> URL {
+    private func groupFolder(_ name: String) throws -> URL {
         guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else {
             throw ShareError.noAppGroup
         }
-        return group.appendingPathComponent(Self.folderName, isDirectory: true)
+        return group.appendingPathComponent(name, isDirectory: true)
     }
 
     /// This share's own folder, so it never touches the files of the last one.
     private func sharedFolder() throws -> URL {
         if let folder { return folder }
-        let made = try groupFolder().appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let made = try groupFolder(Self.folderName).appendingPathComponent(id, isDirectory: true)
         try FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
         folder = made
         return made
@@ -235,12 +241,21 @@ final class SharedItemReader {
         return try sharedFolder().appendingPathComponent(ext.isEmpty ? candidate : "\(candidate).\(ext)")
     }
 
-    /// The app moves the files out as it takes them. What it never came to is
-    /// removed here; a share of the last minutes may still be on its way.
+    /// The shares that wait, oldest first.
+    private func waiting() throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: groupFolder(Self.waitingName), includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// The app moves the files out as it takes them. What nobody waits for any
+    /// more is removed here; a share of the last minutes may still be on its
+    /// way.
     private func removeOldCopies() {
+        let wanted = Set(((try? waiting()) ?? []).map { $0.deletingPathExtension().lastPathComponent })
         guard let folders = try? FileManager.default.contentsOfDirectory(
-            at: groupFolder(), includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
-        for old in folders {
+            at: groupFolder(Self.folderName), includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for old in folders where !wanted.contains(old.lastPathComponent) {
             let changed = (try? old.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             if let changed, changed.timeIntervalSinceNow > -600 { continue }
             try? FileManager.default.removeItem(at: old)
@@ -253,14 +268,22 @@ final class SharedItemReader {
         folder = nil
     }
 
+    /// Leaves the share where the app finds it, whether iOS opens the app now or
+    /// the person does later. False when it could not be written.
     func store() -> Bool {
-        guard let defaults = UserDefaults(suiteName: appGroup) else { return false }
-        let media = SharedMedia(
+        let share = SharedMedia(
             attachments: attachments, conversationIdentifier: nil, content: texts.joined(separator: "\n"),
-            speakableGroupName: nil, serviceName: nil, senderIdentifier: nil, imageFilePath: nil)
-        defaults.set(media.toJson(), forKey: Self.payloadKey)
-        // The app reads it from another process, a moment from now.
-        return defaults.synchronize()
+            speakableGroupName: nil, serviceName: nil, senderIdentifier: nil, imageFilePath: nil).toJson()
+        do {
+            let folder = try groupFolder(Self.waitingName)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try share.write(to: folder.appendingPathComponent("\(id).json"), options: .atomic)
+            for old in try waiting().dropLast(Self.maxWaiting) { try? FileManager.default.removeItem(at: old) }
+            return true
+        } catch {
+            NSLog("[Share] the share could not be stored: \(error)")
+            return false
+        }
     }
 }
 

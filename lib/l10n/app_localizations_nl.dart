@@ -5622,7 +5622,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importGuideAiStep1Title => 'Open AI-import';
 
   @override
-  String get importGuideAiStep1Desc => 'Tik op + om een recept toe te voegen en kies \"AI (ChatGPT, Claude, enz.)\".';
+  String get importGuideAiStep1Desc => 'Tik op + om een recept toe te voegen, kies \"Importeren met AI\" en open daarna \"Je eigen AI gebruiken\".';
 
   @override
   String get importGuideAiStep2Title => 'Kopieer de prompt';
@@ -8336,9 +8336,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enhanceLoadFailed => 'Kon dit recept niet laden.';
 
   @override
-  String get enhanceIntroTitle => 'Ruim dit recept op met een AI naar keuze';
-
-  @override
   String get enhanceIntroBody => 'De AI voegt kopjes toe, zet de exacte hoeveelheden in elke stap en maakt de opmaak netjes, zonder je ingrediënten of werkwijze te veranderen. Je foto\'s, beoordeling en notities blijven bewaard.';
 
   @override
@@ -8409,6 +8406,48 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enhanceRemoved => 'Verwijderd';
+
+  @override
+  String get enhanceNoChanges => 'Niets veranderd';
+
+  @override
+  String get enhanceStepsReordered => 'Stappen in andere volgorde';
+
+  @override
+  String enhanceIngredientsChanged(int count) {
+    return 'Gewijzigde ingrediënten: $count';
+  }
+
+  @override
+  String enhanceStepsReworded(int count) {
+    return 'Herschreven stappen: $count';
+  }
+
+  @override
+  String enhanceStepTimesChanged(int count) {
+    return 'Gewijzigde staptijden: $count';
+  }
+
+  @override
+  String enhanceFieldChanged(String field) {
+    return 'Gewijzigd: $field';
+  }
+
+  @override
+  String enhanceLinkMoved(String recipe, String ingredient) {
+    return 'De link naar \"$recipe\" staat nu bij \"$ingredient\".';
+  }
+
+  @override
+  String enhanceLinkLost(String recipe) {
+    return 'De link naar \"$recipe\" wordt verwijderd: er past geen ingrediënt meer bij.';
+  }
+
+  @override
+  String get enhanceRecipeChanged => 'Dit recept is intussen gewijzigd, dus er is nog niets opgeslagen. De wijzigingen worden nu vergeleken met de nieuwste versie. Accepteer ze alleen als ze die moeten vervangen.';
+
+  @override
+  String get enhanceRecipeDeleted => 'Dit recept is intussen verwijderd, dus er is niets opgeslagen.';
 
   @override
   String aiRecipesFound(int count) {
@@ -12246,4 +12285,90 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get colorShade => 'Helderheid';
+
+  @override
+  String get importBlockedPasteHere => 'Deze site blokkeert het automatisch importeren van recepten. Kopieer de recepttekst van de pagina en plak die hier.';
+
+  @override
+  String get aiImportAction => 'Importeren met AI';
+
+  @override
+  String get aiImportTileSub => 'Maakt van elke recepttekst een recept';
+
+  @override
+  String get aiImportIntro => 'Plak de tekst van een recept, hoe rommelig ook. De AI verdeelt die in ingrediënten en stappen.';
+
+  @override
+  String get aiFixTitle => 'Dit recept corrigeren of verbeteren';
+
+  @override
+  String get aiFixAction => 'Corrigeren met AI';
+
+  @override
+  String get aiFixLabel => 'Wat moet er anders? (optioneel)';
+
+  @override
+  String get aiFixExample => 'Bijvoorbeeld: gebruik grammen, of maak het voor 2';
+
+  @override
+  String get aiOwnTitle => 'Je eigen AI gebruiken';
+
+  @override
+  String get aiOwnSubtitle => 'Kopieer een prompt naar ChatGPT, Claude of een andere AI en plak het antwoord hier';
+
+  @override
+  String aiTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $count gratis pogingen',
+      one: 'Nog 1 gratis poging',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSignInFirst => 'Log in om de ingebouwde AI te gebruiken. De eerste pogingen zijn gratis.';
+
+  @override
+  String get aiUpgradeToContinue => 'Upgrade om deze functie te blijven gebruiken.';
+
+  @override
+  String get aiWorking => 'De AI is ermee bezig. Dit kan een minuut duren.';
+
+  @override
+  String get aiConsentTitle => 'Deze tekst naar de AI sturen?';
+
+  @override
+  String get aiConsentBody => 'De recepttekst gaat via onze server naar Anthropic, het bedrijf waarvan de AI de tekst leest. Je naam en e-mailadres worden niet meegestuurd en we bewaren de tekst niet. Dit wordt maar één keer gevraagd.';
+
+  @override
+  String get aiConsentAgree => 'Akkoord en doorgaan';
+
+  @override
+  String get aiErrNoRecipe => 'De AI vond geen recept in die tekst. Controleer of de ingrediënten of de stappen erin staan.';
+
+  @override
+  String get aiErrRefused => 'De AI kon niet met deze tekst werken.';
+
+  @override
+  String get aiErrTooLarge => 'Dat is te veel tekst tegelijk voor de AI. Probeer het met minder.';
+
+  @override
+  String get aiErrTooLong => 'De AI deed er te lang over. Probeer het opnieuw, of met minder tekst.';
+
+  @override
+  String get aiErrBusy => 'Het lukte de AI deze keer niet. Probeer het zo nog eens.';
+
+  @override
+  String get aiErrUnavailable => 'De ingebouwde AI is nu niet beschikbaar. Je kunt hieronder nog steeds je eigen AI gebruiken.';
+
+  @override
+  String get aiErrRateLimited => 'Je hebt de AI in korte tijd veel gebruikt. Probeer het later opnieuw.';
+
+  @override
+  String get aiErrOffline => 'De AI heeft internet nodig. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get paywallFeatureAi => 'Recepten importeren en corrigeren met de ingebouwde AI';
 }

@@ -176,6 +176,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen>
                           l10n.paywallFeatureFamilySync,
                           l10n.compareSharedCookbooks,
                           l10n.paywallFeatureAutoBackups,
+                          l10n.paywallFeatureAi,
                           l10n.themeMakeOwn,
                         ])
                           Padding(

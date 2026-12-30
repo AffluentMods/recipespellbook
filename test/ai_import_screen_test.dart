@@ -1,11 +1,15 @@
 // The screen where an answer from a chat is pasted, previewed and imported.
 // The real screen and service run against an in-memory database, under a
 // router with a home page and a recipe page, the way the app hosts them.
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +38,28 @@ class _App {
   final AppDatabase db;
   final GlobalKey<NavigatorState> navigator;
   final _SlowWrites writes;
+}
+
+/// The system's file dialog, open until [chosen] is completed.
+class _OpenDialog extends FilePicker {
+  final chosen = Completer<FilePickerResult?>();
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) =>
+      chosen.future;
 }
 
 const _phone = Size(390, 844);
@@ -114,11 +140,14 @@ void main() {
       MaterialPageRoute<void>(builder: (_) => AiImportScreen(cookbookId: cookbookId)),
     );
     await settle(tester);
+    // Any other AI, by hand, is folded away under the built-in one.
+    await tester.tap(find.text('Use your own AI'));
+    await settle(tester);
   }
 
   /// Pastes [answer] and opens the preview sheet.
   Future<void> preview(WidgetTester tester, String answer) async {
-    await tester.enterText(find.byType(TextField), answer);
+    await tester.enterText(find.byType(TextField).last, answer);
     await tester.pump();
     await tester.ensureVisible(find.text('Preview & import'));
     await tester.pump();
@@ -143,6 +172,89 @@ void main() {
   FilledButton filledButton(WidgetTester tester, String label) => tester.widget<FilledButton>(
         find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is FilledButton)),
       );
+
+  group('the answer from a file or the clipboard', () {
+    late Directory folder;
+    late File file;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('rsb_ai_import_');
+      file = File('${folder.path}/answer.json')..writeAsStringSync(_recipeJson('Soup'));
+    });
+    tearDown(() => folder.deleteSync(recursive: true));
+
+    /// Opens the file dialog or asks for the clipboard, by the button [label].
+    Future<void> tapOn(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pump();
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+
+    FilePickerResult choice() => FilePickerResult([PlatformFile(name: 'answer.json', path: file.path, size: 1)]);
+
+    testWidgets('is put on the page', (tester) async {
+      final app = await pumpApp(tester);
+      final dialog = FilePicker.platform = _OpenDialog();
+      await openImport(tester, app);
+      await tapOn(tester, 'Load .json file');
+      dialog.chosen.complete(choice());
+      await settle(tester, rounds: 8);
+      expect(find.text('answer.json'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, _recipeJson('Soup'));
+    });
+
+    testWidgets('is dropped when the page is left while the file is read', (tester) async {
+      final said = <String>[];
+      final print = debugPrint;
+      debugPrint = (message, {wrapWidth}) => said.add('$message');
+      addTearDown(() => debugPrint = print);
+
+      final app = await pumpApp(tester);
+      final dialog = FilePicker.platform = _OpenDialog();
+      await openImport(tester, app);
+      await tapOn(tester, 'Load .json file');
+      dialog.chosen.complete(choice());
+      app.navigator.currentState!.pop();
+      // The page goes on the test's clock, the file is read in real time.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AiImportScreen), findsNothing);
+      await settle(tester, rounds: 8);
+      expect(tester.takeException(), isNull);
+      expect(said.where((line) => line.contains('Could not read')), isEmpty);
+      debugPrint = print;
+    });
+
+    testWidgets('comes too late when the page was left meanwhile, and does no harm', (tester) async {
+      final said = <String>[];
+      final print = debugPrint;
+      debugPrint = (message, {wrapWidth}) => said.add('$message');
+      addTearDown(() => debugPrint = print);
+
+      final app = await pumpApp(tester);
+      final dialog = FilePicker.platform = _OpenDialog();
+      final clipboard = Completer<Map<String, Object?>>();
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+          SystemChannels.platform, (call) async => call.method == 'Clipboard.getData' ? clipboard.future : null);
+      addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+
+      await openImport(tester, app);
+      await tapOn(tester, 'Load .json file');
+      await tapOn(tester, 'Paste');
+      app.navigator.currentState!.pop();
+      await settle(tester);
+      expect(find.byType(AiImportScreen), findsNothing);
+
+      dialog.chosen.complete(choice());
+      clipboard.complete({'text': _recipeJson('Soup')});
+      await settle(tester, rounds: 8);
+      expect(tester.takeException(), isNull);
+      expect(said.where((line) => line.contains('Could not read')), isEmpty);
+      debugPrint = print;
+    });
+  });
 
   group('importing', () {
     for (final size in const [_phone, _desktop]) {
@@ -203,7 +315,7 @@ void main() {
     testWidgets('two previews of the same answer, both confirmed, import it once', (tester) async {
       final app = await pumpApp(tester);
       await openImport(tester, app);
-      await tester.enterText(find.byType(TextField), _six);
+      await tester.enterText(find.byType(TextField).last, _six);
       await tester.pump();
       // Activated twice before the first sheet is up.
       final previewButton = filledButton(tester, 'Preview & import');

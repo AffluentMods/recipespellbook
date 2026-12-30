@@ -3,7 +3,8 @@
 "share.opening" = "正在打开 Recipe Spellbook…";
 "share.nothing" = "没有可读取的内容。请尝试分享链接、文字、照片、PDF 或食谱文件。";
 "share.some" = "部分内容无法读取。你可以继续处理其余内容。";
-"share.notOpened" = "无法打开 Recipe Spellbook。请打开应用并在其中添加食谱。";
+"share.notOpened" = "食谱已保存。打开 Recipe Spellbook 即可完成导入。";
+"share.notSaved" = "无法打开 Recipe Spellbook。请打开应用并在其中添加食谱。";
 "share.cancel" = "取消";
 "share.close" = "关闭";
 "share.continue" = "继续";

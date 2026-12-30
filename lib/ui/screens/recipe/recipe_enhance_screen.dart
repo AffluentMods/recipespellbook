@@ -5,16 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
+import '../../../services/ai_assistant_service.dart';
 import '../../../services/ai_import_service.dart';
+import '../../widgets/ai_assist_panel.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
+import '../../../utils/duration_format.dart' show formatDurationMinutes;
 import '../../../utils/friendly_error.dart';
 import '../../../ui/screens/import/ai_import_screen.dart';
 import '../../widgets/app_controls.dart';
 
-/// "Enhance with AI" — the zero-server "Use Your Own AI" path. The user copies
-/// a prompt+recipe blob into any AI, pastes the returned JSON back, previews the
-/// changes, and applies them onto the existing recipe.
+/// "Enhance with AI": the built-in AI tidies the recipe or changes it as asked,
+/// or, in the part that folds open, the user copies a prompt with the recipe
+/// into any other AI and pastes the JSON it returns. Either way the changes are
+/// previewed first, then applied onto the existing recipe.
 class RecipeEnhanceScreen extends ConsumerStatefulWidget {
   final String recipeId;
   const RecipeEnhanceScreen({super.key, required this.recipeId});
@@ -27,14 +32,29 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
 
   final _pasteController = TextEditingController();
+  final _wishController = TextEditingController();
 
-  Recipe? _recipe;
-  List<Ingredient> _ingredients = const [];
-  List<Step> _steps = const [];
+  /// The recipe the changes are shown against, and put onto when they are
+  /// accepted.
+  EnhanceSource? _source;
   bool _loading = true;
   bool _applying = false;
   String? _error;
+
+  /// The answer in the preview, and what the recipe becomes with it.
   Map<String, dynamic>? _enhanced;
+  EnhancementPlan? _plan;
+
+  /// The recipe was changed after the preview was opened: accepting now
+  /// replaces those changes too.
+  bool _changedMeanwhile = false;
+  bool _deletedMeanwhile = false;
+
+  /// What the built-in AI made last, and the wish it was asked with. Kept, so
+  /// that going back from the preview costs no second try.
+  ({String wish, Map<String, dynamic> answer})? _aiAnswer;
+  String _askedWish = '';
+  bool _ownAiOpen = false;
   bool _compare = false;
 
   @override
@@ -45,20 +65,15 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
 
   Future<void> _load() async {
     try {
-      final dao = ref.read(recipeDaoProvider);
-      final recipe = await dao.getRecipeById(widget.recipeId);
-      final ings = recipe == null ? const <Ingredient>[] : await dao.getIngredientsForRecipe(widget.recipeId);
-      final steps = recipe == null ? const <Step>[] : await dao.getStepsForRecipe(widget.recipeId);
+      final source = await EnhanceSource.load(ref.read(databaseProvider), widget.recipeId);
       if (!mounted) return;
       setState(() {
-        _recipe = recipe;
-        _ingredients = ings;
-        _steps = steps;
+        _source = source;
         _loading = false;
       });
     } catch (e) {
-      // DB read failed — drop the spinner; build() shows the error body since
-      // _recipe stays null.
+      // DB read failed: drop the spinner; build() shows the error body since
+      // _source stays null.
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -66,25 +81,38 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
   @override
   void dispose() {
     _pasteController.dispose();
+    _wishController.dispose();
     super.dispose();
   }
 
   void _copyBlob() {
-    if (_recipe == null) return;
-    final blob = AiImportService.buildEnhanceBlob(_recipe!, _ingredients, _steps);
+    final source = _source;
+    if (source == null) return;
+    final blob = AiImportService.buildEnhanceBlob(source.recipe, source.ingredients, source.steps);
     Clipboard.setData(ClipboardData(text: blob));
     AppSnackbar.success(context, _l10n.enhanceCopied);
   }
+
+  void _show(Map<String, dynamic> answer) {
+    final plan = EnhancementPlan(_source!, answer);
+    setState(() {
+      _enhanced = answer;
+      _plan = plan;
+      _error = null;
+    });
+  }
+
+  void _closePreview() => setState(() {
+        _enhanced = null;
+        _plan = null;
+        _changedMeanwhile = false;
+      });
 
   void _preview() {
     final text = _pasteController.text.trim();
     if (text.isEmpty) return;
     try {
-      final enhanced = AiImportService.parseSingleEnhancedRecipe(text);
-      setState(() {
-        _enhanced = enhanced;
-        _error = null;
-      });
+      _show(AiImportService.parseSingleEnhancedRecipe(text));
       FocusScope.of(context).unfocus();
     } catch (e) {
       logError('Enhance', e);
@@ -92,49 +120,95 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     }
   }
 
-  Future<void> _accept() async {
-    if (_enhanced == null) return;
-    setState(() => _applying = true);
+  /// The answer of the built-in AI. Returns what is wrong with it, or null.
+  String? _onAiAnswer(String recipes) {
     try {
-      await AiImportService.applyEnhancement(
-        recipeId: widget.recipeId,
-        enhanced: _enhanced!,
-        db: ref.read(databaseProvider),
-      );
+      final answer = AiImportService.parseSingleEnhancedRecipe(recipes);
+      setState(() => _aiAnswer = (wish: _askedWish, answer: answer));
+      // The page has another wish by now: this is not its answer.
+      if (_askedWish == _wishController.text.trim()) _show(answer);
+      return null;
+    } catch (e) {
+      logError('Enhance', e);
+      return _l10n.aiErrBusy;
+    }
+  }
+
+  Future<void> _accept() async {
+    final source = _source;
+    final enhanced = _enhanced;
+    if (source == null || enhanced == null || _applying) return;
+    setState(() => _applying = true);
+    final db = ref.read(databaseProvider);
+    try {
+      await AiImportService.applyEnhancement(shown: source, enhanced: enhanced, db: db);
       if (mounted) {
         AppSnackbar.success(context, _l10n.enhanceRecipeUpdated);
         Navigator.of(context).pop(true);
       }
+    } on EnhanceConflict {
+      await _startOver(db, enhanced);
     } catch (e) {
-      if (mounted) {
-        setState(() => _applying = false);
-        AppSnackbar.error(context, _l10n.enhanceUpdateFailed(friendlyReason(_l10n, e)));
-      }
+      _acceptFailed(e);
+    }
+  }
+
+  void _acceptFailed(Object e) {
+    if (!mounted) return;
+    setState(() => _applying = false);
+    AppSnackbar.error(context, _l10n.enhanceUpdateFailed(friendlyReason(_l10n, e)));
+  }
+
+  /// The recipe is not the one the changes were shown against any more.
+  /// Shows them against the one that is stored now. The answer is kept: it
+  /// may have cost a try, and the user can still want it.
+  Future<void> _startOver(AppDatabase db, Map<String, dynamic> enhanced) async {
+    try {
+      final source = await EnhanceSource.load(db, widget.recipeId);
+      if (!mounted) return;
+      setState(() {
+        _applying = false;
+        _source = source;
+        _plan = source == null ? null : EnhancementPlan(source, enhanced);
+        _enhanced = source == null ? null : enhanced;
+        _changedMeanwhile = source != null;
+        _deletedMeanwhile = source == null;
+      });
+    } catch (e) {
+      _acceptFailed(e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: TouchPageTitle(_l10n.recipeEnhanceWithAi),
-        leading: _enhanced != null
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back),
-                tooltip: _l10n.enhanceBackToEdit,
-                onPressed: () => setState(() => _enhanced = null),
-              )
-            : null,
+    final plan = _plan;
+    // Back leaves the preview first, the way the arrow does.
+    return PopScope(
+      canPop: plan == null,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && !_applying) _closePreview();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 0,
+          title: TouchPageTitle(_l10n.recipeEnhanceWithAi),
+          leading: plan != null
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: _l10n.enhanceBackToEdit,
+                  onPressed: _applying ? null : _closePreview,
+                )
+              : null,
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _source == null
+                ? _buildNotFound(theme)
+                : plan != null
+                    ? _buildPreview(theme, plan)
+                    : _buildInput(theme),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _recipe == null
-              ? _buildNotFound(theme)
-              : _enhanced != null
-                  ? _buildPreview(theme)
-                  : _buildInput(theme),
     );
   }
 
@@ -147,7 +221,7 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           children: [
             Icon(Icons.error_outline, size: 48, color: theme.colorScheme.outline),
             const SizedBox(height: 12),
-            Text(_l10n.enhanceLoadFailed,
+            Text(_deletedMeanwhile ? _l10n.enhanceRecipeDeleted : _l10n.enhanceLoadFailed,
                 style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton(
@@ -162,11 +236,14 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
 
   // ── Input phase ──────────────────────────────────────────────
   Widget _buildInput(ThemeData theme) {
+    // Another wish is another request: the last answer is not its.
+    final wish = _wishController.text.trim();
+    final answer = _aiAnswer?.wish == wish ? _aiAnswer?.answer : null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
         Text(
-          _l10n.enhanceIntroTitle,
+          _l10n.aiFixTitle,
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
@@ -175,7 +252,57 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 20),
+        AiAssistPanel(
+          actionLabel: _l10n.aiFixAction,
+          ask: (ai, cancel) {
+            final source = _source!;
+            final wish = _askedWish = _wishController.text.trim();
+            return ai.enhance(
+              AiImportService.serializeRecipeForEnhance(source.recipe, source.ingredients, source.steps),
+              instruction: wish,
+              cancel: cancel,
+            );
+          },
+          onAnswer: _onAiAnswer,
+          onUnavailable: () => setState(() => _ownAiOpen = true),
+          reviewLabel: _l10n.enhancePreviewChanges,
+          onReview: answer == null ? null : () => _show(answer),
+          input: (locked) => [
+            TextField(
+              controller: _wishController,
+              enabled: !locked,
+              onChanged: (_) => setState(() {}),
+              minLines: 1,
+              maxLines: 4,
+              maxLength: AiAssistantService.maxInstructionLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: _l10n.aiFixLabel,
+                hintText: _l10n.aiFixExample,
+                hintMaxLines: 2,
+                // The limit is far off: no count under an empty box.
+                counterText: '',
+                border: const OutlineInputBorder(borderRadius: Radii.lgAll),
+              ),
+            ),
+            const SizedBox(height: Space.md),
+          ],
+        ),
+        const SizedBox(height: Space.lg),
+        OwnAiSection(
+          open: _ownAiOpen,
+          onToggle: () => setState(() => _ownAiOpen = !_ownAiOpen),
+          child: _ownAi(theme),
+        ),
+      ],
+    );
+  }
 
+  /// The prompt to copy, and the box its answer goes in.
+  Widget _ownAi(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         _stepCard(theme,
             n: '1',
             title: _l10n.enhanceStep1Title,
@@ -288,38 +415,40 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
   }
 
   // ── Preview phase ────────────────────────────────────────────
-  Widget _buildPreview(ThemeData theme) {
-    final e = _enhanced!;
-    final ings = (e['ingredients'] as List?) ?? const [];
-    final steps = (e['steps'] as List?) ?? const [];
+  Widget _buildPreview(ThemeData theme, EnhancementPlan plan) {
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
-              _changeSummary(theme),
+              _changeSummary(theme, plan),
               const SizedBox(height: 14),
               _viewToggle(theme),
               const SizedBox(height: 16),
               if (_compare)
-                ..._buildCompare(theme, ings, steps)
+                ..._buildCompare(theme, plan)
               else ...[
-                Text((e['title'] as String?) ?? _recipe!.title,
-                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                if ((e['description'] as String?)?.trim().isNotEmpty ?? false) ...[
+                Text(plan.title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                if ((plan.description ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Text(e['description'] as String,
+                  Text(plan.description!,
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
                 const SizedBox(height: 20),
                 _previewSectionTitle(theme, _l10n.ingredientsTitle),
                 const SizedBox(height: 8),
-                ..._buildIngredientPreview(theme, ings),
+                ..._buildIngredientPreview(theme, plan.ingredients),
                 const SizedBox(height: 20),
                 _previewSectionTitle(theme, _l10n.instructionsTitle),
                 const SizedBox(height: 8),
-                ..._buildStepPreview(theme, steps),
+                ..._buildStepPreview(theme, plan.steps),
+                if ((plan.notes ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  _previewSectionTitle(theme, _l10n.notesTitle),
+                  const SizedBox(height: 8),
+                  Text(plan.notes!, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+                ],
               ],
             ],
           ),
@@ -328,26 +457,42 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _applying ? null : () => setState(() => _enhanced = null),
-                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                    child: Text(_l10n.actionDiscard),
+                // Next to the button it is about, in sight wherever the list
+                // is scrolled to. In very large letters it scrolls itself.
+                if (_changedMeanwhile) ...[
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.3),
+                    child: SingleChildScrollView(
+                      child: Semantics(liveRegion: true, child: _warning(theme, _l10n.enhanceRecipeChanged)),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton.icon(
-                    onPressed: _applying ? null : _accept,
-                    icon: _applying
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.check_rounded),
-                    label: Text(_l10n.enhanceAccept),
-                    style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                  ),
+                  const SizedBox(height: 12),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _applying ? null : _closePreview,
+                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+                        child: Text(_l10n.actionDiscard),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton.icon(
+                        onPressed: _applying ? null : _accept,
+                        icon: _applying
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.check_rounded),
+                        label: Text(_l10n.enhanceAccept),
+                        style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -357,57 +502,115 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     );
   }
 
-  Widget _changeSummary(ThemeData theme) {
-    final e = _enhanced!;
-    final newIngs = (e['ingredients'] as List?) ?? const [];
-    final newSteps = (e['steps'] as List?) ?? const [];
+  /// Everything that will be another way than it is now. What only the
+  /// Compare view can show in full (long texts, the lists) is at least named.
+  Widget _changeSummary(ThemeData theme, EnhancementPlan plan) {
+    final EnhanceSource(:recipe, :ingredients, :steps) = plan.source;
+    final oldIngHeaders = ingredients.where((i) => i.notes == '__header__').length;
+    final oldStepHeaders = steps.where((s) => s.notes == '__header__').length;
+    final newIngHeaders = plan.ingredients.where((i) => i.isHeader).length;
+    final newStepHeaders = plan.steps.where((s) => s.isHeader).length;
 
-    bool isHdr(dynamic m) => m is Map && _isHeaderNote(m['notes']);
-    final oldIngHeaders = _ingredients.where((i) => i.notes == '__header__').length;
-    final oldStepHeaders = _steps.where((s) => s.notes == '__header__').length;
-    final newIngHeaders = newIngs.where(isHdr).length;
-    final newStepHeaders = newSteps.where(isHdr).length;
-
-    final oldRealIng = _ingredients.length - oldIngHeaders;
-    final newRealIng = newIngs.length - newIngHeaders;
-    final oldRealStep = _steps.length - oldStepHeaders;
-    final newRealStep = newSteps.length - newStepHeaders;
+    final oldRealIng = ingredients.length - oldIngHeaders;
+    final newRealIng = plan.ingredients.length - newIngHeaders;
+    final oldRealStep = steps.length - oldStepHeaders;
+    final newRealStep = plan.steps.length - newStepHeaders;
     final addedSections = ((newIngHeaders - oldIngHeaders) + (newStepHeaders - oldStepHeaders)).clamp(0, 999);
 
-    final chips = <Widget>[];
-    if (addedSections > 0) {
-      chips.add(_summaryChip(theme, Icons.segment, _l10n.enhanceSectionsAdded(addedSections),
-          theme.accentText));
-    }
-    if (newRealIng != oldRealIng) {
-      chips.add(_summaryChip(theme, Icons.warning_amber_rounded,
-          _l10n.enhanceIngredientCount(oldRealIng, newRealIng), theme.colorScheme.error));
-    }
-    if (newRealStep != oldRealStep) {
-      chips.add(_summaryChip(theme, Icons.list_alt, _l10n.enhanceStepCount(oldRealStep, newRealStep),
-          theme.accentText));
-    }
-    if (_recipe!.courseId == null && ((e['course'] as String?)?.trim().isNotEmpty ?? false)) {
-      chips.add(_summaryChip(theme, Icons.restaurant_menu, _l10n.enhanceCourseAdded, theme.accentText));
-    }
-    if (_recipe!.categoryId == null && ((e['category'] as String?)?.trim().isNotEmpty ?? false)) {
-      chips.add(_summaryChip(theme, Icons.category_outlined, _l10n.enhanceCategoryAdded, theme.accentText));
-    }
-    if (chips.isEmpty) {
-      chips.add(_summaryChip(theme, Icons.check_circle_outline, _l10n.enhanceFormattingRefined, theme.accentText));
+    final values = [
+      (_l10n.recipeFieldTitle, recipe.title, plan.title),
+      (_l10n.recipeFieldServings, recipe.servings, plan.servings),
+      (_l10n.prepMin, recipe.prepTimeMinutes?.toString(), plan.prepTimeMinutes?.toString()),
+      (_l10n.cookMin, recipe.cookTimeMinutes?.toString(), plan.cookTimeMinutes?.toString()),
+    ].where((v) => !EnhancementPlan.same(v.$2, v.$3)).toList();
+
+    final color = theme.accentText;
+    final chips = [
+      if (addedSections > 0) _summaryChip(theme, Icons.segment, _l10n.enhanceSectionsAdded(addedSections), color),
+      if (newRealIng != oldRealIng)
+        _summaryChip(theme, Icons.warning_amber_rounded, _l10n.enhanceIngredientCount(oldRealIng, newRealIng),
+            theme.colorScheme.error),
+      if (plan.changedIngredients > 0)
+        _summaryChip(theme, Icons.scale_outlined, _l10n.enhanceIngredientsChanged(plan.changedIngredients), color),
+      if (newRealStep != oldRealStep)
+        _summaryChip(theme, Icons.list_alt, _l10n.enhanceStepCount(oldRealStep, newRealStep), color),
+      if (plan.stepsReordered) _summaryChip(theme, Icons.swap_vert_rounded, _l10n.enhanceStepsReordered, color),
+      if (plan.rewordedSteps > 0)
+        _summaryChip(theme, Icons.edit_note_rounded, _l10n.enhanceStepsReworded(plan.rewordedSteps), color),
+      if (plan.changedStepTimes > 0)
+        _summaryChip(theme, Icons.timer_outlined, _l10n.enhanceStepTimesChanged(plan.changedStepTimes), color),
+      for (final (label, before, after) in [
+        (_l10n.recipeFieldDescription, recipe.description, plan.description),
+        (_l10n.notesTitle, recipe.notes, plan.notes),
+      ])
+        if (!EnhancementPlan.same(before, after))
+          _summaryChip(theme, Icons.notes_rounded, _l10n.enhanceFieldChanged(label), color),
+      if ((recipe.courseId ?? '') != (plan.courseId ?? ''))
+        _summaryChip(theme, Icons.restaurant_menu, _l10n.enhanceCourseAdded, color),
+      if ((recipe.categoryId ?? '') != (plan.categoryId ?? ''))
+        _summaryChip(theme, Icons.category_outlined, _l10n.enhanceCategoryAdded, color),
+    ];
+    if (chips.isEmpty && values.isEmpty) {
+      chips.add(_summaryChip(
+        theme,
+        Icons.check_circle_outline,
+        plan.listsChanged ? _l10n.enhanceFormattingRefined : _l10n.enhanceNoChanges,
+        color,
+      ));
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(_l10n.enhanceWhatChanged, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.outline)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: chips),
+        for (final (label, before, after) in values) ...[
+          const SizedBox(height: 8),
+          _valueChange(theme, label, before, after),
+        ],
+        if (chips.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: chips),
+        ],
         if (newRealIng != oldRealIng) ...[
           const SizedBox(height: 8),
           Text(_l10n.enhanceIngredientCountWarning,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
         ],
+        for (final recipe in plan.lostLinks) ...[
+          const SizedBox(height: 8),
+          _warning(theme, _l10n.enhanceLinkLost(recipe)),
+        ],
+        for (final (:recipe, :ingredient) in plan.movedLinks) ...[
+          const SizedBox(height: 8),
+          Text(_l10n.enhanceLinkMoved(recipe, ingredient),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
+      ],
+    );
+  }
+
+  /// "Servings  4 → 2".
+  Widget _valueChange(ThemeData theme, String label, String? before, String? after) {
+    String shown(String? value) => (value ?? '').trim().isEmpty ? _l10n.none : value!.trim();
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: '$label  ', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+        TextSpan(text: '${shown(before)} → '),
+        TextSpan(text: shown(after), style: TextStyle(fontWeight: FontWeight.w700, color: theme.accentText)),
+      ]),
+      style: theme.textTheme.bodyMedium,
+    );
+  }
+
+  Widget _warning(ThemeData theme, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.warning_amber_rounded, size: 18, color: theme.colorScheme.error),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error, height: 1.35)),
+        ),
       ],
     );
   }
@@ -422,7 +625,9 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 15, color: color),
         const SizedBox(width: 6),
-        Text(label, style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600)),
+        Flexible(
+          child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600)),
+        ),
       ]),
     );
   }
@@ -465,32 +670,57 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     );
   }
 
-  List<Widget> _buildCompare(ThemeData theme, List newIngs, List newSteps) {
-    ({String text, bool header}) ingLineOf(bool header, String? name, String? amount, String? unit) {
-      if (header) return (text: name ?? '', header: true);
-      final a = (amount ?? '').trim();
-      final u = (unit ?? '').trim();
-      final measure = [a, u].where((s) => s.isNotEmpty).join(' ');
-      final nm = name ?? '';
-      return (text: measure.isEmpty ? nm : '$measure $nm', header: false);
+  List<Widget> _buildCompare(ThemeData theme, EnhancementPlan plan) {
+    final EnhanceSource(:recipe, :ingredients, :steps) = plan.source;
+    ({String text, bool header}) ingredient(bool header, String name, String? amount, String? unit, String? notes) {
+      if (header) return (text: name, header: true);
+      final line = [amount, unit, name].map((s) => (s ?? '').trim()).where((s) => s.isNotEmpty).join(' ');
+      final note = (notes ?? '').trim();
+      return (text: note.isEmpty ? line : '$line, $note', header: false);
     }
 
-    final oldIngLines =
-        _ingredients.map((i) => ingLineOf(i.notes == '__header__', i.name, i.amount, i.unit)).toList();
-    final newIngLines = newIngs.map((raw) {
-      final m = raw as Map;
-      return ingLineOf(_isHeaderNote(m['notes']), m['name'] as String?, m['amount'] as String?, m['unit'] as String?);
-    }).toList();
+    ({String text, bool header}) step(bool header, String instruction, int? minutes, String? notes) {
+      if (header) return (text: instruction.trim(), header: true);
+      final time = formatDurationMinutes(_l10n, minutes);
+      final note = (notes ?? '').trim();
+      return (
+        text: '${instruction.trim()}${time == null ? '' : ' ($time)'}${note.isEmpty ? '' : '\n$note'}',
+        header: false,
+      );
+    }
 
-    final oldStepLines =
-        _steps.map((s) => (text: s.instruction.trim(), header: s.notes == '__header__')).toList();
-    final newStepLines = newSteps.map((raw) {
-      final m = raw as Map;
-      return (text: ((m['instruction'] as String?) ?? '').trim(), header: _isHeaderNote(m['notes']));
-    }).toList();
+    List<({String text, bool header})> about(
+        String title, String? description, String? servings, int? prep, int? cook) {
+      return [
+        (text: title.trim(), header: true),
+        if ((description ?? '').trim().isNotEmpty) (text: description!.trim(), header: false),
+        for (final (label, value) in [
+          (_l10n.recipeFieldServings, servings),
+          (_l10n.prepMin, prep?.toString()),
+          (_l10n.cookMin, cook?.toString()),
+        ])
+          if ((value ?? '').trim().isNotEmpty) (text: '$label  ${value!.trim()}', header: false),
+      ];
+    }
 
-    final ingDiff = _lineDiff(oldIngLines, newIngLines);
-    final stepDiff = _lineDiff(oldStepLines, newStepLines);
+    List<({String text, bool header})> lines(String? text) => [
+          for (final line in (text ?? '').trim().split('\n'))
+            if (line.trim().isNotEmpty) (text: line.trim(), header: false),
+        ];
+
+    final aboutDiff = _lineDiff(
+      about(recipe.title, recipe.description, recipe.servings, recipe.prepTimeMinutes, recipe.cookTimeMinutes),
+      about(plan.title, plan.description, plan.servings, plan.prepTimeMinutes, plan.cookTimeMinutes),
+    );
+    final ingDiff = _lineDiff(
+      [for (final i in ingredients) ingredient(i.notes == '__header__', i.name, i.amount, i.unit, i.notes)],
+      [for (final i in plan.ingredients) ingredient(i.isHeader, i.name, i.amount, i.unit, i.notes)],
+    );
+    final stepDiff = _lineDiff(
+      [for (final s in steps) step(s.notes == '__header__', s.instruction, s.durationMinutes, s.notes)],
+      [for (final s in plan.steps) step(s.isHeader, s.instruction, s.durationMinutes, s.notes)],
+    );
+    final notesDiff = _lineDiff(lines(recipe.notes), lines(plan.notes));
 
     return [
       Row(children: [
@@ -499,6 +729,8 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
         _legendDot(theme, Colors.red, _l10n.enhanceRemoved),
       ]),
       const SizedBox(height: 12),
+      ...aboutDiff.map((op) => _diffRow(theme, op)),
+      const SizedBox(height: 20),
       _previewSectionTitle(theme, _l10n.ingredientsTitle),
       const SizedBox(height: 8),
       ...ingDiff.map((op) => _diffRow(theme, op)),
@@ -506,6 +738,12 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
       _previewSectionTitle(theme, _l10n.instructionsTitle),
       const SizedBox(height: 8),
       ...stepDiff.map((op) => _diffRow(theme, op)),
+      if (notesDiff.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        _previewSectionTitle(theme, _l10n.notesTitle),
+        const SizedBox(height: 8),
+        ...notesDiff.map((op) => _diffRow(theme, op)),
+      ],
     ];
   }
 
@@ -581,83 +819,90 @@ class _RecipeEnhanceScreenState extends ConsumerState<RecipeEnhanceScreen> {
     );
   }
 
-  List<Widget> _buildIngredientPreview(ThemeData theme, List ings) {
-    final rows = <Widget>[];
-    for (final raw in ings) {
-      final ing = raw as Map;
-      if (_isHeaderNote(ing['notes'])) {
-        rows.add(Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text((ing['name'] as String?) ?? '',
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText)),
-        ));
-      } else {
-        final amount = (ing['amount'] as String?)?.trim() ?? '';
-        final unit = (ing['unit'] as String?)?.trim() ?? '';
-        final measure = [amount, unit].where((s) => s.isNotEmpty).join(' ');
-        rows.add(Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(
-              width: 70,
-              child: Text(measure,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Text((ing['name'] as String?) ?? '', style: theme.textTheme.bodyMedium)),
-          ]),
-        ));
-      }
-    }
-    return rows;
+  Widget _sectionHeader(ThemeData theme, String title, {required double top}) => Padding(
+        padding: EdgeInsets.only(top: top, bottom: 4),
+        child: Text(title,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText)),
+      );
+
+  List<Widget> _buildIngredientPreview(ThemeData theme, List<PlannedIngredient> ingredients) {
+    return [
+      for (final ing in ingredients)
+        if (ing.isHeader)
+          _sectionHeader(theme, ing.name, top: 12)
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 70,
+                child: Text([ing.amount, ing.unit].nonNulls.join(' '),
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ing.name, style: theme.textTheme.bodyMedium),
+                    if ((ing.notes ?? '').trim().isNotEmpty) _smallNote(theme, ing.notes!.trim()),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+    ];
   }
 
-  List<Widget> _buildStepPreview(ThemeData theme, List steps) {
+  Widget _smallNote(ThemeData theme, String text) =>
+      Text(text, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant));
+
+  List<Widget> _buildStepPreview(ThemeData theme, List<PlannedStep> steps) {
     final rows = <Widget>[];
     var n = 0;
-    for (final raw in steps) {
-      final step = raw as Map;
-      if (_isHeaderNote(step['notes'])) {
+    for (final step in steps) {
+      if (step.isHeader) {
         n = 0;
-        rows.add(Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 4),
-          child: Text((step['instruction'] as String?) ?? '',
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText)),
-        ));
-      } else {
-        n += 1;
-        rows.add(Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 26,
-              height: 26,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.primaryContainer),
-              child: Text('$n',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700, color: theme.colorScheme.onPrimaryContainer)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text((step['instruction'] as String?) ?? '',
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
-            )),
-          ]),
-        ));
+        rows.add(_sectionHeader(theme, step.instruction, top: 14));
+        continue;
       }
+      n += 1;
+      final time = formatDurationMinutes(_l10n, step.durationMinutes);
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.primaryContainer),
+            child: Text('$n',
+                style: theme.textTheme.labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.onPrimaryContainer)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(step.instruction, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+                if (step.timeChanged)
+                  Text(
+                    '${formatDurationMinutes(_l10n, step.before!.durationMinutes) ?? _l10n.none} → ${time ?? _l10n.none}',
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: theme.accentText),
+                  )
+                else if (time != null)
+                  _smallNote(theme, time),
+                if ((step.notes ?? '').isNotEmpty) _smallNote(theme, step.notes!),
+              ],
+            ),
+          )),
+        ]),
+      ));
     }
     return rows;
-  }
-
-  bool _isHeaderNote(dynamic notes) {
-    if (notes is! String) return false;
-    final t = notes.trim();
-    return t == 'header' || t == '__header__';
   }
 }
 

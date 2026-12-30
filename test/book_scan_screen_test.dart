@@ -204,6 +204,9 @@ void main() {
   late Directory dir;
   late String p1, p2, p3, p4, pProse;
 
+  // The cookbook picker asks which picture a cookbook without a cover gets.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   setUpAll(() {
     // Real (tiny) image files, so the page thumbnails have something to load.
     dir = Directory.systemTemp.createTempSync('rsb_scan_screen_test_');

@@ -85,7 +85,8 @@ void main() {
         ],
         ...extra,
       }));
-      await AiImportService.applyEnhancement(recipeId: 'r1', enhanced: parsed, db: db);
+      final shown = await EnhanceSource.load(db, 'r1');
+      await AiImportService.applyEnhancement(shown: shown!, enhanced: parsed, db: db);
     }
 
     Future<Recipe> recipe() => (db.select(db.recipes)..where((t) => t.id.equals('r1'))).getSingle();
@@ -536,10 +537,430 @@ void main() {
         expect(kept.toSet(), hasLength(kept.length), reason: reason);
         expect(had, containsAll(kept), reason: reason);
         expect(kept, hasLength(had.length < after.length ? had.length : after.length), reason: reason);
-        if (before.length == after.length) {
-          expect(await stepPhotos(), [for (final step in before) step.$2], reason: reason);
+        final now = await stepPhotos();
+        // A step that is still there, once, has its own photo wherever it
+        // stands now.
+        for (final (text, photo, _) in before) {
+          if (photo == null || text.isEmpty) continue;
+          if (before.where((s) => s.$1 == text).length != 1 || after.where((s) => s == text).length != 1) continue;
+          expect(now[after.indexOf(text)], photo, reason: reason);
+        }
+        // When nothing of the old steps is left, the place decides.
+        if (before.length == after.length && !before.any((s) => after.contains(s.$1))) {
+          expect(now, [for (final step in before) step.$2], reason: reason);
         }
       }
+    });
+
+    test('steps in another order take their photos along, also when there are as many as before', () async {
+      await seed();
+      await enhance([
+        'Layer the 1 lb noodles, sauce and ricotta.',
+        'Bake until bubbly.',
+        'Brown the 1 lb beef, add the sauce and simmer.',
+      ]);
+      expect(await photos(), [layer, baked, none]);
+
+      // One that is reworded beyond recognition gets the photo that is left.
+      await reseed(steps: [
+        ('Brown the beef.', 'beef.jpg', null),
+        ('Layer noodles and ricotta.', 'layer.jpg', null),
+        ('Bake until bubbly.', 'baked.jpg', null),
+      ]);
+      await enhance(['Bake until bubbly.', 'Layer noodles and ricotta.', 'Sear all sides.']);
+      expect(await stepPhotos(), ['baked.jpg', 'layer.jpg', 'beef.jpg']);
+    });
+
+    /// Each step's note, in step order.
+    Future<List<String?>> stepNotes() async {
+      final steps = await (db.select(db.steps)
+            ..where((t) => t.recipeId.equals('r1'))
+            ..orderBy([(t) => drift.OrderingTerm(expression: t.sortOrder)]))
+          .get();
+      return [for (final s in steps) s.notes];
+    }
+
+    Future<void> noteOnStep(int step, String note) => (db.update(db.steps)..where((t) => t.id.equals('r1_step_$step')))
+        .write(StepsCompanion(notes: drift.Value(note)));
+
+    test('the note of a step stays with it when the answer leaves it out', () async {
+      await seed();
+      await noteOnStep(1, 'Use the deep dish.');
+      await noteOnStep(2, 'Cover it for the first half.');
+      // Split, with a title in between.
+      await enhance([
+        'Brown the beef.',
+        'Add the sauce and simmer.',
+        {'instruction': 'Assemble', 'notes': '__header__'},
+        'Layer noodles, sauce and ricotta.',
+        'Bake until bubbly.',
+      ]);
+      expect(await stepNotes(), [null, null, '__header__', 'Use the deep dish.', 'Cover it for the first half.']);
+
+      // In another order, and with a new note where there was none.
+      await enhance([
+        'Bake until bubbly.',
+        {'instruction': 'Brown the beef.', 'notes': 'In two batches.'},
+        'Add the sauce and simmer.',
+        'Layer noodles, sauce and ricotta.',
+      ]);
+      expect(await stepNotes(), ['Cover it for the first half.', 'In two batches.', null, 'Use the deep dish.']);
+    });
+
+    test('a note the answer has kept is not put in twice, and merged steps keep both', () async {
+      await seed();
+      await noteOnStep(0, 'Drain the fat.');
+      await noteOnStep(1, 'Use the deep dish.');
+      await enhance([
+        'Brown the beef, add the sauce and simmer.',
+        // On another step than before, and in other letters.
+        'Layer noodles, sauce and ricotta.',
+        {'instruction': 'Bake until bubbly.', 'notes': 'drain  the fat.'},
+      ]);
+      expect(await stepNotes(), [null, 'Use the deep dish.', 'drain  the fat.']);
+
+      await reseed(steps: [('Whisk the eggs.', null, null), ('Fold in the flour.', null, null)]);
+      await noteOnStep(0, 'Room temperature.');
+      await noteOnStep(1, 'Do not overmix.');
+      await enhance(['Whisk the eggs and fold in the flour.']);
+      expect(await stepNotes(), ['Room temperature.\nDo not overmix.']);
+    });
+
+    test('the time of an untouched step and the note of an untouched ingredient are not lost', () async {
+      await seed();
+      await (db.update(db.steps)..where((t) => t.id.equals('r1_step_2')))
+          .write(const StepsCompanion(durationMinutes: drift.Value(40)));
+      await (db.update(db.ingredients)..where((t) => t.id.equals('r1_ing_3')))
+          .write(const IngredientsCompanion(notes: drift.Value('drained')));
+      await enhance(['Brown.', 'Layer.', 'Bake until bubbly.']);
+      final steps = await db.select(db.steps).get();
+      expect([for (final s in steps) s.durationMinutes], [null, null, 40]);
+      final ricotta = await (db.select(db.ingredients)..where((t) => t.name.equals('ricotta'))).getSingle();
+      expect(ricotta.notes, 'drained');
+    });
+
+    group('a linked ingredient', () {
+      Future<void> link(String ingredientId) async {
+        await db.into(db.recipes).insert(RecipesCompanion.insert(id: 'sauce', cookbookId: 'starter', title: 'Red Sauce'));
+        await db.into(db.recipeLinks).insert(RecipeLinksCompanion.insert(
+            sourceRecipeId: 'r1', ingredientId: ingredientId, linkedRecipeId: 'sauce', scale: const drift.Value(0.5)));
+      }
+
+      Future<EnhancementPlan> plan(List<String> names) async => EnhancementPlan((await EnhanceSource.load(db, 'r1'))!, {
+            'ingredients': [
+              for (final name in names) {'amount': '1', 'unit': 'lb', 'name': name},
+            ],
+            'steps': [
+              {'instruction': 'Bake.'},
+            ],
+          });
+
+      Future<String?> linkedTo() async {
+        final link = await db.select(db.recipeLinks).getSingleOrNull();
+        if (link == null) return null;
+        expect(link.scale, 0.5);
+        return (await (db.select(db.ingredients)..where((t) => t.id.equals(link.ingredientId))).getSingle()).name;
+      }
+
+      /// Where the link to Red Sauce of an ingredient called [before] goes
+      /// when [after] stands at its place, with nothing else changed. Null
+      /// when it is taken out, which the preview has to say.
+      Future<String?> goesTo(String before, String after, {String? note}) async {
+        await db.delete(db.recipeLinks).go();
+        await db.delete(db.ingredients).go();
+        await db.delete(db.steps).go();
+        await db.delete(db.recipes).go();
+        await seed();
+        await link('r1_ing_1');
+        await (db.update(db.ingredients)..where((t) => t.id.equals('r1_ing_1')))
+            .write(IngredientsCompanion(name: drift.Value(before)));
+        final answer = [
+          for (final name in ['ground beef', after, 'lasagna noodles', 'ricotta'])
+            {'amount': '1', 'unit': 'lb', 'name': name, 'notes': name == after ? note : null},
+        ];
+        final told = EnhancementPlan((await EnhanceSource.load(db, 'r1'))!, {'ingredients': answer});
+        await enhance(['Bake.'], ingredients: answer);
+        final to = await linkedTo();
+        expect(told.lostLinks, to == null ? ['Red Sauce'] : isEmpty, reason: '$before, $after');
+        final renamed = to != null && before.toLowerCase() != after.toLowerCase();
+        expect(told.movedLinks, renamed ? [(recipe: 'Red Sauce', ingredient: after)] : isEmpty,
+            reason: '$before, $after');
+        expect(told.changedIngredients, before == after ? 0 : 1, reason: '$before, $after');
+        return to;
+      }
+
+      test('keeps its link under another name', () async {
+        await seed();
+        await link('r1_ing_1');
+        // More words, at another place, with one ingredient more.
+        final renamed = ['ricotta', 'lasagna noodles', 'homemade tomato sauce', 'ground beef', 'salt'];
+        expect((await plan(renamed)).movedLinks, [(recipe: 'Red Sauce', ingredient: 'homemade tomato sauce')]);
+        await enhance(['Bake.'], ingredients: [for (final n in renamed) {'name': n}]);
+        expect(await linkedTo(), 'homemade tomato sauce');
+      });
+
+      test('keeps its link when it is the same food in other words', () async {
+        for (final (before, after) in [
+          ('tomato sauce', 'Tomato Sauce'),
+          ('tomato sauce', 'tomato  sauces'),
+          ('tomato sauce', 'homemade tomato sauce, strained'),
+          ('tomato sauce', 'spicy tomato sauce'),
+          ('basic pizza dough', 'pizza dough'),
+          ('beef stock', 'low-sodium beef broth'),
+          ('minced beef', 'ground beef (lean)'),
+          ('chopped scallions', 'green onions'),
+          ('salsa de tomate', 'salsa de tomate casera'),
+          ('トマトソース', '自家製トマトソース'),
+        ]) {
+          expect(await goesTo(before, after), after, reason: before);
+        }
+      });
+
+      test('that was replaced does not give its link to what stands at its place', () async {
+        for (final (before, after) in [
+          ('beef stock', 'vegetable broth'),
+          ('homemade beef stock', 'homemade vegetable stock'),
+          ('slow cooker beef stock', 'slow cooker mushroom stock'),
+          ('stock', 'vegetable stock'),
+          ('egg', 'flax egg'),
+          ('butter', 'vegan butter'),
+          ('butter', 'peanut butter'),
+          ('milk', 'oat milk'),
+          ('fresh pasta dough', 'fresh pizza dough'),
+          ('beef stock or vegetable broth', 'vegetable broth'),
+          ('牛肉高汤', '蔬菜高汤'),
+          ('バター', '豆乳バター'),
+          // Nothing says that these are the same food, so the user is asked to
+          // look instead of the app guessing.
+          ('tomato sauce', 'salsa de tomate'),
+        ]) {
+          expect(await goesTo(before, after), isNull, reason: '$before, $after');
+        }
+        expect(await goesTo('beef stock', 'beef stock mix', note: 'vegan'), isNull);
+      });
+
+      test('that is there twice keeps its link on the same one of the two', () async {
+        for (final after in ['chopped tomato sauce', 'spicy tomato sauce']) {
+          for (final linked in [1, 3]) {
+            await db.delete(db.recipeLinks).go();
+            await db.delete(db.ingredients).go();
+            await db.delete(db.steps).go();
+            await db.delete(db.recipes).go();
+            await seed();
+            await (db.update(db.ingredients)..where((t) => t.id.equals('r1_ing_3')))
+                .write(const IngredientsCompanion(name: drift.Value('tomato sauce')));
+            await link('r1_ing_$linked');
+            await enhance(['Bake.'], ingredients: [
+              for (final n in ['ground beef', after, 'lasagna noodles', after]) {'name': n},
+            ]);
+            expect((await db.select(db.recipeLinks).getSingle()).ingredientId, 'r1_ing_$linked', reason: after);
+          }
+        }
+      });
+
+      test('that is gone is told before the link goes', () async {
+        await seed();
+        await link('r1_ing_1');
+        const without = ['ground beef', 'lasagna noodles', 'ricotta'];
+        final told = await plan(without);
+        expect(told.lostLinks, ['Red Sauce']);
+        expect(told.movedLinks, isEmpty);
+        await enhance(['Bake.'], ingredients: [for (final n in without) {'name': n}]);
+        expect(await linkedTo(), isNull);
+      });
+
+      test('does not give its link to a title of the same name', () async {
+        await seed();
+        await link('r1_ing_1');
+        await enhance([
+          'Bake.'
+        ], ingredients: [
+          {'name': 'Tomato Sauce', 'notes': '__header__'},
+          for (final name in lasagnaIngredients) {'amount': '1', 'unit': 'lb', 'name': name},
+        ]);
+        expect((await db.select(db.recipeLinks).getSingle()).ingredientId, 'r1_ing_2');
+        expect(await linkedTo(), 'tomato sauce');
+      });
+    });
+
+    group('a recipe that changed after the preview was opened', () {
+      const answer = {
+        'title': 'Better Lasagna',
+        'ingredients': [
+          {'name': 'beef'},
+        ],
+        'steps': [
+          {'instruction': 'Bake.'},
+        ],
+      };
+
+      Future<EnhanceSource> shown() async {
+        await seed();
+        return (await EnhanceSource.load(db, 'r1'))!;
+      }
+
+      Future<void> accept(EnhanceSource shown) =>
+          AiImportService.applyEnhancement(shown: shown, enhanced: Map.of(answer), db: db);
+
+      Matcher conflict({required bool deleted}) =>
+          throwsA(isA<EnhanceConflict>().having((e) => e.deleted, 'deleted', deleted));
+
+      test('is not overwritten, whatever it was that changed', () async {
+        final source = await shown();
+        final edits = <String, Future<Object?> Function()>{
+          'title': () => db.update(db.recipes).write(const RecipesCompanion(title: drift.Value('Lasagna di Nonna'))),
+          'notes': () => db.update(db.recipes).write(const RecipesCompanion(notes: drift.Value('Less salt.'))),
+          'course': () => db.update(db.recipes).write(const RecipesCompanion(courseId: drift.Value('custom_1'))),
+          'amount': () => (db.update(db.ingredients)..where((t) => t.id.equals('r1_ing_0')))
+              .write(const IngredientsCompanion(amount: drift.Value('2'))),
+          'step': () => (db.update(db.steps)..where((t) => t.id.equals('r1_step_1')))
+              .write(const StepsCompanion(instruction: drift.Value('Layer it all.'))),
+          'step taken out': () => (db.delete(db.steps)..where((t) => t.id.equals('r1_step_2'))).go(),
+          'link added': () async {
+            await db
+                .into(db.recipes)
+                .insert(RecipesCompanion.insert(id: 'sauce', cookbookId: 'starter', title: 'Red Sauce'));
+            await db.into(db.recipeLinks).insert(RecipeLinksCompanion.insert(
+                sourceRecipeId: 'r1', ingredientId: 'r1_ing_1', linkedRecipeId: 'sauce'));
+            return null;
+          },
+          'link moved': () => db
+              .update(db.recipeLinks)
+              .write(const RecipeLinksCompanion(ingredientId: drift.Value('r1_ing_2'))),
+          'link taken out': () => db.delete(db.recipeLinks).go(),
+          'ingredient replaced by an equal one': () => (db.update(db.ingredients)
+                ..where((t) => t.id.equals('r1_ing_3')))
+              .write(const IngredientsCompanion(id: drift.Value('other_id'))),
+        };
+        for (final MapEntry(key: what, value: edit) in edits.entries) {
+          final before = (await EnhanceSource.load(db, 'r1'))!;
+          await edit();
+          final edited = (await EnhanceSource.load(db, 'r1'))!;
+          await expectLater(accept(before), conflict(deleted: false), reason: what);
+          final after = (await EnhanceSource.load(db, 'r1'))!;
+          expect(after.content, edited.content, reason: what);
+          expect(after.links, edited.links, reason: what);
+          expect(after.recipe.updatedAt, edited.recipe.updatedAt, reason: what);
+        }
+        await expectLater(accept(source), conflict(deleted: false));
+      });
+
+      test('has its new link named before it goes, and the order of the links means nothing', () async {
+        final source = await shown();
+        for (final (id, title, ingredient) in [('b', 'Red Sauce', 1), ('a', 'Fresh Pasta', 2)]) {
+          await db.into(db.recipes).insert(RecipesCompanion.insert(id: id, cookbookId: 'starter', title: title));
+          await db.into(db.recipeLinks).insert(RecipeLinksCompanion.insert(
+              sourceRecipeId: 'r1', ingredientId: 'r1_ing_$ingredient', linkedRecipeId: id));
+        }
+        expect(EnhancementPlan(source, Map.of(answer)).lostLinks, isEmpty);
+        await expectLater(accept(source), conflict(deleted: false));
+        expect(await db.select(db.recipeLinks).get(), hasLength(2));
+
+        final now = (await EnhanceSource.load(db, 'r1'))!;
+        expect(EnhancementPlan(now, Map.of(answer)).lostLinks, unorderedEquals(['Red Sauce', 'Fresh Pasta']));
+        final turned = EnhanceSource(
+          recipe: now.recipe,
+          ingredients: now.ingredients,
+          steps: now.steps,
+          links: now.links.reversed.toList(),
+        );
+        expect(turned.content, now.content);
+        await accept(turned);
+        expect(await db.select(db.recipeLinks).get(), isEmpty);
+      });
+
+      test('in the trash or gone, it is said and nothing is written', () async {
+        final source = await shown();
+        await db.update(db.recipes).write(RecipesCompanion(deletedAt: drift.Value(DateTime(2026))));
+        await expectLater(accept(source), conflict(deleted: true));
+        expect((await recipe()).title, 'Lasagna');
+        expect(await db.select(db.steps).get(), hasLength(3));
+
+        await db.delete(db.recipes).go();
+        await db.delete(db.ingredients).go();
+        await db.delete(db.steps).go();
+        await expectLater(accept(source), conflict(deleted: true));
+        expect(await db.select(db.ingredients).get(), isEmpty);
+        expect(await db.select(db.steps).get(), isEmpty);
+      });
+
+      test('a new rating or photo is no reason to turn the answer down, and stays', () async {
+        final source = await shown();
+        await db.update(db.recipes).write(const RecipesCompanion(rating: drift.Value(3), isPinned: drift.Value(true)));
+        await (db.update(db.steps)..where((t) => t.id.equals('r1_step_0')))
+            .write(const StepsCompanion(imagePath: drift.Value('new.jpg')));
+        await AiImportService.applyEnhancement(
+          shown: source,
+          enhanced: {
+            'title': 'Better Lasagna',
+            'ingredients': [
+              for (final name in lasagnaIngredients) {'amount': '1', 'unit': 'lb', 'name': name},
+            ],
+            'steps': [
+              for (final step in source.steps) {'instruction': step.instruction},
+            ],
+          },
+          db: db,
+        );
+        expect((await recipe()).title, 'Better Lasagna');
+        expect((await recipe()).rating, 3);
+        expect((await recipe()).isPinned, isTrue);
+        expect(await stepPhotos(), ['new.jpg', 'layer.jpg', 'baked.jpg']);
+      });
+
+      test('an edit that comes in at the same moment is either seen or made after, never lost', () async {
+        final source = await shown();
+        final outcome = accept(source).then<Object?>((_) => null, onError: (Object e) => e);
+        final edit = db.transaction(() async {
+          final now = await recipe();
+          await db.update(db.recipes).write(RecipesCompanion(notes: drift.Value('${now.notes} Less salt.')));
+        });
+        final result = await outcome;
+        await edit;
+        expect((await recipe()).notes, 'Family favourite. Less salt.');
+        expect((await recipe()).title, result == null ? 'Better Lasagna' : 'Lasagna');
+      });
+    });
+
+    test('the plan counts what is different, and only that', () async {
+      await seed();
+      final source = (await EnhanceSource.load(db, 'r1'))!;
+      Map<String, dynamic> same() => {
+            'title': 'Lasagna',
+            'ingredients': [
+              for (final i in source.ingredients) {'amount': i.amount, 'unit': i.unit, 'name': i.name, 'notes': i.notes},
+            ],
+            'steps': [
+              for (final s in source.steps) {'instruction': s.instruction, 'durationMinutes': s.durationMinutes},
+            ],
+          };
+      (int, int, int, bool, bool) counts(EnhancementPlan p) =>
+          (p.changedIngredients, p.rewordedSteps, p.changedStepTimes, p.stepsReordered, p.listsChanged);
+
+      expect(counts(EnhancementPlan(source, same())), (0, 0, 0, false, false));
+
+      final titled = same();
+      (titled['ingredients'] as List).insert(0, {'name': 'For the sauce', 'notes': 'header'});
+      expect(counts(EnhancementPlan(source, titled)), (0, 0, 0, false, true));
+
+      final halved = same();
+      (halved['ingredients'] as List)[0]['amount'] = '1/2';
+      (halved['ingredients'] as List)[1]['unit'] = 'cup';
+      expect(counts(EnhancementPlan(source, halved)), (2, 0, 0, false, false));
+
+      final replaced = same();
+      (replaced['ingredients'] as List)
+        ..removeAt(0)
+        ..add({'name': 'lentils'});
+      expect(counts(EnhancementPlan(source, replaced)).$1, 1);
+
+      final timed = same();
+      (timed['steps'] as List)[2]['durationMinutes'] = 45;
+      expect(counts(EnhancementPlan(source, timed)), (0, 0, 1, false, false));
+
+      final turned = same();
+      turned['steps'] = (turned['steps'] as List).reversed.toList();
+      expect(counts(EnhancementPlan(source, turned)), (0, 0, 0, true, true));
     });
 
     test('a course and categories the recipe already has are kept', () async {
@@ -690,9 +1111,11 @@ void main() {
       ));
       await tester.tap(find.text('open'));
       await settle(tester);
+      await tester.tap(find.text('Use your own AI'));
+      await settle(tester);
 
       await tester.enterText(
-        find.byType(TextField),
+        find.byType(TextField).last,
         '{"title":"Lasagna","course":["Main Dish"],"ingredients":[{"amount":1,"unit":"lb","name":"ground beef"}],'
         '"steps":[{"instruction":"Brown the 1 lb ground beef.","durationMinutes":"10"}]}',
       );
