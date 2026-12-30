@@ -8342,6 +8342,22 @@
       }
     }
   },
+  "trashSyncFailed": "Your devices could not sync. If you changed one of these recipes on another device, that change will be deleted too.",
+  "@trashSyncFailed": {
+    "description": "Question when the sync before emptying the trash did not work; the button is trashEmptyAnyway"
+  },
+  "trashEmptyAnyway": "Empty anyway",
+  "@trashEmptyAnyway": {
+    "description": "Button of trashSyncFailed"
+  },
+  "trashNotEmptied": "The trash was not emptied, because you left the page during the sync.",
+  "@trashNotEmptied": {
+    "description": "Message when the user leaves the trash page while it syncs before emptying"
+  },
+  "trashAccountChanged": "The trash was not emptied, because the account changed during the sync.",
+  "@trashAccountChanged": {
+    "description": "Message when another account signed in, or the user signed out, during the sync before emptying the trash"
+  },
   "resetSaving": "Saving everything to the cloud first...",
   "@resetSaving": {
     "description": "Shown while the app syncs before it deletes the data on this device"
@@ -8388,6 +8404,69 @@
   "safetyCopyUseSync": "Cloud Sync is on, so your other devices go back too. What you added since then is not deleted and comes back with the next sync. Newer changes from another device that are not here yet are kept.",
   "@safetyCopyUseSync": {
     "description": "Added to safetyCopyUseBody when Cloud Sync is on"
+  },
+  "safetyCopyUseSyncTrash": "Cloud Sync is on, so your other devices go back too, and what was added goes to the trash there as well. Shopping lists, planned meals and tags added since then are not deleted and come back with the next sync. Newer changes from another device that are not here yet are kept.",
+  "@safetyCopyUseSyncTrash": {
+    "description": "In the place of safetyCopyUseSync when safetyCopyMoveAdded is ticked. The last sentence is the same"
+  },
+  "safetyCopyAddedCookbooks": "Added since then: {count, plural, =1{1 cookbook} other{{count} cookbooks}}.",
+  "@safetyCopyAddedCookbooks": {
+    "description": "In the question before going back to a safety copy: what is newer than the copy",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyCopyAddedRecipes": "Added since then: {count, plural, =1{1 recipe} other{{count} recipes}}.",
+  "@safetyCopyAddedRecipes": {
+    "description": "Like safetyCopyAddedCookbooks, when only recipes were added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyCopyAddedBoth": "Added since then: {cookbooks, plural, =1{1 cookbook} other{{cookbooks} cookbooks}} and {recipes, plural, =1{1 recipe} other{{recipes} recipes}}.",
+  "@safetyCopyAddedBoth": {
+    "description": "Like safetyCopyAddedCookbooks. The recipes in the added cookbooks are counted too",
+    "placeholders": {
+      "cookbooks": {
+        "type": "int"
+      },
+      "recipes": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyCopyMoveAdded": "Move {count, plural, =1{it} other{them}} to the trash",
+  "@safetyCopyMoveAdded": {
+    "description": "Checkbox below safetyCopyAddedBoth. count is how many things were added; leave it out where the sentence works without",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyCopyMoveAddedDetail": "The trash keeps things for 30 days, and you can restore them from there.",
+  "@safetyCopyMoveAddedDetail": {
+    "description": "Small line of the checkbox safetyCopyMoveAdded"
+  },
+  "safetyCopyAddedLeft": "Otherwise, what was added is only in the copy of how your recipes are now.",
+  "@safetyCopyAddedLeft": {
+    "description": "Without Cloud Sync, while safetyCopyMoveAdded is not ticked: what becomes of the things added since"
+  },
+  "safetyCopyUsedTrash": "Done. Your recipes are back. The ones added since are in the trash.",
+  "@safetyCopyUsedTrash": {
+    "description": "In the place of safetyCopyUsed when safetyCopyMoveAdded was ticked"
+  },
+  "safetyCopyAddedNotTrashed": "Your recipes are back, but what was added since could not be moved to the trash.",
+  "@safetyCopyAddedNotTrashed": {
+    "description": "In the place of safetyCopyUsedTrash when the library is back, but moving what was added since to the trash failed"
+  },
+  "safetyCopyAddedChanged": "What was added has changed in the meantime. Nothing has been done yet.",
+  "@safetyCopyAddedChanged": {
+    "description": "First line of the question before going back to a safety copy when it is shown again, because the added cookbooks and recipes were no longer those it showed"
   },
   "accountSwitchOtherTitle": "Whose things are these?",
   "@accountSwitchOtherTitle": {

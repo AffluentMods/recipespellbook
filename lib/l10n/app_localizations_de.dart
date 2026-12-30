@@ -11921,6 +11921,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Deine Geräte konnten nicht synchronisiert werden. Wenn du eines dieser Rezepte auf einem anderen Gerät geändert hast, wird auch diese Änderung gelöscht.';
+
+  @override
+  String get trashEmptyAnyway => 'Trotzdem leeren';
+
+  @override
+  String get trashNotEmptied => 'Der Papierkorb wurde nicht geleert, weil du die Seite während der Synchronisierung verlassen hast.';
+
+  @override
+  String get trashAccountChanged =>
+      'Der Papierkorb wurde nicht geleert, weil sich das Konto während der Synchronisierung geändert hat.';
+
+  @override
   String get resetSaving => 'Erst wird alles in der Cloud gespeichert...';
 
   @override
@@ -11967,6 +11980,69 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'Cloud-Sync ist an, deshalb gehen auch deine anderen Geräte zurück. Was du seitdem hinzugefügt hast, wird nicht gelöscht und kommt beim nächsten Sync wieder. Neuere Änderungen von einem anderen Gerät, die noch nicht hier sind, bleiben erhalten.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'Cloud-Sync ist an, deshalb gehen auch deine anderen Geräte zurück, und was hinzugefügt wurde, kommt auch dort in den Papierkorb. Einkaufslisten, geplante Mahlzeiten und Tags, die seitdem dazugekommen sind, werden nicht gelöscht und kommen beim nächsten Sync wieder. Neuere Änderungen von einem anderen Gerät, die noch nicht hier sind, bleiben erhalten.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kochbücher',
+      one: '1 Kochbuch',
+    );
+    return 'Seitdem hinzugefügt: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte',
+      one: '1 Rezept',
+    );
+    return 'Seitdem hinzugefügt: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks Kochbücher',
+      one: '1 Kochbuch',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes Rezepte',
+      one: '1 Rezept',
+    );
+    return 'Seitdem hinzugefügt: $_temp0 und $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'In den Papierkorb verschieben';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'Im Papierkorb bleibt alles 30 Tage lang und kann dort wiederhergestellt werden.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Sonst ist das Hinzugefügte nur noch in der Kopie des jetzigen Stands.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Fertig. Deine Rezepte sind wieder da. Was seitdem dazugekommen ist, liegt im Papierkorb.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Deine Rezepte sind wieder da, aber was seitdem dazugekommen ist, konnte nicht in den Papierkorb verschoben werden.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'Was dazugekommen ist, hat sich inzwischen geändert. Es wurde noch nichts gemacht.';
 
   @override
   String get accountSwitchOtherTitle => 'Wem gehören diese Sachen?';

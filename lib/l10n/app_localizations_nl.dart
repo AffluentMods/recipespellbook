@@ -11981,6 +11981,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Je apparaten konden niet synchroniseren. Als je een van deze recepten op een ander apparaat hebt gewijzigd, wordt die wijziging ook verwijderd.';
+
+  @override
+  String get trashEmptyAnyway => 'Toch legen';
+
+  @override
+  String get trashNotEmptied => 'De prullenbak is niet geleegd, omdat je de pagina tijdens het synchroniseren hebt verlaten.';
+
+  @override
+  String get trashAccountChanged =>
+      'De prullenbak is niet geleegd, omdat het account tijdens het synchroniseren is veranderd.';
+
+  @override
   String get resetSaving => 'Eerst alles in de cloud opslaan...';
 
   @override
@@ -12027,6 +12040,69 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'Cloudsynchronisatie staat aan, dus je andere apparaten gaan ook terug. Wat je sindsdien hebt toegevoegd wordt niet verwijderd en komt bij de volgende synchronisatie terug. Nieuwere wijzigingen van een ander apparaat die hier nog niet zijn, blijven behouden.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'Cloudsynchronisatie staat aan, dus je andere apparaten gaan ook terug en wat is toegevoegd gaat ook daar naar de prullenbak. Boodschappenlijsten, geplande maaltijden en labels die sindsdien zijn toegevoegd, worden niet verwijderd en komen bij de volgende synchronisatie terug. Nieuwere wijzigingen van een ander apparaat die hier nog niet zijn, blijven behouden.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kookboeken',
+      one: '1 kookboek',
+    );
+    return 'Sindsdien toegevoegd: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recepten',
+      one: '1 recept',
+    );
+    return 'Sindsdien toegevoegd: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks kookboeken',
+      one: '1 kookboek',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes recepten',
+      one: '1 recept',
+    );
+    return 'Sindsdien toegevoegd: $_temp0 en $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'Naar de prullenbak verplaatsen';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'De prullenbak bewaart alles 30 dagen en je kunt het daar herstellen.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Anders staat wat is toegevoegd alleen nog in de kopie van hoe je recepten nu zijn.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Klaar. Je recepten zijn terug. Wat sindsdien is toegevoegd, staat in de prullenbak.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Je recepten zijn terug, maar wat sindsdien is toegevoegd, kon niet naar de prullenbak worden verplaatst.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'Wat is toegevoegd, is intussen veranderd. Er is nog niets gedaan.';
 
   @override
   String get accountSwitchOtherTitle => 'Van wie zijn deze spullen?';

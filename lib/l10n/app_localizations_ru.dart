@@ -12409,6 +12409,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Не удалось синхронизировать ваши устройства. Если вы изменили один из этих рецептов на другом устройстве, это изменение тоже будет удалено.';
+
+  @override
+  String get trashEmptyAnyway => 'Всё равно очистить';
+
+  @override
+  String get trashNotEmptied => 'Корзина не очищена, потому что вы покинули страницу во время синхронизации.';
+
+  @override
+  String get trashAccountChanged =>
+      'Корзина не очищена, потому что во время синхронизации сменился аккаунт.';
+
+  @override
   String get resetSaving => 'Сначала сохраняем всё в облаке...';
 
   @override
@@ -12452,6 +12465,77 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'Облачная синхронизация включена, поэтому другие ваши устройства тоже вернутся назад. То, что вы добавили с тех пор, не удаляется и появится снова при следующей синхронизации. Более новые изменения с другого устройства, которых здесь ещё нет, сохранятся.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'Облачная синхронизация включена, поэтому другие ваши устройства тоже вернутся назад, а добавленное попадёт в корзину и на них. Списки покупок, запланированные блюда и теги, добавленные с тех пор, не удаляются и появятся снова при следующей синхронизации. Более новые изменения с другого устройства, которых здесь ещё нет, сохранятся.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кулинарной книги',
+      many: '$count кулинарных книг',
+      few: '$count кулинарные книги',
+      one: '$count кулинарная книга',
+    );
+    return 'С тех пор добавлено: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count рецепта',
+      many: '$count рецептов',
+      few: '$count рецепта',
+      one: '$count рецепт',
+    );
+    return 'С тех пор добавлено: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks кулинарной книги',
+      many: '$cookbooks кулинарных книг',
+      few: '$cookbooks кулинарные книги',
+      one: '$cookbooks кулинарная книга',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes рецепта',
+      many: '$recipes рецептов',
+      few: '$recipes рецепта',
+      one: '$recipes рецепт',
+    );
+    return 'С тех пор добавлено: $_temp0 и $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'Переместить в корзину';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'В корзине всё хранится 30 дней, и оттуда это можно восстановить.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Иначе добавленное останется только в копии нынешнего состояния.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Готово. Ваши рецепты вернулись. Добавленное с тех пор лежит в корзине.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Ваши рецепты вернулись, но добавленное с тех пор не удалось переместить в корзину.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'За это время список добавленного изменился. Пока ничего не сделано.';
 
   @override
   String get accountSwitchOtherTitle => 'Чьи это данные?';

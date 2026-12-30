@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../database/going_back.dart' show Added;
 import '../../../database/safety_copies.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
@@ -31,37 +32,59 @@ class _SafetyCopiesScreenState extends ConsumerState<SafetyCopiesScreen> {
   bool _busy = false;
 
   Future<void> _use(SafetyCopy copy) async {
+    // A second tap can come before the button is off.
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     final syncs = ref.read(authProvider).isSignedIn &&
         GatedFeature.cloudSync.isUnlockedFor(ref.read(currentTierProvider));
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.safetyCopyUseTitle),
-        content: Text('${l10n.safetyCopyUseBody(formatMoment(context, copy.at))}'
-            '${syncs ? '\n\n${l10n.safetyCopyUseSync}' : ''}'),
-        scrollable: true,
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.safetyCopyUse)),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
-    setState(() => _busy = true);
     // The app goes to its first page when the library is opened again.
     final messenger = ScaffoldMessenger.of(context);
-    var done = false;
-    try {
-      done = await ref.read(libraryProvider).goBackTo(copy);
-    } catch (e) {
-      debugPrint('[SafetyCopies] Going back failed: $e');
+    var removeAdded = false;
+    WentBack? went;
+    // Asked again when more was added while the question was open.
+    while (went == null || (went == WentBack.addedChanged && mounted)) {
+      setState(() => _busy = true);
+      Added? added;
+      try {
+        added = await ref.read(libraryProvider).addedSince(copy);
+      } catch (e) {
+        debugPrint('[SafetyCopies] Counting what was added failed: $e');
+      }
+      if (!mounted) return;
+      setState(() => _busy = false);
+      final answer = await showDialog<bool>(
+        context: context,
+        builder: (_) => _GoBackDialog(
+          at: formatMoment(context, copy.at),
+          cookbooks: added?.cookbooks.length ?? 0,
+          recipes: added?.recipes.length ?? 0,
+          syncs: syncs,
+          again: went != null,
+          remove: removeAdded,
+        ),
+      );
+      if (answer == null || !mounted) return;
+      removeAdded = answer;
+      setState(() => _busy = true);
+      try {
+        went = await ref.read(libraryProvider).goBackTo(copy, shown: added, removeAdded: removeAdded);
+      } catch (e) {
+        went = WentBack.no;
+        debugPrint('[SafetyCopies] Going back failed: $e');
+      }
     }
+    final (message, show) = switch (went) {
+      WentBack.no => (l10n.safetyCopyFailed, AppSnackbar.error),
+      WentBack.yes => (removeAdded ? l10n.safetyCopyUsedTrash : l10n.safetyCopyUsed, AppSnackbar.success),
+      WentBack.addedNotTrashed => (l10n.safetyCopyAddedNotTrashed, AppSnackbar.warning),
+      // Nobody is there to be asked.
+      WentBack.addedChanged => (l10n.safetyCopyAddedChanged, AppSnackbar.warning),
+    };
     if (mounted) {
       setState(() => _busy = false);
-      done ? AppSnackbar.success(context, l10n.safetyCopyUsed) : AppSnackbar.error(context, l10n.safetyCopyFailed);
+      show(context, message);
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(done ? l10n.safetyCopyUsed : l10n.safetyCopyFailed)));
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -109,6 +132,89 @@ class _SafetyCopiesScreenState extends ConsumerState<SafetyCopiesScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks before going back. Closes with whether what was added since goes to
+/// the trash, or with null when nothing is to happen.
+class _GoBackDialog extends StatefulWidget {
+  final String at;
+
+  /// Added since the copy; both 0 when that is not known.
+  final int cookbooks, recipes;
+  final bool syncs;
+
+  /// Whether it was asked before, about other things, with this for an answer.
+  final bool again, remove;
+  const _GoBackDialog({
+    required this.at,
+    required this.cookbooks,
+    required this.recipes,
+    required this.syncs,
+    required this.again,
+    required this.remove,
+  });
+
+  @override
+  State<_GoBackDialog> createState() => _GoBackDialogState();
+}
+
+class _GoBackDialogState extends State<_GoBackDialog> {
+  late bool _remove = widget.remove && widget.cookbooks + widget.recipes > 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final _GoBackDialog(:cookbooks, :recipes, :syncs) = widget;
+    final added = switch ((cookbooks, recipes)) {
+      (0, 0) => null,
+      (_, 0) => l10n.safetyCopyAddedCookbooks(cookbooks),
+      (0, _) => l10n.safetyCopyAddedRecipes(recipes),
+      _ => l10n.safetyCopyAddedBoth(cookbooks, recipes),
+    };
+    // What becomes of the added things: below the box, as it changes with it.
+    final after = syncs
+        ? (_remove ? l10n.safetyCopyUseSyncTrash : l10n.safetyCopyUseSync)
+        : (added != null && !_remove ? l10n.safetyCopyAddedLeft : null);
+    return AlertDialog(
+      title: Text(l10n.safetyCopyUseTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.again) ...[
+              Text(l10n.safetyCopyAddedChanged, style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: Space.lg),
+            ],
+            Text(l10n.safetyCopyUseBody(widget.at)),
+            if (added != null) ...[
+              const SizedBox(height: Space.lg),
+              Text(added),
+              CheckboxListTile(
+                value: _remove,
+                onChanged: (v) => setState(() => _remove = v ?? false),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                horizontalTitleGap: Space.sm,
+                title: Text(l10n.safetyCopyMoveAdded(cookbooks + recipes)),
+                subtitle: Text(l10n.safetyCopyMoveAddedDetail),
+              ),
+            ],
+            if (after != null) ...[
+              SizedBox(height: added == null ? Space.lg : Space.sm),
+              Text(after),
+            ],
+          ],
+        ),
+      ),
+      scrollable: true,
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.actionCancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, _remove), child: Text(l10n.safetyCopyUse)),
+      ],
     );
   }
 }

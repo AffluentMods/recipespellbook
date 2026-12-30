@@ -381,18 +381,24 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     return query.watch();
   }
 
-  /// Empty trash (permanently delete all soft-deleted recipes and cookbooks)
-  Future<void> emptyTrash() async {
-    await transaction(() async {
-      await attachedDatabase.cookbookDao.emptyCookbookTrash();
-      final deletedRecipes = await (select(recipes)
-        ..where((r) => r.deletedAt.isNotNull())).get();
-
-      for (final recipe in deletedRecipes) {
-        await permanentlyDeleteRecipe(recipe.id);
-      }
-    });
-  }
+  /// Empty trash (permanently delete all soft-deleted recipes and cookbooks).
+  /// Never a recipe that is not in the trash: see CookbookDao.emptyCookbookTrash.
+  /// With [only], nothing but what the user has seen there. Returns whether it
+  /// is empty now.
+  Future<bool> emptyTrash({({Set<String> cookbooks, Set<String> recipes})? only}) => transaction(() async {
+        final db = attachedDatabase;
+        await db.cookbookDao.emptyCookbookTrash(only: only);
+        final deleted = await (select(recipes)..where((r) => r.deletedAt.isNotNull())).map((r) => r.id).get();
+        var left = 0;
+        for (final id in deleted) {
+          if (only != null && !only.recipes.contains(id)) {
+            left++;
+          } else {
+            await permanentlyDeleteRecipe(id);
+          }
+        }
+        return left == 0 && (await (db.select(db.cookbooks)..where((c) => c.deletedAt.isNotNull())).get()).isEmpty;
+      });
 
   /// Auto-cleanup: Delete recipes and cookbooks older than 30 days in trash.
   /// With a synced library only after a sync, so that what another device

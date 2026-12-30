@@ -11979,6 +11979,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Vos appareils n\'ont pas pu se synchroniser. Si vous avez modifié une de ces recettes sur un autre appareil, cette modification sera aussi supprimée.';
+
+  @override
+  String get trashEmptyAnyway => 'Vider quand même';
+
+  @override
+  String get trashNotEmptied => 'La corbeille n\'a pas été vidée, car vous avez quitté la page pendant la synchronisation.';
+
+  @override
+  String get trashAccountChanged =>
+      'La corbeille n\'a pas été vidée, car le compte a changé pendant la synchronisation.';
+
+  @override
   String get resetSaving => 'Enregistrement dans le cloud d\'abord...';
 
   @override
@@ -12025,6 +12038,69 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'La synchronisation cloud est activée, vos autres appareils reviennent donc aussi en arrière. Ce que vous avez ajouté depuis n\'est pas supprimé et revient à la prochaine synchronisation. Les modifications plus récentes d\'un autre appareil, pas encore arrivées ici, sont conservées.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'La synchronisation cloud est activée, vos autres appareils reviennent donc aussi en arrière et ce qui a été ajouté y va aussi à la corbeille. Les listes de courses, les repas planifiés et les étiquettes ajoutés depuis ne sont pas supprimés et reviennent à la prochaine synchronisation. Les modifications plus récentes d\'un autre appareil, pas encore arrivées ici, sont conservées.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livres de recettes',
+      one: '1 livre de recettes',
+    );
+    return 'Ajouté depuis : $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recettes',
+      one: '1 recette',
+    );
+    return 'Ajouté depuis : $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks livres de recettes',
+      one: '1 livre de recettes',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes recettes',
+      one: '1 recette',
+    );
+    return 'Ajouté depuis : $_temp0 et $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'Mettre à la corbeille';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'La corbeille garde tout pendant 30 jours et vous pouvez tout y restaurer.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Sinon, ce qui a été ajouté ne sera plus que dans la copie de l\'état actuel.';
+
+  @override
+  String get safetyCopyUsedTrash => 'C\'est fait. Vos recettes sont de retour. Ce qui a été ajouté depuis est dans la corbeille.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Vos recettes sont de retour, mais ce qui a été ajouté depuis n\'a pas pu être déplacé dans la corbeille.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'Ce qui a été ajouté a changé entre-temps. Rien n\'a encore été fait.';
 
   @override
   String get accountSwitchOtherTitle => 'À qui est-ce ?';

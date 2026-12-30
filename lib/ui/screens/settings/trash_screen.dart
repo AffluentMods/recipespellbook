@@ -6,7 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../../database/database.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/subscription_provider.dart';
+import '../../../providers/sync_provider.dart';
+import '../../../services/feature_gate.dart';
 import '../../widgets/app_refresh_indicator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
@@ -37,6 +41,12 @@ class TrashScreen extends ConsumerStatefulWidget {
 class _TrashScreenState extends ConsumerState<TrashScreen> {
   final Set<String> _selected = {};
   bool _selectMode = false;
+
+  /// While the sync before emptying the trash runs.
+  bool _syncing = false;
+
+  /// How long that sync may take before the user is asked.
+  static const _syncPatience = Duration(seconds: 15);
 
   void _toggleSelect(String id) {
     setState(() {
@@ -198,13 +208,23 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                     padding: const EdgeInsets.only(top: Space.lg),
                     child: Center(
                       child: TextButton(
-                        onPressed: () => _showEmptyTrashConfirmation(context, ref),
+                        onPressed: _syncing ? null : _emptyTrash,
                         style: TextButton.styleFrom(
                           foregroundColor: c.destructive,
+                          disabledForegroundColor: c.textSecondary,
                           minimumSize: const Size(0, 48),
                           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
-                        child: Text(l10n.trashEmptyTrash),
+                        child: _syncing
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                                  const SizedBox(width: Space.md),
+                                  Flexible(child: Semantics(liveRegion: true, child: Text(l10n.syncing))),
+                                ],
+                              )
+                            : Text(l10n.trashEmptyTrash),
                       ),
                     ),
                   );
@@ -442,37 +462,71 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
   }
 
-  void _showEmptyTrashConfirmation(BuildContext context, WidgetRef ref) {
+  /// Empties the trash once the user has confirmed it. With Cloud Sync only
+  /// after a sync, like the cleanup after 30 days: what another device changed
+  /// meanwhile is out of the trash by then, and is not deleted everywhere.
+  /// Only what the page showed goes: what came in since, nobody saw.
+  Future<void> _emptyTrash() async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
+    final seen = (
+      cookbooks: {for (final (c, _) in ref.read(deletedCookbooksProvider).value ?? const <(Cookbook, int)>[]) c.id},
+      recipes: {for (final r in ref.read(deletedRecipesProvider).value ?? const <Recipe>[]) r.id},
+    );
+    final user = ref.read(authProvider).user?.id;
+    bool accountChanged() {
+      if (ref.read(authProvider).user?.id == user) return false;
+      AppSnackbar.info(context, l10n.trashAccountChanged);
+      return true;
+    }
+
+    if (!await _sureToEmpty(l10n.trashEmptyConfirm, l10n.trashEmptyTrash) || !mounted) return;
+    if (user != null && GatedFeature.cloudSync.isUnlockedFor(ref.read(currentTierProvider))) {
+      final messenger = ScaffoldMessenger.of(context);
+      setState(() => _syncing = true);
+      var synced = false;
+      try {
+        // One that takes longer goes on by itself.
+        synced = (await ref.read(syncProvider.notifier).sync().timeout(_syncPatience)).success;
+      } catch (e) {
+        debugPrint('[Trash] No sync before emptying: $e');
+      }
+      if (!mounted) {
+        // By now something else can be in the trash, which nobody saw there.
+        if (messenger.mounted) messenger.showSnackBar(SnackBar(content: Text(l10n.trashNotEmptied)));
+        return;
+      }
+      setState(() => _syncing = false);
+      if (accountChanged()) return;
+      if (!synced && (!await _sureToEmpty(l10n.trashSyncFailed, l10n.trashEmptyAnyway) || !mounted)) return;
+    }
+    if (accountChanged()) return;
+
+    AppSnackbar.loading(context, l10n.trashDeletingAllRecipes);
+    final empty = await ref.read(recipeDaoProvider).emptyTrash(only: seen);
+    if (mounted) {
+      AppSnackbar.dismiss(context);
+      AppSnackbar.info(context, empty ? l10n.trashEmptied : l10n.successDeleted);
+    }
+  }
+
+  Future<bool> _sureToEmpty(String question, String yes) async {
+    final sure = await showDialog<bool>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        icon: Icon(Icons.delete_forever, color: Theme.of(dialogCtx).colorScheme.error),
-        title: Text(l10n.trashEmptyTrash),
-        content: Text(l10n.trashEmptyConfirm),
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.delete_forever, color: Theme.of(ctx).colorScheme.error),
+        title: Text(AppLocalizations.of(ctx)!.trashEmptyTrash),
+        content: Text(question),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(l10n.actionCancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(ctx)!.actionCancel)),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogCtx).colorScheme.error,
-            ),
-            onPressed: () async {
-              Navigator.pop(dialogCtx);
-              if (context.mounted) AppSnackbar.loading(context, l10n.trashDeletingAllRecipes);
-              await ref.read(recipeDaoProvider).emptyTrash();
-              if (context.mounted) {
-                AppSnackbar.dismiss(context);
-                AppSnackbar.info(context, l10n.trashEmptied);
-              }
-            },
-            child: Text(l10n.trashEmptyTrash),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(yes),
           ),
         ],
       ),
     );
+    return sure ?? false;
   }
 }
 

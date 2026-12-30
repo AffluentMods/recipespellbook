@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart' show Variable;
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,6 +26,21 @@ enum LibraryChoice {
 
   /// They stay the other account's. This one gets a library of its own.
   separate,
+}
+
+/// What came of [LibrarySwitcher.goBackTo].
+enum WentBack {
+  /// Nothing changed: the copy could not be used.
+  no,
+  yes,
+
+  /// The copy is back, but what was added since was to go to the trash and
+  /// did not, none of it.
+  addedNotTrashed,
+
+  /// Nothing changed: what was added since is no longer what the user was
+  /// shown, so they have to be asked again.
+  addedChanged,
 }
 
 final libraryProvider = Provider<LibrarySwitcher>(LibrarySwitcher.new);
@@ -95,16 +110,36 @@ class LibrarySwitcher {
     await _reopen(() => LibraryFiles.select(key));
   }
 
-  /// Puts [copy] in the place of the open library. False when it cannot be
-  /// used; then nothing changed. What Cloud Sync makes of it: [GoingBack].
-  Future<bool> goBackTo(SafetyCopy copy) async {
+  /// The cookbooks and recipes added since [copy], for the question whether to
+  /// go back to it: those [goBackTo] with removeAdded puts in the trash. Null
+  /// when the copy cannot be read.
+  Future<Added?> addedSince(SafetyCopy copy) =>
+      GoingBack.addedSince(_ref.read(databaseProvider), copy.path);
+
+  /// Puts [copy] in the place of the open library, when it can be used. What
+  /// Cloud Sync makes of it: [GoingBack].
+  /// [shown] is the [addedSince] the user was asked about: when it is not the
+  /// same any more, nothing changes. With [removeAdded] those cookbooks and
+  /// recipes go to the trash, here and with the next sync everywhere, instead
+  /// of coming back with it.
+  Future<WentBack> goBackTo(SafetyCopy copy, {Added? shown, bool removeAdded = false}) async {
+    assert(shown != null || !removeAdded, 'only what the user was asked about goes to the trash');
     final sync = SyncService.instance;
     await sync.idle();
+    if (shown != null) {
+      final now = await addedSince(copy);
+      if (now == null) {
+        if (removeAdded) return WentBack.no;
+      } else if (!setEquals(now.cookbooks, shown.cookbooks) || !setEquals(now.recipes, shown.recipes)) {
+        return WentBack.addedChanged;
+      }
+    }
     final auth = AuthService.instance;
     final user = auth.currentUser?.id ?? await auth.getLastBoundUserId();
     final syncedUntil = user == null ? null : await sync.syncedUntil(user);
     final before = await SafetyCopies.request(_ref.read(databaseProvider), copy);
-    if (before == null) return false;
+    if (before == null) return WentBack.no;
+    var settled = true;
     await _reopen(
       // The copy knows less than the server: compare everything once.
       () => sync.clearLastSyncAt(forUser: user, keepJournal: true),
@@ -113,13 +148,17 @@ class LibrarySwitcher {
           await db.customSelect('SELECT 1').get();
           if (!SafetyCopies.applied) return;
           await GoingBack.settle(db, before,
-              syncedUntil: syncedUntil, sharedLists: CollabService.instance.collabListIds);
+              syncedUntil: syncedUntil,
+              sharedLists: CollabService.instance.collabListIds,
+              toTrash: removeAdded ? shown : null);
         } catch (e) {
+          settled = false;
           debugPrint('[SafetyCopies] The next sync may undo some of this: $e');
         }
       },
     );
-    return SafetyCopies.applied;
+    if (!SafetyCopies.applied) return WentBack.no;
+    return settled || !removeAdded ? WentBack.yes : WentBack.addedNotTrashed;
   }
 
   Future<void> _reopen(Future<void> Function() whileClosed, {Future<void> Function(AppDatabase db)? onOpen}) async {

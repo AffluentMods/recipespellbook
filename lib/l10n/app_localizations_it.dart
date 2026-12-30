@@ -11973,6 +11973,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get trashSyncFailed => 'Non è stato possibile sincronizzare i tuoi dispositivi. Se hai modificato una di queste ricette su un altro dispositivo, anche quella modifica verrà eliminata.';
+
+  @override
+  String get trashEmptyAnyway => 'Svuota comunque';
+
+  @override
+  String get trashNotEmptied => 'Il cestino non è stato svuotato perché hai lasciato la pagina durante la sincronizzazione.';
+
+  @override
+  String get trashAccountChanged =>
+      'Il cestino non è stato svuotato perché l\'account è cambiato durante la sincronizzazione.';
+
+  @override
   String get resetSaving => 'Prima salvo tutto nel cloud...';
 
   @override
@@ -12019,6 +12032,69 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get safetyCopyUseSync => 'La sincronizzazione cloud è attiva, quindi anche gli altri tuoi dispositivi tornano indietro. Ciò che hai aggiunto da allora non viene eliminato e torna alla prossima sincronizzazione. Le modifiche più recenti di un altro dispositivo non ancora arrivate qui vengono mantenute.';
+
+  @override
+  String get safetyCopyUseSyncTrash => 'La sincronizzazione cloud è attiva, quindi anche gli altri tuoi dispositivi tornano indietro e ciò che hai aggiunto va nel cestino anche lì. Le liste della spesa, i pasti pianificati e i tag aggiunti da allora non vengono eliminati e tornano alla prossima sincronizzazione. Le modifiche più recenti di un altro dispositivo non ancora arrivate qui vengono mantenute.';
+
+  @override
+  String safetyCopyAddedCookbooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricettari',
+      one: '1 ricettario',
+    );
+    return 'Da allora hai aggiunto: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedRecipes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricette',
+      one: '1 ricetta',
+    );
+    return 'Da allora hai aggiunto: $_temp0.';
+  }
+
+  @override
+  String safetyCopyAddedBoth(int cookbooks, int recipes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cookbooks,
+      locale: localeName,
+      other: '$cookbooks ricettari',
+      one: '1 ricettario',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      recipes,
+      locale: localeName,
+      other: '$recipes ricette',
+      one: '1 ricetta',
+    );
+    return 'Da allora hai aggiunto: $_temp0 e $_temp1.';
+  }
+
+  @override
+  String safetyCopyMoveAdded(int count) {
+    return 'Sposta nel cestino';
+  }
+
+  @override
+  String get safetyCopyMoveAddedDetail => 'Il cestino conserva tutto per 30 giorni e da lì puoi ripristinarlo.';
+
+  @override
+  String get safetyCopyAddedLeft => 'Altrimenti ciò che hai aggiunto resterà solo nella copia di come sono ora le tue ricette.';
+
+  @override
+  String get safetyCopyUsedTrash => 'Fatto. Le tue ricette sono tornate. Ciò che hai aggiunto da allora è nel cestino.';
+
+  @override
+  String get safetyCopyAddedNotTrashed => 'Le tue ricette sono tornate, ma non è stato possibile spostare nel cestino ciò che hai aggiunto da allora.';
+
+  @override
+  String get safetyCopyAddedChanged =>
+      'Nel frattempo ciò che è stato aggiunto è cambiato. Non è ancora stato fatto nulla.';
 
   @override
   String get accountSwitchOtherTitle => 'Di chi sono queste cose?';

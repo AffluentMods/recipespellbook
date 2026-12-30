@@ -9,6 +9,7 @@ import 'package:recipespellbook/database/safety_copies.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import 'package:recipespellbook/l10n/app_localizations_en.dart';
 import 'package:recipespellbook/providers/database_provider.dart';
+import 'package:recipespellbook/providers/library_provider.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/auto_backup_service.dart';
 import 'package:recipespellbook/ui/screens/settings/auto_backup_screen.dart';
@@ -16,6 +17,12 @@ import 'package:recipespellbook/ui/screens/settings/safety_copies_screen.dart';
 import 'package:recipespellbook/ui/screens/settings/sync_status_screen.dart';
 import 'package:recipespellbook/ui/widgets/account_switch_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _Library extends LibrarySwitcher {
+  _Library(super.ref);
+  @override
+  Future<({Set<String> cookbooks, Set<String> recipes})?> addedSince(SafetyCopy copy) async => null;
+}
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -36,6 +43,7 @@ void main() {
           key: UniqueKey(),
           overrides: [
             databaseProvider.overrideWithValue(db),
+            libraryProvider.overrideWith(_Library.new),
             safetyCopiesProvider.overrideWith((ref) async => [
                   for (final reason in SafetyReason.values)
                     SafetyCopy(path: 'x', library: 'main', at: at, reason: reason),

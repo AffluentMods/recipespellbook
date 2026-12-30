@@ -124,7 +124,8 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
             .write(CookbooksCompanion(deletedAt: const Value(null), updatedAt: now));
       });
 
-  /// Deletes a cookbook in the trash for good, with the recipes in it.
+  /// Deletes a cookbook in the trash for good, with everything in it: also a
+  /// recipe that is not in the trash (see [emptyCookbookTrash]).
   Future<void> permanentlyDeleteCookbook(String id) => transaction(() async {
         final db = attachedDatabase;
         final recipeIds =
@@ -145,14 +146,35 @@ class CookbookDao extends DatabaseAccessor<AppDatabase> with _$CookbookDaoMixin 
       });
 
   /// Deletes the cookbooks in the trash for good; with [before], only those
-  /// put there earlier than that.
-  Future<void> emptyCookbookTrash({DateTime? before}) => transaction(() async {
+  /// put there earlier than that, and with [only] what the user has seen
+  /// there: a cookbook with a recipe in the trash that is not among those
+  /// stays, whole, for that recipe.
+  ///
+  /// One of them can hold a recipe that is not in the trash, which another
+  /// device edited after the cookbook was thrown away. Nobody threw that one
+  /// away, so its cookbook comes out of the trash with it instead. The other
+  /// recipes in it stay in the trash, to be emptied like any.
+  Future<void> emptyCookbookTrash({DateTime? before, ({Set<String> cookbooks, Set<String> recipes})? only}) => transaction(() async {
         final ids = await (select(cookbooks)
               ..where((c) => before == null ? c.deletedAt.isNotNull() : c.deletedAt.isSmallerThanValue(before)))
             .map((c) => c.id)
             .get();
         for (final id in ids) {
-          await permanentlyDeleteCookbook(id);
+          if (only != null && !only.cookbooks.contains(id)) continue;
+          final live = await (select(recipes)
+                ..where((r) => r.cookbookId.equals(id) & r.deletedAt.isNull())
+                ..limit(1))
+              .get();
+          if (live.isEmpty) {
+            if (only != null) {
+              final inside = await (select(recipes)..where((r) => r.cookbookId.equals(id))).map((r) => r.id).get();
+              if (!only.recipes.containsAll(inside)) continue;
+            }
+            await permanentlyDeleteCookbook(id);
+          } else {
+            await (update(cookbooks)..where((c) => c.id.equals(id)))
+                .write(CookbooksCompanion(deletedAt: const Value(null), updatedAt: Value(DateTime.now())));
+          }
         }
       });
 
