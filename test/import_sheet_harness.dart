@@ -110,11 +110,16 @@ Future<void> enterLink(WidgetTester tester, String text) async {
 
 /// Add a recipe, Paste text, with [text] typed in.
 Future<void> pasteText(WidgetTester tester, String text) async {
+  await typeText(tester, text);
+  await sheetAnswered(tester);
+}
+
+/// [pasteText] without waiting for the answer.
+Future<void> typeText(WidgetTester tester, String text) async {
   await tapTile(tester, 'Paste recipe text');
   await settle(tester);
   await tester.enterText(find.byType(TextField).last, text);
   await tester.tap(find.text('Parse recipe'));
-  await sheetAnswered(tester);
 }
 
 /// Runs [body] with a web that has the pages of [pages], by address, and

@@ -5380,7 +5380,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importGuideAiStep1Title => 'AI 가져오기 열기';
 
   @override
-  String get importGuideAiStep1Desc => '+를 눌러 레시피를 추가하고 \"AI (ChatGPT, Claude 등)\"를 선택하세요.';
+  String get importGuideAiStep1Desc => '+를 눌러 레시피를 추가하고 \"AI로 가져오기\"를 선택한 다음 \"내 AI 사용하기\"를 여세요.';
 
   @override
   String get importGuideAiStep2Title => '프롬프트 복사하기';
@@ -7950,9 +7950,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enhanceLoadFailed => '이 레시피를 불러올 수 없습니다.';
 
   @override
-  String get enhanceIntroTitle => '원하는 AI로 이 레시피 다듬기';
-
-  @override
   String get enhanceIntroBody => '재료와 조리법은 바꾸지 않고 섹션 제목을 추가하고, 각 단계에 정확한 분량을 적고, 서식을 정리합니다. 사진, 평점, 메모는 그대로 유지됩니다.';
 
   @override
@@ -8023,6 +8020,48 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get enhanceRemoved => '삭제됨';
+
+  @override
+  String get enhanceNoChanges => '변경 사항 없음';
+
+  @override
+  String get enhanceStepsReordered => '단계 순서 변경됨';
+
+  @override
+  String enhanceIngredientsChanged(int count) {
+    return '변경된 재료: $count';
+  }
+
+  @override
+  String enhanceStepsReworded(int count) {
+    return '다시 쓴 단계: $count';
+  }
+
+  @override
+  String enhanceStepTimesChanged(int count) {
+    return '시간이 변경된 단계: $count';
+  }
+
+  @override
+  String enhanceFieldChanged(String field) {
+    return '변경됨: $field';
+  }
+
+  @override
+  String enhanceLinkMoved(String recipe, String ingredient) {
+    return '\"$recipe\" 링크가 이제 \"$ingredient\"에 연결됩니다.';
+  }
+
+  @override
+  String enhanceLinkLost(String recipe) {
+    return '\"$recipe\" 링크가 삭제됩니다. 맞는 재료가 더 이상 없습니다.';
+  }
+
+  @override
+  String get enhanceRecipeChanged => '그사이 이 레시피가 변경되어 아직 아무것도 저장되지 않았습니다. 이제 최신 버전과 비교한 변경 내용을 보여 줍니다. 최신 버전을 대체해도 될 때만 수락하세요.';
+
+  @override
+  String get enhanceRecipeDeleted => '그사이 이 레시피가 삭제되어 아무것도 저장되지 않았습니다.';
 
   @override
   String aiRecipesFound(int count) {
@@ -11777,4 +11816,89 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get colorShade => '밝기';
+
+  @override
+  String get importBlockedPasteHere => '이 사이트는 레시피 자동 가져오기를 차단합니다. 페이지에서 레시피 텍스트를 복사해 여기에 붙여넣으세요.';
+
+  @override
+  String get aiImportAction => 'AI로 가져오기';
+
+  @override
+  String get aiImportTileSub => '어떤 텍스트든 레시피로 만들어 줍니다';
+
+  @override
+  String get aiImportIntro => '정리되지 않은 레시피 텍스트도 그대로 붙여넣으세요. AI가 재료와 단계로 정리합니다.';
+
+  @override
+  String get aiFixTitle => '이 레시피 고치기 또는 다듬기';
+
+  @override
+  String get aiFixAction => 'AI로 고치기';
+
+  @override
+  String get aiFixLabel => '무엇을 바꿀까요? (선택 사항)';
+
+  @override
+  String get aiFixExample => '예: 그램 단위로 바꾸기, 2인분으로 만들기';
+
+  @override
+  String get aiOwnTitle => '내 AI 사용하기';
+
+  @override
+  String get aiOwnSubtitle => 'ChatGPT, Claude 등 다른 AI에 프롬프트를 복사한 뒤 답변을 여기에 붙여넣으세요';
+
+  @override
+  String aiTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '무료 사용 $count회 남음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSignInFirst => '내장 AI를 사용하려면 로그인하세요. 처음 몇 번은 무료입니다.';
+
+  @override
+  String get aiUpgradeToContinue => '이 기능을 계속 사용하려면 업그레이드하세요.';
+
+  @override
+  String get aiWorking => 'AI가 작업 중입니다. 1분 정도 걸릴 수 있습니다.';
+
+  @override
+  String get aiConsentTitle => '이 텍스트를 AI에 보낼까요?';
+
+  @override
+  String get aiConsentBody => '레시피 텍스트는 저희 서버를 거쳐 AI를 제공하는 회사인 Anthropic으로 전송됩니다. 이름과 이메일은 전송되지 않으며, 저희는 텍스트를 보관하지 않습니다. 이 질문은 한 번만 표시됩니다.';
+
+  @override
+  String get aiConsentAgree => '동의하고 계속';
+
+  @override
+  String get aiErrNoRecipe => 'AI가 이 텍스트에서 레시피를 찾지 못했습니다. 재료나 단계가 들어 있는지 확인하세요.';
+
+  @override
+  String get aiErrRefused => 'AI가 이 텍스트를 처리할 수 없습니다.';
+
+  @override
+  String get aiErrTooLarge => 'AI가 한 번에 처리하기에는 텍스트가 너무 깁니다. 더 짧게 시도하세요.';
+
+  @override
+  String get aiErrTooLong => 'AI가 너무 오래 걸렸습니다. 다시 시도하거나 텍스트를 줄여 보세요.';
+
+  @override
+  String get aiErrBusy => '이번에는 AI가 처리하지 못했습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get aiErrUnavailable => '지금은 내장 AI를 사용할 수 없습니다. 아래에서 내 AI를 계속 사용할 수 있습니다.';
+
+  @override
+  String get aiErrRateLimited => '짧은 시간에 AI를 많이 사용했습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get aiErrOffline => 'AI를 사용하려면 인터넷이 필요합니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get paywallFeatureAi => '내장 AI로 레시피 가져오기 및 고치기';
 }

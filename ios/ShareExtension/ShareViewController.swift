@@ -1,9 +1,10 @@
 import UIKit
 
 /// Takes what another app shares, copies it into the App Group and opens
-/// Recipe Spellbook, which shows the import screen. The request is completed
-/// only after that: the system may end the extension as soon as it is, and
-/// copies that are still running would be lost.
+/// Recipe Spellbook, which shows the import screen. When iOS does not open the
+/// app, the share waits there for it. The request is completed only after the
+/// copying: the system may end the extension as soon as it is, and copies that
+/// are still running would be lost.
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
     private let card = UIView()
@@ -52,34 +53,33 @@ final class ShareViewController: UIViewController {
 
     private func handOver() {
         show(text("share.opening"), button: nil, busy: true, action: nil)
-        guard reader.store(),
-              let link = URL(string: "ShareMedia-\(hostBundleId)://\(hostBundleId)?key=\(SharedItemReader.payloadKey)"),
-              open(link, then: { [weak self] opened in
-                  DispatchQueue.main.async { opened ? self?.complete() : self?.couldNotOpen() }
-              }) else { return couldNotOpen() }
-    }
-
-    /// A share extension has no other way to open its app than the
-    /// application object at the end of the responder chain, and Swift hides
-    /// its open method from extensions. False when there is no such object.
-    private func open(_ link: URL, then done: @escaping (Bool) -> Void) -> Bool {
-        typealias Done = @convention(block) (Bool) -> Void
-        typealias Open = @convention(c) (AnyObject, Selector, NSURL, NSDictionary, Done?) -> Void
-        let selector = NSSelectorFromString("openURL:options:completionHandler:")
-        var responder: UIResponder? = self
-        while let current = responder {
-            if let application = current as? UIApplication, application.responds(to: selector) {
-                let open = unsafeBitCast(application.method(for: selector), to: Open.self)
-                open(application, selector, link as NSURL, [:], done)
-                return true
-            }
-            responder = current.next
+        guard reader.store() else {
+            return show(text("share.notSaved"), button: text("share.close"), busy: false) { [weak self] in self?.cancel() }
         }
-        return false
+        // A link of the app's own, read in lib/main.dart.
+        guard let link = URL(string: "recipespellbook://shared/\(reader.id)") else {
+            return couldNotOpen()
+        }
+        open(link) { [weak self] opened in opened ? self?.complete() : self?.couldNotOpen() }
     }
 
+    /// Opens the app through the application object at the end of the
+    /// responder chain, the one way that works from a share extension. The
+    /// extension context is asked when that fails.
+    private func open(_ link: URL, then done: @escaping @MainActor (Bool) -> Void) {
+        let askContext = { [weak self] in
+            guard let context = self?.extensionContext else { return done(false) }
+            context.open(link) { opened in Task { @MainActor in done(opened) } }
+        }
+        var responder: UIResponder? = self
+        while let current = responder, !(current is UIApplication) { responder = current.next }
+        guard let application = responder as? UIApplication else { return askContext() }
+        application.open(link, options: [:]) { opened in opened ? done(true) : askContext() }
+    }
+
+    /// The share is kept: the app takes it the next time it comes up.
     private func couldNotOpen() {
-        show(text("share.notOpened"), button: text("share.close"), busy: false) { [weak self] in self?.cancel() }
+        show(text("share.notOpened"), button: text("share.close"), busy: false) { [weak self] in self?.complete() }
     }
 
     private func complete() {

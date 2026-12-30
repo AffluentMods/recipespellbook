@@ -25,6 +25,7 @@ import 'package:recipespellbook/ui/screens/import/clip_import_screen.dart';
 import 'package:recipespellbook/ui/screens/import/import_guides_screen.dart';
 import 'package:recipespellbook/ui/screens/import/import_preview_screen.dart';
 import 'package:recipespellbook/utils/invite_link_parser.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'import_preview_harness.dart';
 
@@ -301,6 +302,8 @@ void main() {
   });
 
   group('which cookbook', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
     testWidgets('with several, the user picks one, the open one first', (tester) async {
       final db = await _openDb(tester);
       await _addCookbook(tester, db, 'week', 'Weeknights');

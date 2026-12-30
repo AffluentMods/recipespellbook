@@ -173,6 +173,7 @@ Future<void> pumpApp(
   AppDatabase db, {
   required void Function(BuildContext context) onOpen,
   Locale? locale,
+  List<Override> overrides = const [],
 }) async {
   final router = GoRouter(
     routes: [
@@ -185,10 +186,11 @@ Future<void> pumpApp(
         ),
       ),
       GoRoute(path: '/recipe/:id', builder: (_, state) => const Scaffold(body: Text('recipe page'))),
+      GoRoute(path: '/upgrade', builder: (_, state) => const Scaffold(body: Text('upgrade page'))),
     ],
   );
   await tester.pumpWidget(ProviderScope(
-    overrides: [databaseProvider.overrideWithValue(db)],
+    overrides: [databaseProvider.overrideWithValue(db), ...overrides],
     child: MaterialApp.router(
       routerConfig: router,
       locale: locale,

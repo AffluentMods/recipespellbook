@@ -238,11 +238,16 @@ void main() {
         'Hey! Are we still on for dinner on Friday? Let me know what time works.',
       ]) {
         await openSheet(tester, db);
-        await pasteText(tester, text);
+        await typeText(tester, text);
+        await settleUntil(tester, () => find.byType(AlertDialog).evaluate().isNotEmpty);
         expect(previewOpen(), isFalse, reason: text);
-        expect(sheetMessage(tester), 'We couldn\'t find a recipe in that text. It needs the ingredients or the steps.',
+        // Said together with the offer to let the AI try.
+        expect(find.text('We couldn\'t find a recipe in that text. It needs the ingredients or the steps.'),
+            findsOneWidget,
             reason: text);
-        await clearSnackbar(tester);
+        await tester.tap(find.text('Cancel'));
+        await settle(tester);
+        expect(find.byType(AlertDialog), findsNothing);
       }
     });
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../database/database.dart' show Cookbook;
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/cookbook_provider.dart' show ProviderRead;
 import '../../../router/link_navigation.dart';
@@ -9,8 +10,8 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/new_recipe_dialog.dart';
 import 'choose_import_cookbook.dart';
 
-/// Imports what another app [shared]: asks which cookbook it goes to when
-/// there is a choice, then hands it to the Add a recipe sheet.
+/// Imports what another app [shared] with the Add a recipe sheet. Which
+/// cookbook it goes to is asked once there is a recipe to put in it.
 Future<void> openSharedImport(BuildContext context, ProviderRead read, SharedImport shared) async {
   final l10n = AppLocalizations.of(context)!;
 
@@ -26,16 +27,14 @@ Future<void> openSharedImport(BuildContext context, ProviderRead read, SharedImp
   if (!context.mounted) return;
   if (readable.isEmpty) return AppSnackbar.error(context, l10n.importFileUnreadable);
 
-  final ({String? id, bool none}) choice;
+  final List<Cookbook> cookbooks;
   try {
-    choice = await chooseImportCookbook(context, read, message: l10n.sharedChooseCookbookMessage);
+    cookbooks = await importCookbooks(read);
   } catch (_) {
     if (context.mounted) AppSnackbar.error(context, l10n.addRecipeLinkUnreadable);
     return;
   }
   if (!context.mounted) return;
-  if (choice.none) return AppSnackbar.error(context, l10n.clipNoCookbook);
-  final cookbookId = choice.id;
-  if (cookbookId == null) return;
-  await showImportDialog(context, cookbookId, shared: readable);
+  if (cookbooks.isEmpty) return AppSnackbar.error(context, l10n.clipNoCookbook);
+  await showImportDialog(context, cookbooks.first.id, shared: readable, askCookbook: cookbooks.length > 1);
 }

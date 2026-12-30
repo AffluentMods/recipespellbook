@@ -3,7 +3,8 @@
 "share.opening" = "Abriendo Recipe Spellbook…";
 "share.nothing" = "No se pudo leer nada. Prueba a compartir un enlace, texto, fotos, un PDF o un archivo de recetas.";
 "share.some" = "Algunos elementos no se pudieron leer. Puedes continuar con el resto.";
-"share.notOpened" = "No se pudo abrir Recipe Spellbook. Abre la app y añade la receta allí.";
+"share.notOpened" = "Receta guardada. Abre Recipe Spellbook para terminar de importarla.";
+"share.notSaved" = "No se pudo abrir Recipe Spellbook. Abre la app y añade la receta allí.";
 "share.cancel" = "Cancelar";
 "share.close" = "Cerrar";
 "share.continue" = "Continuar";

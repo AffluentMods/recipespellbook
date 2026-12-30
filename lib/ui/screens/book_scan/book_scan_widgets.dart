@@ -6,6 +6,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../utils/native_file_image.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/cookbook_cover_thumb.dart';
 import '../../widgets/sheet_chrome.dart';
 
 /// A scanned page, or the photograph cropped out of it, at any size.
@@ -571,7 +572,7 @@ Future<Cookbook?> showScanCookbookPicker(
                     ),
                     for (final cookbook in cookbooks)
                       ListTile(
-                        leading: const Icon(Icons.menu_book_outlined),
+                        leading: CookbookCoverThumb(cookbook: cookbook, size: 44),
                         title: Text(cookbook.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                         onTap: () => Navigator.pop(ctx, cookbook),
                       ),

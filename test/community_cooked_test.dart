@@ -87,7 +87,9 @@ void main() {
   tearDown(() => AuthService.instance.debugSetSession(null, null));
 
   group('the service', () {
-    setUp(() => AuthService.instance.debugSetSession(const AuthUser(id: 'u1', email: 'cook@example.com'), 'jwt'));
+    // A token of its own: a 401 is checked again a moment later, and that
+    // would end the session of a later test that has the same one.
+    setUp(() => AuthService.instance.debugSetSession(const AuthUser(id: 'u1', email: 'cook@example.com'), 'service-jwt'));
 
     Future<({CookedState? state, bool sessionExpired})> answer(int status, String body) => http.runWithClient(
           () => CommunityService.instance.setRecipeCooked('r1', true),

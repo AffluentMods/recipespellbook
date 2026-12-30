@@ -5834,7 +5834,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importGuideAiStep1Title => 'Откройте импорт через ИИ';
 
   @override
-  String get importGuideAiStep1Desc => 'Нажмите +, чтобы добавить рецепт, и выберите «ИИ (ChatGPT, Claude и др.)».';
+  String get importGuideAiStep1Desc => 'Нажмите +, чтобы добавить рецепт, выберите «Импорт с ИИ», затем откройте «Использовать свой ИИ».';
 
   @override
   String get importGuideAiStep2Title => 'Скопируйте промпт';
@@ -8649,9 +8649,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enhanceLoadFailed => 'Не удалось загрузить этот рецепт.';
 
   @override
-  String get enhanceIntroTitle => 'Приведите рецепт в порядок с помощью любого ИИ';
-
-  @override
   String get enhanceIntroBody => 'ИИ добавит заголовки разделов, впишет точные количества в каждый шаг и аккуратно оформит текст, не меняя ингредиенты и способ приготовления. Ваши фото, оценка и заметки сохранятся.';
 
   @override
@@ -8724,6 +8721,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get enhanceRemoved => 'Удалено';
+
+  @override
+  String get enhanceNoChanges => 'Ничего не изменилось';
+
+  @override
+  String get enhanceStepsReordered => 'Порядок шагов изменён';
+
+  @override
+  String enhanceIngredientsChanged(int count) {
+    return 'Изменено ингредиентов: $count';
+  }
+
+  @override
+  String enhanceStepsReworded(int count) {
+    return 'Переписано шагов: $count';
+  }
+
+  @override
+  String enhanceStepTimesChanged(int count) {
+    return 'Изменено время шагов: $count';
+  }
+
+  @override
+  String enhanceFieldChanged(String field) {
+    return 'Изменено: $field';
+  }
+
+  @override
+  String enhanceLinkMoved(String recipe, String ingredient) {
+    return 'Ссылка на «$recipe» теперь у ингредиента «$ingredient».';
+  }
+
+  @override
+  String enhanceLinkLost(String recipe) {
+    return 'Ссылка на «$recipe» будет удалена: для неё больше нет подходящего ингредиента.';
+  }
+
+  @override
+  String get enhanceRecipeChanged => 'Этот рецепт тем временем изменился, поэтому пока ничего не сохранено. Теперь изменения показаны относительно последней версии. Принимайте их, только если они должны её заменить.';
+
+  @override
+  String get enhanceRecipeDeleted => 'Этот рецепт тем временем удалили, поэтому ничего не сохранено.';
 
   @override
   String aiRecipesFound(int count) {
@@ -12664,4 +12703,92 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get colorShade => 'Яркость';
+
+  @override
+  String get importBlockedPasteHere => 'Этот сайт блокирует автоматический импорт рецептов. Скопируйте текст рецепта со страницы и вставьте его сюда.';
+
+  @override
+  String get aiImportAction => 'Импорт с ИИ';
+
+  @override
+  String get aiImportTileSub => 'Превращает любой текст в рецепт';
+
+  @override
+  String get aiImportIntro => 'Вставьте текст рецепта, даже неаккуратный. ИИ разложит его на ингредиенты и шаги.';
+
+  @override
+  String get aiFixTitle => 'Исправить или улучшить рецепт';
+
+  @override
+  String get aiFixAction => 'Исправить с ИИ';
+
+  @override
+  String get aiFixLabel => 'Что изменить? (необязательно)';
+
+  @override
+  String get aiFixExample => 'Например: укажи граммы или сделай на 2 порции';
+
+  @override
+  String get aiOwnTitle => 'Использовать свой ИИ';
+
+  @override
+  String get aiOwnSubtitle => 'Скопируйте промпт в ChatGPT, Claude или другой ИИ и вставьте ответ сюда';
+
+  @override
+  String aiTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count бесплатной попытки',
+      many: 'Осталось $count бесплатных попыток',
+      few: 'Осталось $count бесплатные попытки',
+      one: 'Осталась 1 бесплатная попытка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSignInFirst => 'Войдите, чтобы пользоваться встроенным ИИ. Первые попытки бесплатны.';
+
+  @override
+  String get aiUpgradeToContinue => 'Чтобы и дальше пользоваться этой функцией, оформите Премиум.';
+
+  @override
+  String get aiWorking => 'ИИ работает. Это может занять минуту.';
+
+  @override
+  String get aiConsentTitle => 'Отправить этот текст ИИ?';
+
+  @override
+  String get aiConsentBody => 'Текст рецепта передаётся через наш сервер компании Anthropic, чей ИИ его читает. Ваше имя и адрес почты не отправляются, и мы не храним текст. Этот вопрос задаётся только один раз.';
+
+  @override
+  String get aiConsentAgree => 'Согласиться и продолжить';
+
+  @override
+  String get aiErrNoRecipe => 'ИИ не нашёл рецепта в этом тексте. Проверьте, есть ли в нём ингредиенты или шаги.';
+
+  @override
+  String get aiErrRefused => 'ИИ не смог обработать этот текст.';
+
+  @override
+  String get aiErrTooLarge => 'Для ИИ это слишком много текста за раз. Попробуйте меньше.';
+
+  @override
+  String get aiErrTooLong => 'ИИ работал слишком долго. Попробуйте ещё раз или сократите текст.';
+
+  @override
+  String get aiErrBusy => 'В этот раз у ИИ не получилось. Попробуйте ещё раз чуть позже.';
+
+  @override
+  String get aiErrUnavailable => 'Встроенный ИИ сейчас недоступен. Ниже можно использовать свой ИИ.';
+
+  @override
+  String get aiErrRateLimited => 'Вы часто пользовались ИИ за короткое время. Попробуйте позже.';
+
+  @override
+  String get aiErrOffline => 'Для ИИ нужен интернет. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get paywallFeatureAi => 'Импорт и исправление рецептов встроенным ИИ';
 }

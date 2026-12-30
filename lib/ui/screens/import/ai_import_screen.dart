@@ -16,11 +16,15 @@ import '../../../models/imported_recipe.dart';
 import '../../../providers/database_provider.dart';
 import '../../../services/ai_import_service.dart';
 import '../../../services/imported_recipe_saver.dart';
+import '../../../services/video_recipe_import.dart';
 import '../../../utils/responsive_utils.dart';
+import '../../widgets/ai_assist_panel.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/tokens.dart';
 import '../../widgets/app_controls.dart';
+import 'choose_import_cookbook.dart';
 
 /// What is wrong with a pasted AI answer, in the user's language.
 String aiImportErrorMessage(AiImportError e, AppLocalizations l10n) {
@@ -82,18 +86,19 @@ Future<void> attachPhotoToRecipes(
   }
 }
 
-/// Screen for importing recipes from AI-generated JSON.
-///
-/// Redesigned flow:
-///   1. Hero area with Copy Prompt button
-///   2. Paste / load response area
-///   3. Preview & Import
+/// Reads recipes out of a text with an AI: the built-in one, or, in the part
+/// that folds open, any other one by hand (copy the prompt, paste the JSON it
+/// answers with). Both end in the same preview.
 class AiImportScreen extends ConsumerStatefulWidget {
   /// The cookbook the recipes go into: the one the import was started from.
   final String cookbookId;
 
-  /// Text to read the recipe from, copied together with the prompt: the
-  /// text of a cooking video that the text importer found no recipe in.
+  /// Asks which cookbook the recipes go to once they are there, instead of
+  /// putting them into [cookbookId].
+  final bool askCookbook;
+
+  /// Text to read the recipe from: what was pasted, or the text of a cooking
+  /// video that the text importer found no recipe in.
   final String? sourceText;
 
   /// The page or video [sourceText] came from. A recipe that names no source
@@ -107,6 +112,7 @@ class AiImportScreen extends ConsumerStatefulWidget {
   const AiImportScreen({
     super.key,
     required this.cookbookId,
+    this.askCookbook = false,
     this.sourceText,
     this.sourceUrl,
     this.photoUrl,
@@ -118,6 +124,13 @@ class AiImportScreen extends ConsumerStatefulWidget {
 
 class _AiImportScreenState extends ConsumerState<AiImportScreen> {
   final _jsonController = TextEditingController();
+  late final _textController = TextEditingController(text: widget.sourceText);
+
+  /// What the built-in AI answered last, and the text it was asked about.
+  /// Kept, so that closing the preview costs no second try.
+  ({String text, String recipes})? _aiAnswer;
+  String _askedText = '';
+  bool _ownAiOpen = false;
   String? _error;
   String? _fileName;
   bool _importing = false;
@@ -127,6 +140,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
   @override
   void dispose() {
     _jsonController.dispose();
+    _textController.dispose();
     super.dispose();
   }
 
@@ -136,10 +150,11 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
         type: FileType.custom,
         allowedExtensions: ['json', 'txt'],
       );
-      if (result == null || result.files.isEmpty) return;
+      if (!mounted || result == null || result.files.isEmpty) return;
 
       final file = File(result.files.first.path!);
       final content = await file.readAsString();
+      if (!mounted) return;
 
       setState(() {
         _jsonController.text = content;
@@ -154,6 +169,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
 
   Future<void> _pasteFromClipboard() async {
     final data = await Clipboard.getData('text/plain');
+    if (!mounted) return;
     if (data?.text != null) {
       setState(() {
         _jsonController.text = data!.text!;
@@ -178,8 +194,43 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
     }
 
     setState(() => _error = null);
-    final keep = await _showPreviewSheet(text);
-    if (keep != null && keep.isNotEmpty && mounted) await _doImport(text, only: keep);
+    await _previewAndImport(text);
+  }
+
+  /// Shows the recipes in [json], and imports the ones that are wanted.
+  Future<void> _previewAndImport(String json) async {
+    final keep = await _showPreviewSheet(json);
+    if (keep == null || keep.isEmpty || !mounted) return;
+    var cookbookId = widget.cookbookId;
+    if (widget.askCookbook) {
+      final l10n = AppLocalizations.of(context)!;
+      final chosen = await chooseImportCookbook(context, ref.read, message: l10n.sharedChooseCookbookMessage);
+      if (!mounted) return;
+      if (chosen.none) AppSnackbar.error(context, l10n.clipNoCookbook);
+      if (chosen.id == null) return;
+      cookbookId = chosen.id!;
+    }
+    await _doImport(json, cookbookId, only: keep);
+  }
+
+  /// The answer of the built-in AI. Returns what is wrong with it, or null.
+  String? _onAiAnswer(String recipes) {
+    final problem = AiImportService.check(recipes);
+    if (problem != null) {
+      debugPrint('[AI import] The answer could not be used: ${problem.message}');
+      return AppLocalizations.of(context)!.aiErrBusy;
+    }
+    setState(() => _aiAnswer = (text: _askedText, recipes: recipes));
+    // The page has another text by now: this is not its recipe.
+    if (_askedText == _textController.text.trim()) unawaited(_previewAndImport(recipes));
+    return null;
+  }
+
+  Future<void> _pasteText() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text;
+    if (text == null || !mounted) return;
+    setState(() => _textController.text = text);
   }
 
   /// Shows what was found. Returns the positions of the recipes to import
@@ -336,7 +387,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
     );
   }
 
-  Future<void> _doImport(String json, {Set<int>? only}) async {
+  Future<void> _doImport(String json, String wantedId, {Set<int>? only}) async {
     if (_importing) return;
     final l10n = AppLocalizations.of(context)!;
     // Everything that is needed after the screen may be gone is taken hold of
@@ -347,7 +398,6 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context);
     final db = ref.read(databaseProvider);
-    final wantedId = widget.cookbookId;
     setState(() {
       _importing = true;
       _error = null;
@@ -365,6 +415,7 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
             _error = l10n.aiNoCookbook;
             _importing = false;
           });
+          if (!_ownAiOpen) AppSnackbar.error(context, l10n.aiNoCookbook);
         }
         return;
       }
@@ -418,6 +469,8 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
           _error = l10n.importNothingSaved;
           _importing = false;
         });
+        // The message above is in the folded part.
+        if (!_ownAiOpen) AppSnackbar.error(context, l10n.importNothingSaved);
       }
     }
   }
@@ -428,9 +481,15 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
     return recipes.isEmpty ? null : recipes;
   }
 
-  String get _prompt => widget.sourceText == null
-      ? AiImportService.generateRecipePrompt()
-      : AiImportService.generateRecipePromptForText(widget.sourceText!, sourceUrl: widget.sourceUrl);
+  /// The prompt for another AI, with the text of the box when there is one.
+  String get _prompt {
+    final text = _textController.text.trim();
+    return text.isEmpty
+        ? AiImportService.generateRecipePrompt()
+        : AiImportService.generateRecipePromptForText(text, sourceUrl: widget.sourceUrl, fromVideo: _fromVideo);
+  }
+
+  bool get _fromVideo => widget.sourceText != null && VideoLink.parse(widget.sourceUrl ?? '') != null;
 
   void _copyPrompt() {
     final l10n = AppLocalizations.of(context)!;
@@ -447,7 +506,6 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final hasInput = _jsonController.text.trim().isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -459,291 +517,354 @@ class _AiImportScreenState extends ConsumerState<AiImportScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           children: [
-            // ── Hero: Copy Prompt ──
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    theme.colorScheme.primaryContainer,
-                    theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    size: 36,
-                    color: theme.accentText,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.aiCopyPrompt,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.sourceText == null ? l10n.aiCopyPromptHelp : l10n.aiVideoTextIncluded,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _copyPrompt,
-                      icon: Icon(
-                        _promptCopied ? Icons.check : Icons.copy,
-                        size: 18,
-                      ),
-                      label: Text(_promptCopied
-                          ? AppLocalizations.of(context)!.aiCopied
-                          : AppLocalizations.of(context)!.aiCopyPrompt),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Clickable(
-                    onTap: () => setState(() => _showPromptPreview = !_showPromptPreview),
-                    builder: (context, _) => Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _showPromptPreview ? AppLocalizations.of(context)!.aiHidePrompt : AppLocalizations.of(context)!.aiViewPrompt,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.accentText,
-                          ),
-                        ),
-                        Icon(
-                          _showPromptPreview
-                              ? Icons.expand_less
-                              : Icons.expand_more,
-                          size: 16,
-                          color: theme.accentText,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_showPromptPreview) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: SelectableText(
-                        _prompt,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontFamily: 'monospace',
-                          fontSize: 11,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // ── Bulk / weird format hint ──
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.tips_and_updates_outlined, color: theme.accentText, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context)!.aiWeirdFormatTip,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // ── Paste AI Response ──
-            Text(
-              AppLocalizations.of(context)!.aiPasteResponseTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _jsonController,
-              maxLines: 8,
-              minLines: 4,
-              onChanged: (_) => setState(() {}),
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
-                fontSize: 12,
-              ),
-              decoration: InputDecoration(
-                hintText:
-                    '{\n  "title": "...",\n  "ingredients": [...],\n  "steps": [...]\n}',
-                hintStyle: TextStyle(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.4),
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                ),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.all(12),
-                suffixIcon: hasInput
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
-                          tooltip: AppLocalizations.of(context)!.actionClear,
-                        onPressed: () => setState(() {
-                          _jsonController.clear();
-                          _fileName = null;
-                          _error = null;
-                        }),
-                      )
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Action row: Paste + File
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pasteFromClipboard,
-                    icon: const Icon(Icons.paste, size: 18),
-                    label: Text(l10n.paste),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickJsonFile,
-                    icon: const Icon(Icons.file_open, size: 18),
-                    label: Text(_fileName ?? AppLocalizations.of(context)!.aiLoadJsonFile),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            // Error
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.error_outline,
-                        color: theme.colorScheme.error, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _error!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 16),
-
-            // ── Import Button ──
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: hasInput && !_importing ? _validateAndPreview : null,
-                icon: _importing
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.auto_awesome),
-                label: Text(
-                    _importing ? l10n.aiImporting : l10n.previewAndImport),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  backgroundColor: const Color(0xFFE8A860),
-                  disabledBackgroundColor:
-                      theme.colorScheme.surfaceContainerHighest,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // ── Tips (compact) ──
-            Row(
-              children: [
-                Icon(Icons.lightbulb_outline,
-                    size: 16, color: theme.colorScheme.outline),
-                const SizedBox(width: 6),
-                Text(
-                  AppLocalizations.of(context)!.aiTipsTitle,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.outline,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              AppLocalizations.of(context)!.aiTipsBody,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
+            _builtInAi(l10n),
+            const SizedBox(height: Space.lg),
+            OwnAiSection(
+              open: _ownAiOpen,
+              onToggle: () => setState(() => _ownAiOpen = !_ownAiOpen),
+              child: _ownAi(theme, l10n),
             ),
             const SizedBox(height: 32),
           ],
         ),
       )),
+    );
+  }
+
+  Widget _builtInAi(AppLocalizations l10n) {
+    final c = context.appColors;
+    final text = _textController.text.trim();
+    // Another text is another recipe: the last answer is not its.
+    final answer = _aiAnswer?.text == text ? _aiAnswer?.recipes : null;
+    return AiAssistPanel(
+      actionLabel: l10n.aiImportAction,
+      ask: text.isEmpty || _importing
+          ? null
+          : (ai, cancel) {
+              final text = _askedText = _textController.text.trim();
+              return ai.importText(text, cancel: cancel);
+            },
+      onAnswer: _onAiAnswer,
+      onUnavailable: () => setState(() => _ownAiOpen = true),
+      reviewLabel: l10n.previewAndImport,
+      onReview: answer == null || _importing ? null : () => _previewAndImport(answer),
+      input: (locked) => [
+        Text(l10n.aiImportIntro, style: TextStyle(fontSize: 15, height: 1.4, color: c.textSecondary)),
+        const SizedBox(height: Space.md),
+        TextField(
+          controller: _textController,
+          enabled: !locked,
+          minLines: 5,
+          maxLines: 10,
+          keyboardType: TextInputType.multiline,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: l10n.pasteRecipeHint,
+            border: const OutlineInputBorder(borderRadius: Radii.lgAll),
+            contentPadding: const EdgeInsets.all(Space.md),
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: locked ? null : _pasteText,
+            icon: const Icon(Icons.content_paste_rounded, size: 18),
+            label: Text(l10n.actionPaste),
+          ),
+        ),
+        const SizedBox(height: Space.xs),
+      ],
+    );
+  }
+
+  /// The prompt to copy, and the box its answer goes in.
+  Widget _ownAi(ThemeData theme, AppLocalizations l10n) {
+    final hasInput = _jsonController.text.trim().isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ── Hero: Copy Prompt ──
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                theme.colorScheme.primaryContainer,
+                theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                size: 36,
+                color: theme.accentText,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.aiCopyPrompt,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _fromVideo ? l10n.aiVideoTextIncluded : l10n.aiCopyPromptHelp,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _copyPrompt,
+                  icon: Icon(
+                    _promptCopied ? Icons.check : Icons.copy,
+                    size: 18,
+                  ),
+                  label: Text(_promptCopied
+                      ? AppLocalizations.of(context)!.aiCopied
+                      : AppLocalizations.of(context)!.aiCopyPrompt),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Clickable(
+                onTap: () => setState(() => _showPromptPreview = !_showPromptPreview),
+                builder: (context, _) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _showPromptPreview ? AppLocalizations.of(context)!.aiHidePrompt : AppLocalizations.of(context)!.aiViewPrompt,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.accentText,
+                      ),
+                    ),
+                    Icon(
+                      _showPromptPreview
+                          ? Icons.expand_less
+                          : Icons.expand_more,
+                      size: 16,
+                      color: theme.accentText,
+                    ),
+                  ],
+                ),
+              ),
+              if (_showPromptPreview) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: SelectableText(
+                    _prompt,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // ── Bulk / weird format hint ──
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.tips_and_updates_outlined, color: theme.accentText, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.aiWeirdFormatTip,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // ── Paste AI Response ──
+        Text(
+          AppLocalizations.of(context)!.aiPasteResponseTitle,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _jsonController,
+          maxLines: 8,
+          minLines: 4,
+          onChanged: (_) => setState(() {}),
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontFamily: 'monospace',
+            fontSize: 12,
+          ),
+          decoration: InputDecoration(
+            hintText:
+                '{\n  "title": "...",\n  "ingredients": [...],\n  "steps": [...]\n}',
+            hintStyle: TextStyle(
+              color: theme.colorScheme.outline.withValues(alpha: 0.4),
+              fontFamily: 'monospace',
+              fontSize: 12,
+            ),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12)),
+            contentPadding: const EdgeInsets.all(12),
+            suffixIcon: hasInput
+                ? IconButton(
+                    icon: const Icon(Icons.clear, size: 18),
+                      tooltip: AppLocalizations.of(context)!.actionClear,
+                    onPressed: () => setState(() {
+                      _jsonController.clear();
+                      _fileName = null;
+                      _error = null;
+                    }),
+                  )
+                : null,
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Action row: Paste + File
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _pasteFromClipboard,
+                icon: const Icon(Icons.paste, size: 18),
+                label: Text(l10n.paste),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _pickJsonFile,
+                icon: const Icon(Icons.file_open, size: 18),
+                label: Text(_fileName ?? AppLocalizations.of(context)!.aiLoadJsonFile),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        // Error
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.errorContainer,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.error_outline,
+                    color: theme.colorScheme.error, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _error!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+
+        const SizedBox(height: 16),
+
+        // ── Import Button ──
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: hasInput && !_importing ? _validateAndPreview : null,
+            icon: _importing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.auto_awesome),
+            label: Text(
+                _importing ? l10n.aiImporting : l10n.previewAndImport),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+              backgroundColor: const Color(0xFFE8A860),
+              disabledBackgroundColor:
+                  theme.colorScheme.surfaceContainerHighest,
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        // ── Tips (compact) ──
+        Row(
+          children: [
+            Icon(Icons.lightbulb_outline,
+                size: 16, color: theme.colorScheme.outline),
+            const SizedBox(width: 6),
+            Text(
+              AppLocalizations.of(context)!.aiTipsTitle,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.outline,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          AppLocalizations.of(context)!.aiTipsBody,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.outline,
+          ),
+        ),
+      ],
     );
   }
 }

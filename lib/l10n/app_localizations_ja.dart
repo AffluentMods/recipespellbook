@@ -5366,7 +5366,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importGuideAiStep1Title => 'AIインポートを開く';
 
   @override
-  String get importGuideAiStep1Desc => '+ をタップしてレシピを追加し、「AI（ChatGPT、Claudeなど）」を選びます。';
+  String get importGuideAiStep1Desc => '+ をタップしてレシピを追加し、「AIでインポート」を選んで「自分のAIを使う」を開きます。';
 
   @override
   String get importGuideAiStep2Title => 'プロンプトをコピーする';
@@ -7929,9 +7929,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enhanceLoadFailed => 'このレシピを読み込めませんでした。';
 
   @override
-  String get enhanceIntroTitle => 'お好きなAIでこのレシピを整える';
-
-  @override
   String get enhanceIntroBody => 'セクション見出しを追加し、各手順に正確な分量を書き込み、書式を整えます。材料や作り方は変わりません。写真、評価、メモもそのまま残ります。';
 
   @override
@@ -8001,6 +7998,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enhanceRemoved => '削除';
+
+  @override
+  String get enhanceNoChanges => '変更はありません';
+
+  @override
+  String get enhanceStepsReordered => '手順の順序が変わりました';
+
+  @override
+  String enhanceIngredientsChanged(int count) {
+    return '変更された材料：$count';
+  }
+
+  @override
+  String enhanceStepsReworded(int count) {
+    return '書き直された手順：$count';
+  }
+
+  @override
+  String enhanceStepTimesChanged(int count) {
+    return '時間が変わった手順：$count';
+  }
+
+  @override
+  String enhanceFieldChanged(String field) {
+    return '変更：$field';
+  }
+
+  @override
+  String enhanceLinkMoved(String recipe, String ingredient) {
+    return '「$recipe」へのリンクは「$ingredient」に移りました。';
+  }
+
+  @override
+  String enhanceLinkLost(String recipe) {
+    return '「$recipe」へのリンクは削除されます。対応する材料がなくなりました。';
+  }
+
+  @override
+  String get enhanceRecipeChanged => 'このレシピはその間に変更されたため、まだ何も保存されていません。現在は最新版との違いを表示しています。最新版を置き換えてよい場合のみ承認してください。';
+
+  @override
+  String get enhanceRecipeDeleted => 'このレシピはその間に削除されたため、何も保存されませんでした。';
 
   @override
   String aiRecipesFound(int count) {
@@ -11749,4 +11788,89 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get colorShade => '明るさ';
+
+  @override
+  String get importBlockedPasteHere => 'このサイトはレシピの自動インポートをブロックしています。ページからレシピのテキストをコピーして、ここに貼り付けてください。';
+
+  @override
+  String get aiImportAction => 'AIでインポート';
+
+  @override
+  String get aiImportTileSub => 'どんなテキストもレシピに変えます';
+
+  @override
+  String get aiImportIntro => 'レシピのテキストを貼り付けてください。乱れていてもかまいません。AIが材料と手順に整理します。';
+
+  @override
+  String get aiFixTitle => 'このレシピを直す・整える';
+
+  @override
+  String get aiFixAction => 'AIで直す';
+
+  @override
+  String get aiFixLabel => '変えたいところ（任意）';
+
+  @override
+  String get aiFixExample => '例: グラム表記にする、2人分にする';
+
+  @override
+  String get aiOwnTitle => '自分のAIを使う';
+
+  @override
+  String get aiOwnSubtitle => 'ChatGPTやClaudeなどのAIにプロンプトをコピーし、その回答をここに貼り付けます';
+
+  @override
+  String aiTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '無料であと$count回使えます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSignInFirst => '内蔵AIを使うにはサインインしてください。最初の数回は無料です。';
+
+  @override
+  String get aiUpgradeToContinue => 'この機能を引き続き使うには、アップグレードしてください。';
+
+  @override
+  String get aiWorking => 'AIが作業中です。1分ほどかかることがあります。';
+
+  @override
+  String get aiConsentTitle => 'このテキストをAIに送信しますか？';
+
+  @override
+  String get aiConsentBody => 'レシピのテキストは当社のサーバーを経由して、AIを提供するAnthropic社に送られます。お名前とメールアドレスは送信されず、当社はテキストを保存しません。この確認は一度だけです。';
+
+  @override
+  String get aiConsentAgree => '同意して続ける';
+
+  @override
+  String get aiErrNoRecipe => 'このテキストからレシピは見つかりませんでした。材料か手順が含まれているか確認してください。';
+
+  @override
+  String get aiErrRefused => 'AIはこのテキストを処理できませんでした。';
+
+  @override
+  String get aiErrTooLarge => '一度にAIに送るにはテキストが長すぎます。短くしてお試しください。';
+
+  @override
+  String get aiErrTooLong => 'AIの処理に時間がかかりすぎました。もう一度試すか、テキストを短くしてください。';
+
+  @override
+  String get aiErrBusy => '今回はAIがうまく処理できませんでした。少し待ってからもう一度お試しください。';
+
+  @override
+  String get aiErrUnavailable => '内蔵AIは現在利用できません。下の「自分のAIを使う」はご利用いただけます。';
+
+  @override
+  String get aiErrRateLimited => '短時間にAIを何度も使っています。しばらくしてからお試しください。';
+
+  @override
+  String get aiErrOffline => 'AIにはインターネット接続が必要です。接続を確認してもう一度お試しください。';
+
+  @override
+  String get paywallFeatureAi => '内蔵AIでレシピをインポート・修正';
 }

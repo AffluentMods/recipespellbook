@@ -35,14 +35,19 @@ String videoImportErrorMessage(AppLocalizations l10n, VideoImportException error
 
 /// Asks whether the AI import should read a video whose text holds no
 /// recipe the text importer can find. True when the person wants it.
-Future<bool> askForVideoAiImport(BuildContext context) async {
+Future<bool> askForVideoAiImport(BuildContext context) =>
+    askForAiImport(context, message: AppLocalizations.of(context)!.videoImportNoRecipeBody);
+
+/// Offers the AI import after the app itself found no recipe. [message] says
+/// what was looked at.
+Future<bool> askForAiImport(BuildContext context, {required String message}) async {
   final l10n = AppLocalizations.of(context)!;
   final useAi = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: const Icon(Icons.auto_awesome_rounded),
       title: Text(l10n.videoImportNoRecipeTitle),
-      content: Text(l10n.videoImportNoRecipeBody),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
@@ -58,13 +63,13 @@ Future<bool> askForVideoAiImport(BuildContext context) async {
   return useAi == true;
 }
 
-/// The AI import, opened with the text of the video in [result], so the
-/// prompt the person copies carries it along. The recipe keeps the video as
+/// The AI import, opened with the text of the video in [result]. The recipe keeps the video as
 /// its source and its thumbnail as its picture.
-Route<void> videoAiImportRoute(VideoImportResult result, String cookbookId) {
+Route<void> videoAiImportRoute(VideoImportResult result, String cookbookId, {bool askCookbook = false}) {
   return MaterialPageRoute(
     builder: (_) => AiImportScreen(
       cookbookId: cookbookId,
+      askCookbook: askCookbook,
       sourceText: result.textForAi,
       sourceUrl: result.video.link.url,
       photoUrl: result.video.thumbnailUrl,

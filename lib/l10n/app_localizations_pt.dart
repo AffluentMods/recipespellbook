@@ -5622,7 +5622,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importGuideAiStep1Title => 'Abra a Importação por IA';
 
   @override
-  String get importGuideAiStep1Desc => 'Toque em + para adicionar uma receita e escolha \"IA (ChatGPT, Claude, etc.)\".';
+  String get importGuideAiStep1Desc => 'Toque em + para adicionar uma receita, escolha \"Importar com IA\" e abra \"Usar sua própria IA\".';
 
   @override
   String get importGuideAiStep2Title => 'Copie o prompt';
@@ -8324,9 +8324,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enhanceLoadFailed => 'Não foi possível carregar esta receita.';
 
   @override
-  String get enhanceIntroTitle => 'Organize esta receita com qualquer IA';
-
-  @override
   String get enhanceIntroBody => 'Ela adiciona cabeçalhos de seção, escreve as quantidades exatas em cada passo e arruma a formatação, sem mudar seus ingredientes nem o modo de preparo. Suas fotos, avaliação e notas são mantidas.';
 
   @override
@@ -8397,6 +8394,48 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enhanceRemoved => 'Removido';
+
+  @override
+  String get enhanceNoChanges => 'Nada mudou';
+
+  @override
+  String get enhanceStepsReordered => 'Etapas reordenadas';
+
+  @override
+  String enhanceIngredientsChanged(int count) {
+    return 'Ingredientes alterados: $count';
+  }
+
+  @override
+  String enhanceStepsReworded(int count) {
+    return 'Etapas reescritas: $count';
+  }
+
+  @override
+  String enhanceStepTimesChanged(int count) {
+    return 'Tempos de etapas alterados: $count';
+  }
+
+  @override
+  String enhanceFieldChanged(String field) {
+    return 'Alterado: $field';
+  }
+
+  @override
+  String enhanceLinkMoved(String recipe, String ingredient) {
+    return 'O link para \"$recipe\" agora está em \"$ingredient\".';
+  }
+
+  @override
+  String enhanceLinkLost(String recipe) {
+    return 'O link para \"$recipe\" será removido: nenhum ingrediente corresponde mais a ele.';
+  }
+
+  @override
+  String get enhanceRecipeChanged => 'Esta receita foi alterada nesse meio-tempo, então nada foi salvo ainda. As mudanças agora são comparadas com a versão mais recente. Aceite-as somente se elas devem substituí-la.';
+
+  @override
+  String get enhanceRecipeDeleted => 'Esta receita foi excluída nesse meio-tempo, então nada foi salvo.';
 
   @override
   String aiRecipesFound(int count) {
@@ -12235,4 +12274,90 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get colorShade => 'Brilho';
+
+  @override
+  String get importBlockedPasteHere => 'Este site bloqueia a importação automática de receitas. Copie o texto da receita na página e cole aqui.';
+
+  @override
+  String get aiImportAction => 'Importar com IA';
+
+  @override
+  String get aiImportTileSub => 'Transforma qualquer texto em receita';
+
+  @override
+  String get aiImportIntro => 'Cole o texto de uma receita, mesmo desorganizado. A IA separa em ingredientes e passos.';
+
+  @override
+  String get aiFixTitle => 'Corrigir ou melhorar esta receita';
+
+  @override
+  String get aiFixAction => 'Corrigir com IA';
+
+  @override
+  String get aiFixLabel => 'O que deve mudar? (opcional)';
+
+  @override
+  String get aiFixExample => 'Por exemplo: use gramas ou faça para 2';
+
+  @override
+  String get aiOwnTitle => 'Usar sua própria IA';
+
+  @override
+  String get aiOwnSubtitle => 'Copie um prompt para o ChatGPT, Claude ou outra IA e cole a resposta aqui';
+
+  @override
+  String aiTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restam $count usos grátis',
+      one: 'Resta 1 uso grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSignInFirst => 'Entre na sua conta para usar a IA integrada. Os primeiros usos são grátis.';
+
+  @override
+  String get aiUpgradeToContinue => 'Para continuar usando este recurso, faça upgrade.';
+
+  @override
+  String get aiWorking => 'A IA está trabalhando nisso. Pode levar um minuto.';
+
+  @override
+  String get aiConsentTitle => 'Enviar este texto para a IA?';
+
+  @override
+  String get aiConsentBody => 'O texto da receita passa pelo nosso servidor até a Anthropic, a empresa cuja IA faz a leitura. Seu nome e e-mail não são enviados, e não guardamos o texto. Perguntamos isso só uma vez.';
+
+  @override
+  String get aiConsentAgree => 'Concordar e continuar';
+
+  @override
+  String get aiErrNoRecipe => 'A IA não encontrou nenhuma receita nesse texto. Confira se os ingredientes ou os passos estão nele.';
+
+  @override
+  String get aiErrRefused => 'A IA não conseguiu trabalhar com este texto.';
+
+  @override
+  String get aiErrTooLarge => 'É texto demais de uma vez para a IA. Tente com menos.';
+
+  @override
+  String get aiErrTooLong => 'A IA demorou demais. Tente de novo ou com menos texto.';
+
+  @override
+  String get aiErrBusy => 'A IA não conseguiu desta vez. Tente de novo em instantes.';
+
+  @override
+  String get aiErrUnavailable => 'A IA integrada não está disponível agora. Você ainda pode usar sua própria IA abaixo.';
+
+  @override
+  String get aiErrRateLimited => 'Você usou muito a IA em pouco tempo. Tente mais tarde.';
+
+  @override
+  String get aiErrOffline => 'A IA precisa de internet. Verifique sua conexão e tente de novo.';
+
+  @override
+  String get paywallFeatureAi => 'Importe e corrija receitas com a IA integrada';
 }

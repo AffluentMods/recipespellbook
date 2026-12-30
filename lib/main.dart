@@ -39,6 +39,7 @@ import 'services/grocery_service.dart' show kGroceryIntegrationsEnabled;
 import 'services/home_widget_service.dart';
 import 'services/sync_service.dart';
 import 'services/transfer_service.dart';
+import 'services/waiting_shares.dart';
 import 'services/collab_service.dart';
 import 'services/community_cookbook_updates.dart';
 import 'services/photo_path_repair.dart';
@@ -409,6 +410,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
   //    from the browser extension (web_clipper/), which open ClipImportScreen,
   //    and home screen widget taps (recipespellbook://recipe/<id>, ://shopping,
   //    ://planner), parsed by WidgetLinks (utils/widget_links.dart).
+  //  The iOS share extension opens recipespellbook://shared/<id>: WaitingShares.
   StreamSubscription<Uri>? _deepLinkSub;
   String? _lastDeepLink;
   DateTime? _lastDeepLinkAt;
@@ -443,6 +445,10 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     _lastDeepLink = key;
     _lastDeepLinkAt = now;
 
+    if (uri.scheme == InviteLinkParser.customScheme && uri.host == WaitingShares.linkHost) {
+      if (uri.pathSegments.isNotEmpty) unawaited(_waitingShares.opened(uri.pathSegments.first));
+      return;
+    }
     final target = _routeForDeepLink(uri);
     if (target == null) {
       debugPrint('[DeepLink] ignored $uri');
@@ -505,6 +511,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
   }
 
   StreamSubscription<SharedMedia>? _shareMediaSub;
+  late final _waitingShares = WaitingShares(_openShared);
   SharedImport? _lastShared;
   DateTime? _lastSharedAt;
 
@@ -528,6 +535,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     }).catchError((Object e) {
       debugPrint('[Share] could not read what was shared: $e');
     });
+    unawaited(_waitingShares.look());
   }
 
   /// Imports what was shared, the way the Add a recipe sheet does, once the
@@ -547,10 +555,15 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     if (shared == _lastShared && last != null && now.difference(last) < const Duration(seconds: 3)) return;
     _lastShared = shared;
     _lastSharedAt = now;
+    _openShared(shared);
+  }
 
+  void _openShared(SharedImport shared, [VoidCallback? opened]) {
     afterSplash(() {
       final context = rootNavigatorKey.currentState?.overlay?.context;
-      if (mounted && context != null) unawaited(openSharedImport(context, ref.read, shared));
+      if (!mounted || context == null) return;
+      unawaited(openSharedImport(context, ref.read, shared));
+      opened?.call();
     });
   }
 
@@ -567,6 +580,7 @@ class _AppLifecycleManagerState extends ConsumerState<_AppLifecycleManager>
     if (state == AppLifecycleState.resumed || state == AppLifecycleState.paused) {
       HomeWidgetService.instance.refresh();
     }
+    if (state == AppLifecycleState.resumed) unawaited(_waitingShares.look());
     // A new day moves the two weeks of prep reminders along.
     if (state == AppLifecycleState.resumed) PrepReminderService.instance.scheduleRefresh();
   }

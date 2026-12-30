@@ -3026,7 +3026,7 @@
   "importGuideAiTitle": "AI (ChatGPT, Claude, etc.)",
   "importGuideAiSubtitle": "Generate recipes with AI and import them instantly",
   "importGuideAiStep1Title": "Open AI import",
-  "importGuideAiStep1Desc": "Tap + to add a recipe, then choose \"AI (ChatGPT, Claude, etc.)\".",
+  "importGuideAiStep1Desc": "Tap + to add a recipe, choose \"Import with AI\", then open \"Use your own AI\".",
   "importGuideAiStep2Title": "Copy the prompt",
   "importGuideAiStep2Desc": "Tap the copy prompt button. Then open your favorite AI, ChatGPT, Claude, Gemini, or any other, and paste the prompt.",
   "importGuideAiStep3Title": "Copy the AI's response",
@@ -4538,7 +4538,6 @@
   },
   "enhanceBackToEdit": "Back to edit",
   "enhanceLoadFailed": "Couldn't load this recipe.",
-  "enhanceIntroTitle": "Clean up this recipe with any AI",
   "enhanceIntroBody": "It adds section headers, writes the exact amounts into each step, and tidies the formatting, without changing your ingredients or method. Your photos, rating, and notes are kept.",
   "enhanceStep1Title": "Copy your recipe + the instructions",
   "enhanceCopyButton": "Copy recipe + prompt",
@@ -4588,6 +4587,79 @@
   "enhanceCompare": "Compare",
   "enhanceAdded": "Added",
   "enhanceRemoved": "Removed",
+  "enhanceNoChanges": "Nothing changed",
+  "@enhanceNoChanges": {
+    "description": "The AI gave the recipe back as it was."
+  },
+  "enhanceStepsReordered": "Steps reordered",
+  "@enhanceStepsReordered": {
+    "description": "Short label in the list of what the AI changed."
+  },
+  "enhanceIngredientsChanged": "Ingredients changed: {count}",
+  "@enhanceIngredientsChanged": {
+    "description": "How many ingredients have another name, amount, unit or note.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enhanceStepsReworded": "Steps reworded: {count}",
+  "@enhanceStepsReworded": {
+    "description": "How many steps say it in other words.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enhanceStepTimesChanged": "Step times changed: {count}",
+  "@enhanceStepTimesChanged": {
+    "description": "How many steps have another time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enhanceFieldChanged": "Changed: {field}",
+  "@enhanceFieldChanged": {
+    "description": "A field with a longer text that the AI changed, for example \"Changed: Notes\".",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "enhanceLinkMoved": "The link to \"{recipe}\" is now on \"{ingredient}\".",
+  "@enhanceLinkMoved": {
+    "description": "An ingredient that links to another recipe has a new name.",
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      },
+      "ingredient": {
+        "type": "String"
+      }
+    }
+  },
+  "enhanceLinkLost": "The link to \"{recipe}\" will be removed: no ingredient fits it any more.",
+  "@enhanceLinkLost": {
+    "description": "An ingredient that linked to another recipe is gone.",
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
+  "enhanceRecipeChanged": "This recipe was changed in the meantime, so nothing was saved yet. The changes shown are now against the newest version. Accept them only if they should replace it.",
+  "@enhanceRecipeChanged": {
+    "description": "Shown above the button that accepts the changes, after the recipe was changed elsewhere (a sync, another window)."
+  },
+  "enhanceRecipeDeleted": "This recipe was deleted in the meantime, so nothing was saved.",
+  "@enhanceRecipeDeleted": {
+    "description": "Shown instead of the changes when the recipe was deleted elsewhere."
+  },
   "aiRecipesFound": "{count, plural, =1{1 recipe found} other{{count} recipes found}}",
   "@aiRecipesFound": {
     "placeholders": {
@@ -8694,5 +8766,114 @@
   "colorShade": "Brightness",
   "@colorShade": {
     "description": "Screen reader name of the field that picks how strong and how bright a colour is"
+  },
+  "importBlockedPasteHere": "This site blocks automatic recipe imports. Copy the recipe text from the page and paste it here instead.",
+  "@importBlockedPasteHere": {
+    "description": "Shown over the box to paste a recipe in, after a site refused the app"
+  },
+  "aiImportAction": "Import with AI",
+  "@aiImportAction": {
+    "description": "Button, and the row on the Add a recipe sheet: read a recipe with the built-in AI"
+  },
+  "aiImportTileSub": "Turns any recipe text into a recipe",
+  "@aiImportTileSub": {
+    "description": "Under aiImportAction on the Add a recipe sheet"
+  },
+  "aiImportIntro": "Paste the text of a recipe, however messy. The AI sorts it into ingredients and steps.",
+  "@aiImportIntro": {
+    "description": "Explains the box where the text for the built-in AI goes"
+  },
+  "aiFixTitle": "Fix or improve this recipe",
+  "@aiFixTitle": {
+    "description": "Heading of the page that improves a saved recipe with the built-in AI"
+  },
+  "aiFixAction": "Fix with AI",
+  "@aiFixAction": {
+    "description": "Button that has the built-in AI improve the recipe"
+  },
+  "aiFixLabel": "What should change? (optional)",
+  "@aiFixLabel": {
+    "description": "Label of the optional box that says what the AI should change"
+  },
+  "aiFixExample": "For example: use grams, or make it for 2",
+  "@aiFixExample": {
+    "description": "Hint in the box labelled aiFixLabel"
+  },
+  "aiOwnTitle": "Use your own AI",
+  "@aiOwnTitle": {
+    "description": "Heading of the part that opens to use ChatGPT, Claude or another AI by hand"
+  },
+  "aiOwnSubtitle": "Copy a prompt into ChatGPT, Claude or another AI, then paste its answer here",
+  "@aiOwnSubtitle": {
+    "description": "Under aiOwnTitle"
+  },
+  "aiTriesLeft": "{count, plural, =1{1 free try left} other{{count} free tries left}}",
+  "@aiTriesLeft": {
+    "description": "How often a free account may still use the built-in AI",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSignInFirst": "Sign in to use the built-in AI. The first tries are free.",
+  "@aiSignInFirst": {
+    "description": "Shown to someone who is signed out, and on the sign-in sheet"
+  },
+  "aiUpgradeToContinue": "To continue using this feature, please upgrade.",
+  "@aiUpgradeToContinue": {
+    "description": "Shown over the Upgrade button once the free tries are used up"
+  },
+  "aiWorking": "The AI is working on it. This can take a minute.",
+  "@aiWorking": {
+    "description": "While the built-in AI reads or improves a recipe"
+  },
+  "aiConsentTitle": "Send this text to the AI?",
+  "@aiConsentTitle": {
+    "description": "Title of the question asked once before text is sent to the built-in AI"
+  },
+  "aiConsentBody": "The recipe text goes through our server to Anthropic, the company whose AI reads it. Your name and email are not sent, and we do not keep the text. You are asked this only once.",
+  "@aiConsentBody": {
+    "description": "Text of the question asked once before text is sent to the built-in AI. Anthropic is a company name"
+  },
+  "aiConsentAgree": "Agree and continue",
+  "@aiConsentAgree": {
+    "description": "Button that agrees to aiConsentBody"
+  },
+  "aiErrNoRecipe": "The AI found no recipe in that text. Make sure the ingredients or the steps are in it.",
+  "@aiErrNoRecipe": {
+    "description": "The built-in AI found no recipe in the text"
+  },
+  "aiErrRefused": "The AI could not work with this text.",
+  "@aiErrRefused": {
+    "description": "The built-in AI would not work on the text"
+  },
+  "aiErrTooLarge": "That is too much text for the AI at once. Try it with less.",
+  "@aiErrTooLarge": {
+    "description": "The text is longer than the built-in AI takes"
+  },
+  "aiErrTooLong": "The AI took too long. Try again, or with less text.",
+  "@aiErrTooLong": {
+    "description": "The built-in AI did not finish in time"
+  },
+  "aiErrBusy": "The AI could not do it this time. Try again in a moment.",
+  "@aiErrBusy": {
+    "description": "The built-in AI failed this time"
+  },
+  "aiErrUnavailable": "The built-in AI is not available right now. You can still use your own AI below.",
+  "@aiErrUnavailable": {
+    "description": "The built-in AI is switched off. The part called aiOwnTitle is below this message"
+  },
+  "aiErrRateLimited": "You have used the AI a lot in a short time. Try again later.",
+  "@aiErrRateLimited": {
+    "description": "Too many uses of the built-in AI in a short time"
+  },
+  "aiErrOffline": "The AI needs the internet. Check your connection and try again.",
+  "@aiErrOffline": {
+    "description": "No connection to the server"
+  },
+  "paywallFeatureAi": "Import and fix recipes with the built-in AI",
+  "@paywallFeatureAi": {
+    "description": "Line in the list of what Premium includes"
   }
 }

@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import 'package:flutter/material.dart' hide Step;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -13,7 +14,10 @@ import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:recipespellbook/database/database.dart';
 import 'package:recipespellbook/services/shared_import.dart';
+import 'package:recipespellbook/services/waiting_shares.dart';
+import 'package:recipespellbook/ui/screens/import/ai_import_screen.dart';
 import 'package:recipespellbook/ui/screens/import/open_shared_import.dart';
+import 'package:recipespellbook/ui/widgets/cookbook_cover_thumb.dart';
 import 'package:recipespellbook/ui/widgets/new_recipe_dialog.dart';
 import 'package:recipespellbook/utils/pending_deep_link.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,10 +88,95 @@ void main() {
     await clearSnackbar(tester);
   });
 
-  testWidgets('with two cookbooks it asks for one first', (tester) async {
+  /// A second cookbook, so there is something to choose.
+  Future<AppDatabase> twoCookbooks(WidgetTester tester) async {
     final db = await library(tester);
     await tester.runAsync(
         () => db.into(db.cookbooks).insert(CookbooksCompanion.insert(id: 'second', name: 'Weeknight Book')));
+    return db;
+  }
+
+  testWidgets('with two cookbooks a link is read before it asks for one', (tester) async {
+    final db = await twoCookbooks(tester);
+    final answer = Completer<http.Response>();
+    await http.runWithClient(() async {
+      await share(tester, db, const SharedImport(text: _link));
+      await settle(tester, rounds: 3);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Weeknight Book'), findsNothing);
+
+      answer.complete(http.Response(jsonLdPage(recipeJson()), 200, headers: {'content-type': 'text/html'}));
+      await settleUntil(tester, () => find.text('Weeknight Book').evaluate().isNotEmpty);
+    }, () => MockClient((_) => answer.future));
+    await settle(tester);
+    expect(find.byType(CookbookCoverThumb), findsNWidgets(2));
+    await tester.tap(find.text('Weeknight Book'));
+    await answered(tester);
+    expect(previewOpen(), isTrue);
+    await importSelected(tester, 1);
+    expect((await saved(tester, db, 'Pancakes')).cookbookId, 'second');
+    await clearSnackbar(tester);
+  });
+
+  testWidgets('backing out of the cookbooks leaves the link to try again', (tester) async {
+    final db = await twoCookbooks(tester);
+    await withWeb({_link: jsonLdPage(recipeJson())}, () async {
+      await share(tester, db, const SharedImport(text: _link));
+      await settleUntil(tester, () => find.text('Weeknight Book').evaluate().isNotEmpty);
+      await settle(tester);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+    });
+    expect(previewOpen(), isFalse);
+    expect(find.text('Weeknight Book'), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, _link);
+  });
+
+  group('a site that blocks the app', () {
+    const blockedText = 'This site blocks automatic recipe imports. '
+        'Copy the recipe text from the page and paste it here instead.';
+
+    /// Shares [_link] from a site that refuses every request.
+    Future<AppDatabase> shareBlocked(WidgetTester tester) async {
+      final db = await twoCookbooks(tester);
+      await http.runWithClient(() async {
+        await share(tester, db, const SharedImport(text: _link));
+        await settleUntil(tester, () => find.text(blockedText).evaluate().isNotEmpty);
+      }, () => MockClient((_) async => http.Response('nope', 403)));
+      await settle(tester);
+      return db;
+    }
+
+    testWidgets('asks for the text at once, and no cookbook before there is a recipe', (tester) async {
+      final db = await shareBlocked(tester);
+      expect(find.text(blockedText), findsOneWidget);
+      expect(find.text('Weeknight Book'), findsNothing);
+
+      await tester.enterText(find.byType(TextField).last, _written);
+      await tester.tap(find.text('Parse recipe'));
+      await settleUntil(tester, () => find.text('Weeknight Book').evaluate().isNotEmpty);
+      await settle(tester);
+      await tester.tap(find.text('Weeknight Book'));
+      await answered(tester);
+      await importSelected(tester, 1);
+      final recipe = await saved(tester, db, 'Apple Cake');
+      expect((recipe.cookbookId, recipe.sourceUrl), ('second', _link));
+      await clearSnackbar(tester);
+    });
+
+    testWidgets('the AI gets the text and the link', (tester) async {
+      await shareBlocked(tester);
+      await tester.enterText(find.byType(TextField).last, 'cake: flour, apples. bake it');
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Import with AI'));
+      await settleUntil(tester, () => find.byType(AiImportScreen).evaluate().isNotEmpty);
+      await settle(tester);
+      final screen = tester.widget<AiImportScreen>(find.byType(AiImportScreen));
+      expect((screen.sourceText, screen.sourceUrl, screen.askCookbook), ('cake: flour, apples. bake it', _link, true));
+    });
+  });
+
+  testWidgets('with two cookbooks a recipe that is there already asks at once', (tester) async {
+    final db = await twoCookbooks(tester);
     await share(tester, db, const SharedImport(text: _written));
     await settleUntil(tester, () => find.text('Weeknight Book').evaluate().isNotEmpty);
     expect(previewOpen(), isFalse);
@@ -180,6 +269,175 @@ void main() {
     runAfterSplash();
     afterSplash(() => done.add(2));
     expect(done, [1, 2]);
+  });
+
+  test('a share the iOS extension kept is read like one that opened the app', () {
+    final shared = WaitingShares.parse(jsonEncode({
+      'content': _link,
+      'attachments': [
+        {'path': 'file:///private/group/ShareExtension/1/cake.jpg', 'type': 0},
+      ],
+    }));
+    expect(shared?.text, _link);
+    expect(shared?.paths, ['/private/group/ShareExtension/1/cake.jpg']);
+    expect(WaitingShares.parse(null), isNull);
+    expect(WaitingShares.parse('{"content":null,"attachments":[]}'), isNull);
+  });
+
+  group('the shares that wait for the app on iOS', () {
+    const channel = MethodChannel('recipespellbook/waiting_shares');
+
+    /// What the extension has left, newest first, by the id of the share.
+    late Map<String, String> waiting;
+    late List<Object?> asked;
+    late List<String?> opened;
+    late DateTime now;
+    late WaitingShares shares;
+
+    /// While the splash screen is up: opens what came in the meantime.
+    late List<void Function()> behindSplash;
+    late bool splash;
+
+    WaitingShares startApp() => WaitingShares((shared, done) {
+          void open() {
+            opened.add(shared.text);
+            done();
+          }
+
+          splash ? behindSplash.add(open) : open();
+        }, supported: true, now: () => now);
+
+    String share(String text) => jsonEncode({'content': text, 'attachments': <Object?>[]});
+
+    setUp(() {
+      waiting = {};
+      asked = [];
+      opened = [];
+      now = DateTime(2026);
+      behindSplash = [];
+      splash = false;
+      // The way AppDelegate.swift does it: the one that is asked for, or the
+      // newest, and it waits until the app says that it has opened it.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+        await Future<void>.delayed(Duration.zero);
+        if (call.method == 'ack') {
+          waiting.remove(call.arguments);
+          return null;
+        }
+        expect(call.method, 'take');
+        asked.add(call.arguments);
+        final id = call.arguments as String? ?? waiting.keys.firstOrNull;
+        final json = waiting[id];
+        return json == null ? null : {'id': id, 'json': json};
+      });
+      shares = startApp();
+    });
+    tearDown(() =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+
+    test('the link and the app coming up find one share once, in either order', () async {
+      for (final linkFirst in [true, false]) {
+        waiting = {'1': share('cake')};
+        opened.clear();
+        now = now.add(const Duration(minutes: 1));
+        shares = startApp();
+        await Future.wait(linkFirst ? [shares.opened('1'), shares.look()] : [shares.look(), shares.opened('1')]);
+        await pumpEventQueue();
+        expect(opened, ['cake'], reason: 'link first: $linkFirst');
+        expect(waiting, isEmpty);
+      }
+    });
+
+    test('a share that was not opened yet is not lost when the app is closed, and not opened twice', () async {
+      waiting = {'2': share('soup'), '1': share('cake')};
+      splash = true;
+      await shares.opened('1');
+      await pumpEventQueue();
+      expect(opened, isEmpty);
+      expect(waiting.keys, ['2', '1']);
+
+      // Closed behind the splash screen. The next start has both.
+      behindSplash.clear();
+      shares = startApp();
+      await Future.wait([shares.opened('1'), shares.look(), shares.opened('1')]);
+      now = now.add(const Duration(minutes: 1));
+      await shares.look();
+      await shares.look();
+      expect(behindSplash, hasLength(2));
+      for (final open in behindSplash) {
+        open();
+      }
+      await pumpEventQueue();
+      expect(opened, ['cake', 'soup']);
+      expect(waiting, isEmpty);
+    });
+
+    test('a share that cannot be removed is opened once, not every time the app comes up', () async {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'ack') throw PlatformException(code: 'unknown');
+        return {'id': '1', 'json': share('cake')};
+      });
+      for (var i = 0; i < 3; i++) {
+        await shares.look();
+        await pumpEventQueue();
+        now = now.add(const Duration(minutes: 1));
+      }
+      expect(opened, ['cake']);
+    });
+
+    test('of two shares the link opens its own, and the other waits for the next time', () async {
+      waiting = {'2': share('soup'), '1': share('cake')};
+      await Future.wait([shares.opened('1'), shares.look()]);
+      await pumpEventQueue();
+      expect(opened, ['cake']);
+      expect(waiting.keys, ['2']);
+
+      // Not on top of the one that was just opened.
+      now = now.add(const Duration(seconds: 2));
+      await shares.look();
+      expect(opened, ['cake']);
+      now = now.add(const Duration(seconds: 2));
+      await shares.look();
+      expect(opened, ['cake', 'soup']);
+      await pumpEventQueue();
+      expect(waiting, isEmpty);
+    });
+
+    test('the same recipe shared again later is opened again', () async {
+      waiting = {'1': share('cake')};
+      await shares.opened('1');
+      waiting = {'2': share('cake')};
+      await shares.opened('2');
+      expect(opened, ['cake', 'cake']);
+    });
+
+    test('nothing waiting, a share that cannot be read and an old app do no harm', () async {
+      await shares.look();
+      waiting = {'1': 'not json', '0': '{"content":null,"attachments":[]}', '2': share('soup')};
+      await shares.opened('1');
+      await shares.opened('0');
+      await shares.opened('gone');
+      expect(opened, isEmpty);
+      // It does not come back every time.
+      expect(waiting.keys, ['2']);
+      await shares.opened('2');
+      expect(opened, ['soup']);
+
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      now = now.add(const Duration(minutes: 1));
+      await shares.look();
+      expect(opened, ['soup']);
+    });
+
+    test('no other platform is asked', () async {
+      waiting = {'1': share('cake')};
+      final elsewhere = WaitingShares((shared, _) => opened.add(shared.text), supported: false);
+      await elsewhere.opened('1');
+      await elsewhere.look();
+      expect(asked, isEmpty);
+      expect(opened, isEmpty);
+    });
   });
 
   test('the same share twice is one, and only files of the iOS extension are moved', () {

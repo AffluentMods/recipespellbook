@@ -46,7 +46,7 @@ Free to use. Premium is a one-time purchase, never a subscription.
 - **Links:** paste a recipe page and get the ingredients, steps, times and photo, without the life story.
 - **Photos and PDFs:** a recipe card, a magazine page or a screenshot becomes an editable recipe.
 - **Other apps:** reads Paprika's `.paprikarecipes` export with photos, plus exports from other recipe managers. You review everything before it saves.
-- **AI:** paste what a chatbot gave you, and untick any recipe you don't want.
+- **AI:** paste any recipe text and the built-in AI sorts it into ingredients and steps, or use your own chatbot and paste its answer. Untick any recipe you don't want.
 - **Your cookbook shelf:** scan the barcode on the back cover and the book joins your library with its title, author and cover. Photograph the pages you cook from and each recipe files itself into that book.
 
 ## Then actually cook from them
@@ -100,7 +100,7 @@ Phone at the stove, tablet on the counter, laptop for Sunday planning. Recipe Sp
 | Meal planner and aisle-sorted shopping lists | Shared cookbooks and meal plans |
 | Live shared shopping lists | Automatic backups |
 | Cook mode with voice control | 2 GB of cloud photo storage |
-| Nutrition and step-by-step photos | |
+| Nutrition and step-by-step photos | Built-in AI import and recipe fixes (2 free tries on the free plan) |
 
 Upgrade inside the app on any device and it unlocks everywhere you sign in. Current price on the [pricing page](https://recipespellbook.app/pricing).
 
