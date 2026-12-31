@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'contrast.dart';
+import 'meal_color_palette.dart';
 
 /// Shift a colour's lightness: lighten in dark mode, darken in light mode.
 /// Used to derive the raised/high surface tiers from a single base surface so
@@ -13,12 +14,58 @@ Color _shiftLightness(Color c, Brightness brightness, double amount) {
   return hsl.withLightness(l).toColor();
 }
 
+/// Derive the four Kitchen Table desktop tones from any theme's base page
+/// ([surface]) and elevated card ([card]) colors so all 11 built-in themes and
+/// the user's custom theme share the same calm frame-over-page-over-well
+/// hierarchy in both light and dark modes.
+({Color chrome, Color page, Color well, Color raised}) _deriveDesktopTones(
+  Brightness brightness,
+  Color surface,
+  Color card,
+) {
+  if (brightness == Brightness.dark) {
+    final chrome = surface;
+    final cardHsl = HSLColor.fromColor(card);
+    final surfaceHsl = HSLColor.fromColor(surface);
+    final page = (cardHsl.lightness - surfaceHsl.lightness) >= 0.035
+        ? Color.lerp(surface, card, 0.60)!
+        : _shiftLightness(surface, Brightness.dark, 0.028);
+    final well = _shiftLightness(page, Brightness.dark, 0.031);
+    final raised = _shiftLightness(well, Brightness.dark, 0.022);
+    return (chrome: chrome, page: page, well: well, raised: raised);
+  }
+
+  // Light mode: the inset page takes the lighter tone (#FFF6EE in warm light),
+  // cards/wells take the deeper tone (#FCEEDE), and the window chrome (title
+  // bar + sidebar) sits a half step deeper than the well (#F9E2CB).
+  final surfaceLum = surface.computeLuminance();
+  final cardLum = card.computeLuminance();
+  final Color page;
+  final Color well;
+  if ((cardLum - surfaceLum).abs() < 0.005) {
+    well = surface;
+    final hsl = HSLColor.fromColor(surface);
+    page = hsl.withLightness((hsl.lightness + 0.035).clamp(0.0, 1.0)).toColor();
+  } else if (cardLum > surfaceLum) {
+    page = card;
+    well = surface;
+  } else {
+    page = surface;
+    well = card;
+  }
+  final chrome = _shiftLightness(well, Brightness.light, 0.045);
+  final raised = Color.lerp(page, Colors.white, 0.5)!;
+  return (chrome: chrome, page: page, well: well, raised: raised);
+}
+
 /// Semantic colour roles beyond Material's [ColorScheme]. Widgets read these
 /// through `context.appColors` and MUST NOT hardcode colours.
 ///
 /// Design intent:
 ///  - [accent] has exactly one meaning: primary action / selected state.
 ///  - surfaces are a three-tier system derived from one base surface.
+///  - desktop frame roles ([desktopChrome], [desktopPage], [desktopWell],
+///    [desktopRaised]) derive the Kitchen Table hierarchy from every theme.
 ///  - text is three contrast tiers derived from one on-surface colour.
 ///  - [favorite] is a fixed red across every theme (incl. custom).
 @immutable
@@ -46,11 +93,29 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Quiet fill: chips, secondary buttons, empty photo slots.
   final Color fill;
 
-  /// Grouping containers (cards, sections) — a step up from [surface].
+  /// Grouping containers (cards, sections), a step up from [surface].
   final Color surfaceRaised;
 
-  /// Interactive elements / inputs — a further step up.
+  /// Interactive elements / inputs, a further step up.
   final Color surfaceHigh;
+
+  /// Kitchen Table desktop chrome tone (title bar and sidebar).
+  final Color desktopChrome;
+
+  /// Kitchen Table desktop inset content page surface.
+  final Color desktopPage;
+
+  /// Kitchen Table desktop card / well surface on the inset page.
+  final Color desktopWell;
+
+  /// Kitchen Table desktop raised surface (inputs, menus, popovers).
+  final Color desktopRaised;
+
+  /// Deeper accessible meal-type fills and high-contrast text on them.
+  final Color mealBreakfast;
+  final Color mealLunch;
+  final Color mealDinner;
+  final Color onMeal;
 
   /// 100% text.
   final Color textPrimary;
@@ -81,6 +146,14 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.fill,
     required this.surfaceRaised,
     required this.surfaceHigh,
+    required this.desktopChrome,
+    required this.desktopPage,
+    required this.desktopWell,
+    required this.desktopRaised,
+    required this.mealBreakfast,
+    required this.mealLunch,
+    required this.mealDinner,
+    required this.onMeal,
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
@@ -100,8 +173,27 @@ class AppColors extends ThemeExtension<AppColors> {
     required Color destructive,
     Color? card,
     Color? fill,
+    Color? desktopChrome,
+    Color? desktopPage,
+    Color? desktopWell,
+    Color? desktopRaised,
   }) {
-    final grounds = [surface, ?card, ?fill];
+    final baseCard = card ?? surface;
+    final derived = _deriveDesktopTones(brightness, surface, baseCard);
+    final dChrome = desktopChrome ?? derived.chrome;
+    final dPage = desktopPage ?? derived.page;
+    final dWell = desktopWell ?? derived.well;
+    final dRaised = desktopRaised ?? derived.raised;
+    final dark = brightness == Brightness.dark;
+    final grounds = [
+      surface,
+      ?card,
+      ?fill,
+      dChrome,
+      dPage,
+      dWell,
+      dRaised,
+    ];
     final muted = mutedText(onSurface, grounds);
     return AppColors(
       accent: accent,
@@ -110,38 +202,47 @@ class AppColors extends ThemeExtension<AppColors> {
         ...grounds,
         // Selected rows and pills are tinted with the accent itself.
         Color.lerp(surface, accent, 0.14)!,
+        Color.lerp(dPage, accent, 0.14)!,
       ]),
       positive: readableOn(
-        brightness == Brightness.dark
-            ? const Color(0xFFA5C49A)
-            : const Color(0xFF4E6B45),
+        dark ? const Color(0xFFA5C49A) : const Color(0xFF4E6B45),
         grounds,
       ),
       surface: surface,
-      card: card ?? surface,
+      card: baseCard,
       fill: fill ?? _shiftLightness(surface, brightness, 0.05),
       surfaceRaised: _shiftLightness(surface, brightness, 0.05),
       surfaceHigh: _shiftLightness(surface, brightness, 0.10),
+      desktopChrome: dChrome,
+      desktopPage: dPage,
+      desktopWell: dWell,
+      desktopRaised: dRaised,
+      mealBreakfast: dark ? MealPalette.breakfastDark : MealPalette.breakfastLight,
+      mealLunch: dark ? MealPalette.lunchDark : MealPalette.lunchLight,
+      mealDinner: dark ? MealPalette.dinnerDark : MealPalette.dinnerLight,
+      onMeal: dark ? MealPalette.onMealDark : MealPalette.onMealLight,
       textPrimary: onSurface,
       textSecondary: mutedText(onSurface, grounds, strength: 0.8),
       textTertiary: muted,
       outline: mutedText(onSurface, grounds, strength: 0.4, target: 3),
-      destructive: destructive,
-      favorite: brightness == Brightness.dark
-          ? const Color(0xFFE53935)
-          : const Color(0xFFD32F2F),
+      destructive: readableOn(destructive, grounds),
+      favorite: dark ? const Color(0xFFE53935) : const Color(0xFFD32F2F),
     );
   }
 
   /// The edge of a text field being typed in: the accent, moved until it stands
   /// out (3:1) from the page, a card and the field's own fill.
-  Color get focusBorder => readableOn(accent, [surface, card, fill], target: 3);
+  Color get focusBorder => readableOn(
+    accent,
+    [surface, card, fill, desktopPage, desktopWell, desktopRaised],
+    target: 3,
+  );
 
   /// A colour that means something of its own (a macro, a warning, a match) as
   /// words or a small icon: the same hue, moved until it reads on the page, on
   /// a card and on a light tint of itself.
   Color readable(Color color) => readableOn(color, [
-    for (final ground in [surface, card]) ...[
+    for (final ground in [surface, card, desktopPage, desktopWell]) ...[
       ground,
       Color.lerp(ground, color, 0.15)!,
     ],
@@ -154,8 +255,9 @@ class AppColors extends ThemeExtension<AppColors> {
       brightness: brightness,
       accent: dark ? const Color(0xFFEA943A) : const Color(0xFFD4782A),
       onAccent: const Color(0xFF1A1208),
-      surface: dark ? const Color(0xFF1A140E) : const Color(0xFFFCEEDE),
-      onSurface: dark ? const Color(0xFFF0E7DC) : const Color(0xFF3A2E24),
+      surface: dark ? const Color(0xFF131110) : const Color(0xFFFCEEDE),
+      card: dark ? const Color(0xFF211D19) : const Color(0xFFFFF6EE),
+      onSurface: dark ? const Color(0xFFF0E8DC) : const Color(0xFF2C2018),
       destructive: dark ? const Color(0xFFCF6679) : const Color(0xFFB00020),
     );
   }
@@ -171,6 +273,14 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? fill,
     Color? surfaceRaised,
     Color? surfaceHigh,
+    Color? desktopChrome,
+    Color? desktopPage,
+    Color? desktopWell,
+    Color? desktopRaised,
+    Color? mealBreakfast,
+    Color? mealLunch,
+    Color? mealDinner,
+    Color? onMeal,
     Color? textPrimary,
     Color? textSecondary,
     Color? textTertiary,
@@ -188,6 +298,14 @@ class AppColors extends ThemeExtension<AppColors> {
       fill: fill ?? this.fill,
       surfaceRaised: surfaceRaised ?? this.surfaceRaised,
       surfaceHigh: surfaceHigh ?? this.surfaceHigh,
+      desktopChrome: desktopChrome ?? this.desktopChrome,
+      desktopPage: desktopPage ?? this.desktopPage,
+      desktopWell: desktopWell ?? this.desktopWell,
+      desktopRaised: desktopRaised ?? this.desktopRaised,
+      mealBreakfast: mealBreakfast ?? this.mealBreakfast,
+      mealLunch: mealLunch ?? this.mealLunch,
+      mealDinner: mealDinner ?? this.mealDinner,
+      onMeal: onMeal ?? this.onMeal,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
@@ -211,6 +329,14 @@ class AppColors extends ThemeExtension<AppColors> {
       fill: l(fill, other.fill),
       surfaceRaised: l(surfaceRaised, other.surfaceRaised),
       surfaceHigh: l(surfaceHigh, other.surfaceHigh),
+      desktopChrome: l(desktopChrome, other.desktopChrome),
+      desktopPage: l(desktopPage, other.desktopPage),
+      desktopWell: l(desktopWell, other.desktopWell),
+      desktopRaised: l(desktopRaised, other.desktopRaised),
+      mealBreakfast: l(mealBreakfast, other.mealBreakfast),
+      mealLunch: l(mealLunch, other.mealLunch),
+      mealDinner: l(mealDinner, other.mealDinner),
+      onMeal: l(onMeal, other.onMeal),
       textPrimary: l(textPrimary, other.textPrimary),
       textSecondary: l(textSecondary, other.textSecondary),
       textTertiary: l(textTertiary, other.textTertiary),

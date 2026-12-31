@@ -10,6 +10,7 @@ import '../../../models/recipe_filter.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart';
+import '../../../providers/recipe_pairs_provider.dart';
 import '../../../providers/recipe_search_provider.dart';
 import '../../../services/pantry_cooking_service.dart' show PantryRecipeMatch;
 import '../../../services/recipe_search.dart';
@@ -20,6 +21,7 @@ import '../../../utils/responsive_utils.dart';
 import '../../../utils/friendly_error.dart';
 import '../../widgets/allergy_banner.dart' show AllergyMark;
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/desktop_week_dock.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/keycap.dart' show usesCommandKey;
 import '../../widgets/recipe_image.dart';
@@ -28,6 +30,7 @@ import '../../widgets/app_context_menu.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/recipe_cards.dart';
 import '../../widgets/recipe_filter_sheet.dart';
+import '../../widgets/version_switch.dart';
 import '../../layouts/master_detail_layout.dart';
 import '../../../theme/tokens.dart';
 import '../recipe/recipe_screen.dart';
@@ -80,11 +83,16 @@ final searchResultsProvider = FutureProvider<List<Recipe>>((ref) async {
 
   // The same title with the same ingredients is the same recipe, such as a
   // sub-recipe copied into each cookbook that uses it. A copy someone changed
-  // is a recipe of its own, and stays.
+  // is a recipe of its own, and stays. Paired At home and Chef versions also
+  // stay distinct even if they share a title and ingredients.
+  final pairs = await ref.watch(recipePairsProvider.future);
   final seen = <String>{};
   return [
     for (final d in ranked)
-      if (seen.add(RecipeSimilarity.copyKey(d.recipe.title, d.ingredients))) d.recipe,
+      if (seen.add(
+        '${RecipeSimilarity.copyKey(d.recipe.title, d.ingredients)}|${pairs[d.recipe.id]?.role.wire ?? ''}',
+      ))
+        d.recipe,
   ];
 });
 
@@ -226,7 +234,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  /// Desktop: results list beside a live recipe preview (resizable split).
+  /// Desktop: Kitchen Table split results beside a live recipe preview, plus
+  /// the collapsible "Your week" dock along the bottom for dragging results.
   Widget _buildDesktop(
     BuildContext context,
     bool nothingAsked,
@@ -236,6 +245,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final dao = ref.read(recipeDaoProvider);
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWide = windowWidth >= 1800;
+    final isNarrowDesktop = windowWidth < 1180;
+    final padH = isNarrowDesktop ? Space.md : Space.lg;
 
     void open(Recipe r) {
       if (Responsive.useTwoPane(context)) {
@@ -272,20 +285,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           );
 
     final master = Material(
-      color: c.surface,
+      key: const ValueKey('search-desktop-master-pane'),
+      color: c.desktopPage,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg + 2, Space.lg, Space.sm),
+            padding: EdgeInsets.fromLTRB(padH + 4, Space.lg + 2, padH, Space.sm),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     l10n.searchTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontSize: 24,
+                          fontFamily: 'Fraunces',
+                          fontSize: isWide ? 26 : 23,
                           fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
                           color: c.textPrimary,
                         ),
                   ),
@@ -305,16 +323,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
-            child: ToolbarSearchField(
-              controller: _controller,
-              focusNode: _focusNode,
-              autofocus: true,
-              width: double.infinity,
-              hintText: l10n.searchHint,
-              onChanged: (value) {
-                ref.read(searchQueryProvider.notifier).state = value;
-              },
+            padding: EdgeInsets.fromLTRB(padH, 0, padH, Space.sm),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.desktopWell,
+                borderRadius: Radii.mdAll,
+              ),
+              child: ToolbarSearchField(
+                controller: _controller,
+                focusNode: _focusNode,
+                autofocus: true,
+                width: double.infinity,
+                hintText: l10n.searchHint,
+                onChanged: (value) {
+                  ref.read(searchQueryProvider.notifier).state = value;
+                },
+              ),
             ),
           ),
           Expanded(child: results),
@@ -322,27 +346,41 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
     );
 
+    final mainBody = Responsive.useTwoPane(context)
+        ? MasterDetailLayout(
+            persistKey: 'search',
+            masterWidth: isNarrowDesktop ? 304 : 348,
+            minMasterWidth: isNarrowDesktop ? 260 : 280,
+            maxMasterWidth: isNarrowDesktop ? 460 : 560,
+            wideMasterWidth: 420,
+            wideMaxMasterWidth: 560,
+            minDetailWidth: isWide ? 650 : (isNarrowDesktop ? 440 : 480),
+            master: master,
+            detail: _previewId == null
+                ? null
+                : RecipeScreen(
+                    key: const ValueKey('search-detail-pane'),
+                    recipeId: _previewId!,
+                    isDetailPane: true,
+                    onClose: () => setState(() => _previewId = null),
+                    onSelectRecipe: (id) => setState(() => _previewId = id),
+                  ),
+          )
+        : Responsive.constrainScrollable(
+            maxWidth: 760,
+            minHorizontal: 0,
+            builder: (context, pad) => Padding(padding: pad, child: master),
+          );
+
     return Scaffold(
-      backgroundColor: c.surface,
-      body: Responsive.useTwoPane(context)
-          ? MasterDetailLayout(
-              persistKey: 'search',
-              masterWidth: 340,
-              master: master,
-              detail: _previewId == null
-                  ? null
-                  : RecipeScreen(
-                      key: ValueKey(_previewId),
-                      recipeId: _previewId!,
-                      isDetailPane: true,
-                                    onClose: () => setState(() => _previewId = null),
-                    ),
-            )
-          : Responsive.constrainScrollable(
-              maxWidth: 760,
-              minHorizontal: 0,
-              builder: (context, pad) => Padding(padding: pad, child: master),
-            ),
+      key: const ValueKey('search-desktop'),
+      backgroundColor: c.desktopPage,
+      body: Column(
+        children: [
+          Expanded(child: mainBody),
+          const DesktopWeekDock(),
+        ],
+      ),
     );
   }
 }
@@ -718,6 +756,47 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     ];
   }
 
+  Widget _wrapDraggableSearchRecipe(BuildContext context, Recipe recipe, Widget child) {
+    final c = context.appColors;
+    final cleanTitle = normalizeTitle(recipe.title).title;
+    return Draggable<RecipeDragPayload>(
+      data: RecipeDragPayload.recipe(recipe),
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: Material(
+        elevation: 6,
+        borderRadius: Radii.lgAll,
+        color: c.desktopRaised,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 220),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.restaurant_menu_rounded, size: 16, color: c.accentText),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    cleanTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.4, child: child),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -833,25 +912,29 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                     final recipe = results[index - 1];
                     final selected = _selectedIds.contains(recipe.id);
                     if (widget.desktop) {
-                      return RecipeListRow(
-                        key: ValueKey(recipe.id),
-                        recipe: recipe,
-                        active: recipe.id == widget.activeId && !_isSelecting,
-                        selecting: _isSelecting,
-                        selected: selected,
-                        contextItems: [
-                          ...?widget.contextItems?.call(recipe),
-                          ContextMenuItem(
-                            icon: Icons.check_circle_outline,
-                            label: selected ? l10n.selectionClear : l10n.selectAction,
-                            onTap: () {
-                              _anchorId = recipe.id;
-                              selected ? _toggleSelection(recipe.id) : _enterSelection(recipe.id);
-                            },
-                          ),
-                        ],
-                        onTap: () => _tap(recipe, results),
-                        onLongPress: () => _enterSelection(recipe.id),
+                      return _wrapDraggableSearchRecipe(
+                        context,
+                        recipe,
+                        RecipeListRow(
+                          key: ValueKey(recipe.id),
+                          recipe: recipe,
+                          active: recipe.id == widget.activeId && !_isSelecting,
+                          selecting: _isSelecting,
+                          selected: selected,
+                          contextItems: [
+                            ...?widget.contextItems?.call(recipe),
+                            ContextMenuItem(
+                              icon: Icons.check_circle_outline,
+                              label: selected ? l10n.selectionClear : l10n.selectAction,
+                              onTap: () {
+                                _anchorId = recipe.id;
+                                selected ? _toggleSelection(recipe.id) : _enterSelection(recipe.id);
+                              },
+                            ),
+                          ],
+                          onTap: () => _tap(recipe, results),
+                          onLongPress: () => _enterSelection(recipe.id),
+                        ),
                       );
                     }
                     return _SearchResultCard(
@@ -878,8 +961,16 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               child: Container(
                 padding: EdgeInsets.fromLTRB(4, 8, 4, 8 + MediaQuery.of(context).padding.bottom),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  border: Border(top: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.2))),
+                  color: widget.desktop
+                      ? context.appColors.desktopWell
+                      : theme.colorScheme.surfaceContainerHighest,
+                  border: Border(
+                    top: BorderSide(
+                      color: widget.desktop
+                          ? context.appColors.hairline
+                          : theme.colorScheme.outline.withValues(alpha: 0.2),
+                    ),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -948,6 +1039,7 @@ class _SearchResultCard extends ConsumerWidget {
 
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[recipe.id];
     // Results come from every cookbook: say which one, once there is a choice.
     final cookbooks = ref.watch(cookbooksProvider).valueOrNull ?? const <Cookbook>[];
     final cookbookName = cookbooks.length > 1
@@ -999,13 +1091,12 @@ class _SearchResultCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
-                      if (meta.isNotEmpty) ...[
+                      if (pair != null || meta.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
-                          meta,
+                        VersionMetaLine(
+                          role: pair?.role,
+                          meta: meta,
                           style: TextStyle(fontSize: 14, color: c.textTertiary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ],

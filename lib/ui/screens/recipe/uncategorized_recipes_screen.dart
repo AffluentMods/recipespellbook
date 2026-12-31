@@ -7,6 +7,7 @@ import '../../../data/course_category_data.dart' as taxonomy;
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/recipe_pairs_provider.dart';
 import '../../../providers/recipe_taxonomy_provider.dart';
 import '../../../utils/recipe_taxonomy.dart';
 import '../../../utils/taxonomy_translator.dart';
@@ -19,6 +20,7 @@ import '../../../utils/category_suggestions.dart';
 import '../../widgets/app_controls.dart';
 import '../../widgets/recipe_cards.dart' show recipeMetaLine;
 import '../../widgets/taxonomy_picker_sheet.dart';
+import '../../widgets/version_switch.dart';
 
 class UncategorizedRecipesScreen extends ConsumerStatefulWidget {
   const UncategorizedRecipesScreen({super.key});
@@ -347,7 +349,7 @@ class _UncategorizedRecipesScreenState
 
 // ── Recipe tile with proper images + selection ──
 
-class _RecipeListTile extends StatelessWidget {
+class _RecipeListTile extends ConsumerWidget {
   final Recipe recipe;
   final bool isCourse;
   final bool isSelecting;
@@ -373,10 +375,11 @@ class _RecipeListTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final translator = TaxonomyTranslator.of(context);
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[recipe.id];
     final meta = recipeMetaLine(l10n, recipe);
 
     String nameOf(String id) => isCourse
@@ -434,9 +437,13 @@ class _RecipeListTile extends StatelessWidget {
                               color: c.textPrimary,
                             ),
                           ),
-                          if (meta.isNotEmpty) ...[
+                          if (pair != null || meta.isNotEmpty) ...[
                             const SizedBox(height: 3),
-                            Text(meta, style: TextStyle(fontSize: 14, color: c.textTertiary)),
+                            VersionMetaLine(
+                              role: pair?.role,
+                              meta: meta,
+                              style: TextStyle(fontSize: 14, color: c.textTertiary),
+                            ),
                           ],
                         ],
                       ),

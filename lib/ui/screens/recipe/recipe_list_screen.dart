@@ -11,13 +11,16 @@ import '../../../database/database.dart';
 import '../../../models/recipe_filter.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/recipe_pairs_provider.dart';
 import '../../../providers/recipe_search_provider.dart';
 import '../../../providers/recipe_taxonomy_provider.dart';
 import '../../../services/recipe_search.dart';
 import '../../../utils/recipe_taxonomy.dart';
-import '../../../utils/taxonomy_translator.dart';
+import '../../../utils/recipe_title.dart';
+import '../../../utils/text_scale.dart';
 import '../../widgets/app_context_menu.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/desktop_week_dock.dart';
 import '../../widgets/new_recipe_dialog.dart';
 import '../../widgets/sub_recipe_selection_sheet.dart';
 import '../../widgets/selection_action_bar.dart';
@@ -37,6 +40,7 @@ import '../../widgets/recipe_cards.dart';
 import '../../widgets/recipe_filter_sheet.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../widgets/taxonomy_picker_sheet.dart';
+import '../../widgets/version_switch.dart' show versionRoleLabel;
 
 /// Generic recipe list screen with filtering by course/category/tags
 /// Supports view size, sorting, search, and tag filtering
@@ -72,6 +76,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   static const _quick = '#quick';
   static const _favorites = '#favorites';
   String? _selectedRecipeId; // Desktop master-detail
+  bool _detailClosedByUser = false;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -388,41 +393,48 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     return [for (final d in query.rank(docs)) d.recipe];
   }
 
-  /// Navigate to recipe — either inline (two-pane) or full-screen (single pane)
+  /// Navigate to recipe: either inline (two-pane) or full-screen (single pane).
   void _openRecipe(BuildContext context, String id) {
     if (Responsive.useTwoPane(context)) {
-      setState(() => _selectedRecipeId = id);
+      setState(() {
+        _selectedRecipeId = id;
+        _detailClosedByUser = false;
+      });
     } else {
       context.push('/recipe/$id');
     }
   }
 
-  /// Right-click context menu for a recipe card/row (desktop/web only — the
+  /// Right-click context menu for a recipe card/row (desktop/web only: the
   /// [ContextMenuRegion] is a pass-through on mobile).
   List<ContextMenuItem> _recipeContextItems(BuildContext ctx, Recipe recipe) {
     final l10n = AppLocalizations.of(ctx)!;
     final dao = ref.read(recipeDaoProvider);
+    final canEdit = _canEditCookbook(recipe.cookbookId);
+    final canDelete = _canDeleteInCookbook(recipe.cookbookId);
     return [
       ContextMenuItem(
         icon: Icons.open_in_new,
         label: l10n.actionView,
         onTap: () => _openRecipe(ctx, recipe.id),
       ),
-      ContextMenuItem(
-        icon: Icons.edit,
-        label: l10n.actionEdit,
-        onTap: () => ctx.push('/recipe/${recipe.id}/edit'),
-      ),
+      if (canEdit)
+        ContextMenuItem(
+          icon: Icons.edit,
+          label: l10n.actionEdit,
+          onTap: () => ctx.push('/recipe/${recipe.id}/edit'),
+        ),
       ContextMenuItem(
         icon: recipe.isFavorite ? Icons.favorite : Icons.favorite_border,
         label: l10n.bulkFavorite,
         onTap: () => dao.toggleFavorite(recipe.id, !recipe.isFavorite),
       ),
-      ContextMenuItem(
-        icon: Icons.copy_outlined,
-        label: l10n.bulkCopyLabel,
-        onTap: () => dao.duplicateRecipe(recipe.id),
-      ),
+      if (canEdit)
+        ContextMenuItem(
+          icon: Icons.copy_outlined,
+          label: l10n.bulkCopyLabel,
+          onTap: () => dao.duplicateRecipe(recipe.id),
+        ),
       ContextMenuItem(
         icon: Icons.check_circle_outline,
         label: _selectedIds.contains(recipe.id) ? l10n.selectionClear : l10n.selectAction,
@@ -435,12 +447,13 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           }
         },
       ),
-      ContextMenuItem(
-        icon: Icons.delete_outline,
-        label: l10n.actionDelete,
-        isDestructive: true,
-        onTap: () => _trashWithUndo(recipe.id),
-      ),
+      if (canDelete)
+        ContextMenuItem(
+          icon: Icons.delete_outline,
+          label: l10n.actionDelete,
+          isDestructive: true,
+          onTap: () => _trashWithUndo(recipe.id),
+        ),
     ];
   }
 
@@ -530,6 +543,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             cookbookId: cookbookId,
             courseId: widget.courseId,
             categoryId: widget.categoryId,
+            canEdit: _canEditCookbook(cookbookId),
           ));
         }
         return framed(builder(recipes));
@@ -541,80 +555,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     if (chip == _favorites) return r.isFavorite;
     if (chip == _quick) return (recipeMinutes(r) ?? 31) <= 30;
     return _taxonomy.courseOf(r) == chip;
-  }
-
-  /// Desktop: what there is to choose from in words, with tags and the order
-  /// at the end of the row.
-  Widget _desktopFilters(List<Recipe> all, {bool compact = false}) {
-    final l10n = AppLocalizations.of(context)!;
-    final translator = TaxonomyTranslator(l10n);
-    final counts = <String, int>{};
-    if (widget.courseId == null) {
-      for (final r in all) {
-        final id = _taxonomy.courseOf(r);
-        if (id != null) counts[id] = (counts[id] ?? 0) + 1;
-      }
-    }
-    final courses = [
-      for (final (id, _, name) in courseOptions(translator, _ownCourses))
-        if (counts.containsKey(id)) (id, name),
-    ]..sort((a, b) => counts[b.$1]!.compareTo(counts[a.$1]!));
-    final shown = <(String?, String)>[
-      (null, l10n.all),
-      (_quick, l10n.cravingCatUnder30),
-      (_favorites, l10n.favoritesTitle),
-      ...courses.take(8),
-    ];
-    // The narrow list has room for a few: the chosen one is among them.
-    if (compact && _chip != null) {
-      final at = shown.indexWhere((s) => s.$1 == _chip);
-      if (at > 1) shown.insert(1, shown.removeAt(at));
-    }
-    Widget chip(String label, String? value) => Padding(
-          padding: const EdgeInsets.only(right: Space.sm),
-          child: TouchChip(
-            label: label,
-            selected: _chip == value,
-            onTap: () => setState(() => _chip = _chip == value ? null : value),
-          ),
-        );
-    return Padding(
-      padding: compact
-          ? const EdgeInsets.fromLTRB(Space.lg, 0, 0, Space.sm)
-          : const EdgeInsets.fromLTRB(Space.xxxl - 4, 0, Space.xl, Space.lg),
-      child: Row(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final (value, label) in shown) chip(label, value),
-                ],
-              ),
-            ),
-          ),
-          // Beside an open recipe these two are icons in the toolbar.
-          if (!compact) ...[
-            const SizedBox(width: Space.sm),
-            Badge(
-              isLabelVisible: !_filter.isEmpty,
-              label: Text('${_filter.count}'),
-              offset: const Offset(-2, 2),
-              child: ToolbarTextButton(
-                icon: Icons.tune_rounded,
-                label: l10n.searchFilters,
-                selected: !_filter.isEmpty,
-                onPressed: _showFilters,
-              ),
-            ),
-            _sortMenu(
-              child: ToolbarTextButton(icon: Icons.sort_rounded, label: _sort.label(l10n), onPressed: () {}),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 
   Widget _sortMenu({required Widget child}) {
@@ -639,65 +579,128 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     );
   }
 
-  Widget _desktopToolbar({required bool compact, required bool canEditHere}) {
-    final l10n = AppLocalizations.of(context)!;
+  /// Active recipe shown in the desktop detail pane: explicit user selection,
+  /// else the first visible recipe unless the user closed the detail pane.
+  String? _effectiveSelectedId(List<Recipe> recipes) {
+    if (_selectedRecipeId != null) return _selectedRecipeId;
+    if (_detailClosedByUser || recipes.isEmpty) return null;
+    return recipes.first.id;
+  }
+
+  Widget _wrapDraggableRecipe(Recipe recipe, Widget child) {
     final c = context.appColors;
-    // Narrow content (small window / expanded sidebar): a slimmer field so the
-    // page title keeps its room.
-    final narrow = Responsive.contentWidth(context) < 900;
-    final search = ToolbarSearchField(
-      controller: _searchController,
-      hintText: l10n.searchHint,
-      width: compact ? double.infinity : (narrow ? 170 : 220),
-      onChanged: (value) => setState(() => _searchQuery = value),
-    );
-    final filters = Badge(
-      isLabelVisible: !_filter.isEmpty,
-      label: Text('${_filter.count}'),
-      offset: const Offset(-2, 2),
-      child: ToolbarIconButton(
-        icon: Icons.tune_rounded,
-        tooltip: l10n.searchFilters,
-        selected: !_filter.isEmpty,
-        onPressed: _showFilters,
-      ),
-    );
-    final sort = _sortMenu(
-      child: ToolbarIconButton(icon: Icons.sort_rounded, tooltip: l10n.sortOrder, onPressed: () {}),
-    );
-    if (compact) {
-      return Row(children: [
-        Expanded(child: search),
-        const SizedBox(width: Space.xs),
-        filters,
-        sort,
-      ]);
-    }
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      search,
-      const SizedBox(width: Space.sm),
-      SegmentedButton<bool>(
-        showSelectedIcon: false,
-        style: ButtonStyle(
-          visualDensity: VisualDensity.compact,
-          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.sm)),
-          minimumSize: const WidgetStatePropertyAll(Size(36, 32)),
-          shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: Radii.mdAll)),
-          side: const WidgetStatePropertyAll(BorderSide.none),
-          backgroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.selected) ? c.selectedFill : c.fill),
-          foregroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.selected) ? c.accentText : c.textSecondary),
+    final cleanTitle = normalizeTitle(recipe.title).title;
+    return Draggable<RecipeDragPayload>(
+      data: RecipeDragPayload.recipe(recipe),
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: Material(
+        elevation: 6,
+        borderRadius: Radii.lgAll,
+        color: c.desktopRaised,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 220),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.restaurant_menu_rounded, size: 16, color: c.accentText),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    cleanTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        segments: [
-          ButtonSegment(value: false, icon: const Icon(Icons.grid_view_rounded, size: 17), tooltip: l10n.viewSizeMedium),
-          ButtonSegment(value: true, icon: const Icon(Icons.view_list_rounded, size: 18), tooltip: l10n.viewSizeSmall),
-        ],
-        selected: {_viewSize == _ViewSize.small},
-        onSelectionChanged: (v) =>
-            setState(() => _viewSize = v.first ? _ViewSize.small : _ViewSize.medium),
       ),
-    ]);
+      childWhenDragging: Opacity(opacity: 0.4, child: child),
+      child: child,
+    );
+  }
+
+  Widget _desktopToolsBar(
+    AppLocalizations l10n,
+    AppColors c, {
+    required bool narrow,
+  }) {
+    final padH = narrow ? 12.0 : 16.0;
+    final largeText = textGrowth(context) > 1.0;
+    final quickChip = _KitchenToolChip(
+      key: const ValueKey('desktop-quick-filter-chip'),
+      label: l10n.cravingCatUnder30,
+      selected: _chip == _quick,
+      compact: narrow,
+      bounded: largeText,
+      onTap: () => setState(
+        () => _chip = _chip == _quick ? null : _quick,
+      ),
+    );
+    final filterChip = _KitchenToolChip(
+      key: const ValueKey('desktop-filter-chip'),
+      icon: Icons.tune_rounded,
+      label: l10n.searchFilters,
+      selected: !_filter.isEmpty,
+      badgeCount: _filter.count,
+      compact: narrow,
+      bounded: largeText,
+      onTap: _showFilters,
+    );
+    final sortChip = _sortMenu(
+      child: _KitchenToolChip(
+        key: const ValueKey('desktop-sort-chip'),
+        icon: Icons.sort_rounded,
+        label: _sort.label(l10n),
+        selected: _sort != _SortMode.aToZ,
+        compact: narrow,
+        bounded: largeText,
+        onTap: () {},
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(padH, 0, padH, 10),
+      child: largeText
+          ? Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [quickChip, filterChip, sortChip],
+            )
+          : LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          quickChip,
+                          const SizedBox(width: 6),
+                          filterChip,
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: sortChip,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+    );
   }
 
   Widget _buildDesktop({
@@ -707,8 +710,17 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   }) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
-    final twoPane = Responsive.useTwoPane(context) && _selectedRecipeId != null;
-    final cookbookName = ref.watch(selectedCookbookProvider).valueOrNull?.name;
+    final theme = Theme.of(context);
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWideWindow = windowWidth >= 1800;
+    final isNarrowDesktop = windowWidth < 1180;
+    final padH = isNarrowDesktop ? 12.0 : 16.0;
+
+    final updateFor = widget.courseId == null && widget.categoryId == null
+        ? (ref.watch(cookbooksProvider).valueOrNull ?? const <Cookbook>[])
+            .where((b) => b.id == cookbookId && hasCommunityUpdate(b))
+            .firstOrNull
+        : null;
 
     Widget keys(Widget child) => Focus(
           focusNode: _listFocusNode,
@@ -717,162 +729,201 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           child: child,
         );
 
-    final newButton = !canEditHere
-        ? null
-        : Responsive.contentWidth(context) < 900
-            ? MergeSemantics(
-              child: Tooltip(
-                  message: withShortcut(l10n.shortcutNewRecipe, shortcutLabel(context, 'N')),
-                  child: IconButton.filled(
-                    onPressed: () => _showAddRecipeDialog(context),
-                    icon: const Icon(Icons.add_rounded, size: 20),
-                  ),
-                ),
-            )
-            : FilledButton.icon(
-                onPressed: () => _showAddRecipeDialog(context),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(l10n.shortcutNewRecipe),
-              );
-
-    if (!twoPane) {
-      // The whole cookbook (not a course or category of it): say when its
-      // Community creator has an update for it.
-      final updateFor = widget.courseId == null && widget.categoryId == null
-          ? (ref.watch(cookbooksProvider).valueOrNull ?? const <Cookbook>[])
-              .where((b) => b.id == cookbookId && hasCommunityUpdate(b))
-              .firstOrNull
-          : null;
-      Widget withUpdate(Widget child) => updateFor == null
-          ? child
-          : Column(
-              children: [
-                CookbookUpdateBanner(
-                  cookbook: updateFor,
-                  padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.sm),
-                ),
-                Expanded(child: child),
-              ],
-            );
-
-      // ── Browse: full-width grid (or list) under a page header ──
-      return Scaffold(
-        backgroundColor: c.surface,
-        appBar: PageHeader(
-          title: widget.title,
-          subtitle: cookbookName,
-          actions: [
-            _desktopToolbar(compact: false, canEditHere: canEditHere),
-            ?newButton,
-          ],
-        ),
-        body: withUpdate(keys(_recipesBody(recipeStream, cookbookId, (recipes) {
-          if (_viewSize == _ViewSize.small) {
-            return Responsive.constrainScrollable(
-              maxWidth: 880,
-              minHorizontal: Space.xl,
-              bottom: 96,
-              builder: (context, pad) => ListView.builder(
-                padding: pad,
-                itemCount: recipes.length,
-                itemBuilder: (context, i) => RecipeListRow(
-                  key: ValueKey(recipes[i].id),
-                  recipe: recipes[i],
-                  selecting: _isSelecting,
-                  selected: _selectedIds.contains(recipes[i].id),
-                  contextItems: _recipeContextItems(context, recipes[i]),
-                  onTap: () => _onDesktopTap(recipes[i].id),
-                ),
-              ),
-            );
-          }
-          return RecipeCardGrid(
-            storageKey: 'recipe_grid_desktop',
-            maxTileWidth: 205,
-            recipes: recipes,
-            selecting: _isSelecting,
-            selectedIds: _selectedIds,
-            contextItemsBuilder: _recipeContextItems,
-            onTap: (r) => _onDesktopTap(r.id),
-            onToggleFavorite: (r) =>
-                ref.read(recipeDaoProvider).toggleFavorite(r.id, !r.isFavorite),
-          );
-        }, header: _desktopFilters))),
-      );
-    }
-
-    // ── Reading: compact list beside the open recipe ──
-    final master = Material(
-      color: c.surface,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Scaffold(
+      backgroundColor: c.desktopPage,
+      body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.md, Space.sm),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
+          Expanded(
+            child: StreamBuilder<List<Recipe>>(
+              stream: recipeStream,
+              builder: (context, snapshot) {
+                final waiting =
+                    snapshot.connectionState == ConnectionState.waiting &&
+                        !snapshot.hasData;
+                final loadingIndex =
+                    _index != null && !_index!.hasValue && _index!.isLoading;
+                final all = _allHere = [
+                  for (final r in snapshot.data ?? const <Recipe>[])
+                    if (widget.showAllRecipes ||
+                        _taxonomy.matches(
+                          r,
+                          courseId: widget.courseId,
+                          categoryId: widget.categoryId,
+                        ))
+                      r,
+                ];
+                final found = _narrow(all, filter: _filter, chip: _chip);
+                final searching = _searchQuery.trim().isNotEmpty;
+                final recipes = searching && _sort == _SortMode.aToZ
+                    ? found
+                    : _sortRecipes(found);
+                _currentVisibleRecipes = recipes;
+
+                final effectiveSelectedId = Responsive.useTwoPane(context)
+                    ? _effectiveSelectedId(recipes)
+                    : _selectedRecipeId;
+
+                Widget listContent;
+                if (waiting || loadingIndex) {
+                  listContent = const Center(child: CircularProgressIndicator());
+                } else if (recipes.isEmpty) {
+                  listContent = _EmptyState(
+                    title: widget.title,
+                    isSearching: searching || !_filter.isEmpty || _chip != null,
+                    onClear: _clearNarrowing,
+                    cookbookId: cookbookId,
+                    courseId: widget.courseId,
+                    categoryId: widget.categoryId,
+                    canEdit: canEditHere,
+                  );
+                } else if (isWideWindow) {
+                  listContent = LayoutBuilder(
+                    builder: (context, constraints) {
+                      const gap = 12.0;
+                      const horizPad = 16.0;
+                      final avail =
+                          (constraints.maxWidth - horizPad * 2).clamp(1.0, double.infinity);
+                      final columns = ((avail + gap) /
+                              (RecipePhotoTile.minTileWidth + gap))
+                          .floor()
+                          .clamp(1, 6);
+                      return GridView.builder(
+                        key: const PageStorageKey('recipe_tiles_desktop_wide'),
+                        padding: const EdgeInsets.fromLTRB(
+                          horizPad,
+                          3,
+                          horizPad,
+                          16,
                         ),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisExtent: RecipePhotoTile.heightFor(context),
+                          crossAxisSpacing: gap,
+                          mainAxisSpacing: gap,
+                        ),
+                        itemCount: recipes.length,
+                        itemBuilder: (context, i) {
+                          final r = recipes[i];
+                          return _wrapDraggableRecipe(
+                            r,
+                            RecipePhotoTile(
+                              key: ValueKey(r.id),
+                              recipe: r,
+                              active: r.id == effectiveSelectedId && !_isSelecting,
+                              selecting: _isSelecting,
+                              selected: _selectedIds.contains(r.id),
+                              contextItems: _recipeContextItems(context, r),
+                              onTap: () => _onDesktopTap(r.id),
+                              onToggleFavorite: () => ref
+                                  .read(recipeDaoProvider)
+                                  .toggleFavorite(r.id, !r.isFavorite),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                } else {
+                  listContent = ListView.builder(
+                    key: const PageStorageKey('recipe_rows_desktop'),
+                    padding: const EdgeInsets.only(bottom: 16),
+                    itemCount: recipes.length,
+                    itemBuilder: (context, i) {
+                      final r = recipes[i];
+                      return _wrapDraggableRecipe(
+                        r,
+                        RecipeListRow(
+                          key: ValueKey(r.id),
+                          recipe: r,
+                          active: r.id == effectiveSelectedId && !_isSelecting,
+                          selecting: _isSelecting,
+                          selected: _selectedIds.contains(r.id),
+                          contextItems: _recipeContextItems(context, r),
+                          onTap: () => _onDesktopTap(r.id),
+                        ),
+                      );
+                    },
+                  );
+                }
+
+                final master = Material(
+                  key: const ValueKey('recipe-list-master-pane'),
+                  color: c.desktopPage,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (updateFor != null)
+                        CookbookUpdateBanner(
+                          cookbook: updateFor,
+                          padding: EdgeInsets.fromLTRB(padH, 12, padH, 0),
+                        ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(padH, 16, padH, 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: isWideWindow ? 26 : 23,
+                                  fontWeight: FontWeight.w600,
+                                  color: c.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              l10n.recipeCount(recipes.length),
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: c.textTertiary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _desktopToolsBar(l10n, c, narrow: isNarrowDesktop),
+                      Expanded(child: keys(listContent)),
+                    ],
                   ),
-                ),
-                ToolbarIconButton(
-                  icon: Icons.grid_view_rounded,
-                  tooltip: l10n.viewSizeMedium,
-                  shortcut: l10n.keyEsc,
-                  onPressed: () => setState(() => _selectedRecipeId = null),
-                ),
-                if (canEditHere)
-                  ToolbarIconButton(
-                    icon: Icons.add_rounded,
-                    tooltip: l10n.shortcutNewRecipe,
-                    shortcut: shortcutLabel(context, 'N'),
-                    onPressed: () => _showAddRecipeDialog(context),
-                  ),
-              ],
+                );
+
+                return MasterDetailLayout(
+                  key: const ValueKey('recipe-list-master-detail'),
+                  persistKey: 'recipes',
+                  masterWidth: isNarrowDesktop ? 304 : 348,
+                  minMasterWidth: isNarrowDesktop ? 260 : 280,
+                  maxMasterWidth: isNarrowDesktop ? 460 : 560,
+                  wideMasterWidth: 760,
+                  wideMaxMasterWidth: 920,
+                  minDetailWidth:
+                      isWideWindow ? 650 : (isNarrowDesktop ? 440 : 480),
+                  master: master,
+                  detail: effectiveSelectedId == null
+                      ? null
+                      : RecipeScreen(
+                          key: const ValueKey('recipe-list-detail-pane'),
+                          recipeId: effectiveSelectedId,
+                          isDetailPane: true,
+                          onClose: () => setState(() {
+                            _selectedRecipeId = null;
+                            _detailClosedByUser = true;
+                          }),
+                          onSelectRecipe: (id) => setState(() {
+                            _selectedRecipeId = id;
+                            _detailClosedByUser = false;
+                          }),
+                        ),
+                );
+              },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.md, Space.sm),
-            child: _desktopToolbar(compact: true, canEditHere: canEditHere),
-          ),
-          Expanded(
-            child: keys(_recipesBody(recipeStream, cookbookId, (recipes) {
-              return ListView.builder(
-                padding: const EdgeInsets.only(bottom: 96),
-                itemCount: recipes.length,
-                itemBuilder: (context, i) => RecipeListRow(
-                  key: ValueKey(recipes[i].id),
-                  recipe: recipes[i],
-                  active: recipes[i].id == _selectedRecipeId && !_isSelecting,
-                  selecting: _isSelecting,
-                  selected: _selectedIds.contains(recipes[i].id),
-                  contextItems: _recipeContextItems(context, recipes[i]),
-                  onTap: () => _onDesktopTap(recipes[i].id),
-                ),
-              );
-            }, header: (all) => _desktopFilters(all, compact: true))),
-          ),
+          const DesktopWeekDock(),
         ],
-      ),
-    );
-
-    return MasterDetailLayout(
-      persistKey: 'recipes',
-      masterWidth: 340,
-      master: master,
-      detail: RecipeScreen(
-        key: ValueKey(_selectedRecipeId),
-        recipeId: _selectedRecipeId!,
-        isDetailPane: true,
-        onClose: () => setState(() => _selectedRecipeId = null),
       ),
     );
   }
@@ -881,9 +932,13 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   void _moveSelection(int delta) {
     final ids = _currentVisibleRecipes.map((r) => r.id).toList();
     if (ids.isEmpty) return;
-    final current = _selectedRecipeId == null ? -1 : ids.indexOf(_selectedRecipeId!);
+    final activeId = _effectiveSelectedId(_currentVisibleRecipes);
+    final current = activeId == null ? -1 : ids.indexOf(activeId);
     final next = (current + delta).clamp(0, ids.length - 1);
-    setState(() => _selectedRecipeId = ids[next]);
+    setState(() {
+      _selectedRecipeId = ids[next];
+      _detailClosedByUser = false;
+    });
   }
 
   /// Arrow up/down keyboard navigation of the master list on desktop.
@@ -891,25 +946,29 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+    final kb = HardwareKeyboard.instance;
+    final hasShortcutMod =
+        kb.isControlPressed || kb.isMetaPressed || kb.isAltPressed;
+    if (!hasShortcutMod && event.logicalKey == LogicalKeyboardKey.arrowDown) {
       _moveSelection(1);
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+    if (!hasShortcutMod && event.logicalKey == LogicalKeyboardKey.arrowUp) {
       _moveSelection(-1);
       return KeyEventResult.handled;
     }
     // On a card or row reached with Tab, Enter is for that one.
-    if (node.hasPrimaryFocus &&
+    if (!hasShortcutMod &&
+        node.hasPrimaryFocus &&
         (event.logicalKey == LogicalKeyboardKey.enter ||
             event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
-      final id = _selectedRecipeId;
+      final id = _effectiveSelectedId(_currentVisibleRecipes);
       if (id != null) {
         _openRecipe(context, id);
         return KeyEventResult.handled;
       }
     }
-    if (event.logicalKey == LogicalKeyboardKey.delete) {
+    if (!hasShortcutMod && event.logicalKey == LogicalKeyboardKey.delete) {
       _trashSelected();
       return KeyEventResult.handled;
     }
@@ -918,14 +977,23 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         _exitSelection();
         return KeyEventResult.handled;
       }
-      if (_selectedRecipeId != null) {
-        setState(() => _selectedRecipeId = null);
+      if (_selectedRecipeId != null || !_detailClosedByUser) {
+        setState(() {
+          _selectedRecipeId = null;
+          _detailClosedByUser = true;
+        });
         return KeyEventResult.handled;
       }
     }
-    final kb = HardwareKeyboard.instance;
+    final primarySelectAll =
+        usesCommandKey ? kb.isMetaPressed : kb.isControlPressed;
+    final oppositeSelectAll =
+        usesCommandKey ? kb.isControlPressed : kb.isMetaPressed;
     if (event.logicalKey == LogicalKeyboardKey.keyA &&
-        (usesCommandKey ? kb.isMetaPressed : kb.isControlPressed)) {
+        primarySelectAll &&
+        !oppositeSelectAll &&
+        !kb.isAltPressed &&
+        !kb.isShiftPressed) {
       setState(() {
         _isSelecting = true;
         _selectAll(_currentVisibleRecipes);
@@ -935,36 +1003,64 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     return KeyEventResult.ignored;
   }
 
+  bool _canEditCookbook(String cookbookId) =>
+      !CollabService.instance.isCollabCookbook(cookbookId) ||
+      CollabService.instance.canEditCookbook(cookbookId);
+
+  /// Backend collab sync permits soft-delete only for 'edit' collaborators
+  /// (never 'add' or 'read'), while non-collab cookbooks are always owned.
+  bool _canDeleteInCookbook(String cookbookId) =>
+      !CollabService.instance.isCollabCookbook(cookbookId) ||
+      CollabService.instance.cookbookPermissionFor(cookbookId) == 'edit';
+
   /// Move one recipe to the trash and offer it back: Del and the context
   /// menu do it with no question asked, so a slip must be one tap to undo.
-  Future<void> _trashWithUndo(String id) async {
+  Future<bool> _trashWithUndo(String id) async {
     final dao = ref.read(recipeDaoProvider);
     final l10n = AppLocalizations.of(context)!;
-    await dao.moveToTrash(id);
-    if (!mounted) return;
-    AppSnackbar.successWithAction(
-      context,
-      l10n.countRecipesMovedToTrash(1),
-      actionLabel: l10n.actionUndo,
-      onAction: () => dao.restoreRecipe(id),
-    );
-  }
-
-  /// Del moves the highlighted recipe to trash (recoverable) and advances the
-  /// selection to its neighbour, so the keyboard flow stays uninterrupted.
-  Future<void> _trashSelected() async {
-    final id = _selectedRecipeId;
-    if (id == null) return;
+    final recipe = await dao.getRecipeById(id);
+    if (!mounted || recipe == null) return false;
+    if (!_canDeleteInCookbook(recipe.cookbookId)) {
+      AppSnackbar.info(context, l10n.bookScanReadOnly);
+      return false;
+    }
     final ids = _currentVisibleRecipes.map((r) => r.id).toList();
     final idx = ids.indexOf(id);
+    final pair = ref.read(recipePairsProvider).valueOrNull?[id];
+    await dao.moveToTrash(id);
+    if (!mounted) return true;
+    if (_selectedRecipeId == id) {
+      final remaining = ids.where((rid) => rid != id).toList();
+      setState(() {
+        _selectedRecipeId = remaining.isEmpty
+            ? null
+            : remaining[idx.clamp(0, remaining.length - 1)];
+      });
+    }
+    final message = pair == null
+        ? l10n.countRecipesMovedToTrash(1)
+        : '${l10n.countRecipesMovedToTrash(1)} '
+            '${l10n.versionDeleteOtherStays(versionRoleLabel(l10n, pair.role), versionRoleLabel(l10n, pair.role.opposite))}';
+    AppSnackbar.successWithAction(
+      context,
+      message,
+      actionLabel: l10n.actionUndo,
+      duration: const Duration(seconds: 6),
+      onAction: () => dao.restoreRecipe(id),
+    );
+    return true;
+  }
+
+  /// Del moves the highlighted recipe (or active multi-selection) to trash
+  /// (recoverable) and advances the selection, so keyboard flow stays smooth.
+  Future<void> _trashSelected() async {
+    if (_isSelecting && _selectedIds.isNotEmpty) {
+      await _bulkDelete(context);
+      return;
+    }
+    final id = _effectiveSelectedId(_currentVisibleRecipes);
+    if (id == null) return;
     await _trashWithUndo(id);
-    if (!mounted) return;
-    final remaining = ids.where((rid) => rid != id).toList();
-    setState(() {
-      _selectedRecipeId = remaining.isEmpty
-          ? null
-          : remaining[idx.clamp(0, remaining.length - 1)];
-    });
   }
 
   /// The cookbook this list shows: the explicit one, else the selected one.
@@ -1034,7 +1130,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     // with usage counts, and skips itself when there are no sub-recipes (falls back
     // to a simple confirm dialog for that case).
     final dao = ref.read(recipeDaoProvider);
+    final isDesktop = Responsive.isDesktopLayout(context);
     final hasAnyLinks = await _hasAnyLinkedSubRecipes(dao, _selectedIds);
+    if (!mounted) return;
 
     Set<String> idsToDelete;
 
@@ -1047,8 +1145,11 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       );
       if (selection == null || !selection.confirmed) return;
       idsToDelete = selection.selectedIds;
+    } else if (isDesktop) {
+      // Kitchen Table desktop: trash immediately and offer 6-second Undo.
+      idsToDelete = Set.from(_selectedIds);
     } else {
-      // No sub-recipes — keep the simple confirm dialog
+      // Phone/tablet: keep the confirmation dialog.
       final count = _selectedIds.length;
       final confirmed = await showDialog<bool>(
         context: context,
@@ -1070,21 +1171,45 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       idsToDelete = Set.from(_selectedIds);
     }
 
-    final deleteCount = idsToDelete.length;
+    final editableIds = <String>[];
+    for (final id in idsToDelete) {
+      final r = await dao.getRecipeById(id);
+      if (r != null && _canDeleteInCookbook(r.cookbookId)) {
+        editableIds.add(id);
+      }
+    }
+    if (editableIds.isEmpty) {
+      if (mounted) {
+        AppSnackbar.info(context, l10n.bookScanReadOnly);
+        _exitSelection();
+      }
+      return;
+    }
+
+    final deleteCount = editableIds.length;
     if (deleteCount > 5 && mounted) {
       AppSnackbar.loading(context, l10n.countRecipesMovedToTrash(deleteCount));
     }
-    for (final id in idsToDelete) {
+    for (final id in editableIds) {
       await dao.moveToTrash(id);
     }
     if (mounted) {
+      final deletedSet = editableIds.toSet();
+      final currentOpenId = _selectedRecipeId;
+      if (currentOpenId != null && deletedSet.contains(currentOpenId)) {
+        final nextId = _currentVisibleRecipes
+            .map((r) => r.id)
+            .where((rid) => !deletedSet.contains(rid))
+            .firstOrNull;
+        setState(() => _selectedRecipeId = nextId);
+      }
       AppSnackbar.successWithAction(
         context,
         l10n.countRecipesMovedToTrash(deleteCount),
         actionLabel: l10n.actionUndo,
         duration: const Duration(seconds: 6),
         onAction: () async {
-          for (final id in idsToDelete) {
+          for (final id in editableIds) {
             await dao.restoreRecipe(id);
           }
         },
@@ -1394,6 +1519,7 @@ class _EmptyState extends StatelessWidget {
   final String cookbookId;
   final String? courseId;
   final String? categoryId;
+  final bool canEdit;
 
   const _EmptyState({
     required this.title,
@@ -1402,6 +1528,7 @@ class _EmptyState extends StatelessWidget {
     required this.cookbookId,
     this.courseId,
     this.categoryId,
+    this.canEdit = true,
   });
 
   @override
@@ -1437,12 +1564,14 @@ class _EmptyState extends StatelessWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: () => _showAddRecipeDialog(context),
-                icon: const Icon(Icons.add),
-                label: Text(AppLocalizations.of(context)!.recipeAdd),
-              ),
+              if (canEdit) ...[
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: () => _showAddRecipeDialog(context),
+                  icon: const Icon(Icons.add),
+                  label: Text(AppLocalizations.of(context)!.recipeAdd),
+                ),
+              ],
             ],
           ],
         ),
@@ -1452,5 +1581,100 @@ class _EmptyState extends StatelessWidget {
 
   void _showAddRecipeDialog(BuildContext context) {
     showNewRecipeDialog(context, cookbookId);
+  }
+}
+
+/// Kitchen Table pill chip used in the desktop recipe list tools row
+/// ("Under 30 min", "Filters", "A to Z").
+class _KitchenToolChip extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final int badgeCount;
+  final bool compact;
+  final bool bounded;
+  final VoidCallback onTap;
+
+  const _KitchenToolChip({
+    super.key,
+    required this.label,
+    this.icon,
+    this.selected = false,
+    this.badgeCount = 0,
+    this.compact = false,
+    this.bounded = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final bg = selected ? c.textPrimary : c.desktopWell;
+    final fg = selected ? c.desktopPage : c.textPrimary;
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: fg,
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      toggled: selected,
+      label: label,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          hoverColor: selected ? null : c.selectedFill,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 9 : 12,
+                vertical: 5,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 17, color: fg),
+                    const SizedBox(width: 6),
+                  ],
+                  if (bounded) Flexible(child: labelText) else labelText,
+                  if (badgeCount > 0) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected ? c.desktopPage : c.accent,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '$badgeCount',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? c.textPrimary : c.onAccent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

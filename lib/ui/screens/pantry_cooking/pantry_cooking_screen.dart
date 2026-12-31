@@ -112,40 +112,108 @@ class _PantryCookingScreenState extends ConsumerState<PantryCookingScreen> {
     }
 
     if (desktop) {
+      final windowWidth = MediaQuery.sizeOf(context).width;
+      final isWide = windowWidth >= 1800;
+      final isNarrowDesktop = windowWidth < 1180;
+      final edgePad = isWide ? Space.xxxl : Space.xxl;
+      final pantryWidth = isWide ? 380.0 : (isNarrowDesktop ? 296.0 : 340.0);
+      final titleStyle = Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontFamily: 'Fraunces',
+            fontSize: isWide ? 32 : 27,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.3,
+            height: 1.15,
+            color: c.textPrimary,
+          );
+      final sectionStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontFamily: 'Fraunces',
+            fontSize: isWide ? 20 : 19,
+            fontWeight: FontWeight.w600,
+            color: c.textPrimary,
+          );
+
       return Scaffold(
-        backgroundColor: c.surface,
-        appBar: PageHeader(
-          title: l10n.pantryCookTitle,
-          subtitle: summary,
-          leading: Navigator.of(context).canPop() ? const HeaderBackButton() : null,
-          actions: [
-            IconButton(
-              tooltip: l10n.pantryHowItWorks,
-              icon: const Icon(Icons.help_outline_rounded),
-              onPressed: () => openFaqHowTo(context, 'pantry'),
-            ),
-          ],
-        ),
-        body: Row(
+        key: const ValueKey('pantry-cooking-desktop'),
+        backgroundColor: c.desktopPage,
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: results),
-            Container(width: 1, color: c.hairline),
-            SizedBox(
-              width: 340,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.huge),
+            Padding(
+              padding: EdgeInsets.fromLTRB(edgePad, Space.xl, edgePad, Space.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    l10n.myPantry,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.textPrimary),
+                  if (Navigator.of(context).canPop()) ...[
+                    const HeaderBackButton(),
+                    const SizedBox(width: Space.sm),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.pantryCookTitle,
+                          style: titleStyle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (summary != null) ...[
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            summary,
+                            style: TextStyle(
+                              fontSize: isWide ? 15 : 14,
+                              height: 1.35,
+                              color: c.textSecondary,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: Space.md),
-                  const PantryQuickAdd(),
-                  const SizedBox(height: Space.xl),
-                  Divider(height: 1, color: c.hairline),
-                  const SizedBox(height: Space.lg),
-                  const PantryBasicsEditor(),
+                  const SizedBox(width: Space.md),
+                  ToolbarIconButton(
+                    tooltip: l10n.pantryHowItWorks,
+                    icon: Icons.help_outline_rounded,
+                    onPressed: () => openFaqHowTo(context, 'pantry'),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, thickness: 1, color: c.hairline),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: results),
+                  Container(width: 1, color: c.hairline),
+                  SizedBox(
+                    width: pantryWidth,
+                    child: Material(
+                      key: const ValueKey('pantry-desktop-side-panel'),
+                      color: c.desktopWell,
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(
+                          Space.xl,
+                          Space.lg,
+                          Space.xl,
+                          Space.huge,
+                        ),
+                        children: [
+                          Text(l10n.myPantry, style: sectionStyle),
+                          const SizedBox(height: Space.md),
+                          const PantryQuickAdd(),
+                          const SizedBox(height: Space.xl),
+                          Divider(height: 1, color: c.hairline),
+                          const SizedBox(height: Space.lg),
+                          const PantryBasicsEditor(),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -359,65 +427,77 @@ class _Results extends ConsumerWidget {
     if (cookbook != null && allCookbooks != null && !allCookbooks.any((cb) => cb.id == cookbook)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => onCookbook(null));
     }
-    final side = desktop ? Space.xxxl - 4 : Space.xl;
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWide = windowWidth >= 1800;
+    final side = desktop ? (isWide ? Space.xxxl : Space.xxl) : Space.xl;
 
-    final filters = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.fromLTRB(side, Space.sm, side, Space.md),
-      child: Row(
-        children: [
-          for (final f in PantryFilter.values) ...[
-            TouchChip(
-              label: switch (f) {
-                PantryFilter.all => l10n.pantryCookFilterAll,
-                PantryFilter.readyNow => l10n.pantryCookFilterReady,
-                PantryFilter.missingFew => l10n.pantryCookFilterFew,
-              },
-              count: count(f),
-              selected: filter == f,
-              onTap: () => onFilter(f),
-            ),
-            const SizedBox(width: Space.sm),
+    final filterChildren = [
+      for (final f in PantryFilter.values)
+        TouchChip(
+          label: switch (f) {
+            PantryFilter.all => l10n.pantryCookFilterAll,
+            PantryFilter.readyNow => l10n.pantryCookFilterReady,
+            PantryFilter.missingFew => l10n.pantryCookFilterFew,
+          },
+          count: count(f),
+          selected: filter == f,
+          onTap: () => onFilter(f),
+        ),
+      if (courses.isNotEmpty)
+        _MenuChip<String?>(
+          label: course == null ? l10n.pantryCookAllCourses : courseName(course!),
+          active: course != null,
+          value: course,
+          desktop: desktop,
+          options: [
+            (null, l10n.pantryCookAllCourses),
+            for (final k in courses) (k, '${courseName(k)}  ${courseCounts[k] ?? 0}'),
           ],
-          if (courses.isNotEmpty) ...[
-            _MenuChip<String?>(
-              label: course == null ? l10n.pantryCookAllCourses : courseName(course!),
-              active: course != null,
-              value: course,
-              options: [
-                (null, l10n.pantryCookAllCourses),
-                for (final k in courses) (k, '${courseName(k)}  ${courseCounts[k] ?? 0}'),
-              ],
-              onSelected: onCourse,
-            ),
-            const SizedBox(width: Space.sm),
+          onSelected: onCourse,
+        ),
+      if (cookbooks.length > 1 || cookbook != null)
+        _MenuChip<String?>(
+          label: cookbook == null
+              ? l10n.pantryCookAllCookbooks
+              : cookbooks.where((cb) => cb.id == cookbook).firstOrNull?.name ?? l10n.pantryCookAllCookbooks,
+          active: cookbook != null,
+          value: cookbook,
+          desktop: desktop,
+          options: [
+            (null, l10n.pantryCookAllCookbooks),
+            for (final cb in cookbooks)
+              (
+                cb.id,
+                '${cb.name}  '
+                    '${l10n.pantryCookCookbookCount(cookbookCounts[cb.id] ?? 0, cookbookTotals[cb.id] ?? 0)}',
+              ),
           ],
-          if (cookbooks.length > 1 || cookbook != null)
-            _MenuChip<String?>(
-              label: cookbook == null
-                  ? l10n.pantryCookAllCookbooks
-                  : cookbooks.where((cb) => cb.id == cookbook).firstOrNull?.name ?? l10n.pantryCookAllCookbooks,
-              active: cookbook != null,
-              value: cookbook,
-              options: [
-                (null, l10n.pantryCookAllCookbooks),
-                for (final cb in cookbooks)
-                  (
-                    cb.id,
-                    '${cb.name}  '
-                        '${l10n.pantryCookCookbookCount(cookbookCounts[cb.id] ?? 0, cookbookTotals[cb.id] ?? 0)}',
-                  ),
-              ],
-              // Each cookbook's cover; "All cookbooks" a plain library mark.
-              leading: (id, size) {
-                final cb = id == null ? null : cookbooks.where((cb) => cb.id == id).firstOrNull;
-                return cb == null ? _AllCookbooksMark(size: size) : CookbookCoverThumb(cookbook: cb, size: size);
-              },
-              onSelected: onCookbook,
+          // Each cookbook's cover; "All cookbooks" a plain library mark.
+          leading: (id, size) {
+            final cb = id == null ? null : cookbooks.where((cb) => cb.id == id).firstOrNull;
+            return cb == null ? _AllCookbooksMark(size: size) : CookbookCoverThumb(cookbook: cb, size: size);
+          },
+          onSelected: onCookbook,
+        ),
+    ];
+
+    final filters = desktop
+        ? Padding(
+            padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.md),
+            child: Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: filterChildren,
             ),
-        ],
-      ),
-    );
+          )
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.fromLTRB(side, Space.sm, side, Space.md),
+            child: Row(
+              spacing: Space.sm,
+              children: filterChildren,
+            ),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -426,12 +506,48 @@ class _Results extends ConsumerWidget {
         Expanded(
           child: shown.isEmpty
               ? _NoResults(anyUsable: usable.isNotEmpty)
-              : ListView.separated(
-                  padding: EdgeInsets.fromLTRB(side, 0, side, Space.huge + Space.xxl),
-                  itemCount: shown.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
-                  itemBuilder: (context, i) => _MatchTile(match: shown[i], desktop: desktop),
-                ),
+              : desktop
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        final avail =
+                            (constraints.maxWidth - side * 2).clamp(1.0, double.infinity);
+                        final columns = avail >= 1040 ? 3 : (avail >= 580 ? 2 : 1);
+                        final rowCount = (shown.length / columns).ceil();
+                        return ListView.builder(
+                          key: ValueKey('pantry-desktop-grid-$columns'),
+                          padding: EdgeInsets.fromLTRB(side, 0, side, Space.huge),
+                          itemCount: rowCount,
+                          itemBuilder: (context, row) {
+                            final start = row * columns;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: Space.md),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (var col = 0; col < columns; col++) ...[
+                                    if (col > 0) const SizedBox(width: Space.md),
+                                    Expanded(
+                                      child: start + col < shown.length
+                                          ? _MatchTile(
+                                              match: shown[start + col],
+                                              desktop: true,
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(side, 0, side, Space.huge + Space.xxl),
+                      itemCount: shown.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
+                      itemBuilder: (context, i) => _MatchTile(match: shown[i], desktop: false),
+                    ),
         ),
         if (!desktop) Container(height: 1, color: c.hairline),
       ],
@@ -487,6 +603,7 @@ class _MenuChip<T> extends StatelessWidget {
   /// and of the chip while it is the chosen one. With pictures, the chosen
   /// entry's check moves to the end.
   final Widget Function(T value, double size)? leading;
+  final bool desktop;
 
   const _MenuChip({
     required this.label,
@@ -495,6 +612,7 @@ class _MenuChip<T> extends StatelessWidget {
     required this.options,
     required this.onSelected,
     this.leading,
+    this.desktop = false,
   });
 
   static const _entryPicture = 28.0;
@@ -507,7 +625,7 @@ class _MenuChip<T> extends StatelessWidget {
     final chipPicture = active ? leading?.call(value, _chipPicture) : null;
     return MenuAnchor(
       style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(c.surface),
+        backgroundColor: WidgetStatePropertyAll(desktop ? c.desktopRaised : c.surface),
         side: WidgetStatePropertyAll(BorderSide(color: c.hairline)),
         shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: Radii.mdAll)),
       ),
@@ -523,7 +641,7 @@ class _MenuChip<T> extends StatelessWidget {
           ),
       ],
       builder: (context, controller, _) => Material(
-        color: active ? c.textPrimary : c.fill,
+        color: active ? c.textPrimary : (desktop ? c.desktopWell : c.fill),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -605,6 +723,113 @@ class _MatchTile extends ConsumerWidget {
                 ? l10n.pantryCookNeedMore(foods.take(_named).join(', '), foods.length - _named)
                 : foods.join(', '),
           );
+
+    if (desktop) {
+      final isWide = MediaQuery.sizeOf(context).width >= 1800;
+      const cardThumb = 64.0;
+      return Material(
+        color: c.desktopWell,
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.lgAll,
+          side: BorderSide(color: c.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: Radii.lgAll,
+          onTap: () => context.push('/recipe/${recipe.id}'),
+          hoverColor: c.hoverFill,
+          highlightColor: c.pressedFill,
+          splashColor: c.pressedFill,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: Radii.mdAll,
+                      child: SizedBox(
+                        width: cardThumb,
+                        height: cardThumb,
+                        child: RecipeImage.thumbnail(
+                          imagePath: recipe.imagePath,
+                          recipeId: recipe.id,
+                          recipeName: recipe.title,
+                          course: recipe.courseId,
+                          category: recipe.categoryId,
+                          width: cardThumb,
+                          height: cardThumb,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            normalizeTitle(recipe.title).title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: isWide ? 16.5 : 15.5,
+                              height: 1.25,
+                              fontWeight: FontWeight.w600,
+                              color: c.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Tooltip(
+                            message: l10n.pantryCookDetails,
+                            waitDuration: const Duration(milliseconds: 500),
+                            child: InkWell(
+                              borderRadius: Radii.smAll,
+                              onTap: () => _showDetails(context),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Text(
+                                  needs ?? l10n.pantryCookFilterReady,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: isWide ? 14.5 : 13.5,
+                                    height: 1.3,
+                                    fontWeight: needs == null ? FontWeight.w600 : FontWeight.w400,
+                                    color: needs == null ? c.positive : c.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (needs == null) ...[
+                      const SizedBox(width: Space.xs),
+                      Icon(Icons.check_circle_rounded, color: c.positive, size: 22),
+                    ],
+                  ],
+                ),
+                if (needs != null) ...[
+                  const SizedBox(height: Space.sm + 2),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: QuietPill(
+                      icon: Icons.add_shopping_cart_rounded,
+                      label: l10n.pantryCookAddMissing,
+                      onPressed: () => addMissingToShoppingList(context, ref, match),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Material(
       type: MaterialType.transparency,

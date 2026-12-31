@@ -11990,8 +11990,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trashNotEmptied => 'De prullenbak is niet geleegd, omdat je de pagina tijdens het synchroniseren hebt verlaten.';
 
   @override
-  String get trashAccountChanged =>
-      'De prullenbak is niet geleegd, omdat het account tijdens het synchroniseren is veranderd.';
+  String get trashAccountChanged => 'De prullenbak is niet geleegd, omdat het account tijdens het synchroniseren is veranderd.';
 
   @override
   String get resetSaving => 'Eerst alles in de cloud opslaan...';
@@ -12101,8 +12100,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get safetyCopyAddedNotTrashed => 'Je recepten zijn terug, maar wat sindsdien is toegevoegd, kon niet naar de prullenbak worden verplaatst.';
 
   @override
-  String get safetyCopyAddedChanged =>
-      'Wat is toegevoegd, is intussen veranderd. Er is nog niets gedaan.';
+  String get safetyCopyAddedChanged => 'Wat is toegevoegd, is intussen veranderd. Er is nog niets gedaan.';
 
   @override
   String get accountSwitchOtherTitle => 'Van wie zijn deze spullen?';
@@ -12447,4 +12445,172 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get paywallFeatureAi => 'Recepten importeren en corrigeren met de ingebouwde AI';
+
+  @override
+  String get shoppingWhatItIsFor => 'Waar het voor is';
+
+  @override
+  String get shoppingPointAtRecipe => 'Wijs een recept aan om de bijbehorende producten te zien.';
+
+  @override
+  String get shoppingChangePlan => 'Plan aanpassen';
+
+  @override
+  String get shoppingInTheBasket => 'In het mandje';
+
+  @override
+  String get shoppingNotInPlan => 'Niet in het plan';
+
+  @override
+  String get shoppingAsideEmpty => 'Producten die je vanuit recepten toevoegt verschijnen hier.';
+
+  @override
+  String get versionAtHome => 'Thuis';
+
+  @override
+  String get versionChef => 'Chef';
+
+  @override
+  String get versionGroupLabel => 'Versie';
+
+  @override
+  String get versionAddAnother => 'Nog een versie toevoegen';
+
+  @override
+  String get versionUnpair => 'Versies ontkoppelen';
+
+  @override
+  String get versionUnpaired => 'Versies ontkoppeld';
+
+  @override
+  String get versionPaired => 'Versies gekoppeld';
+
+  @override
+  String get versionThisRecipeIs => 'Dit recept is';
+
+  @override
+  String versionForTheOther(String role) {
+    return 'Voor de $role-versie';
+  }
+
+  @override
+  String get versionStartFromCopy => 'Begin vanuit een kopie';
+
+  @override
+  String get versionStartFromCopySubtitle => 'Opent de editor, alvast ingevuld.';
+
+  @override
+  String get versionPickExisting => 'Kies een bestaand recept';
+
+  @override
+  String get versionPickExistingSubtitle => 'Voor een versie die al in de app staat.';
+
+  @override
+  String versionPickTitle(String role) {
+    return 'Kies de $role-versie';
+  }
+
+  @override
+  String get versionPickEmpty => 'Geen andere recepten om mee te koppelen.';
+
+  @override
+  String versionDeleteOtherStays(String current, String other) {
+    return 'Dit is de $current-versie. De $other-versie blijft bestaan.';
+  }
+
+  @override
+  String get versionPartnerUnavailable => 'De andere versie is niet meer beschikbaar.';
+
+  @override
+  String get myNotesTitle => 'Mijn notities';
+
+  @override
+  String get myNotesHelper => 'Privé voor jou opgeslagen. Kookboekupdates laten deze staan.';
+
+  @override
+  String get myNotesHint => 'Noteer je eigen aanpassingen, vervangingen of tips...';
+
+  @override
+  String get myNotesAdd => 'Persoonlijke notitie toevoegen';
+
+  @override
+  String get myNotesSaved => 'Persoonlijke notitie opgeslagen';
+
+  @override
+  String get myNotesCleared => 'Persoonlijke notitie gewist';
+
+  @override
+  String get myNotesClear => 'Notitie wissen';
+
+  @override
+  String get plannerByMeal => 'Per maaltijd';
+
+  @override
+  String get plannerByTime => 'Per tijd';
+
+  @override
+  String get plannerFindRecipe => 'Zoek een recept';
+
+  @override
+  String plannerWeekSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maaltijden deze week. Sleep om te verplaatsen, rechtsklik voor meer.',
+      one: '1 maaltijd deze week. Sleep om te verplaatsen, rechtsklik voor meer.',
+      zero: 'Geen maaltijden deze week. Sleep een recept naar een dag of klik op Toevoegen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerAddToDayMeal => 'Aan een dag toevoegen';
+
+  @override
+  String get plannerOpenRecipe => 'Recept openen';
+
+  @override
+  String get plannerChangeServings => 'Porties wijzigen';
+
+  @override
+  String plannerMoveToMeal(String mealType) {
+    return 'Verplaats naar $mealType';
+  }
+
+  @override
+  String get homeYourWeek => 'Jouw week';
+
+  @override
+  String get homeOpenPlanner => 'Planner openen';
+
+  @override
+  String get homeIdeasForOpenDays => 'Ideeën voor open dagen';
+
+  @override
+  String get homeDragToDayHint => 'Sleep er een naar een dag';
+
+  @override
+  String get homeNothingPlannedToday => 'Nog niets gepland voor vandaag.';
+
+  @override
+  String homeMealTonightSummary(String mealType, String recipe) {
+    return '$mealType vandaag: $recipe.';
+  }
+
+  @override
+  String get weekDockHide => 'Verbergen';
+
+  @override
+  String weekDockHideTooltip(String shortcut) {
+    return 'Week verbergen ($shortcut)';
+  }
+
+  @override
+  String get weekDockShow => 'Week tonen';
+
+  @override
+  String get weekDockNothingYet => 'Nog niets';
+
+  @override
+  String get splitterResizeLabel => 'Paneelbreedte aanpassen';
 }

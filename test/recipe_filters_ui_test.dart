@@ -209,27 +209,61 @@ void main() {
     await _close(tester, db);
   });
 
-  testWidgets("desktop: a chip keeps filtering beside an open recipe, and the user's own course has one",
+  testWidgets("desktop: filters keep narrowing beside an open recipe, and the user's own course is offered",
       (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final db = await _library(tester);
     await _open(tester, db, const RecipeListScreen(cookbookId: 'c', title: 'All recipes'), _desktop);
+
+    // Open the Kitchen Table desktop Filters sheet and confirm the custom course
+    // ("Picnic") is offered alongside built-in courses.
+    await tester.tap(find.byKey(const ValueKey('desktop-filter-chip')));
+    await _settle(tester);
+    final sheetScroll = find
+        .descendant(of: find.byType(RecipeFilterSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TouchChip, 'Picnic'),
+      250,
+      scrollable: sheetScroll,
+    );
     final own = find.widgetWithText(TouchChip, 'Picnic').evaluate().length;
+
+    await tester.ensureVisible(find.widgetWithText(TouchChip, 'Main Dish'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TouchChip, 'Main Dish'));
     await _settle(tester);
-    final filtered = _cards(tester);
-    await tester.tap(find.text('Bean Stew'));
+    await tester.tap(find.widgetWithText(FilledButton, '2 recipes'));
+    await _settle(tester);
+    final filtered = _rows(tester);
+
+    // Select Bean Stew in the split pane; the filter stays active beside it.
+    await tester.tap(find.descendant(of: find.byType(RecipeListRow), matching: find.text('Bean Stew')));
     await _settle(tester);
     final beside = _rows(tester);
-    final chipKept = find.widgetWithText(TouchChip, 'Main Dish').evaluate().length;
-    while (tester.takeException() != null) {}
-    await _close(tester, db);
-    debugDefaultTargetPlatformOverride = null;
+    final detailOpen = find.byKey(const ValueKey('recipe-list-detail-pane')).evaluate().length;
+    final filterChipKept = find.byKey(const ValueKey('desktop-filter-chip')).evaluate().length;
 
+    // Quick "Under 30 min" chip also narrows beside the open recipe and toggles back off.
+    await tester.tap(find.byKey(const ValueKey('desktop-quick-filter-chip')));
+    await _settle(tester);
+    final quickBeside = _rows(tester);
+    await tester.tap(find.byKey(const ValueKey('desktop-quick-filter-chip')));
+    await _settle(tester);
+    final restoredBeside = _rows(tester);
+
+    final error = tester.takeException();
+    await _close(tester, db);
+
+    expect(error, isNull);
     expect(own, 1);
     expect(filtered, ['Bean Stew', 'Chicken Rice']);
     expect(beside, ['Bean Stew', 'Chicken Rice']);
-    expect(chipKept, 1);
+    expect(detailOpen, 1);
+    expect(filterChipKept, 1);
+    expect(quickBeside, ['Chicken Rice']);
+    expect(restoredBeside, ['Bean Stew', 'Chicken Rice']);
   });
 
   testWidgets('a card can be reached with Tab and opened with Enter', (tester) async {
@@ -254,6 +288,7 @@ void main() {
   testWidgets('desktop search has the chips, Ctrl-click selects, and a filter works with nothing typed',
       (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final db = await _library(tester);
     await _open(tester, db, const SearchScreen(), _desktop);
     await tester.enterText(find.byType(TextField), 'chicken');
@@ -286,7 +321,6 @@ void main() {
     final quick = _rows(tester);
     final error = tester.takeException();
     await _close(tester, db);
-    debugDefaultTargetPlatformOverride = null;
 
     expect(error, isNull);
     expect(found, ['Chicken Rice', 'Tortilla Wrap']);

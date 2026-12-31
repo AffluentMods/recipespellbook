@@ -3,34 +3,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../utils/share_origin.dart';
 
 import '../../database/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cookbook_provider.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/navigation_guard_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/subscription_provider.dart';
 import '../../providers/sync_provider.dart';
+import '../../router/router.dart' show rootNavigatorKey;
+import '../../services/feature_gate.dart' show SubscriptionTierL10n;
 import '../../theme/app_colors.dart';
 import '../../theme/tokens.dart';
 import '../../utils/avatar_url.dart';
 import '../../utils/native_file_image.dart';
+import '../../utils/share_origin.dart';
+import '../screens/pantry_cooking/pantry_cooking_widgets.dart' show pantryCookingPath;
 import '../widgets/app_controls.dart';
-import '../widgets/command_palette.dart';
 import '../widgets/join_with_link_dialog.dart';
 import '../widgets/keycap.dart';
 import '../widgets/placeholder_image.dart';
 import '../widgets/recipe_image.dart' show FileExistsCache;
-import '../screens/pantry_cooking/pantry_cooking_widgets.dart' show pantryCookingPath;
 import 'shell_navigation.dart';
-import '../../services/feature_gate.dart' show SubscriptionTierL10n;
 
-/// The desktop sidebar: cookbook switcher, search, the Library / Plan /
-/// Discover sections, and Help / Settings / account at the foot. Collapses to
-/// an icon rail with ⌘/Ctrl+B. Every destination is route-driven, so exactly
-/// one row is lit for every location.
+/// Kitchen Table desktop sidebar:
+///  * Full width 232 dp; narrow/collapsed width 84 dp with compact labels
+///    underneath every icon (never icon-only without labels).
+///  * Auto-narrows below 1180 dp unless explicitly toggled with Cmd/Ctrl+B.
+///  * Six main places in order: Home (1), Recipes (2), Planner (3),
+///    Shopping (4), What can I make?, Community.
+///  * Cookbooks section header with "+" menu (new cookbook / join with link /
+///    manage cookbooks), followed by Favorites and the user's cookbooks list
+///    (hidden cleanly when collapsed to 84 dp).
+///  * Footer: Help, Settings (Cmd/Ctrl+,), Account row.
 class DesktopSidebar extends ConsumerWidget {
   final ShellDestination? selected;
   final int shoppingCount;
@@ -44,151 +51,196 @@ class DesktopSidebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final collapsed = ref.watch(sidebarCollapsedProvider);
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final collapsed = isSidebarCollapsed(ref, windowWidth);
     final c = context.appColors;
 
-    final recipeCount = ref
-        .watch(recipesInSelectedCookbookProvider)
-        .valueOrNull
-        ?.length;
-    final favoriteCount = ref
-        .watch(favoriteRecipesProvider)
-        .valueOrNull
-        ?.length;
-    final cookbookCount = ref.watch(cookbooksProvider).valueOrNull?.length;
-    // "What can I make?" is a page, not a numbered destination: light its row
-    // instead of the section the user came from.
-    final onPantryCooking =
-        GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.uri.path ==
-            pantryCookingPath;
+    final cookbooks =
+        ref.watch(cookbooksProvider).valueOrNull ?? const <Cookbook>[];
+    final selectedCookbookId = ref.watch(selectedCookbookIdProvider);
+    final favoriteCount = !collapsed
+        ? ref.watch(favoriteRecipesProvider).valueOrNull?.length
+        : null;
 
-    Widget row(ShellDestination d, {int? count, bool emphasizeCount = false}) {
+    // Group live recipe counts per cookbook from one global stream when
+    // cookbooks are shown in the expanded sidebar.
+    Map<String, int> countsByCookbook = const {};
+    if (!collapsed && cookbooks.isNotEmpty) {
+      final allRecipes = ref.watch(allRecipesProvider).valueOrNull;
+      if (allRecipes != null) {
+        final counts = <String, int>{};
+        for (final r in allRecipes) {
+          counts[r.cookbookId] = (counts[r.cookbookId] ?? 0) + 1;
+        }
+        countsByCookbook = counts;
+      }
+    }
+
+    final currentPath =
+        GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.uri.path;
+    final onPantryCooking = currentPath == pantryCookingPath;
+
+    Widget destItem(
+      ShellDestination d, {
+      int? count,
+      bool emphasizeCount = false,
+    }) {
       final shortcut = d.shortcutLabel == null
           ? null
           : shortcutLabel(context, d.shortcutLabel!);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 1),
-        child: NavRow(
+        child: _SidebarNavItem(
+          key: ValueKey('sidebar-nav-${d.name}'),
           icon: d.icon,
           selectedIcon: d.selectedIcon,
           label: d.label(l10n),
           selected: !onPantryCooking && selected == d,
-          iconOnly: collapsed,
+          narrow: collapsed,
           tooltip: withShortcut(d.label(l10n), shortcut),
-          trailing: (count != null && count > 0)
-              ? RowCount(count, emphasized: emphasizeCount)
-              : null,
-          onTap: () => goToDestination(ref, d),
+          count: count,
+          emphasizeCount: emphasizeCount,
+          onTap: () => goToDestination(ref, d, context: context),
         ),
       );
     }
 
-    Widget group(String label) => collapsed
-        ? Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: Space.sm,
-              horizontal: Space.md,
-            ),
-            child: Divider(height: 1, thickness: 1, color: c.hairline),
-          )
-        : GroupLabel(label);
+    final targetWidth = collapsed
+        ? DesktopMetrics.sidebarCollapsedWidth
+        : DesktopMetrics.sidebarWidth;
 
     return AnimatedContainer(
-      duration: Motion.slow,
+      duration: Motion.base,
       curve: Motion.standard,
-      width: collapsed
-          ? DesktopMetrics.sidebarCollapsedWidth
-          : DesktopMetrics.sidebarWidth,
-      color: context.chromeColor,
+      width: targetWidth,
+      color: context.desktopChromeColor,
       child: ClipRect(
         child: OverflowBox(
           alignment: Alignment.topLeft,
           minWidth: 0,
-          maxWidth: collapsed
-              ? DesktopMetrics.sidebarCollapsedWidth
-              : DesktopMetrics.sidebarWidth,
+          maxWidth: targetWidth,
           child: Material(
             type: MaterialType.transparency,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _SidebarHeader(collapsed: collapsed),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    collapsed ? Space.sm : Space.md,
-                    Space.xs,
-                    collapsed ? Space.sm : Space.md,
-                    0,
-                  ),
-                  child: _SearchButton(collapsed: collapsed),
-                ),
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: collapsed ? Space.sm : Space.md,
-                      vertical: Space.xs,
+                    padding: EdgeInsets.fromLTRB(
+                      collapsed ? 6 : 10,
+                      6,
+                      collapsed ? 6 : 10,
+                      10,
                     ),
                     children: [
-                      group(l10n.sidebarLibrary),
-                      row(ShellDestination.home),
-                      row(ShellDestination.allRecipes, count: recipeCount),
-                      row(ShellDestination.favorites, count: favoriteCount),
-                      row(ShellDestination.cookbooks, count: cookbookCount),
-                      group(l10n.sidebarPlan),
-                      row(ShellDestination.planner),
-                      row(
+                      // Six main places in Kitchen Table order.
+                      destItem(ShellDestination.home),
+                      destItem(ShellDestination.allRecipes),
+                      destItem(ShellDestination.planner),
+                      destItem(
                         ShellDestination.shopping,
                         count: shoppingCount,
                         emphasizeCount: true,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 1),
-                        child: NavRow(
+                        child: _SidebarNavItem(
+                          key: const ValueKey('sidebar-nav-pantry'),
                           icon: Icons.kitchen_outlined,
                           selectedIcon: Icons.kitchen_rounded,
                           label: l10n.pantryCookTitle,
                           selected: onPantryCooking,
-                          iconOnly: collapsed,
+                          narrow: collapsed,
                           tooltip: l10n.pantryCookTitle,
-                          onTap: () => guardedGo(ref, pantryCookingPath),
+                          onTap: () => guardedGo(
+                            ref,
+                            pantryCookingPath,
+                            context: context,
+                          ),
                         ),
                       ),
-                      group(l10n.sidebarDiscover),
-                      row(ShellDestination.community),
-                      // An action, not a destination: paste an invite for a
-                      // shared list, cookbook or family (links can't open the
-                      // desktop app directly).
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 1),
-                        child: NavRow(
-                          icon: Icons.group_add_outlined,
-                          label: l10n.joinLinkMenuLabel,
-                          iconOnly: collapsed,
-                          tooltip: l10n.joinLinkMenuLabel,
-                          onTap: () => showJoinWithLinkDialog(context),
+                      destItem(ShellDestination.community),
+
+                      // Cookbooks section: hidden cleanly when collapsed to 84 dp.
+                      if (!collapsed) ...[
+                        _CookbooksHeader(
+                          title: l10n.navCookbooks,
+                          onOpenCookbooks: () => goToDestination(
+                            ref,
+                            ShellDestination.cookbooks,
+                            context: context,
+                          ),
                         ),
-                      ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 1),
+                          child: _SidebarNavItem(
+                            key: const ValueKey('sidebar-favorites-row'),
+                            icon: Icons.favorite_rounded,
+                            selectedIcon: Icons.favorite_rounded,
+                            iconColor: c.favorite,
+                            label: l10n.favoritesTitle,
+                            selected:
+                                !onPantryCooking &&
+                                selected == ShellDestination.favorites,
+                            narrow: false,
+                            count: favoriteCount,
+                            onTap: () => goToDestination(
+                              ref,
+                              ShellDestination.favorites,
+                              context: context,
+                            ),
+                          ),
+                        ),
+                        for (final cb in cookbooks)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 1),
+                            child: _CookbookRow(
+                              key: ValueKey('sidebar-cookbook-${cb.id}'),
+                              cookbook: cb,
+                              count: countsByCookbook[cb.id],
+                              selected:
+                                  !onPantryCooking &&
+                                  selected == ShellDestination.allRecipes &&
+                                  cb.id == selectedCookbookId,
+                              onTap: () async {
+                                if (!await confirmDiscardBeforeLeaving(ref)) {
+                                  return;
+                                }
+                                final ctx =
+                                    rootNavigatorKey.currentContext ?? context;
+                                if (!ctx.mounted) return;
+                                ref
+                                    .read(selectedCookbookIdProvider.notifier)
+                                    .state = cb.id;
+                                ref
+                                    .read(settingsProvider.notifier)
+                                    .setCurrentCookbook(cb.id);
+                                GoRouter.maybeOf(
+                                  ctx,
+                                )?.go(ShellDestination.allRecipes.path);
+                              },
+                            ),
+                          ),
+                      ],
                     ],
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: collapsed ? Space.sm : Space.md,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: collapsed ? 6 : 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      row(ShellDestination.help),
-                      row(ShellDestination.settings),
+                      destItem(ShellDestination.help),
+                      destItem(ShellDestination.settings),
                     ],
                   ),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    collapsed ? Space.sm : Space.md,
+                    collapsed ? 6 : 10,
                     Space.xs,
-                    collapsed ? Space.sm : Space.md,
-                    Space.md,
+                    collapsed ? 6 : 10,
+                    10,
                   ),
                   child: _AccountRow(
                     collapsed: collapsed,
@@ -204,209 +256,329 @@ class DesktopSidebar extends ConsumerWidget {
   }
 }
 
-// ── Header: cookbook switcher + collapse toggle ──
+// ── Kitchen Table sidebar row (expanded 232 dp & narrow 84 dp with label) ──
 
-class _SidebarHeader extends ConsumerWidget {
-  final bool collapsed;
-  const _SidebarHeader({required this.collapsed});
+class _SidebarNavItem extends StatelessWidget {
+  final IconData icon;
+  final IconData? selectedIcon;
+  final Color? iconColor;
+  final String label;
+  final bool selected;
+  final bool narrow;
+  final String? tooltip;
+  final int? count;
+  final bool emphasizeCount;
+  final VoidCallback onTap;
+
+  const _SidebarNavItem({
+    super.key,
+    required this.icon,
+    this.selectedIcon,
+    this.iconColor,
+    required this.label,
+    required this.selected,
+    required this.narrow,
+    this.tooltip,
+    this.count,
+    this.emphasizeCount = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeIcon = selected ? (selectedIcon ?? icon) : icon;
+    final resolvedIconColor =
+        iconColor ?? (selected ? c.accentText : c.textSecondary);
+    final hasCount = count != null && count! > 0;
+
+    final BoxDecoration decoration = BoxDecoration(
+      color: selected ? c.desktopPage : Colors.transparent,
+      borderRadius: Radii.mdAll,
+      boxShadow: selected
+          ? [
+              BoxShadow(
+                color: Theme.of(context).colorScheme.shadow.withValues(
+                  alpha: isDark ? 0.28 : 0.08,
+                ),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ]
+          : null,
+    );
+
+    Widget content;
+    if (narrow) {
+      Widget glyph = Icon(activeIcon, size: 20, color: resolvedIconColor);
+      if (hasCount) {
+        glyph = Badge(
+          label: Text(count! > 99 ? '99+' : '$count'),
+          backgroundColor: c.accent,
+          textColor: c.onAccent,
+          offset: const Offset(10, -6),
+          textStyle: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700),
+          child: glyph,
+        );
+      }
+      content = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            glyph,
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.15,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: c.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      content = SizedBox(
+        height: DesktopMetrics.rowHeight,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Icon(activeIcon, size: 20, color: resolvedIconColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    height: 1.2,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ),
+              if (hasCount) ...[
+                const SizedBox(width: Space.sm),
+                RowCount(count!, emphasized: emphasizeCount),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget tile = DecoratedBox(
+      decoration: decoration,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: Radii.mdAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: Radii.mdAll,
+          hoverColor: c.hoverFill,
+          highlightColor: c.pressedFill,
+          splashFactory: NoSplash.splashFactory,
+          child: content,
+        ),
+      ),
+    );
+
+    if (tooltip != null && tooltip!.isNotEmpty) {
+      tile = Tooltip(
+        message: tooltip!,
+        waitDuration: const Duration(milliseconds: 550),
+        preferBelow: false,
+        child: tile,
+      );
+    }
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: hasCount ? '$label, $count' : label,
+      child: tile,
+    );
+  }
+}
+
+// ── Cookbooks section header with "+" action menu ──
+
+class _CookbooksHeader extends ConsumerWidget {
+  final String title;
+  final VoidCallback onOpenCookbooks;
+
+  const _CookbooksHeader({
+    required this.title,
+    required this.onOpenCookbooks,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final toggle = ToolbarIconButton(
-      icon: collapsed
-          ? Icons.keyboard_double_arrow_right_rounded
-          : Icons.keyboard_double_arrow_left_rounded,
-      tooltip: collapsed ? l10n.sidebarExpand : l10n.sidebarCollapse,
-      shortcut: shortcutLabel(context, 'B'),
-      size: 28,
-      iconSize: 17,
-      onPressed: () => ref.read(sidebarCollapsedProvider.notifier).toggle(),
-    );
-
-    if (collapsed) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Space.sm,
-          Space.md,
-          Space.sm,
-          Space.xs,
-        ),
-        child: Column(
-          children: [
-            const _CookbookSwitcher(collapsed: true),
-            const SizedBox(height: Space.xs),
-            toggle,
-          ],
-        ),
-      );
-    }
+    final c = context.appColors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Space.sm,
-        Space.md,
-        Space.sm,
-        Space.xs,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 18, 6, 6),
       child: Row(
         children: [
-          const Expanded(child: _CookbookSwitcher(collapsed: false)),
-          const SizedBox(width: Space.xxs),
-          toggle,
+          Expanded(
+            child: InkWell(
+              onTap: onOpenCookbooks,
+              borderRadius: Radii.xsAll,
+              hoverColor: c.hoverFill,
+              splashFactory: NoSplash.splashFactory,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: c.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          MenuAnchor(
+            alignmentOffset: const Offset(0, 4),
+            style: MenuStyle(
+              minimumSize: const WidgetStatePropertyAll(Size(216, 0)),
+              shape: const WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: Radii.lgAll),
+              ),
+              backgroundColor: WidgetStatePropertyAll(c.desktopRaised),
+              side: WidgetStatePropertyAll(BorderSide(color: c.hairline)),
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.all(Space.xs + 2),
+              ),
+            ),
+            menuChildren: [
+              MenuItemButton(
+                leadingIcon: Icon(
+                  Icons.add_rounded,
+                  size: 18,
+                  color: c.textSecondary,
+                ),
+                style: _menuItemStyle(c),
+                onPressed: () =>
+                    guardedGo(ref, '/cookbook/new/edit', context: context),
+                child: Text(l10n.cookbookNew),
+              ),
+              MenuItemButton(
+                leadingIcon: Icon(
+                  Icons.group_add_outlined,
+                  size: 18,
+                  color: c.textSecondary,
+                ),
+                style: _menuItemStyle(c),
+                onPressed: () => showJoinWithLinkDialog(context),
+                child: Text(l10n.joinLinkMenuLabel),
+              ),
+              const Divider(height: Space.sm + 1),
+              MenuItemButton(
+                leadingIcon: Icon(
+                  Icons.menu_book_outlined,
+                  size: 18,
+                  color: c.textSecondary,
+                ),
+                style: _menuItemStyle(c),
+                onPressed: onOpenCookbooks,
+                child: Text(l10n.sidebarManageCookbooks),
+              ),
+            ],
+            builder: (context, controller, _) => ToolbarIconButton(
+              key: const ValueKey('sidebar-cookbooks-add'),
+              icon: Icons.add_rounded,
+              tooltip: l10n.cookbookNew,
+              size: 28,
+              iconSize: 18,
+              onPressed: () =>
+                  controller.isOpen ? controller.close() : controller.open(),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _CookbookSwitcher extends ConsumerWidget {
-  final bool collapsed;
-  const _CookbookSwitcher({required this.collapsed});
+class _CookbookRow extends StatelessWidget {
+  final Cookbook cookbook;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CookbookRow({
+    super.key,
+    required this.cookbook,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget build(BuildContext context) {
     final c = context.appColors;
-    final cookbooks =
-        ref.watch(cookbooksProvider).valueOrNull ?? const <Cookbook>[];
-    final selectedId = ref.watch(selectedCookbookIdProvider);
-    final current = cookbooks.where((cb) => cb.id == selectedId).firstOrNull;
-    final name = current?.name ?? l10n.appTitle;
-
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 4),
-      style: MenuStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(236, 0)),
-        shape: const WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: Radii.lgAll),
-        ),
-        backgroundColor: WidgetStatePropertyAll(c.surface),
-        side: WidgetStatePropertyAll(BorderSide(color: c.hairline)),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.xs + 2)),
-      ),
-      menuChildren: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Space.sm + 2,
-            Space.xs,
-            Space.sm,
-            Space.xs + 2,
-          ),
-          child: Text(
-            l10n.sidebarSwitchCookbook,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: c.textTertiary,
-            ),
-          ),
-        ),
-        for (final cb in cookbooks)
-          MenuItemButton(
-            leadingIcon: _CookbookThumb(cookbook: cb, size: 22),
-            trailingIcon: cb.id == selectedId
-                ? Icon(Icons.check_rounded, size: 16, color: c.accentText)
-                : null,
-            style: _menuItemStyle(c),
-            onPressed: () {
-              ref.read(selectedCookbookIdProvider.notifier).state = cb.id;
-              ref.read(settingsProvider.notifier).setCurrentCookbook(cb.id);
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 180),
-              child: Text(
-                cb.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        const Divider(height: Space.sm + 1),
-        MenuItemButton(
-          leadingIcon: Icon(
-            Icons.add_rounded,
-            size: 18,
-            color: c.textSecondary,
-          ),
-          style: _menuItemStyle(c),
-          onPressed: () => guardedGo(ref, '/cookbook/new/edit'),
-          child: Text(l10n.cookbookNew),
-        ),
-        MenuItemButton(
-          leadingIcon: Icon(
-            Icons.menu_book_outlined,
-            size: 18,
-            color: c.textSecondary,
-          ),
-          style: _menuItemStyle(c),
-          onPressed: () => goToDestination(ref, ShellDestination.cookbooks),
-          child: Text(l10n.sidebarManageCookbooks),
-        ),
-      ],
-      builder: (context, controller, _) {
-        void toggle() =>
-            controller.isOpen ? controller.close() : controller.open();
-        final thumb = current != null
-            ? _CookbookThumb(cookbook: current, size: collapsed ? 28 : 26)
-            : ClipRRect(
-                borderRadius: Radii.smAll,
-                child: Image.asset(
-                  'assets/images/icon.png',
-                  width: collapsed ? 28 : 26,
-                  height: collapsed ? 28 : 26,
-                ),
-              );
-        return Tooltip(
-          message: collapsed ? name : l10n.sidebarSwitchCookbook,
-          waitDuration: const Duration(milliseconds: 600),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: Radii.mdAll,
-            child: InkWell(
-              onTap: toggle,
-              borderRadius: Radii.mdAll,
-              hoverColor: c.hoverFill,
-              splashFactory: NoSplash.splashFactory,
-              child: SizedBox(
-                height: 40,
-                width: collapsed ? 40 : null,
-                child: collapsed
-                    ? Center(child: thumb)
-                    : Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Space.xs + 2,
-                        ),
-                        child: Row(
-                          children: [
-                            thumb,
-                            const SizedBox(width: Space.sm + 2),
-                            Expanded(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'Fraunces',
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.1,
-                                  color: c.textPrimary,
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.unfold_more_rounded,
-                              size: 16,
-                              color: c.textTertiary,
-                            ),
-                          ],
-                        ),
+    final hasCount = count != null && count! > 0;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: hasCount ? '${cookbook.name}, $count' : cookbook.name,
+      child: Material(
+        color: selected ? c.selectedFill : Colors.transparent,
+        borderRadius: Radii.mdAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: Radii.mdAll,
+          hoverColor: c.hoverFill,
+          highlightColor: c.pressedFill,
+          splashFactory: NoSplash.splashFactory,
+          child: SizedBox(
+            height: DesktopMetrics.rowHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11),
+              child: Row(
+                children: [
+                  _CookbookThumb(cookbook: cookbook, size: 22),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(
+                      cookbook.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.2,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: c.textPrimary,
                       ),
+                    ),
+                  ),
+                  if (hasCount) ...[
+                    const SizedBox(width: Space.sm),
+                    RowCount(count!),
+                  ],
+                ],
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -443,7 +615,7 @@ class _CookbookThumb extends StatelessWidget {
     final hasImage =
         path != null && path.isNotEmpty && FileExistsCache.exists(path);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.24),
+      borderRadius: BorderRadius.circular(5),
       child: SizedBox(
         width: size,
         height: size,
@@ -455,64 +627,6 @@ class _CookbookThumb extends StatelessWidget {
                 errorWidget: const CookbookPlaceholderImage(),
               )
             : const CookbookPlaceholderImage(),
-      ),
-    );
-  }
-}
-
-// ── Search entry (opens the ⌘K palette) ──
-
-class _SearchButton extends ConsumerWidget {
-  final bool collapsed;
-  const _SearchButton({required this.collapsed});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.appColors;
-    final hint = shortcutLabel(context, 'K');
-    if (collapsed) {
-      return ToolbarIconButton(
-        icon: Icons.search_rounded,
-        tooltip: l10n.searchTitle,
-        shortcut: hint,
-        size: 36,
-        onPressed: () => openCommandPalette(ref),
-      );
-    }
-    return Tooltip(
-      message: withShortcut(l10n.paletteHint, hint),
-      waitDuration: const Duration(milliseconds: 800),
-      child: Material(
-        color: c.surface.withValues(alpha: 0.55),
-        borderRadius: Radii.mdAll,
-        child: InkWell(
-          onTap: () => openCommandPalette(ref),
-          borderRadius: Radii.mdAll,
-          hoverColor: c.hoverFill,
-          splashFactory: NoSplash.splashFactory,
-          child: Container(
-            height: DesktopMetrics.controlHeight - 2,
-            padding: const EdgeInsets.symmetric(horizontal: Space.sm + 2),
-            decoration: BoxDecoration(
-              borderRadius: Radii.mdAll,
-              border: Border.all(color: c.hairline),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.search_rounded, size: 16, color: c.textTertiary),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Text(
-                    l10n.searchTitle,
-                    style: TextStyle(fontSize: 13, color: c.textTertiary),
-                  ),
-                ),
-                Keycap(hint, dense: true),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -536,7 +650,9 @@ class _AccountRow extends ConsumerWidget {
     if (!signedIn) return l10n.sidebarSignInToSync;
     if (!hasCloud) return tierName;
     if (sync.isSyncing) return l10n.syncing;
-    if (sync.hasError) return sync.notEntitled ? l10n.syncNotInPlan : l10n.syncFailed;
+    if (sync.hasError) {
+      return sync.notEntitled ? l10n.syncNotInPlan : l10n.syncFailed;
+    }
     if (sync.photosStuck) return l10n.syncPhotosStuck;
     final last = sync.lastSyncAt;
     if (last == null) return l10n.syncStatusLocal;
@@ -572,7 +688,7 @@ class _AccountRow extends ConsumerWidget {
     final picture = signedIn ? avatarImage(user?.avatarUrl) : null;
     final hasAvatar = picture != null;
     final avatar = CircleAvatar(
-      radius: 14,
+      radius: 13,
       backgroundColor: c.accent.withValues(alpha: 0.16),
       backgroundImage: picture,
       onBackgroundImageError: hasAvatar ? (_, _) {} : null,
@@ -594,29 +710,55 @@ class _AccountRow extends ConsumerWidget {
                   )),
     );
 
-    void openAccount() => goToDestination(ref, ShellDestination.account);
+    void openAccount() =>
+        goToDestination(ref, ShellDestination.account, context: context);
 
     if (collapsed) {
       return Tooltip(
         message: '$name\n$status',
         child: Material(
-          color: selected ? c.selectedFill : Colors.transparent,
+          color: selected ? c.desktopPage : Colors.transparent,
           borderRadius: Radii.mdAll,
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
+            key: const ValueKey('sidebar-account-row'),
             onTap: openAccount,
             borderRadius: Radii.mdAll,
             hoverColor: c.hoverFill,
             splashFactory: NoSplash.splashFactory,
-            child: SizedBox(height: 44, child: Center(child: avatar)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  avatar,
+                  const SizedBox(height: 3),
+                  Text(
+                    signedIn ? l10n.accountTitle : l10n.signIn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.15,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       );
     }
 
     return Material(
-      color: selected ? c.selectedFill : Colors.transparent,
+      color: selected ? c.desktopPage : Colors.transparent,
       borderRadius: Radii.mdAll,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: const ValueKey('sidebar-account-row'),
         onTap: openAccount,
         borderRadius: Radii.mdAll,
         hoverColor: c.hoverFill,
@@ -642,7 +784,7 @@ class _AccountRow extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: c.textPrimary,
                       ),
@@ -668,10 +810,10 @@ class _AccountRow extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: signedIn && sync.hasError
                                   ? c.destructive
-                                  : c.textTertiary,
+                                  : c.textSecondary,
                             ),
                           ),
                         ),
@@ -699,7 +841,7 @@ class _AccountMenu extends ConsumerWidget {
         shape: const WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: Radii.lgAll),
         ),
-        backgroundColor: WidgetStatePropertyAll(c.surface),
+        backgroundColor: WidgetStatePropertyAll(c.desktopRaised),
         side: WidgetStatePropertyAll(BorderSide(color: c.hairline)),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.xs + 2)),
       ),
@@ -711,7 +853,8 @@ class _AccountMenu extends ConsumerWidget {
             color: c.textSecondary,
           ),
           style: _menuItemStyle(c),
-          onPressed: () => guardedGo(ref, '/import-guides'),
+          onPressed: () =>
+              guardedGo(ref, '/import-guides', context: context),
           child: Text(l10n.importGuides),
         ),
         MenuItemButton(
@@ -721,7 +864,7 @@ class _AccountMenu extends ConsumerWidget {
             color: c.textSecondary,
           ),
           style: _menuItemStyle(c),
-          onPressed: () => context.push('/transfer'),
+          onPressed: () => GoRouter.maybeOf(context)?.push('/transfer'),
           child: Text(l10n.transferTitle),
         ),
         MenuItemButton(

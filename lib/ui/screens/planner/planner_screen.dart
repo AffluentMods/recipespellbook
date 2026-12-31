@@ -6,15 +6,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/recipe_pair.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/prep_reminder_provider.dart';
+import '../../../providers/recipe_pairs_provider.dart';
 import '../../../providers/recipe_search_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../providers/today_provider.dart';
+import '../../../utils/duration_format.dart' show formatTotalDuration;
 import '../../../utils/meal_times.dart';
 import '../../../utils/planned_servings.dart';
 import '../../../utils/responsive_utils.dart';
@@ -22,11 +28,14 @@ import '../../../utils/recipe_title.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/week_start.dart';
 import '../../../utils/friendly_error.dart';
+import '../../../services/pdf_fonts.dart';
+import '../../../services/recipe_print_service.dart' show stripPdfEmoji;
 import '../../../services/recipe_search.dart';
 import '../../../services/shopping_list_generator.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/meal_color_palette.dart';
 import '../../../theme/tokens.dart';
+import '../../widgets/add_to_meal_plan_dialogue.dart' show showAddToMealPlanSheet;
 import '../../widgets/app_context_menu.dart';
 import '../../widgets/allergy_banner.dart' show AllergyMark;
 import '../../widgets/app_controls.dart';
@@ -42,6 +51,9 @@ import 'planner_calendar_sheet.dart';
 import 'planner_nutrition_sheet.dart';
 import 'planner_tools.dart';
 import '../../widgets/tap_area.dart';
+import '../../widgets/version_switch.dart';
+
+part 'planner_desktop.dart';
 
 // ============ PROVIDERS ============
 
@@ -173,6 +185,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   /// Chosen zoom level; null until restored / first pick, at which point width
   /// picks the default (Month on desktop, Week elsewhere) via [_effectiveMode].
   PlannerViewMode? _viewMode;
+  DesktopPlannerView? _desktopView;
   static const _viewModeKey = 'plannerViewMode';
   /// Current day's meals — kept live so the shared selection bar's delete
   /// callback (published once on entering select mode) always sees them.
@@ -206,12 +219,46 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final saved = prefs.getString(_viewModeKey);
     if (saved == null || !mounted) return;
     PlannerViewMode? mode;
-    try {
-      mode = PlannerViewMode.values.byName(saved);
-    } catch (_) {
-      mode = null;
+    DesktopPlannerView? desktopMode;
+    switch (saved) {
+      case 'byMeal':
+        desktopMode = DesktopPlannerView.byMeal;
+        mode = PlannerViewMode.week;
+      case 'byTime':
+        desktopMode = DesktopPlannerView.byTime;
+        mode = PlannerViewMode.week;
+      case 'week':
+        desktopMode = DesktopPlannerView.byMeal;
+        mode = PlannerViewMode.week;
+      case 'month':
+        desktopMode = DesktopPlannerView.month;
+        mode = PlannerViewMode.month;
+      case 'day':
+        desktopMode = DesktopPlannerView.day;
+        mode = PlannerViewMode.day;
     }
-    if (mode != null) setState(() => _viewMode = mode);
+    if (mode != null || desktopMode != null) {
+      setState(() {
+        _viewMode = mode;
+        _desktopView = desktopMode;
+      });
+    }
+  }
+
+  DesktopPlannerView get _effectiveDesktopView =>
+      _desktopView ?? DesktopPlannerView.byMeal;
+
+  void _setDesktopView(DesktopPlannerView view) {
+    setState(() {
+      _desktopView = view;
+      _viewMode = switch (view) {
+        DesktopPlannerView.month => PlannerViewMode.month,
+        DesktopPlannerView.day => PlannerViewMode.day,
+        DesktopPlannerView.byMeal || DesktopPlannerView.byTime => PlannerViewMode.week,
+      };
+    });
+    SharedPreferences.getInstance()
+        .then((p) => p.setString(_viewModeKey, view.name));
   }
 
   /// Resolved zoom level: the saved/picked mode, else Month on desktop and Week
@@ -246,6 +293,18 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
   void _shift(int direction) {
     final d = _selectedDay;
+    if (Responsive.isDesktopLayout(context)) {
+      switch (_effectiveDesktopView) {
+        case DesktopPlannerView.month:
+          _select(DateTime(d.year, d.month + direction, 1));
+        case DesktopPlannerView.day:
+          _select(addDays(d, direction));
+        case DesktopPlannerView.byMeal:
+        case DesktopPlannerView.byTime:
+          _select(addDays(d, 7 * direction));
+      }
+      return;
+    }
     switch (_effectiveMode) {
       case PlannerViewMode.month:
         _select(DateTime(d.year, d.month + direction, 1));
@@ -318,6 +377,32 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     });
 
     final weekDates = List.generate(7, (i) => addDays(_weekStart, i));
+
+    if (isDesktop && !selecting) {
+      return Scaffold(
+        backgroundColor: context.appColors.desktopPage,
+        body: _DesktopPlannerView(
+          selectedDate: selectedDate,
+          weekStart: _weekStart,
+          monthAnchor: _monthAnchor,
+          view: _effectiveDesktopView,
+          onViewChanged: _setDesktopView,
+          onSelectDate: _select,
+          onPrev: _goPrev,
+          onNext: _goNext,
+          onToday: _goToToday,
+          onPickDate: () => _showFullCalendar(context),
+          onMoreOptions: () => _showMoreOptions(context),
+          onAddMeal: (date, {mealType, initialTime}) => _showAddMealSheet(
+            context,
+            date,
+            initialMealType: mealType,
+            initialTime: initialTime,
+          ),
+          onEditMeal: (plan, date) => _showEditMealSheet(context, plan, date),
+        ),
+      );
+    }
 
     return PopScope(
       canPop: !selecting,
@@ -863,10 +948,19 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     );
   }
 
-  void _showAddMealSheet(BuildContext context, DateTime date, {TimeOfDay? initialTime}) {
+  void _showAddMealSheet(
+    BuildContext context,
+    DateTime date, {
+    String? initialMealType,
+    TimeOfDay? initialTime,
+  }) {
     Responsive.showAdaptiveSheet(
       context,
-      builder: (ctx) => _AddMealSheet(date: date, initialTime: initialTime),
+      builder: (ctx) => _AddMealSheet(
+        date: date,
+        initialMealType: initialMealType,
+        initialTime: initialTime,
+      ),
     );
   }
 
@@ -3473,9 +3567,14 @@ class _RecipePickerSheetState extends ConsumerState<_RecipePickerSheet> {
 
 class _AddMealSheet extends ConsumerStatefulWidget {
   final DateTime date;
+  final String? initialMealType;
   final TimeOfDay? initialTime;
 
-  const _AddMealSheet({required this.date, this.initialTime});
+  const _AddMealSheet({
+    required this.date,
+    this.initialMealType,
+    this.initialTime,
+  });
 
   @override
   ConsumerState<_AddMealSheet> createState() => _AddMealSheetState();
@@ -3494,12 +3593,14 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
   void initState() {
     super.initState();
     // When launched from a specific hour's "+", default the time to that hour
-    // and pick a fitting meal type; otherwise start on Dinner with no set time.
+    // and pick a fitting meal type; when launched from a meal slot ("+ Lunch"),
+    // start on that meal type; otherwise start on Dinner with no set time.
     if (widget.initialTime != null) {
       _selectedTime = widget.initialTime;
-      _selectedMealType = _mealTypeForHour(widget.initialTime!.hour);
+      _selectedMealType =
+          widget.initialMealType ?? _mealTypeForHour(widget.initialTime!.hour);
     } else {
-      _selectedMealType = 'Dinner';
+      _selectedMealType = widget.initialMealType ?? 'Dinner';
     }
     final household = ref.read(settingsProvider).householdServings;
     if (household > 0) _servings = household;
@@ -3717,15 +3818,16 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
 
 // ============ RECIPE SELECT TILE ============
 
-class _RecipeSelectTile extends StatelessWidget {
+class _RecipeSelectTile extends ConsumerWidget {
   final Recipe recipe;
   final VoidCallback onTap;
 
   const _RecipeSelectTile({required this.recipe, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final meta = recipeMetaLine(AppLocalizations.of(context)!, recipe);
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[recipe.id];
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -3750,9 +3852,13 @@ class _RecipeSelectTile extends StatelessWidget {
         child: Text(normalizeTitle(recipe.title).title,
             maxLines: 2, overflow: TextOverflow.ellipsis),
       ),
-      subtitle: meta.isEmpty
+      subtitle: (pair == null && meta.isEmpty)
           ? null
-          : Text(meta, style: TextStyle(fontSize: 13, color: context.appColors.textTertiary)),
+          : VersionMetaLine(
+              role: pair?.role,
+              meta: meta,
+              style: TextStyle(fontSize: 13, color: context.appColors.textTertiary),
+            ),
       onTap: onTap,
     );
   }

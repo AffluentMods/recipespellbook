@@ -327,6 +327,107 @@ void main() {
     expect({for (final e in cloud.rows.keys) if (e.$1.startsWith('custom')) e.$2}, {'cat_added1', 'course_added1'});
   });
 
+  test('removeAdded preserves custom categories, courses and global categories for an added recipe in an existing cookbook without Cloud Sync',
+      () async {
+    final session = AuthService.instance.currentUser!;
+    AuthService.instance.debugSetSession(null, null);
+    await addCookbook('kept', at: monday);
+    await db().customTaxonomyDao.insertCustomCategory(CustomCategoriesCompanion.insert(
+        id: 'cat_before', cookbookId: 'kept', name: 'Original Name', emoji: const Value('O'), sortOrder: const Value(1)));
+    await SafetyCopies.make(db(), SafetyReason.restore);
+
+    // Edit an existing custom category after the copy: going back must keep the safety copy's name.
+    await (db().update(db().customCategories)..where((c) => c.id.equals('cat_before')))
+        .write(const CustomCategoriesCompanion(name: Value('Renamed After Copy')));
+
+    // Create new custom category, custom course, and global category after the copy, plus unused ones.
+    await addTaxonomy('kept');
+    await db().customTaxonomyDao.insertCustomCategory(CustomCategoriesCompanion.insert(
+        id: 'cat_unused', cookbookId: 'kept', name: 'Unused Cat'));
+    await db().customTaxonomyDao.insertCustomCourse(
+        CustomCoursesCompanion.insert(id: 'course_unused', cookbookId: 'kept', name: 'Unused Course'));
+    await db().into(db().categories).insert(CategoriesCompanion.insert(id: 'cat_global_new', name: 'Holiday Baking'));
+    await addCookbook('annas', owner: 'anna');
+    await addTaxonomy('annas');
+
+    // Add a recipe to the existing cookbook referencing the new taxonomy rows.
+    await addRecipe('loose', 'kept');
+    await (db().update(db().recipes)..where((r) => r.id.equals('loose'))).write(
+      const RecipesCompanion(
+        categoryId: Value('dessert,cat_before,cat_kept,cat_global_new'),
+        courseId: Value('course_kept'),
+      ),
+    );
+    final catKept = await db().customTaxonomyDao.getCustomCategoryById('cat_kept');
+    final courseKept = await db().customTaxonomyDao.getCustomCourseById('course_kept');
+
+    await goBack(removeAdded: true);
+
+    expect(await trash(), {'loose'});
+    // Referenced post-copy categories/courses came along; unused and shared ones did not.
+    expect(await taxonomy(), {'cat_before', 'cat_kept', 'course_kept'});
+    expect((await db().customTaxonomyDao.getCustomCategoryById('cat_before'))!.name, 'Original Name',
+        reason: 'safety copy row must not be clobbered');
+    expect(await db().customTaxonomyDao.getCustomCategoryById('cat_kept'), catKept);
+    expect(await db().customTaxonomyDao.getCustomCourseById('course_kept'), courseKept);
+    final globalCat = await (db().select(db().categories)..where((c) => c.id.equals('cat_global_new'))).getSingleOrNull();
+    expect(globalCat?.name, 'Holiday Baking');
+
+    // Restoring the added recipe from trash keeps every category/course reference valid.
+    await db().recipeDao.restoreRecipe('loose');
+    final restored = (await recipe('loose'))!;
+    expect((restored.deletedAt, restored.categoryId, restored.courseId),
+        (null, 'dessert,cat_before,cat_kept,cat_global_new', 'course_kept'));
+    expect(await offered(), {'cat_before', 'cat_kept', 'course_kept'});
+
+    // Undoing via the goBack safety copy also keeps everything intact without Cloud Sync.
+    expect(await container.read(libraryProvider).goBackTo(await copyOf(SafetyReason.goBack)), WentBack.yes);
+    expect(await db().customTaxonomyDao.getCustomCategoryById('cat_kept'), catKept);
+    expect(await db().customTaxonomyDao.getCustomCourseById('course_kept'), courseKept);
+
+    // Signing in later syncs the preserved taxonomy cleanly.
+    AuthService.instance.debugSetSession(session, 'token');
+    await sync();
+    await sync();
+    expect(cloud.rows, contains(('customCategories', 'cat_kept')));
+    expect(cloud.rows, contains(('customCourses', 'course_kept')));
+    expect(cloud.rows, contains(('categories', 'cat_global_new')));
+  });
+
+  test('removeAdded remaps custom categories and courses of an added recipe in a rekeyed cookbook without Cloud Sync',
+      () async {
+    cloud.taken.add(('cookbooks', 'starter'));
+    await addRecipe('mine', 'starter', at: monday);
+    await SafetyCopies.make(db(), SafetyReason.restore);
+    await sync();
+    final starter = (await cookbooks()).singleWhere((id) => id.startsWith('starter~'));
+
+    // Sign out before adding recipe + taxonomy and going back offline.
+    AuthService.instance.debugSetSession(null, null);
+    await addTaxonomy(starter);
+    await addRecipe('loose', starter);
+    await (db().update(db().recipes)..where((r) => r.id.equals('loose'))).write(
+      RecipesCompanion(
+        categoryId: Value('cat_$starter'),
+        courseId: Value('course_$starter'),
+      ),
+    );
+
+    await goBack(removeAdded: true);
+
+    expect(await cookbooks(), {'starter'});
+    final trashed = (await recipe('loose'))!;
+    expect((trashed.cookbookId, trashed.deletedAt == null), ('starter', false));
+    final remappedCat = await db().customTaxonomyDao.getCustomCategoryById('cat_$starter');
+    final remappedCourse = await db().customTaxonomyDao.getCustomCourseById('course_$starter');
+    expect(remappedCat?.cookbookId, 'starter');
+    expect(remappedCourse?.cookbookId, 'starter');
+
+    await db().recipeDao.restoreRecipe('loose');
+    expect(await db().customTaxonomyDao.getCustomCategories('starter'), contains(remappedCat));
+    expect(await db().customTaxonomyDao.getCustomCourses('starter'), contains(remappedCourse));
+  });
+
   test('removeAdded keeps those categories and courses with Cloud Sync too, and no others are deleted', () async {
     await addCookbook('kept', at: monday);
     await sync();

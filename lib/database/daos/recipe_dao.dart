@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/recipe_extras.dart';
+import '../../models/recipe_pair.dart';
 import '../database.dart';
 import '../sync_journal.dart';
 import '../tables/ingredients.dart';
@@ -506,6 +508,22 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
         .get();
   }
 
+  /// Strips cook history, pair claim, and local importId when duplicating a recipe.
+  static String? _stripDuplicateExtras(String? extrasJson) {
+    final encoded = RecipeExtras.parse(extrasJson)
+        .copyWith(cookLog: const [], removedCooks: const [], pair: () => null)
+        .encode();
+    if (encoded == null) return null;
+    try {
+      final decoded = jsonDecode(encoded);
+      if (decoded is Map<String, dynamic> && decoded.containsKey('importId')) {
+        decoded.remove('importId');
+        return decoded.isEmpty ? null : jsonEncode(decoded);
+      }
+    } catch (_) {}
+    return encoded;
+  }
+
   Future<void> duplicateRecipe(String recipeId, {String? newId, String? targetCookbookId}) async {
     final id = newId ?? 'recipe_${const Uuid().v4()}';
     await transaction(() async {
@@ -532,8 +550,9 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
         notes: Value(recipe.notes),
         nutritionJson: Value(recipe.nutritionJson),
         imageServerPath: Value(recipe.imageServerPath),
-        // The photos and the video come along; the copy was never cooked.
-        extrasJson: Value(RecipeExtras.parse(recipe.extrasJson).copyWith(cookLog: const [], removedCooks: const []).encode()),
+        // The photos, video and personal notes come along; the copy was never
+        // cooked and must not inherit the original's pair claim or importId.
+        extrasJson: Value(_stripDuplicateExtras(recipe.extrasJson)),
         isFavorite: const Value(false),
         isPinned: const Value(false),
       ));
@@ -619,6 +638,102 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
 
   Future<void> moveToTrash(String recipeId) async {
     await softDeleteRecipe(recipeId);
+  }
+
+  // ============ RECIPE PAIRS (At home | Chef) ============
+
+  /// Pairs [homeId] as the At home version and [chefId] as the Chef version
+  /// in one transaction. Refuses pairing a recipe with itself or a missing /
+  /// trashed recipe. Clears any previous partner's stale claim on both old
+  /// partners inside the same transaction, and writes every affected row via
+  /// [updateRecipeFields] so `updatedAt` stamps for sync.
+  Future<void> pairRecipes(String homeId, String chefId) async {
+    if (homeId.trim().isEmpty || chefId.trim().isEmpty) {
+      throw ArgumentError('Recipe ids must not be empty');
+    }
+    if (homeId == chefId) {
+      throw ArgumentError('Cannot pair a recipe with itself: $homeId');
+    }
+    await transaction(() async {
+      final home = await getRecipeById(homeId);
+      if (home == null) {
+        throw StateError('Cannot pair missing or deleted recipe: $homeId');
+      }
+      final chef = await getRecipeById(chefId);
+      if (chef == null) {
+        throw StateError('Cannot pair missing or deleted recipe: $chefId');
+      }
+
+      final homeExtras = RecipeExtras.parse(home.extrasJson);
+      final chefExtras = RecipeExtras.parse(chef.extrasJson);
+
+      Future<void> clearOldPartner(String? oldPartnerId, String expectedWithId) async {
+        if (oldPartnerId == null || oldPartnerId == homeId || oldPartnerId == chefId) {
+          return;
+        }
+        final oldPartner = await getRecipeByIdIncludingDeleted(oldPartnerId);
+        if (oldPartner == null) return;
+        final oldExtras = RecipeExtras.parse(oldPartner.extrasJson);
+        if (oldExtras.pair?.withId != expectedWithId) return;
+        await updateRecipeFields(
+          oldPartner.id,
+          RecipesCompanion(extrasJson: Value(oldExtras.copyWith(pair: () => null).encode())),
+        );
+      }
+
+      await clearOldPartner(homeExtras.pair?.withId, homeId);
+      await clearOldPartner(chefExtras.pair?.withId, chefId);
+
+      await updateRecipeFields(
+        homeId,
+        RecipesCompanion(
+          extrasJson: Value(
+            homeExtras
+                .copyWith(pair: () => RecipePair(withId: chefId, role: PairRole.home))
+                .encode(),
+          ),
+        ),
+      );
+      await updateRecipeFields(
+        chefId,
+        RecipesCompanion(
+          extrasJson: Value(
+            chefExtras
+                .copyWith(pair: () => RecipePair(withId: homeId, role: PairRole.chef))
+                .encode(),
+          ),
+        ),
+      );
+    });
+  }
+
+  /// Clears the pair claim on [recipeId] and on its named partner (if present
+  /// and pointing back to [recipeId]) in one transaction, stamping `updatedAt`
+  /// via [updateRecipeFields] so sync picks up both rows.
+  Future<void> unpairRecipe(String recipeId) async {
+    await transaction(() async {
+      final recipe = await getRecipeByIdIncludingDeleted(recipeId);
+      if (recipe == null) return;
+      final extras = RecipeExtras.parse(recipe.extrasJson);
+      final partnerId = extras.pair?.withId;
+      if (extras.pair != null) {
+        await updateRecipeFields(
+          recipe.id,
+          RecipesCompanion(extrasJson: Value(extras.copyWith(pair: () => null).encode())),
+        );
+      }
+      if (partnerId != null && partnerId != recipe.id) {
+        final partner = await getRecipeByIdIncludingDeleted(partnerId);
+        if (partner == null) return;
+        final partnerExtras = RecipeExtras.parse(partner.extrasJson);
+        if (partnerExtras.pair?.withId == recipe.id) {
+          await updateRecipeFields(
+            partner.id,
+            RecipesCompanion(extrasJson: Value(partnerExtras.copyWith(pair: () => null).encode())),
+          );
+        }
+      }
+    });
   }
 
   // ============ RECIPE LINKS (per-ingredient) ============

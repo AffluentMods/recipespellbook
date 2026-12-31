@@ -7,9 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/navigation_guard_provider.dart';
 import '../../router/router.dart';
+import '../../theme/tokens.dart';
 
-/// Top-level places in the desktop sidebar, in sidebar order. The order is
-/// also the ⌘/Ctrl+1…7 shortcut order, so the two can never disagree.
+/// Top-level places in the desktop sidebar, in Kitchen Table order. The first
+/// four carry the primary numbered shortcuts (Cmd/Ctrl+1..4) matching the
+/// sidebar order: Home, Recipes, Planner, Shopping.
 enum ShellDestination {
   home(
     '/',
@@ -25,42 +27,42 @@ enum ShellDestination {
     LogicalKeyboardKey.digit2,
     '2',
   ),
-  favorites(
-    '/recipes/favorites',
-    Icons.favorite_border_rounded,
-    Icons.favorite_rounded,
-    LogicalKeyboardKey.digit3,
-    '3',
-  ),
-  cookbooks(
-    '/cookbooks',
-    Icons.menu_book_outlined,
-    Icons.menu_book_rounded,
-    LogicalKeyboardKey.digit4,
-    '4',
-  ),
   planner(
     '/planner',
     Icons.calendar_today_outlined,
     Icons.calendar_today_rounded,
-    LogicalKeyboardKey.digit5,
-    '5',
+    LogicalKeyboardKey.digit3,
+    '3',
   ),
   shopping(
     '/shopping',
     Icons.shopping_basket_outlined,
     Icons.shopping_basket_rounded,
-    LogicalKeyboardKey.digit6,
-    '6',
+    LogicalKeyboardKey.digit4,
+    '4',
   ),
   community(
     '/community',
     Icons.people_outline_rounded,
     Icons.people_rounded,
-    LogicalKeyboardKey.digit7,
-    '7',
+    null,
+    null,
   ),
-  // Not numbered — reached from the sidebar footer / ⌘, / the palette.
+  favorites(
+    '/recipes/favorites',
+    Icons.favorite_border_rounded,
+    Icons.favorite_rounded,
+    null,
+    null,
+  ),
+  cookbooks(
+    '/cookbooks',
+    Icons.menu_book_outlined,
+    Icons.menu_book_rounded,
+    null,
+    null,
+  ),
+  // Footer destinations (Help, Settings with Cmd/Ctrl+,, Account).
   help('/help', Icons.help_outline_rounded, Icons.help_rounded, null, null),
   settings(
     '/settings',
@@ -89,7 +91,7 @@ enum ShellDestination {
   final IconData icon;
   final IconData selectedIcon;
 
-  /// Key used with the primary modifier (⌘ / Ctrl), if any.
+  /// Key used with the primary modifier (Cmd / Ctrl), if any.
   final LogicalKeyboardKey? shortcutKey;
 
   /// Printed form of [shortcutKey] for tooltips and the palette.
@@ -97,7 +99,7 @@ enum ShellDestination {
 
   String label(AppLocalizations l10n) => switch (this) {
     ShellDestination.home => l10n.navHome,
-    ShellDestination.allRecipes => l10n.sidebarAllRecipes,
+    ShellDestination.allRecipes => l10n.recipesTitle,
     ShellDestination.favorites => l10n.favoritesTitle,
     ShellDestination.cookbooks => l10n.navCookbooks,
     ShellDestination.planner => l10n.navPlanner,
@@ -121,7 +123,7 @@ enum ShellDestination {
     _ => null,
   };
 
-  /// Numbered destinations (⌘1…⌘7), in sidebar order.
+  /// Numbered destinations (Cmd/Ctrl+1..4), in sidebar order.
   static List<ShellDestination> get numbered =>
       values.where((d) => d.shortcutKey != null && d != settings).toList();
 }
@@ -151,7 +153,7 @@ enum MobileTab {
   };
 
   /// The tab a location belongs to, or null for pages reachable from several
-  /// tabs (a recipe, search, the library, cookbooks…), which keep the tab the
+  /// tabs (a recipe, search, the library, cookbooks...), which keep the tab the
   /// user came from lit.
   static MobileTab? forLocation(String location) {
     final path = Uri.parse(location).path;
@@ -169,7 +171,7 @@ enum MobileTab {
 }
 
 /// Which sidebar destination a location belongs to, or null for detail routes
-/// (recipe view/editor, substitutions, search…) that keep whichever section
+/// (recipe view/editor, substitutions, search...) that keep whichever section
 /// the user came from lit.
 ShellDestination? destinationForLocation(String location) {
   final path = Uri.parse(location).path;
@@ -210,20 +212,25 @@ final lastShellDestinationProvider = StateProvider<ShellDestination>(
 /// in-shell editor to confirm discarding unsaved changes first.
 Future<void> goToDestination(
   WidgetRef ref,
-  ShellDestination destination,
-) async {
+  ShellDestination destination, {
+  BuildContext? context,
+}) async {
   if (!await confirmDiscardBeforeLeaving(ref)) return;
-  final ctx = rootNavigatorKey.currentContext;
+  final ctx = rootNavigatorKey.currentContext ?? context;
   if (ctx == null || !ctx.mounted) return;
-  ctx.go(destination.path);
+  GoRouter.maybeOf(ctx)?.go(destination.path);
 }
 
 /// `go` to an arbitrary in-shell location with the unsaved-editor guard.
-Future<void> guardedGo(WidgetRef ref, String location) async {
+Future<void> guardedGo(
+  WidgetRef ref,
+  String location, {
+  BuildContext? context,
+}) async {
   if (!await confirmDiscardBeforeLeaving(ref)) return;
-  final ctx = rootNavigatorKey.currentContext;
+  final ctx = rootNavigatorKey.currentContext ?? context;
   if (ctx == null || !ctx.mounted) return;
-  ctx.go(location);
+  GoRouter.maybeOf(ctx)?.go(location);
 }
 
 /// Leave a page that closes itself (back, delete, save). A page opened with
@@ -237,10 +244,20 @@ void popOrGo<T extends Object?>(BuildContext context, String fallback, [T? resul
   }
 }
 
-// ── Sidebar collapse (⌘/Ctrl+B), persisted ──
+// Sidebar collapse (Cmd/Ctrl+B), persisted on wide windows (>= 1180 dp).
+// Narrower desktop windows (< 1180 dp) auto-narrow to 84 dp unless explicitly
+// toggled during the session.
+
+/// Explicit in-session override while the window width is below
+/// [DesktopMetrics.sidebarAutoNarrowBelow]. Null means follow auto-narrow.
+final sidebarNarrowOverrideProvider = StateProvider<bool?>((ref) => null);
 
 class SidebarCollapsedNotifier extends StateNotifier<bool> {
-  SidebarCollapsedNotifier() : super(false) {
+  final Ref _ref;
+  bool _isNarrowWindow = false;
+  bool _userChanged = false;
+
+  SidebarCollapsedNotifier(this._ref) : super(false) {
     _restore();
   }
 
@@ -250,13 +267,31 @@ class SidebarCollapsedNotifier extends StateNotifier<bool> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getBool(_key);
-      if (saved != null && mounted) state = saved;
+      if (saved != null && mounted && !_userChanged) state = saved;
     } catch (_) {}
   }
 
-  void toggle() => set(!state);
+  /// Record the current window width band so [toggle] flips the visible state
+  /// whether the window is wide (>= 1180 dp) or auto-narrowed (< 1180 dp).
+  void noteWindowWidth(double width) {
+    _isNarrowWindow = width < DesktopMetrics.sidebarAutoNarrowBelow;
+  }
+
+  void toggle() {
+    if (_isNarrowWindow) {
+      final current = _ref.read(sidebarNarrowOverrideProvider) ?? true;
+      _ref.read(sidebarNarrowOverrideProvider.notifier).state = !current;
+      return;
+    }
+    set(!state);
+  }
 
   void set(bool collapsed) {
+    if (_isNarrowWindow) {
+      _ref.read(sidebarNarrowOverrideProvider.notifier).state = collapsed;
+      return;
+    }
+    _userChanged = true;
     state = collapsed;
     SharedPreferences.getInstance()
         .then((p) => p.setBool(_key, collapsed))
@@ -266,5 +301,17 @@ class SidebarCollapsedNotifier extends StateNotifier<bool> {
 
 final sidebarCollapsedProvider =
     StateNotifierProvider<SidebarCollapsedNotifier, bool>(
-      (ref) => SidebarCollapsedNotifier(),
+      (ref) => SidebarCollapsedNotifier(ref),
     );
+
+/// Effective collapsed state for the desktop sidebar at [windowWidth].
+/// Windows narrower than 1180 dp auto-narrow to 84 dp unless explicitly toggled.
+bool isSidebarCollapsed(WidgetRef ref, double windowWidth) {
+  ref.read(sidebarCollapsedProvider.notifier).noteWindowWidth(windowWidth);
+  final saved = ref.watch(sidebarCollapsedProvider);
+  final narrowOverride = ref.watch(sidebarNarrowOverrideProvider);
+  if (windowWidth < DesktopMetrics.sidebarAutoNarrowBelow) {
+    return narrowOverride ?? true;
+  }
+  return saved;
+}

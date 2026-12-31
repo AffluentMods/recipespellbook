@@ -20298,6 +20298,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import and fix recipes with the built-in AI'**
   String get paywallFeatureAi;
+
+  /// Heading of the right aside on desktop shopping that lists recipes contributing items
+  ///
+  /// In en, this message translates to:
+  /// **'What it is for'**
+  String get shoppingWhatItIsFor;
+
+  /// Hint under What it is for in the desktop shopping aside
+  ///
+  /// In en, this message translates to:
+  /// **'Point at a recipe to see its items.'**
+  String get shoppingPointAtRecipe;
+
+  /// Link at the bottom of the desktop shopping aside that opens the meal planner
+  ///
+  /// In en, this message translates to:
+  /// **'Change the plan'**
+  String get shoppingChangePlan;
+
+  /// Heading for checked-off items on the desktop shopping list
+  ///
+  /// In en, this message translates to:
+  /// **'In the basket'**
+  String get shoppingInTheBasket;
+
+  /// Shown under a recipe in the shopping aside when it is not on the meal plan
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the plan'**
+  String get shoppingNotInPlan;
+
+  /// Empty state in the desktop shopping aside when no items came from recipes
+  ///
+  /// In en, this message translates to:
+  /// **'Items you add from recipes will appear here.'**
+  String get shoppingAsideEmpty;
+
+  /// Short label for the everyday home-cook version of a paired recipe
+  ///
+  /// In en, this message translates to:
+  /// **'At home'**
+  String get versionAtHome;
+
+  /// Short label for the restaurant/chef version of a paired recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Chef'**
+  String get versionChef;
+
+  /// Accessibility group label for the At home / Chef switch
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionGroupLabel;
+
+  /// Menu item and sheet title to pair this recipe with an At home or Chef version
+  ///
+  /// In en, this message translates to:
+  /// **'Add another version'**
+  String get versionAddAnother;
+
+  /// Menu item to remove the link between paired At home and Chef versions
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair versions'**
+  String get versionUnpair;
+
+  /// Snackbar shown after unpairing two recipe versions
+  ///
+  /// In en, this message translates to:
+  /// **'Versions unpaired'**
+  String get versionUnpaired;
+
+  /// Snackbar shown after pairing two recipe versions
+  ///
+  /// In en, this message translates to:
+  /// **'Versions paired'**
+  String get versionPaired;
+
+  /// Prompt in the pairing sheet asking whether the current recipe is At home or Chef
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe is'**
+  String get versionThisRecipeIs;
+
+  /// Section heading in the pairing sheet above the two ways to add the other version
+  ///
+  /// In en, this message translates to:
+  /// **'For the {role} version'**
+  String versionForTheOther(String role);
+
+  /// Option to duplicate the current recipe to create its paired version
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a copy'**
+  String get versionStartFromCopy;
+
+  /// Subtitle under versionStartFromCopy
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the editor, already filled in.'**
+  String get versionStartFromCopySubtitle;
+
+  /// Option to pair the current recipe with an existing recipe from the library
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a recipe you have'**
+  String get versionPickExisting;
+
+  /// Subtitle under versionPickExisting
+  ///
+  /// In en, this message translates to:
+  /// **'For a version that is in the app already.'**
+  String get versionPickExistingSubtitle;
+
+  /// Title of the recipe picker step in the pairing sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the {role} version'**
+  String versionPickTitle(String role);
+
+  /// Empty state when no other recipes are available to pair with
+  ///
+  /// In en, this message translates to:
+  /// **'No other recipes to pair with.'**
+  String get versionPickEmpty;
+
+  /// Extra line in the delete confirmation dialog when deleting one half of a paired recipe
+  ///
+  /// In en, this message translates to:
+  /// **'This is the {current} version. The {other} version stays.'**
+  String versionDeleteOtherStays(String current, String other);
+
+  /// Calm message shown if the paired partner recipe was deleted before a version swap finished
+  ///
+  /// In en, this message translates to:
+  /// **'The other version is no longer available.'**
+  String get versionPartnerUnavailable;
+
+  /// Heading for the user's personal notes on a recipe, separate from the recipe's own notes
+  ///
+  /// In en, this message translates to:
+  /// **'My notes'**
+  String get myNotesTitle;
+
+  /// Helper text under My notes explaining that cookbook updates will not overwrite them
+  ///
+  /// In en, this message translates to:
+  /// **'Saved privately for you. Cookbook updates keep these safe.'**
+  String get myNotesHelper;
+
+  /// Placeholder text inside the My notes input field
+  ///
+  /// In en, this message translates to:
+  /// **'Jot down your own tweaks, substitutions, or reminders...'**
+  String get myNotesHint;
+
+  /// Button label to add a personal note when none exists yet
+  ///
+  /// In en, this message translates to:
+  /// **'Add a personal note'**
+  String get myNotesAdd;
+
+  /// Snackbar shown after saving a personal note
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note saved'**
+  String get myNotesSaved;
+
+  /// Snackbar shown after clearing a personal note
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note cleared'**
+  String get myNotesCleared;
+
+  /// Button label to clear the personal note
+  ///
+  /// In en, this message translates to:
+  /// **'Clear note'**
+  String get myNotesClear;
+
+  /// Desktop planner segmented view label for the Breakfast/Lunch/Dinner weekly grid
+  ///
+  /// In en, this message translates to:
+  /// **'By meal'**
+  String get plannerByMeal;
+
+  /// Desktop planner segmented view label for the 7-day hourly timeline
+  ///
+  /// In en, this message translates to:
+  /// **'By time'**
+  String get plannerByTime;
+
+  /// Placeholder in the desktop planner left recipe shelf search input
+  ///
+  /// In en, this message translates to:
+  /// **'Find a recipe'**
+  String get plannerFindRecipe;
+
+  /// Footer summary in the desktop planner showing how many meals are planned this week
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No meals this week. Drag a recipe onto a day, or click Add.} =1{1 meal this week. Drag to move, right-click for more.} other{{count} meals this week. Drag to move, right-click for more.}}'**
+  String plannerWeekSummary(int count);
+
+  /// Context menu item on a recipe shelf row to schedule it onto a day and meal
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a day'**
+  String get plannerAddToDayMeal;
+
+  /// Context menu item on a planned meal to open its recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Open recipe'**
+  String get plannerOpenRecipe;
+
+  /// Context menu item on a planned meal to adjust how many people it serves
+  ///
+  /// In en, this message translates to:
+  /// **'Change servings'**
+  String get plannerChangeServings;
+
+  /// Context menu item to move a planned meal to another meal slot
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {mealType}'**
+  String plannerMoveToMeal(String mealType);
+
+  /// Heading of the weekly meal strip section on desktop Home
+  ///
+  /// In en, this message translates to:
+  /// **'Your week'**
+  String get homeYourWeek;
+
+  /// Link beside Your week on desktop Home that opens the full planner
+  ///
+  /// In en, this message translates to:
+  /// **'Open planner'**
+  String get homeOpenPlanner;
+
+  /// Heading of the draggable recipe ideas section on desktop Home
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas for the open days'**
+  String get homeIdeasForOpenDays;
+
+  /// Subtle hint beside Ideas for the open days telling desktop users they can drag a card onto a day
+  ///
+  /// In en, this message translates to:
+  /// **'Drag one onto a day'**
+  String get homeDragToDayHint;
+
+  /// Calm empty prompt inside the Today hero card when no meals are planned today
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today yet.'**
+  String get homeNothingPlannedToday;
+
+  /// Greeting subtitle summary naming the next featured meal planned for today
+  ///
+  /// In en, this message translates to:
+  /// **'{mealType} today is {recipe}.'**
+  String homeMealTonightSummary(String mealType, String recipe);
+
+  /// Button label inside the bottom week dock to collapse it
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get weekDockHide;
+
+  /// Tooltip on the Hide button in the bottom week dock
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the week ({shortcut})'**
+  String weekDockHideTooltip(String shortcut);
+
+  /// Button label on the collapsed bottom week dock to expand it
+  ///
+  /// In en, this message translates to:
+  /// **'Show the week'**
+  String get weekDockShow;
+
+  /// Placeholder text inside an empty day cell in the bottom week dock
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get weekDockNothingYet;
+
+  /// Accessible label for the keyboard-focusable splitter between master and detail panes
+  ///
+  /// In en, this message translates to:
+  /// **'Resize pane'**
+  String get splitterResizeLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

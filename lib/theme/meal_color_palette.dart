@@ -1,6 +1,54 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'contrast.dart';
+
+/// Kitchen Table accessible meal-type colors (deeper tones so small white/cream
+/// text meets WCAG AA 4.5:1+ in both light and dark modes).
+abstract final class MealPalette {
+  static const Color breakfastLight = Color(0xFF8A5B00);
+  static const Color lunchLight = Color(0xFF0B6F67);
+  static const Color dinnerLight = Color(0xFFA8431F);
+  static const Color snackLight = Color(0xFF235B94);
+  static const Color appetizerLight = Color(0xFF396D2E);
+  static const Color dessertLight = Color(0xFF943668);
+  static const Color otherLight = Color(0xFF72582C);
+  static const Color onMealLight = Color(0xFFFFFAF4);
+
+  static const Color breakfastDark = Color(0xFF7D5300);
+  static const Color lunchDark = Color(0xFF0A625B);
+  static const Color dinnerDark = Color(0xFF963B1B);
+  static const Color snackDark = Color(0xFF1E4F82);
+  static const Color appetizerDark = Color(0xFF305E26);
+  static const Color dessertDark = Color(0xFF822E5B);
+  static const Color otherDark = Color(0xFF634C25);
+  static const Color onMealDark = Color(0xFFFFF6EE);
+
+  /// Default accessible fill for a meal type in the given [brightness].
+  static Color colorFor(String mealType, Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    switch (mealType.toLowerCase()) {
+      case 'breakfast':
+        return dark ? breakfastDark : breakfastLight;
+      case 'lunch':
+        return dark ? lunchDark : lunchLight;
+      case 'dinner':
+        return dark ? dinnerDark : dinnerLight;
+      case 'snack':
+        return dark ? snackDark : snackLight;
+      case 'appetizer':
+        return dark ? appetizerDark : appetizerLight;
+      case 'dessert':
+        return dark ? dessertDark : dessertLight;
+      default:
+        return dark ? otherDark : otherLight;
+    }
+  }
+
+  /// High-contrast label color guaranteed to read (>= 4.5:1) on [mealFill].
+  static Color onMealFor(Color mealFill, Brightness brightness) =>
+      labelOn(mealFill, brightness == Brightness.dark ? onMealDark : onMealLight);
+}
 
 /// Hue rotations (degrees) applied to the theme accent to derive the preset
 /// meal-card swatches. Kept to five so the row fits on one line beside the
@@ -29,8 +77,8 @@ class MealSwatch {
 }
 
 /// The preset swatches for the meal-card colour row, derived from the active
-/// theme's accent so they harmonise across all 12 themes × light/dark plus
-/// custom. The first entry is always Auto (meal-type default).
+/// theme's accent so they harmonise across all 11 built-in themes + custom in
+/// light and dark modes. The first entry is always Auto (meal-type default).
 List<MealSwatch> mealColorPresets(AppColors theme) {
   final base = HSLColor.fromColor(theme.accent);
   return [
@@ -48,7 +96,7 @@ List<MealSwatch> mealColorPresets(AppColors theme) {
 /// [autoColor] is the meal-type default returned for `null`/`'auto'` (so old
 /// meals with no override render exactly as before). `'rot:<deg>'` keys re-derive
 /// from the *current* theme accent, so preset picks follow theme changes;
-/// `'custom:…'` keys are literal.
+/// `'custom:...'` keys are literal.
 Color resolveMealCardColor(String? key, AppColors theme, Color autoColor) {
   if (key == null || key.isEmpty || key == 'auto') return autoColor;
   if (key.startsWith('custom:')) {

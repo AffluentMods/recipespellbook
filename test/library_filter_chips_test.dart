@@ -1,5 +1,6 @@
-// The word filters over the desktop recipe library: a course, "Under 30 min"
-// and Favorites each narrow the grid, and the row stays when nothing matches.
+// The desktop library filters: course, "Under 30 min", and Favorites each
+// narrow the Kitchen Table split-pane list, the tools bar stays when nothing
+// matches, and clearing restores the full list.
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,7 @@ import 'package:recipespellbook/theme/app_theme.dart';
 import 'package:recipespellbook/ui/screens/recipe/recipe_list_screen.dart';
 import 'package:recipespellbook/ui/widgets/app_controls.dart';
 import 'package:recipespellbook/ui/widgets/recipe_cards.dart';
+import 'package:recipespellbook/ui/widgets/recipe_filter_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _settle(WidgetTester tester) async {
@@ -24,8 +26,9 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the chips over the desktop library narrow it and can be taken off again', (tester) async {
+  testWidgets('the desktop library filters narrow the list and can be cleared again', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
@@ -60,33 +63,78 @@ void main() {
     await _settle(tester);
 
     List<String> shown() =>
-        [for (final card in tester.widgetList<RecipeGridCard>(find.byType(RecipeGridCard))) card.recipe.title]..sort();
-    Future<void> pick(String label) async {
-      await tester.tap(find.widgetWithText(TouchChip, label));
+        [for (final row in tester.widgetList<RecipeListRow>(find.byType(RecipeListRow))) row.recipe.title]..sort();
+
+    Future<void> openFilters() async {
+      await tester.tap(find.byKey(const ValueKey('desktop-filter-chip')));
+      await _settle(tester);
+    }
+
+    Future<void> closeFiltersWithCountButton() async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(RecipeFilterSheet),
+          matching: find.byType(FilledButton),
+        ).last,
+      );
       await _settle(tester);
     }
 
     final all = shown();
-    await pick('Breakfast');
+
+    // Filter by course (Breakfast) via the Filters sheet.
+    await openFilters();
+    final sheetScroll = find
+        .descendant(of: find.byType(RecipeFilterSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TouchChip, 'Breakfast'),
+      250,
+      scrollable: sheetScroll,
+    );
+    await tester.tap(find.widgetWithText(TouchChip, 'Breakfast'));
+    await _settle(tester);
+    await closeFiltersWithCountButton();
     final breakfast = shown();
-    await pick('Under 30 min');
+
+    // Combine with the quick "Under 30 min" chip in the desktop tools bar.
+    await tester.tap(find.byKey(const ValueKey('desktop-quick-filter-chip')));
+    await _settle(tester);
     final quick = shown();
-    await pick('Favorites');
+
+    // Turn off "Under 30 min", clear Breakfast, and turn on Favorites (none exist).
+    await tester.tap(find.byKey(const ValueKey('desktop-quick-filter-chip')));
+    await _settle(tester);
+    await openFilters();
+    await tester.tap(find.text('Clear'));
+    await _settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(RecipeFilterSheet),
+        matching: find.byIcon(Icons.favorite_border_rounded),
+      ),
+    );
+    await _settle(tester);
+    await closeFiltersWithCountButton();
     final favorites = shown();
-    final rowKept = find.widgetWithText(TouchChip, 'All').evaluate().length;
-    await pick('All');
+
+    // Tools bar remains visible when nothing matches, and Clear filters restores all.
+    final toolsBarKept = find.byKey(const ValueKey('desktop-filter-chip')).evaluate().length;
+    await tester.tap(find.text('Clear filters'));
+    await _settle(tester);
     final allAgain = shown();
+
     final error = tester.takeException();
     await tester.pumpWidget(const SizedBox());
     await _settle(tester);
-    debugDefaultTargetPlatformOverride = null;
+    await tester.runAsync(() => db.close().timeout(const Duration(seconds: 2), onTimeout: () {}));
 
     expect(error, isNull);
     expect(all, ['Granola', 'Pancakes', 'Slow Stew']);
     expect(breakfast, ['Granola', 'Pancakes']);
     expect(quick, ['Pancakes']);
     expect(favorites, isEmpty);
-    expect(rowKept, 1);
+    expect(toolsBarKept, 1);
     expect(allAgain, all);
   });
 }

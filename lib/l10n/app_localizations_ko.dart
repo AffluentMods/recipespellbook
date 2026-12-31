@@ -11642,8 +11642,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get safetyCopyAddedNotTrashed => '레시피는 돌아왔지만, 그 이후에 추가한 항목을 휴지통으로 옮기지 못했습니다.';
 
   @override
-  String get safetyCopyAddedChanged =>
-      '그사이에 추가된 항목이 바뀌었습니다. 아직 아무것도 실행되지 않았습니다.';
+  String get safetyCopyAddedChanged => '그사이에 추가된 항목이 바뀌었습니다. 아직 아무것도 실행되지 않았습니다.';
 
   @override
   String get accountSwitchOtherTitle => '누구의 데이터인가요?';
@@ -11972,4 +11971,171 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paywallFeatureAi => '내장 AI로 레시피 가져오기 및 고치기';
+
+  @override
+  String get shoppingWhatItIsFor => '사용할 레시피';
+
+  @override
+  String get shoppingPointAtRecipe => '레시피에 마우스를 올리면 해당 재료가 강조됩니다.';
+
+  @override
+  String get shoppingChangePlan => '식단 변경';
+
+  @override
+  String get shoppingInTheBasket => '장바구니에 담음';
+
+  @override
+  String get shoppingNotInPlan => '식단에 없음';
+
+  @override
+  String get shoppingAsideEmpty => '레시피에서 추가한 항목이 여기에 표시됩니다.';
+
+  @override
+  String get versionAtHome => '홈 버전';
+
+  @override
+  String get versionChef => '셰프';
+
+  @override
+  String get versionGroupLabel => '버전';
+
+  @override
+  String get versionAddAnother => '다른 버전 추가';
+
+  @override
+  String get versionUnpair => '버전 연결 해제';
+
+  @override
+  String get versionUnpaired => '버전 연결이 해제되었습니다';
+
+  @override
+  String get versionPaired => '버전이 연결되었습니다';
+
+  @override
+  String get versionThisRecipeIs => '이 레시피는';
+
+  @override
+  String versionForTheOther(String role) {
+    return '$role 버전 만들기';
+  }
+
+  @override
+  String get versionStartFromCopy => '복사본으로 시작';
+
+  @override
+  String get versionStartFromCopySubtitle => '내용이 채워진 상태로 편집기를 엽니다.';
+
+  @override
+  String get versionPickExisting => '기존 레시피 선택';
+
+  @override
+  String get versionPickExistingSubtitle => '앱에 이미 있는 버전을 연결합니다.';
+
+  @override
+  String versionPickTitle(String role) {
+    return '$role 버전 선택';
+  }
+
+  @override
+  String get versionPickEmpty => '연결할 다른 레시피가 없습니다.';
+
+  @override
+  String versionDeleteOtherStays(String current, String other) {
+    return '이것은 $current 버전입니다. $other 버전은 그대로 남습니다.';
+  }
+
+  @override
+  String get versionPartnerUnavailable => '다른 버전을 더 이상 사용할 수 없습니다.';
+
+  @override
+  String get myNotesTitle => '내 메모';
+
+  @override
+  String get myNotesHelper => '나만 볼 수 있게 저장됩니다. 요리책이 업데이트되어도 유지됩니다.';
+
+  @override
+  String get myNotesHint => '나만의 조절, 대체 재료, 기억할 점을 적어두세요...';
+
+  @override
+  String get myNotesAdd => '개인 메모 추가';
+
+  @override
+  String get myNotesSaved => '개인 메모를 저장했습니다';
+
+  @override
+  String get myNotesCleared => '개인 메모를 지웠습니다';
+
+  @override
+  String get myNotesClear => '메모 지우기';
+
+  @override
+  String get plannerByMeal => '끼니별';
+
+  @override
+  String get plannerByTime => '시간별';
+
+  @override
+  String get plannerFindRecipe => '레시피 찾기';
+
+  @override
+  String plannerWeekSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이번 주 $count개 식단. 끌어서 이동, 우클릭으로 더 보기.',
+      zero: '이번 주 식단이 없습니다. 레시피를 날짜로 끌어놓거나 추가하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerAddToDayMeal => '날짜에 추가';
+
+  @override
+  String get plannerOpenRecipe => '레시피 열기';
+
+  @override
+  String get plannerChangeServings => '인분 변경';
+
+  @override
+  String plannerMoveToMeal(String mealType) {
+    return '$mealType(으)로 이동';
+  }
+
+  @override
+  String get homeYourWeek => '이번 주 식단';
+
+  @override
+  String get homeOpenPlanner => '플래너 열기';
+
+  @override
+  String get homeIdeasForOpenDays => '빈 날을 위한 아이디어';
+
+  @override
+  String get homeDragToDayHint => '날짜로 끌어놓으세요';
+
+  @override
+  String get homeNothingPlannedToday => '오늘 예정된 식단이 없습니다.';
+
+  @override
+  String homeMealTonightSummary(String mealType, String recipe) {
+    return '오늘 $mealType: $recipe.';
+  }
+
+  @override
+  String get weekDockHide => '숨기기';
+
+  @override
+  String weekDockHideTooltip(String shortcut) {
+    return '주간 보기 숨기기 ($shortcut)';
+  }
+
+  @override
+  String get weekDockShow => '이번 주 보기';
+
+  @override
+  String get weekDockNothingYet => '아직 없음';
+
+  @override
+  String get splitterResizeLabel => '창 크기 조절';
 }

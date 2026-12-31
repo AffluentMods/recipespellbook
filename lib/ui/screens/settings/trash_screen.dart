@@ -16,6 +16,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../utils/text_scale.dart';
 import '../../widgets/app_controls.dart';
 
 // Provider for deleted recipes
@@ -260,15 +261,12 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   }
 
   Widget _cookbookRow(Cookbook cookbook, int count) {
-    final l10n = AppLocalizations.of(context)!;
     final daysLeft = _daysUntilPermanentDelete(cookbook.deletedAt);
-    return TouchRow(
-      icon: Icons.menu_book_outlined,
-      title: cookbook.name,
-      subtitle: '${l10n.recipeCount(count)}\n'
-          '${daysLeft <= 0 ? l10n.trashExpiresToday : l10n.trashDaysLeft(daysLeft)}',
-      chevron: false,
-      trailing: _RestoreButton(onPressed: () => _restoreCookbook(cookbook)),
+    return _DeletedCookbookRow(
+      cookbook: cookbook,
+      recipeCount: count,
+      daysLeft: daysLeft,
+      onRestore: () => _restoreCookbook(cookbook),
       onTap: () => _showTrashActions(
         context,
         onRestore: () => _restoreCookbook(cookbook),
@@ -541,13 +539,122 @@ class _RestoreButton extends StatelessWidget {
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
         shape: const StadiumBorder(),
         elevation: 0,
         backgroundColor: c.fill,
         foregroundColor: c.textPrimary,
       ),
-      child: Text(AppLocalizations.of(context)!.trashRestore),
+      child: Text(
+        AppLocalizations.of(context)!.trashRestore,
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+class _DeletedCookbookRow extends StatelessWidget {
+  final Cookbook cookbook;
+  final int recipeCount;
+  final int daysLeft;
+  final VoidCallback onTap;
+  final VoidCallback onRestore;
+
+  const _DeletedCookbookRow({
+    required this.cookbook,
+    required this.recipeCount,
+    required this.daysLeft,
+    required this.onTap,
+    required this.onRestore,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.appColors;
+    final subtitle = '${l10n.recipeCount(recipeCount)}\n'
+        '${daysLeft <= 0 ? l10n.trashExpiresToday : l10n.trashDaysLeft(daysLeft)}';
+
+    return InkWell(
+      onTap: onTap,
+      highlightColor: c.pressedFill,
+      splashColor: c.pressedFill,
+      hoverColor: c.hoverFill,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm + 2, Space.md, Space.sm + 2),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // On narrow screens or large text scales, move the Restore button
+              // onto its own row so long translations (e.g. German, Russian)
+              // never overflow or crush the title.
+              final stackAction = constraints.maxWidth < 280 * textGrowth(context);
+              final mainRow = Row(
+                crossAxisAlignment: stackAction ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: stackAction ? 4 : 0),
+                    child: SizedBox(
+                      width: 24,
+                      child: Icon(
+                        Icons.menu_book_outlined,
+                        size: 22,
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Space.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          cookbook.name,
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.25,
+                            fontWeight: FontWeight.w500,
+                            color: c.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.3,
+                            color: c.textTertiary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!stackAction) ...[
+                    const SizedBox(width: Space.sm),
+                    _RestoreButton(onPressed: onRestore),
+                    const SizedBox(width: Space.xs),
+                  ],
+                ],
+              );
+              if (!stackAction) return mainRow;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  mainRow,
+                  const SizedBox(height: Space.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _RestoreButton(onPressed: onRestore),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }
@@ -587,59 +694,79 @@ class _DeletedRecipeRow extends StatelessWidget {
         onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.all(Space.md),
-          child: Row(
-            children: [
-              if (selectMode)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: Space.md),
-                  child: Icon(
-                    isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                    color: isSelected ? c.positive : c.textTertiary,
-                  ),
-                ),
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(color: c.fill, borderRadius: Radii.lgAll),
-                clipBehavior: Clip.antiAlias,
-                child: hasImage
-                    ? buildFileImage(
-                        recipe.imagePath!,
-                        fit: BoxFit.cover,
-                        cacheHeight: 128,
-                        errorWidget: noPhoto,
-                      )
-                    : noPhoto,
-              ),
-              const SizedBox(width: Space.lg - 2),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      recipe.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        height: 1.25,
-                        fontWeight: FontWeight.w600,
-                        color: c.textPrimary,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final stackAction = !selectMode && constraints.maxWidth < 280 * textGrowth(context);
+              final mainRow = Row(
+                crossAxisAlignment: stackAction ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                children: [
+                  if (selectMode)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: Space.md),
+                      child: Icon(
+                        isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                        color: isSelected ? c.positive : c.textTertiary,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      daysLeft <= 0 ? l10n.trashExpiresToday : l10n.trashDaysLeft(daysLeft),
-                      style: TextStyle(fontSize: 14, color: daysLeft <= 7 ? c.destructive : c.textTertiary),
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(color: c.fill, borderRadius: Radii.lgAll),
+                    clipBehavior: Clip.antiAlias,
+                    child: hasImage
+                        ? buildFileImage(
+                            recipe.imagePath!,
+                            fit: BoxFit.cover,
+                            cacheHeight: 128,
+                            errorWidget: noPhoto,
+                          )
+                        : noPhoto,
+                  ),
+                  const SizedBox(width: Space.lg - 2),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          recipe.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.25,
+                            fontWeight: FontWeight.w600,
+                            color: c.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          daysLeft <= 0 ? l10n.trashExpiresToday : l10n.trashDaysLeft(daysLeft),
+                          style: TextStyle(fontSize: 14, color: daysLeft <= 7 ? c.destructive : c.textTertiary),
+                        ),
+                      ],
                     ),
+                  ),
+                  if (!selectMode && !stackAction) ...[
+                    const SizedBox(width: Space.sm),
+                    _RestoreButton(onPressed: onRestore),
                   ],
-                ),
-              ),
-              if (!selectMode) ...[
-                const SizedBox(width: Space.sm),
-                _RestoreButton(onPressed: onRestore),
-              ],
-            ],
+                ],
+              );
+              if (!stackAction) return mainRow;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  mainRow,
+                  const SizedBox(height: Space.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _RestoreButton(onPressed: onRestore),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

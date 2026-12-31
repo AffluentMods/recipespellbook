@@ -114,7 +114,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         barrierColor: Colors.black54,
         builder: (_) => Center(
           child: Material(
-            color: context.appColors.surfaceRaised,
+            color: context.appColors.desktopRaised,
             borderRadius: BorderRadius.circular(16),
             clipBehavior: Clip.antiAlias,
             elevation: 8,
@@ -555,6 +555,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _buildDesktop(BuildContext context, List<_Group> groups, AuthState auth) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWide = windowWidth >= 1800;
+    final isNarrowDesktop = windowWidth < 1180;
+    final railWidth = isWide ? 288.0 : (isNarrowDesktop ? 236.0 : 264.0);
+    final readingMaxWidth = isWide ? 800.0 : 720.0;
+    final edgePad = isWide ? Space.xxxl : Space.xxl;
+    final sectionTitleStyle = Theme.of(context).textTheme.headlineSmall?.copyWith(
+          fontFamily: 'Fraunces',
+          fontSize: isWide ? 32 : 27,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+          height: 1.15,
+          color: c.textPrimary,
+        );
     final selected = _showAccount
         ? null
         : groups.where((g) => g.id == _desktopGroup).firstOrNull ?? groups.firstOrNull;
@@ -567,13 +581,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: TextStyle(color: c.textTertiary)),
             )
           : Responsive.constrainScrollable(
-              maxWidth: 720,
-              minHorizontal: Space.xxl,
+              maxWidth: readingMaxWidth,
+              minHorizontal: edgePad,
+              top: Space.lg,
               bottom: Space.huge,
               builder: (context, pad) => ListView(
                 padding: pad,
                 children: [
-                  for (final g in groups) ...[TouchGroupLabel(g.title), _GroupRows(g)],
+                  for (final g in groups) ...[
+                    TouchGroupLabel(g.title),
+                    _GroupRows(g, desktop: true),
+                  ],
                 ],
               ),
             );
@@ -583,23 +601,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       page = selected.page!;
     } else {
       page = Responsive.constrainScrollable(
-        maxWidth: 720,
-        minHorizontal: Space.xxl,
+        maxWidth: readingMaxWidth,
+        minHorizontal: edgePad,
         top: Space.xl,
         bottom: Space.huge,
         builder: (context, pad) => ListView(
           padding: pad,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
-              child: TouchPageTitle(selected.title),
+              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(selected.title, style: sectionTitleStyle),
+                  if (selected.summary != null) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      selected.summary!,
+                      style: TextStyle(
+                        fontSize: isWide ? 15 : 14,
+                        height: 1.35,
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
             if (selected.id == SettingsGroup.look && _query.isEmpty)
               const Padding(
                 padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
                 child: ThemePicker(),
               ),
-            _GroupRows(selected),
+            _GroupRows(selected, desktop: true),
           ],
         ),
       );
@@ -608,16 +642,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final user = auth.user;
     final picture = auth.isSignedIn ? avatarImage(user?.avatarUrl) : null;
     final hasAvatar = picture != null;
+    final accountSelected = _showAccount && _query.isEmpty;
 
     return Scaffold(
-      backgroundColor: c.surface,
+      key: const ValueKey('settings-desktop'),
+      backgroundColor: c.desktopPage,
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 264,
+            width: railWidth,
             child: ColoredBox(
-              color: c.textPrimary.withValues(alpha: 0.018),
+              key: const ValueKey('settings-desktop-rail'),
+              color: c.desktopWell,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.md, Space.xl, Space.md, Space.xl),
                 children: [
@@ -626,8 +663,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Text(
                       l10n.settingsTitle,
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontSize: 24,
+                            fontFamily: 'Fraunces',
+                            fontSize: isWide ? 28 : 24,
                             fontWeight: FontWeight.w600,
+                            letterSpacing: -0.3,
                             color: c.textPrimary,
                           ),
                     ),
@@ -642,11 +681,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: Space.md),
                   // Account
                   Material(
-                    color: _showAccount && _query.isEmpty ? c.selectedFill : Colors.transparent,
-                    borderRadius: Radii.mdAll,
+                    color: accountSelected ? c.selectedFill : c.desktopPage,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: Radii.lgAll,
+                      side: BorderSide(
+                        color: accountSelected
+                            ? c.accent.withValues(alpha: 0.4)
+                            : c.hairline,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => _selectDesktop(),
-                      borderRadius: Radii.mdAll,
+                      borderRadius: Radii.lgAll,
                       hoverColor: c.hoverFill,
                       splashFactory: NoSplash.splashFactory,
                       child: Padding(
@@ -1201,7 +1248,7 @@ class _SettingsPaneRoot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final page = context.dependOnInheritedWidgetOfExactType<_SettingsPaneContent>()?.page;
-    return Material(color: context.appColors.surface, child: page ?? const SizedBox.shrink());
+    return Material(color: context.appColors.desktopPage, child: page ?? const SizedBox.shrink());
   }
 }
 
@@ -1229,16 +1276,50 @@ class _Group {
 
 class _GroupRows extends StatelessWidget {
   final _Group group;
-  const _GroupRows(this.group);
+  final bool desktop;
+  const _GroupRows(this.group, {this.desktop = false});
+
+  Widget _card(BuildContext context, List<Widget> children) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    if (!desktop) return TouchGroup(children: children);
+    final c = context.appColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      child: Material(
+        color: c.desktopWell,
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.lgAll,
+          side: BorderSide(color: c.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: Space.lg,
+                  endIndent: Space.lg,
+                  color: c.hairline,
+                ),
+              children[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TouchGroup(children: group.rows),
+        _card(context, group.rows),
         if (group.rows.isNotEmpty && group.danger.isNotEmpty) const SizedBox(height: Space.lg),
-        TouchGroup(children: group.danger),
+        _card(context, group.danger),
       ],
     );
   }

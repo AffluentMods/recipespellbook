@@ -97,6 +97,7 @@ class _CheatSheetOverlayState extends ConsumerState<_CheatSheetOverlay>
         if (!isWeb) (l10n.searchTitle, sc('F')),
         (l10n.shortcutNewRecipe, sc('N')),
         (l10n.shortcutToggleSidebar, sc('B')),
+        (l10n.homeYourWeek, sc('J')),
         (l10n.settingsTitle, sc(',')),
         (l10n.shortcutGoBack, sc('[')),
         (l10n.shortcutsTitle, sc('/')),
@@ -164,7 +165,7 @@ class _CheatSheetOverlayState extends ConsumerState<_CheatSheetOverlay>
                           horizontal: Space.xxl,
                         ),
                         decoration: BoxDecoration(
-                          color: c.surface,
+                          color: c.desktopRaised,
                           borderRadius: Radii.xlAll,
                           border: Border.all(
                             color: c.textPrimary.withValues(alpha: 0.12),

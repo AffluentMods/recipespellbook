@@ -13,15 +13,14 @@ import 'shortcuts_cheat_sheet.dart';
 import 'new_recipe_dialog.dart';
 
 /// App-wide keyboard shortcuts (desktop + web; no-op on phones/tablets).
-/// The primary modifier is ⌘ on macOS and Ctrl elsewhere.
+/// The primary modifier is Cmd on macOS and Ctrl elsewhere.
 ///
-///   ⌘K        Command palette          ⌘/   Keyboard shortcuts
-///   ⌘N        New recipe (in the selected cookbook)
-///   ⌘F        Search (native desktop only — on web the browser keeps ⌘F)
-///   ⌘B        Toggle sidebar           ⌘,   Settings
-///   ⌘1 … ⌘7   Sidebar destinations, in sidebar order
-///             (Home, All recipes, Favorites, Cookbooks, Planner, Shopping,
-///             Community — see [ShellDestination])
+///   Cmd/Ctrl+K        Command palette          Cmd/Ctrl+/   Keyboard shortcuts
+///   Cmd/Ctrl+N        New recipe (in the selected cookbook)
+///   Cmd/Ctrl+F        Search (native desktop only; on web browser keeps Ctrl+F)
+///   Cmd/Ctrl+B        Toggle sidebar           Cmd/Ctrl+,   Settings
+///   Cmd/Ctrl+1 .. 4   Sidebar destinations, in sidebar order
+///                     (Home, Recipes, Planner, Shopping; see [ShellDestination])
 class AppShortcuts extends ConsumerWidget {
   final Widget child;
   const AppShortcuts({super.key, required this.child});
@@ -46,7 +45,7 @@ class AppShortcuts extends ConsumerWidget {
     void go(ShellDestination d) {
       final tab = d.mobileTabIndex;
       if (tab != null) ref.read(currentNavIndexProvider.notifier).state = tab;
-      goToDestination(ref, d);
+      goToDestination(ref, d, context: navContext());
     }
 
     return {
@@ -57,22 +56,24 @@ class AppShortcuts extends ConsumerWidget {
         final cookbookId = ref.read(selectedCookbookIdProvider) ?? 'starter';
         showNewRecipeDialog(navContext(), cookbookId);
       },
-      // Web: leave ⌘/Ctrl+F to the browser's find-in-page. The palette (⌘K)
+      // Web: leave Cmd/Ctrl+F to the browser's find-in-page. The palette (Cmd/Ctrl+K)
       // covers quick search there.
       if (!isWeb)
         primaryShortcut(LogicalKeyboardKey.keyF): () =>
-            guardedGo(ref, '/search'),
+            guardedGo(ref, '/search', context: navContext()),
       primaryShortcut(LogicalKeyboardKey.keyB): () =>
           ref.read(sidebarCollapsedProvider.notifier).toggle(),
       primaryShortcut(LogicalKeyboardKey.comma): () =>
           go(ShellDestination.settings),
-      // ⌘[: back (desktop convention). The router's popRoute is what the
+      // Cmd/Ctrl+[: back (desktop convention). The router's popRoute is what the
       // system back button does: it asks the page first (maybePop), so the
       // recipe editor's PopScope can offer to keep unsaved changes. A plain
       // pop() skipped PopScope and threw the edits away.
       primaryShortcut(LogicalKeyboardKey.bracketLeft): () {
         final ctx = navContext();
-        if (ctx.canPop()) GoRouter.of(ctx).routerDelegate.popRoute();
+        if (GoRouter.maybeOf(ctx)?.canPop() ?? false) {
+          GoRouter.of(ctx).routerDelegate.popRoute();
+        }
       },
       for (final d in ShellDestination.numbered)
         primaryShortcut(d.shortcutKey!): () => go(d),

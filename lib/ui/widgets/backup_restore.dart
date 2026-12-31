@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,8 +38,9 @@ Future<ImportResult> restoreBackupWithProgress(
 void showBackupRestoreResult(BuildContext context, ImportResult result) {
   final l10n = AppLocalizations.of(context)!;
   final message = backupRestoreMessage(result, l10n);
+  final container = ProviderScope.containerOf(context, listen: false);
   // A full backup brings settings along.
-  if (result.success) ProviderScope.containerOf(context, listen: false).invalidate(settingsProvider);
+  if (result.success) container.invalidate(settingsProvider);
   if (!result.success) {
     AppSnackbar.error(context, message);
     return;
@@ -48,7 +51,7 @@ void showBackupRestoreResult(BuildContext context, ImportResult result) {
     return;
   }
   final switched = l10n.settingsSwitchedToImported;
-  ProviderScope.containerOf(context, listen: false).read(selectedCookbookIdProvider.notifier).state = cookbookId;
+  unawaited(selectCookbook(container.read, cookbookId));
   GoRouter.maybeOf(context)?.go('/');
   AppSnackbar.success(context, '$message\n$switched');
 }

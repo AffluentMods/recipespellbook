@@ -50,10 +50,14 @@ void main() {
     test('numbered shortcuts follow sidebar order', () {
       expect(
         ShellDestination.numbered.map((d) => d.shortcutLabel).toList(),
-        ['1', '2', '3', '4', '5', '6', '7'],
+        ['1', '2', '3', '4'],
       );
-      expect(ShellDestination.numbered.first, ShellDestination.home);
-      expect(ShellDestination.numbered.last, ShellDestination.community);
+      expect(ShellDestination.numbered, [
+        ShellDestination.home,
+        ShellDestination.allRecipes,
+        ShellDestination.planner,
+        ShellDestination.shopping,
+      ]);
     });
   });
 

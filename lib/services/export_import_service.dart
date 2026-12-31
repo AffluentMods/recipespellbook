@@ -17,6 +17,7 @@ import '../database/safety_copies.dart';
 import '../database/seeded_defaults.dart';
 import '../database/sync_journal.dart';
 import '../models/recipe_extras.dart';
+import '../models/recipe_pair.dart';
 import '../utils/disk_full.dart';
 import '../utils/photo_paths.dart';
 import '../utils/platform_utils.dart';
@@ -73,6 +74,31 @@ typedef ImportProgressCallback = void Function(int current, int total, String la
 
 class ExportImportService {
   static const _uuid = Uuid();
+  static const _importIdKey = 'importId';
+
+  static Map<String, dynamic> _decodeExtrasMap(String? extrasJson) {
+    if (extrasJson == null || extrasJson.isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(extrasJson);
+      if (decoded is Map<String, dynamic>) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
+
+  static String? _importIdOf(String? extrasJson) {
+    final id = _decodeExtrasMap(extrasJson)[_importIdKey];
+    return id is String && id.isNotEmpty ? id : null;
+  }
+
+  static String? _withImportId(String? extrasJson, String? importId) {
+    final map = _decodeExtrasMap(extrasJson);
+    if (importId == null || importId.isEmpty) {
+      map.remove(_importIdKey);
+    } else {
+      map[_importIdKey] = importId;
+    }
+    return map.isEmpty ? null : jsonEncode(map);
+  }
 
   final AppDatabase db;
 
@@ -248,8 +274,10 @@ class ExportImportService {
       }
 
       var extras = RecipeExtras.parse(recipe.extrasJson);
-      // When someone cooked it is nobody else's business.
-      if (forSharing) extras = extras.copyWith(cookLog: const [], removedCooks: const []);
+      // When someone cooked it and their personal notes are nobody else's business.
+      if (forSharing) {
+        extras = extras.copyWith(cookLog: const [], removedCooks: const [], myNotes: () => null);
+      }
       final extraPhotos = <Map<String, dynamic>>[
         for (final photo in extras.photos)
           {
@@ -258,6 +286,9 @@ class ExportImportService {
             else ...{'localImagePath': photo.path, 'cloudImagePath': _cloudCopy(photo.path, photo.serverPath)},
           },
       ];
+
+      final rawExtras = extras.copyWith(photos: const []).encode();
+      final encodedExtras = forSharing ? _withImportId(rawExtras, null) : rawExtras;
 
       recipesData.add({
         'id': recipe.id,
@@ -277,7 +308,7 @@ class ExportImportService {
         'createdAt': recipe.createdAt.toIso8601String(),
         'updatedAt': recipe.updatedAt.toIso8601String(),
         if (trashed) 'deletedAt': recipe.deletedAt!.toIso8601String(),
-        if (extras.copyWith(photos: const []).encode() case final rest?) 'extras': rest,
+        if (encodedExtras != null) 'extras': encodedExtras,
         if (extraPhotos.isNotEmpty) 'extraPhotos': extraPhotos,
         'lastViewedAt': recipe.lastViewedAt?.toIso8601String(),
         if (embedImages) 'imageBase64': await _encodeImage(recipe.imagePath)
@@ -1192,6 +1223,7 @@ class ExportImportService {
           plans.addAll(await _importTrash(data['trash'] as List, ids, knownTagIds, unpacked));
         }
         await _importRecipeLinks(plans, ids);
+        await _importRecipePairs(plans, ids);
         if (library != null) await BackupExtras.restoreDocs(db, library, ids.recipes);
 
         // Shopping Lists
@@ -1287,13 +1319,16 @@ class ExportImportService {
   /// Decides, before any recipe is written, which cookbook each cookbook
   /// of the backup goes into and what happens to each of its recipes.
   ///
-  /// With [updateExisting] a recipe is matched by its id in the same cookbook,
-  /// else by its title there, else by its id in another cookbook (someone may
-  /// have moved it), and the one changed last stays. Every cookbook gets the
-  /// recipes that are in it here before any of them can match elsewhere, so
-  /// the order of the cookbooks makes no difference. [madeAt] stands in
-  /// for the date of a recipe in a backup that does not say. A backup can hold
-  /// one id in two cookbooks: only one of the two recipes gets it here.
+  /// With [updateExisting], when a cookbook is already here (live or in the
+  /// trash), a recipe is matched by its id in the same cookbook, else by its
+  /// title there, else by its id in another cookbook (someone may have moved
+  /// it), and the one changed last stays. A cookbook the user does not have
+  /// yet is created whole with all of its recipes, giving a new id wherever an
+  /// id is already held elsewhere. Every cookbook gets the recipes that are in
+  /// it here before any of them can match elsewhere, so the order of the
+  /// cookbooks makes no difference. [madeAt] stands in for the date of a
+  /// recipe in a backup that does not say. A backup can hold one id in two
+  /// cookbooks: only one of the two recipes gets it here.
   /// [trash]: the recipes in the trash of the backup, which are not placed.
   Future<List<_CookbookPlan>> _placeCookbooks(
     List<_BackupCookbook> cookbooks,
@@ -1381,6 +1416,9 @@ class ExportImportService {
           : originalId is String && isLive(originalId)
               ? originalId
               : sameNameId;
+      final String? trashedId =
+          updateExisting && originalId is String && localCookbooks.containsKey(originalId) ? originalId : null;
+      final hasCookbook = updating != null || trashedId != null;
 
       final actions = <_RecipeAction>[];
       final targets = <String>[];
@@ -1395,10 +1433,12 @@ class ExportImportService {
           final sameId = localRecipes[id];
           final foreign = sameId != null && foreignCookbookIds.contains(sameId.cookbookId);
           // What is in this cookbook goes first. One found elsewhere by its
-          // id must not be spoken for by the cookbook it is in.
+          // id is only matched when this cookbook already exists here (the
+          // user may have moved it); a new cookbook the user does not have yet
+          // gets all of its own recipes without touching other cookbooks.
           final inPlace = reserved[recipe];
           final taken = claimed.contains(id);
-          final local = inPlace ?? (taken || foreign ? null : sameId);
+          final local = !hasCookbook ? null : (inPlace ?? (taken || foreign ? null : sameId));
           if (local == null || (inPlace == null && !claimed.add(local.id))) {
             actions.add(_RecipeAction.add);
             // Under its own id, so that restoring again finds it.
@@ -1458,13 +1498,13 @@ class ExportImportService {
           await (db.update(db.cookbooks)..where((t) => t.id.equals(cookbookId)))
               .write(CookbooksCompanion(updatedAt: Value(DateTime.now())));
         }
-      } else if (updateExisting && originalId is String && localCookbooks.containsKey(originalId)) {
+      } else if (trashedId != null) {
         // It is in the trash: back it comes.
-        cookbookId = originalId;
+        cookbookId = trashedId;
         await (db.update(db.cookbooks)..where((t) => t.id.equals(cookbookId)))
             .write(CookbooksCompanion(deletedAt: const Value(null), updatedAt: Value(DateTime.now())));
-        localCookbooks[originalId] = localCookbooks[originalId]!.copyWith(deletedAt: const Value(null));
-        cookbookByName.putIfAbsent(baseName.toLowerCase(), () => originalId);
+        localCookbooks[cookbookId] = localCookbooks[cookbookId]!.copyWith(deletedAt: const Value(null));
+        cookbookByName.putIfAbsent(baseName.toLowerCase(), () => cookbookId);
       } else if (arrivingHere == 0 && isLive(knownIn)) {
         cookbookId = knownIn!;
         restoreDetails = false;
@@ -1530,9 +1570,10 @@ class ExportImportService {
   }
 
   /// Finds, for the recipes of a backup, the ones that are in their own
-  /// cookbook here: by id, then by title. Each cookbook of [cookbooks] comes
-  /// with the one here it goes into. A recipe that is not in the result has
-  /// nothing in its own cookbook and may be matched by its id elsewhere.
+  /// cookbook here: by id, then by stored importId, then by title. Each
+  /// cookbook of [cookbooks] comes with the one here it goes into. A recipe
+  /// that is not in the result has nothing in its own cookbook and may be
+  /// matched by its id elsewhere.
   ///
   /// One here whose id the backup has for another recipe, also in its [trash],
   /// is matched by title only when the two are copies of each other there, and
@@ -1549,12 +1590,18 @@ class ExportImportService {
     for (final recipe in [for (final (_, recipes) in cookbooks) ...recipes, ...trash].whereType<Map>()) {
       (named[recipe['id']] ??= []).add(recipe);
     }
+    final byImportId = <(String, String), List<Recipe>>{};
     final byTitle = <(String, String), List<Recipe>>{};
     for (final r in localRecipes.values) {
+      final importedFrom = _importIdOf(r.extrasJson);
+      if (importedFrom != null) {
+        (byImportId[(r.cookbookId, importedFrom)] ??= []).add(r);
+      }
       (byTitle[(r.cookbookId, key(r.title))] ??= []).add(r);
     }
 
-    final unmatched = <(String, Map<String, dynamic>, {bool again})>[];
+    // Pass 1: exact id in the same cookbook.
+    final afterExact = <(String, Map<String, dynamic>, {bool again})>[];
     for (final (home, recipes) in cookbooks) {
       for (final recipe in recipes.cast<Map<String, dynamic>>()) {
         final id = recipe['id'];
@@ -1564,8 +1611,38 @@ class ExportImportService {
         if (sameId != null && sameId.cookbookId == home && given.add(sameId.id)) {
           reserved[recipe] = sameId;
         } else {
-          unmatched.add((home, recipe, again: again));
+          afterExact.add((home, recipe, again: again));
         }
+      }
+    }
+
+    // Pass 2: stored importId in the same cookbook, so re-keyed copies match
+    // even after a title rename instead of falling through to another cookbook.
+    final unmatched = <(String, Map<String, dynamic>, {bool again})>[];
+    for (final entry in afterExact) {
+      final (home, recipe, :again) = entry;
+      final id = recipe['id'];
+      Recipe? local;
+      if (id is String && id.isNotEmpty) {
+        final candidates = (byImportId[(home, id)] ?? const <Recipe>[])
+            .where((r) => !given.contains(r.id) && !backupIds.contains(r.id))
+            .toList();
+        local = candidates.where((r) => r.deletedAt == null).firstOrNull;
+        if (local == null && candidates.length == 1) {
+          // If another trashed recipe in this cookbook shares the incoming
+          // title, defer to the ambiguous-trash rule below.
+          final sameTitleTrashed = (byTitle[(home, key(recipe['title'] as String?))] ?? const <Recipe>[])
+              .where((r) => !given.contains(r.id) && r.deletedAt != null)
+              .length;
+          if (sameTitleTrashed <= 1) {
+            local = candidates.single;
+          }
+        }
+      }
+      if (local != null && given.add(local.id)) {
+        reserved[recipe] = local;
+      } else {
+        unmatched.add(entry);
       }
     }
 
@@ -1948,6 +2025,30 @@ class ExportImportService {
     final newCookbookId = plan.cookbookId;
     int imported = 0, skipped = 0;
 
+    // Live recipe counts by normalized title in [newCookbookId], read only
+    // when a skipped re-keyed match is eligible for importId backfill.
+    Map<String, int>? liveTitleCounts;
+    if (!plan.trashed) {
+      final hasBackfillCandidate = [
+        for (var i = 0; i < recipes.length; i++)
+          if (plan.actions[i] == _RecipeAction.skip)
+            if ((recipes[i] as Map<String, dynamic>)['id'] case final String orig
+                when orig.isNotEmpty && plan.targets[i] != orig && _plainId.hasMatch(orig))
+              true,
+      ].isNotEmpty;
+      if (hasBackfillCandidate) {
+        final titles = await (db.selectOnly(db.recipes)
+              ..addColumns([db.recipes.title])
+              ..where(db.recipes.cookbookId.equals(newCookbookId) & db.recipes.deletedAt.isNull()))
+            .map((row) => (row.read(db.recipes.title) ?? '').trim().toLowerCase())
+            .get();
+        liveTitleCounts = <String, int>{};
+        for (final t in titles) {
+          liveTitleCounts[t] = (liveTitleCounts[t] ?? 0) + 1;
+        }
+      }
+    }
+
     // Process recipes in batches of 50 for better performance
     const batchSize = 50;
     for (var batchStart = 0; batchStart < recipes.length; batchStart += batchSize) {
@@ -1956,9 +2057,29 @@ class ExportImportService {
         for (var i = batchStart; i < batchEnd; i++)
           if (plan.actions[i] == _RecipeAction.replace) plan.targets[i],
       ];
-      final extrasHere = {
-        for (final r in await (db.select(db.recipes)..where((t) => t.id.isIn(replaced))).get()) r.id: r.extrasJson,
-      };
+      final backfillCandidates = [
+        for (var i = batchStart; i < batchEnd; i++)
+          if (!plan.trashed && plan.actions[i] == _RecipeAction.skip)
+            if ((recipes[i] as Map<String, dynamic>)['id'] case final String orig
+                when orig.isNotEmpty && plan.targets[i] != orig && _plainId.hasMatch(orig))
+              plan.targets[i],
+      ];
+      final toRead = [...replaced, ...backfillCandidates];
+      final localHere = toRead.isEmpty
+          ? const <String, Recipe>{}
+          : {
+              for (final r in await (db.select(db.recipes)..where((t) => t.id.isIn(toRead))).get())
+                r.id: r,
+            };
+      final stepsHere = <String, List<Step>>{};
+      if (replaced.isNotEmpty) {
+        for (final s in await (db.select(db.steps)
+              ..where((t) => t.recipeId.isIn(replaced))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get()) {
+          (stepsHere[s.recipeId] ??= []).add(s);
+        }
+      }
       // A recipe that came out of a cookbook someone shares can hold a tag as
       // "ownerId:tag_quick", which is shown as "tag_quick" (see [TagsDao]).
       final tagsHere = {
@@ -1974,7 +2095,30 @@ class ExportImportService {
 
           if (action == _RecipeAction.skip) {
             skipped++;
-            ids.placed(originalId, plan.targets[index], plan);
+            final targetId = plan.targets[index];
+            ids.placed(originalId, targetId, plan);
+            // Backfill importId on legacy re-keyed rows matched unambiguously
+            // in place so a later renamed update still resolves to this copy.
+            if (!plan.trashed &&
+                originalId.isNotEmpty &&
+                targetId != originalId &&
+                _plainId.hasMatch(originalId)) {
+              final local = localHere[targetId];
+              final normTitle = local?.title.trim().toLowerCase() ?? '';
+              if (local != null &&
+                  local.cookbookId == newCookbookId &&
+                  local.deletedAt == null &&
+                  _importIdOf(local.extrasJson) == null &&
+                  (liveTitleCounts?[normTitle] ?? 0) == 1) {
+                batch.update(
+                  db.recipes,
+                  RecipesCompanion(
+                    extrasJson: Value(_withImportId(local.extrasJson, originalId)),
+                  ),
+                  where: (t) => t.id.equals(targetId),
+                );
+              }
+            }
             continue;
           }
 
@@ -1992,6 +2136,28 @@ class ExportImportService {
           // to say, and a file without a rating never clears one.
           final keepOpinion = replacing && !plan.own;
           final keepRating = keepOpinion || (replacing && (recipe['rating'] ?? 0) == 0);
+          final local = localHere[newRecipeId];
+          final incomingViewed = _parseDate(recipe['lastViewedAt']);
+          final localViewed = local?.lastViewedAt;
+          final Value<DateTime?> lastViewedAt;
+          if (replacing) {
+            // Someone else's file never changes when this device opened a
+            // recipe, and a backup without a later date never clears or moves
+            // it backwards.
+            final keepLocalViewed = !plan.own ||
+                incomingViewed == null ||
+                (localViewed != null && !incomingViewed.isAfter(localViewed));
+            lastViewedAt = keepLocalViewed ? const Value.absent() : Value(incomingViewed);
+          } else {
+            // Backups made before this was saved get today, as they always did.
+            lastViewedAt = recipe.containsKey('lastViewedAt') ? Value(incomingViewed) : Value(DateTime.now());
+          }
+          final importId = !plan.trashed &&
+                  originalId.isNotEmpty &&
+                  newRecipeId != originalId &&
+                  _plainId.hasMatch(originalId)
+              ? originalId
+              : null;
           final row = RecipesCompanion(
             title: Value(recipe['title'] as String),
             description: field('description'),
@@ -2009,7 +2175,7 @@ class ExportImportService {
             notes: field('notes'),
             isFavorite: keepOpinion ? const Value.absent() : flag('isFavorite'),
             isPinned: keepOpinion ? const Value.absent() : flag('isPinned'),
-            extrasJson: _extrasOf(recipe, photos, own: plan.own, here: extrasHere[newRecipeId]),
+            extrasJson: _extrasOf(recipe, photos, own: plan.own, here: local?.extrasJson, importId: importId),
             deletedAt: plan.trashed
                 ? Value(_parseDate(recipe['deletedAt']) ?? DateTime.now())
                 : replacing ? const Value(null) : const Value.absent(),
@@ -2017,10 +2183,7 @@ class ExportImportService {
             imageServerPath: replacing && cover != null ? const Value(null) : const Value.absent(),
             nutritionJson: field('nutritionJson'),
             createdAt: createdAt != null ? Value(createdAt) : const Value.absent(),
-            // Backups made before this was saved get today, as they always did.
-            lastViewedAt: recipe.containsKey('lastViewedAt')
-                ? Value(_parseDate(recipe['lastViewedAt']))
-                : replacing ? const Value.absent() : Value(DateTime.now()),
+            lastViewedAt: lastViewedAt,
           );
           if (replacing) {
             batch.update(db.recipes,
@@ -2062,18 +2225,35 @@ class ExportImportService {
           if (replacing && steps != null) {
             batch.deleteWhere(db.steps, (t) => t.recipeId.equals(newRecipeId));
           }
+          final existingSteps = replacing ? (stepsHere[newRecipeId] ?? const <Step>[]) : const <Step>[];
+          final matchedSteps = steps != null ? _matchExistingSteps(steps, existingSteps) : const <Step?>[];
+          final claimedStepIds = {
+            for (final s in matchedSteps)
+              if (s != null) s.id,
+          };
+          final existingByOrder = {for (final s in existingSteps) s.sortOrder: s};
           for (var i = 0; i < (steps?.length ?? 0); i++) {
             final step = steps![i] as Map<String, dynamic>;
             final stepId = '${newRecipeId}_step_$i';
+            final sortOrder = step['sortOrder'] as int? ?? i;
             final stepImage = photos.take(step['imagePath']);
+            // Keep the local step photo when the incoming file has none for this step.
+            var kept = stepImage == null ? matchedSteps[i] : null;
+            if (stepImage == null && kept == null) {
+              final atOrder = existingByOrder[sortOrder];
+              if (atOrder != null && claimedStepIds.add(atOrder.id)) {
+                kept = atOrder;
+              }
+            }
             batch.insert(db.steps, StepsCompanion.insert(
               id: stepId,
               recipeId: newRecipeId,
-              sortOrder: step['sortOrder'] as int? ?? i,
+              sortOrder: sortOrder,
               instruction: step['instruction'] as String,
               durationMinutes: Value(step['durationMinutes'] as int?),
               notes: Value(step['notes'] as String?),
-              imagePath: Value(stepImage),
+              imagePath: Value(stepImage ?? kept?.imagePath),
+              imageServerPath: Value(stepImage != null ? null : kept?.imageServerPath),
             ));
           }
 
@@ -2140,14 +2320,139 @@ class ExportImportService {
     });
   }
 
-  /// The recipe's cooking log, video and further photos. Left alone when the
-  /// backup says nothing about them. [here] is what a recipe that is replaced
-  /// has: whatever the file has nothing for stays. The person's own backup
-  /// and the cooking log here are put together as a sync does it, and someone
-  /// else's file has no say in the log.
-  Value<String?> _extrasOf(Map<String, dynamic> recipe, _UnpackedPhotos photos, {required bool own, String? here}) {
+  /// Matches incoming [steps] to the steps already stored on this device
+  /// ([here]): first by same sortOrder and instruction, then by instruction
+  /// elsewhere. Used when replacing a recipe so step photos the file does not
+  /// carry stay on their steps.
+  static List<Step?> _matchExistingSteps(List steps, List<Step> here) {
+    final matched = List<Step?>.filled(steps.length, null);
+    if (here.isEmpty) return matched;
+
+    final byOrder = {for (final s in here) s.sortOrder: s};
+    final used = <String>{};
+    for (final (i, raw) in steps.indexed) {
+      if (raw is! Map) continue;
+      final order = raw['sortOrder'] as int? ?? i;
+      final candidate = byOrder[order];
+      if (candidate != null && candidate.instruction == raw['instruction'] && used.add(candidate.id)) {
+        matched[i] = candidate;
+      }
+    }
+    final elsewhere = <String, List<Step>>{};
+    for (final s in here.reversed) {
+      if (!used.contains(s.id)) (elsewhere[s.instruction] ??= []).add(s);
+    }
+    for (final (i, raw) in steps.indexed) {
+      if (matched[i] != null || raw is! Map) continue;
+      final candidates = elsewhere[raw['instruction']];
+      if (candidates != null && candidates.isNotEmpty) {
+        final picked = candidates.removeLast();
+        used.add(picked.id);
+        matched[i] = picked;
+      }
+    }
+    return matched;
+  }
+
+  /// Writes "At home | Chef" pairs in one pass after all recipes are placed,
+  /// rewriting partner ids through [ids]. Writes only the `pair` key in
+  /// `extras_json`, never overwrites a working pair the user already made,
+  /// and for skipped recipes reads only top-level `recipe['pair']` (so an old
+  /// backup cannot resurrect a pair the user removed).
+  Future<void> _importRecipePairs(List<_CookbookPlan> plans, _RestoredIds ids) async {
+    final rawEntries = <({_CookbookPlan plan, int index, RecipePair pair})>[];
+    for (final plan in plans) {
+      for (final (index, recipeData) in plan.recipes.indexed) {
+        final recipe = recipeData as Map<String, dynamic>;
+        final action = plan.actions[index];
+        final topPair = RecipePair.fromJson(recipe['pair']);
+        final extrasPair = action == _RecipeAction.skip
+            ? null
+            : RecipeExtras.parse(recipe['extras'] is String ? recipe['extras'] as String : null).pair;
+        final rawPair = topPair ?? extrasPair;
+        if (rawPair == null) continue;
+        rawEntries.add((plan: plan, index: index, pair: rawPair));
+      }
+    }
+    if (rawEntries.isEmpty) return;
+
+    // Working pairs the user already has on this device: never overwrite them.
+    final existingRows = await (db.selectOnly(db.recipes)
+          ..addColumns([db.recipes.id, db.recipes.extrasJson])
+          ..where(db.recipes.deletedAt.isNull() & db.recipes.extrasJson.like('%"pair"%')))
+        .get();
+    final existingClaims = <String, RecipePair>{};
+    for (final row in existingRows) {
+      final id = row.read(db.recipes.id);
+      final raw = row.read(db.recipes.extrasJson);
+      if (id == null || raw == null) continue;
+      final pair = RecipeExtras.parse(raw).pair;
+      if (pair != null) existingClaims[id] = pair;
+    }
+    final workingPairs = resolveRecipePairs(existingClaims);
+
+    final incomingClaims = <String, RecipePair>{};
+    for (final entry in rawEntries) {
+      final newSourceId = entry.plan.targets[entry.index];
+      final withId = entry.pair.withId;
+      final newPartnerId = ids.recipesIn[entry.plan.cookbookId]?[withId] ??
+          ids.recipes[withId] ??
+          (ids.copiesApart && existingClaims[withId]?.withId == newSourceId ? withId : null);
+      if (newPartnerId == null || newSourceId == newPartnerId) continue;
+      if (workingPairs.containsKey(newSourceId) || workingPairs.containsKey(newPartnerId)) {
+        continue;
+      }
+      incomingClaims[newSourceId] = entry.pair.copyWith(withId: newPartnerId);
+    }
+    if (incomingClaims.isEmpty) return;
+
+    final resolved = resolveRecipePairs({...existingClaims, ...incomingClaims});
+    final toWrite = <String, RecipePair>{};
+    for (final MapEntry(key: id, value: claim) in incomingClaims.entries) {
+      final valid = resolved[id];
+      if (valid != null && valid.partnerId == claim.withId && valid.role == claim.role) {
+        toWrite[id] = claim;
+      }
+    }
+    if (toWrite.isEmpty) return;
+
+    final rows = await (db.select(db.recipes)..where((t) => t.id.isIn(toWrite.keys.toList()))).get();
+    final now = DateTime.now();
+    await db.batch((batch) {
+      for (final row in rows) {
+        final pair = toWrite[row.id];
+        if (pair == null) continue;
+        final updated = RecipeExtras.parse(row.extrasJson).copyWith(pair: () => pair).encode();
+        batch.update(
+          db.recipes,
+          RecipesCompanion(extrasJson: Value(updated), updatedAt: Value(now)),
+          where: (t) => t.id.equals(row.id),
+        );
+      }
+    });
+  }
+
+  /// The recipe's cooking log, video, personal notes and further photos. Left
+  /// alone when the backup says nothing about them. [here] is what a recipe
+  /// that is replaced has: whatever the file has nothing for stays. The
+  /// person's own backup and the cooking log here are put together as a sync
+  /// does it, and someone else's file has no say in the log, personal notes,
+  /// or translated original. Pairs are handled separately in [_importRecipePairs]
+  /// after all recipe ids are known.
+  Value<String?> _extrasOf(
+    Map<String, dynamic> recipe,
+    _UnpackedPhotos photos, {
+    required bool own,
+    String? here,
+    String? importId,
+  }) {
     final (saved, saidPhotos) = (recipe['extras'], recipe['extraPhotos']);
-    if (saved is! String && saidPhotos is! List) return const Value.absent();
+    if (saved is! String && saidPhotos is! List) {
+      if (importId != null && _importIdOf(here) != importId) {
+        return Value(_withImportId(here, importId));
+      }
+      return const Value.absent();
+    }
     final theirs = saved is String ? saved : null;
     final (file, mine) = (RecipeExtras.parse(theirs), RecipeExtras.parse(here));
     final log = !own
@@ -2172,15 +2477,22 @@ class ExportImportService {
     Map<String, dynamic> keys(RecipeExtras extras) => jsonDecode(extras.encode() ?? '{}') as Map<String, dynamic>;
     final (under, over) = own ? (mine, file) : (file, mine);
     // Both, for the keys this version does not know. The others follow.
-    return Value(RecipeExtras.parse(jsonEncode({...keys(under), ...keys(over)}))
+    final merged = RecipeExtras.parse(jsonEncode({...keys(under), ...keys(over)}))
         .copyWith(
           videoUrl: () => safePhotoUrl(file.videoUrl) ?? mine.videoUrl,
           cookLog: log.cookLog,
           removedCooks: log.removedCooks,
           photos: [...allPhotos, ...photosHere.values],
-          original: () => file.original,
+          original: () => own ? (file.original ?? mine.original) : mine.original,
+          myNotes: () => own ? (file.myNotes ?? mine.myNotes) : mine.myNotes,
+          pair: () => mine.pair,
         )
-        .encode());
+        .encode();
+    final localImportId = _importIdOf(here);
+    if (importId != null) return Value(_withImportId(merged, importId));
+    if (localImportId != null) return Value(_withImportId(merged, localImportId));
+    if (!own) return Value(_withImportId(merged, null));
+    return Value(merged);
   }
 
   /// Puts back what was in the trash, into the trash. What this device has

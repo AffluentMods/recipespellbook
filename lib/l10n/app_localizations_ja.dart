@@ -11943,4 +11943,171 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paywallFeatureAi => '内蔵AIでレシピをインポート・修正';
+
+  @override
+  String get shoppingWhatItIsFor => '使うレシピ';
+
+  @override
+  String get shoppingPointAtRecipe => 'レシピにカーソルを合わせると該当する食材が強調表示されます。';
+
+  @override
+  String get shoppingChangePlan => '献立を変更';
+
+  @override
+  String get shoppingInTheBasket => 'カゴに入れたもの';
+
+  @override
+  String get shoppingNotInPlan => '献立に未登録';
+
+  @override
+  String get shoppingAsideEmpty => 'レシピから追加した食材がここに表示されます。';
+
+  @override
+  String get versionAtHome => 'おうち';
+
+  @override
+  String get versionChef => 'シェフ';
+
+  @override
+  String get versionGroupLabel => 'バージョン';
+
+  @override
+  String get versionAddAnother => '別のバージョンを追加';
+
+  @override
+  String get versionUnpair => 'バージョンの連携を解除';
+
+  @override
+  String get versionUnpaired => 'バージョンの連携を解除しました';
+
+  @override
+  String get versionPaired => 'バージョンを連携しました';
+
+  @override
+  String get versionThisRecipeIs => 'このレシピは';
+
+  @override
+  String versionForTheOther(String role) {
+    return '$role版の作成';
+  }
+
+  @override
+  String get versionStartFromCopy => 'コピーから始める';
+
+  @override
+  String get versionStartFromCopySubtitle => '内容が入った状態で編集画面を開きます。';
+
+  @override
+  String get versionPickExisting => '既存のレシピを選ぶ';
+
+  @override
+  String get versionPickExistingSubtitle => 'アプリにすでにあるバージョンを選びます。';
+
+  @override
+  String versionPickTitle(String role) {
+    return '$role版を選択';
+  }
+
+  @override
+  String get versionPickEmpty => '連携できる他のレシピがありません。';
+
+  @override
+  String versionDeleteOtherStays(String current, String other) {
+    return 'これは$current版です。$other版はそのまま残ります。';
+  }
+
+  @override
+  String get versionPartnerUnavailable => 'もう一方のバージョンは利用できなくなりました。';
+
+  @override
+  String get myNotesTitle => 'マイメモ';
+
+  @override
+  String get myNotesHelper => '自分だけのメモとして保存され、レシピ集の更新でも消えません。';
+
+  @override
+  String get myNotesHint => '自分なりの調整や代用、覚え書きを入力...';
+
+  @override
+  String get myNotesAdd => 'マイメモを追加';
+
+  @override
+  String get myNotesSaved => 'マイメモを保存しました';
+
+  @override
+  String get myNotesCleared => 'マイメモを削除しました';
+
+  @override
+  String get myNotesClear => 'メモを削除';
+
+  @override
+  String get plannerByMeal => '食事別';
+
+  @override
+  String get plannerByTime => '時間別';
+
+  @override
+  String get plannerFindRecipe => 'レシピを探す';
+
+  @override
+  String plannerWeekSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今週は$count件の予定。ドラッグで移動、右クリックで操作。',
+      zero: '今週の予定はありません。レシピをドラッグするか追加してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerAddToDayMeal => '日付に追加';
+
+  @override
+  String get plannerOpenRecipe => 'レシピを開く';
+
+  @override
+  String get plannerChangeServings => '人数を変更';
+
+  @override
+  String plannerMoveToMeal(String mealType) {
+    return '$mealTypeに移動';
+  }
+
+  @override
+  String get homeYourWeek => '今週の献立';
+
+  @override
+  String get homeOpenPlanner => 'プランナーを開く';
+
+  @override
+  String get homeIdeasForOpenDays => '空いた日のアイデア';
+
+  @override
+  String get homeDragToDayHint => '日付にドラッグして追加';
+
+  @override
+  String get homeNothingPlannedToday => '今日の予定はまだありません。';
+
+  @override
+  String homeMealTonightSummary(String mealType, String recipe) {
+    return '今日の$mealTypeは$recipeです。';
+  }
+
+  @override
+  String get weekDockHide => '隠す';
+
+  @override
+  String weekDockHideTooltip(String shortcut) {
+    return '今週を隠す ($shortcut)';
+  }
+
+  @override
+  String get weekDockShow => '今週を表示';
+
+  @override
+  String get weekDockNothingYet => '予定なし';
+
+  @override
+  String get splitterResizeLabel => 'ペインの幅を調整';
 }
