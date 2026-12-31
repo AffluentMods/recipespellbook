@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
@@ -220,7 +221,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
     if (res.isOwner) {
       setState(() => _saving = false);
       AppSnackbar.info(context, l10n.shareViewerOwnItem);
-      ref.read(selectedCookbookIdProvider.notifier).state = res.resourceId;
+      unawaited(selectCookbook(ref.read, res.resourceId));
       context.go('/');
       return;
     }
@@ -236,7 +237,7 @@ class _ShareViewerScreenState extends ConsumerState<ShareViewerScreen> {
     await SyncService.instance.pullSharedNow();
     if (!mounted) return;
     setState(() => _saving = false);
-    ref.read(selectedCookbookIdProvider.notifier).state = res.resourceId;
+    unawaited(selectCookbook(ref.read, res.resourceId));
     AppSnackbar.success(context, l10n.shareViewerJoinedCookbook);
     context.go('/');
   }

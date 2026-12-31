@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -188,7 +190,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
   }
 
   void _openCookbook(String id) {
-    ref.read(selectedCookbookIdProvider.notifier).state = id;
+    unawaited(selectCookbook(ref.read, id));
     ref.read(currentNavIndexProvider.notifier).state = 0;
     context.go('/');
   }
@@ -537,7 +539,7 @@ class _CookbookIsbnScreenState extends ConsumerState<CookbookIsbnScreen> {
         _WideButton(
           child: FilledButton.icon(
             onPressed: () async {
-              ref.read(selectedCookbookIdProvider.notifier).state = id;
+              unawaited(selectCookbook(ref.read, id));
               // Phones scan the book's pages; elsewhere fall back to the
               // general import sheet (link, text, file).
               if (!supportsBookScan) {

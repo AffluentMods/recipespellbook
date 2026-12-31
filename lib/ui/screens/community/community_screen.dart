@@ -357,26 +357,28 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     );
   }
 
-  /// Desktop header: the title (admin tap preserved) with the feed's actions
-  /// right-aligned — Publish is a button, not a floating action.
-  PreferredSizeWidget _desktopHeader(BuildContext context, ThemeData theme, AppLocalizations l10n) {
+  /// Desktop Kitchen Table header: Fraunces title (admin tap preserved) with
+  /// wrapping actions so long German labels never overflow at 1024px.
+  Widget _desktopHeaderBar(BuildContext context, ThemeData theme, AppLocalizations l10n) {
     final c = context.appColors;
-    return PageHeader(
-      titleWidget: GestureDetector(
-        excludeFromSemantics: true,
-        onTap: _handleAdminTap,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: Text(l10n.navCommunity)),
-            if (_pendingAdminCount > 0 && AdminService.instance.isAdmin) ...[
-              const SizedBox(width: Space.sm),
-              RowCount(_pendingAdminCount, emphasized: true),
-            ],
-          ],
-        ),
-      ),
-      actions: [
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWide = windowWidth >= 1800;
+    final edgePad = isWide ? Space.xxxl : Space.xxl;
+    final titleStyle = theme.textTheme.headlineSmall?.copyWith(
+      fontFamily: 'Fraunces',
+      fontSize: isWide ? 32 : 27,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.3,
+      height: 1.15,
+      color: c.textPrimary,
+    );
+
+    final actions = Wrap(
+      spacing: Space.sm,
+      runSpacing: Space.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.end,
+      children: [
         Badge(
           isLabelVisible: _selectedTags.isNotEmpty || _filterHasImages,
           label: Text('${_selectedTags.length + (_filterHasImages ? 1 : 0)}'),
@@ -415,52 +417,135 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         ),
       ],
     );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(edgePad, Space.xl, edgePad, Space.md),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final title = GestureDetector(
+            excludeFromSemantics: true,
+            onTap: _handleAdminTap,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.navCommunity,
+                    style: titleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (_pendingAdminCount > 0 && AdminService.instance.isAdmin) ...[
+                  const SizedBox(width: Space.sm),
+                  RowCount(_pendingAdminCount, emphasized: true),
+                ],
+              ],
+            ),
+          );
+          if (constraints.maxWidth < 920) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                title,
+                const SizedBox(height: Space.sm),
+                Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              title,
+              const SizedBox(width: Space.lg),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: actions,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
-  /// Desktop: search, Recipes/Cookbooks and sort on one toolbar row.
+  /// Desktop: search, Recipes/Cookbooks and sort on a soft Kitchen Table well bar.
   Widget _desktopFilterRow(BuildContext context, AppLocalizations l10n) {
+    final c = context.appColors;
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWide = windowWidth >= 1800;
+    final isNarrowDesktop = windowWidth < 1180;
+    final edgePad = isWide ? Space.xxxl : Space.xxl;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.xxxl - 4, 0, Space.xl, Space.xs),
-      child: SizedBox(width: double.infinity, child: Wrap(
-        spacing: Space.md,
-        runSpacing: Space.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          ToolbarSearchField(
-            controller: _searchController,
-            hintText: l10n.communitySearchHint,
-            width: 320,
-            onChanged: (v) {
-              if (v.isEmpty && _query.isNotEmpty) {
-                setState(() => _query = '');
+      padding: EdgeInsets.fromLTRB(edgePad, 0, edgePad, Space.sm),
+      child: Container(
+        key: const ValueKey('community-desktop-filter-well'),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
+        decoration: BoxDecoration(
+          color: c.desktopWell,
+          borderRadius: Radii.lgAll,
+          border: Border.all(color: c.hairline),
+        ),
+        child: Wrap(
+          spacing: Space.md,
+          runSpacing: Space.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ToolbarSearchField(
+              controller: _searchController,
+              hintText: l10n.communitySearchHint,
+              width: isNarrowDesktop ? 220 : (isWide ? 340 : 280),
+              onChanged: (v) {
+                if (v.isEmpty && _query.isNotEmpty) {
+                  setState(() => _query = '');
+                  _load();
+                }
+              },
+              onSubmitted: (v) {
+                setState(() => _query = v.trim());
                 _load();
-              }
-            },
-            onSubmitted: (v) {
-              setState(() => _query = v.trim());
-              _load();
-            },
-          ),
-          TouchSegmented<_BrowseMode>(
-            segments: [
-              TouchSegment(value: _BrowseMode.recipes, label: l10n.communityBrowseRecipes),
-              TouchSegment(value: _BrowseMode.cookbooks, label: l10n.communityBrowseCookbooks),
-            ],
-            selected: _browseMode,
-            onChanged: _showMode,
-          ),
-          Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            children: [
-              _SortChip(label: l10n.communitySortRecent, value: 'recent', selected: _sort, onSelected: _onSortChanged),
-              _SortChip(label: l10n.communitySortPopular, value: 'popular', selected: _sort, onSelected: _onSortChanged),
-              _SortChip(label: l10n.communitySortMostDownloaded, value: 'downloads', selected: _sort, onSelected: _onSortChanged),
-              _SortChip(label: l10n.communitySortTopRated, value: 'top_rated', selected: _sort, onSelected: _onSortChanged),
-            ],
-          ),
-        ],
-      )),
+              },
+            ),
+            TouchSegmented<_BrowseMode>(
+              segments: [
+                TouchSegment(value: _BrowseMode.recipes, label: l10n.communityBrowseRecipes),
+                TouchSegment(value: _BrowseMode.cookbooks, label: l10n.communityBrowseCookbooks),
+              ],
+              selected: _browseMode,
+              onChanged: _showMode,
+            ),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                _SortChip(label: l10n.communitySortRecent, value: 'recent', selected: _sort, onSelected: _onSortChanged),
+                _SortChip(label: l10n.communitySortPopular, value: 'popular', selected: _sort, onSelected: _onSortChanged),
+                _SortChip(label: l10n.communitySortMostDownloaded, value: 'downloads', selected: _sort, onSelected: _onSortChanged),
+                _SortChip(label: l10n.communitySortTopRated, value: 'top_rated', selected: _sort, onSelected: _onSortChanged),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Soft Kitchen Table card surface used around desktop community cards.
+  Widget _desktopWellCard(BuildContext context, Widget child) {
+    final c = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.desktopWell,
+        borderRadius: Radii.xlAll,
+        border: Border.all(color: c.hairline),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.md),
+        child: child,
+      ),
     );
   }
 
@@ -471,8 +556,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final desktop = Responsive.isDesktopLayout(context);
 
     return Scaffold(
-      backgroundColor: context.appColors.surface,
-      appBar: desktop ? _desktopHeader(context, theme, l10n) : AppBar(
+      key: desktop ? const ValueKey('community-desktop') : null,
+      backgroundColor: desktop ? context.appColors.desktopPage : context.appColors.surface,
+      appBar: desktop ? null : AppBar(
         backgroundColor: context.appColors.surface,
         centerTitle: false,
         titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
@@ -533,6 +619,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       ),
       body: Responsive.constrainWidth(context, maxWidth: 1800, child: Column(
         children: [
+          if (desktop) _desktopHeaderBar(context, theme, l10n),
           if (desktop) _desktopFilterRow(context, l10n),
           // ── Search bar ──
           if (!desktop) Padding(
@@ -933,9 +1020,14 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   // One card widget serves both the single-column feed and the grid toggle
   // (community handoff, recipes feed).
 
-  EdgeInsets _feedPadding(BuildContext context) => Responsive.isDesktopLayout(context)
-      ? const EdgeInsets.fromLTRB(Space.xxxl - 4, Space.md, Space.xxxl - 4, Space.xxxl)
-      : const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxxl);
+  EdgeInsets _feedPadding(BuildContext context) {
+    if (!Responsive.isDesktopLayout(context)) {
+      return const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxxl);
+    }
+    final isWide = MediaQuery.sizeOf(context).width >= 1800;
+    final edgePad = isWide ? Space.xxxl : Space.xxl;
+    return EdgeInsets.fromLTRB(edgePad, Space.md, edgePad, Space.xxxl);
+  }
 
   CommunityFeedCard _feedCard(BuildContext context, CommunityRecipeFeedItem recipe, {required bool dense}) {
     return CommunityFeedCard(
@@ -953,71 +1045,109 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
 
   Widget _buildRecipeGridView(BuildContext context, ThemeData theme) {
     final desktop = Responsive.isDesktopLayout(context);
-    final columns = desktop
-        ? (Responsive.contentWidth(context) / 210).floor().clamp(3, 7)
-        : Responsive.cookbookColumns(context).clamp(2, 4);
-    // Phones and tablets open on one large recipe, then the grid. The desktop
-    // opens on a row of cookbooks, unless something is being looked for.
-    final featured = desktop && _featured.isNotEmpty && _query.isEmpty && _selectedTags.isEmpty && !_filterHasImages;
-    final lead = desktop
-        ? (featured ? 1 : 0)
-        : _recipeItems.isEmpty
-            ? 0
-            : 1;
-    final taken = desktop ? 0 : lead;
-    final rows = ((_recipeItems.length - taken) / columns).ceil() + lead;
-    return ListView.builder(
-      controller: _scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: _feedPadding(context),
-      itemCount: rows + (_showFeedFooter ? 1 : 0),
-      itemBuilder: (context, row) {
-        if (row >= rows) return _feedFooter();
-        if (row < lead && desktop) return _featuredRow(context);
-        if (row < lead) {
-          final recipe = _recipeItems.first;
+    if (!desktop) {
+      final columns = Responsive.cookbookColumns(context).clamp(2, 4);
+      final lead = _recipeItems.isEmpty ? 0 : 1;
+      final rows = ((_recipeItems.length - lead) / columns).ceil() + lead;
+      return ListView.builder(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: _feedPadding(context),
+        itemCount: rows + (_showFeedFooter ? 1 : 0),
+        itemBuilder: (context, row) {
+          if (row >= rows) return _feedFooter();
+          if (row < lead) {
+            final recipe = _recipeItems.first;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: Space.xl),
+              child: CommunityLeadCard(
+                recipe: recipe,
+                saved: recipe.id != null && _savedRecipeIds.contains(recipe.id),
+                onOpen: () => _onRecipeTap(context, recipe),
+                onSave: () => _showSaveRecipeSheet(context, recipe),
+              ),
+            );
+          }
+          final start = lead + (row - lead) * columns;
           return Padding(
             padding: const EdgeInsets.only(bottom: Space.xl),
-            child: CommunityLeadCard(
-              recipe: recipe,
-              saved: recipe.id != null && _savedRecipeIds.contains(recipe.id),
-              onOpen: () => _onRecipeTap(context, recipe),
-              onSave: () => _showSaveRecipeSheet(context, recipe),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var c = 0; c < columns; c++) ...[
+                  if (c > 0) const SizedBox(width: 12),
+                  Expanded(
+                    child: start + c < _recipeItems.length
+                        ? _feedCard(context, _recipeItems[start + c], dense: true)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
             ),
           );
-        }
-        // Rows of intrinsic-height cells: the row sizes to its tallest card,
-        // so long titles never overflow a fixed-aspect grid tile.
-        final start = taken + (row - lead) * columns;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: Space.xl),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var c = 0; c < columns; c++) ...[
-                if (c > 0) const SizedBox(width: 12),
-                Expanded(
-                  child: start + c < _recipeItems.length
-                      ? _feedCard(context, _recipeItems[start + c], dense: true)
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ],
-          ),
+        },
+      );
+    }
+
+    final isWide = MediaQuery.sizeOf(context).width >= 1800;
+    final pad = _feedPadding(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final avail =
+            (constraints.maxWidth - pad.horizontal).clamp(1.0, double.infinity);
+        final columns =
+            ((avail + Space.lg) / (isWide ? 280 : 252)).floor().clamp(2, isWide ? 6 : 4);
+        final featured = _featured.isNotEmpty &&
+            _query.isEmpty &&
+            _selectedTags.isEmpty &&
+            !_filterHasImages;
+        final lead = featured ? 1 : 0;
+        final rows = (_recipeItems.length / columns).ceil() + lead;
+        return ListView.builder(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: pad,
+          itemCount: rows + (_showFeedFooter ? 1 : 0),
+          itemBuilder: (context, row) {
+            if (row >= rows) return _feedFooter();
+            if (row < lead) return _featuredRow(context, availWidth: avail);
+            final start = (row - lead) * columns;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: Space.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = 0; c < columns; c++) ...[
+                    if (c > 0) const SizedBox(width: Space.lg),
+                    Expanded(
+                      child: start + c < _recipeItems.length
+                          ? _desktopWellCard(
+                              context,
+                              _feedCard(context, _recipeItems[start + c], dense: true),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
         );
       },
     );
   }
 
-  /// Three cookbooks across, then the heading of the recipes below them.
-  Widget _featuredRow(BuildContext context) {
+  /// Featured cookbooks across, then the heading of the recipes below them.
+  Widget _featuredRow(BuildContext context, {required double availWidth}) {
     final l10n = AppLocalizations.of(context)!;
+    final featuredCols = availWidth >= 820 ? 3 : 2;
     Widget title(String text, {VoidCallback? onSeeAll}) => Row(
           children: [
             Expanded(
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFamily: 'Fraunces',
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                       color: context.appColors.textPrimary,
@@ -1037,13 +1167,16 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var i = 0; i < 3; i++) ...[
+              for (var i = 0; i < featuredCols; i++) ...[
                 if (i > 0) const SizedBox(width: Space.lg),
                 Expanded(
                   child: i < _featured.length
-                      ? CommunityCookbookCard(
-                          item: _featured[i],
-                          onTap: () => context.push('/community/${_featured[i].id}'),
+                      ? _desktopWellCard(
+                          context,
+                          CommunityCookbookCard(
+                            item: _featured[i],
+                            onTap: () => context.push('/community/${_featured[i].id}'),
+                          ),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -1058,6 +1191,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   }
 
   Widget _buildRecipeListView(BuildContext context, ThemeData theme) {
+    final desktop = Responsive.isDesktopLayout(context);
     return ListView.builder(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -1065,9 +1199,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       itemCount: _recipeItems.length + (_showFeedFooter ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= _recipeItems.length) return _feedFooter();
+        final card = _feedCard(context, _recipeItems[index], dense: false);
         return Padding(
           padding: const EdgeInsets.only(bottom: 20),
-          child: _feedCard(context, _recipeItems[index], dense: false),
+          child: desktop ? _desktopWellCard(context, card) : card,
         );
       },
     );
@@ -1076,37 +1211,85 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   // Cookbook feed: one wide cover after another on a phone, a grid of them
   // where there is room.
   Widget _buildGridView(BuildContext context) {
-    final columns = Responsive.useNavRail(context) || Responsive.isDesktopLayout(context)
-        ? Responsive.cookbookColumns(context).clamp(2, 4)
-        : 1;
-    final rows = (_items.length / columns).ceil();
-    return ListView.builder(
-      controller: _scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: _feedPadding(context),
-      itemCount: rows + (_showFeedFooter ? 1 : 0),
-      itemBuilder: (context, row) {
-        if (row >= rows) return _feedFooter();
-        final start = row * columns;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: Space.xxl),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var c = 0; c < columns; c++) ...[
-                if (c > 0) const SizedBox(width: 12),
-                Expanded(
-                  child: start + c < _items.length
-                      ? CommunityCookbookCard(
-                          item: _items[start + c],
-                          dense: columns > 2,
-                          onTap: () => context.push('/community/${_items[start + c].id}'),
-                        )
-                      : const SizedBox.shrink(),
-                ),
+    final desktop = Responsive.isDesktopLayout(context);
+    if (!desktop) {
+      final columns = Responsive.useNavRail(context)
+          ? Responsive.cookbookColumns(context).clamp(2, 4)
+          : 1;
+      final rows = (_items.length / columns).ceil();
+      return ListView.builder(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: _feedPadding(context),
+        itemCount: rows + (_showFeedFooter ? 1 : 0),
+        itemBuilder: (context, row) {
+          if (row >= rows) return _feedFooter();
+          final start = row * columns;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: Space.xxl),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var c = 0; c < columns; c++) ...[
+                  if (c > 0) const SizedBox(width: 12),
+                  Expanded(
+                    child: start + c < _items.length
+                        ? CommunityCookbookCard(
+                            item: _items[start + c],
+                            dense: columns > 2,
+                            onTap: () => context.push('/community/${_items[start + c].id}'),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ],
-            ],
-          ),
+            ),
+          );
+        },
+      );
+    }
+
+    final isWide = MediaQuery.sizeOf(context).width >= 1800;
+    final pad = _feedPadding(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final avail =
+            (constraints.maxWidth - pad.horizontal).clamp(1.0, double.infinity);
+        final columns =
+            ((avail + Space.lg) / (isWide ? 300 : 272)).floor().clamp(2, isWide ? 5 : 4);
+        final rows = (_items.length / columns).ceil();
+        return ListView.builder(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: pad,
+          itemCount: rows + (_showFeedFooter ? 1 : 0),
+          itemBuilder: (context, row) {
+            if (row >= rows) return _feedFooter();
+            final start = row * columns;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: Space.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = 0; c < columns; c++) ...[
+                    if (c > 0) const SizedBox(width: Space.lg),
+                    Expanded(
+                      child: start + c < _items.length
+                          ? _desktopWellCard(
+                              context,
+                              CommunityCookbookCard(
+                                item: _items[start + c],
+                                dense: columns > 2,
+                                onTap: () => context.push('/community/${_items[start + c].id}'),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
         );
       },
     );

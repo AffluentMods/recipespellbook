@@ -65,29 +65,39 @@ abstract final class Motion {
 
 /// Geometry of the desktop shell and dense pointer UI.
 abstract final class DesktopMetrics {
-  /// Expanded sidebar width.
-  static const double sidebarWidth = 244;
+  /// Expanded sidebar width (Kitchen Table).
+  static const double sidebarWidth = 232;
 
-  /// Collapsed (icon-only) sidebar width.
-  static const double sidebarCollapsedWidth = 60;
+  /// Collapsed (narrow, icon + compact label underneath) sidebar width.
+  static const double sidebarCollapsedWidth = 84;
 
-  /// Gap around the inset content panel (right / bottom edge of the window).
+  /// Below this window width on desktop, the sidebar auto-narrows unless
+  /// explicitly toggled by the user.
+  static const double sidebarAutoNarrowBelow = 1180;
+
+  /// Unified desktop title bar height.
+  static const double titleBarHeight = 52;
+
+  /// Rounded top-left corner of the inset desktop content page.
+  static const double pageCornerRadius = 16;
+
+  /// Gap around the inset content panel where used.
   static const double contentInset = 8;
 
   /// Page header height (title row) on desktop.
   static const double pageHeaderHeight = 64;
 
   /// Standard pointer row height (lists, sidebar items, menu rows).
-  static const double rowHeight = 34;
+  static const double rowHeight = 38;
 
   /// Dense rows (shopping items, settings lists).
   static const double denseRowHeight = 30;
 
   /// Standard toolbar control height (search fields, segmented buttons).
-  static const double controlHeight = 34;
+  static const double controlHeight = 36;
 }
 
-/// Derived tones for window chrome (title bar + sidebar) — a half step darker
+/// Derived tones for window chrome (title bar + sidebar): a half step darker
 /// than the page surface in both light and dark mode so the content panel
 /// reads as a raised sheet of paper on a desk. Derived from the active palette,
 /// so it follows every theme including the user's custom one.
@@ -99,13 +109,13 @@ extension ChromeTones on AppColors {
   }
 
   /// Hairline used to separate panes and outline the content panel.
-  Color get hairline => textPrimary.withValues(alpha: 0.09);
+  Color get hairline => textPrimary.withValues(alpha: 0.12);
 
   /// Fill for a hovered row / control.
-  Color get hoverFill => textPrimary.withValues(alpha: 0.055);
+  Color get hoverFill => textPrimary.withValues(alpha: 0.06);
 
   /// Fill for a pressed row / control.
-  Color get pressedFill => textPrimary.withValues(alpha: 0.09);
+  Color get pressedFill => textPrimary.withValues(alpha: 0.10);
 
   /// Fill for the selected row in a list or sidebar.
   Color get selectedFill => accent.withValues(alpha: 0.13);
@@ -113,4 +123,5 @@ extension ChromeTones on AppColors {
 
 extension ChromeContext on BuildContext {
   Color get chromeColor => appColors.chrome(Theme.of(this).brightness);
+  Color get desktopChromeColor => appColors.desktopChrome;
 }

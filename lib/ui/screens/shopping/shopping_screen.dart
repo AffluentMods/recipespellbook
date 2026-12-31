@@ -1,14 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import '../../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import 'package:drift/drift.dart' as drift;
 import '../../../services/collab_service.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import '../../../services/ocr_stub.dart' if (dart.library.io) '../../../services/ocr_native.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../utils/platform_utils.dart';
@@ -23,6 +28,9 @@ import '../../../utils/share_origin.dart';
 import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/today_provider.dart';
+import '../../../utils/week_start.dart' show addDays, calendarDaysBetween;
+import '../planner/planner_screen.dart' show mealTypeLabel;
 import '../../../services/barcode_scanner_service.dart';
 import '../../../services/recipe_import_engine.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -60,6 +68,9 @@ import '../../../utils/text_scale.dart';
 import '../../../utils/recipe_title.dart';
 import '../../../utils/friendly_error.dart';
 import '../../../utils/app_text.dart';
+import '../../../services/pdf_fonts.dart';
+import '../../../services/recipe_print_service.dart' show stripPdfEmoji;
+import '../../widgets/recipe_image.dart';
 import '../../widgets/tap_area.dart';
 // TODO: Kitchen Buddy hidden for now
 // import '../../widgets/kitchen_buddy/kitchen_buddy_integration.dart';
@@ -1029,14 +1040,15 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
                                           contentPadding: EdgeInsets.zero,
                                         ),
                                       ),
-                                      PopupMenuItem(
-                                        value: 'rename',
-                                        child: ListTile(
-                                          leading: const Icon(Icons.edit_outlined),
-                                          title: Text(l10n.rename),
-                                          contentPadding: EdgeInsets.zero,
+                                      if (CollabService.instance.canEdit(list.id))
+                                        PopupMenuItem(
+                                          value: 'rename',
+                                          child: ListTile(
+                                            leading: const Icon(Icons.edit_outlined),
+                                            title: Text(l10n.rename),
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
                                         ),
-                                      ),
                                       if (!list.isDefault)
                                         PopupMenuItem(
                                           value: 'delete',
@@ -1103,68 +1115,58 @@ class _ShoppingScreenState extends ConsumerState<ShoppingScreen> {
     await ref.read(shoppingDaoProvider).setDefaultList(list.id);
   }
 
-  void _createNewList(BuildContext context) {
-    final controller = TextEditingController();
+  Future<void> _createNewList(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final shoppingDao = ref.read(shoppingDaoProvider);
-
-    showDialog(
+    final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.shoppingNewList),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.shoppingListName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
-          FilledButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                final id = 'list_${DateTime.now().millisecondsSinceEpoch}';
-                shoppingDao.insertList(ShoppingListsCompanion.insert(
-                  id: id,
-                  name: controller.text.trim(),
-                ));
-                _setCurrentList(id, controller.text.trim());
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.actionCreate),
-          ),
-        ],
+      builder: (ctx) => _ListNameDialog(
+        title: l10n.shoppingNewList,
+        hintText: l10n.shoppingListName,
+        confirmLabel: l10n.actionCreate,
       ),
-    ).whenComplete(controller.dispose);
+    );
+    if (name == null || name.isEmpty || !mounted) return;
+    final id = 'list_${DateTime.now().millisecondsSinceEpoch}';
+    await shoppingDao.insertList(ShoppingListsCompanion.insert(
+      id: id,
+      name: name,
+    ));
+    if (mounted) _setCurrentList(id, name);
   }
 
-  void _renameList(BuildContext context, ShoppingList list) {
-    final controller = TextEditingController(text: shownListName(AppLocalizations.of(context)!, list.id, list.name));
+  Future<void> _renameList(BuildContext context, ShoppingList list) async {
     final l10n = AppLocalizations.of(context)!;
+    if (!CollabService.instance.canEdit(list.id)) {
+      final isCheck = CollabService.instance.permissionFor(list.id) == 'check';
+      AppSnackbar.info(
+        context,
+        isCheck ? l10n.shoppingSharedCanTick : l10n.shoppingSharedViewOnly,
+      );
+      return;
+    }
     final shoppingDao = ref.read(shoppingDaoProvider);
-
-    showDialog(
+    final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.shoppingRenameList),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
-          FilledButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                shoppingDao.updateListName(list.id, controller.text.trim());
-                if (list.id == _currentListId) {
-                  setState(() => _currentListName = controller.text.trim());
-                }
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.actionSave),
-          ),
-        ],
+      builder: (ctx) => _ListNameDialog(
+        title: l10n.shoppingRenameList,
+        initialValue: shownListName(l10n, list.id, list.name),
+        confirmLabel: l10n.actionSave,
       ),
-    ).whenComplete(controller.dispose);
+    );
+    if (name == null || name.isEmpty || !mounted || !context.mounted) return;
+    if (!CollabService.instance.canEdit(list.id)) {
+      final isCheck = CollabService.instance.permissionFor(list.id) == 'check';
+      AppSnackbar.info(
+        context,
+        isCheck ? l10n.shoppingSharedCanTick : l10n.shoppingSharedViewOnly,
+      );
+      return;
+    }
+    await shoppingDao.updateListName(list.id, name);
+    if (mounted && list.id == _currentListId) {
+      setState(() => _currentListName = name);
+    }
   }
 
   Future<void> _deleteList(BuildContext context, ShoppingList list) async {

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'recipe_pair.dart';
+
 /// One time a recipe was cooked.
 class CookEntry {
   final String id;
@@ -55,6 +57,14 @@ class RecipeExtras {
 
   /// The recipe as it was before a translation was saved over it.
   final Map<String, dynamic>? original;
+
+  /// This recipe's half of an "At home | Chef" pair, if paired with another.
+  final RecipePair? pair;
+
+  /// Personal notes the user typed on this recipe (kept across cookbook
+  /// updates, unlike `recipes.notes`).
+  final String? myNotes;
+
   final Map<String, dynamic> _unknown;
 
   const RecipeExtras({
@@ -63,10 +73,28 @@ class RecipeExtras {
     this.cookLog = const [],
     this.removedCooks = const [],
     this.original,
+    this.pair,
+    this.myNotes,
     Map<String, dynamic> unknown = const {},
   }) : _unknown = unknown;
 
-  static const _known = {'videoUrl', 'photos', 'cookLog', 'removedCooks', 'original'};
+  static const _known = {
+    'videoUrl',
+    'photos',
+    'cookLog',
+    'removedCooks',
+    'original',
+    'pair',
+    'myNotes',
+  };
+
+  static String? _cleanNotes(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  String? get _normalizedMyNotes => _cleanNotes(myNotes);
 
   factory RecipeExtras.parse(String? source) {
     if (source == null || source.isEmpty) return const RecipeExtras();
@@ -84,6 +112,8 @@ class RecipeExtras {
         cookLog: log is List ? log.map(CookEntry.fromJson).nonNulls.toList() : const [],
         removedCooks: removed is List ? removed.whereType<String>().toList() : const [],
         original: original is Map<String, dynamic> ? original : null,
+        pair: RecipePair.fromJson(json['pair']),
+        myNotes: _cleanNotes(json['myNotes']),
         unknown: {
           for (final e in json.entries)
             if (!_known.contains(e.key)) e.key: e.value,
@@ -100,6 +130,8 @@ class RecipeExtras {
       cookLog.isEmpty &&
       removedCooks.isEmpty &&
       original == null &&
+      pair == null &&
+      _normalizedMyNotes == null &&
       _unknown.isEmpty;
 
   /// Null when there is nothing to keep, which is what the column holds then.
@@ -112,6 +144,8 @@ class RecipeExtras {
           if (cookLog.isNotEmpty) 'cookLog': [for (final c in cookLog) c.toJson()],
           if (removedCooks.isNotEmpty) 'removedCooks': removedCooks,
           if (original != null) 'original': original,
+          if (pair != null) 'pair': pair!.toJson(),
+          if (_normalizedMyNotes case final notes?) 'myNotes': notes,
         });
 
   RecipeExtras copyWith({
@@ -120,6 +154,8 @@ class RecipeExtras {
     List<CookEntry>? cookLog,
     List<String>? removedCooks,
     Map<String, dynamic>? Function()? original,
+    RecipePair? Function()? pair,
+    String? Function()? myNotes,
   }) =>
       RecipeExtras(
         videoUrl: videoUrl != null ? videoUrl() : this.videoUrl,
@@ -127,6 +163,8 @@ class RecipeExtras {
         cookLog: cookLog ?? this.cookLog,
         removedCooks: removedCooks ?? this.removedCooks,
         original: original != null ? original() : this.original,
+        pair: pair != null ? pair() : this.pair,
+        myNotes: myNotes != null ? _cleanNotes(myNotes()) : this.myNotes,
         unknown: _unknown,
       );
 }

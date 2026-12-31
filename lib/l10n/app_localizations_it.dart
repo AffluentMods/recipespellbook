@@ -11982,8 +11982,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trashNotEmptied => 'Il cestino non è stato svuotato perché hai lasciato la pagina durante la sincronizzazione.';
 
   @override
-  String get trashAccountChanged =>
-      'Il cestino non è stato svuotato perché l\'account è cambiato durante la sincronizzazione.';
+  String get trashAccountChanged => 'Il cestino non è stato svuotato perché l\'account è cambiato durante la sincronizzazione.';
 
   @override
   String get resetSaving => 'Prima salvo tutto nel cloud...';
@@ -12093,8 +12092,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get safetyCopyAddedNotTrashed => 'Le tue ricette sono tornate, ma non è stato possibile spostare nel cestino ciò che hai aggiunto da allora.';
 
   @override
-  String get safetyCopyAddedChanged =>
-      'Nel frattempo ciò che è stato aggiunto è cambiato. Non è ancora stato fatto nulla.';
+  String get safetyCopyAddedChanged => 'Nel frattempo ciò che è stato aggiunto è cambiato. Non è ancora stato fatto nulla.';
 
   @override
   String get accountSwitchOtherTitle => 'Di chi sono queste cose?';
@@ -12427,4 +12425,172 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get paywallFeatureAi => 'Importa e correggi ricette con l\'IA integrata';
+
+  @override
+  String get shoppingWhatItIsFor => 'A cosa serve';
+
+  @override
+  String get shoppingPointAtRecipe => 'Passa su una ricetta per vedere i suoi articoli.';
+
+  @override
+  String get shoppingChangePlan => 'Modifica il piano';
+
+  @override
+  String get shoppingInTheBasket => 'Nel cestino';
+
+  @override
+  String get shoppingNotInPlan => 'Non nel piano';
+
+  @override
+  String get shoppingAsideEmpty => 'Gli articoli aggiunti dalle ricette appariranno qui.';
+
+  @override
+  String get versionAtHome => 'A casa';
+
+  @override
+  String get versionChef => 'Chef';
+
+  @override
+  String get versionGroupLabel => 'Versione';
+
+  @override
+  String get versionAddAnother => 'Aggiungi un\'altra versione';
+
+  @override
+  String get versionUnpair => 'Scollega versioni';
+
+  @override
+  String get versionUnpaired => 'Versioni scollegate';
+
+  @override
+  String get versionPaired => 'Versioni collegate';
+
+  @override
+  String get versionThisRecipeIs => 'Questa ricetta è';
+
+  @override
+  String versionForTheOther(String role) {
+    return 'Per la versione $role';
+  }
+
+  @override
+  String get versionStartFromCopy => 'Parti da una copia';
+
+  @override
+  String get versionStartFromCopySubtitle => 'Apre l\'editor già compilato.';
+
+  @override
+  String get versionPickExisting => 'Scegli una ricetta esistente';
+
+  @override
+  String get versionPickExistingSubtitle => 'Per una versione già presente nell\'app.';
+
+  @override
+  String versionPickTitle(String role) {
+    return 'Scegli la versione $role';
+  }
+
+  @override
+  String get versionPickEmpty => 'Nessun\'altra ricetta da collegare.';
+
+  @override
+  String versionDeleteOtherStays(String current, String other) {
+    return 'Questa è la versione $current. La versione $other rimane.';
+  }
+
+  @override
+  String get versionPartnerUnavailable => 'L\'altra versione non è più disponibile.';
+
+  @override
+  String get myNotesTitle => 'Le mie note';
+
+  @override
+  String get myNotesHelper => 'Salvate in privato per te. Gli aggiornamenti del ricettario le mantengono.';
+
+  @override
+  String get myNotesHint => 'Annota modifiche personali, sostituzioni o promemoria...';
+
+  @override
+  String get myNotesAdd => 'Aggiungi una nota personale';
+
+  @override
+  String get myNotesSaved => 'Nota personale salvata';
+
+  @override
+  String get myNotesCleared => 'Nota personale cancellata';
+
+  @override
+  String get myNotesClear => 'Cancella nota';
+
+  @override
+  String get plannerByMeal => 'Per pasto';
+
+  @override
+  String get plannerByTime => 'Per orario';
+
+  @override
+  String get plannerFindRecipe => 'Trova una ricetta';
+
+  @override
+  String plannerWeekSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasti questa settimana. Trascina per spostare, clic destro per altro.',
+      one: '1 pasto questa settimana. Trascina per spostare, clic destro per altro.',
+      zero: 'Nessun pasto questa settimana. Trascina una ricetta su un giorno o fai clic su Aggiungi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerAddToDayMeal => 'Aggiungi a un giorno';
+
+  @override
+  String get plannerOpenRecipe => 'Apri ricetta';
+
+  @override
+  String get plannerChangeServings => 'Cambia porzioni';
+
+  @override
+  String plannerMoveToMeal(String mealType) {
+    return 'Sposta a $mealType';
+  }
+
+  @override
+  String get homeYourWeek => 'La tua settimana';
+
+  @override
+  String get homeOpenPlanner => 'Apri planner';
+
+  @override
+  String get homeIdeasForOpenDays => 'Idee per i giorni liberi';
+
+  @override
+  String get homeDragToDayHint => 'Trascina su un giorno';
+
+  @override
+  String get homeNothingPlannedToday => 'Nessun pasto pianificato per oggi.';
+
+  @override
+  String homeMealTonightSummary(String mealType, String recipe) {
+    return '$mealType di oggi: $recipe.';
+  }
+
+  @override
+  String get weekDockHide => 'Nascondi';
+
+  @override
+  String weekDockHideTooltip(String shortcut) {
+    return 'Nascondi la settimana ($shortcut)';
+  }
+
+  @override
+  String get weekDockShow => 'Mostra la settimana';
+
+  @override
+  String get weekDockNothingYet => 'Ancora nulla';
+
+  @override
+  String get splitterResizeLabel => 'Ridimensiona pannello';
 }

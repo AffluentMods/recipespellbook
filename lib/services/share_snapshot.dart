@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../database/daos/tags_dao.dart';
 import '../database/database.dart';
+import '../models/recipe_extras.dart';
+import '../models/recipe_pair.dart';
 import 'community_publish_pipeline.dart';
 import 'family_service.dart';
 import 'image_service.dart';
@@ -103,9 +105,19 @@ class ShareSnapshotBuilder {
     final dao = db.recipeDao;
     final recipes = await dao.getRecipesForCookbook(cookbook.id);
     final inCookbook = recipes.map((r) => r.id).toSet();
+    final pairClaims = <String, RecipePair>{};
+    for (final r in recipes) {
+      final pair = RecipeExtras.parse(r.extrasJson).pair;
+      if (pair != null) pairClaims[r.id] = pair;
+    }
+    final resolvedPairs = resolveRecipePairs(pairClaims);
     final maps = <Map<String, dynamic>>[];
     for (final r in recipes) {
       final map = await _recipeMap(r, photos);
+      final pair = resolvedPairs[r.id];
+      if (pair != null) {
+        map['pair'] = RecipePair(withId: pair.partnerId, role: pair.role).toJson();
+      }
       // Links to other recipes of the cookbook; a shared recipe saved on
       // its own brings those along.
       final ingredients = await dao.getIngredientsForRecipe(r.id);

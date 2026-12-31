@@ -172,11 +172,63 @@ abstract final class GoingBack {
     final tags = await texts(
         'SELECT DISTINCT tag_id AS id FROM before.recipe_tags WHERE recipe_id IN (SELECT value FROM json_each(?))',
         recipes);
+    // Custom categories, custom courses and global categories referenced by
+    // added recipes (including recipes added to cookbooks that existed before
+    // the copy) must come along so restoring those recipes never leaves bare
+    // ids pointing at missing rows.
+    final referencedCategories = <String>{};
+    final referencedCourses = <String>{};
+    if (recipes.isNotEmpty) {
+      final taxRows = await db.customSelect(
+        'SELECT category_id, course_id FROM before.recipes WHERE id IN (SELECT value FROM json_each(?))',
+        variables: [Variable.withString(jsonEncode(recipes))],
+      ).get();
+      for (final row in taxRows) {
+        final cat = row.readNullable<String>('category_id');
+        if (cat != null && cat.isNotEmpty) {
+          for (final part in cat.split(',')) {
+            final trimmed = part.trim().toLowerCase();
+            if (trimmed.isNotEmpty) referencedCategories.add(trimmed);
+          }
+        }
+        final course = row.readNullable<String>('course_id')?.trim().toLowerCase();
+        if (course != null && course.isNotEmpty) referencedCourses.add(course);
+      }
+    }
+    final ownCookbooksHere = await texts('SELECT id FROM main.cookbooks WHERE shared_owner_id IS NULL');
+    final allowedTaxCookbooks = [...ownCookbooksHere, ...cookbooks, ...moved.keys];
+    final customCategoryIds = await db.customSelect(
+      'SELECT id FROM before.custom_categories '
+      'WHERE cookbook_id IN (SELECT value FROM json_each(?1)) '
+      'OR (LOWER(id) IN (SELECT value FROM json_each(?2)) AND cookbook_id IN (SELECT value FROM json_each(?3)))',
+      variables: [
+        Variable.withString(jsonEncode(cookbooks)),
+        Variable.withString(jsonEncode(referencedCategories.toList())),
+        Variable.withString(jsonEncode(allowedTaxCookbooks)),
+      ],
+    ).map((r) => r.read<String>('id')).get();
+    final customCourseIds = await db.customSelect(
+      'SELECT id FROM before.custom_courses '
+      'WHERE cookbook_id IN (SELECT value FROM json_each(?1)) '
+      'OR (LOWER(id) IN (SELECT value FROM json_each(?2)) AND cookbook_id IN (SELECT value FROM json_each(?3)))',
+      variables: [
+        Variable.withString(jsonEncode(cookbooks)),
+        Variable.withString(jsonEncode(referencedCourses.toList())),
+        Variable.withString(jsonEncode(allowedTaxCookbooks)),
+      ],
+    ).map((r) => r.read<String>('id')).get();
+    final categoryIds = referencedCategories.isEmpty
+        ? const <String>[]
+        : await texts(
+            'SELECT id FROM before.categories WHERE LOWER(id) IN (SELECT value FROM json_each(?))',
+            referencedCategories.toList(),
+          );
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     for (final (table, key, ids) in [
       ('cookbooks', 'id', cookbooks),
-      ('custom_categories', 'cookbook_id', cookbooks),
-      ('custom_courses', 'cookbook_id', cookbooks),
+      ('categories', 'id', categoryIds),
+      ('custom_categories', 'id', customCategoryIds),
+      ('custom_courses', 'id', customCourseIds),
       ('recipes', 'id', recipes),
       ('ingredients', 'recipe_id', recipes),
       ('steps', 'recipe_id', recipes),
@@ -184,14 +236,16 @@ abstract final class GoingBack {
       ('recipe_tags', 'recipe_id', recipes),
       ('recipe_links', 'source_recipe_id', recipes),
     ]) {
+      if (ids.isEmpty) continue;
       // By name: a database that was upgraded has them in another order.
       final columns = [for (final c in db.allTables.firstWhere((t) => t.actualTableName == table).$columns) c.name];
       final trashed = table == 'cookbooks' || table == 'recipes';
+      final remapCookbook = table == 'recipes' || table == 'custom_categories' || table == 'custom_courses';
       final values = [
         for (final c in columns)
           if (trashed && c == 'deleted_at')
             'COALESCE(deleted_at, $now)'
-          else if (table == 'recipes' && c == 'cookbook_id')
+          else if (remapCookbook && c == 'cookbook_id')
             'COALESCE((SELECT j.value FROM json_each(?) j WHERE j.key = cookbook_id), cookbook_id)'
           else
             c,
@@ -199,7 +253,7 @@ abstract final class GoingBack {
       await db.customStatement(
           'INSERT OR IGNORE INTO main.$table (${columns.join(', ')}) SELECT ${values.join(', ')} '
           'FROM before.$table WHERE $key IN (SELECT value FROM json_each(?))',
-          [if (table == 'recipes') jsonEncode(moved), jsonEncode(ids)]);
+          [if (remapCookbook) jsonEncode(moved), jsonEncode(ids)]);
     }
   }
 

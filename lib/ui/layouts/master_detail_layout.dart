@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -36,6 +37,11 @@ class MasterDetailLayout extends StatefulWidget {
   final double minMasterWidth;
   final double maxMasterWidth;
 
+  /// Optional wider defaults used on large windows (`>= 1800px`), e.g. for
+  /// photo tiles in the desktop recipe list without changing narrower layouts.
+  final double? wideMasterWidth;
+  final double? wideMaxMasterWidth;
+
   /// The detail pane never gets narrower than this; the master yields first.
   final double minDetailWidth;
 
@@ -50,6 +56,8 @@ class MasterDetailLayout extends StatefulWidget {
     this.masterWidth = 340,
     this.minMasterWidth = 260,
     this.maxMasterWidth = 560,
+    this.wideMasterWidth,
+    this.wideMaxMasterWidth,
     this.minDetailWidth = 440,
     this.persistKey,
   });
@@ -60,6 +68,7 @@ class MasterDetailLayout extends StatefulWidget {
 
 class _MasterDetailLayoutState extends State<MasterDetailLayout> {
   double? _width;
+  bool _userAdjusted = false;
 
   String? get _prefsKey =>
       widget.persistKey == null ? null : 'master_detail_width_${widget.persistKey}';
@@ -76,15 +85,25 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getDouble(key);
-      if (saved != null && mounted) setState(() => _width = saved);
+      if (saved != null && mounted && !_userAdjusted) {
+        setState(() => _width = saved);
+      }
     } catch (_) {}
   }
 
   void _persist() {
     final key = _prefsKey;
+    if (key == null) return;
     final w = _width;
-    if (key == null || w == null) return;
-    SharedPreferences.getInstance().then((p) => p.setDouble(key, w)).catchError((_) => false);
+    if (w == null) {
+      SharedPreferences.getInstance()
+          .then((p) => p.remove(key))
+          .catchError((_) => false);
+      return;
+    }
+    SharedPreferences.getInstance()
+        .then((p) => p.setDouble(key, w))
+        .catchError((_) => false);
   }
 
   @override
@@ -95,11 +114,20 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
       return widget.master;
     }
 
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isWideWindow = windowWidth >= 1800;
+    final defaultWidth = (isWideWindow && widget.wideMasterWidth != null)
+        ? widget.wideMasterWidth!
+        : widget.masterWidth;
+    final effectiveMaxMaster = (isWideWindow && widget.wideMaxMasterWidth != null)
+        ? widget.wideMaxMasterWidth!
+        : widget.maxMasterWidth;
+
     return LayoutBuilder(builder: (context, constraints) {
       final total = constraints.maxWidth;
       final maxAllowed = (total - widget.minDetailWidth)
-          .clamp(widget.minMasterWidth, widget.maxMasterWidth);
-      final width = (_width ?? widget.masterWidth).clamp(widget.minMasterWidth, maxAllowed);
+          .clamp(widget.minMasterWidth, effectiveMaxMaster);
+      final width = (_width ?? defaultWidth).clamp(widget.minMasterWidth, maxAllowed);
 
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,11 +135,15 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
           SizedBox(width: width, child: widget.master),
           PaneSplitter(
             onDrag: (dx) => setState(() {
+              _userAdjusted = true;
               _width = (width + dx).clamp(widget.minMasterWidth, maxAllowed);
             }),
             onDragEnd: _persist,
             onReset: () {
-              setState(() => _width = widget.masterWidth);
+              setState(() {
+                _userAdjusted = true;
+                _width = null;
+              });
               _persist();
             },
           ),
@@ -124,47 +156,109 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
   }
 }
 
-/// A vertical pane divider you can drag: 1 px hairline inside an 8 px hit zone,
-/// resize cursor, accent highlight while hovered/dragged, double-click to reset.
+/// A vertical pane divider you can drag or resize with the keyboard:
+/// 1 px hairline inside a 9 px hit zone, resize cursor, accent highlight while
+/// hovered/dragged/focused, ArrowLeft/ArrowRight (`-16px` / `+16px`) resizing,
+/// and double-click to reset.
 class PaneSplitter extends StatefulWidget {
   final ValueChanged<double> onDrag;
   final VoidCallback? onDragEnd;
   final VoidCallback? onReset;
+  final double keyboardStep;
+  final String? semanticLabel;
 
-  const PaneSplitter({super.key, required this.onDrag, this.onDragEnd, this.onReset});
+  const PaneSplitter({
+    super.key,
+    required this.onDrag,
+    this.onDragEnd,
+    this.onReset,
+    this.keyboardStep = 16.0,
+    this.semanticLabel,
+  });
 
   @override
   State<PaneSplitter> createState() => _PaneSplitterState();
 }
 
 class _PaneSplitterState extends State<PaneSplitter> {
+  final FocusNode _focusNode = FocusNode(debugLabel: 'PaneSplitter');
   bool _hovered = false;
   bool _dragging = false;
+  bool _focused = false;
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final kb = HardwareKeyboard.instance;
+    if (kb.isControlPressed || kb.isMetaPressed || kb.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      widget.onDrag(-widget.keyboardStep);
+      widget.onDragEnd?.call();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+      widget.onDrag(widget.keyboardStep);
+      widget.onDragEnd?.call();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final active = _hovered || _dragging;
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeColumn,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragStart: (_) => setState(() => _dragging = true),
-        onHorizontalDragUpdate: (d) => widget.onDrag(d.delta.dx),
-        onHorizontalDragEnd: (_) {
-          setState(() => _dragging = false);
-          widget.onDragEnd?.call();
-        },
-        onDoubleTap: widget.onReset,
-        child: SizedBox(
-          width: 9,
-          child: Center(
-            child: AnimatedContainer(
-              duration: Motion.fast,
-              width: active ? 2 : 1,
-              color: active ? c.accent.withValues(alpha: 0.55) : c.hairline,
+    final l10n = AppLocalizations.of(context);
+    final label =
+        widget.semanticLabel ?? l10n?.splitterResizeLabel ?? 'Resize pane';
+    final active = _hovered || _dragging || _focused;
+    final lineColor = _focused
+        ? c.accent
+        : (active ? c.accent.withValues(alpha: 0.65) : c.hairline);
+
+    return Semantics(
+      label: label,
+      focusable: true,
+      focused: _focused,
+      child: Focus(
+        focusNode: _focusNode,
+        onFocusChange: (focused) => setState(() => _focused = focused),
+        onKeyEvent: _handleKey,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.resizeColumn,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => _focusNode.requestFocus(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => setState(() => _dragging = true),
+              onHorizontalDragUpdate: (d) => widget.onDrag(d.delta.dx),
+              onHorizontalDragEnd: (_) {
+                setState(() => _dragging = false);
+                widget.onDragEnd?.call();
+              },
+              onHorizontalDragCancel: () => setState(() => _dragging = false),
+              onDoubleTap: widget.onReset,
+              child: SizedBox(
+                width: 9,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: Motion.fast,
+                    width: _focused ? 3 : (active ? 2 : 1),
+                    color: lineColor,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

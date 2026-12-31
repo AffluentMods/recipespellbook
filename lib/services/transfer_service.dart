@@ -1222,7 +1222,7 @@ class TransferService {
     } else if (cloudCover != null && (local == null || await _photoMissing(local.imagePath))) {
       row = row.copyWith(imagePath: Value(cloudCover));
     }
-    row = row.copyWith(extrasJson: await _extrasOf(d, local, imagesDir));
+    row = row.copyWith(extrasJson: await _extrasOf(d, local, imagesDir, ids));
     // Which recipe was opened last is this device's own history.
     if (local != null) row = row.copyWith(lastViewedAt: const Value.absent());
 
@@ -1319,9 +1319,15 @@ class TransferService {
     });
   }
 
-  /// Video link, extra photos and cooking log. Absent when the bundle says
-  /// nothing about them (a device that is not updated yet).
-  Future<Value<String?>> _extrasOf(Map<String, dynamic> d, Recipe? local, Directory? imagesDir) async {
+  /// Video link, extra photos, cooking log, personal notes and pair. Absent
+  /// when the bundle says nothing about them (a device that is not updated yet).
+  /// Rewrites `pair.with` through [ids] when recipes were placed under new ids.
+  Future<Value<String?>> _extrasOf(
+    Map<String, dynamic> d,
+    Recipe? local,
+    Directory? imagesDir,
+    Map<String, String> ids,
+  ) async {
     final (carried, photos) = (d['extrasJson'], d['extraPhotos']);
     if (carried is! String && photos is! List) return const Value.absent();
     final merged = RecipeExtras.parse(RecipePhotos.fromServer(carried is String ? carried : null, local?.extrasJson));
@@ -1333,10 +1339,17 @@ class TransferService {
         arrived[id] = RecipePhoto(id: id, path: path, serverPath: _cloudPath(photo['imagePath']));
       }
     }
-    return Value(merged.copyWith(photos: [
-      for (final photo in merged.photos) arrived.remove(photo.id) ?? photo,
-      ...arrived.values,
-    ]).encode());
+    final remappedPair = switch (merged.pair) {
+      final pair? => pair.copyWith(withId: ids[pair.withId] ?? pair.withId),
+      null => null,
+    };
+    return Value(merged.copyWith(
+      pair: () => remappedPair,
+      photos: [
+        for (final photo in merged.photos) arrived.remove(photo.id) ?? photo,
+        ...arrived.values,
+      ],
+    ).encode());
   }
 
   /// Puts the rating, the heart and the pin of the recipe from the bundle

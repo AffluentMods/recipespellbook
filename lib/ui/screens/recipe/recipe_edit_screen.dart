@@ -36,6 +36,7 @@ import '../../widgets/nutrition_calculation_sheet.dart';
 import '../../widgets/recipe_edit_instructions.dart';
 import '../../widgets/recipe_extra_photos_editor.dart';
 import '../../../services/image_service.dart';
+import '../../../services/my_notes_service.dart' show myNotesRevisionProvider;
 import '../../../services/sub_recipe_autolinker.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/collab_service.dart';
@@ -437,7 +438,13 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   final _cookTimeController = TextEditingController();
   final _sourceUrlController = TextEditingController();
   final _notesController = TextEditingController();
+  final _myNotesController = TextEditingController();
   final _videoController = TextEditingController();
+  final _quickAddIngredientController = TextEditingController();
+  final _quickAddIngredientFocus = FocusNode();
+  final _quickAddKey = GlobalKey();
+  final ValueNotifier<bool> _dirtyNotifier = ValueNotifier<bool>(false);
+  bool _wasDesktop = false;
 
   String? _imagePath;
   /// The recipe's image path as loaded — used to detect whether the user
@@ -473,6 +480,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   /// The recipe as it was loaded, for what this page does not show and must
   /// not lose.
   Recipe? _loadedRecipe;
+  String? _initialMyNotes;
   NutritionData? _loadedNutrition;
   final Map<String, Step> _loadedSteps = {};
   List<RecipePhoto> _photos = const [];
@@ -494,6 +502,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         _cookTimeController.text,
         _sourceUrlController.text,
         _notesController.text,
+        _myNotesController.text,
         _videoController.text,
         _photos.map((p) => p.id).join(','),
         _selectedCourseId ?? '',
@@ -502,12 +511,21 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         _imagePath ?? '',
         _selectedTagIds.join(','),
         _ingredients.map((i) => '${i.isHeader ? "H" : "I"}:${i.text}').join('|'),
+        _quickAddIngredientController.text.trim(),
         _steps.map((s) => '${s.isHeader ? "H:" : ""}${s.instruction}~${s.imagePath ?? ""}').join('|'),
         _nutrition?.toJson().toString() ?? '',
       ].join('');
 
   bool get _hasUnsavedChanges =>
       _initialCaptured && _editSnapshot() != _initialSnapshot;
+
+  void _syncDirty() {
+    if (!_initialCaptured) return;
+    final dirty = _hasUnsavedChanges;
+    if (_dirtyNotifier.value != dirty) {
+      _dirtyNotifier.value = dirty;
+    }
+  }
 
   /// Our published discard guard (see initState).
   DiscardGuard? _registeredGuard;
@@ -545,6 +563,20 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   @override
   void initState() {
     super.initState();
+    for (final c in [
+      _titleController,
+      _descriptionController,
+      _servingsController,
+      _prepTimeController,
+      _cookTimeController,
+      _sourceUrlController,
+      _notesController,
+      _myNotesController,
+      _videoController,
+      _quickAddIngredientController,
+    ]) {
+      c.addListener(_syncDirty);
+    }
     _loadRecipe();
     // Wherever the shell shows its navigation beside the editor (the desktop
     // sidebar and the tablet rail, chosen by window width, so iPads and
@@ -584,13 +616,22 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     _cookTimeController.dispose();
     _sourceUrlController.dispose();
     _notesController.dispose();
+    _myNotesController.dispose();
     _videoController.dispose();
+    _quickAddIngredientController.dispose();
+    _quickAddIngredientFocus.dispose();
+    _dirtyNotifier.dispose();
     _titleFocus.dispose();
     _videoFocus.dispose();
     for (final line in [..._ingredients, ..._removedLines]) {
       line.dispose();
     }
     super.dispose();
+  }
+
+  static String? _normalizeMyNotes(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   Future<void> _loadRecipe() async {
@@ -620,6 +661,8 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     _loadedRecipe = recipe;
     final extras = RecipeExtras.parse(recipe.extrasJson);
     _videoController.text = extras.videoUrl ?? '';
+    _initialMyNotes = _normalizeMyNotes(extras.myNotes);
+    _myNotesController.text = _initialMyNotes ?? '';
     _photos = extras.photos;
     _titleController.text = recipe.title;
     _descriptionController.text = recipe.description ?? '';
@@ -770,10 +813,31 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         if (await _confirmDiscardIfNeeded() && mounted) nav.pop(result);
       },
       child: LayoutBuilder(builder: (context, constraints) {
-        // Two-pane edit only when the editor genuinely has room. Decide by the
-        // pane's actual width (LayoutBuilder), not the whole window.
-        final wide = constraints.maxWidth >= 1000;
+        final windowWidth = MediaQuery.sizeOf(context).width;
+        final isDesktop = windowWidth >= 900 && constraints.maxWidth >= 900;
+        if (_wasDesktop && !isDesktop && _quickAddIngredientController.text.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _commitQuickAddIngredient();
+          });
+        }
+        _wasDesktop = isDesktop;
         final colors = context.appColors;
+
+        if (isDesktop) {
+          return _wrapSaveShortcut(
+            _buildDesktopScaffold(
+              context,
+              theme,
+              l10n,
+              colors,
+              windowWidth: windowWidth,
+              paneWidth: constraints.maxWidth,
+            ),
+          );
+        }
+
+        // Phone / tablet (< 900px): original tabbed editor layout untouched.
+        final wide = constraints.maxWidth >= 1000;
         final tabBar = TabBar(
           indicator: UnderlineTabIndicator(borderSide: BorderSide(color: colors.accent, width: 3)),
           indicatorSize: TabBarIndicatorSize.tab,
@@ -852,7 +916,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   static const double _tabStripGap = 8;
 
   /// Wraps [child] so Ctrl/Cmd+S saves without leaving the keyboard. Desktop /
-  /// web only — mobile has no hardware keyboard shortcut layer.
+  /// web only - mobile has no hardware keyboard shortcut layer.
   Widget _wrapSaveShortcut(Widget child) {
     if (isMobile) return child;
     final useMeta = defaultTargetPlatform == TargetPlatform.macOS;
@@ -860,142 +924,722 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       bindings: {
         SingleActivator(LogicalKeyboardKey.keyS, meta: useMeta, control: !useMeta):
             () {
-          if (!_isSaving) _saveRecipe();
+          final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+          if (!_isSaving && isCurrent) _saveRecipe();
         },
       },
       child: child,
     );
   }
 
+  Widget _buildDesktopScaffold(
+    BuildContext context,
+    ThemeData theme,
+    AppLocalizations l10n,
+    AppColors colors, {
+    required double windowWidth,
+    required double paneWidth,
+  }) {
+    final isWide = windowWidth >= 1800 && paneWidth >= 1400;
+    final isNarrowDesktop = paneWidth < 1180;
+    final rawDetailsWidth = isWide ? 460.0 : (isNarrowDesktop ? 350.0 : 410.0);
+    final detailsWidth = rawDetailsWidth.clamp(280.0, paneWidth * 0.42);
+    final canPop = Navigator.canPop(context);
+
+    return Scaffold(
+      backgroundColor: colors.desktopPage,
+      appBar: AppBar(
+        backgroundColor: colors.desktopPage,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: canPop ? 0 : Space.xl,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                _isEditing ? l10n.recipeEdit : l10n.recipeAdd,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Fraunces',
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: _dirtyNotifier,
+              builder: (context, dirty, _) {
+                if (!dirty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(left: Space.sm),
+                  child: Tooltip(
+                    message: l10n.unsavedChangesTitle,
+                    child: Semantics(
+                      label: l10n.unsavedChangesTitle,
+                      child: Container(
+                        key: const Key('recipe_edit_unsaved_dot'),
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: colors.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: _isSaving ? null : _saveRecipe,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+              textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              shape: const StadiumBorder(),
+            ),
+            child: _isSaving
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : Text(l10n.actionSave),
+          ),
+          SizedBox(key: _tabAnchor, width: Space.xl),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: colors.hairline),
+        ),
+      ),
+      body: Form(
+        key: _formKey,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              key: const Key('desktop_edit_details_column'),
+              width: detailsWidth,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.desktopWell,
+                  border: Border(right: BorderSide(color: colors.hairline)),
+                ),
+                child: FocusTraversalGroup(
+                  child: Scrollbar(
+                    controller: _detailsScroll,
+                    child: SingleChildScrollView(
+                      controller: _detailsScroll,
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.xl,
+                        Space.lg,
+                        Space.xl,
+                        Space.xxl,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _detailsFormChildren(
+                          theme,
+                          l10n,
+                          compactStats: detailsWidth < 400,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              key: const Key('desktop_edit_content_column'),
+              child: isWide
+                  ? _buildDesktopWideContent(theme, l10n, colors)
+                  : _buildDesktopLaptopContent(theme, l10n, colors),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopSectionHeader(
+    ThemeData theme,
+    AppColors colors, {
+    required String title,
+    required List<Widget> actions,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: Space.md,
+        runSpacing: Space.sm,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontFamily: 'Fraunces',
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+            ),
+          ),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.xs,
+            children: actions,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _desktopSectionPill({
+    required AppColors colors,
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 17),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        backgroundColor: colors.desktopWell,
+        foregroundColor: colors.textPrimary,
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+
+  Widget _buildDesktopQuickAddRow(AppLocalizations l10n, AppColors colors) {
+    return Container(
+      key: _quickAddKey,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.hairline)),
+      ),
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: Space.sm),
+            child: Icon(
+              Icons.add_rounded,
+              size: 18,
+              color: colors.textTertiary,
+            ),
+          ),
+          Expanded(
+            child: TextField(
+              key: const Key('desktop_ingredient_quick_add'),
+              controller: _quickAddIngredientController,
+              focusNode: _quickAddIngredientFocus,
+              minLines: 1,
+              maxLines: 4,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              onEditingComplete: () {},
+              onSubmitted: (_) => _commitQuickAddIngredient(keepFocus: true),
+              onChanged: _onQuickAddChanged,
+              textCapitalization: TextCapitalization.sentences,
+              style: TextStyle(fontSize: 16, height: 1.35, color: colors.textPrimary),
+              decoration: InputDecoration(
+                hintText: l10n.ingredientPlaceholder,
+                hintStyle: TextStyle(
+                  fontSize: 16,
+                  height: 1.35,
+                  color: colors.textTertiary,
+                  fontWeight: FontWeight.w400,
+                ),
+                filled: false,
+                isDense: true,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 15),
+              ),
+            ),
+          ),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _quickAddIngredientController,
+            builder: (context, value, _) {
+              if (value.text.trim().isEmpty) return const SizedBox.shrink();
+              return IconButton(
+                onPressed: () => _commitQuickAddIngredient(keepFocus: true),
+                tooltip: l10n.addBarIngredient,
+                icon: Icon(
+                  Icons.subdirectory_arrow_left_rounded,
+                  size: 19,
+                  color: colors.accentText,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Laptop desktop (900-1799px): Details on left, Ingredients + Instructions
+  /// in one calm scrollable reading column on right so Details and Ingredients
+  /// stay visible side by side.
+  Widget _buildDesktopLaptopContent(
+    ThemeData theme,
+    AppLocalizations l10n,
+    AppColors colors,
+  ) {
+    final stepsEditor = InstructionsEditor(
+      key: _stepsKey,
+      steps: _steps,
+      showAddButtons: false,
+      onStepsChanged: (steps) {
+        setState(() {
+          _steps.clear();
+          _steps.addAll(steps);
+        });
+        _syncDirty();
+      },
+    );
+
+    return FocusTraversalGroup(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final side = box.maxWidth > 780 + 56
+              ? (box.maxWidth - 780) / 2
+              : 28.0;
+          return Scrollbar(
+            controller: _ingredientsScroll,
+            child: CustomScrollView(
+              controller: _ingredientsScroll,
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.sm),
+                  sliver: SliverToBoxAdapter(
+                    child: KeyedSubtree(
+                      key: const Key('desktop_edit_ingredients_section'),
+                      child: _buildDesktopSectionHeader(
+                        theme,
+                        colors,
+                        title: l10n.ingredientsTitle,
+                        actions: [
+                          _desktopSectionPill(
+                            colors: colors,
+                            icon: Icons.add_rounded,
+                            label: l10n.addBarIngredient,
+                            onPressed: _addIngredient,
+                          ),
+                          _desktopSectionPill(
+                            colors: colors,
+                            icon: Icons.title_rounded,
+                            label: l10n.sectionLabel,
+                            onPressed: _addHeader,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: side),
+                  sliver: _ingredientList(),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, Space.xl),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildDesktopQuickAddRow(l10n, colors),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: side),
+                  sliver: SliverToBoxAdapter(
+                    child: Divider(height: 1, thickness: 1, color: colors.hairline),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, Space.xl, side, Space.md),
+                  sliver: SliverToBoxAdapter(
+                    child: KeyedSubtree(
+                      key: const Key('desktop_edit_instructions_section'),
+                      child: _buildDesktopSectionHeader(
+                        theme,
+                        colors,
+                        title: l10n.instructionsTitle,
+                        actions: [
+                          _desktopSectionPill(
+                            colors: colors,
+                            icon: Icons.add_rounded,
+                            label: l10n.addBarStep,
+                            onPressed: () => _stepsKey.currentState?.addStep(),
+                          ),
+                          _desktopSectionPill(
+                            colors: colors,
+                            icon: Icons.title_rounded,
+                            label: l10n.sectionLabel,
+                            onPressed: () => _stepsKey.currentState?.addSection(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, 72),
+                  sliver: SliverToBoxAdapter(child: stepsEditor),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Big desktop windows (>= 1800px): Ingredients and Instructions each get
+  /// their own independently scrollable column alongside Details.
+  Widget _buildDesktopWideContent(
+    ThemeData theme,
+    AppLocalizations l10n,
+    AppColors colors,
+  ) {
+    final stepsEditor = InstructionsEditor(
+      key: _stepsKey,
+      steps: _steps,
+      showAddButtons: false,
+      onStepsChanged: (steps) {
+        setState(() {
+          _steps.clear();
+          _steps.addAll(steps);
+        });
+        _syncDirty();
+      },
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          flex: 5,
+          child: FocusTraversalGroup(
+            child: KeyedSubtree(
+              key: const Key('desktop_edit_ingredients_section'),
+              child: Scrollbar(
+                controller: _ingredientsScroll,
+                child: CustomScrollView(
+                  controller: _ingredientsScroll,
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(28, Space.lg, 28, Space.sm),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildDesktopSectionHeader(
+                          theme,
+                          colors,
+                          title: l10n.ingredientsTitle,
+                          actions: [
+                            _desktopSectionPill(
+                              colors: colors,
+                              icon: Icons.add_rounded,
+                              label: l10n.addBarIngredient,
+                              onPressed: _addIngredient,
+                            ),
+                            _desktopSectionPill(
+                              colors: colors,
+                              icon: Icons.title_rounded,
+                              label: l10n.sectionLabel,
+                              onPressed: _addHeader,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      sliver: _ingredientList(),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(28, 0, 28, 72),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildDesktopQuickAddRow(l10n, colors),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        VerticalDivider(width: 1, thickness: 1, color: colors.hairline),
+        Expanded(
+          flex: 6,
+          child: FocusTraversalGroup(
+            child: KeyedSubtree(
+              key: const Key('desktop_edit_instructions_section'),
+              child: Scrollbar(
+                controller: _instructionsScroll,
+                child: SingleChildScrollView(
+                  controller: _instructionsScroll,
+                  padding: const EdgeInsets.fromLTRB(28, Space.lg, 28, 72),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildDesktopSectionHeader(
+                        theme,
+                        colors,
+                        title: l10n.instructionsTitle,
+                        actions: [
+                          _desktopSectionPill(
+                            colors: colors,
+                            icon: Icons.add_rounded,
+                            label: l10n.addBarStep,
+                            onPressed: () => _stepsKey.currentState?.addStep(),
+                          ),
+                          _desktopSectionPill(
+                            colors: colors,
+                            icon: Icons.title_rounded,
+                            label: l10n.sectionLabel,
+                            onPressed: () => _stepsKey.currentState?.addSection(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Space.md),
+                      stepsEditor,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _detailsFormChildren(
+    ThemeData theme,
+    AppLocalizations l10n, {
+    bool compactStats = false,
+  }) {
+    final prepField = LabeledField(
+      label: l10n.prepMin,
+      child: TextFormField(
+        controller: _prepTimeController,
+        keyboardType: TextInputType.number,
+      ),
+    );
+    final cookField = LabeledField(
+      label: l10n.cookMin,
+      child: TextFormField(
+        controller: _cookTimeController,
+        keyboardType: TextInputType.number,
+      ),
+    );
+    final servingsField = LabeledField(
+      label: l10n.recipeFieldServings,
+      child: TextFormField(
+        controller: _servingsController,
+        decoration: InputDecoration(hintText: l10n.hintServingsExample),
+      ),
+    );
+
+    return [
+      _PhotoPicker(
+        imagePath: _imagePath,
+        defaultAssetPath: _defaultAssetPath,
+        onImageSelected: (path) {
+          setState(() {
+            _imagePath = path;
+            if (path != null) _defaultAssetPath = null;
+          });
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: Space.lg),
+      RecipeExtraPhotosEditor(
+        photos: _photos,
+        onChanged: (photos) {
+          setState(() => _photos = photos);
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: 24),
+      LabeledField(
+        label: l10n.recipeFieldTitle,
+        child: TextFormField(
+          key: const Key('recipeTitleField'),
+          controller: _titleController,
+          focusNode: _titleFocus,
+          decoration: InputDecoration(
+            hintText: l10n.hintTitleExample,
+            errorText: _titleMissing ? l10n.recipeTitleMissing : null,
+          ),
+          textCapitalization: TextCapitalization.words,
+          onChanged: (_) {
+            if (_titleMissing) setState(() => _titleMissing = false);
+          },
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      LabeledField(
+        label: l10n.recipeFieldDescription,
+        child: TextFormField(
+          controller: _descriptionController,
+          decoration: InputDecoration(hintText: l10n.hintDescription),
+          minLines: 1,
+          maxLines: 4,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      if (compactStats) ...[
+        Row(
+          spacing: Space.md - 2,
+          children: [
+            Expanded(child: prepField),
+            Expanded(child: cookField),
+          ],
+        ),
+        const SizedBox(height: Space.md),
+        servingsField,
+      ] else
+        Row(
+          spacing: Space.md - 2,
+          children: [
+            Expanded(child: prepField),
+            Expanded(child: cookField),
+            Expanded(child: servingsField),
+          ],
+        ),
+      const SizedBox(height: Space.lg),
+      CoursePicker(
+        selectedCourseId: _selectedCourseId,
+        onChanged: (id) {
+          setState(() => _selectedCourseId = id);
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: Space.lg),
+      CategoryPicker(
+        selectedCategoryId: _selectedCategoryId,
+        onChanged: (id) {
+          setState(() => _selectedCategoryId = id);
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: Space.xl),
+      TagPicker(
+        recipeId: widget.recipeId ?? '',
+        initialTagIds: _selectedTagIds,
+        onTagsChanged: (tagIds) {
+          setState(() => _selectedTagIds = tagIds);
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: Space.xl),
+      _RatingSelector(
+        rating: _rating,
+        onChanged: (r) {
+          setState(() => _rating = r);
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: Space.xl),
+      LabeledField(
+        label: l10n.recipeFieldSource,
+        child: TextFormField(
+          controller: _sourceUrlController,
+          decoration: const InputDecoration(hintText: 'https://...', prefixIcon: Icon(Icons.link)),
+          keyboardType: TextInputType.url,
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      LabeledField(
+        label: l10n.videoLinkLabel,
+        child: TextFormField(
+          key: const Key('recipeVideoField'),
+          controller: _videoController,
+          focusNode: _videoFocus,
+          decoration: InputDecoration(
+            hintText: 'https://...',
+            prefixIcon: const Icon(Icons.play_circle_outline_rounded),
+            errorText: _videoInvalid ? l10n.videoLinkInvalid : null,
+          ),
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          onChanged: (_) {
+            if (_videoInvalid) setState(() => _videoInvalid = false);
+          },
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      LabeledField(
+        label: l10n.recipeFieldNotes,
+        child: TextFormField(
+          controller: _notesController,
+          decoration: InputDecoration(hintText: l10n.hintNotes),
+          maxLines: 5,
+          minLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      LabeledField(
+        label: l10n.myNotesTitle,
+        child: TextFormField(
+          key: const Key('recipeEditMyNotesField'),
+          controller: _myNotesController,
+          decoration: InputDecoration(
+            hintText: l10n.myNotesHint,
+            helperText: l10n.myNotesHelper,
+            helperMaxLines: 2,
+          ),
+          maxLines: 5,
+          minLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+      ),
+      const SizedBox(height: 32),
+      _SectionTitle(title: l10n.nutritionTitle),
+      const SizedBox(height: 12),
+      _NutritionSection(
+        nutrition: _nutrition,
+        isCalculating: _isCalculatingNutrition,
+        onCalculate: _calculateNutrition,
+        onClear: () {
+          setState(() => _nutrition = null);
+          _syncDirty();
+        },
+      ),
+      const SizedBox(height: 100),
+    ];
+  }
+
   Widget _detailsTabBody(ThemeData theme, AppLocalizations l10n) {
     return _ScrollToSwitchTab(
       controller: _detailsScroll,
       child: Form(
-      key: _formKey,
-      child: SingleChildScrollView(
-        controller: _detailsScroll,
-        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.lg),
-        child: Responsive.constrainWidth(
-          context,
-          maxWidth: 820,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _PhotoPicker(imagePath: _imagePath, defaultAssetPath: _defaultAssetPath, onImageSelected: (path) => setState(() { _imagePath = path; if (path != null) _defaultAssetPath = null; })),
-              const SizedBox(height: Space.lg),
-              RecipeExtraPhotosEditor(photos: _photos, onChanged: (photos) => setState(() => _photos = photos)),
-              const SizedBox(height: 24),
-              LabeledField(
-                label: l10n.recipeFieldTitle,
-                child: TextFormField(
-                  key: const Key('recipeTitleField'),
-                  controller: _titleController,
-                  focusNode: _titleFocus,
-                  decoration: InputDecoration(
-                    hintText: l10n.hintTitleExample,
-                    errorText: _titleMissing ? l10n.recipeTitleMissing : null,
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                  onChanged: (_) {
-                    if (_titleMissing) setState(() => _titleMissing = false);
-                  },
-                ),
-              ),
-              const SizedBox(height: Space.lg),
-              LabeledField(
-                label: l10n.recipeFieldDescription,
-                child: TextFormField(
-                  controller: _descriptionController,
-                  decoration: InputDecoration(hintText: l10n.hintDescription),
-                  minLines: 1,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-              ),
-              const SizedBox(height: Space.lg),
-              Row(
-                spacing: Space.md - 2,
-                children: [
-                  Expanded(
-                    child: LabeledField(
-                      label: l10n.prepMin,
-                      child: TextFormField(controller: _prepTimeController, keyboardType: TextInputType.number),
-                    ),
-                  ),
-                  Expanded(
-                    child: LabeledField(
-                      label: l10n.cookMin,
-                      child: TextFormField(controller: _cookTimeController, keyboardType: TextInputType.number),
-                    ),
-                  ),
-                  Expanded(
-                    child: LabeledField(
-                      label: l10n.recipeFieldServings,
-                      child: TextFormField(
-                        controller: _servingsController,
-                        decoration: InputDecoration(hintText: l10n.hintServingsExample),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.lg),
-              CoursePicker(selectedCourseId: _selectedCourseId, onChanged: (id) => setState(() => _selectedCourseId = id)),
-              const SizedBox(height: Space.lg),
-              CategoryPicker(selectedCategoryId: _selectedCategoryId, onChanged: (id) => setState(() => _selectedCategoryId = id)),
-              const SizedBox(height: Space.xl),
-              TagPicker(recipeId: widget.recipeId ?? '', initialTagIds: _selectedTagIds, onTagsChanged: (tagIds) => setState(() => _selectedTagIds = tagIds)),
-              const SizedBox(height: Space.xl),
-              _RatingSelector(rating: _rating, onChanged: (r) => setState(() => _rating = r)),
-              const SizedBox(height: Space.xl),
-              LabeledField(
-                label: l10n.recipeFieldSource,
-                child: TextFormField(
-                  controller: _sourceUrlController,
-                  decoration: const InputDecoration(hintText: 'https://...', prefixIcon: Icon(Icons.link)),
-                  keyboardType: TextInputType.url,
-                ),
-              ),
-              const SizedBox(height: Space.lg),
-              LabeledField(
-                label: l10n.videoLinkLabel,
-                child: TextFormField(
-                  key: const Key('recipeVideoField'),
-                  controller: _videoController,
-                  focusNode: _videoFocus,
-                  decoration: InputDecoration(
-                    hintText: 'https://...',
-                    prefixIcon: const Icon(Icons.play_circle_outline_rounded),
-                    errorText: _videoInvalid ? l10n.videoLinkInvalid : null,
-                  ),
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                  onChanged: (_) {
-                    if (_videoInvalid) setState(() => _videoInvalid = false);
-                  },
-                ),
-              ),
-              const SizedBox(height: Space.lg),
-              LabeledField(
-                label: l10n.recipeFieldNotes,
-                child: TextFormField(
-                  controller: _notesController,
-                  decoration: InputDecoration(hintText: l10n.hintNotes),
-                  maxLines: 5,
-                  minLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-              ),
-              const SizedBox(height: 32),
-              _SectionTitle(title: l10n.nutritionTitle),
-              const SizedBox(height: 12),
-              _NutritionSection(nutrition: _nutrition, isCalculating: _isCalculatingNutrition, onCalculate: _calculateNutrition, onClear: () => setState(() => _nutrition = null)),
-              const SizedBox(height: 100),
-            ],
+        key: _formKey,
+        child: SingleChildScrollView(
+          controller: _detailsScroll,
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.lg),
+          child: Responsive.constrainWidth(
+            context,
+            maxWidth: 820,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _detailsFormChildren(theme, l10n),
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -1040,10 +1684,13 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       key: _stepsKey,
       steps: _steps,
       showAddButtons: false,
-      onStepsChanged: (steps) => setState(() {
-        _steps.clear();
-        _steps.addAll(steps);
-      }),
+      onStepsChanged: (steps) {
+        setState(() {
+          _steps.clear();
+          _steps.addAll(steps);
+        });
+        _syncDirty();
+      },
     );
     return Column(
       children: [
@@ -1153,6 +1800,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     }
     final next = _newLine();
     setState(() => _ingredients.insert(at, next));
+    _syncDirty();
     next.focus.requestFocus();
   }
 
@@ -1160,6 +1808,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   void _lineChanged(_SimpleIngredient line, String text) {
     if (!text.contains(RegExp(r'[\r\n]'))) {
       setState(() {});
+      _syncDirty();
       return;
     }
     final lines = pastedIngredientLines(text);
@@ -1171,23 +1820,76 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
     // A line break alone is Enter, as some keyboards send it.
     if (lines.length < 2) {
       setState(() {});
+      _syncDirty();
       _submitLine(line);
       return;
     }
     final added = [for (final l in lines.skip(1)) _newLine(text: l)];
     setState(() => _ingredients.insertAll(_ingredients.indexOf(line) + 1, added));
+    _syncDirty();
     added.last.focus.requestFocus();
+  }
+
+  void _onQuickAddChanged(String text) {
+    if (text.contains(RegExp(r'[\r\n]'))) {
+      _commitQuickAddIngredient(keepFocus: true);
+    }
+  }
+
+  void _commitQuickAddIngredient({bool keepFocus = false}) {
+    final raw = _quickAddIngredientController.text;
+    final lines = pastedIngredientLines(raw);
+    if (lines.isEmpty) {
+      if (raw.isNotEmpty) {
+        _quickAddIngredientController.clear();
+        _syncDirty();
+      }
+      return;
+    }
+    final added = [for (final l in lines) _newLine(text: l)];
+    setState(() {
+      _ingredients.addAll(added);
+      _quickAddIngredientController.clear();
+    });
+    _syncDirty();
+    if (keepFocus) {
+      _quickAddIngredientFocus.requestFocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ctx = _quickAddKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: Motion.base,
+            curve: Motion.standard,
+            alignment: 0.85,
+          );
+        }
+      });
+    }
   }
 
   /// Adds an empty line at the end, brings it into view and starts typing.
   void _addLine({required bool isHeader}) {
     final line = _newLine(isHeader: isHeader);
     setState(() => _ingredients.add(line));
+    _syncDirty();
     // Asked of the line itself: a field only takes the cursor on its own
     // when no other one has it.
     line.focus.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_ingredientsScroll.hasClients) return;
+      if (!mounted) return;
+      final quickCtx = _quickAddKey.currentContext;
+      if (quickCtx != null) {
+        Scrollable.ensureVisible(
+          quickCtx,
+          duration: Motion.base,
+          curve: Motion.standard,
+          alignment: 0.85,
+        );
+        return;
+      }
+      if (!_ingredientsScroll.hasClients) return;
       _ingredientsScroll.animateTo(
         _ingredientsScroll.position.maxScrollExtent,
         duration: Motion.base,
@@ -1206,10 +1908,13 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         borderRadius: Radii.lgAll,
         child: child,
       ),
-      onReorder: (oldIndex, newIndex) => setState(() {
-        if (oldIndex < newIndex) newIndex -= 1;
-        _ingredients.insert(newIndex, _ingredients.removeAt(oldIndex));
-      }),
+      onReorder: (oldIndex, newIndex) {
+        setState(() {
+          if (oldIndex < newIndex) newIndex -= 1;
+          _ingredients.insert(newIndex, _ingredients.removeAt(oldIndex));
+        });
+        _syncDirty();
+      },
       itemBuilder: (context, index) {
         final line = _ingredients[index];
         return _IngredientLine(
@@ -1219,12 +1924,18 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           linkedRecipes: [for (final info in _ingredientLinksMap[line.id] ?? const []) info.recipe],
           onChanged: (text) => _lineChanged(line, text),
           onSubmitted: () => _submitLine(line),
-          onDelete: () => setState(() {
-            _ingredients.remove(line);
-            _removedLines.add(line);
-          }),
+          onDelete: () {
+            setState(() {
+              _ingredients.remove(line);
+              _removedLines.add(line);
+            });
+            _syncDirty();
+          },
           onLinkRecipe: _isEditing && !line.isHeader ? () => _showLinkRecipePicker(line.id, line.text) : null,
-          onToggleHeader: () => setState(() => line.isHeader = !line.isHeader),
+          onToggleHeader: () {
+            setState(() => line.isHeader = !line.isHeader);
+            _syncDirty();
+          },
         );
       },
     );
@@ -1232,6 +1943,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
   Future<void> _calculateNutrition() async {
     final l10n = AppLocalizations.of(context)!;
+    _commitQuickAddIngredient();
 
     final activeIngredients = _ingredients.where((i) => i.text.trim().isNotEmpty && !i.isHeader).toList();
 
@@ -1259,6 +1971,7 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
 
       if (result != null && mounted) {
         setState(() => _nutrition = result);
+        _syncDirty();
         AppSnackbar.info(context, l10n.nutritionCalculated);
       }
     } catch (e) {
@@ -1354,12 +2067,34 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
   /// Shows the details tab with the cursor in the field of [focus].
   void _goToDetail(FocusNode focus) {
     final anchor = _tabAnchor.currentContext;
-    if (anchor != null) DefaultTabController.maybeOf(anchor)?.animateTo(0);
+    final tabController = anchor != null ? DefaultTabController.maybeOf(anchor) : null;
+    if (tabController != null) {
+      tabController.animateTo(0);
+      focus.requestFocus();
+      return;
+    }
     focus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = focus.context;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: Motion.base,
+          curve: Motion.standard,
+          alignment: 0.2,
+        );
+      }
+    });
   }
+
+  bool _canWriteCookbook(String cookbookId) =>
+      !CollabService.instance.isCollabCookbook(cookbookId) ||
+      CollabService.instance.canEditCookbook(cookbookId);
 
   Future<void> _saveRecipe() async {
     final l10n = AppLocalizations.of(context)!;
+    _commitQuickAddIngredient();
     if (_titleController.text.trim().isEmpty) {
       setState(() => _titleMissing = true);
       AppSnackbar.info(context, l10n.recipeTitleMissing);
@@ -1387,6 +2122,18 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       return;
     }
 
+    // Fail fast before copying/uploading photos if shared cookbook access was
+    // revoked or downgraded to read-only while the editor was open.
+    final preCheckCookbooks = <String>{
+      if (_isEditing && _loadedRecipe != null) _loadedRecipe!.cookbookId,
+      if (widget.cookbookId != null) widget.cookbookId!,
+      if (!_isEditing) widget.cookbookId ?? 'starter',
+    };
+    if (preCheckCookbooks.any((cid) => !_canWriteCookbook(cid))) {
+      AppSnackbar.error(context, l10n.bookScanReadOnly);
+      return;
+    }
+
     setState(() => _isSaving = true);
 
     try {
@@ -1400,6 +2147,11 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
       final recipeId = _isEditing
           ? widget.recipeId!
           : 'recipe_${DateTime.now().millisecondsSinceEpoch}';
+
+      if (_isEditing && await recipeDao.getRecipeById(recipeId) == null) {
+        if (mounted) AppSnackbar.error(context, l10n.enhanceRecipeDeleted);
+        return;
+      }
 
       String? finalImagePath = _imagePath;
       // Whether the user actually changed the image this session. If not, we
@@ -1534,16 +2286,38 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         }
       }
 
+      final editedMyNotes = _normalizeMyNotes(_myNotesController.text);
+      final myNotesChanged = !_isEditing || editedMyNotes != _initialMyNotes;
+
       // The recipe and everything under it go in together or not at all.
+      var permissionDenied = false;
+      var recipeMissing = false;
       await recipeDao.transaction(() async {
         if (_isEditing) {
-          // The row's own extras, not the loaded ones: the cooking log or a
-          // photo's cloud copy may have been written meanwhile.
-          final extras = RecipeExtras.parse((await recipeDao.getRecipeById(recipeId))?.extrasJson);
+          final liveRow = await recipeDao.getRecipeById(recipeId);
+          if (liveRow == null) {
+            recipeMissing = true;
+            return;
+          }
+          final checkCookbooks = <String>{
+            liveRow.cookbookId,
+            if (_loadedRecipe != null) _loadedRecipe!.cookbookId,
+            if (widget.cookbookId != null) widget.cookbookId!,
+          };
+          if (checkCookbooks.any((cid) => !_canWriteCookbook(cid))) {
+            permissionDenied = true;
+            return;
+          }
+          // The row's own extras, not the loaded ones: the cooking log, a
+          // photo's cloud copy, or personal myNotes may have been written
+          // meanwhile. Only overwrite myNotes when the user actually changed
+          // the My notes field during this edit session.
+          final extras = RecipeExtras.parse(liveRow.extrasJson);
           final uploaded = {for (final p in extras.photos) (p.id, p.path): p.serverPath};
           final recipe = RecipesCompanion(
             extrasJson: drift.Value(extras.copyWith(
               videoUrl: () => videoUrl,
+              myNotes: myNotesChanged ? () => editedMyNotes : null,
               photos: [
                 for (final p in photos)
                   RecipePhoto(id: p.id, path: p.path, serverPath: uploaded[(p.id, p.path)] ?? p.serverPath),
@@ -1573,9 +2347,14 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
           await recipeDao.deleteIngredientsForRecipe(recipeId);
           await recipeDao.deleteStepsForRecipe(recipeId);
         } else {
+          final targetCookbookId = widget.cookbookId ?? 'starter';
+          if (!_canWriteCookbook(targetCookbookId)) {
+            permissionDenied = true;
+            return;
+          }
           await recipeDao.insertRecipe(RecipesCompanion.insert(
             id: recipeId,
-            cookbookId: widget.cookbookId ?? 'starter',
+            cookbookId: targetCookbookId,
             title: _titleController.text.trim(),
             description: drift.Value(_descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim()),
             servings: drift.Value(_servingsController.text.trim().isEmpty ? null : _servingsController.text.trim()),
@@ -1589,7 +2368,13 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
             rating: drift.Value(_rating),
             notes: drift.Value(_notesController.text.trim().isEmpty ? null : _notesController.text.trim()),
             nutritionJson: drift.Value(nutritionJson),
-            extrasJson: drift.Value(RecipeExtras(videoUrl: videoUrl, photos: photos).encode()),
+            extrasJson: drift.Value(
+              RecipeExtras(
+                videoUrl: videoUrl,
+                photos: photos,
+                myNotes: editedMyNotes,
+              ).encode(),
+            ),
             lastViewedAt: drift.Value(DateTime.now()),
           ));
         }
@@ -1601,6 +2386,17 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> with Single
         }
         await tagsDao.setTagsForRecipe(recipeId, _selectedTagIds);
       });
+      if (recipeMissing) {
+        if (mounted) AppSnackbar.error(context, l10n.enhanceRecipeDeleted);
+        return;
+      }
+      if (permissionDenied) {
+        if (mounted) AppSnackbar.error(context, l10n.bookScanReadOnly);
+        return;
+      }
+      if (myNotesChanged) {
+        ref.read(myNotesRevisionProvider.notifier).state++;
+      }
 
       // If this recipe lives in a shared cookbook I can edit, flag it so the
       // next sync pushes the change to the owner + other members, then kick a
@@ -2628,15 +3424,18 @@ class _PhotoPicker extends StatelessWidget {
       onTap: () => _showImageOptions(context),
       focusRadius: Radii.cardAll,
       builder: (context, _) => Container(
-        height: 200, width: double.infinity,
+        height: showImage ? 200 : null,
+        constraints: showImage ? null : const BoxConstraints(minHeight: 200),
+        width: double.infinity,
+        padding: showImage ? null : const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.lg),
         decoration: BoxDecoration(color: context.appColors.fill, borderRadius: Radii.cardAll, image: decorationImage),
         child: !showImage
-            ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            ? Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(width: 64, height: 64, decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.1), shape: BoxShape.circle), child: Icon(Icons.add_photo_alternate_outlined, size: 32, color: theme.accentText)),
           const SizedBox(height: 12),
-          Text(l10n.addPhoto, style: theme.textTheme.titleMedium?.copyWith(color: theme.accentText)),
+          Text(l10n.addPhoto, textAlign: TextAlign.center, style: theme.textTheme.titleMedium?.copyWith(color: theme.accentText)),
           const SizedBox(height: 4),
-          Text(l10n.tapToSelectPhoto, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+          Text(l10n.tapToSelectPhoto, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
         ])
             : Stack(children: [
           if (hasImage && ImageService.isServerPath(imagePath!))
@@ -2665,11 +3464,15 @@ class _PhotoPicker extends StatelessWidget {
           ),
           PositionedDirectional(
             start: Space.md,
+            end: Space.md,
             bottom: Space.md,
-            child: QuietPill(
-              icon: Icons.photo_camera_outlined,
-              label: l10n.editChangePhoto,
-              onPressed: () => _showImageOptions(context),
+            child: Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: QuietPill(
+                icon: Icons.photo_camera_outlined,
+                label: l10n.editChangePhoto,
+                onPressed: () => _showImageOptions(context),
+              ),
             ),
           ),
         ]),

@@ -11939,4 +11939,171 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paywallFeatureAi => '用内置 AI 导入和修正食谱';
+
+  @override
+  String get shoppingWhatItIsFor => '用于哪些食谱';
+
+  @override
+  String get shoppingPointAtRecipe => '将指针移到食谱上即可查看对应食材。';
+
+  @override
+  String get shoppingChangePlan => '修改计划';
+
+  @override
+  String get shoppingInTheBasket => '已放入购物篮';
+
+  @override
+  String get shoppingNotInPlan => '未列入计划';
+
+  @override
+  String get shoppingAsideEmpty => '从食谱添加的食材会显示在这里。';
+
+  @override
+  String get versionAtHome => '家常';
+
+  @override
+  String get versionChef => '主厨';
+
+  @override
+  String get versionGroupLabel => '版本';
+
+  @override
+  String get versionAddAnother => '添加另一个版本';
+
+  @override
+  String get versionUnpair => '取消版本关联';
+
+  @override
+  String get versionUnpaired => '已取消版本关联';
+
+  @override
+  String get versionPaired => '已关联版本';
+
+  @override
+  String get versionThisRecipeIs => '这道食谱是';
+
+  @override
+  String versionForTheOther(String role) {
+    return '创建$role版';
+  }
+
+  @override
+  String get versionStartFromCopy => '从副本开始';
+
+  @override
+  String get versionStartFromCopySubtitle => '打开已填好内容的编辑器。';
+
+  @override
+  String get versionPickExisting => '选择已有食谱';
+
+  @override
+  String get versionPickExistingSubtitle => '关联应用中已有的版本。';
+
+  @override
+  String versionPickTitle(String role) {
+    return '选择$role版';
+  }
+
+  @override
+  String get versionPickEmpty => '没有其他可关联的食谱。';
+
+  @override
+  String versionDeleteOtherStays(String current, String other) {
+    return '这是$current版。$other版会保留。';
+  }
+
+  @override
+  String get versionPartnerUnavailable => '另一个版本已不可用。';
+
+  @override
+  String get myNotesTitle => '我的笔记';
+
+  @override
+  String get myNotesHelper => '仅为你私人保存，食谱集更新不会覆盖。';
+
+  @override
+  String get myNotesHint => '记下你的调整、替换食材或提醒...';
+
+  @override
+  String get myNotesAdd => '添加个人笔记';
+
+  @override
+  String get myNotesSaved => '已保存个人笔记';
+
+  @override
+  String get myNotesCleared => '已清除个人笔记';
+
+  @override
+  String get myNotesClear => '清除笔记';
+
+  @override
+  String get plannerByMeal => '按餐次';
+
+  @override
+  String get plannerByTime => '按时间';
+
+  @override
+  String get plannerFindRecipe => '查找食谱';
+
+  @override
+  String plannerWeekSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本周共 $count 餐。拖动可移动，右键查看更多。',
+      zero: '本周暂无安排。将食谱拖到日期上，或点击添加。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerAddToDayMeal => '添加到某天';
+
+  @override
+  String get plannerOpenRecipe => '打开食谱';
+
+  @override
+  String get plannerChangeServings => '修改份数';
+
+  @override
+  String plannerMoveToMeal(String mealType) {
+    return '移至$mealType';
+  }
+
+  @override
+  String get homeYourWeek => '本周安排';
+
+  @override
+  String get homeOpenPlanner => '打开计划';
+
+  @override
+  String get homeIdeasForOpenDays => '空闲日灵感';
+
+  @override
+  String get homeDragToDayHint => '拖动到某一天';
+
+  @override
+  String get homeNothingPlannedToday => '今天还没有安排餐食。';
+
+  @override
+  String homeMealTonightSummary(String mealType, String recipe) {
+    return '今天$mealType：$recipe。';
+  }
+
+  @override
+  String get weekDockHide => '隐藏';
+
+  @override
+  String weekDockHideTooltip(String shortcut) {
+    return '隐藏本周 ($shortcut)';
+  }
+
+  @override
+  String get weekDockShow => '显示本周';
+
+  @override
+  String get weekDockNothingYet => '暂无安排';
+
+  @override
+  String get splitterResizeLabel => '调整面板宽度';
 }

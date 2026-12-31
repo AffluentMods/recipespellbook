@@ -40,6 +40,64 @@ class AppTheme {
     return _build(appTheme, Brightness.dark, customPalette: customPalette);
   }
 
+  /// Adapt a built [ThemeData] for the Kitchen Table desktop inset content
+  /// page: lighter page surface (`desktopPage`), soft well cards
+  /// (`desktopWell`), and raised inputs/menus (`desktopRaised`). Phone and
+  /// tablet layouts never call this and keep their base surfaces untouched.
+  static ThemeData forDesktopPage(ThemeData base) {
+    final c = base.roles;
+    final page = c.desktopPage;
+    final well = c.desktopWell;
+    final raised = c.desktopRaised;
+    final desktopRoles = c.copyWith(
+      surface: page,
+      card: well,
+      surfaceRaised: well,
+      surfaceHigh: raised,
+    );
+    final scheme = base.colorScheme.copyWith(
+      surface: page,
+      surfaceContainerLowest: page,
+      surfaceContainerLow: Color.lerp(page, well, 0.5)!,
+      surfaceContainer: well,
+      surfaceContainerHigh: well,
+      surfaceContainerHighest: c.fill,
+      onSurfaceVariant: desktopRoles.textSecondary,
+      outline: desktopRoles.textTertiary,
+    );
+    return base.copyWith(
+      scaffoldBackgroundColor: page,
+      colorScheme: scheme,
+      extensions: [desktopRoles],
+      appBarTheme: base.appBarTheme.copyWith(backgroundColor: page),
+      cardTheme: base.cardTheme.copyWith(color: well),
+      dialogTheme: base.dialogTheme.copyWith(backgroundColor: raised),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(backgroundColor: raised),
+      popupMenuTheme: base.popupMenuTheme.copyWith(color: raised),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        fillColor: raised,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: desktopRoles.outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: desktopRoles.outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: desktopRoles.focusBorder, width: 2),
+        ),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: raised,
+        ),
+      ),
+    );
+  }
+
   static bool _keyboardFocus(Set<WidgetState> states) =>
       states.contains(WidgetState.focused) &&
       FocusManager.instance.highlightMode == FocusHighlightMode.traditional;

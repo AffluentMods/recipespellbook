@@ -12418,8 +12418,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trashNotEmptied => 'Корзина не очищена, потому что вы покинули страницу во время синхронизации.';
 
   @override
-  String get trashAccountChanged =>
-      'Корзина не очищена, потому что во время синхронизации сменился аккаунт.';
+  String get trashAccountChanged => 'Корзина не очищена, потому что во время синхронизации сменился аккаунт.';
 
   @override
   String get resetSaving => 'Сначала сохраняем всё в облаке...';
@@ -12534,8 +12533,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get safetyCopyAddedNotTrashed => 'Ваши рецепты вернулись, но добавленное с тех пор не удалось переместить в корзину.';
 
   @override
-  String get safetyCopyAddedChanged =>
-      'За это время список добавленного изменился. Пока ничего не сделано.';
+  String get safetyCopyAddedChanged => 'За это время список добавленного изменился. Пока ничего не сделано.';
 
   @override
   String get accountSwitchOtherTitle => 'Чьи это данные?';
@@ -12875,4 +12873,172 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallFeatureAi => 'Импорт и исправление рецептов встроенным ИИ';
+
+  @override
+  String get shoppingWhatItIsFor => 'Для каких рецептов';
+
+  @override
+  String get shoppingPointAtRecipe => 'Наведите на рецепт, чтобы увидеть его продукты.';
+
+  @override
+  String get shoppingChangePlan => 'Изменить план';
+
+  @override
+  String get shoppingInTheBasket => 'В корзине';
+
+  @override
+  String get shoppingNotInPlan => 'Не в плане';
+
+  @override
+  String get shoppingAsideEmpty => 'Продукты, добавленные из рецептов, появятся здесь.';
+
+  @override
+  String get versionAtHome => 'Дома';
+
+  @override
+  String get versionChef => 'Шеф';
+
+  @override
+  String get versionGroupLabel => 'Версия';
+
+  @override
+  String get versionAddAnother => 'Добавить другую версию';
+
+  @override
+  String get versionUnpair => 'Разъединить версии';
+
+  @override
+  String get versionUnpaired => 'Версии разъединены';
+
+  @override
+  String get versionPaired => 'Версии связаны';
+
+  @override
+  String get versionThisRecipeIs => 'Этот рецепт';
+
+  @override
+  String versionForTheOther(String role) {
+    return 'Для версии «$role»';
+  }
+
+  @override
+  String get versionStartFromCopy => 'Начать с копии';
+
+  @override
+  String get versionStartFromCopySubtitle => 'Откроет редактор с уже заполненными полями.';
+
+  @override
+  String get versionPickExisting => 'Выбрать готовый рецепт';
+
+  @override
+  String get versionPickExistingSubtitle => 'Для версии, которая уже есть в приложении.';
+
+  @override
+  String versionPickTitle(String role) {
+    return 'Выберите версию «$role»';
+  }
+
+  @override
+  String get versionPickEmpty => 'Нет других рецептов для связи.';
+
+  @override
+  String versionDeleteOtherStays(String current, String other) {
+    return 'Это версия «$current». Версия «$other» останется.';
+  }
+
+  @override
+  String get versionPartnerUnavailable => 'Другая версия больше недоступна.';
+
+  @override
+  String get myNotesTitle => 'Мои заметки';
+
+  @override
+  String get myNotesHelper => 'Хранятся лично для вас. Обновления книги их сохраняют.';
+
+  @override
+  String get myNotesHint => 'Запишите свои поправки, замены или напоминания...';
+
+  @override
+  String get myNotesAdd => 'Добавить личную заметку';
+
+  @override
+  String get myNotesSaved => 'Личная заметка сохранена';
+
+  @override
+  String get myNotesCleared => 'Личная заметка очищена';
+
+  @override
+  String get myNotesClear => 'Очистить заметку';
+
+  @override
+  String get plannerByMeal => 'По приемам';
+
+  @override
+  String get plannerByTime => 'По времени';
+
+  @override
+  String get plannerFindRecipe => 'Найти рецепт';
+
+  @override
+  String plannerWeekSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Блюд на этой неделе: $count. Перетащите для переноса, ПКМ для действий.',
+      one: '1 блюдо на этой неделе. Перетащите для переноса, ПКМ для действий.',
+      zero: 'На этой неделе нет блюд. Перетащите рецепт на день или нажмите Добавить.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerAddToDayMeal => 'Добавить на день';
+
+  @override
+  String get plannerOpenRecipe => 'Открыть рецепт';
+
+  @override
+  String get plannerChangeServings => 'Изменить порции';
+
+  @override
+  String plannerMoveToMeal(String mealType) {
+    return 'Перенести в $mealType';
+  }
+
+  @override
+  String get homeYourWeek => 'Ваша неделя';
+
+  @override
+  String get homeOpenPlanner => 'Открыть планер';
+
+  @override
+  String get homeIdeasForOpenDays => 'Идеи для свободных дней';
+
+  @override
+  String get homeDragToDayHint => 'Перетащите на день';
+
+  @override
+  String get homeNothingPlannedToday => 'На сегодня пока ничего не запланировано.';
+
+  @override
+  String homeMealTonightSummary(String mealType, String recipe) {
+    return '$mealType сегодня: $recipe.';
+  }
+
+  @override
+  String get weekDockHide => 'Скрыть';
+
+  @override
+  String weekDockHideTooltip(String shortcut) {
+    return 'Скрыть неделю ($shortcut)';
+  }
+
+  @override
+  String get weekDockShow => 'Показать неделю';
+
+  @override
+  String get weekDockNothingYet => 'Пока пусто';
+
+  @override
+  String get splitterResizeLabel => 'Изменить ширину панели';
 }

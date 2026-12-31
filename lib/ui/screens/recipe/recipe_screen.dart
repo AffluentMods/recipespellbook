@@ -16,12 +16,16 @@ import '../../../data/localized_units.dart';
 import '../../../data/nutrition_data.dart';
 import '../../../utils/duration_format.dart' show formatDurationMinutes;
 import '../../../utils/ingredient_utils.dart' show scaleInstructionText;
-import '../../../utils/planned_servings.dart' show plannedServingsScale;
+import '../../../utils/planned_servings.dart'
+    show plannedServingsScale, recipeServingsCount;
 import '../../../utils/servings_label.dart';
 import '../../../utils/unit_conversion.dart';
 import '../../../utils/video_link.dart';
 import '../../../models/recipe_extras.dart';
+import '../../../models/recipe_pair.dart';
+import '../../../providers/recipe_pairs_provider.dart';
 import '../../../services/cooking_log_service.dart' show cookingLogRevisionProvider;
+import '../../../services/my_notes_service.dart' show myNotesRevisionProvider;
 import '../../../utils/responsive_utils.dart';
 import '../../../database/database.dart';
 import '../../../providers/cookbook_provider.dart';
@@ -64,10 +68,34 @@ import '../community/community_publish_screen.dart';
 import 'recipe_enhance_screen.dart';
 import '../../widgets/sheet_chrome.dart';
 import '../../../theme/calm_page_transitions.dart';
+import '../../../utils/step_ingredient_matcher.dart';
+import '../../widgets/my_notes_card.dart';
 import '../../widgets/tap_area.dart';
+import '../../widgets/version_switch.dart';
+import 'pair_versions_sheet.dart';
+
+part 'recipe_desktop.dart';
 
 
 // ============ MAIN SCREEN ============
+
+class _PreloadedRecipeBundle {
+  final Recipe recipe;
+  final List<Ingredient> ingredients;
+  final List<Step> steps;
+  final NutritionData? nutrition;
+  final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
+  final int? preservedPeople;
+
+  const _PreloadedRecipeBundle({
+    required this.recipe,
+    required this.ingredients,
+    required this.steps,
+    required this.nutrition,
+    required this.ingredientLinksMap,
+    this.preservedPeople,
+  });
+}
 
 class RecipeScreen extends ConsumerStatefulWidget {
   final String recipeId;
@@ -75,6 +103,10 @@ class RecipeScreen extends ConsumerStatefulWidget {
   final bool isDetailPane;
   /// Called when the user closes the detail pane (X button in master-detail mode).
   final VoidCallback? onClose;
+  /// Called in detail-pane mode when switching to another recipe (for example
+  /// via the At home | Chef version switch) so the parent list updates its
+  /// selected row, highlight, and keyboard target.
+  final ValueChanged<String>? onSelectRecipe;
   /// Opened from a planned meal: the number of people it is planned for. The
   /// servings scaler starts there; the stored recipe is not changed.
   final int? plannedServings;
@@ -88,6 +120,7 @@ class RecipeScreen extends ConsumerStatefulWidget {
     required this.recipeId,
     this.isDetailPane = false,
     this.onClose,
+    this.onSelectRecipe,
     this.plannedServings,
     this.startCooking = false,
   });
@@ -97,16 +130,28 @@ class RecipeScreen extends ConsumerStatefulWidget {
 }
 
 class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerProviderStateMixin {
+  /// Short-lived handoff cache so swapping between paired versions via
+  /// `context.replace` or `onSelectRecipe` renders the partner on frame 1
+  /// without flashing a loading spinner.
+  static final Map<String, _PreloadedRecipeBundle> _pendingSwaps = {};
+
   Recipe? _recipe;
   List<Ingredient> _ingredients = [];
   List<Step> _steps = [];
   NutritionData? _nutrition;
   Map<String, List<RecipeLinkInfo>> _ingredientLinksMap = {};
   bool _isLoading = true;
+  bool _isSwapping = false;
+  PairRole? _swappingToRole;
+  int _swapGen = 0;
   double _scaleFactor = 1.0;
+  bool _servingsTouched = false;
   bool _plannedScaleApplied = false;
   late bool _cookOnLoad = widget.startCooking;
   UnitConversion _unitConversion = UnitConversion.none;
+
+  bool get _actionsEnabled =>
+      !_isSwapping && _recipe != null && _recipe!.id == widget.recipeId;
 
   // On-demand recipe translation state
   String? _detectedLanguage;
@@ -157,8 +202,157 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     // Apply measurement system preference as default conversion (unless auto-convert is off)
     _unitConversion = _defaultConversionFor(ref.read(settingsProvider));
 
-    _loadRecipe();
+    final preloaded = _pendingSwaps.remove(widget.recipeId);
+    if (preloaded != null) {
+      _applyPreloadedBundle(preloaded);
+    } else {
+      _loadRecipe();
+    }
     _viewTimer.start(widget.recipeId);
+  }
+
+  void _applyPreloadedBundle(_PreloadedRecipeBundle bundle) {
+    _recipe = bundle.recipe;
+    _ingredients = bundle.ingredients;
+    _steps = bundle.steps;
+    _nutrition = bundle.nutrition;
+    _ingredientLinksMap = bundle.ingredientLinksMap;
+    _isLoading = false;
+    _isSwapping = false;
+    _swappingToRole = null;
+    _translation = null;
+    _showTranslated = false;
+    _isTranslating = false;
+    _userChoseOriginal = false;
+    _lastAutoTranslateTarget = null;
+    _plannedScaleApplied = true;
+
+    final targetPeople = bundle.preservedPeople ?? widget.plannedServings;
+    if (targetPeople != null && targetPeople > 0) {
+      final scale = plannedServingsScale(targetPeople, bundle.recipe.servings);
+      _scaleFactor =
+          scale != 1.0 ? double.parse(scale.toStringAsFixed(4)) : 1.0;
+      _servingsTouched = true;
+    } else {
+      _scaleFactor = 1.0;
+      _servingsTouched = false;
+    }
+
+    _detectedLanguage = RecipeTranslationService.detectRecipeLanguage(
+      title: bundle.recipe.title,
+      description: bundle.recipe.description,
+      ingredients: bundle.ingredients,
+      steps: bundle.steps,
+      notes: bundle.recipe.notes,
+    );
+  }
+
+  int? _preservedPeopleForSwap() {
+    if (!_servingsTouched && widget.plannedServings == null) return null;
+    final base = recipeServingsCount(_recipe?.servings);
+    if (base != null && base > 0) {
+      final people = (base * _scaleFactor).round();
+      return people > 0 ? people : 1;
+    }
+    return widget.plannedServings;
+  }
+
+  Future<_PreloadedRecipeBundle?> _fetchRecipeBundle(
+    String id, {
+    int? preservedPeople,
+  }) async {
+    final dao = ref.read(recipeDaoProvider);
+    final recipe = await dao.getRecipeById(id);
+    if (recipe == null || recipe.deletedAt != null) return null;
+
+    final ingredients = await dao.getIngredientsForRecipe(id);
+    final steps = await dao.getStepsForRecipe(id);
+    final ingredientLinksMap = await dao.getIngredientLinksMap(id);
+
+    NutritionData? nutrition;
+    if (recipe.nutritionJson != null && recipe.nutritionJson!.isNotEmpty) {
+      try {
+        final json = jsonDecode(recipe.nutritionJson!) as Map<String, dynamic>;
+        nutrition = NutritionData.fromJson(json);
+      } catch (e) {
+        debugPrint('Failed to parse nutrition JSON: $e');
+      }
+    }
+
+    return _PreloadedRecipeBundle(
+      recipe: recipe,
+      ingredients: ingredients,
+      steps: steps,
+      nutrition: nutrition,
+      ingredientLinksMap: ingredientLinksMap,
+      preservedPeople: preservedPeople,
+    );
+  }
+
+  Future<void> _switchToVersion(String partnerId, PairRole targetRole) async {
+    if (_isSwapping || _recipe == null || partnerId == _recipe!.id) return;
+    final myGen = ++_swapGen;
+    final fromRecipeId = _recipe!.id;
+    final preservedPeople = _preservedPeopleForSwap();
+
+    setState(() {
+      _isSwapping = true;
+      _swappingToRole = targetRole;
+    });
+
+    _PreloadedRecipeBundle? bundle;
+    try {
+      bundle = await _fetchRecipeBundle(
+        partnerId,
+        preservedPeople: preservedPeople,
+      );
+    } catch (e) {
+      debugPrint('[RecipeScreen] Failed to load paired version $partnerId: $e');
+      bundle = null;
+    }
+
+    if (!mounted || myGen != _swapGen || widget.recipeId != fromRecipeId) {
+      return;
+    }
+
+    if (bundle == null) {
+      final l10n = AppLocalizations.of(context)!;
+      setState(() {
+        _isSwapping = false;
+        _swappingToRole = null;
+      });
+      ref.invalidate(recipePairsProvider);
+      AppSnackbar.info(context, l10n.versionPartnerUnavailable);
+      return;
+    }
+
+    if (widget.isDetailPane && widget.onSelectRecipe != null) {
+      _pendingSwaps[partnerId] = bundle;
+      widget.onSelectRecipe!(partnerId);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || myGen != _swapGen) return;
+        if (_isSwapping && widget.recipeId != partnerId) {
+          _pendingSwaps.remove(partnerId);
+          setState(() {
+            _isSwapping = false;
+            _swappingToRole = null;
+          });
+        }
+      });
+      return;
+    }
+
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      _pendingSwaps[partnerId] = bundle;
+      final url = preservedPeople != null
+          ? '/recipe/$partnerId?servings=$preservedPeople'
+          : '/recipe/$partnerId';
+      router.replace(url);
+      return;
+    }
+
+    setState(() => _applyPreloadedBundle(bundle!));
   }
 
   UnitConversion _defaultConversionFor(AppSettings settings) {
@@ -192,7 +386,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   void didUpdateWidget(covariant RecipeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.recipeId != widget.recipeId) {
+      _swapGen++;
+      final preloaded = _pendingSwaps.remove(widget.recipeId);
+      if (preloaded != null) {
+        _applyPreloadedBundle(preloaded);
+        _viewTimer.start(widget.recipeId);
+        return;
+      }
       _isLoading = true;
+      _isSwapping = false;
+      _swappingToRole = null;
+      _scaleFactor = 1.0;
+      _servingsTouched = false;
+      _plannedScaleApplied = false;
       _translation = null;
       _showTranslated = false;
       _isTranslating = false;
@@ -251,6 +457,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         _plannedScaleApplied = true;
         final planned = widget.plannedServings;
         if (planned != null) {
+          _servingsTouched = true;
           final scale = plannedServingsScale(planned, recipe.servings);
           if (scale != 1.0) _scaleFactor = double.parse(scale.toStringAsFixed(4));
         }
@@ -490,53 +697,71 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   }
 
   Future<void> _navigateToEdit() async {
-    await context.push('/recipe/${widget.recipeId}/edit');
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
+    await context.push('/recipe/${recipe.id}/edit');
     if (mounted) {
       _loadRecipe();
     }
   }
 
   void _openScaleSheet() {
-    if (_recipe == null) return;
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
     Responsive.showAdaptiveSheet(
       context,
       builder: (ctx) => _ScaleSheet(
         initialScale: _scaleFactor,
-        servings: _recipe!.servings,
-        onScaleChanged: (scale) => setState(() => _scaleFactor = scale),
+        servings: recipe.servings,
+        onScaleChanged: (scale) => setState(() {
+          _scaleFactor = scale;
+          _servingsTouched = true;
+        }),
       ),
     );
   }
 
   void _showAddToMealPlanSheet() {
-    showAddToMealPlanSheet(context, ref, widget.recipeId, _recipe?.title ?? '',
-        courseId: _recipe?.courseId, recipeServings: _recipe?.servings);
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
+    showAddToMealPlanSheet(context, ref, recipe.id, recipe.title,
+        courseId: recipe.courseId, recipeServings: recipe.servings);
   }
 
   void _showAddToShoppingSheet() {
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
     launchShoppingListGenerator(
       context,
       ref,
-      recipeId: widget.recipeId,
-      recipeName: _recipe?.title ?? '',
+      recipeId: recipe.id,
+      recipeName: recipe.title,
       scale: _scaleFactor,
     );
   }
 
   void _showShareSheet() {
-    showRecipeShareSheet(context, ref, _recipe!);
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
+    showRecipeShareSheet(context, ref, recipe);
   }
 
   Future<void> _toggleFavorite() async {
-    if (_recipe == null) return;
-    await ref.read(recipeDaoProvider).toggleFavorite(_recipe!.id, !_recipe!.isFavorite);
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
+    await ref.read(recipeDaoProvider).toggleFavorite(recipe.id, !recipe.isFavorite);
     await _loadRecipe();
   }
 
-  Future<void> _showNutritionCalculation() async {
-    if (_recipe == null || _ingredients.isEmpty) return;
+  bool _canEditRecipe(Recipe recipe) =>
+      !CollabService.instance.isCollabCookbook(recipe.cookbookId) ||
+      CollabService.instance.canEditCookbook(recipe.cookbookId);
 
-    // Filter out header rows — they are display-only dividers, not real ingredients
+  Future<void> _showNutritionCalculation() async {
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null || _ingredients.isEmpty || !_canEditRecipe(recipe)) return;
+
+    // Filter out header rows - they are display-only dividers, not real ingredients
     final realIngredients = _ingredients
         .where((i) => i.notes != '__header__')
         .toList();
@@ -545,20 +770,21 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     final result = await NutritionCalculationSheet.show(
       context: context,
       ingredients: realIngredients,
-      servings: _recipe!.servings ?? '1',
+      servings: recipe.servings ?? '1',
       existingNutrition: _nutrition,
-      recipeId: widget.recipeId,
+      recipeId: recipe.id,
     );
 
     if (result != null && mounted) {
+      if (!_canEditRecipe(recipe)) return;
       // Save nutrition directly to database
       final nutritionJson = jsonEncode(result.toJson());
-      final id = widget.recipeId;
+      final id = recipe.id;
       final dao = ref.read(recipeDaoProvider);
       await dao.updateRecipeFields(id, RecipesCompanion(
         nutritionJson: drift.Value(nutritionJson),
       ));
-      if (mounted && id == widget.recipeId) setState(() => _nutrition = result);
+      if (mounted && _recipe?.id == id) setState(() => _nutrition = result);
     }
   }
 
@@ -570,7 +796,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       .toList();
 
   Future<void> _printRecipe() async {
-    if (_recipe == null) return;
+    if (!_actionsEnabled || _recipe == null) return;
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.read(settingsProvider);
     await RecipePrintService.printRecipe(
@@ -605,6 +831,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     ref.watch(collabRevisionProvider);
     // Cooked, or the cooking log was edited.
     ref.listen(cookingLogRevisionProvider, (_, _) => _loadRecipe());
+    // Personal notes saved or cleared.
+    ref.listen(myNotesRevisionProvider, (_, _) => _loadRecipe());
 
     if (_isLoading || _recipe == null) {
       return Scaffold(
@@ -614,12 +842,93 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
     }
 
     // Phone / tablet: cooking and servings stay within thumb reach.
+    final desktopFullPage =
+        Responsive.isDesktopLayout(context) && !widget.isDetailPane;
     final touchBar = !Responsive.isDesktopLayout(context) && !widget.isDetailPane;
+
+    if (desktopFullPage) {
+      final appLang = _effectiveAppLanguage(context);
+      _maybeAutoTranslate(appLang);
+      final languageMismatch =
+          _detectedLanguage != null && _detectedLanguage != appLang;
+      final readOnlyShared =
+          CollabService.instance.isCollabCookbook(_recipe!.cookbookId) &&
+              !CollabService.instance.canEditCookbook(_recipe!.cookbookId);
+      final loadedId = _recipe!.id;
+      final pair = ref.watch(recipePairsProvider).valueOrNull?[loadedId];
+      final appBar = _RecipeAppBar(
+        recipe: _displayRecipe,
+        ref: ref,
+        pair: pair,
+        actionsEnabled: _actionsEnabled,
+        onEdit: _navigateToEdit,
+        onReload: _loadRecipe,
+        onPrint: _printRecipe,
+        onShare: _showShareSheet,
+        onTranslate: _showTranslateLanguageSheet,
+        onCook: _cook,
+        isDetailPane: false,
+        plain: true,
+      );
+      return Scaffold(
+        backgroundColor: context.appColors.desktopPage,
+        body: _DesktopRecipeView(
+          recipe: _recipe!,
+          displayRecipe: _displayRecipe,
+          ingredients: _ingredients,
+          displayIngredients: _displayIngredients,
+          originalIngredientNames: _originalIngredientNames,
+          displaySteps: _displaySteps,
+          nutrition: _nutrition,
+          ingredientLinksMap: _ingredientLinksMap,
+          scaleFactor: _scaleFactor,
+          unitConversion: _unitConversion,
+          ingredientNamesForScaling: _ingredientNamesForScaling,
+          actionsEnabled: _actionsEnabled,
+          pair: pair,
+          swappingToRole: _swappingToRole,
+          appLanguageCode: appLang,
+          languageMismatch: languageMismatch,
+          isTranslating: _isTranslating,
+          activeTranslation: _showTranslated ? _translation : null,
+          readOnlyShared: readOnlyShared,
+          defaultUnitSummary: _defaultUnitSummary(ref.watch(settingsProvider)),
+          moreMenu: appBar.buildMoreMenuButton(context),
+          onEdit: _navigateToEdit,
+          onPrint: _printRecipe,
+          onShare: _showShareSheet,
+          onCook: _cook,
+          onCooked: () => addCookEntry(context, ref, loadedId),
+          onAddToMealPlan: _showAddToMealPlanSheet,
+          onAddToShopping: _showAddToShoppingSheet,
+          onToggleFavorite: _toggleFavorite,
+          onTimeTap: _cookFromStep,
+          onScaleChanged: (s) => setState(() {
+            _scaleFactor = s;
+            _servingsTouched = true;
+          }),
+          onOpenScaleSheet: _openScaleSheet,
+          onConversionChanged: (mode) => setState(() => _unitConversion = mode),
+          onOpenUnitSettings: _openUnitSettings,
+          onSwitchVersion: _switchToVersion,
+          onTranslateToAppLanguage: () => _translateTo(appLang),
+          onChooseLanguage: _showTranslateLanguageSheet,
+          onShowOriginal: _showOriginal,
+          onSaveTranslation: _confirmSaveTranslation,
+          onRestoredOriginal: () {
+            _userChoseOriginal = true;
+            _loadRecipe();
+          },
+          onReload: _loadRecipe,
+          onEmptyNutritionTap: readOnlyShared ? null : _showNutritionCalculation,
+        ),
+      );
+    }
 
     return Scaffold(
       bottomNavigationBar: touchBar
           ? _CookBar(
-              onCook: _cook,
+              onCook: _actionsEnabled ? _cook : null,
             )
           : null,
       // Decide by the ACTUAL width this screen is given, not the whole window:
@@ -651,12 +960,28 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         CollabService.instance.isCollabCookbook(_recipe!.cookbookId) &&
             !CollabService.instance.canEditCookbook(_recipe!.cookbookId);
     final extras = RecipeExtras.parse(_recipe!.extrasJson);
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[_recipe!.id];
     final video = videoLinkOf(extras.videoUrl);
     final hasSource = _recipe!.sourceUrl?.trim().isNotEmpty ?? false;
+    final loadedId = _recipe!.id;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (pair != null) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: VersionSwitch(
+              role: _swappingToRole ?? pair.role,
+              enabled: _actionsEnabled,
+              onChanged: (nextRole) {
+                if (nextRole == pair.role) return;
+                _switchToVersion(pair.partnerId, nextRole);
+              },
+            ),
+          ),
+          const SizedBox(height: Space.md),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -677,18 +1002,21 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                 ),
               ),
             ),
-            _FavoriteButton(isFavorite: _recipe!.isFavorite, onToggle: _toggleFavorite),
+            _FavoriteButton(
+              isFavorite: _recipe!.isFavorite,
+              onToggle: _actionsEnabled ? _toggleFavorite : null,
+            ),
             if (desktop)
               IconButton(
                 icon: const Icon(Icons.ios_share_rounded),
                 tooltip: l10n.actionShare,
                 color: theme.colorScheme.onSurfaceVariant,
-                onPressed: _showShareSheet,
+                onPressed: _actionsEnabled ? _showShareSheet : null,
               ),
           ],
         ),
         _RecipeMetaLine(recipe: _recipe!),
-        RecipeTagsDisplay(recipeId: widget.recipeId, padding: const EdgeInsets.only(top: Space.md)),
+        RecipeTagsDisplay(recipeId: loadedId, padding: const EdgeInsets.only(top: Space.md)),
         if (display.description != null && display.description!.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
@@ -710,17 +1038,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
               ],
             ),
           ),
-        CookedLine(recipeId: widget.recipeId, entries: extras.cookLog),
+        CookedLine(recipeId: loadedId, entries: extras.cookLog),
         const SizedBox(height: 16),
         _RecipeActions(
           // A phone has it in the bar at the foot of the page.
-          onCook: desktop || widget.isDetailPane
-              ? _cook
+          onCook: (desktop || widget.isDetailPane)
+              ? (_actionsEnabled ? _cook : null)
               : null,
-          onCooked: () => addCookEntry(context, ref, widget.recipeId),
-          onAddToMealPlan: _showAddToMealPlanSheet,
-          onAddToShopping: _showAddToShoppingSheet,
-          onShare: desktop ? null : _showShareSheet,
+          showCookPill: desktop || widget.isDetailPane,
+          onCooked: _actionsEnabled ? () => addCookEntry(context, ref, loadedId) : null,
+          onAddToMealPlan: _actionsEnabled ? _showAddToMealPlanSheet : null,
+          onAddToShopping: _actionsEnabled ? _showAddToShoppingSheet : null,
+          onShare: desktop ? null : (_actionsEnabled ? _showShareSheet : null),
+          showShare: !desktop,
         ),
         // Only when there is something to say: the recipe is in another
         // language, or it is showing a translation. Otherwise it is in the menu.
@@ -749,8 +1079,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
         ),
         const SizedBox(height: 12),
         AllergyBanner(
-          key: ValueKey('allergy-${widget.recipeId}'),
-          recipeId: widget.recipeId,
+          key: ValueKey('allergy-$loadedId'),
+          recipeId: loadedId,
           lines: [for (final i in _ingredients) (name: i.name, notes: i.notes)],
         ),
       ],
@@ -761,7 +1091,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   Widget _amountsBar() => _AmountsBar(
         servings: _recipe!.servings,
         scale: _scaleFactor,
-        onScaleChanged: (s) => setState(() => _scaleFactor = s),
+        onScaleChanged: (s) => setState(() {
+          _scaleFactor = s;
+          _servingsTouched = true;
+        }),
         onOpenScaleSheet: _openScaleSheet,
         unitConversion: _unitConversion,
         onConversionChanged: (mode) => setState(() => _unitConversion = mode),
@@ -770,15 +1103,19 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       );
 
   /// Cook it the way it is shown: scaled, in these units and this language.
-  void _cook({String? startAtStepId, int? startTimerSeconds}) => launchCookingMode(
-        context,
-        widget.recipeId,
-        scaleFactor: _scaleFactor,
-        conversion: _unitConversion,
-        translatedRecipe: _showTranslated ? _translation : null,
-        startAtStepId: startAtStepId,
-        startTimerSeconds: startTimerSeconds,
-      );
+  void _cook({String? startAtStepId, int? startTimerSeconds}) {
+    final recipe = _recipe;
+    if (!_actionsEnabled || recipe == null) return;
+    launchCookingMode(
+      context,
+      recipe.id,
+      scaleFactor: _scaleFactor,
+      conversion: _unitConversion,
+      translatedRecipe: _showTranslated ? _translation : null,
+      startAtStepId: startAtStepId,
+      startTimerSeconds: startTimerSeconds,
+    );
+  }
 
   /// A time named in a step was tapped: cook from that step, timer running.
   void _cookFromStep(Step step, int seconds) =>
@@ -807,16 +1144,23 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
             chartStyle: ref.watch(settingsProvider).nutritionChartStyle,
             palette: ref.watch(settingsProvider).nutritionPalette,
             enabledNutrients: ref.watch(settingsProvider).enabledNutrients,
-            onEmptyTap: _showNutritionCalculation,
+            onEmptyTap: (_canEditRecipe(_recipe!) && _actionsEnabled)
+                ? _showNutritionCalculation
+                : null,
           ),
         ],
       ),
     );
+    final loadedId = _recipe!.id;
+    final extras = RecipeExtras.parse(_recipe!.extrasJson);
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[loadedId];
     return CustomScrollView(
       slivers: [
         _RecipeAppBar(
           recipe: _displayRecipe,
           ref: ref,
+          pair: pair,
+          actionsEnabled: _actionsEnabled,
           onEdit: _navigateToEdit,
           onReload: _loadRecipe,
           onPrint: _printRecipe,
@@ -854,10 +1198,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                         _IngredientsTab(
                           ingredients: _displayIngredients,
                           originalIngredientNames: _originalIngredientNames,
-                          recipeId: widget.recipeId,
+                          recipeId: loadedId,
                           scaleFactor: _scaleFactor,
                           l10n: l10n,
-                          onAddToShopping: _showAddToShoppingSheet,
+                          onAddToShopping: _actionsEnabled ? _showAddToShoppingSheet : null,
                           unitConversion: _unitConversion,
                           ingredientLinksMap: _ingredientLinksMap,
                           header: _amountsBar(),
@@ -879,8 +1223,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                           constraints: const BoxConstraints(maxWidth: 720),
                           child: _InstructionsTab(
                             steps: _displaySteps,
-                            recipeId: widget.recipeId,
+                            recipeId: loadedId,
                             notes: _displayRecipe.notes,
+                            myNotes: extras.myNotes,
+                            myNotesEnabled: _actionsEnabled,
+                            onMyNotesSaved: _loadRecipe,
                             l10n: l10n,
                             scaleFactor: _scaleFactor,
                             ingredientNames: _ingredientNamesForScaling,
@@ -903,11 +1250,16 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
   Widget _buildTabbedLayout(ThemeData theme, AppLocalizations l10n) {
     final desktop = Responsive.isDesktopLayout(context);
     final c = context.appColors;
+    final loadedId = _recipe!.id;
+    final extras = RecipeExtras.parse(_recipe!.extrasJson);
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[loadedId];
     return NestedScrollView(
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         _RecipeAppBar(
           recipe: _displayRecipe,
           ref: ref,
+          pair: pair,
+          actionsEnabled: _actionsEnabled,
           onEdit: _navigateToEdit,
           onReload: _loadRecipe,
           onPrint: _printRecipe,
@@ -954,10 +1306,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
           _IngredientsTab(
             ingredients: _displayIngredients,
             originalIngredientNames: _originalIngredientNames,
-            recipeId: widget.recipeId,
+            recipeId: loadedId,
             scaleFactor: _scaleFactor,
             l10n: l10n,
-            onAddToShopping: _showAddToShoppingSheet,
+            onAddToShopping: _actionsEnabled ? _showAddToShoppingSheet : null,
             unitConversion: _unitConversion,
             ingredientLinksMap: _ingredientLinksMap,
             header: _amountsBar(),
@@ -975,14 +1327,27 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
                     chartStyle: ref.watch(settingsProvider).nutritionChartStyle,
                     palette: ref.watch(settingsProvider).nutritionPalette,
                     enabledNutrients: ref.watch(settingsProvider).enabledNutrients,
-                    onEmptyTap: _showNutritionCalculation,
+                    onEmptyTap: (_canEditRecipe(_recipe!) && _actionsEnabled)
+                        ? _showNutritionCalculation
+                        : null,
                   ),
                 ],
               ),
             ),
           ),
           // Instructions tab
-          _InstructionsTab(steps: _displaySteps, recipeId: widget.recipeId, notes: _displayRecipe.notes, l10n: l10n, scaleFactor: _scaleFactor, ingredientNames: _ingredientNamesForScaling, onTimeTap: _cookFromStep),
+          _InstructionsTab(
+            steps: _displaySteps,
+            recipeId: loadedId,
+            notes: _displayRecipe.notes,
+            myNotes: extras.myNotes,
+            myNotesEnabled: _actionsEnabled,
+            onMyNotesSaved: _loadRecipe,
+            l10n: l10n,
+            scaleFactor: _scaleFactor,
+            ingredientNames: _ingredientNamesForScaling,
+            onTimeTap: _cookFromStep,
+          ),
         ],
       ),
     );
@@ -1027,29 +1392,33 @@ class _RecipeMetaLine extends StatelessWidget {
 /// Plan it, buy for it, share it: a row of equal buttons on a phone, quiet
 /// pills beside "Start cooking" where there is room.
 class _RecipeActions extends StatelessWidget {
-  final VoidCallback onAddToMealPlan;
-  final VoidCallback onAddToShopping;
+  final VoidCallback? onAddToMealPlan;
+  final VoidCallback? onAddToShopping;
 
-  /// Null where the title row already has a share button.
+  /// Null when disabled or when [showShare] is false.
   final VoidCallback? onShare;
+  final bool showShare;
 
-  /// Null where the page has its own "Start cooking" bar.
+  /// Null when disabled or when [showCookPill] is false.
   final VoidCallback? onCook;
-  final VoidCallback onCooked;
+  final bool showCookPill;
+  final VoidCallback? onCooked;
 
   const _RecipeActions({
     required this.onCooked,
     required this.onAddToMealPlan,
     required this.onAddToShopping,
     required this.onShare,
+    this.showShare = true,
     this.onCook,
+    this.showCookPill = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
-    Widget pill(IconData icon, String label, VoidCallback onTap) => FilledButton.icon(
+    Widget pill(IconData icon, String label, VoidCallback? onTap) => FilledButton.icon(
           onPressed: onTap,
           style: FilledButton.styleFrom(
             backgroundColor: c.fill,
@@ -1063,21 +1432,21 @@ class _RecipeActions extends StatelessWidget {
           icon: Icon(icon, size: 18),
           label: Text(label),
         );
-    final actions = <(IconData, String, VoidCallback)>[
+    final actions = <(IconData, String, VoidCallback?)>[
       (Icons.calendar_today_outlined, l10n.mealPlanButton, onAddToMealPlan),
       (Icons.shopping_basket_outlined, l10n.groceriesButton, onAddToShopping),
       (Icons.restaurant_rounded, l10n.communityICookedThis, onCooked),
-      if (onShare != null) (Icons.ios_share_rounded, l10n.actionShare, onShare!),
+      if (showShare) (Icons.ios_share_rounded, l10n.actionShare, onShare),
     ];
 
     // Large text needs the width of a pill; four across would break words.
-    final tiles = onCook == null && MediaQuery.textScalerOf(context).scale(12) <= 15;
+    final tiles = !showCookPill && MediaQuery.textScalerOf(context).scale(12) <= 15;
     if (!tiles) {
       return Wrap(
         spacing: Space.sm,
         runSpacing: Space.sm,
         children: [
-          if (onCook != null) HeaderPill(label: l10n.startCooking, onPressed: onCook),
+          if (showCookPill) HeaderPill(label: l10n.startCooking, onPressed: onCook),
           for (final (icon, label, onTap) in actions) pill(icon, label, onTap),
         ],
       );
@@ -1103,36 +1472,42 @@ class _RecipeActions extends StatelessWidget {
 class _ActionTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   const _ActionTile({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    final enabled = onTap != null;
     return Semantics(
       button: true,
-      child: Material(
-        color: c.fill,
-        borderRadius: Radii.lgAll,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: 10),
-              child: Column(
-                children: [
-                  Icon(icon, size: 21, color: c.textPrimary),
-                  const SizedBox(height: 5),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: c.textPrimary),
-                  ),
-                ],
+      enabled: enabled,
+      child: AnimatedOpacity(
+        opacity: enabled ? 1.0 : 0.45,
+        duration: Motion.fast,
+        child: Material(
+          color: c.fill,
+          borderRadius: Radii.lgAll,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: 10),
+                child: Column(
+                  children: [
+                    Icon(icon, size: 21, color: c.textPrimary),
+                    const SizedBox(height: 5),
+                    Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: c.textPrimary),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1214,12 +1589,16 @@ class _AmountsBar extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.sm),
-      child: Row(
-        children: [
-          // The stepper takes what the unit switch leaves, so the words
-          // under the number are not cut off in a narrow column.
-          Expanded(
-            child: Row(
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Space.xs,
+          runSpacing: Space.xs,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 round(Icons.remove_rounded, l10n.servingsFewer, canDecrease ? () => step(-1) : null),
                 Flexible(
@@ -1247,6 +1626,7 @@ class _AmountsBar extends StatelessWidget {
                           Text(
                             l10n.recipeFieldServings,
                             maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12, height: 1.2, color: c.textTertiary),
                           ),
                         ],
@@ -1257,21 +1637,35 @@ class _AmountsBar extends StatelessWidget {
                 round(Icons.add_rounded, l10n.servingsMore, () => step(1)),
               ],
             ),
-          ),
-          TextButton.icon(
-            onPressed: () => _showConvertDialog(context),
-            style: unitConversion == UnitConversion.none
-                ? null
-                : TextButton.styleFrom(backgroundColor: c.selectedFill),
-            icon: const Icon(Icons.swap_horiz_rounded, size: 20),
-            label: Text(l10n.convertUnitsButton),
-          ),
-        ],
+            TextButton.icon(
+              onPressed: () => _showConvertDialog(context),
+              style: unitConversion == UnitConversion.none
+                  ? null
+                  : TextButton.styleFrom(backgroundColor: c.selectedFill),
+              icon: const Icon(Icons.swap_horiz_rounded, size: 20),
+              label: Text(l10n.convertUnitsButton),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  void _showConvertDialog(BuildContext context) {
+  void _showConvertDialog(BuildContext context) => showConvertSheet(
+        context,
+        unitConversion: unitConversion,
+        onConversionChanged: onConversionChanged,
+        defaultUnitSummary: defaultUnitSummary,
+        onOpenUnitSettings: onOpenUnitSettings,
+      );
+
+  static void showConvertSheet(
+    BuildContext context, {
+    required UnitConversion unitConversion,
+    required ValueChanged<UnitConversion> onConversionChanged,
+    required String defaultUnitSummary,
+    required VoidCallback onOpenUnitSettings,
+  }) {
     final theme = Theme.of(context);
     final units = LocalizedUnits.of(context);
     Responsive.showAdaptiveSheet(
@@ -1562,7 +1956,7 @@ class _ScaleChip extends StatelessWidget {
 // ============ LARGE ADD TO SHOPPING BUTTON ============
 
 class _LargeAddToShoppingButton extends StatelessWidget {
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _LargeAddToShoppingButton({required this.onTap});
 
@@ -1574,7 +1968,10 @@ class _LargeAddToShoppingButton extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onTap,
         icon: const Icon(Icons.shopping_basket_outlined, size: 20),
-        label: Text(AppLocalizations.of(context)!.recipeAddToShoppingList),
+        label: Text(
+          AppLocalizations.of(context)!.recipeAddToShoppingList,
+          textAlign: TextAlign.center,
+        ),
         style: FilledButton.styleFrom(
           backgroundColor: c.fill,
           foregroundColor: c.textPrimary,
@@ -1653,6 +2050,10 @@ class _CollapsibleIngredientList extends ConsumerWidget {
   final double scaleFactor;
   final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
+  final Set<String> highlightedIds;
+  final double? fontSize;
+  final void Function(String ingredientId, bool hovered)? onIngredientHover;
+  final void Function(String ingredientId, bool focused)? onIngredientFocus;
 
   const _CollapsibleIngredientList({
     required this.ingredients,
@@ -1661,6 +2062,10 @@ class _CollapsibleIngredientList extends ConsumerWidget {
     required this.scaleFactor,
     this.unitConversion = UnitConversion.none,
     this.ingredientLinksMap = const {},
+    this.highlightedIds = const {},
+    this.fontSize,
+    this.onIngredientHover,
+    this.onIngredientFocus,
   });
 
   @override
@@ -1697,13 +2102,17 @@ class _CollapsibleIngredientList extends ConsumerWidget {
             scaleFactor: scaleFactor,
             unitConversion: unitConversion,
             ingredientLinksMap: ingredientLinksMap,
+            highlightedIds: highlightedIds,
+            fontSize: fontSize,
+            onIngredientHover: onIngredientHover,
+            onIngredientFocus: onIngredientFocus,
           ),
       ],
     );
   }
 }
 
-/// One boxed ingredient section — a titled, collapsible card (or an untitled
+/// One boxed ingredient section - a titled, collapsible card (or an untitled
 /// card for ingredients that precede the first header).
 class _IngredientSectionBox extends ConsumerWidget {
   final Ingredient? header;
@@ -1713,6 +2122,10 @@ class _IngredientSectionBox extends ConsumerWidget {
   final double scaleFactor;
   final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
+  final Set<String> highlightedIds;
+  final double? fontSize;
+  final void Function(String ingredientId, bool hovered)? onIngredientHover;
+  final void Function(String ingredientId, bool focused)? onIngredientFocus;
 
   const _IngredientSectionBox({
     required this.header,
@@ -1722,6 +2135,10 @@ class _IngredientSectionBox extends ConsumerWidget {
     required this.scaleFactor,
     required this.unitConversion,
     required this.ingredientLinksMap,
+    this.highlightedIds = const {},
+    this.fontSize,
+    this.onIngredientHover,
+    this.onIngredientFocus,
   });
 
   @override
@@ -1730,8 +2147,7 @@ class _IngredientSectionBox extends ConsumerWidget {
         ref.watch(_collapsedSectionsProvider)[recipeId] ?? const <String>{};
     final collapsed = header != null && collapsedSet.contains(header!.id);
 
-    // Section is "done" when every ingredient under it is checked off — the
-    // header then strikes through (and auto-collapses via the row's toggle).
+    // Section is "done" when every ingredient under it is checked off.
     final checkedSet =
         ref.watch(_checkedItemsProvider)[recipeId] ?? const <String>{};
     final itemIds = [for (final i in items) i.id];
@@ -1756,6 +2172,10 @@ class _IngredientSectionBox extends ConsumerWidget {
             sectionItemIds: itemIds,
             headerId: header?.id,
             linkedRecipes: (ingredientLinksMap[ing.id] ?? []).map((info) => info.recipe).toList(),
+            highlighted: highlightedIds.contains(ing.id),
+            fontSize: fontSize,
+            onHoverChanged: onIngredientHover == null ? null : (h) => onIngredientHover!(ing.id, h),
+            onFocusChanged: onIngredientFocus == null ? null : (f) => onIngredientFocus!(ing.id, f),
           ),
       ],
     );
@@ -1770,7 +2190,7 @@ class _IngredientsTab extends ConsumerWidget {
   final String recipeId;
   final double scaleFactor;
   final AppLocalizations l10n;
-  final VoidCallback onAddToShopping;
+  final VoidCallback? onAddToShopping;
   final UnitConversion unitConversion;
   final Map<String, List<RecipeLinkInfo>> ingredientLinksMap;
   /// Above the list: servings and units.
@@ -1847,6 +2267,9 @@ class _InstructionsTab extends StatelessWidget {
   final List<Step> steps;
   final String recipeId;
   final String? notes;
+  final String? myNotes;
+  final bool myNotesEnabled;
+  final VoidCallback? onMyNotesSaved;
   final AppLocalizations l10n;
   final double scaleFactor;
   final List<String> ingredientNames;
@@ -1858,6 +2281,9 @@ class _InstructionsTab extends StatelessWidget {
     required this.steps,
     required this.recipeId,
     this.notes,
+    this.myNotes,
+    this.myNotesEnabled = true,
+    this.onMyNotesSaved,
     required this.l10n,
     this.scaleFactor = 1.0,
     this.ingredientNames = const [],
@@ -1868,14 +2294,6 @@ class _InstructionsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hasNotes = notes != null && notes!.isNotEmpty;
-    // Only show the empty state when there's genuinely nothing — otherwise a
-    // recipe that has notes but no steps would hide its notes here.
-    if (steps.isEmpty && !hasNotes) {
-      final empty = Text(l10n.instructionsEmpty, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline));
-      return sliverless
-          ? Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: empty)
-          : Center(child: empty);
-    }
 
     // Group steps into sections at `__header__` markers (mirrors ingredients).
     // Steps before the first header — or a recipe with no headers — render as a
@@ -1931,13 +2349,29 @@ class _InstructionsTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ...children,
+          if (steps.isEmpty && !hasNotes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                l10n.instructionsEmpty,
+                style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline),
+              ),
+            )
+          else
+            ...children,
           if (hasNotes) ...[
             if (steps.isNotEmpty) const SizedBox(height: 24),
             _SectionHeader(title: l10n.recipeFieldNotes),
             const SizedBox(height: 12),
             Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: context.appColors.card, borderRadius: Radii.cardAll), child: Text(notes!, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.5))),
           ],
+          if (steps.isNotEmpty || hasNotes) const SizedBox(height: 20),
+          MyNotesCard(
+            recipeId: recipeId,
+            initialNotes: myNotes,
+            enabled: myNotesEnabled,
+            onSaved: onMyNotesSaved,
+          ),
           const SizedBox(height: 32),
         ],
       ),
@@ -1972,6 +2406,10 @@ class _InstructionSectionBox extends ConsumerWidget {
   final double scaleFactor;
   final List<String> ingredientNames;
   final void Function(Step step, int seconds)? onTimeTap;
+  final Set<String> highlightedStepIds;
+  final double? bodyFontSize;
+  final void Function(String stepId, bool hovered)? onStepHover;
+  final void Function(String stepId, bool focused)? onStepFocus;
 
   const _InstructionSectionBox({
     this.onTimeTap,
@@ -1980,6 +2418,10 @@ class _InstructionSectionBox extends ConsumerWidget {
     required this.recipeId,
     required this.scaleFactor,
     required this.ingredientNames,
+    this.highlightedStepIds = const {},
+    this.bodyFontSize,
+    this.onStepHover,
+    this.onStepFocus,
   });
 
   @override
@@ -2003,6 +2445,10 @@ class _InstructionSectionBox extends ConsumerWidget {
             scaleFactor: scaleFactor,
             ingredientNames: ingredientNames,
             onTimeTap: onTimeTap,
+            highlighted: highlightedStepIds.contains(steps[i].id),
+            bodyFontSize: bodyFontSize,
+            onHoverChanged: onStepHover == null ? null : (h) => onStepHover!(steps[i].id, h),
+            onFocusChanged: onStepFocus == null ? null : (f) => onStepFocus!(steps[i].id, f),
           ),
       ],
     );
@@ -2014,6 +2460,8 @@ class _InstructionSectionBox extends ConsumerWidget {
 class _RecipeAppBar extends StatelessWidget {
   final Recipe recipe;
   final WidgetRef ref;
+  final ResolvedRecipePair? pair;
+  final bool actionsEnabled;
   final VoidCallback onEdit;
   final VoidCallback onReload;
   final VoidCallback? onPrint;
@@ -2030,6 +2478,8 @@ class _RecipeAppBar extends StatelessWidget {
   const _RecipeAppBar({
     required this.recipe,
     required this.ref,
+    this.pair,
+    this.actionsEnabled = true,
     required this.onEdit,
     required this.onReload,
     this.onPrint,
@@ -2124,12 +2574,17 @@ class _RecipeAppBar extends StatelessWidget {
           Container(
             margin: const EdgeInsets.all(4),
             decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.3), shape: BoxShape.circle),
-            child: IconButton(icon: const Icon(Icons.edit, color: Colors.white), onPressed: onEdit, tooltip: l10n.actionEdit),
+            child: IconButton(
+              icon: const Icon(Icons.edit, color: Colors.white),
+              onPressed: actionsEnabled ? onEdit : null,
+              tooltip: l10n.actionEdit,
+            ),
           ),
         Container(
           margin: const EdgeInsets.only(right: 8),
           decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.3), shape: BoxShape.circle),
           child: PopupMenuButton<String>(
+            enabled: actionsEnabled,
             icon: const Icon(Icons.more_vert, color: Colors.white),
             onSelected: (value) => _handleMenuAction(context, value),
             itemBuilder: (context) => _menuItems(context, l10n, readOnlyShared),
@@ -2204,9 +2659,10 @@ class _RecipeAppBar extends StatelessWidget {
             IconButton(
               icon: Icon(Icons.edit_outlined, color: c.textSecondary),
               tooltip: l10n.actionEdit,
-              onPressed: onEdit,
+              onPressed: actionsEnabled ? onEdit : null,
             ),
           PopupMenuButton<String>(
+            enabled: actionsEnabled,
             tooltip: l10n.moreLabel,
             icon: Icon(Icons.more_horiz_rounded, color: c.textSecondary),
             onSelected: (value) => _handleMenuAction(context, value),
@@ -2215,6 +2671,21 @@ class _RecipeAppBar extends StatelessWidget {
           const SizedBox(width: Space.md),
         ],
       ),
+    );
+  }
+
+  /// Overflow menu button reused by the desktop full-page layout so all menu
+  /// actions (edit, pair, move, copy, delete, publish) stay in one place.
+  Widget buildMoreMenuButton(BuildContext context, {Color? iconColor}) {
+    final l10n = AppLocalizations.of(context)!;
+    final readOnlyShared = CollabService.instance.isCollabCookbook(recipe.cookbookId) &&
+        !CollabService.instance.canEditCookbook(recipe.cookbookId);
+    return PopupMenuButton<String>(
+      enabled: actionsEnabled,
+      tooltip: l10n.moreLabel,
+      icon: Icon(Icons.more_horiz_rounded, color: iconColor ?? context.appColors.textSecondary),
+      onSelected: (value) => _handleMenuAction(context, value),
+      itemBuilder: (context) => _menuItems(context, l10n, readOnlyShared),
     );
   }
 
@@ -2229,6 +2700,10 @@ class _RecipeAppBar extends StatelessWidget {
               PopupMenuItem(value: 'pin', child: Row(children: [Icon(recipe.isPinned ? Icons.push_pin : Icons.push_pin_outlined), const SizedBox(width: 12), Flexible(child: Text(recipe.isPinned ? l10n.recipeUnpin : l10n.recipePin))])),
               if (!readOnlyShared)
                 PopupMenuItem(value: 'duplicate', child: Row(children: [const Icon(Icons.copy), const SizedBox(width: 12), Flexible(child: Text(l10n.recipeDuplicate))])),
+              if (!readOnlyShared && pair == null)
+                PopupMenuItem(value: 'pair', child: Row(children: [const Icon(Icons.compare_arrows_rounded), const SizedBox(width: 12), Flexible(child: Text(l10n.versionAddAnother))])),
+              if (!readOnlyShared && pair != null)
+                PopupMenuItem(value: 'unpair', child: Row(children: [const Icon(Icons.link_off_rounded), const SizedBox(width: 12), Flexible(child: Text(l10n.versionUnpair))])),
               PopupMenuItem(value: 'copy_to', child: Row(children: [const Icon(Icons.book_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.copyToCookbook))])),
               if (!readOnlyShared)
                 PopupMenuItem(value: 'move_to', child: Row(children: [const Icon(Icons.drive_file_move_outlined), const SizedBox(width: 12), Flexible(child: Text(l10n.moveToCookbook))])),
@@ -2325,11 +2800,12 @@ class _RecipeAppBar extends StatelessWidget {
                       icon: Icons.edit_outlined,
                       tooltip: l10n.actionEdit,
                       fold: fold,
-                      onPressed: onEdit,
+                      onPressed: actionsEnabled ? onEdit : null,
                     ),
                     const SizedBox(width: Space.sm),
                   ],
                   PopupMenuButton<String>(
+                    enabled: actionsEnabled,
                     tooltip: l10n.moreLabel,
                     onSelected: (value) => _handleMenuAction(context, value),
                     itemBuilder: (context) => _menuItems(context, l10n, readOnlyShared),
@@ -2372,6 +2848,17 @@ class _RecipeAppBar extends StatelessWidget {
         break;
       case 'duplicate':
         _duplicateRecipe(context);
+        break;
+      case 'pair':
+        showPairVersionsSheet(context, ref, recipe: recipe, onPaired: onReload);
+        break;
+      case 'unpair':
+        await ref.read(recipeDaoProvider).unpairRecipe(recipe.id);
+        ref.invalidate(recipePairsProvider);
+        onReload();
+        if (context.mounted) {
+          AppSnackbar.info(context, l10n.versionUnpaired);
+        }
         break;
       case 'copy_to':
         _showCookbookPicker(context, move: false);
@@ -2583,12 +3070,15 @@ class _RecipeAppBar extends StatelessWidget {
     if (!context.mounted) return;
 
     if (linked.isEmpty) {
+      final deleteMessage = pair == null
+          ? l10n.deleteRecipeConfirm
+          : '${l10n.deleteRecipeConfirm}\n\n${l10n.versionDeleteOtherStays(versionRoleLabel(l10n, pair!.role), versionRoleLabel(l10n, pair!.role.opposite))}';
       // No sub-recipes — simple confirmation dialog
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(l10n.deleteRecipeTitle),
-          content: Text(l10n.deleteRecipeConfirm),
+          content: Text(deleteMessage),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
             FilledButton(
@@ -2743,7 +3233,7 @@ class _TouchSection extends StatelessWidget {
 
 /// The sticky bar at the foot of a recipe on phones and tablets.
 class _CookBar extends StatelessWidget {
-  final VoidCallback onCook;
+  final VoidCallback? onCook;
   const _CookBar({required this.onCook});
 
   @override
@@ -2816,7 +3306,7 @@ class _HeroButton extends StatelessWidget {
 
 class _FavoriteButton extends StatelessWidget {
   final bool isFavorite;
-  final VoidCallback onToggle;
+  final VoidCallback? onToggle;
   const _FavoriteButton({required this.isFavorite, required this.onToggle});
   @override Widget build(BuildContext context) => IconButton(icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? context.appColors.favorite : null), tooltip: isFavorite ? AppLocalizations.of(context)!.recipeUnfavorite : AppLocalizations.of(context)!.recipeFavorite, onPressed: onToggle);
 }
@@ -2849,6 +3339,10 @@ class _CheckableIngredientRow extends ConsumerWidget {
   /// so checking the last one auto-collapses the header.
   final List<String> sectionItemIds;
   final String? headerId;
+  final bool highlighted;
+  final double? fontSize;
+  final ValueChanged<bool>? onHoverChanged;
+  final ValueChanged<bool>? onFocusChanged;
   const _CheckableIngredientRow({
     required this.ingredient,
     this.emojiSourceName,
@@ -2858,6 +3352,10 @@ class _CheckableIngredientRow extends ConsumerWidget {
     this.linkedRecipes = const [],
     this.sectionItemIds = const [],
     this.headerId,
+    this.highlighted = false,
+    this.fontSize,
+    this.onHoverChanged,
+    this.onFocusChanged,
   });
 
   /// Toggle this ingredient's checked state; if that completes the section,
@@ -2915,8 +3413,8 @@ class _CheckableIngredientRow extends ConsumerWidget {
     final baseStyle = theme.textTheme.bodyLarge?.copyWith(
       decoration: isChecked ? TextDecoration.lineThrough : null,
       color: isChecked ? theme.colorScheme.outline : (touch ? c.textPrimary : null),
-      fontSize: touch ? 17 : null,
-      height: touch ? 1.35 : null,
+      fontSize: fontSize ?? (touch ? 17 : null),
+      height: touch ? 1.35 : 1.45,
     );
 
     // The name, and after it the note ("softened"), a little quieter.
@@ -2937,6 +3435,7 @@ class _CheckableIngredientRow extends ConsumerWidget {
             borderRadius: Radii.mdAll,
             onTap: () => _toggleChecked(ref),
             onLongPress: showSubstitutes,
+            onFocusChange: onFocusChanged,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: touch ? 10 : 5),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3015,19 +3514,37 @@ class _CheckableIngredientRow extends ConsumerWidget {
       ),
     );
 
+    Widget interactiveRow = row;
+    if (onHoverChanged != null || onFocusChanged != null || highlighted) {
+      interactiveRow = MouseRegion(
+        onEnter: onHoverChanged == null ? null : (_) => onHoverChanged!(true),
+        onExit: onHoverChanged == null ? null : (_) => onHoverChanged!(false),
+        child: AnimatedContainer(
+          key: ValueKey('ingredient_row_${ingredient.id}'),
+          duration: Motion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: highlighted ? c.selectedFill : Colors.transparent,
+            borderRadius: Radii.mdAll,
+          ),
+          child: row,
+        ),
+      );
+    }
+
     return Padding(
       padding: linkedRecipes.isEmpty ? EdgeInsets.zero : EdgeInsets.only(bottom: touch ? 9 : 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (touch)
-            row
+            interactiveRow
           else
             _HoverAction(
               icon: Icons.swap_horiz_rounded,
               tooltip: l10n.ingredientSubstitutesFor(ingredient.name),
               onPressed: showSubstitutes,
-              child: row,
+              child: interactiveRow,
             ),
           ...linkedRecipes.map((linkedRecipe) {
             return Padding(
@@ -3198,6 +3715,10 @@ class _InstructionStep extends ConsumerWidget {
   final double scaleFactor;
   final List<String> ingredientNames;
   final void Function(Step step, int seconds)? onTimeTap;
+  final bool highlighted;
+  final double? bodyFontSize;
+  final ValueChanged<bool>? onHoverChanged;
+  final ValueChanged<bool>? onFocusChanged;
   const _InstructionStep({
     this.onTimeTap,
     required this.stepNumber,
@@ -3205,6 +3726,10 @@ class _InstructionStep extends ConsumerWidget {
     required this.recipeId,
     this.scaleFactor = 1.0,
     this.ingredientNames = const [],
+    this.highlighted = false,
+    this.bodyFontSize,
+    this.onHoverChanged,
+    this.onFocusChanged,
   });
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -3214,7 +3739,7 @@ class _InstructionStep extends ConsumerWidget {
     final isChecked = checkedSet.contains(step.id);
     // Scale any ingredient amounts the AI inlined into the step text so they
     // stay consistent with the (scaled) ingredient list. Times/temps/sizes are
-    // left untouched. No-op at 1×.
+    // left untouched. No-op at 1x.
     final instruction = scaleFactor == 1.0
         ? step.instruction
         : scaleInstructionText(step.instruction, scaleFactor, ingredientNames);
@@ -3225,33 +3750,29 @@ class _InstructionStep extends ConsumerWidget {
         (stepImgIsServer || FileExistsCache.exists(step.imagePath!));
     final touch = !Responsive.isDesktopLayout(context);
     final c = context.appColors;
+    final resolvedBodySize = bodyFontSize ?? (touch ? 17.0 : 16.0);
+    final resolvedNumberSize = bodyFontSize != null ? bodyFontSize! * 1.25 : (touch ? 22.0 : 20.0);
+    final interactiveStep = onHoverChanged != null || onFocusChanged != null || highlighted;
     void toggle() => ref.read(_checkedItemsProvider.notifier).toggle(recipeId, step.id);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: touch ? 22 : 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // A tap anywhere on the step ticks it off, except on a time. A
-          // screen reader finds the tick on the number, so the times in the
-          // text stay links of their own.
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: toggle,
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(
-              container: true,
-              checked: isChecked,
-              label: AppLocalizations.of(context)!.stepNumber(stepNumber),
+    Widget stepRow = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: toggle,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(
+          container: true,
+          checked: isChecked,
+          label: AppLocalizations.of(context)!.stepNumber(stepNumber),
+          onTap: toggle,
+          excludeSemantics: true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: Radii.mdAll,
               onTap: toggle,
-              excludeSemantics: true,
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  borderRadius: Radii.mdAll,
-                  onTap: toggle,
-                  child: SizedBox(
+              onFocusChange: onFocusChanged,
+              child: SizedBox(
                 width: 36,
                 child: isChecked
                     ? Align(
@@ -3262,30 +3783,54 @@ class _InstructionStep extends ConsumerWidget {
                         '$stepNumber',
                         style: TextStyle(
                           fontFamily: 'Fraunces',
-                          fontSize: touch ? 22 : 20,
+                          fontSize: resolvedNumberSize,
                           height: 1.2,
                           fontWeight: FontWeight.w600,
                           color: c.accentText,
                         ),
                       ),
-                  ),
-                ),
               ),
             ),
-            Expanded(
-              child: _StepText(
-                text: instruction,
-                style: theme.textTheme.bodyLarge!.copyWith(
-                  fontSize: touch ? 17 : 16,
-                  height: 1.5,
-                  decoration: isChecked ? TextDecoration.lineThrough : null,
-                  color: isChecked ? c.textTertiary : c.textPrimary,
-                ),
-                onTimeTap: isChecked || onTimeTap == null ? null : (s) => onTimeTap!(step, s),
-              ),
-            ),
-            ]),
           ),
+        ),
+        Expanded(
+          child: _StepText(
+            text: instruction,
+            style: theme.textTheme.bodyLarge!.copyWith(
+              fontSize: resolvedBodySize,
+              height: bodyFontSize != null ? 1.6 : 1.5,
+              decoration: isChecked ? TextDecoration.lineThrough : null,
+              color: isChecked ? c.textTertiary : c.textPrimary,
+            ),
+            onTimeTap: isChecked || onTimeTap == null ? null : (s) => onTimeTap!(step, s),
+          ),
+        ),
+      ]),
+    );
+
+    if (interactiveStep) {
+      stepRow = MouseRegion(
+        onEnter: onHoverChanged == null ? null : (_) => onHoverChanged!(true),
+        onExit: onHoverChanged == null ? null : (_) => onHoverChanged!(false),
+        child: AnimatedContainer(
+          key: ValueKey('step_row_${step.id}'),
+          duration: Motion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: highlighted ? c.selectedFill : Colors.transparent,
+            borderRadius: Radii.mdAll,
+          ),
+          child: stepRow,
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: interactiveStep ? 4 : (touch ? 22 : 16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          stepRow,
           if (hasImage) ...[
             const SizedBox(height: 10),
             Padding(

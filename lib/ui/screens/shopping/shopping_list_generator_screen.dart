@@ -9,6 +9,7 @@ import '../../../database/database.dart';
 import '../../../l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../providers/database_provider.dart';
+import '../../../providers/recipe_pairs_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../services/ingredient_resolver_service.dart';
 import '../../../services/pantry_service.dart';
@@ -21,6 +22,7 @@ import '../../../utils/app_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/app_controls.dart';
+import '../../widgets/version_switch.dart';
 import '../../../theme/tokens.dart';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1175,7 +1177,7 @@ String _scaleText(double scale) {
   return s;
 }
 
-class _RecipeCard extends StatelessWidget {
+class _RecipeCard extends ConsumerWidget {
   final ResolvedRecipeNode recipe;
   final bool isExpanded;
   final int selectedCount;
@@ -1212,9 +1214,10 @@ class _RecipeCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final pair = ref.watch(recipePairsProvider).valueOrNull?[recipe.recipeId];
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -1252,10 +1255,9 @@ class _RecipeCard extends StatelessWidget {
                             // Gives way on a narrow phone or in a long
                             // language instead of running off the card.
                             Flexible(
-                              child: Text(
-                                AppLocalizations.of(context)!.listGenSelectedOf(selectedCount, totalCount),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              child: VersionMetaLine(
+                                role: pair?.role,
+                                meta: l10n.listGenSelectedOf(selectedCount, totalCount),
                                 style: theme.textTheme.bodySmall
                                     ?.copyWith(color: theme.colorScheme.outline),
                               ),

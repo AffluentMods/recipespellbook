@@ -8954,5 +8954,242 @@
   "paywallFeatureAi": "Import and fix recipes with the built-in AI",
   "@paywallFeatureAi": {
     "description": "Line in the list of what Premium includes"
+  },
+  "shoppingWhatItIsFor": "What it is for",
+  "@shoppingWhatItIsFor": {
+    "description": "Heading of the right aside on desktop shopping that lists recipes contributing items"
+  },
+  "shoppingPointAtRecipe": "Point at a recipe to see its items.",
+  "@shoppingPointAtRecipe": {
+    "description": "Hint under What it is for in the desktop shopping aside"
+  },
+  "shoppingChangePlan": "Change the plan",
+  "@shoppingChangePlan": {
+    "description": "Link at the bottom of the desktop shopping aside that opens the meal planner"
+  },
+  "shoppingInTheBasket": "In the basket",
+  "@shoppingInTheBasket": {
+    "description": "Heading for checked-off items on the desktop shopping list"
+  },
+  "shoppingNotInPlan": "Not in the plan",
+  "@shoppingNotInPlan": {
+    "description": "Shown under a recipe in the shopping aside when it is not on the meal plan"
+  },
+  "shoppingAsideEmpty": "Items you add from recipes will appear here.",
+  "@shoppingAsideEmpty": {
+    "description": "Empty state in the desktop shopping aside when no items came from recipes"
+  },
+  "versionAtHome": "At home",
+  "@versionAtHome": {
+    "description": "Short label for the everyday home-cook version of a paired recipe"
+  },
+  "versionChef": "Chef",
+  "@versionChef": {
+    "description": "Short label for the restaurant/chef version of a paired recipe"
+  },
+  "versionGroupLabel": "Version",
+  "@versionGroupLabel": {
+    "description": "Accessibility group label for the At home / Chef switch"
+  },
+  "versionAddAnother": "Add another version",
+  "@versionAddAnother": {
+    "description": "Menu item and sheet title to pair this recipe with an At home or Chef version"
+  },
+  "versionUnpair": "Unpair versions",
+  "@versionUnpair": {
+    "description": "Menu item to remove the link between paired At home and Chef versions"
+  },
+  "versionUnpaired": "Versions unpaired",
+  "@versionUnpaired": {
+    "description": "Snackbar shown after unpairing two recipe versions"
+  },
+  "versionPaired": "Versions paired",
+  "@versionPaired": {
+    "description": "Snackbar shown after pairing two recipe versions"
+  },
+  "versionThisRecipeIs": "This recipe is",
+  "@versionThisRecipeIs": {
+    "description": "Prompt in the pairing sheet asking whether the current recipe is At home or Chef"
+  },
+  "versionForTheOther": "For the {role} version",
+  "@versionForTheOther": {
+    "description": "Section heading in the pairing sheet above the two ways to add the other version",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "versionStartFromCopy": "Start from a copy",
+  "@versionStartFromCopy": {
+    "description": "Option to duplicate the current recipe to create its paired version"
+  },
+  "versionStartFromCopySubtitle": "Opens the editor, already filled in.",
+  "@versionStartFromCopySubtitle": {
+    "description": "Subtitle under versionStartFromCopy"
+  },
+  "versionPickExisting": "Pick a recipe you have",
+  "@versionPickExisting": {
+    "description": "Option to pair the current recipe with an existing recipe from the library"
+  },
+  "versionPickExistingSubtitle": "For a version that is in the app already.",
+  "@versionPickExistingSubtitle": {
+    "description": "Subtitle under versionPickExisting"
+  },
+  "versionPickTitle": "Pick the {role} version",
+  "@versionPickTitle": {
+    "description": "Title of the recipe picker step in the pairing sheet",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "versionPickEmpty": "No other recipes to pair with.",
+  "@versionPickEmpty": {
+    "description": "Empty state when no other recipes are available to pair with"
+  },
+  "versionDeleteOtherStays": "This is the {current} version. The {other} version stays.",
+  "@versionDeleteOtherStays": {
+    "description": "Extra line in the delete confirmation dialog when deleting one half of a paired recipe",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "versionPartnerUnavailable": "The other version is no longer available.",
+  "@versionPartnerUnavailable": {
+    "description": "Calm message shown if the paired partner recipe was deleted before a version swap finished"
+  },
+  "myNotesTitle": "My notes",
+  "@myNotesTitle": {
+    "description": "Heading for the user's personal notes on a recipe, separate from the recipe's own notes"
+  },
+  "myNotesHelper": "Saved privately for you. Cookbook updates keep these safe.",
+  "@myNotesHelper": {
+    "description": "Helper text under My notes explaining that cookbook updates will not overwrite them"
+  },
+  "myNotesHint": "Jot down your own tweaks, substitutions, or reminders...",
+  "@myNotesHint": {
+    "description": "Placeholder text inside the My notes input field"
+  },
+  "myNotesAdd": "Add a personal note",
+  "@myNotesAdd": {
+    "description": "Button label to add a personal note when none exists yet"
+  },
+  "myNotesSaved": "Personal note saved",
+  "@myNotesSaved": {
+    "description": "Snackbar shown after saving a personal note"
+  },
+  "myNotesCleared": "Personal note cleared",
+  "@myNotesCleared": {
+    "description": "Snackbar shown after clearing a personal note"
+  },
+  "myNotesClear": "Clear note",
+  "@myNotesClear": {
+    "description": "Button label to clear the personal note"
+  },
+  "plannerByMeal": "By meal",
+  "@plannerByMeal": {
+    "description": "Desktop planner segmented view label for the Breakfast/Lunch/Dinner weekly grid"
+  },
+  "plannerByTime": "By time",
+  "@plannerByTime": {
+    "description": "Desktop planner segmented view label for the 7-day hourly timeline"
+  },
+  "plannerFindRecipe": "Find a recipe",
+  "@plannerFindRecipe": {
+    "description": "Placeholder in the desktop planner left recipe shelf search input"
+  },
+  "plannerWeekSummary": "{count, plural, =0{No meals this week. Drag a recipe onto a day, or click Add.} =1{1 meal this week. Drag to move, right-click for more.} other{{count} meals this week. Drag to move, right-click for more.}}",
+  "@plannerWeekSummary": {
+    "description": "Footer summary in the desktop planner showing how many meals are planned this week",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerAddToDayMeal": "Add to a day",
+  "@plannerAddToDayMeal": {
+    "description": "Context menu item on a recipe shelf row to schedule it onto a day and meal"
+  },
+  "plannerOpenRecipe": "Open recipe",
+  "@plannerOpenRecipe": {
+    "description": "Context menu item on a planned meal to open its recipe"
+  },
+  "plannerChangeServings": "Change servings",
+  "@plannerChangeServings": {
+    "description": "Context menu item on a planned meal to adjust how many people it serves"
+  },
+  "plannerMoveToMeal": "Move to {mealType}",
+  "@plannerMoveToMeal": {
+    "description": "Context menu item to move a planned meal to another meal slot",
+    "placeholders": {
+      "mealType": {
+        "type": "String"
+      }
+    }
+  },
+  "homeYourWeek": "Your week",
+  "@homeYourWeek": {
+    "description": "Heading of the weekly meal strip section on desktop Home"
+  },
+  "homeOpenPlanner": "Open planner",
+  "@homeOpenPlanner": {
+    "description": "Link beside Your week on desktop Home that opens the full planner"
+  },
+  "homeIdeasForOpenDays": "Ideas for the open days",
+  "@homeIdeasForOpenDays": {
+    "description": "Heading of the draggable recipe ideas section on desktop Home"
+  },
+  "homeDragToDayHint": "Drag one onto a day",
+  "@homeDragToDayHint": {
+    "description": "Subtle hint beside Ideas for the open days telling desktop users they can drag a card onto a day"
+  },
+  "homeNothingPlannedToday": "Nothing planned for today yet.",
+  "@homeNothingPlannedToday": {
+    "description": "Calm empty prompt inside the Today hero card when no meals are planned today"
+  },
+  "homeMealTonightSummary": "{mealType} today is {recipe}.",
+  "@homeMealTonightSummary": {
+    "description": "Greeting subtitle summary naming the next featured meal planned for today",
+    "placeholders": {
+      "mealType": {
+        "type": "String"
+      },
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
+  "weekDockHide": "Hide",
+  "@weekDockHide": {
+    "description": "Button label inside the bottom week dock to collapse it"
+  },
+  "weekDockHideTooltip": "Hide the week ({shortcut})",
+  "@weekDockHideTooltip": {
+    "description": "Tooltip on the Hide button in the bottom week dock",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "weekDockShow": "Show the week",
+  "@weekDockShow": {
+    "description": "Button label on the collapsed bottom week dock to expand it"
+  },
+  "weekDockNothingYet": "Nothing yet",
+  "@weekDockNothingYet": {
+    "description": "Placeholder text inside an empty day cell in the bottom week dock"
+  },
+  "splitterResizeLabel": "Resize pane",
+  "@splitterResizeLabel": {
+    "description": "Accessible label for the keyboard-focusable splitter between master and detail panes"
   }
 }

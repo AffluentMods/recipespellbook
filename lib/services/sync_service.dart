@@ -1628,6 +1628,7 @@ class SyncService {
     final db = _db!;
     final suffix = _suffixFor(userId);
     final moves = <SyncRekey>[];
+    final dirtyCollabPartners = <String>{};
     var foreignChanged = false;
 
     await SyncJournal.applyingRemote(() => db.transaction(() async {
@@ -1674,7 +1675,10 @@ class SyncService {
                   final exists = await (db.select(db.recipes)..where((t) => t.id.equals(to))).getSingleOrNull();
                   if (exists != null) {
                     // Another device of this account already moved it and we
-                    // pulled that copy — this one is the stale duplicate.
+                    // pulled that copy: move any links, planned meals and
+                    // shopping items still pointing at [from] over to [to]
+                    // before removing the stale duplicate.
+                    await _moveRecipeRefsToExisting(db, from: from, to: to, suffix: suffix, now: now);
                     await _applyDeletionsInTx([{'entity': 'recipes', 'id': from}]);
                   } else {
                     await db.customStatement('UPDATE ingredients SET id = id || ?, recipe_id = ? WHERE recipe_id = ?',
@@ -1701,6 +1705,7 @@ class SyncService {
                         '(SELECT source_recipe_id FROM recipe_links WHERE linked_recipe_id = ?)',
                         [_secs(now), to]);
                   }
+                  await _rewritePairPartners(db, from: from, to: to, now: now, dirtyCollab: dirtyCollabPartners);
                   moves.add(SyncRekey('recipes', from, to));
                 case 'shoppingLists':
                   if (CollabService.instance.isCollab(from)) {
@@ -1729,10 +1734,275 @@ class SyncService {
         }));
 
     if (foreignChanged) await _saveForeignIds(userId, foreign);
+    if (dirtyCollabPartners.isNotEmpty) {
+      await CollabService.instance.markRecipesDirty(dirtyCollabPartners);
+    }
     for (final m in moves) {
       _rekeys.add(m);
     }
     return moves.length;
+  }
+
+  /// Moves outgoing and incoming recipe links, planned meals, and shopping
+  /// items from a stale colliding recipe [from] to its already-present target
+  /// [to], stamping `updated_at` on affected rows so sync pushes them.
+  ///
+  /// Outgoing link ingredient matching uses a one-to-one four-pass reservation
+  /// so no two source ingredients can ever claim the same target ingredient:
+  /// 1. Exact rekeyed id (`ingredientId~$suffix`) or exact `ingredientId`.
+  /// 2. Unique `(sortOrder, normalized name/amount/unit)` in both recipes.
+  /// 3. Unique `(normalized name/amount/unit)` in both recipes.
+  /// 4. Unique `sortOrder` in both recipes.
+  /// 5. Any remaining unmatched source ingredient falls through to
+  ///    preservation: unless `src.id~$suffix` already has that link or a
+  ///    remaining pre-existing link on [to] matches `(signature, linkedRecipeId,
+  ///    scale)` in the multiset count, preserve the source ingredient row on
+  ///    [to] under `src.id~$suffix` and attach the link to it.
+  Future<void> _moveRecipeRefsToExisting(
+    AppDatabase db, {
+    required String from,
+    required String to,
+    required String suffix,
+    required DateTime now,
+  }) async {
+    final stamp = _secs(now);
+
+    final outgoing = await (db.select(db.recipeLinks)..where((t) => t.sourceRecipeId.equals(from))).get();
+    if (outgoing.isNotEmpty) {
+      String norm(String? v) => (v ?? '').trim().toLowerCase();
+      (String, String, String) sigOf(Ingredient i) => (norm(i.name), norm(i.amount), norm(i.unit));
+
+      final fromIngList = await (db.select(db.ingredients)..where((t) => t.recipeId.equals(from))).get();
+      final fromIngs = {for (final i in fromIngList) i.id: i};
+      final toIngs = await (db.select(db.ingredients)..where((t) => t.recipeId.equals(to))).get();
+      final toIngById = {for (final i in toIngs) i.id: i};
+      final toLinks = await (db.select(db.recipeLinks)..where((t) => t.sourceRecipeId.equals(to))).get();
+      final toLinkByIngAndTarget = <(String, String)>{
+        for (final l in toLinks) (l.ingredientId, l.linkedRecipeId),
+      };
+      final preExistingToLinks = <(String, String), double>{
+        for (final l in toLinks) (l.ingredientId, l.linkedRecipeId): l.scale,
+      };
+      final toLinkIdentityCounts = <((String, String, String), String, double), int>{};
+      for (final l in toLinks) {
+        final toIng = toIngById[l.ingredientId];
+        if (toIng != null) {
+          final idKey = (sigOf(toIng), l.linkedRecipeId, l.scale);
+          toLinkIdentityCounts[idKey] = (toLinkIdentityCounts[idKey] ?? 0) + 1;
+        }
+      }
+
+      final toById = {for (final i in toIngs) i.id: i.id};
+      final toByOrder = <int, List<String>>{};
+      final toByOrderAndSig = <(int, (String, String, String)), List<String>>{};
+      final toBySig = <(String, String, String), List<String>>{};
+      var nextSortOrder = 0;
+      for (final i in toIngs) {
+        (toByOrder[i.sortOrder] ??= []).add(i.id);
+        final sig = sigOf(i);
+        (toByOrderAndSig[(i.sortOrder, sig)] ??= []).add(i.id);
+        (toBySig[sig] ??= []).add(i.id);
+        if (i.sortOrder >= nextSortOrder) nextSortOrder = i.sortOrder + 1;
+      }
+
+      final fromOrderCount = <int, int>{};
+      final fromOrderAndSigCount = <(int, (String, String, String)), int>{};
+      final fromSigCount = <(String, String, String), int>{};
+      for (final i in fromIngList) {
+        fromOrderCount[i.sortOrder] = (fromOrderCount[i.sortOrder] ?? 0) + 1;
+        final sig = sigOf(i);
+        final key = (i.sortOrder, sig);
+        fromOrderAndSigCount[key] = (fromOrderAndSigCount[key] ?? 0) + 1;
+        fromSigCount[sig] = (fromSigCount[sig] ?? 0) + 1;
+      }
+
+      // Multi-pass one-to-one reservation so no two source ingredients can
+      // claim the same target ingredient across different matching tiers.
+      final reservedTarget = <String, String>{};
+      final claimedTargets = <String>{};
+
+      void reserve(String srcId, String? candidate) {
+        if (candidate == null || reservedTarget.containsKey(srcId) || claimedTargets.contains(candidate)) {
+          return;
+        }
+        reservedTarget[srcId] = candidate;
+        claimedTargets.add(candidate);
+      }
+
+      // Pass 1: exact rekeyed id or exact id match.
+      final allSrcIds = <String>{
+        for (final i in fromIngList) i.id,
+        for (final l in outgoing) l.ingredientId,
+      };
+      for (final srcId in allSrcIds) {
+        final rekeyed = toById['$srcId~$suffix'];
+        if (rekeyed != null && !claimedTargets.contains(rekeyed)) {
+          reserve(srcId, rekeyed);
+        } else {
+          reserve(srcId, toById[srcId]);
+        }
+      }
+
+      // Pass 2: unique (sortOrder, sig) match.
+      for (final src in fromIngList) {
+        if (reservedTarget.containsKey(src.id)) continue;
+        final key = (src.sortOrder, sigOf(src));
+        if (fromOrderAndSigCount[key] == 1 && toByOrderAndSig[key]?.length == 1) {
+          reserve(src.id, toByOrderAndSig[key]!.single);
+        }
+      }
+
+      // Pass 3: unique sig match.
+      for (final src in fromIngList) {
+        if (reservedTarget.containsKey(src.id)) continue;
+        final sig = sigOf(src);
+        if (fromSigCount[sig] == 1 && toBySig[sig]?.length == 1) {
+          reserve(src.id, toBySig[sig]!.single);
+        }
+      }
+
+      // Pass 4: unique sortOrder match.
+      for (final src in fromIngList) {
+        if (reservedTarget.containsKey(src.id)) continue;
+        if (fromOrderCount[src.sortOrder] == 1 && toByOrder[src.sortOrder]?.length == 1) {
+          reserve(src.id, toByOrder[src.sortOrder]!.single);
+        }
+      }
+
+      final matchedOutgoing = <RecipeLink>[];
+      final fallbackOutgoing = <RecipeLink>[];
+      for (final link in outgoing) {
+        if (reservedTarget.containsKey(link.ingredientId)) {
+          matchedOutgoing.add(link);
+        } else {
+          fallbackOutgoing.add(link);
+        }
+      }
+
+      var movedOutgoing = false;
+
+      for (final link in matchedOutgoing) {
+        final targetIngId = reservedTarget[link.ingredientId]!;
+        final targetLinkedId = link.linkedRecipeId == from ? to : link.linkedRecipeId;
+        final existingScale = preExistingToLinks.remove((targetIngId, targetLinkedId));
+        if (existingScale != null) {
+          final existingIng = toIngById[targetIngId];
+          if (existingIng != null) {
+            final existingIdentity = (sigOf(existingIng), targetLinkedId, existingScale);
+            final remaining = toLinkIdentityCounts[existingIdentity] ?? 0;
+            if (remaining > 0) {
+              toLinkIdentityCounts[existingIdentity] = remaining - 1;
+            }
+          }
+        }
+        await db.into(db.recipeLinks).insert(
+              RecipeLinksCompanion.insert(
+                sourceRecipeId: to,
+                ingredientId: targetIngId,
+                linkedRecipeId: targetLinkedId,
+                scale: Value(link.scale),
+                sortOrder: Value(link.sortOrder),
+                createdAt: Value(link.createdAt),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+        toLinkByIngAndTarget.add((targetIngId, targetLinkedId));
+        movedOutgoing = true;
+      }
+
+      final insertedPreserved = <String>{};
+      for (final link in fallbackOutgoing) {
+        final src = fromIngs[link.ingredientId];
+        if (src == null) continue;
+        final targetLinkedId = link.linkedRecipeId == from ? to : link.linkedRecipeId;
+        final preservedId = '${src.id}~$suffix';
+        if (toLinkByIngAndTarget.contains((preservedId, targetLinkedId))) {
+          continue;
+        }
+        final identity = (sigOf(src), targetLinkedId, link.scale);
+        final remaining = toLinkIdentityCounts[identity] ?? 0;
+        if (remaining > 0) {
+          toLinkIdentityCounts[identity] = remaining - 1;
+          continue;
+        }
+        if (insertedPreserved.add(preservedId)) {
+          await db.into(db.ingredients).insert(
+                IngredientsCompanion.insert(
+                  id: preservedId,
+                  recipeId: to,
+                  sortOrder: nextSortOrder++,
+                  amount: Value(src.amount),
+                  unit: Value(src.unit),
+                  name: src.name,
+                  notes: Value(src.notes),
+                ),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+        await db.into(db.recipeLinks).insert(
+              RecipeLinksCompanion.insert(
+                sourceRecipeId: to,
+                ingredientId: preservedId,
+                linkedRecipeId: targetLinkedId,
+                scale: Value(link.scale),
+                sortOrder: Value(link.sortOrder),
+                createdAt: Value(link.createdAt),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+        toLinkByIngAndTarget.add((preservedId, targetLinkedId));
+        movedOutgoing = true;
+      }
+      if (movedOutgoing) {
+        await db.customStatement('UPDATE recipes SET updated_at = ? WHERE id = ?', [stamp, to]);
+      }
+    }
+
+    final incomingSources = await db.customSelect(
+      'SELECT DISTINCT source_recipe_id FROM recipe_links WHERE linked_recipe_id = ? AND source_recipe_id <> ?',
+      variables: [Variable.withString(from), Variable.withString(from)],
+    ).get();
+    if (incomingSources.isNotEmpty) {
+      await db.customStatement(
+        'UPDATE OR IGNORE recipe_links SET linked_recipe_id = ? WHERE linked_recipe_id = ? AND source_recipe_id <> ?',
+        [to, from, from],
+      );
+      final sourceIds = [for (final row in incomingSources) row.read<String>('source_recipe_id')];
+      await (db.update(db.recipes)..where((t) => t.id.isIn(sourceIds)))
+          .write(RecipesCompanion(updatedAt: Value(now)));
+    }
+
+    await db.customStatement('UPDATE meal_plans SET recipe_id = ?, updated_at = ? WHERE recipe_id = ?',
+        [to, stamp, from]);
+    await db.customStatement('UPDATE shopping_list_items SET recipe_id = ?, updated_at = ? WHERE recipe_id = ?',
+        [to, stamp, from]);
+  }
+
+  /// Rewrites any recipe whose `extras_json` pair points at [from] so it now
+  /// points at [to], and marks that partner updated for sync (and collab dirty
+  /// if it lives in an editable shared cookbook).
+  Future<void> _rewritePairPartners(
+    AppDatabase db, {
+    required String from,
+    required String to,
+    required DateTime now,
+    required Set<String> dirtyCollab,
+  }) async {
+    final candidates = await (db.select(db.recipes)
+          ..where((t) => t.extrasJson.like('%"pair"%')))
+        .get();
+    for (final partner in candidates) {
+      final extras = RecipeExtras.parse(partner.extrasJson);
+      final pair = extras.pair;
+      if (pair == null || pair.withId != from) continue;
+      final updatedExtras = extras.copyWith(pair: () => pair.copyWith(withId: to)).encode();
+      await (db.update(db.recipes)..where((t) => t.id.equals(partner.id))).write(
+        RecipesCompanion(extrasJson: Value(updatedExtras), updatedAt: Value(now)),
+      );
+      if (CollabService.instance.canEditCookbook(partner.cookbookId)) {
+        dirtyCollab.add(partner.id);
+      }
+    }
   }
 
   /// Move the list [from] (and its items) to the id [to].
@@ -1912,7 +2182,9 @@ class SyncService {
       final recipeLinks = await (db.select(db.recipeLinks)..where((rl) => rl.sourceRecipeId.equals(recipeId))).get();
 
       payloads.add({
-        ..._serializeRecipe(recipe),
+        // Strip personal myNotes when pushing to a shared cookbook so one
+        // member's notes never leak to or overwrite another member's.
+        ..._serializeRecipe(recipe, stripMyNotes: true),
         'ingredients': ingredients.map(_serializeIngredient).toList(),
         'steps': steps.map(_serializeStep).toList(),
         if (tagsChanged.containsKey(recipeId))
@@ -1988,7 +2260,7 @@ class SyncService {
     'deletedAt': _iso(cb.deletedAt),
   };
 
-  Map<String, dynamic> _serializeRecipe(Recipe r) => {
+  Map<String, dynamic> _serializeRecipe(Recipe r, {bool stripMyNotes = false}) => {
     'id': r.id,
     'cookbookId': r.cookbookId,
     'title': r.title,
@@ -2007,7 +2279,7 @@ class SyncService {
     'rating': r.rating,
     'notes': r.notes,
     'nutritionJson': r.nutritionJson,
-    'extrasJson': RecipePhotos.forServer(r.extrasJson),
+    'extrasJson': RecipePhotos.forServer(r.extrasJson, stripMyNotes: stripMyNotes),
     'isFavorite': r.isFavorite,
     'isPinned': r.isPinned,
     'deletedAt': _iso(r.deletedAt),
@@ -2541,8 +2813,18 @@ class SyncService {
             : incomingViewed;
 
         // No extras in the payload says nothing about the ones here.
+        // On shared cookbooks, keep the local user's personal myNotes intact
+        // across owner updates.
+        final isShared = (sharedCookbooks?.contains(cookbookId) ?? false) ||
+            CollabService.instance.isCollabCookbook(cookbookId);
         final hasExtras = d.containsKey('extrasJson') && !(d['extrasJson'] == null && ctx.keepExtras);
-        final extras = hasExtras ? RecipePhotos.fromServer(d['extrasJson'] as String?, ex?.extrasJson) : null;
+        final extras = hasExtras
+            ? RecipePhotos.fromServer(
+                d['extrasJson'] as String?,
+                ex?.extrasJson,
+                keepLocalMyNotes: isShared,
+              )
+            : null;
         // A cooking log put together here goes up with the next sync. In a
         // cookbook this person can only look at it stays on this device.
         var updatedAt = ctx.localize(_parseDate(d['updatedAt']));

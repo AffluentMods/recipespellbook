@@ -11,8 +11,8 @@ import '../../providers/subscription_provider.dart';
 import '../../providers/navigation_guard_provider.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
-import '../../utils/platform_utils.dart';
 import '../../utils/responsive_utils.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/auth_error_message.dart';
@@ -516,14 +516,15 @@ class _TabItem extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// DESKTOP SHELL — sidebar + inset content panel (≥900dp)
+// DESKTOP SHELL: sidebar + Kitchen Table inset content page (>=900dp)
 // ═══════════════════════════════════════════════════════════════════
 
-/// The desktop frame: the sidebar sits on the window chrome tone and the page
-/// renders inside a rounded, hairline-outlined panel inset from the window
-/// edge — paper on a desk. Publishes the real content width ([ShellMetrics])
-/// so pages lay out against the panel, not the window, and floats the
-/// multi-select toolbar over the bottom of the panel.
+/// The Kitchen Table desktop frame: the sidebar sits on the quiet desktop
+/// chrome tone and the page renders inside a lighter inset sheet with a
+/// rounded top-left corner (Radius.circular(16)). Publishes the real content
+/// width ([ShellMetrics]) and applies [AppTheme.forDesktopPage] inside the
+/// page so every desktop screen uses the lighter page and soft well surfaces
+/// while phone and tablet layouts stay untouched.
 class _DesktopShellLayout extends StatelessWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
   final ShellDestination? selected;
@@ -539,75 +540,76 @@ class _DesktopShellLayout extends StatelessWidget {
     required this.child,
   });
 
+  static const BorderRadius _pageRadius = BorderRadius.only(
+    topLeft: Radius.circular(DesktopMetrics.pageCornerRadius),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final baseTheme = Theme.of(context);
     final c = context.appColors;
-    const inset = DesktopMetrics.contentInset;
+    final pageTheme = AppTheme.forDesktopPage(baseTheme);
+    final isDark = baseTheme.brightness == Brightness.dark;
     return ColoredBox(
-      color: context.chromeColor,
+      color: context.desktopChromeColor,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DesktopSidebar(selected: selected, shoppingCount: shoppingCount),
           Expanded(
-            child: Padding(
-              // Native desktop has the title bar above, so the panel starts flush
-              // under it; on web the panel is inset on every side.
-              padding: EdgeInsets.fromLTRB(0, isDesktop ? 0 : inset, inset, inset),
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  borderRadius: Radii.lgAll,
-                  border: Border.all(color: c.hairline),
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: Radii.lgAll,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.06),
-                        blurRadius: 12,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+            child: DecoratedBox(
+              key: const ValueKey('desktop-content-page'),
+              decoration: BoxDecoration(
+                color: c.desktopPage,
+                borderRadius: _pageRadius,
+                boxShadow: [
+                  BoxShadow(
+                    color: baseTheme.colorScheme.shadow.withValues(
+                      alpha: isDark ? 0.35 : 0.08,
+                    ),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
                   ),
-                  child: ClipRRect(
-                    borderRadius: Radii.lgAll,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => ShellMetrics(
-                        contentWidth: constraints.maxWidth,
-                        child: Scaffold(
-                          key: scaffoldKey,
-                          backgroundColor: c.surface,
-                          body: Stack(
-                            children: [
-                              Positioned.fill(child: child),
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: Space.lg,
-                                child: Center(
-                                  child: AnimatedSwitcher(
-                                    duration: Motion.base,
-                                    switchInCurve: Motion.emphasized,
-                                    switchOutCurve: Motion.standard,
-                                    transitionBuilder: (child, animation) => FadeTransition(
-                                      opacity: animation,
-                                      child: SlideTransition(
-                                        position: Tween<Offset>(
-                                          begin: const Offset(0, 0.4),
-                                          end: Offset.zero,
-                                        ).animate(animation),
-                                        child: child,
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: _pageRadius,
+                child: Theme(
+                  data: pageTheme,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => ShellMetrics(
+                      contentWidth: constraints.maxWidth,
+                      child: Scaffold(
+                        key: scaffoldKey,
+                        backgroundColor: pageTheme.scaffoldBackgroundColor,
+                        body: Stack(
+                          children: [
+                            Positioned.fill(child: child),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: Space.lg,
+                              child: Center(
+                                child: AnimatedSwitcher(
+                                  duration: Motion.base,
+                                  switchInCurve: Motion.emphasized,
+                                  switchOutCurve: Motion.standard,
+                                  transitionBuilder: (child, animation) =>
+                                      FadeTransition(
+                                        opacity: animation,
+                                        child: SlideTransition(
+                                          position: Tween<Offset>(
+                                            begin: const Offset(0, 0.4),
+                                            end: Offset.zero,
+                                          ).animate(animation),
+                                          child: child,
+                                        ),
                                       ),
-                                    ),
-                                    child: selectionBar ?? const SizedBox.shrink(),
-                                  ),
+                                  child: selectionBar ?? const SizedBox.shrink(),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

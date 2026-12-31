@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SliverConstraints, SliverGridLayout, SliverGridRegularTileLayout;
 import '../../../utils/avatar_url.dart';
@@ -24,6 +26,7 @@ import '../../widgets/app_refresh_indicator.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/bulk_nutrition_sheet.dart';
 import '../../widgets/cookbook_pdf_sheet.dart';
+import '../../widgets/desktop_week_dock.dart';
 import '../community/community_publish_screen.dart';
 import 'cookbook_update_sheet.dart';
 import '../../widgets/family_share_sheet.dart';
@@ -105,17 +108,59 @@ class _CookbooksScreenState extends ConsumerState<CookbooksScreen> {
     final wide = !Responsive.isCompact(context);
     final desktop = Responsive.isDesktopLayout(context);
 
+    if (desktop) {
+      final c = context.appColors;
+      final windowWidth = MediaQuery.sizeOf(context).width;
+      final isWide = windowWidth >= 1800;
+      final edgePad = isWide ? Space.xxxl : Space.xxl;
+
+      return Scaffold(
+        key: const ValueKey('cookbooks-desktop'),
+        backgroundColor: c.desktopPage,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _desktopHeaderBar(
+              context,
+              l10n,
+              count: cookbooksAsync.valueOrNull?.length,
+              isWide: isWide,
+              edgePad: edgePad,
+            ),
+            Divider(height: 1, thickness: 1, color: c.hairline),
+            Expanded(
+              child: cookbooksAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, st) => Center(
+                  child: Text(friendlyError(l10n, e, what: l10n.errorLoadFailed)),
+                ),
+                data: (cookbooks) {
+                  final filtered = _query.isEmpty
+                      ? cookbooks
+                      : cookbooks
+                          .where((cb) => cb.name.toLowerCase().contains(_query.toLowerCase()))
+                          .toList();
+                  return _CookbookGrid(
+                    cookbooks: filtered,
+                    searching: _query.isNotEmpty,
+                    selectedId: selectedId,
+                    onCookbookSelected: (id) {
+                      unawaited(selectCookbook(ref.read, id));
+                      goToDestination(ref, ShellDestination.allRecipes);
+                    },
+                  );
+                },
+              ),
+            ),
+            const DesktopWeekDock(),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: desktop ? context.appColors.surface : null,
-      appBar: desktop
-          ? PageHeader(
-              title: l10n.cookbooksTitle,
-              subtitle: cookbooksAsync.hasValue
-                  ? l10n.cookbooksCount(cookbooksAsync.valueOrNull!.length)
-                  : null,
-              actions: _desktopActions(context),
-            )
-          : AppBar(
+      backgroundColor: null,
+      appBar: AppBar(
         backgroundColor: context.appColors.surface,
         centerTitle: false,
         titleSpacing: Navigator.of(context).canPop() ? 0 : Space.xl,
@@ -230,7 +275,7 @@ class _CookbooksScreenState extends ConsumerState<CookbooksScreen> {
                   searching: _query.isNotEmpty,
                   selectedId: selectedId,
                   onCookbookSelected: (id) {
-                    ref.read(selectedCookbookIdProvider.notifier).state = id;
+                    unawaited(selectCookbook(ref.read, id));
                     // Desktop: open the cookbook's recipes; phone: back to Home.
                     if (desktop) {
                       goToDestination(ref, ShellDestination.allRecipes);
@@ -252,22 +297,118 @@ class _CookbooksScreenState extends ConsumerState<CookbooksScreen> {
     showNewCookbookChooser(context);
   }
 
-  /// Page-header actions on desktop (search + primary "New cookbook").
-  List<Widget> _desktopActions(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return [
-      ToolbarSearchField(
-        controller: _searchController,
-        hintText: l10n.searchCookbooks,
-        width: 240,
-        onChanged: (v) => setState(() => _query = v),
+  /// Kitchen Table desktop header: Fraunces title + count subtitle and
+  /// responsive wrapping actions (search, join with link, add cookbook).
+  Widget _desktopHeaderBar(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required int? count,
+    required bool isWide,
+    required double edgePad,
+  }) {
+    final c = context.appColors;
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final isNarrowDesktop = windowWidth < 1180;
+    final titleStyle = Theme.of(context).textTheme.headlineSmall?.copyWith(
+          fontFamily: 'Fraunces',
+          fontSize: isWide ? 32 : 27,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+          height: 1.15,
+          color: c.textPrimary,
+        );
+
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.cookbooksTitle,
+          style: titleStyle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (count != null) ...[
+          const SizedBox(height: Space.xs),
+          Text(
+            l10n.cookbooksCount(count),
+            style: TextStyle(
+              fontSize: isWide ? 15 : 14,
+              color: c.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final actions = Wrap(
+      spacing: Space.sm,
+      runSpacing: Space.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.end,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.desktopWell,
+            borderRadius: Radii.mdAll,
+          ),
+          child: ToolbarSearchField(
+            controller: _searchController,
+            hintText: l10n.searchCookbooks,
+            width: isNarrowDesktop ? 196 : (isWide ? 280 : 240),
+            onChanged: (v) => setState(() => _query = v),
+          ),
+        ),
+        if (windowWidth >= 1200)
+          ToolbarTextButton(
+            icon: Icons.group_add_outlined,
+            label: l10n.joinLinkTitleCookbook,
+            onPressed: () => showJoinWithLinkDialog(context, purpose: JoinLinkPurpose.cookbook),
+          )
+        else
+          ToolbarIconButton(
+            icon: Icons.group_add_outlined,
+            tooltip: l10n.joinLinkTitleCookbook,
+            onPressed: () => showJoinWithLinkDialog(context, purpose: JoinLinkPurpose.cookbook),
+          ),
+        FilledButton.icon(
+          onPressed: () => _showNewCookbookDialog(context, ref),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: Text(l10n.cookbookAdd),
+        ),
+      ],
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(edgePad, Space.xl, edgePad, Space.md),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 860) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                titleBlock,
+                const SizedBox(height: Space.sm),
+                Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              titleBlock,
+              const SizedBox(width: Space.lg),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: actions,
+                ),
+              ),
+            ],
+          );
+        },
       ),
-      FilledButton.icon(
-        onPressed: () => _showNewCookbookDialog(context, ref),
-        icon: const Icon(Icons.add_rounded, size: 18),
-        label: Text(l10n.cookbookAdd),
-      ),
-    ];
+    );
   }
 }
 
@@ -337,7 +478,10 @@ class _CookbookGrid extends ConsumerWidget {
     }
 
     final desktop = Responsive.isDesktopLayout(context);
-    final side = desktop ? Space.xxxl - 4 : (wide ? Space.xxl : Space.xl);
+    final isWideDesktop = desktop && MediaQuery.sizeOf(context).width >= 1800;
+    final side = desktop
+        ? (isWideDesktop ? Space.xxxl : Space.xxl)
+        : (wide ? Space.xxl : Space.xl);
     // On touch the open cookbook leads, large, unless a search is on.
     final open = desktop || searching ? null : cookbooks.where((b) => b.id == selectedId).firstOrNull;
     final rest = [
@@ -428,15 +572,20 @@ class _CookbookGrid extends ConsumerWidget {
                   ),
                 ),
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(side, open == null ? Space.sm : 0, side, desktop ? Space.huge : Space.xl),
+                padding: EdgeInsets.fromLTRB(
+                  side,
+                  desktop ? Space.lg : (open == null ? Space.sm : 0),
+                  side,
+                  desktop ? Space.huge : Space.xl,
+                ),
                 // 3:4 covers, with room for a two-line name and the count.
                 sliver: SliverGrid.builder(
                   gridDelegate: desktop
                       ? _CoverGrid(
-                          caption: Space.md + scaledHeight(context, 52),
-                          maxCrossAxisExtent: 220,
-                          mainAxisSpacing: Space.xxl,
-                          crossAxisSpacing: Space.xl,
+                          caption: Space.md + scaledHeight(context, 58),
+                          maxCrossAxisExtent: isWideDesktop ? 240 : 210,
+                          mainAxisSpacing: Space.xl,
+                          crossAxisSpacing: isWideDesktop ? Space.xl : Space.lg,
                         )
                       : _CoverGrid(
                           caption: Space.md + scaledHeight(context, 60),
@@ -892,7 +1041,7 @@ class _CookbookGrid extends ConsumerWidget {
           l10n.mergeCookbooksCreated(finalName, allRecipes.length),
         );
         // Switch to the new cookbook
-        ref.read(selectedCookbookIdProvider.notifier).state = newCookbookId;
+        await selectCookbook(ref.read, newCookbookId);
       }
     } catch (e) {
       AppSnackbar.dismiss(context);
@@ -1034,137 +1183,165 @@ class _DesktopCookbookTileState extends ConsumerState<_DesktopCookbookTile> {
     return Clickable(
       onTap: widget.onTap,
       selected: widget.isSelected,
-      focusRadius: Radii.photoAll,
+      focusRadius: widget.touch ? Radii.photoAll : Radii.lgAll,
       builder: (context, hovered) {
+        final cover = ClipRRect(
+          borderRadius: widget.touch ? Radii.photoAll : Radii.mdAll,
+          child: AspectRatio(
+            aspectRatio: 3 / 4,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                hasImage
+                    ? buildFileImage(cookbook.imagePath!, fit: BoxFit.cover, cacheHeight: 440)
+                    : const CookbookPlaceholderImage(height: double.infinity),
+                // A downloaded Community cookbook whose creator
+                // changed it: open it to review the update.
+                if (hasCommunityUpdate(cookbook))
+                  const Positioned(
+                    left: Space.sm,
+                    right: Space.sm,
+                    bottom: Space.sm,
+                    child: Align(alignment: Alignment.bottomRight, child: CookbookUpdateBadge()),
+                  ),
+                if (widget.members.length > 1)
+                  Positioned(
+                    left: Space.sm,
+                    bottom: Space.sm,
+                    child: Clickable(
+                      onTap: () => _showCookbookMembers(context, cookbook, widget.members),
+                      tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
+                      focusRadius: BorderRadius.circular(20),
+                      builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
+                    ),
+                  ),
+                if (widget.isSelected)
+                  Positioned(
+                    top: Space.sm,
+                    left: Space.sm,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                      child: Icon(Icons.check_rounded, color: c.onAccent, size: 14),
+                    ),
+                  ),
+                if (!widget.touch)
+                  Positioned(
+                    top: Space.sm,
+                    right: Space.sm,
+                    child: AnimatedOpacity(
+                      duration: Motion.fast,
+                      opacity: hovered ? 1 : 0,
+                      child: Material(
+                        key: _menuKey,
+                        color: c.desktopRaised.withValues(alpha: 0.94),
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.textPrimary),
+                          tooltip: l10n.moreLabel,
+                          constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                          padding: EdgeInsets.zero,
+                          onPressed: _openMenu,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+
+        final caption = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    cookbook.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: widget.touch ? 16 : 14,
+                      height: 1.25,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  if (count != null)
+                    Text(
+                      l10n.countRecipes(count),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: widget.touch ? 14 : 12, color: c.textTertiary),
+                    ),
+                ],
+              ),
+            ),
+            if (widget.touch)
+              IconButton(
+                key: _menuKey,
+                icon: Icon(Icons.more_vert_rounded, size: 20, color: c.textSecondary),
+                tooltip: l10n.moreLabel,
+                constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                padding: EdgeInsets.zero,
+                onPressed: _openMenu,
+              ),
+          ],
+        );
+
+        if (!widget.touch) {
+          return AnimatedContainer(
+            duration: Motion.fast,
+            curve: Motion.standard,
+            transform: Matrix4.translationValues(0, hovered ? -3 : 0, 0),
+            padding: const EdgeInsets.all(Space.sm),
+            decoration: BoxDecoration(
+              color: c.desktopWell,
+              borderRadius: Radii.lgAll,
+              border: Border.all(
+                color: widget.isSelected ? c.accent : c.hairline,
+                width: widget.isSelected ? 2 : 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).colorScheme.shadow.withValues(alpha: hovered ? 0.14 : 0.05),
+                  blurRadius: hovered ? 20 : 6,
+                  offset: Offset(0, hovered ? 8 : 2),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cover,
+                const SizedBox(height: Space.sm + 2),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                  child: caption,
+                ),
+              ],
+            ),
+          );
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AnimatedContainer(
               duration: Motion.fast,
               curve: Motion.standard,
-              transform: Matrix4.translationValues(0, hovered ? -3 : 0, 0),
               decoration: BoxDecoration(
                 borderRadius: Radii.photoAll,
-                border: widget.touch && !widget.isSelected
+                border: !widget.isSelected
                     ? null
-                    : Border.all(
-                        color: widget.isSelected ? c.accent : c.hairline,
-                        width: widget.isSelected ? 2 : 1,
-                      ),
-                boxShadow: widget.touch ? null : [
-                  BoxShadow(
-                    color: Theme.of(context).colorScheme.shadow.withValues(alpha: hovered ? 0.16 : 0.06),
-                    blurRadius: hovered ? 22 : 8,
-                    offset: Offset(0, hovered ? 10 : 3),
-                  ),
-                ],
+                    : Border.all(color: c.accent, width: 2),
               ),
-              child: ClipRRect(
-                borderRadius: Radii.photoAll,
-                child: AspectRatio(
-                  aspectRatio: 3 / 4,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      hasImage
-                          ? buildFileImage(cookbook.imagePath!, fit: BoxFit.cover, cacheHeight: 440)
-                          : const CookbookPlaceholderImage(height: double.infinity),
-                      // A downloaded Community cookbook whose creator
-                      // changed it: open it to review the update.
-                      if (hasCommunityUpdate(cookbook))
-                        const Positioned(
-                          left: Space.sm,
-                          right: Space.sm,
-                          bottom: Space.sm,
-                          child: Align(alignment: Alignment.bottomRight, child: CookbookUpdateBadge()),
-                        ),
-                      if (widget.members.length > 1)
-                        Positioned(
-                          left: Space.sm,
-                          bottom: Space.sm,
-                          child: Clickable(
-                            onTap: () => _showCookbookMembers(context, cookbook, widget.members),
-                            tooltip: AppLocalizations.of(context)!.cookbookPeopleTitle,
-                            focusRadius: BorderRadius.circular(20),
-                            builder: (context, _) => ExcludeSemantics(child: _AvatarStack(members: widget.members)),
-                          ),
-                        ),
-                      if (widget.isSelected)
-                        Positioned(
-                          top: Space.sm,
-                          left: Space.sm,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
-                            child: Icon(Icons.check_rounded, color: c.onAccent, size: 14),
-                          ),
-                        ),
-                      if (!widget.touch)
-                        Positioned(
-                          top: Space.sm,
-                          right: Space.sm,
-                          child: AnimatedOpacity(
-                            duration: Motion.fast,
-                            opacity: hovered ? 1 : 0,
-                            child: Material(
-                              key: _menuKey,
-                              color: c.surface.withValues(alpha: 0.9),
-                              shape: const CircleBorder(),
-                              child: IconButton(
-                                icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.textPrimary),
-                                tooltip: l10n.moreLabel,
-                                constraints: const BoxConstraints.tightFor(width: 30, height: 30),
-                                padding: EdgeInsets.zero,
-                                onPressed: _openMenu,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+              child: cover,
             ),
             const SizedBox(height: Space.sm + 2),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        cookbook.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: widget.touch ? 16 : 14,
-                          height: 1.25,
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      if (count != null)
-                        Text(
-                          l10n.countRecipes(count),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: widget.touch ? 14 : 12, color: c.textTertiary),
-                        ),
-                    ],
-                  ),
-                ),
-                if (widget.touch)
-                  IconButton(
-                    key: _menuKey,
-                    icon: Icon(Icons.more_vert_rounded, size: 20, color: c.textSecondary),
-                    tooltip: l10n.moreLabel,
-                    constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-                    padding: EdgeInsets.zero,
-                    onPressed: _openMenu,
-                  ),
-              ],
-            ),
+            caption,
           ],
         );
       },
