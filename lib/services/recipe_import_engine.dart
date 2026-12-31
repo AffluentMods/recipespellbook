@@ -610,6 +610,36 @@ class RecipeImportEngine {
     return [first, ...others];
   }
 
+  /// Extracts all recipes from already-rendered web page [html] using the same
+  /// HTML extraction pipeline as [_parseFromUrlInternal] (JSON-LD, microdata,
+  /// CSS selectors / WPRM / Tasty / Mediavine, platform meta tags, and generic
+  /// HTML fallback) without making any network request.
+  static List<ImportedRecipe> parseAllFromWebHtml(
+    String html, {
+    required String pageUrl,
+  }) {
+    if (html.trim().isEmpty) return const [];
+    final trimmedUrl = pageUrl.trim();
+    final normalized = trimmedUrl.isEmpty ? '' : _normalizeUrl(trimmedUrl);
+    final platform = _detectPlatform(normalized);
+    final document = html_parser.parse(html);
+
+    final extracted = _extractMarkupAndPlatform(document, platform);
+    final recipe = _fillGenericHtmlIfOrdinary(document, platform, extracted.recipe);
+    if (recipe == null || !_hasContent(recipe)) return const [];
+
+    final others = <ImportedRecipe>[];
+    _finalizeDocumentRecipes(
+      document,
+      recipe: recipe,
+      marked: extracted.marked,
+      siteCourse: extracted.siteCourse,
+      normalized: normalized,
+      others: others,
+    );
+    return [recipe, ...others];
+  }
+
   static Future<ImportedRecipe> _parseFromUrlInternal(
     String url, {
     bool isRecursiveCall = false,
@@ -722,16 +752,11 @@ class RecipeImportEngine {
 
     final document = html_parser.parse(page.text);
 
-    // Standard extraction pipeline
-    final marked = _tryPageMarkup(document);
-    // The course the site itself files the recipe under, when it says.
-    final siteCourse = marked?.suggestedCourse;
-    var recipe = marked;
-
-    // Platform-specific fallbacks (social media extracts from meta tags)
-    if (!_hasContent(recipe)) {
-      recipe = _tryPlatformSpecific(document, platform) ?? recipe;
-    }
+    // Standard extraction pipeline + platform-specific meta fallbacks
+    final extracted = _extractMarkupAndPlatform(document, platform);
+    final marked = extracted.marked;
+    final siteCourse = extracted.siteCourse;
+    var recipe = extracted.recipe;
 
     // Pinterest HTML fallback: try to find and follow the original recipe URL
     if (platform == _Platform.pinterest && !isRecursiveCall &&
@@ -752,41 +777,94 @@ class RecipeImportEngine {
     // An ordinary site with no recipe markup, or with only half of it: read
     // the post itself. Not for the social platforms, whose page body is
     // nothing but scripts.
-    final ordinarySite = platform == _Platform.generic || platform == _Platform.squarespace;
-    if (ordinarySite && !_isComplete(recipe)) {
-      recipe = _fillMissing(recipe, _tryGenericHtml(document));
-    }
+    recipe = _fillGenericHtmlIfOrdinary(document, platform, recipe);
 
     if (recipe == null || !_hasContent(recipe)) {
       return (null, unreadable ?? _noRecipeFailure(document, platform));
     }
     if (unreadable != null && _hasUnreadableText(recipe)) return (null, unreadable);
 
-    recipe.sourceUrl = normalized;
-    recipe.imageUrl = _absoluteUrl(recipe.imageUrl, normalized) ??
-        _absoluteUrl(_findBestImage(document), normalized);
+    _finalizeDocumentRecipes(
+      document,
+      recipe: recipe,
+      marked: marked,
+      siteCourse: siteCourse,
+      normalized: normalized,
+      others: others,
+      skipRecipe: unreadable == null ? null : _hasUnreadableText,
+    );
+    return (recipe, null);
+  }
+
+  static ({ImportedRecipe? recipe, ImportedRecipe? marked, String? siteCourse})
+      _extractMarkupAndPlatform(Document document, _Platform platform) {
+    final marked = _tryPageMarkup(document);
+    // The course the site itself files the recipe under, when it says.
+    final siteCourse = marked?.suggestedCourse;
+    var recipe = marked;
+
+    // Platform-specific fallbacks (social media extracts from meta tags)
+    if (!_hasContent(recipe)) {
+      recipe = _tryPlatformSpecific(document, platform) ?? recipe;
+    }
+    return (recipe: recipe, marked: marked, siteCourse: siteCourse);
+  }
+
+  static ImportedRecipe? _fillGenericHtmlIfOrdinary(
+    Document document,
+    _Platform platform,
+    ImportedRecipe? recipe,
+  ) {
+    final ordinarySite = platform == _Platform.generic || platform == _Platform.squarespace;
+    if (ordinarySite && !_isComplete(recipe)) {
+      return _fillMissing(recipe, _tryGenericHtml(document));
+    }
+    return recipe;
+  }
+
+  static void _finalizeDocumentRecipes(
+    Document document, {
+    required ImportedRecipe recipe,
+    required ImportedRecipe? marked,
+    required String? siteCourse,
+    required String normalized,
+    List<ImportedRecipe>? others,
+    bool Function(ImportedRecipe)? skipRecipe,
+  }) {
+    if (normalized.isNotEmpty) {
+      recipe.sourceUrl = normalized;
+      recipe.imageUrl = _absoluteUrl(recipe.imageUrl, normalized) ??
+          _absoluteUrl(_findBestImage(document), normalized);
+    } else {
+      recipe.imageUrl ??= _findBestImage(document);
+    }
     _detectCourseAndCategory(recipe);
     if (siteCourse != null && identical(recipe, marked)) recipe.suggestedCourse = siteCourse;
-    _absoluteStepPhotos(recipe, normalized);
+    if (normalized.isNotEmpty) {
+      _absoluteStepPhotos(recipe, normalized);
+    }
 
     if (others != null && identical(recipe, marked)) {
       final seen = {_recipeKey(recipe)};
       for (final other in _jsonLdRecipes(document)) {
         // A related recipe is often marked up by its name alone.
         if (!_isComplete(other) || !seen.add(_recipeKey(other))) continue;
-        if (unreadable != null && _hasUnreadableText(other)) continue;
+        if (skipRecipe != null && skipRecipe(other)) continue;
         _addGroupHeadings(other, document);
-        other.sourceUrl = normalized;
-        other.imageUrl = _absoluteUrl(other.imageUrl, normalized);
+        if (normalized.isNotEmpty) {
+          other.sourceUrl = normalized;
+          other.imageUrl = _absoluteUrl(other.imageUrl, normalized);
+        }
         final course = other.suggestedCourse;
         _detectCourseAndCategory(other);
         if (course != null) other.suggestedCourse = course;
-        _absoluteStepPhotos(other, normalized);
+        if (normalized.isNotEmpty) {
+          _absoluteStepPhotos(other, normalized);
+        }
         others.add(other);
         if (others.length >= 49) break;
       }
     }
-    return (recipe, null);
   }
 
   static String _recipeKey(ImportedRecipe recipe) =>
@@ -1700,13 +1778,19 @@ class RecipeImportEngine {
     return recipes;
   }
 
-  /// The recipe in schema.org JSON-LD that a browser read off [pageUrl] (the
-  /// web clipper sends it along when it opens the app), read the way the
-  /// JSON-LD of a fetched page is. Null when it holds no recipe with
-  /// ingredients or steps.
-  static ImportedRecipe? parseFromJsonLd(String source, {required String pageUrl}) {
+  /// All valid recipes in schema.org JSON-LD that a browser read off [pageUrl]
+  /// (including multi-recipe `@graph` or top-level array payloads), read the
+  /// way the JSON-LD of a fetched page is.
+  static List<ImportedRecipe> parseAllFromJsonLd(
+    String source, {
+    required String pageUrl,
+  }) {
     final entries = <Map<String, dynamic>>[];
     _collectJsonLdRecipes(_decodeJsonLd(source), entries, 0);
+    final trimmedUrl = pageUrl.trim();
+    final normalized = trimmedUrl.isEmpty ? '' : _normalizeUrl(trimmedUrl);
+    final results = <ImportedRecipe>[];
+    final seen = <String>{};
     for (final entry in entries) {
       final ImportedRecipe recipe;
       try {
@@ -1715,17 +1799,31 @@ class RecipeImportEngine {
         continue;
       }
       if (!_hasContent(recipe)) continue;
-      final normalized = _normalizeUrl(pageUrl);
+      if (!seen.add(_recipeKey(recipe))) continue;
       final siteCourse = recipe.suggestedCourse;
-      recipe.sourceUrl = normalized;
-      recipe.imageUrl = _absoluteUrl(recipe.imageUrl, normalized);
+      if (normalized.isNotEmpty) {
+        recipe.sourceUrl = normalized;
+        recipe.imageUrl = _absoluteUrl(recipe.imageUrl, normalized);
+      }
       _detectCourseAndCategory(recipe);
       // A course the site names stands. The guess only fills in for none.
       if (siteCourse != null) recipe.suggestedCourse = siteCourse;
-      _absoluteStepPhotos(recipe, normalized);
-      return recipe;
+      if (normalized.isNotEmpty) {
+        _absoluteStepPhotos(recipe, normalized);
+      }
+      results.add(recipe);
+      if (results.length >= 50) break;
     }
-    return null;
+    return results;
+  }
+
+  /// The recipe in schema.org JSON-LD that a browser read off [pageUrl] (the
+  /// web clipper sends it along when it opens the app), read the way the
+  /// JSON-LD of a fetched page is. Null when it holds no recipe with
+  /// ingredients or steps.
+  static ImportedRecipe? parseFromJsonLd(String source, {required String pageUrl}) {
+    final all = parseAllFromJsonLd(source, pageUrl: pageUrl);
+    return all.isEmpty ? null : all.first;
   }
 
   // ========== WEB SCRAPING ==========

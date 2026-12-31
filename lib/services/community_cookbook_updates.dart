@@ -647,6 +647,21 @@ class CommunityCookbookUpdates {
         await writer.writeLinks(recipes[i], recipeIdAt[i]!, ingredientIds[i]!, (j) => recipeIdAt[j]);
       }
 
+      if (!skipAll && written.isNotEmpty) {
+        final removingIds = {for (final r in toRemove) r.recipeId};
+        final pairIndexes = [
+          for (final e in recipeIdAt.entries)
+            if (!removingIds.contains(e.value)) e.key,
+        ];
+        await writer.writePairs(
+          recipes,
+          pairIndexes,
+          (j) => recipeIdAt[j],
+          expectedCookbookId: plan.cookbookId,
+          touchedIndexes: written,
+        );
+      }
+
       var removedCount = 0;
       for (final r in toRemove) {
         final count = await (db.update(db.recipes)

@@ -3,21 +3,24 @@ import '../../utils/io_stub.dart' if (dart.library.io) 'dart:io';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../data/localized_units.dart';
 import '../../database/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/family_service.dart';
-import '../../services/pdf_fonts.dart';
+import '../../services/recipe_print_service.dart';
 import '../../services/share_snapshot.dart';
 import '../../services/share_file.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/duration_format.dart' show formatDurationMinutes;
 import 'app_snackbar.dart';
+import 'recipe_print_sheet.dart';
 import 'share_link_dialogs.dart';
 import '../../utils/responsive_utils.dart';
 import '../../utils/share_origin.dart';
@@ -25,20 +28,6 @@ import '../../utils/friendly_error.dart';
 import 'sheet_chrome.dart';
 import 'app_controls.dart';
 import '../../theme/tokens.dart';
-
-/// Strip emoji characters that even Unicode fonts struggle with in PDFs.
-String _stripEmojiForPdf(String text) {
-  return text.replaceAll(RegExp(
-    r'[\u{1F000}-\u{1FFFF}]|[\u{FE00}-\u{FE0F}]|'
-    r'[\u{200D}]|[\u{20E3}]|[\u{E0020}-\u{E007F}]',
-    unicode: true,
-  ), '').replaceAll(RegExp(r'\s{2,}'), ' ').trim();
-}
-
-/// Noto Sans for the recipe PDF, plus a CJK font when [text] or the app's
-/// language needs one (see PdfFonts, shared with printing).
-Future<pw.ThemeData> _loadPdfTheme(String text, AppLocalizations l10n) =>
-    PdfFonts.themeFor(text, languageCode: l10n.localeName);
 
 /// Shows a share sheet for a recipe with multiple options
 void showRecipeShareSheet(
@@ -364,38 +353,82 @@ class _RecipeShareSheet extends StatelessWidget {
     ));
   }
 
+  Future<pw.Document> _buildPrintPdf(
+    AppLocalizations l10n,
+    RecipePrintOptions options,
+  ) async {
+    final dao = ref.read(recipeDaoProvider);
+    final ingredients = await dao.getIngredientsForRecipe(recipe.id);
+    final steps = await dao.getStepsForRecipe(recipe.id);
+    final linkedRecipes = await dao.getLinkedRecipes(recipe.id);
+    final linkedData = <PrintableLinkedRecipe>[];
+    for (final linked in linkedRecipes) {
+      final ings = await dao.getIngredientsForRecipe(linked.id);
+      final sts = await dao.getStepsForRecipe(linked.id);
+      linkedData.add((recipe: linked, ingredients: ings, steps: sts));
+    }
+
+    final settings = ref.read(settingsProvider);
+    return RecipePrintService.buildDocument(
+      recipe: recipe,
+      ingredients: ingredients,
+      steps: steps,
+      units: LocalizedUnits(l10n),
+      formatTime: (minutes) => formatDurationMinutes(l10n, minutes) ?? '',
+      formatServes: l10n.printLabelServes,
+      includeImage: options.includePhoto,
+      pageFormat: options.paper.pageFormat,
+      columnarLayout: settings.ingredientLayout == IngredientLayout.columnar,
+      languageCode: l10n.localeName,
+      linkedRecipes: linkedData,
+      labels: {
+        'ingredients': l10n.printLabelIngredients,
+        'instructions': l10n.printLabelInstructions,
+        'notes': l10n.printLabelNotes,
+        'prep': l10n.printLabelPrep,
+        'cook': l10n.printLabelCook,
+        'footer': l10n.printLabelFooter,
+        'page': l10n.printLabelPage,
+        'of': l10n.printLabelOf,
+      },
+    );
+  }
+
   Future<void> _shareAsDocument(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final origin = shareOrigin(context);
     Navigator.pop(context);
+    if (!pageContext.mounted) return;
 
-    AppSnackbar.info(context, l10n.shareCreatingDocument);
+    final options = await showRecipePrintOptionsSheet(
+      pageContext,
+      actionLabel: l10n.shareDocument,
+      actionIcon: Icons.picture_as_pdf_outlined,
+      recipeTitle: recipe.title,
+    );
+    if (options == null || !pageContext.mounted) return;
+
+    AppSnackbar.info(pageContext, l10n.shareCreatingDocument);
 
     try {
-      final dao = ref.read(recipeDaoProvider);
-      final ingredients = await dao.getIngredientsForRecipe(recipe.id);
-      final steps = await dao.getStepsForRecipe(recipe.id);
-      final linkedRecipes = await dao.getLinkedRecipes(recipe.id);
-
-      // Load linked recipe data
-      final linkedData = <_LinkedRecipeData>[];
-      for (final linked in linkedRecipes) {
-        final ings = await dao.getIngredientsForRecipe(linked.id);
-        final sts = await dao.getStepsForRecipe(linked.id);
-        linkedData.add(_LinkedRecipeData(recipe: linked, ingredients: ings, steps: sts));
-      }
-
-      final pdf = await _createRecipePdf(recipe, ingredients, steps, l10n, linkedRecipes: linkedData);
+      final pdf = await _buildPrintPdf(l10n, options);
 
       final dir = await getTemporaryDirectory();
-      final filename = recipe.title.replaceAll(RegExp(r'[^\w\s-]'), '').replaceAll(' ', '_').toLowerCase();
+      final rawName = recipe.title
+          .replaceAll(RegExp(r'[^\w\s-]'), '')
+          .replaceAll(' ', '_')
+          .toLowerCase();
+      final filename = rawName.isEmpty ? 'recipe' : rawName;
       final file = File('${dir.path}/$filename.pdf');
       await file.writeAsBytes(await pdf.save());
 
-      final outcome = await shareOrSaveFile(file.path,
-          subject: recipe.title, sharePositionOrigin: origin);
-      if (outcome == FileShareOutcome.saved && context.mounted) {
-        AppSnackbar.success(context, l10n.successSaved);
+      final outcome = await shareOrSaveFile(
+        file.path,
+        subject: recipe.title,
+        sharePositionOrigin: origin,
+      );
+      if (outcome == FileShareOutcome.saved && pageContext.mounted) {
+        AppSnackbar.success(pageContext, l10n.successSaved);
       }
     } catch (e) {
       if (pageContext.mounted) {
@@ -407,26 +440,22 @@ class _RecipeShareSheet extends StatelessWidget {
   Future<void> _printRecipe(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     Navigator.pop(context);
+    if (!pageContext.mounted) return;
+
+    final options = await showRecipePrintOptionsSheet(
+      pageContext,
+      actionLabel: l10n.printRecipe,
+      recipeTitle: recipe.title,
+    );
+    if (options == null || !pageContext.mounted) return;
 
     try {
-      final dao = ref.read(recipeDaoProvider);
-      final ingredients = await dao.getIngredientsForRecipe(recipe.id);
-      final steps = await dao.getStepsForRecipe(recipe.id);
-      final linkedRecipes = await dao.getLinkedRecipes(recipe.id);
-
-      // Load linked recipe data
-      final linkedData = <_LinkedRecipeData>[];
-      for (final linked in linkedRecipes) {
-        final ings = await dao.getIngredientsForRecipe(linked.id);
-        final sts = await dao.getStepsForRecipe(linked.id);
-        linkedData.add(_LinkedRecipeData(recipe: linked, ingredients: ings, steps: sts));
-      }
-
-      final pdf = await _createRecipePdf(recipe, ingredients, steps, l10n, linkedRecipes: linkedData);
+      final pdf = await _buildPrintPdf(l10n, options);
 
       await Printing.layoutPdf(
         onLayout: (_) => pdf.save(),
-        name: recipe.title,
+        name: '${recipe.title}.pdf',
+        format: options.paper.pageFormat,
       );
     } catch (e) {
       if (pageContext.mounted) {
@@ -582,248 +611,10 @@ class _RecipeShareSheet extends StatelessWidget {
 
     final outcome = await shareOrSaveFile(file.path,
         subject: recipe.title, sharePositionOrigin: origin);
-    if (outcome == FileShareOutcome.saved && context.mounted) {
-      AppSnackbar.success(context, AppLocalizations.of(context)!.successSaved);
+    if (outcome == FileShareOutcome.saved && pageContext.mounted) {
+      AppSnackbar.success(pageContext, AppLocalizations.of(pageContext)!.successSaved);
     }
   }
-
-  Future<pw.Document> _createRecipePdf(
-      Recipe recipe,
-      List<Ingredient> ingredients,
-      List<Step> steps,
-      AppLocalizations l10n, {
-        List<_LinkedRecipeData> linkedRecipes = const [],
-      }) async {
-    final theme = await _loadPdfTheme([
-      for (final r in [recipe, for (final l in linkedRecipes) l.recipe]) ...[r.title, r.description ?? '', r.notes ?? ''],
-      for (final i in [...ingredients, for (final l in linkedRecipes) ...l.ingredients]) i.name,
-      for (final s in [...steps, for (final l in linkedRecipes) ...l.steps]) s.instruction,
-    ].join('\n'), l10n);
-    final pdf = pw.Document(theme: theme);
-
-    pdf.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(40),
-        build: (pw.Context context) {
-          return [
-            pw.Header(
-              level: 0,
-              child: pw.Text(
-                _stripEmojiForPdf(recipe.title),
-                style: pw.TextStyle(fontSize: 28, fontWeight: pw.FontWeight.bold),
-              ),
-            ),
-            if (recipe.description != null && recipe.description!.isNotEmpty)
-              pw.Paragraph(
-                text: _stripEmojiForPdf(recipe.description!),
-                style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700),
-              ),
-            pw.SizedBox(height: 16),
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.start,
-              children: [
-                if (recipe.servings != null)
-                  _pdfMetaItem(l10n.printLabelServes(recipe.servings!)),
-                if (recipe.prepTimeMinutes != null)
-                  _pdfMetaItem(l10n.sharePrep(recipe.prepTimeMinutes!)),
-                if (recipe.cookTimeMinutes != null)
-                  _pdfMetaItem(l10n.shareCook(recipe.cookTimeMinutes!)),
-              ],
-            ),
-            pw.SizedBox(height: 24),
-            if (ingredients.isNotEmpty) ...[
-              pw.Header(
-                level: 1,
-                child: pw.Text(l10n.ingredientsTitle,
-                    style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-              ),
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: ingredients.map((ing) {
-                  final parts = <String>[];
-                  if (ing.amount != null) parts.add(ing.amount!);
-                  if (ing.unit != null) parts.add(ing.unit!);
-                  parts.add(_stripEmojiForPdf(ing.name));
-                  return pw.Padding(
-                    padding: const pw.EdgeInsets.symmetric(vertical: 2),
-                    child: pw.Row(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text('\u2022 ', style: const pw.TextStyle(fontSize: 12)),
-                        pw.Expanded(
-                          child: pw.Text(parts.join(' '), style: const pw.TextStyle(fontSize: 12)),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              ),
-              pw.SizedBox(height: 24),
-            ],
-            if (steps.isNotEmpty) ...[
-              pw.Header(
-                level: 1,
-                child: pw.Text(l10n.instructionsTitle,
-                    style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-              ),
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: steps.asMap().entries.map((entry) {
-                  return pw.Padding(
-                    padding: const pw.EdgeInsets.only(bottom: 12),
-                    child: pw.Row(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Container(
-                          width: 24, height: 24,
-                          decoration: const pw.BoxDecoration(
-                            shape: pw.BoxShape.circle, color: PdfColors.purple,
-                          ),
-                          child: pw.Center(
-                            child: pw.Text('${entry.key + 1}',
-                                style: pw.TextStyle(color: PdfColors.white,
-                                    fontWeight: pw.FontWeight.bold, fontSize: 10)),
-                          ),
-                        ),
-                        pw.SizedBox(width: 12),
-                        pw.Expanded(
-                          child: pw.Text(_stripEmojiForPdf(entry.value.instruction),
-                              style: const pw.TextStyle(fontSize: 12)),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-            if (recipe.notes != null && recipe.notes!.isNotEmpty) ...[
-              pw.SizedBox(height: 24),
-              pw.Header(
-                level: 1,
-                child: pw.Text(l10n.notesTitle,
-                    style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-              ),
-              pw.Container(
-                padding: const pw.EdgeInsets.all(12),
-                decoration: pw.BoxDecoration(
-                  color: PdfColors.grey100,
-                  borderRadius: pw.BorderRadius.circular(8),
-                ),
-                child: pw.Text(_stripEmojiForPdf(recipe.notes!), style: const pw.TextStyle(fontSize: 11)),
-              ),
-            ],
-
-            // ─── LINKED RECIPES ───
-            if (linkedRecipes.isNotEmpty) ...[
-              pw.SizedBox(height: 32),
-              pw.Divider(color: PdfColors.grey400, thickness: 2),
-              pw.SizedBox(height: 16),
-              pw.Text(
-                l10n.pdfLinkedRecipes,
-                style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
-              ),
-              pw.SizedBox(height: 16),
-              ...linkedRecipes.expand((linked) => _buildLinkedRecipePdf(linked, l10n)),
-            ],
-
-            pw.SizedBox(height: 32),
-            pw.Divider(color: PdfColors.grey300),
-            pw.SizedBox(height: 8),
-            pw.Text(l10n.shareFromApp,
-                style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500)),
-          ];
-        },
-      ),
-    );
-
-    return pdf;
-  }
-
-  /// Build PDF widgets for a single linked recipe
-  List<pw.Widget> _buildLinkedRecipePdf(_LinkedRecipeData data, AppLocalizations l10n) {
-    return [
-      pw.Container(
-        padding: const pw.EdgeInsets.all(12),
-        margin: const pw.EdgeInsets.only(bottom: 16),
-        decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: PdfColors.grey300),
-          borderRadius: pw.BorderRadius.circular(8),
-        ),
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Text(
-              _stripEmojiForPdf(data.recipe.title),
-              style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-            ),
-            if (data.recipe.description != null && data.recipe.description!.isNotEmpty) ...[
-              pw.SizedBox(height: 4),
-              pw.Text(
-                _stripEmojiForPdf(data.recipe.description!),
-                style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
-              ),
-            ],
-            if (data.ingredients.isNotEmpty) ...[
-              pw.SizedBox(height: 12),
-              pw.Text(l10n.ingredientsTitle,
-                  style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-              pw.SizedBox(height: 4),
-              ...data.ingredients.map((ing) {
-                final parts = <String>[];
-                if (ing.amount != null) parts.add(ing.amount!);
-                if (ing.unit != null) parts.add(ing.unit!);
-                parts.add(_stripEmojiForPdf(ing.name));
-                return pw.Padding(
-                  padding: const pw.EdgeInsets.symmetric(vertical: 1),
-                  child: pw.Text('\u2022 ${parts.join(' ')}',
-                      style: const pw.TextStyle(fontSize: 10)),
-                );
-              }),
-            ],
-            if (data.steps.isNotEmpty) ...[
-              pw.SizedBox(height: 12),
-              pw.Text(l10n.instructionsTitle,
-                  style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-              pw.SizedBox(height: 4),
-              ...data.steps.asMap().entries.map((entry) => pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(vertical: 2),
-                child: pw.Text(
-                  '${entry.key + 1}. ${_stripEmojiForPdf(entry.value.instruction)}',
-                  style: const pw.TextStyle(fontSize: 10),
-                ),
-              )),
-            ],
-          ],
-        ),
-      ),
-    ];
-  }
-
-  pw.Widget _pdfMetaItem(String text) {
-    return pw.Container(
-      margin: const pw.EdgeInsets.only(right: 16),
-      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: pw.BoxDecoration(
-        color: PdfColors.grey100,
-        borderRadius: pw.BorderRadius.circular(4),
-      ),
-      child: pw.Text(text, style: const pw.TextStyle(fontSize: 10)),
-    );
-  }
-}
-
-/// Data class for linked recipe with its ingredients and steps
-class _LinkedRecipeData {
-  final Recipe recipe;
-  final List<Ingredient> ingredients;
-  final List<Step> steps;
-
-  const _LinkedRecipeData({
-    required this.recipe,
-    required this.ingredients,
-    required this.steps,
-  });
 }
 
 /// What to do when a share link could not be made.

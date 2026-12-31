@@ -542,6 +542,13 @@ class RecipePrintLayout {
   }
 }
 
+/// A linked sub-recipe bundled alongside a printed recipe.
+typedef PrintableLinkedRecipe = ({
+  Recipe recipe,
+  List<Ingredient> ingredients,
+  List<Step> steps,
+});
+
 /// Service for printing recipes
 class RecipePrintService {
   /// Print a recipe
@@ -555,7 +562,10 @@ class RecipePrintService {
     String Function(int minutes)? formatTime,
     String Function(String servings)? formatServes,
     bool includeImage = true,
+    PdfPageFormat pageFormat = PdfPageFormat.letter,
     bool columnarLayout = false,
+    String? languageCode,
+    List<PrintableLinkedRecipe> linkedRecipes = const [],
     required Map<String, String> labels,
   }) async {
     final pdf = await buildDocument(
@@ -568,17 +578,39 @@ class RecipePrintService {
       formatTime: formatTime,
       formatServes: formatServes,
       includeImage: includeImage,
+      pageFormat: pageFormat,
       columnarLayout: columnarLayout,
+      languageCode: languageCode,
+      linkedRecipes: linkedRecipes,
       labels: labels,
     );
 
     await Printing.layoutPdf(
       onLayout: (format) async => pdf.save(),
       name: '${recipe.title}.pdf',
+      format: pageFormat,
     );
   }
 
-  /// The PDF [printRecipe] prints: one recipe on Letter pages.
+  static Future<pw.MemoryImage?> _loadRecipeImage(
+    String? path, {
+    required bool includeImage,
+  }) async {
+    if (!includeImage || path == null || path.isEmpty) return null;
+    try {
+      final file = File(path);
+      if (await file.exists()) {
+        final bytes = await file.readAsBytes();
+        return pw.MemoryImage(bytes);
+      }
+    } catch (_) {
+      // Ignore unreadable image files so printing still succeeds.
+    }
+    return null;
+  }
+
+  /// The PDF [printRecipe] prints: one recipe (plus any [linkedRecipes] on
+  /// additional pages) laid out on [pageFormat] pages.
   static Future<pw.Document> buildDocument({
     required Recipe recipe,
     required List<Ingredient> ingredients,
@@ -589,35 +621,44 @@ class RecipePrintService {
     String Function(int minutes)? formatTime,
     String Function(String servings)? formatServes,
     bool includeImage = true,
+    PdfPageFormat pageFormat = PdfPageFormat.letter,
     bool columnarLayout = false,
+    String? languageCode,
+    List<PrintableLinkedRecipe> linkedRecipes = const [],
     required Map<String, String> labels,
   }) async {
-    // Noto Sans, plus a CJK font when the recipe has such text.
-    final theme = await PdfFonts.themeFor([
-      recipe.title,
-      recipe.description ?? '',
-      recipe.notes ?? '',
-      for (final i in ingredients) '${i.name} ${ingredientNote(i) ?? ''} ${i.unit ?? ''}',
-      formatServes?.call('') ?? '',
-      if (units != null) ...[units.unitCup, units.unitTablespoonAbbrev, units.unitGramAbbrev],
-      for (final s in steps) s.instruction,
-      ...labels.values,
-    ].join('\n'));
+    // Noto Sans, plus a CJK font when the recipe or linked recipes need one.
+    final theme = await PdfFonts.themeFor(
+      [
+        for (final r in [recipe, for (final l in linkedRecipes) l.recipe]) ...[
+          r.title,
+          r.description ?? '',
+          r.notes ?? '',
+        ],
+        for (final i in [
+          ...ingredients,
+          for (final l in linkedRecipes) ...l.ingredients,
+        ])
+          '${i.name} ${ingredientNote(i) ?? ''} ${i.unit ?? ''}',
+        formatServes?.call('') ?? '',
+        if (units != null) ...[
+          units.unitCup,
+          units.unitTablespoonAbbrev,
+          units.unitGramAbbrev,
+        ],
+        for (final s in [
+          ...steps,
+          for (final l in linkedRecipes) ...l.steps,
+        ])
+          s.instruction,
+        ...labels.values,
+      ].join('\n'),
+      languageCode: languageCode,
+    );
     final pdf = pw.Document(theme: theme);
 
-    // Load image if available
-    pw.MemoryImage? recipeImage;
-    if (includeImage && recipe.imagePath != null) {
-      try {
-        final file = File(recipe.imagePath!);
-        if (await file.exists()) {
-          final bytes = await file.readAsBytes();
-          recipeImage = pw.MemoryImage(bytes);
-        }
-      } catch (e) {
-        // Ignore image errors
-      }
-    }
+    final recipeImage =
+        await _loadRecipeImage(recipe.imagePath, includeImage: includeImage);
 
     final layout = RecipePrintLayout(
       labels: labels,
@@ -629,12 +670,38 @@ class RecipePrintService {
       columnarLayout: columnarLayout,
     );
     pdf.addPage(layout.page(
-      pageFormat: PdfPageFormat.letter,
+      pageFormat: pageFormat,
       recipe: recipe,
       ingredients: ingredients,
       steps: steps,
       photo: recipeImage,
     ));
+
+    if (linkedRecipes.isNotEmpty) {
+      final linkedLayout = RecipePrintLayout(
+        labels: labels,
+        scale: 1.0,
+        conversion: conversion,
+        units: units,
+        formatTime: formatTime,
+        formatServes: formatServes,
+        columnarLayout: columnarLayout,
+      );
+      for (final linked in linkedRecipes) {
+        final linkedImage = await _loadRecipeImage(
+          linked.recipe.imagePath,
+          includeImage: includeImage,
+        );
+        pdf.addPage(linkedLayout.page(
+          pageFormat: pageFormat,
+          recipe: linked.recipe,
+          ingredients: linked.ingredients,
+          steps: linked.steps,
+          photo: linkedImage,
+        ));
+      }
+    }
+
     return pdf;
   }
 }

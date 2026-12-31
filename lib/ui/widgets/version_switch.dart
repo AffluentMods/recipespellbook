@@ -69,25 +69,31 @@ class VersionSwitch extends StatelessWidget {
 
 /// Subtle badge for paired recipes on cards and headers.
 ///
-/// Set [onPhoto] to true when floating over a recipe photograph on a grid card.
+/// Set [isCollapsedPair] to true when a single card represents both the
+/// At home and Chef versions ("2 versions"). Set [onPhoto] to true when
+/// floating over a recipe photograph on a grid card.
 class VersionBadge extends StatelessWidget {
-  final PairRole role;
+  final PairRole? role;
+  final bool isCollapsedPair;
   final bool onPhoto;
 
   const VersionBadge({
     super.key,
-    required this.role,
+    this.role,
+    this.isCollapsedPair = false,
     this.onPhoto = false,
-  });
+  }) : assert(role != null || isCollapsedPair);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
-    final label = versionRoleLabel(l10n, role);
+    final label = isCollapsedPair
+        ? l10n.versionTwoVersions
+        : versionRoleLabel(l10n, role!);
 
     return Container(
-      constraints: const BoxConstraints(maxWidth: 120),
+      constraints: const BoxConstraints(maxWidth: 132),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: onPhoto
@@ -114,9 +120,11 @@ class VersionBadge extends StatelessWidget {
 }
 
 /// Single-line metadata text that prepends the version label in accent ink
-/// when [role] is non-null (for example "Chef, 2h 30m").
+/// when [isCollapsedPair] is true ("2 versions, 45 min") or [role] is non-null
+/// ("Chef, 2h 30m").
 class VersionMetaLine extends StatelessWidget {
   final PairRole? role;
+  final bool isCollapsedPair;
   final String meta;
   final TextStyle? style;
   final int maxLines;
@@ -124,6 +132,7 @@ class VersionMetaLine extends StatelessWidget {
   const VersionMetaLine({
     super.key,
     required this.role,
+    this.isCollapsedPair = false,
     required this.meta,
     this.style,
     this.maxLines = 1,
@@ -131,13 +140,15 @@ class VersionMetaLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (role == null && meta.isEmpty) return const SizedBox.shrink();
+    if (!isCollapsedPair && role == null && meta.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final c = context.appColors;
     final baseStyle = style ??
         Theme.of(context).textTheme.bodySmall?.copyWith(color: c.textTertiary) ??
         TextStyle(fontSize: 13, color: c.textTertiary);
 
-    if (role == null) {
+    if (!isCollapsedPair && role == null) {
       return Text(
         meta,
         style: baseStyle,
@@ -147,12 +158,14 @@ class VersionMetaLine extends StatelessWidget {
     }
 
     final l10n = AppLocalizations.of(context)!;
-    final roleText = versionRoleLabel(l10n, role!);
+    final leadText = isCollapsedPair
+        ? l10n.versionTwoVersions
+        : versionRoleLabel(l10n, role!);
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(
-            text: roleText,
+            text: leadText,
             style: baseStyle.copyWith(
               color: c.accentText,
               fontWeight: FontWeight.w600,

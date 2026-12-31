@@ -12106,4 +12106,285 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get splitterResizeLabel => '调整面板宽度';
+
+  @override
+  String get updateSectionTitle => '更新';
+
+  @override
+  String get updateCheckNow => '检查更新';
+
+  @override
+  String get updateCheckChecking => '正在检查更新...';
+
+  @override
+  String updateCheckUpToDate(String version) {
+    return '已是最新版本 (v$version)';
+  }
+
+  @override
+  String get updateCheckFailed => '目前无法检查更新。';
+
+  @override
+  String get updateAutoCheck => '自动检查更新';
+
+  @override
+  String get updateAutoCheckDesc => '在后台查找新的桌面版本';
+
+  @override
+  String get updateBackgroundDownload => '在后台下载更新';
+
+  @override
+  String get updateBackgroundDownloadDesc => '静默下载新版本，并在关闭应用时安装';
+
+  @override
+  String get updateAutoInstall => '启动时自动安装更新';
+
+  @override
+  String get updateAutoInstallDesc => '打开应用时自动开始安装可用更新';
+
+  @override
+  String get updatePill => '有可用更新';
+
+  @override
+  String get updatePillMajor => '有重大更新可用';
+
+  @override
+  String get updatePillReady => '更新已就绪';
+
+  @override
+  String updatePillTooltip(String version) {
+    return '版本 $version 可用';
+  }
+
+  @override
+  String updatePillCriticalTooltip(String version) {
+    return '重要更新 $version 可用';
+  }
+
+  @override
+  String updatePillReadyTooltip(String version) {
+    return '版本 $version 已就绪，将在关闭应用时安装';
+  }
+
+  @override
+  String updatePillReadyAdminTooltip(String version) {
+    return '版本 $version 已下载并准备安装';
+  }
+
+  @override
+  String updateBannerVersionAvailable(String version) {
+    return '版本 $version 可用';
+  }
+
+  @override
+  String updateBannerImportantUpdate(String version) {
+    return '重要更新 $version';
+  }
+
+  @override
+  String get updateBannerUpdateAction => '更新';
+
+  @override
+  String get updateBannerDetailsAction => '详情';
+
+  @override
+  String get updateBannerDismissTooltip => '关闭更新提示';
+
+  @override
+  String updateDialogYouHave(String version) {
+    return '当前版本: $version';
+  }
+
+  @override
+  String get updateDialogWhatsNew => '更新内容';
+
+  @override
+  String get updateDialogHowItGoes => 'Recipe Spellbook 将下载已签名的更新，关闭应用完成安装，然后重新打开。';
+
+  @override
+  String get updateDialogReadyAtQuit => '此更新已下载完成，将在您关闭 Recipe Spellbook 时自动安装，您也可以立即重启。';
+
+  @override
+  String get updateDialogReadyAdmin => '此更新已下载完成。安装需要管理员权限，因此将在您选择更新时开始。';
+
+  @override
+  String get updateDialogNow => '更新并重启';
+
+  @override
+  String get updateDialogRestartToUpdate => '重启以更新';
+
+  @override
+  String get updateDialogAndClose => '更新并关闭';
+
+  @override
+  String get updateDialogLater => '稍后';
+
+  @override
+  String get updateDialogIgnore => '忽略此更新';
+
+  @override
+  String get updateDialogIgnored => '在您更新前将隐藏此提示。您仍可在设置 > 关于中检查更新。';
+
+  @override
+  String get updateDialogDownloadPage => '打开下载页面';
+
+  @override
+  String get updateDialogDownloading => '正在下载更新...';
+
+  @override
+  String updateDialogProgress(String downloaded, String total) {
+    return '$downloaded MB / $total MB';
+  }
+
+  @override
+  String get updateDialogVerifying => '正在验证下载...';
+
+  @override
+  String get updateDialogPreparing => '正在准备更新...';
+
+  @override
+  String get updateDialogWaitingForWindows => '正在等待 Windows 授权...';
+
+  @override
+  String get updateDialogRestarting => '正在重启以完成更新...';
+
+  @override
+  String get updateDialogClosing => '正在关闭以完成更新...';
+
+  @override
+  String get updateDialogCopyDetails => '复制详情';
+
+  @override
+  String get updateDialogDetailsCopied => '已复制更新详情';
+
+  @override
+  String get updateDialogPackageManager => '此副本由系统包管理器管理。请通过包管理器更新 Recipe Spellbook。';
+
+  @override
+  String get updateDialogNoPackage => '当前系统没有自动安装程序。请从网站下载新版本。';
+
+  @override
+  String get updateDialogCannotInstallHere => '此副本无法从当前位置自动更新。请从网站下载新版本。';
+
+  @override
+  String get updateDialogMacMoveHint => '请将 Recipe Spellbook 移至应用程序文件夹以启用自动更新。';
+
+  @override
+  String get updateErrNotSigned => '无法使用发布签名密钥验证此更新，已拒绝安装。';
+
+  @override
+  String get updateErrDownload => '更新下载失败。请检查网络连接后重试。';
+
+  @override
+  String get updateErrMismatch => '下载的文件与签名校验和不匹配，已丢弃。';
+
+  @override
+  String get updateErrNotAllowed => '由于未获得权限，更新已取消。';
+
+  @override
+  String get updateErrInstall => '无法安装更新。您可以从网站下载安装程序。';
+
+  @override
+  String updateInstalled(String version) {
+    return '已更新至版本 $version';
+  }
+
+  @override
+  String get updateNotInstalledTitle => '更新未完成';
+
+  @override
+  String get updateDownloadPageError => '无法打开下载页面。';
+
+  @override
+  String get versionTwoVersions => '2个版本';
+
+  @override
+  String get recipePrintIncludePhoto => '包含照片';
+
+  @override
+  String get recipePrintPhotoHint => '不包含照片会让打印更紧凑，也更省墨。';
+
+  @override
+  String get addSheetBrowseWeb => '浏览网页';
+
+  @override
+  String get addSheetBrowseWebSub => '打开网站，按需登录后直接导入';
+
+  @override
+  String get browserImportTitle => '浏览并导入';
+
+  @override
+  String get browserImportUrlHint => '输入食谱网站地址';
+
+  @override
+  String get browserImportBackTooltip => '后退';
+
+  @override
+  String get browserImportForwardTooltip => '前进';
+
+  @override
+  String get browserImportReloadTooltip => '重新加载';
+
+  @override
+  String get browserImportGoTooltip => '前往地址';
+
+  @override
+  String get browserImportEmptyTitle => '浏览任意食谱网站';
+
+  @override
+  String get browserImportEmptyBody => '在上方输入食谱网站地址，按需登录，然后点按“导入食谱”。';
+
+  @override
+  String get browserImportHelper => '等待页面加载完成或登录后，点按“导入食谱”。';
+
+  @override
+  String get browserImportAction => '导入食谱';
+
+  @override
+  String get browserImportExtracting => '正在读取页面...';
+
+  @override
+  String get browserImportInvalidUrl => '请输入以 http:// 或 https:// 开头的有效公开网站地址。';
+
+  @override
+  String get browserImportNoRecipeFound => '此页面暂未找到食谱。请打开食谱页面、完成登录，或尝试使用 AI 提取。';
+
+  @override
+  String get browserImportExtractWithAi => '使用 AI 提取';
+
+  @override
+  String get browserImportKeepBrowsing => '继续浏览';
+
+  @override
+  String get browserImportUnsupported => '此平台不支持内置浏览器。';
+
+  @override
+  String get webRescueTitleBlocked => '该网站限制了直接导入';
+
+  @override
+  String get webRescueTitleNeedsLogin => '该网站需要登录';
+
+  @override
+  String get webRescueTitleNoRecipe => '无法直接读取此食谱';
+
+  @override
+  String get webRescueBodyInApp => '在内置浏览器中打开页面加载食谱或登录，然后点按“导入食谱”。';
+
+  @override
+  String get webRescueBodyDesktop => '在浏览器中打开页面，然后使用 Recipe Spellbook Web Clipper，或复制食谱文本粘贴到此处。';
+
+  @override
+  String get webRescueOpenInAppBrowser => '在浏览器中打开并导入';
+
+  @override
+  String get webRescueOpenExternalBrowser => '在浏览器中打开';
+
+  @override
+  String get webRescuePasteText => '粘贴食谱文本';
+
+  @override
+  String get webRescueExtractWithAi => '使用 AI 提取';
+
+  @override
+  String get webRescueOpenBrowserFailed => '无法为此链接打开浏览器。';
 }

@@ -40,11 +40,14 @@ String _hash(Object data) => sha1.convert(utf8.encode(jsonEncode(data))).toStrin
 String _scale(double scale) => scale.toStringAsFixed(4);
 
 /// The publisher's version of [recipe]: everything a download takes from it,
-/// photos by their server path, sub-recipe links by the linked recipe's key
-/// (so recipes added or moved around it do not count as a change to it).
+/// photos by their server path, sub-recipe links by the linked recipe's key,
+/// and any "At home | Chef" pair by role and partner key (so recipes added or
+/// moved around it do not count as a change to it, and unpaired recipes keep
+/// the exact fingerprint of older manifests).
 /// [keys] are the publication's [communityRecipeKeys].
 String communityRecipeFingerprint(CommunityRecipe recipe, List<String> keys) {
   String keyAt(int i) => i >= 0 && i < keys.length ? keys[i] : '?';
+  final pair = recipe.pair;
   return _hash([
     ..._sharedFields(
       title: recipe.title,
@@ -64,6 +67,7 @@ String communityRecipeFingerprint(CommunityRecipe recipe, List<String> keys) {
     _t(recipe.imagePath),
     [for (final s in recipe.steps) [s.durationMinutes, _t(s.imagePath)]],
     [for (final l in recipe.recipeLinks) '${l.ingredientIndex}>${keyAt(l.linkedRecipeIndex)}@${_scale(l.scale)}']..sort(),
+    if (pair != null) '${pair.asRole}:${keyAt(pair.withIndex)}',
   ]);
 }
 

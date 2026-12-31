@@ -56,6 +56,7 @@ import '../../widgets/cooking_log.dart';
 import '../../widgets/nutrition_calculation_sheet.dart';
 import '../../widgets/placeholder_image.dart';
 import '../../widgets/recipe_photo_gallery.dart';
+import '../../widgets/recipe_print_sheet.dart';
 import '../../widgets/recipe_share_sheet.dart';
 import '../../widgets/recipe_image.dart';
 import '../../widgets/recipe_source_line.dart';
@@ -797,6 +798,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
 
   Future<void> _printRecipe() async {
     if (!_actionsEnabled || _recipe == null) return;
+    final options = await showRecipePrintOptionsSheet(
+      context,
+      recipeTitle: _displayRecipe.title,
+    );
+    if (options == null || !mounted) return;
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.read(settingsProvider);
     await RecipePrintService.printRecipe(
@@ -808,7 +814,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> with SingleTickerPr
       units: LocalizedUnits.of(context),
       formatTime: (minutes) => formatDurationMinutes(l10n, minutes) ?? '',
       formatServes: l10n.printLabelServes,
+      includeImage: options.includePhoto,
+      pageFormat: options.paper.pageFormat,
       columnarLayout: settings.ingredientLayout == IngredientLayout.columnar,
+      languageCode: l10n.localeName,
       labels: {
         'ingredients': l10n.printLabelIngredients,
         'instructions': l10n.printLabelInstructions,

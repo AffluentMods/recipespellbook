@@ -3,14 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/settings_provider.dart';
+import '../../../providers/update_providers.dart';
+import '../../../services/background_update.dart' show BackgroundReady;
 import '../../../services/feedback_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/responsive_utils.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../widgets/app_controls.dart';
+import '../../widgets/update_check_now.dart';
+import '../../widgets/update_dialog.dart';
 
-class AboutScreen extends ConsumerWidget {
+class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
 
   /// Where "Rate the App" writes a review: the store this build comes from.
@@ -23,11 +27,43 @@ class AboutScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends ConsumerState<AboutScreen> {
+  bool _checkingUpdates = false;
+
+  Future<void> _onCheckForUpdates() async {
+    if (_checkingUpdates) return;
+    final bg = ref.read(backgroundUpdateProvider);
+    if (bg is BackgroundReady) {
+      await showUpdateDialog(context, bg.info);
+      return;
+    }
+    setState(() => _checkingUpdates = true);
+    try {
+      await checkForUpdatesNow(context, ref);
+    } finally {
+      if (mounted) setState(() => _checkingUpdates = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.appColors;
     final version = ref.watch(appVersionAndBuildProvider).valueOrNull ?? '...';
-    final reviewUrl = _reviewUrl;
+    final reviewUrl = AboutScreen._reviewUrl;
+    final showUpdates = ref.watch(inAppUpdateSupportedProvider);
+    final availableUpdate = showUpdates ? ref.watch(availableUpdateProvider) : null;
+    final backgroundState = showUpdates ? ref.watch(backgroundUpdateProvider) : null;
+    final updateStatus = _checkingUpdates
+        ? l10n.updateCheckChecking
+        : backgroundState is BackgroundReady
+            ? l10n.updatePillReady
+            : availableUpdate != null
+                ? l10n.updateBannerVersionAvailable(availableUpdate.version)
+                : null;
 
     Widget icon(double size, double radius) => ClipRRect(
           borderRadius: BorderRadius.circular(radius),
@@ -80,7 +116,71 @@ class AboutScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: Space.xxl),
+            if (showUpdates) ...[
+              TouchGroupLabel(l10n.updateSectionTitle),
+              TouchGroup(
+                key: const ValueKey('about-updates-group'),
+                children: [
+                  TouchRow(
+                    key: const ValueKey('about-check-updates'),
+                    title: l10n.updateCheckNow,
+                    subtitle: updateStatus,
+                    chevron: false,
+                    trailing: _checkingUpdates
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: c.accent,
+                            ),
+                          )
+                        : null,
+                    onTap: _checkingUpdates ? null : _onCheckForUpdates,
+                  ),
+                  TouchSwitchRow(
+                    key: const ValueKey('about-update-check-enabled'),
+                    label: l10n.updateAutoCheck,
+                    detail: l10n.updateAutoCheckDesc,
+                    value: ref.watch(updateCheckEnabledProvider),
+                    onChanged: (v) =>
+                        ref.read(updateCheckEnabledProvider.notifier).set(v),
+                  ),
+                  TouchSwitchRow(
+                    key: const ValueKey('about-update-background'),
+                    label: l10n.updateBackgroundDownload,
+                    detail: l10n.updateBackgroundDownloadDesc,
+                    value: ref.watch(backgroundDownloadEnabledProvider),
+                    onChanged: (v) async {
+                      await ref
+                          .read(backgroundDownloadEnabledProvider.notifier)
+                          .set(v);
+                      if (v && !ref.read(updateCheckEnabledProvider)) {
+                        await ref
+                            .read(updateCheckEnabledProvider.notifier)
+                            .set(true);
+                      }
+                    },
+                  ),
+                  TouchSwitchRow(
+                    key: const ValueKey('about-update-auto-install'),
+                    label: l10n.updateAutoInstall,
+                    detail: l10n.updateAutoInstallDesc,
+                    value: ref.watch(autoUpdateProvider),
+                    onChanged: (v) async {
+                      await ref.read(autoUpdateProvider.notifier).set(v);
+                      if (v && !ref.read(updateCheckEnabledProvider)) {
+                        await ref
+                            .read(updateCheckEnabledProvider.notifier)
+                            .set(true);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.lg),
+            ] else
+              const SizedBox(height: Space.xxl),
             TouchGroup(children: [
               TouchRow(
                 title: l10n.aboutWhatsNew,

@@ -12613,4 +12613,285 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get splitterResizeLabel => 'Paneelbreedte aanpassen';
+
+  @override
+  String get updateSectionTitle => 'Updates';
+
+  @override
+  String get updateCheckNow => 'Controleren op updates';
+
+  @override
+  String get updateCheckChecking => 'Controleren op updates...';
+
+  @override
+  String updateCheckUpToDate(String version) {
+    return 'Je bent helemaal bij (v$version)';
+  }
+
+  @override
+  String get updateCheckFailed => 'Kan nu niet op updates controleren.';
+
+  @override
+  String get updateAutoCheck => 'Automatisch op updates controleren';
+
+  @override
+  String get updateAutoCheckDesc => 'Op de achtergrond zoeken naar nieuwe desktopversies';
+
+  @override
+  String get updateBackgroundDownload => 'Updates op de achtergrond downloaden';
+
+  @override
+  String get updateBackgroundDownloadDesc => 'Nieuwe versies stil downloaden en installeren bij het sluiten van de app';
+
+  @override
+  String get updateAutoInstall => 'Updates automatisch installeren bij opstarten';
+
+  @override
+  String get updateAutoInstallDesc => 'Beschikbare updates automatisch installeren zodra de app opent';
+
+  @override
+  String get updatePill => 'Update beschikbaar';
+
+  @override
+  String get updatePillMajor => 'Grote update beschikbaar';
+
+  @override
+  String get updatePillReady => 'Update gereed';
+
+  @override
+  String updatePillTooltip(String version) {
+    return 'Versie $version is beschikbaar';
+  }
+
+  @override
+  String updatePillCriticalTooltip(String version) {
+    return 'Belangrijke update $version is beschikbaar';
+  }
+
+  @override
+  String updatePillReadyTooltip(String version) {
+    return 'Versie $version staat klaar en wordt geïnstalleerd bij het sluiten';
+  }
+
+  @override
+  String updatePillReadyAdminTooltip(String version) {
+    return 'Versie $version is gedownload en klaar om te installeren';
+  }
+
+  @override
+  String updateBannerVersionAvailable(String version) {
+    return 'Versie $version is beschikbaar';
+  }
+
+  @override
+  String updateBannerImportantUpdate(String version) {
+    return 'Belangrijke update $version';
+  }
+
+  @override
+  String get updateBannerUpdateAction => 'Bijwerken';
+
+  @override
+  String get updateBannerDetailsAction => 'Details';
+
+  @override
+  String get updateBannerDismissTooltip => 'Updatemelding sluiten';
+
+  @override
+  String updateDialogYouHave(String version) {
+    return 'Je gebruikt nu versie $version';
+  }
+
+  @override
+  String get updateDialogWhatsNew => 'Wat is er nieuw';
+
+  @override
+  String get updateDialogHowItGoes => 'Recipe Spellbook downloadt de ondertekende update, sluit af, installeert deze en start opnieuw op.';
+
+  @override
+  String get updateDialogReadyAtQuit => 'Deze update is al gedownload en wordt automatisch geïnstalleerd wanneer je Recipe Spellbook sluit, of je kunt nu herstarten.';
+
+  @override
+  String get updateDialogReadyAdmin => 'Deze update is al gedownload. Voor installatie zijn beheerdersrechten nodig, dus deze start wanneer je Bijwerken kiest.';
+
+  @override
+  String get updateDialogNow => 'Bijwerken en herstarten';
+
+  @override
+  String get updateDialogRestartToUpdate => 'Herstarten om bij te werken';
+
+  @override
+  String get updateDialogAndClose => 'Bijwerken en sluiten';
+
+  @override
+  String get updateDialogLater => 'Later';
+
+  @override
+  String get updateDialogIgnore => 'Update negeren';
+
+  @override
+  String get updateDialogIgnored => 'Updatemelding verborgen tot je bijwerkt. Je kunt altijd controleren via Instellingen > Over.';
+
+  @override
+  String get updateDialogDownloadPage => 'Downloadpagina openen';
+
+  @override
+  String get updateDialogDownloading => 'Update downloaden...';
+
+  @override
+  String updateDialogProgress(String downloaded, String total) {
+    return '$downloaded MB van $total MB';
+  }
+
+  @override
+  String get updateDialogVerifying => 'Download verifiëren...';
+
+  @override
+  String get updateDialogPreparing => 'Update voorbereiden...';
+
+  @override
+  String get updateDialogWaitingForWindows => 'Wachten op toestemming van Windows...';
+
+  @override
+  String get updateDialogRestarting => 'Herstarten om de update te voltooien...';
+
+  @override
+  String get updateDialogClosing => 'Sluiten om de update te voltooien...';
+
+  @override
+  String get updateDialogCopyDetails => 'Details kopiëren';
+
+  @override
+  String get updateDialogDetailsCopied => 'Updatedetails gekopieerd';
+
+  @override
+  String get updateDialogPackageManager => 'Deze kopie wordt beheerd door je pakketbeheerder. Werk Recipe Spellbook via de pakketbeheerder bij.';
+
+  @override
+  String get updateDialogNoPackage => 'Er is geen automatisch installatiepakket voor dit systeem. Download de nieuwe versie van de website.';
+
+  @override
+  String get updateDialogCannotInstallHere => 'Deze kopie kan zichzelf niet bijwerken vanaf deze locatie. Download de nieuwe versie van de website.';
+
+  @override
+  String get updateDialogMacMoveHint => 'Verplaats Recipe Spellbook naar de map Programma\'s om automatische updates in te schakelen.';
+
+  @override
+  String get updateErrNotSigned => 'De update kon niet worden geverifieerd met de ondertekeningssleutel en is geweigerd.';
+
+  @override
+  String get updateErrDownload => 'Het downloaden van de update is mislukt. Controleer je verbinding en probeer opnieuw.';
+
+  @override
+  String get updateErrMismatch => 'Het gedownloade bestand komt niet overeen met de ondertekende controlesom en is verwijderd.';
+
+  @override
+  String get updateErrNotAllowed => 'De update is geannuleerd omdat er geen toestemming is gegeven.';
+
+  @override
+  String get updateErrInstall => 'De update kon niet worden geïnstalleerd. Je kunt het installatiebestand downloaden van de website.';
+
+  @override
+  String updateInstalled(String version) {
+    return 'Bijgewerkt naar versie $version';
+  }
+
+  @override
+  String get updateNotInstalledTitle => 'Update niet voltooid';
+
+  @override
+  String get updateDownloadPageError => 'Kan de downloadpagina niet openen.';
+
+  @override
+  String get versionTwoVersions => '2 versies';
+
+  @override
+  String get recipePrintIncludePhoto => 'Foto opnemen';
+
+  @override
+  String get recipePrintPhotoHint => 'Zonder foto is de afdruk compacter en gebruikt deze minder inkt.';
+
+  @override
+  String get addSheetBrowseWeb => 'Web verkennen';
+
+  @override
+  String get addSheetBrowseWebSub => 'Open een site, log zo nodig in en importeer';
+
+  @override
+  String get browserImportTitle => 'Bladeren & importeren';
+
+  @override
+  String get browserImportUrlHint => 'Voer het adres van een receptensite in';
+
+  @override
+  String get browserImportBackTooltip => 'Terug';
+
+  @override
+  String get browserImportForwardTooltip => 'Vooruit';
+
+  @override
+  String get browserImportReloadTooltip => 'Herladen';
+
+  @override
+  String get browserImportGoTooltip => 'Ga naar adres';
+
+  @override
+  String get browserImportEmptyTitle => 'Open elke receptensite';
+
+  @override
+  String get browserImportEmptyBody => 'Voer hierboven een websiteadres in, log zo nodig in en tik daarna op Recept importeren.';
+
+  @override
+  String get browserImportHelper => 'Wacht tot de pagina is geladen of log in en tik daarna op Recept importeren.';
+
+  @override
+  String get browserImportAction => 'Recept importeren';
+
+  @override
+  String get browserImportExtracting => 'Pagina lezen...';
+
+  @override
+  String get browserImportInvalidUrl => 'Voer een geldig openbaar websiteadres in dat begint met http:// of https://.';
+
+  @override
+  String get browserImportNoRecipeFound => 'Nog geen recept gevonden op deze pagina. Open het recept, rond het inloggen af of probeer AI-extractie.';
+
+  @override
+  String get browserImportExtractWithAi => 'Extraheren met AI';
+
+  @override
+  String get browserImportKeepBrowsing => 'Verder bladeren';
+
+  @override
+  String get browserImportUnsupported => 'De ingebouwde browser is niet beschikbaar op dit platform.';
+
+  @override
+  String get webRescueTitleBlocked => 'Direct importeren beperkt door site';
+
+  @override
+  String get webRescueTitleNeedsLogin => 'Voor deze site moet je inloggen';
+
+  @override
+  String get webRescueTitleNoRecipe => 'Kon het recept niet rechtstreeks lezen';
+
+  @override
+  String get webRescueBodyInApp => 'Open de pagina in de ingebouwde browser om het recept te laden of in te loggen, en tik daarna op Recept importeren.';
+
+  @override
+  String get webRescueBodyDesktop => 'Open de pagina in je browser en gebruik de Recipe Spellbook Web Clipper, of kopieer de recepttekst en plak deze hier.';
+
+  @override
+  String get webRescueOpenInAppBrowser => 'Openen in browser om te importeren';
+
+  @override
+  String get webRescueOpenExternalBrowser => 'Openen in browser';
+
+  @override
+  String get webRescuePasteText => 'Recepttekst plakken';
+
+  @override
+  String get webRescueExtractWithAi => 'Extraheren met AI';
+
+  @override
+  String get webRescueOpenBrowserFailed => 'Kan je browser niet openen voor deze link.';
 }

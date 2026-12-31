@@ -207,7 +207,8 @@ void main() {
     testWidgets('a link to a page with no recipe on it', (tester) async {
       final db = await openDb(tester);
       await withWeb({
-        // A page that is drawn by a script: nothing to read in what arrives.
+        // A page that is drawn by a script: nothing to read in what arrives,
+        // so the rescue sheet offers opening in the browser or pasting text.
         'https://app.example.com/recipe/42':
             '<html><head><title>My App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>',
       }, () async {
@@ -215,10 +216,11 @@ void main() {
         await enterLink(tester, 'https://app.example.com/recipe/42');
       });
       expect(previewOpen(), isFalse);
-      expect(sheetMessage(tester), 'We couldn\'t find a recipe at that link.');
+      expect(find.text('Paste Recipe Text'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
       // The sheet is still there for another try.
       expect(find.text('Add a recipe'), findsOneWidget);
-      await clearSnackbar(tester);
     });
 
     testWidgets('JSON that describes something else', (tester) async {

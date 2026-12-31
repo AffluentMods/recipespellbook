@@ -20592,6 +20592,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resize pane'**
   String get splitterResizeLabel;
+
+  /// No description provided for @updateSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updateSectionTitle;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateCheckChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get updateCheckChecking;
+
+  /// No description provided for @updateCheckUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re up to date (v{version})'**
+  String updateCheckUpToDate(String version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates right now.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateAutoCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get updateAutoCheck;
+
+  /// No description provided for @updateAutoCheckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for new desktop releases in the background'**
+  String get updateAutoCheckDesc;
+
+  /// No description provided for @updateBackgroundDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download updates in the background'**
+  String get updateBackgroundDownload;
+
+  /// No description provided for @updateBackgroundDownloadDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Download new releases quietly and install them when you close the app'**
+  String get updateBackgroundDownloadDesc;
+
+  /// No description provided for @updateAutoInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install updates automatically on launch'**
+  String get updateAutoInstall;
+
+  /// No description provided for @updateAutoInstallDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start installing available updates automatically when the app opens'**
+  String get updateAutoInstallDesc;
+
+  /// No description provided for @updatePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updatePill;
+
+  /// No description provided for @updatePillMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Major update available'**
+  String get updatePillMajor;
+
+  /// No description provided for @updatePillReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready'**
+  String get updatePillReady;
+
+  /// No description provided for @updatePillTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updatePillTooltip(String version);
+
+  /// No description provided for @updatePillCriticalTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Important update {version} is available'**
+  String updatePillCriticalTooltip(String version);
+
+  /// No description provided for @updatePillReadyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is ready and will install when you close the app'**
+  String updatePillReadyTooltip(String version);
+
+  /// No description provided for @updatePillReadyAdminTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is downloaded and ready to install'**
+  String updatePillReadyAdminTooltip(String version);
+
+  /// No description provided for @updateBannerVersionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updateBannerVersionAvailable(String version);
+
+  /// No description provided for @updateBannerImportantUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Important update {version}'**
+  String updateBannerImportantUpdate(String version);
+
+  /// No description provided for @updateBannerUpdateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateBannerUpdateAction;
+
+  /// No description provided for @updateBannerDetailsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get updateBannerDetailsAction;
+
+  /// No description provided for @updateBannerDismissTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss update notice'**
+  String get updateBannerDismissTooltip;
+
+  /// No description provided for @updateDialogYouHave.
+  ///
+  /// In en, this message translates to:
+  /// **'You currently have version {version}'**
+  String updateDialogYouHave(String version);
+
+  /// No description provided for @updateDialogWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateDialogWhatsNew;
+
+  /// No description provided for @updateDialogHowItGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe Spellbook will download the signed update, close, install it, and reopen.'**
+  String get updateDialogHowItGoes;
+
+  /// No description provided for @updateDialogReadyAtQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'This update is already downloaded and will install automatically when you close Recipe Spellbook, or you can restart now.'**
+  String get updateDialogReadyAtQuit;
+
+  /// No description provided for @updateDialogReadyAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'This update is already downloaded. Installing it requires administrator permission, so it will start when you choose Update.'**
+  String get updateDialogReadyAdmin;
+
+  /// No description provided for @updateDialogNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update and restart'**
+  String get updateDialogNow;
+
+  /// No description provided for @updateDialogRestartToUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart to update'**
+  String get updateDialogRestartToUpdate;
+
+  /// No description provided for @updateDialogAndClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Update and close'**
+  String get updateDialogAndClose;
+
+  /// No description provided for @updateDialogLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateDialogLater;
+
+  /// No description provided for @updateDialogIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore update'**
+  String get updateDialogIgnore;
+
+  /// No description provided for @updateDialogIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Update notice hidden until you update. You can still check in Settings > About.'**
+  String get updateDialogIgnored;
+
+  /// No description provided for @updateDialogDownloadPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open download page'**
+  String get updateDialogDownloadPage;
+
+  /// No description provided for @updateDialogDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update...'**
+  String get updateDialogDownloading;
+
+  /// No description provided for @updateDialogProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{downloaded} MB of {total} MB'**
+  String updateDialogProgress(String downloaded, String total);
+
+  /// No description provided for @updateDialogVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying download...'**
+  String get updateDialogVerifying;
+
+  /// No description provided for @updateDialogPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing update...'**
+  String get updateDialogPreparing;
+
+  /// No description provided for @updateDialogWaitingForWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Windows permission...'**
+  String get updateDialogWaitingForWindows;
+
+  /// No description provided for @updateDialogRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarting to finish the update...'**
+  String get updateDialogRestarting;
+
+  /// No description provided for @updateDialogClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing to finish the update...'**
+  String get updateDialogClosing;
+
+  /// No description provided for @updateDialogCopyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get updateDialogCopyDetails;
+
+  /// No description provided for @updateDialogDetailsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Update details copied'**
+  String get updateDialogDetailsCopied;
+
+  /// No description provided for @updateDialogPackageManager.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy is managed by your system package manager. Update Recipe Spellbook through your package manager.'**
+  String get updateDialogPackageManager;
+
+  /// No description provided for @updateDialogNoPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic installer is available for this system. Download the new version from the website.'**
+  String get updateDialogNoPackage;
+
+  /// No description provided for @updateDialogCannotInstallHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy cannot update itself from its current location. Download the new version from the website.'**
+  String get updateDialogCannotInstallHere;
+
+  /// No description provided for @updateDialogMacMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Recipe Spellbook to your Applications folder to enable automatic updates.'**
+  String get updateDialogMacMoveHint;
+
+  /// No description provided for @updateErrNotSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'The update could not be verified with the release signing key and was refused.'**
+  String get updateErrNotSigned;
+
+  /// No description provided for @updateErrDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The update download failed. Check your connection and try again.'**
+  String get updateErrDownload;
+
+  /// No description provided for @updateErrMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded update did not match its signed checksum and was discarded.'**
+  String get updateErrMismatch;
+
+  /// No description provided for @updateErrNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update was cancelled because permission was not granted.'**
+  String get updateErrNotAllowed;
+
+  /// No description provided for @updateErrInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The update could not be installed. You can download the installer from the website.'**
+  String get updateErrInstall;
+
+  /// No description provided for @updateInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated to version {version}'**
+  String updateInstalled(String version);
+
+  /// No description provided for @updateNotInstalledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update did not complete'**
+  String get updateNotInstalledTitle;
+
+  /// No description provided for @updateDownloadPageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the download page.'**
+  String get updateDownloadPageError;
+
+  /// No description provided for @versionTwoVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'2 versions'**
+  String get versionTwoVersions;
+
+  /// No description provided for @recipePrintIncludePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Include photo'**
+  String get recipePrintIncludePhoto;
+
+  /// No description provided for @recipePrintPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a photo the printout is more compact and uses less ink.'**
+  String get recipePrintPhotoHint;
+
+  /// No description provided for @addSheetBrowseWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse web'**
+  String get addSheetBrowseWeb;
+
+  /// No description provided for @addSheetBrowseWebSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a site, sign in if needed, and import'**
+  String get addSheetBrowseWebSub;
+
+  /// No description provided for @browserImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse & import'**
+  String get browserImportTitle;
+
+  /// No description provided for @browserImportUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a recipe website address'**
+  String get browserImportUrlHint;
+
+  /// No description provided for @browserImportBackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get browserImportBackTooltip;
+
+  /// No description provided for @browserImportForwardTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get browserImportForwardTooltip;
+
+  /// No description provided for @browserImportReloadTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get browserImportReloadTooltip;
+
+  /// No description provided for @browserImportGoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to address'**
+  String get browserImportGoTooltip;
+
+  /// No description provided for @browserImportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse any recipe site'**
+  String get browserImportEmptyTitle;
+
+  /// No description provided for @browserImportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a recipe website address above, sign in if needed, then tap Import Recipe.'**
+  String get browserImportEmptyBody;
+
+  /// No description provided for @browserImportHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the page to load or sign in, then tap Import Recipe.'**
+  String get browserImportHelper;
+
+  /// No description provided for @browserImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Recipe'**
+  String get browserImportAction;
+
+  /// No description provided for @browserImportExtracting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading page...'**
+  String get browserImportExtracting;
+
+  /// No description provided for @browserImportInvalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid public website address starting with http:// or https://.'**
+  String get browserImportInvalidUrl;
+
+  /// No description provided for @browserImportNoRecipeFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipe found on this page yet. Open the recipe page or finish signing in, or try AI extraction.'**
+  String get browserImportNoRecipeFound;
+
+  /// No description provided for @browserImportExtractWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract with AI'**
+  String get browserImportExtractWithAi;
+
+  /// No description provided for @browserImportKeepBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep browsing'**
+  String get browserImportKeepBrowsing;
+
+  /// No description provided for @browserImportUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in browser is not available on this platform.'**
+  String get browserImportUnsupported;
+
+  /// No description provided for @webRescueTitleBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Site restricted direct import'**
+  String get webRescueTitleBlocked;
+
+  /// No description provided for @webRescueTitleNeedsLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'This site requires signing in'**
+  String get webRescueTitleNeedsLogin;
+
+  /// No description provided for @webRescueTitleNoRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the recipe directly'**
+  String get webRescueTitleNoRecipe;
+
+  /// No description provided for @webRescueBodyInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the page in the built-in browser to load the recipe or sign in, then tap Import Recipe.'**
+  String get webRescueBodyInApp;
+
+  /// No description provided for @webRescueBodyDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the page in your browser, then use the Recipe Spellbook Web Clipper or copy the recipe text and paste it here.'**
+  String get webRescueBodyDesktop;
+
+  /// No description provided for @webRescueOpenInAppBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Browser to Import'**
+  String get webRescueOpenInAppBrowser;
+
+  /// No description provided for @webRescueOpenExternalBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Browser'**
+  String get webRescueOpenExternalBrowser;
+
+  /// No description provided for @webRescuePasteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Recipe Text'**
+  String get webRescuePasteText;
+
+  /// No description provided for @webRescueExtractWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract with AI'**
+  String get webRescueExtractWithAi;
+
+  /// No description provided for @webRescueOpenBrowserFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your browser for this link.'**
+  String get webRescueOpenBrowserFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

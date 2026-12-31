@@ -58,7 +58,13 @@ class RecipeGridCard extends ConsumerWidget {
   /// a "jump back in" row: pinned / planned).
   final Widget? badge;
 
-  /// Long-press (touch): enter multi-select, context actions…
+  /// True when this card represents a collapsed `At home | Chef` pair.
+  final bool isCollapsedPair;
+
+  /// Optional cleaned display title for collapsed pair cards.
+  final String? displayTitleOverride;
+
+  /// Long-press (touch): enter multi-select, context actions...
   final VoidCallback? onLongPress;
 
   const RecipeGridCard({
@@ -72,6 +78,8 @@ class RecipeGridCard extends ConsumerWidget {
     this.selecting = false,
     this.imageAspectRatio = 4 / 3,
     this.badge,
+    this.isCollapsedPair = false,
+    this.displayTitleOverride,
     this.onLongPress,
   });
 
@@ -139,7 +147,7 @@ class RecipeGridCard extends ConsumerWidget {
               left: Space.sm,
               child: _SelectionDot(selected: selected, size: 26),
             )
-          else if (badge != null || pair != null)
+          else if (badge != null || isCollapsedPair || pair != null)
             Positioned(
               top: Space.sm,
               left: Space.sm,
@@ -148,10 +156,15 @@ class RecipeGridCard extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (badge != null) badge!,
-                  if (badge != null && pair != null) const SizedBox(width: 6),
-                  if (pair != null)
+                  if (badge != null && (isCollapsedPair || pair != null))
+                    const SizedBox(width: 6),
+                  if (isCollapsedPair || pair != null)
                     Flexible(
-                      child: VersionBadge(role: pair.role, onPhoto: true),
+                      child: VersionBadge(
+                        role: pair?.role,
+                        isCollapsedPair: isCollapsedPair,
+                        onPhoto: true,
+                      ),
                     ),
                 ],
               ),
@@ -202,7 +215,7 @@ class RecipeGridCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _ClampedTitle(
-                        normalizeTitle(recipe.title).title,
+                        normalizeTitle(displayTitleOverride ?? recipe.title).title,
                         style: TextStyle(
                           fontSize: 15.5,
                           height: 1.25,
@@ -283,6 +296,12 @@ class RecipeCardGrid extends StatelessWidget {
   /// Optional marker over each card's photo (why it is in this list).
   final Widget? Function(Recipe recipe)? badgeBuilder;
 
+  /// Optional builder returning whether a card represents a collapsed pair.
+  final bool Function(Recipe recipe)? isCollapsedPairBuilder;
+
+  /// Optional builder returning a cleaned display title for a collapsed pair.
+  final String? Function(Recipe recipe)? displayTitleBuilder;
+
   const RecipeCardGrid({
     super.key,
     required this.recipes,
@@ -299,6 +318,8 @@ class RecipeCardGrid extends StatelessWidget {
     this.physics,
     this.shrinkWrap = false,
     this.badgeBuilder,
+    this.isCollapsedPairBuilder,
+    this.displayTitleBuilder,
   });
 
   @override
@@ -334,6 +355,8 @@ class RecipeCardGrid extends StatelessWidget {
             onLongPress: onLongPress == null ? null : () => onLongPress!(r),
             onToggleFavorite: onToggleFavorite == null ? null : () => onToggleFavorite!(r),
             badge: badgeBuilder?.call(r),
+            isCollapsedPair: isCollapsedPairBuilder?.call(r) ?? false,
+            displayTitleOverride: displayTitleBuilder?.call(r),
           );
         },
       );
@@ -357,6 +380,12 @@ class RecipeListRow extends ConsumerWidget {
   /// Finger-sized: a larger photo and text (phones and tablets).
   final bool large;
 
+  /// True when this row represents a collapsed `At home | Chef` pair.
+  final bool isCollapsedPair;
+
+  /// Optional cleaned display title for collapsed pair rows.
+  final String? displayTitleOverride;
+
   const RecipeListRow({
     super.key,
     required this.recipe,
@@ -368,6 +397,8 @@ class RecipeListRow extends ConsumerWidget {
     this.trailing,
     this.onLongPress,
     this.large = false,
+    this.isCollapsedPair = false,
+    this.displayTitleOverride,
   });
 
   static const double height = 60;
@@ -448,7 +479,7 @@ class RecipeListRow extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            normalizeTitle(recipe.title).title,
+                            normalizeTitle(displayTitleOverride ?? recipe.title).title,
                             maxLines: large ? 2 : 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -458,10 +489,11 @@ class RecipeListRow extends ConsumerWidget {
                               color: c.textPrimary,
                             ),
                           ),
-                          if (pair != null || meta.isNotEmpty) ...[
+                          if (isCollapsedPair || pair != null || meta.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             VersionMetaLine(
                               role: pair?.role,
+                              isCollapsedPair: isCollapsedPair,
                               meta: meta,
                               style: TextStyle(
                                 fontSize: large ? 14 : 13,
@@ -510,6 +542,8 @@ class RecipePhotoTile extends ConsumerWidget {
   final bool active;
   final bool selected;
   final bool selecting;
+  final bool isCollapsedPair;
+  final String? displayTitleOverride;
   final VoidCallback? onLongPress;
 
   const RecipePhotoTile({
@@ -521,6 +555,8 @@ class RecipePhotoTile extends ConsumerWidget {
     this.active = false,
     this.selected = false,
     this.selecting = false,
+    this.isCollapsedPair = false,
+    this.displayTitleOverride,
     this.onLongPress,
   });
 
@@ -594,14 +630,18 @@ class RecipePhotoTile extends ConsumerWidget {
                         left: 8,
                         child: _SelectionDot(selected: selected, size: 24),
                       )
-                    else if (pair != null)
+                    else if (isCollapsedPair || pair != null)
                       Positioned(
                         top: 8,
                         left: 8,
                         right: 44,
                         child: Align(
                           alignment: Alignment.topLeft,
-                          child: VersionBadge(role: pair.role, onPhoto: true),
+                          child: VersionBadge(
+                            role: pair?.role,
+                            isCollapsedPair: isCollapsedPair,
+                            onPhoto: true,
+                          ),
                         ),
                       ),
                     if (!selecting &&
@@ -633,7 +673,7 @@ class RecipePhotoTile extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _ClampedTitle(
-                        normalizeTitle(recipe.title).title,
+                        normalizeTitle(displayTitleOverride ?? recipe.title).title,
                         style: TextStyle(
                           fontSize: 15,
                           height: 1.25,

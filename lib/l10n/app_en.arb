@@ -9191,5 +9191,165 @@
   "splitterResizeLabel": "Resize pane",
   "@splitterResizeLabel": {
     "description": "Accessible label for the keyboard-focusable splitter between master and detail panes"
-  }
+  },
+  "updateSectionTitle": "Updates",
+  "updateCheckNow": "Check for updates",
+  "updateCheckChecking": "Checking for updates...",
+  "updateCheckUpToDate": "You're up to date (v{version})",
+  "@updateCheckUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Could not check for updates right now.",
+  "updateAutoCheck": "Check for updates automatically",
+  "updateAutoCheckDesc": "Look for new desktop releases in the background",
+  "updateBackgroundDownload": "Download updates in the background",
+  "updateBackgroundDownloadDesc": "Download new releases quietly and install them when you close the app",
+  "updateAutoInstall": "Install updates automatically on launch",
+  "updateAutoInstallDesc": "Start installing available updates automatically when the app opens",
+  "updatePill": "Update available",
+  "updatePillMajor": "Major update available",
+  "updatePillReady": "Update ready",
+  "updatePillTooltip": "Version {version} is available",
+  "@updatePillTooltip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatePillCriticalTooltip": "Important update {version} is available",
+  "@updatePillCriticalTooltip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatePillReadyTooltip": "Version {version} is ready and will install when you close the app",
+  "@updatePillReadyTooltip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatePillReadyAdminTooltip": "Version {version} is downloaded and ready to install",
+  "@updatePillReadyAdminTooltip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerVersionAvailable": "Version {version} is available",
+  "@updateBannerVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerImportantUpdate": "Important update {version}",
+  "@updateBannerImportantUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerUpdateAction": "Update",
+  "updateBannerDetailsAction": "Details",
+  "updateBannerDismissTooltip": "Dismiss update notice",
+  "updateDialogYouHave": "You currently have version {version}",
+  "@updateDialogYouHave": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDialogWhatsNew": "What's new",
+  "updateDialogHowItGoes": "Recipe Spellbook will download the signed update, close, install it, and reopen.",
+  "updateDialogReadyAtQuit": "This update is already downloaded and will install automatically when you close Recipe Spellbook, or you can restart now.",
+  "updateDialogReadyAdmin": "This update is already downloaded. Installing it requires administrator permission, so it will start when you choose Update.",
+  "updateDialogNow": "Update and restart",
+  "updateDialogRestartToUpdate": "Restart to update",
+  "updateDialogAndClose": "Update and close",
+  "updateDialogLater": "Later",
+  "updateDialogIgnore": "Ignore update",
+  "updateDialogIgnored": "Update notice hidden until you update. You can still check in Settings > About.",
+  "updateDialogDownloadPage": "Open download page",
+  "updateDialogDownloading": "Downloading update...",
+  "updateDialogProgress": "{downloaded} MB of {total} MB",
+  "@updateDialogProgress": {
+    "placeholders": {
+      "downloaded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDialogVerifying": "Verifying download...",
+  "updateDialogPreparing": "Preparing update...",
+  "updateDialogWaitingForWindows": "Waiting for Windows permission...",
+  "updateDialogRestarting": "Restarting to finish the update...",
+  "updateDialogClosing": "Closing to finish the update...",
+  "updateDialogCopyDetails": "Copy details",
+  "updateDialogDetailsCopied": "Update details copied",
+  "updateDialogPackageManager": "This copy is managed by your system package manager. Update Recipe Spellbook through your package manager.",
+  "updateDialogNoPackage": "No automatic installer is available for this system. Download the new version from the website.",
+  "updateDialogCannotInstallHere": "This copy cannot update itself from its current location. Download the new version from the website.",
+  "updateDialogMacMoveHint": "Move Recipe Spellbook to your Applications folder to enable automatic updates.",
+  "updateErrNotSigned": "The update could not be verified with the release signing key and was refused.",
+  "updateErrDownload": "The update download failed. Check your connection and try again.",
+  "updateErrMismatch": "The downloaded update did not match its signed checksum and was discarded.",
+  "updateErrNotAllowed": "The update was cancelled because permission was not granted.",
+  "updateErrInstall": "The update could not be installed. You can download the installer from the website.",
+  "updateInstalled": "Updated to version {version}",
+  "@updateInstalled": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotInstalledTitle": "Update did not complete",
+  "updateDownloadPageError": "Could not open the download page.",
+  "versionTwoVersions": "2 versions",
+  "recipePrintIncludePhoto": "Include photo",
+  "recipePrintPhotoHint": "Without a photo the printout is more compact and uses less ink.",
+  "addSheetBrowseWeb": "Browse web",
+  "addSheetBrowseWebSub": "Open a site, sign in if needed, and import",
+  "browserImportTitle": "Browse & import",
+  "browserImportUrlHint": "Enter a recipe website address",
+  "browserImportBackTooltip": "Back",
+  "browserImportForwardTooltip": "Forward",
+  "browserImportReloadTooltip": "Reload",
+  "browserImportGoTooltip": "Go to address",
+  "browserImportEmptyTitle": "Browse any recipe site",
+  "browserImportEmptyBody": "Enter a recipe website address above, sign in if needed, then tap Import Recipe.",
+  "browserImportHelper": "Wait for the page to load or sign in, then tap Import Recipe.",
+  "browserImportAction": "Import Recipe",
+  "browserImportExtracting": "Reading page...",
+  "browserImportInvalidUrl": "Enter a valid public website address starting with http:// or https://.",
+  "browserImportNoRecipeFound": "No recipe found on this page yet. Open the recipe page or finish signing in, or try AI extraction.",
+  "browserImportExtractWithAi": "Extract with AI",
+  "browserImportKeepBrowsing": "Keep browsing",
+  "browserImportUnsupported": "The built-in browser is not available on this platform.",
+  "webRescueTitleBlocked": "Site restricted direct import",
+  "webRescueTitleNeedsLogin": "This site requires signing in",
+  "webRescueTitleNoRecipe": "Couldn't read the recipe directly",
+  "webRescueBodyInApp": "Open the page in the built-in browser to load the recipe or sign in, then tap Import Recipe.",
+  "webRescueBodyDesktop": "Open the page in your browser, then use the Recipe Spellbook Web Clipper or copy the recipe text and paste it here.",
+  "webRescueOpenInAppBrowser": "Open in Browser to Import",
+  "webRescueOpenExternalBrowser": "Open in Browser",
+  "webRescuePasteText": "Paste Recipe Text",
+  "webRescueExtractWithAi": "Extract with AI",
+  "webRescueOpenBrowserFailed": "Could not open your browser for this link."
 }
