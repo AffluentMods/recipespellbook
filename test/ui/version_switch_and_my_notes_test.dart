@@ -670,14 +670,25 @@ void main() {
     );
     await _settle(tester);
 
-    // Select Ragu Home in the master list.
+    // Both halves collapse into ONE row keyed by the At home id with a "2 versions" badge.
+    expect(find.byKey(const ValueKey('home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('chef')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('home')),
+        matching: find.textContaining('2 versions', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+
+    // Select the collapsed row in the master list -> opens At home by default.
     await tester.tap(find.byKey(const ValueKey('home')));
     await _settle(tester);
     expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('home'))).active, isTrue);
-    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('chef'))).active, isFalse);
     expect(find.text('Quick simmer'), findsOneWidget);
 
-    // Switch to Chef via VersionSwitch inside the detail pane.
+    // Switch to Chef via VersionSwitch inside the detail pane: the single
+    // collapsed row stays highlighted.
     await tester.tap(
       find.descendant(of: find.byType(VersionSwitch), matching: find.text('Chef')),
     );
@@ -686,10 +697,10 @@ void main() {
     await _settle(tester);
 
     expect(find.text('Slow braise'), findsOneWidget);
-    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('chef'))).active, isTrue);
-    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('home'))).active, isFalse);
+    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('home'))).active, isTrue);
 
-    // Press Del on keyboard -> trashes Chef (the switched version), leaving Home live.
+    // Press Del on keyboard -> trashes Chef (the switched version), leaving Home live
+    // and now uncollapsed without the "2 versions" badge.
     await tester.sendKeyEvent(LogicalKeyboardKey.delete);
     await _settle(tester);
 
@@ -697,6 +708,8 @@ void main() {
     final chefAfter = await tester.runAsync(() => db.recipeDao.getRecipeById('chef'));
     expect(homeAfter, isNotNull);
     expect(chefAfter, isNull);
+    expect(find.byKey(const ValueKey('home')), findsOneWidget);
+    expect(find.textContaining('2 versions', findRichText: true), findsNothing);
 
     await _closeDb(tester, db, drainSnackbars: true);
   });
@@ -936,8 +949,23 @@ void main() {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  SizedBox(
+                    width: 240,
+                    child: RecipeGridCard(
+                      recipe: homeRecipe,
+                      isCollapsedPair: true,
+                      onTap: () {},
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   RecipeListRow(
                     recipe: chefRecipe,
+                    onTap: () {},
+                  ),
+                  const SizedBox(height: 12),
+                  RecipeListRow(
+                    recipe: homeRecipe,
+                    isCollapsedPair: true,
                     onTap: () {},
                   ),
                   const SizedBox(height: 12),
@@ -955,12 +983,13 @@ void main() {
     await _settle(tester);
 
     expect(tester.takeException(), isNull);
-    // German version labels & My notes title rendered without overflow.
+    // German version labels, collapsed 2-versions badge, & My notes title rendered without overflow.
     expect(find.text('Zuhause'), findsWidgets);
     expect(find.textContaining('Profi', findRichText: true), findsWidgets);
+    expect(find.textContaining('2 Versionen', findRichText: true), findsWidgets);
     expect(find.text('Meine Notizen'), findsOneWidget);
 
-    // SearchScreen and UncategorizedRecipesScreen also show version labels.
+    // SearchScreen collapses both matching halves into one card showing "2 Versionen".
     await tester.pumpWidget(
       ProviderScope(
         key: const ValueKey('search-scope'),
@@ -981,8 +1010,8 @@ void main() {
     // Allow searchResultsProvider's 180ms typing debounce to complete.
     await tester.pump(const Duration(milliseconds: 250));
     await _settle(tester);
-    expect(find.textContaining('Zuhause', findRichText: true), findsWidgets);
-    expect(find.textContaining('Profi', findRichText: true), findsWidgets);
+    expect(find.textContaining('2 Versionen', findRichText: true), findsWidgets);
+    expect(find.text('Sauerteigbrot'), findsOneWidget);
 
     final uncatRouter = GoRouter(
       initialLocation: '/recipes/uncategorized',
@@ -1657,5 +1686,322 @@ void main() {
     expect(RecipeExtras.parse(rowB!.extrasJson).pair?.withId, 'own_a');
 
     await _closeDb(tester, db, drainSnackbars: true);
+  });
+
+  testWidgets(
+      'paired recipes collapse to one card with 2 versions badge and clean base title across desktop list, wide photo grid, and mobile grid',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final db = await _makeDb(tester);
+    await tester.runAsync(() async {
+      await _seedRecipe(
+        db,
+        id: 'domes_home',
+        title: 'Stolen Kiss Coconut and Pineapple Domes (At Home)',
+        prepMinutes: 15,
+        cookMinutes: 10,
+        steps: ['Spoon mousse into chilled glasses'],
+      );
+      await _seedRecipe(
+        db,
+        id: 'domes_chef',
+        title: 'Stolen Kiss Coconut and Pineapple Domes',
+        prepMinutes: 60,
+        cookMinutes: 45,
+        steps: ['Spray velvet cocoa butter over frozen silicone domes'],
+      );
+      await db.recipeDao.pairRecipes('domes_home', 'domes_chef');
+    });
+
+    // 1. Desktop list (1280px): 1 collapsed row with clean base title and "2 versions".
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('collapse-desktop-list'),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          selectedCookbookIdProvider.overrideWith((ref) => 'cb1'),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme(AppColorTheme.values.first),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const RecipeListScreen(title: 'Recipes', cookbookId: 'cb1'),
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    expect(find.byType(RecipeListRow), findsOneWidget);
+    expect(find.byKey(const ValueKey('domes_home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('domes_chef')), findsNothing);
+    // Clean base title without "(At Home)" shown in the list row, plus "2 versions".
+    final rowFinder = find.byKey(const ValueKey('domes_home'));
+    expect(
+      find.descendant(
+        of: rowFinder,
+        matching: find.text('Stolen Kiss Coconut and Pineapple Domes'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: rowFinder, matching: find.textContaining('(At Home)')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: rowFinder,
+        matching: find.textContaining('2 versions', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    // Opens At home version by default in the detail pane.
+    expect(find.text('Spoon mousse into chilled glasses'), findsOneWidget);
+
+    // 2. Wide desktop (>=1800px) photo tiles: 1 collapsed RecipePhotoTile.
+    tester.view.physicalSize = const Size(1920, 1080);
+    await _settle(tester);
+    expect(find.byType(RecipePhotoTile), findsOneWidget);
+    expect(find.byKey(const ValueKey('domes_home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('domes_chef')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('domes_home')),
+        matching: find.text('Stolen Kiss Coconut and Pineapple Domes'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('domes_home')),
+        matching: find.textContaining('2 versions', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+
+    // 3. Mobile grid (390px): 1 collapsed RecipeGridCard with "2 versions" badge and clean title,
+    // tapping navigates to the At home version.
+    tester.view.physicalSize = const Size(390, 844);
+    final openedIds = <String>[];
+    final mobileRouter = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) =>
+              const RecipeListScreen(title: 'Recipes', cookbookId: 'cb1'),
+        ),
+        GoRoute(
+          path: '/recipe/:id',
+          builder: (context, state) {
+            final id = state.pathParameters['id']!;
+            openedIds.add(id);
+            return Scaffold(body: Text('Opened $id'));
+          },
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('collapse-mobile-grid'),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          selectedCookbookIdProvider.overrideWith((ref) => 'cb1'),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.lightTheme(AppColorTheme.values.first),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: mobileRouter,
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    expect(find.byType(RecipeGridCard), findsOneWidget);
+    expect(find.text('Stolen Kiss Coconut and Pineapple Domes'), findsOneWidget);
+    expect(find.textContaining('(At Home)'), findsNothing);
+    expect(find.text('2 versions'), findsOneWidget);
+
+    await tester.tap(find.byType(RecipeGridCard));
+    await _settle(tester);
+    expect(openedIds, ['domes_home']);
+
+    await _closeDb(tester, db, router: mobileRouter);
+  });
+
+  testWidgets(
+      'search or filter matching only one half keeps that recipe uncollapsed with its own version badge',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final db = await _makeDb(tester);
+    await tester.runAsync(() async {
+      await _seedRecipe(
+        db,
+        id: 'sphere_home',
+        title: 'Sugar Sphere (At Home)',
+        prepMinutes: 10,
+        cookMinutes: 10,
+        ingredients: [('granulated sugar', '100', 'g')],
+        steps: ['Caramelize sugar in a skillet'],
+      );
+      await _seedRecipe(
+        db,
+        id: 'sphere_chef',
+        title: 'Sugar Sphere',
+        prepMinutes: 45,
+        cookMinutes: 30,
+        ingredients: [('isomalt', '250', 'g')],
+        steps: ['Blow warm isomalt dome with sugar pump'],
+      );
+      await db.recipeDao.pairRecipes('sphere_home', 'sphere_chef');
+    });
+
+    // 1. Search matching only "isomalt" (Chef half) -> shows Chef uncollapsed with "Chef" badge.
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('search-only-chef'),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          selectedCookbookIdProvider.overrideWith((ref) => 'cb1'),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme(AppColorTheme.values.first),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SearchScreen(initialQuery: 'isomalt'),
+        ),
+      ),
+    );
+    await _settle(tester);
+    await tester.pump(const Duration(milliseconds: 250));
+    await _settle(tester);
+
+    expect(find.byType(RecipeListRow), findsOneWidget);
+    expect(find.byKey(const ValueKey('sphere_chef')), findsOneWidget);
+    expect(find.textContaining('2 versions', findRichText: true), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sphere_chef')),
+        matching: find.textContaining('Chef', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+
+    // 2. Quick filter "Under 30 min" in RecipeListScreen matches only Home (20 min) ->
+    // shows Home uncollapsed with "At home" badge.
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('list-only-home'),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          selectedCookbookIdProvider.overrideWith((ref) => 'cb1'),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme(AppColorTheme.values.first),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const RecipeListScreen(title: 'Recipes', cookbookId: 'cb1'),
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    // Before filter: collapsed into 1 row with "2 versions".
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sphere_home')),
+        matching: find.textContaining('2 versions', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Under 30 min'));
+    await _settle(tester);
+
+    expect(find.byType(RecipeListRow), findsOneWidget);
+    expect(find.byKey(const ValueKey('sphere_home')), findsOneWidget);
+    expect(find.textContaining('2 versions', findRichText: true), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sphere_home')),
+        matching: find.textContaining('At home', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+
+    await _closeDb(tester, db);
+  });
+
+  testWidgets(
+      'desktop ArrowDown and ArrowUp navigate smoothly across collapsed rows while viewing Chef half',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final db = await _makeDb(tester);
+    await tester.runAsync(() async {
+      await _seedRecipe(db, id: 'a_solo', title: 'Apple Tart', steps: ['Slice apples']);
+      await _seedRecipe(db, id: 'b_home', title: 'Brioche (At Home)', steps: ['Quick knead']);
+      await _seedRecipe(db, id: 'b_chef', title: 'Brioche', steps: ['Overnight cold ferment']);
+      await _seedRecipe(db, id: 'c_solo', title: 'Carrot Cake', steps: ['Grate carrots']);
+      await db.recipeDao.pairRecipes('b_home', 'b_chef');
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          selectedCookbookIdProvider.overrideWith((ref) => 'cb1'),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme(AppColorTheme.values.first),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const RecipeListScreen(title: 'Recipes', cookbookId: 'cb1'),
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    // 3 visible rows (Apple Tart, collapsed Brioche, Carrot Cake).
+    expect(find.byType(RecipeListRow), findsNWidgets(3));
+
+    // Focus list on Apple Tart, ArrowDown -> Brioche (opens At home).
+    await tester.tap(find.byKey(const ValueKey('a_solo')));
+    await _settle(tester);
+    expect(find.text('Slice apples'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _settle(tester);
+    expect(find.text('Quick knead'), findsOneWidget);
+    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('b_home'))).active, isTrue);
+
+    // Switch detail pane to Chef version of Brioche, then ArrowDown -> Carrot Cake.
+    await tester.tap(
+      find.descendant(of: find.byType(VersionSwitch), matching: find.text('Chef')),
+    );
+    await _settle(tester);
+    expect(find.text('Overnight cold ferment'), findsOneWidget);
+    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('b_home'))).active, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _settle(tester);
+    expect(find.text('Grate carrots'), findsOneWidget);
+    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('c_solo'))).active, isTrue);
+
+    // ArrowUp -> back to collapsed Brioche (At home).
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await _settle(tester);
+    expect(find.text('Quick knead'), findsOneWidget);
+    expect(tester.widget<RecipeListRow>(find.byKey(const ValueKey('b_home'))).active, isTrue);
+
+    await _closeDb(tester, db);
   });
 }

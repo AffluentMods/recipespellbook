@@ -235,4 +235,130 @@ void main() {
       });
     });
   });
+
+  group('collapsedPairDisplayTitle & collapsePairedRecipes', () {
+    test('strips trailing (At Home) case-insensitively only when partner does not carry it', () {
+      expect(
+        collapsedPairDisplayTitle(
+          'Stolen Kiss Coconut and Pineapple Domes (At Home)',
+          'Stolen Kiss Coconut and Pineapple Domes',
+        ),
+        'Stolen Kiss Coconut and Pineapple Domes',
+      );
+      expect(
+        collapsedPairDisplayTitle('Ramen (at home)  ', 'Ramen'),
+        'Ramen',
+      );
+      // Partner also has suffix: keep home title untouched.
+      expect(
+        collapsedPairDisplayTitle('Ramen (At Home)', 'Ramen (At Home)'),
+        isNull,
+      );
+      // Home title has no suffix: return null (use home title as-is).
+      expect(
+        collapsedPairDisplayTitle('Quick Ragu', 'Slow Braised Ragu'),
+        isNull,
+      );
+      // Suffix-only title must never collapse to an empty string.
+      expect(
+        collapsedPairDisplayTitle('(At Home)', 'Chef Dish'),
+        isNull,
+      );
+    });
+
+    test('collapses valid pair into home recipe at earlier index and tracks partner metadata', () {
+      final pairs = resolveRecipePairs({
+        'r_home': const RecipePair(withId: 'r_chef', role: PairRole.home),
+        'r_chef': const RecipePair(withId: 'r_home', role: PairRole.chef),
+      });
+
+      final items = [
+        (id: 'solo_1', title: 'Apple Pie'),
+        (id: 'r_chef', title: 'Stolen Kiss Domes'),
+        (id: 'solo_2', title: 'Banana Bread'),
+        (id: 'r_home', title: 'Stolen Kiss Domes (At Home)'),
+      ];
+
+      final collapsed = collapsePairedRecipes(
+        recipes: items,
+        pairs: pairs,
+        idOf: (r) => r.id,
+        titleOf: (r) => r.title,
+      );
+
+      expect(collapsed.map((e) => e.id).toList(), ['solo_1', 'r_home', 'solo_2']);
+      expect(collapsed[0].isCollapsedPair, isFalse);
+      expect(collapsed[0].partnerId, isNull);
+      expect(collapsed[0].containsId('solo_1'), isTrue);
+      expect(collapsed[0].containsId('r_home'), isFalse);
+      expect(collapsed[0].containsId(null), isFalse);
+
+      // Collapsed entry lands at index 1 (where r_chef appeared first) holding r_home.
+      final pairEntry = collapsed[1];
+      expect(pairEntry.recipe.id, 'r_home');
+      expect(pairEntry.isCollapsedPair, isTrue);
+      expect(pairEntry.partnerId, 'r_chef');
+      expect(pairEntry.partnerTitle, 'Stolen Kiss Domes');
+      expect(pairEntry.displayTitleOverride, 'Stolen Kiss Domes');
+      expect(pairEntry.containsId('r_home'), isTrue);
+      expect(pairEntry.containsId('r_chef'), isTrue);
+      expect(pairEntry.containsId('solo_2'), isFalse);
+
+      expect(collapsed[2].isCollapsedPair, isFalse);
+    });
+
+    test('keeps single matching half uncollapsed when partner is filtered out', () {
+      final pairs = resolveRecipePairs({
+        'r_home': const RecipePair(withId: 'r_chef', role: PairRole.home),
+        'r_chef': const RecipePair(withId: 'r_home', role: PairRole.chef),
+      });
+
+      // Only Chef half matched a search (e.g. "isomalt").
+      final chefOnly = collapsePairedRecipes(
+        recipes: [(id: 'r_chef', title: 'Sugar Sphere')],
+        pairs: pairs,
+        idOf: (r) => r.id,
+        titleOf: (r) => r.title,
+      );
+      expect(chefOnly, hasLength(1));
+      expect(chefOnly.single.id, 'r_chef');
+      expect(chefOnly.single.isCollapsedPair, isFalse);
+      expect(chefOnly.single.partnerId, isNull);
+      expect(chefOnly.single.displayTitleOverride, isNull);
+
+      // Only Home half matched a cook-time filter.
+      final homeOnly = collapsePairedRecipes(
+        recipes: [(id: 'r_home', title: 'Sugar Sphere (At Home)')],
+        pairs: pairs,
+        idOf: (r) => r.id,
+        titleOf: (r) => r.title,
+      );
+      expect(homeOnly, hasLength(1));
+      expect(homeOnly.single.id, 'r_home');
+      expect(homeOnly.single.isCollapsedPair, isFalse);
+      expect(homeOnly.single.displayTitleOverride, isNull);
+    });
+
+    test('empty list and empty pairs pass through unchanged', () {
+      final emptyResult = collapsePairedRecipes<(String, String)>(
+        recipes: const [],
+        pairs: const {},
+        idOf: (r) => r.$1,
+        titleOf: (r) => r.$2,
+      );
+      expect(emptyResult, isEmpty);
+
+      final noPairs = collapsePairedRecipes(
+        recipes: [
+          (id: 'a', title: 'A'),
+          (id: 'b', title: 'B'),
+        ],
+        pairs: const {},
+        idOf: (r) => r.id,
+        titleOf: (r) => r.title,
+      );
+      expect(noPairs.map((e) => e.id).toList(), ['a', 'b']);
+      expect(noPairs.every((e) => !e.isCollapsedPair), isTrue);
+    });
+  });
 }

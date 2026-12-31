@@ -809,4 +809,50 @@ const defaultRecipes = <DefaultRecipeData>[
       'Serve immediately \u2014 spoon over grilled steak, roasted vegetables, or poached eggs.',
     ],
   ),
+
+  // ============================================================
+  // 14. Charred Broccolini with Lemon and Toasted Hazelnuts
+  // ============================================================
+  DefaultRecipeData(
+    id: 'default_charred_broccolini_hazelnuts',
+    title: 'Charred Broccolini with Lemon and Toasted Hazelnuts',
+    description: 'Blistered emerald broccolini glazed in nutty brown butter and olive oil, finished with crisp toasted hazelnuts, charred lemon juice, bright lemon zest, and a pinch of red chili flakes. Built to balance rich seared steak.',
+    servings: '4',
+    prepTimeMinutes: 8,
+    cookTimeMinutes: 10,
+    course: 'Side',
+    category: 'Vegetables',
+    notes: 'Allergens: tree nuts (hazelnuts), dairy (butter). Swap olive oil for the butter to keep it dairy-free, or use toasted slivered almonds or pine nuts if you do not have hazelnuts. Do not crowd the skillet: dry broccolini over high heat blisters instead of steaming.',
+    nutrition: DefaultNutritionData(
+      calculatedServings: 4,
+      calories: 808.0, protein: 21.8, fat: 68.4, carbohydrates: 38.2,
+      fiber: 16.4, sugar: 10.6,
+      saturatedFat: 13.8, transFat: 0.4,
+      monounsaturatedFat: 43.2, polyunsaturatedFat: 7.4,
+      cholesterol: 30.5, sodium: 1295.0, potassium: 1795.0,
+      calcium: 268.0, iron: 5.4, magnesium: 168.0,
+      phosphorus: 428.0, zinc: 3.1, copper: 0.98, manganese: 3.74, selenium: 11.4,
+      vitaminA: 342.0, vitaminC: 422.0, vitaminD: 0.0, vitaminE: 14.6, vitaminK: 492.0,
+      vitaminB1: 0.58, vitaminB2: 0.59, vitaminB3: 3.4, vitaminB5: 2.8, vitaminB6: 1.06,
+      vitaminB12: 0.02, folate: 346.0, choline: 118.0, water: 438.0,
+    ),
+    ingredients: [
+      DefaultIngredient('broccolini, bottom 2 cm (3/4 in) trimmed and thick stalks halved lengthwise', amount: '450', unit: 'g'),
+      DefaultIngredient('blanched hazelnuts', amount: '45', unit: 'g'),
+      DefaultIngredient('extra-virgin olive oil', amount: '2', unit: 'tbsp'),
+      DefaultIngredient('unsalted butter', amount: '1', unit: 'tbsp'),
+      DefaultIngredient('garlic cloves, thinly sliced', amount: '2'),
+      DefaultIngredient('lemon, zested in fine strips and halved', amount: '1'),
+      DefaultIngredient('kosher salt', amount: '0.75', unit: 'tsp'),
+      DefaultIngredient('crushed red pepper flakes', amount: '0.25', unit: 'tsp'),
+      DefaultIngredient('flaky sea salt, for finishing', amount: '0.5', unit: 'tsp'),
+    ],
+    instructions: [
+      'Pat the trimmed broccolini completely dry with paper towels. Set a dry 30 cm (12 in) cast-iron or heavy stainless skillet over medium heat and toast the 45 g hazelnuts, shaking occasionally, until fragrant and golden brown, 4 to 5 minutes. Transfer to a cutting board, cool briefly, and coarsely chop.',
+      'Return the skillet to medium-high heat and add the 2 tbsp extra-virgin olive oil. Once shimmering, lay the broccolini in a single layer (work in 2 batches if crowded) along with the lemon halves cut-side down. Sear undisturbed until the florets blister and dark char spots form on the stalks, 2 to 3 minutes.',
+      'Turn the broccolini, sprinkle with the 3/4 tsp kosher salt, and cook until the stalks are crisp-tender and bright emerald green, 2 to 3 minutes more. Move the charred lemon halves to the serving platter.',
+      'Lower the heat to low and add the 1 tbsp unsalted butter, the 2 thinly sliced garlic cloves, and the 1/4 tsp crushed red pepper flakes. Swirl the skillet for 45 to 60 seconds as the butter foams, smells nutty, and lightly browns without burning the garlic, tossing the broccolini to glaze.',
+      'Transfer the broccolini to the warm platter and spoon the brown butter and garlic over top. Squeeze the juice of one charred lemon half over the spears, scatter with the toasted chopped hazelnuts, fine lemon zest strips, and 1/2 tsp flaky sea salt, and serve immediately with the second charred lemon half alongside.',
+    ],
+  ),
 ];

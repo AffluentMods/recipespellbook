@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_service.dart';
 import 'community_blocks.dart';
+import '../models/recipe_pair.dart';
 import '../utils/friendly_error.dart';
 import '../utils/app_text.dart';
 
@@ -201,6 +202,7 @@ class CommunityRecipe {
   final List<CommunityStep> steps;
   final List<String> tags;
   final List<CommunityRecipeLink> recipeLinks;
+  final CommunityRecipePair? pair;
   /// Distinct-user "I cooked this" count. Surfaced on detail screens.
   final int cookCount;
 
@@ -212,6 +214,7 @@ class CommunityRecipe {
     this.rating, this.notes, this.nutritionJson,
     required this.ingredients, required this.steps, required this.tags,
     this.recipeLinks = const [],
+    this.pair,
     this.cookCount = 0,
   });
 
@@ -233,8 +236,49 @@ class CommunityRecipe {
     steps: (json['steps'] as List?)?.map((s) => CommunityStep.fromJson(s as Map<String, dynamic>)).toList() ?? [],
     tags: (json['tags'] as List?)?.map((t) => t.toString()).toList() ?? [],
     recipeLinks: (json['recipeLinks'] as List?)?.map((l) => CommunityRecipeLink.fromJson(l as Map<String, dynamic>)).toList() ?? [],
+    pair: CommunityRecipePair.fromJson(json['pair']),
     cookCount: (json['cookCount'] as num?)?.toInt() ?? 0,
   );
+}
+
+/// One half of an "At home | Chef" pair in a Community cookbook publication.
+/// [withIndex] is the partner recipe's index (`sortOrder`) in the publication.
+class CommunityRecipePair {
+  final int withIndex;
+  final PairRole role;
+
+  const CommunityRecipePair({
+    required this.withIndex,
+    required this.role,
+  });
+
+  /// Wire string (`'home'` or `'chef'`).
+  String get asRole => role.wire;
+
+  static CommunityRecipePair? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final rawIndex = json['withIndex'];
+    final role = PairRole.fromWire(json['as']);
+    if (rawIndex is! int || rawIndex < 0 || role == null) return null;
+    return CommunityRecipePair(withIndex: rawIndex, role: role);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'withIndex': withIndex,
+        'as': role.wire,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CommunityRecipePair &&
+      other.withIndex == withIndex &&
+      other.role == role;
+
+  @override
+  int get hashCode => Object.hash(withIndex, role);
+
+  @override
+  String toString() => 'CommunityRecipePair(withIndex: $withIndex, as: ${role.wire})';
 }
 
 class CommunityRecipeLink {

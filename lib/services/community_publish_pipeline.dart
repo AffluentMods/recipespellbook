@@ -8,6 +8,8 @@ import '../data/course_category_data.dart' as taxonomy;
 import '../database/daos/tags_dao.dart';
 import '../database/database.dart';
 import '../l10n/app_localizations.dart';
+import '../models/recipe_extras.dart';
+import '../models/recipe_pair.dart';
 import '../utils/platform_utils.dart' show supportsLocalFileSystem;
 import '../utils/friendly_error.dart';
 import 'auth_service.dart';
@@ -313,11 +315,22 @@ class CommunityPublishPipeline {
     final cookbookCover = singleRecipe ? null : photoToSend(coverPath, coverCloudPath);
     trackPhoto(cookbookCover, title);
 
-    // Build a map of recipe ID → index for recipe link references
+    // Build a map of recipe ID -> index for recipe link and pair references
     final recipeIdToIndex = <String, int>{};
     for (var i = 0; i < recipes.length; i++) {
       recipeIdToIndex[recipes[i].id] = i;
     }
+
+    // Resolve valid mutual pairs strictly within the published cookbook.
+    // Single-recipe publications never carry pairs, and cross-cookbook or
+    // one-sided claims are excluded automatically.
+    final resolvedPairs = singleRecipe
+        ? const <String, ResolvedRecipePair>{}
+        : resolveRecipePairs({
+            for (final r in recipes)
+              if (RecipeExtras.parse(r.extrasJson).pair case final claim?)
+                r.id: claim,
+          });
 
     for (final r in recipes) {
       final ingredients = await _recipeDao.getIngredientsForRecipe(r.id);
@@ -352,6 +365,19 @@ class CommunityPublishPipeline {
         }
       }
 
+      final resolvedPair = resolvedPairs[r.id];
+      final partnerIndex =
+          resolvedPair != null ? recipeIdToIndex[resolvedPair.partnerId] : null;
+      final selfIndex = recipeIdToIndex[r.id];
+      final pairData = resolvedPair != null &&
+              partnerIndex != null &&
+              partnerIndex != selfIndex
+          ? <String, dynamic>{
+              'withIndex': partnerIndex,
+              'as': resolvedPair.role.wire,
+            }
+          : null;
+
       recipeMaps.add({
         'title': r.title,
         'description': r.description,
@@ -385,6 +411,7 @@ class CommunityPublishPipeline {
         ],
         'tags': recipeTagRows.map((t) => t.name).toList(),
         if (recipeLinksData.isNotEmpty) 'recipeLinks': recipeLinksData,
+        if (pairData != null) 'pair': pairData,
       });
 
       // Auto-add course/category display names as tags if recipe has no tags

@@ -111,3 +111,106 @@ Map<String, ResolvedRecipePair> resolveRecipePairs(Map<String, RecipePair> claim
   }
   return resolved;
 }
+
+final RegExp _trailingAtHomeSuffix = RegExp(
+  r'\s*\(At Home\)\s*$',
+  caseSensitive: false,
+);
+
+/// Clean display title for a collapsed pair card.
+///
+/// When [homeTitle] ends with ` (At Home)` (case-insensitive) and [chefTitle]
+/// does not, returns [homeTitle] without that redundant suffix so the card
+/// pairs the clean dish name with its `"2 versions"` badge. Otherwise returns
+/// null to display [homeTitle] unchanged.
+String? collapsedPairDisplayTitle(String homeTitle, String chefTitle) {
+  if (!_trailingAtHomeSuffix.hasMatch(homeTitle)) return null;
+  if (_trailingAtHomeSuffix.hasMatch(chefTitle)) return null;
+  final stripped = homeTitle.replaceFirst(_trailingAtHomeSuffix, '').trim();
+  return stripped.isEmpty ? null : stripped;
+}
+
+/// One entry in a recipe list/grid after collapsing valid `At home | Chef`
+/// pairs when both halves are present in the current list.
+class CollapsedRecipeEntry<T> {
+  final T recipe;
+  final String id;
+  final bool isCollapsedPair;
+  final String? partnerId;
+  final String? partnerTitle;
+  final String? displayTitleOverride;
+
+  const CollapsedRecipeEntry({
+    required this.recipe,
+    required this.id,
+    this.isCollapsedPair = false,
+    this.partnerId,
+    this.partnerTitle,
+    this.displayTitleOverride,
+  });
+
+  /// Whether [targetId] refers to either this entry's recipe or its collapsed
+  /// partner.
+  bool containsId(String? targetId) =>
+      targetId != null && (targetId == id || targetId == partnerId);
+}
+
+/// Collapses valid mutual `At home | Chef` pairs when BOTH halves appear in
+/// [recipes].
+///
+/// - When both `home` and `chef` halves are present, emits ONE
+///   [CollapsedRecipeEntry] holding the `home` recipe at the earlier position
+///   of the two in [recipes] (preserving sort order stability), marked with
+///   `isCollapsedPair: true`, `partnerId`, `partnerTitle`, and optional
+///   [CollapsedRecipeEntry.displayTitleOverride].
+/// - When only one half of a pair is present (e.g. search or filters matched
+///   only the Chef version), keeps that single recipe as-is with
+///   `isCollapsedPair: false` so matching recipes are never hidden.
+/// - Unpaired recipes remain untouched in their original order.
+List<CollapsedRecipeEntry<T>> collapsePairedRecipes<T>({
+  required List<T> recipes,
+  required Map<String, ResolvedRecipePair> pairs,
+  required String Function(T recipe) idOf,
+  required String Function(T recipe) titleOf,
+}) {
+  if (recipes.isEmpty || pairs.isEmpty) {
+    return [
+      for (final r in recipes) CollapsedRecipeEntry<T>(recipe: r, id: idOf(r)),
+    ];
+  }
+
+  final byId = <String, T>{
+    for (final r in recipes) idOf(r): r,
+  };
+  final emittedHomeIds = <String>{};
+  final out = <CollapsedRecipeEntry<T>>[];
+
+  for (final r in recipes) {
+    final id = idOf(r);
+    final pair = pairs[id];
+    if (pair == null || !byId.containsKey(pair.partnerId)) {
+      out.add(CollapsedRecipeEntry<T>(recipe: r, id: id));
+      continue;
+    }
+
+    final homeId = pair.role == PairRole.home ? id : pair.partnerId;
+    final chefId = pair.role == PairRole.chef ? id : pair.partnerId;
+    if (!emittedHomeIds.add(homeId)) continue;
+
+    final homeRecipe = byId[homeId] as T;
+    final chefRecipe = byId[chefId] as T;
+    final homeTitle = titleOf(homeRecipe);
+    final chefTitle = titleOf(chefRecipe);
+    out.add(
+      CollapsedRecipeEntry<T>(
+        recipe: homeRecipe,
+        id: homeId,
+        isCollapsedPair: true,
+        partnerId: chefId,
+        partnerTitle: chefTitle,
+        displayTitleOverride: collapsedPairDisplayTitle(homeTitle, chefTitle),
+      ),
+    );
+  }
+  return out;
+}

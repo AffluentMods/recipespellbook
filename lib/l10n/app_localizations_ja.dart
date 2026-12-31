@@ -12110,4 +12110,285 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get splitterResizeLabel => 'ペインの幅を調整';
+
+  @override
+  String get updateSectionTitle => 'アップデート';
+
+  @override
+  String get updateCheckNow => 'アップデートを確認';
+
+  @override
+  String get updateCheckChecking => 'アップデートを確認中...';
+
+  @override
+  String updateCheckUpToDate(String version) {
+    return '最新バージョンです (v$version)';
+  }
+
+  @override
+  String get updateCheckFailed => '現在アップデートを確認できませんでした。';
+
+  @override
+  String get updateAutoCheck => '自動的にアップデートを確認';
+
+  @override
+  String get updateAutoCheckDesc => 'バックグラウンドで新しいデスクトップ版を確認します';
+
+  @override
+  String get updateBackgroundDownload => 'バックグラウンドでダウンロード';
+
+  @override
+  String get updateBackgroundDownloadDesc => '新しいバージョンを静かにダウンロードし、アプリ終了時にインストールします';
+
+  @override
+  String get updateAutoInstall => '起動時に自動でインストール';
+
+  @override
+  String get updateAutoInstallDesc => 'アプリを開いたときに利用可能なアップデートを自動で開始します';
+
+  @override
+  String get updatePill => 'アップデートあり';
+
+  @override
+  String get updatePillMajor => 'メジャーアップデートあり';
+
+  @override
+  String get updatePillReady => 'アップデート準備完了';
+
+  @override
+  String updatePillTooltip(String version) {
+    return 'バージョン $version が利用可能です';
+  }
+
+  @override
+  String updatePillCriticalTooltip(String version) {
+    return '重要なアップデート $version が利用可能です';
+  }
+
+  @override
+  String updatePillReadyTooltip(String version) {
+    return 'バージョン $version の準備が完了しました。アプリを閉じるとインストールされます';
+  }
+
+  @override
+  String updatePillReadyAdminTooltip(String version) {
+    return 'バージョン $version をダウンロード済みです。インストール準備ができています';
+  }
+
+  @override
+  String updateBannerVersionAvailable(String version) {
+    return 'バージョン $version が利用可能です';
+  }
+
+  @override
+  String updateBannerImportantUpdate(String version) {
+    return '重要なアップデート $version';
+  }
+
+  @override
+  String get updateBannerUpdateAction => 'アップデート';
+
+  @override
+  String get updateBannerDetailsAction => '詳細';
+
+  @override
+  String get updateBannerDismissTooltip => 'アップデート通知を閉じる';
+
+  @override
+  String updateDialogYouHave(String version) {
+    return '現在のバージョン: $version';
+  }
+
+  @override
+  String get updateDialogWhatsNew => '新機能';
+
+  @override
+  String get updateDialogHowItGoes => 'Recipe Spellbook は署名済みアップデートをダウンロードして終了し、インストール後に再起動します。';
+
+  @override
+  String get updateDialogReadyAtQuit => 'このアップデートはダウンロード済みです。Recipe Spellbook を閉じると自動的にインストールされます。今すぐ再起動することもできます。';
+
+  @override
+  String get updateDialogReadyAdmin => 'このアップデートはダウンロード済みです。インストールには管理者権限が必要なため、アップデートを選択したときに開始します。';
+
+  @override
+  String get updateDialogNow => 'アップデートして再起動';
+
+  @override
+  String get updateDialogRestartToUpdate => '再起動してアップデート';
+
+  @override
+  String get updateDialogAndClose => 'アップデートして終了';
+
+  @override
+  String get updateDialogLater => 'あとで';
+
+  @override
+  String get updateDialogIgnore => 'このアップデートを無視';
+
+  @override
+  String get updateDialogIgnored => 'アップデートするまで通知を非表示にしました。設定 > アプリ情報からいつでも確認できます。';
+
+  @override
+  String get updateDialogDownloadPage => 'ダウンロードページを開く';
+
+  @override
+  String get updateDialogDownloading => 'アップデートをダウンロード中...';
+
+  @override
+  String updateDialogProgress(String downloaded, String total) {
+    return '$downloaded MB / $total MB';
+  }
+
+  @override
+  String get updateDialogVerifying => 'ダウンロードを検証中...';
+
+  @override
+  String get updateDialogPreparing => 'アップデートを準備中...';
+
+  @override
+  String get updateDialogWaitingForWindows => 'Windows の許可を待っています...';
+
+  @override
+  String get updateDialogRestarting => 'アップデート完了のため再起動しています...';
+
+  @override
+  String get updateDialogClosing => 'アップデート完了のため終了しています...';
+
+  @override
+  String get updateDialogCopyDetails => '詳細をコピー';
+
+  @override
+  String get updateDialogDetailsCopied => 'アップデートの詳細をコピーしました';
+
+  @override
+  String get updateDialogPackageManager => 'このアプリはシステムのパッケージマネージャーで管理されています。パッケージマネージャーから更新してください。';
+
+  @override
+  String get updateDialogNoPackage => 'このシステム用の自動インストーラーがありません。ウェブサイトから新しいバージョンをダウンロードしてください。';
+
+  @override
+  String get updateDialogCannotInstallHere => '現在の場所からは自動アップデートできません。ウェブサイトから新しいバージョンをダウンロードしてください。';
+
+  @override
+  String get updateDialogMacMoveHint => '自動アップデートを有効にするには、Recipe Spellbook をアプリケーションフォルダに移動してください。';
+
+  @override
+  String get updateErrNotSigned => '署名キーでアップデートを検証できなかったため拒否されました。';
+
+  @override
+  String get updateErrDownload => 'アップデートのダウンロードに失敗しました。接続を確認してもう一度お試しください。';
+
+  @override
+  String get updateErrMismatch => 'ダウンロードしたファイルが署名済みチェックサムと一致しないため破棄されました。';
+
+  @override
+  String get updateErrNotAllowed => '許可されなかったためアップデートを中止しました。';
+
+  @override
+  String get updateErrInstall => 'アップデートをインストールできませんでした。ウェブサイトからインストーラーをダウンロードできます。';
+
+  @override
+  String updateInstalled(String version) {
+    return 'バージョン $version にアップデートしました';
+  }
+
+  @override
+  String get updateNotInstalledTitle => 'アップデートが完了しませんでした';
+
+  @override
+  String get updateDownloadPageError => 'ダウンロードページを開けませんでした。';
+
+  @override
+  String get versionTwoVersions => '2バージョン';
+
+  @override
+  String get recipePrintIncludePhoto => '写真を含める';
+
+  @override
+  String get recipePrintPhotoHint => '写真なしにすると印刷がコンパクトになり、インクの消費も減ります。';
+
+  @override
+  String get addSheetBrowseWeb => 'Webを閲覧';
+
+  @override
+  String get addSheetBrowseWebSub => 'サイトを開き、必要ならログインして取り込む';
+
+  @override
+  String get browserImportTitle => '閲覧して取り込み';
+
+  @override
+  String get browserImportUrlHint => 'レシピサイトのアドレスを入力';
+
+  @override
+  String get browserImportBackTooltip => '戻る';
+
+  @override
+  String get browserImportForwardTooltip => '進む';
+
+  @override
+  String get browserImportReloadTooltip => '再読み込み';
+
+  @override
+  String get browserImportGoTooltip => 'アドレスへ移動';
+
+  @override
+  String get browserImportEmptyTitle => 'レシピサイトを閲覧';
+
+  @override
+  String get browserImportEmptyBody => '上にレシピサイトのアドレスを入力し、必要ならログインしてから「レシピを取り込む」をタップしてください。';
+
+  @override
+  String get browserImportHelper => 'ページの読み込みやログインを待ってから、「レシピを取り込む」をタップしてください。';
+
+  @override
+  String get browserImportAction => 'レシピを取り込む';
+
+  @override
+  String get browserImportExtracting => 'ページを読み取り中...';
+
+  @override
+  String get browserImportInvalidUrl => 'http:// または https:// で始まる有効な公開サイトのアドレスを入力してください。';
+
+  @override
+  String get browserImportNoRecipeFound => 'このページにまだレシピが見つかりません。レシピページを開くかログインを完了するか、AI抽出をお試しください。';
+
+  @override
+  String get browserImportExtractWithAi => 'AIで抽出';
+
+  @override
+  String get browserImportKeepBrowsing => '閲覧を続ける';
+
+  @override
+  String get browserImportUnsupported => '内蔵ブラウザはこのプラットフォームでは利用できません。';
+
+  @override
+  String get webRescueTitleBlocked => '直接取り込みが制限されています';
+
+  @override
+  String get webRescueTitleNeedsLogin => 'このサイトはログインが必要です';
+
+  @override
+  String get webRescueTitleNoRecipe => 'レシピを直接読み取れませんでした';
+
+  @override
+  String get webRescueBodyInApp => '内蔵ブラウザでページを開いてレシピを表示またはログインし、「レシピを取り込む」をタップしてください。';
+
+  @override
+  String get webRescueBodyDesktop => 'ブラウザでページを開き、Recipe Spellbook Web Clipperを使うか、レシピの文章をコピーしてここに貼り付けてください。';
+
+  @override
+  String get webRescueOpenInAppBrowser => 'ブラウザで開いて取り込む';
+
+  @override
+  String get webRescueOpenExternalBrowser => 'ブラウザで開く';
+
+  @override
+  String get webRescuePasteText => 'レシピの文章を貼り付け';
+
+  @override
+  String get webRescueExtractWithAi => 'AIで抽出';
+
+  @override
+  String get webRescueOpenBrowserFailed => 'このリンクのブラウザを開けませんでした。';
 }

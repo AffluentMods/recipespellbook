@@ -4,21 +4,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:window_manager/window_manager.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/subscription_provider.dart';
 import '../../providers/navigation_guard_provider.dart';
+import '../../providers/update_providers.dart';
 import '../../services/auth_service.dart';
+import '../../services/background_update.dart' show BackgroundReady;
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../utils/platform_utils.dart';
 import '../../utils/responsive_utils.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/auth_error_message.dart';
 import '../widgets/cooking_timer_bar.dart';
 import '../widgets/selection_action_bar.dart';
 import '../widgets/sign_in_prompt.dart';
+import '../widgets/update_banner.dart';
+import '../widgets/update_dialog.dart';
 import 'desktop_sidebar.dart';
 import 'shell_navigation.dart';
 // TODO: Kitchen Buddy hidden for now
@@ -55,9 +61,12 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> with WindowListener {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _servicesInitialized = false;
+  bool _windowListenerAttached = false;
+  bool _closingWindow = false;
+  bool _preventCloseActive = false;
   String? _lastLocation;
 
   /// Running while a second back press on Home would exit the app.
@@ -66,13 +75,85 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    if (isDesktop && ref.read(inAppUpdateSupportedProvider)) {
+      try {
+        windowManager.addListener(this);
+        _windowListenerAttached = true;
+      } catch (_) {}
+      UpdateRestart.endApp = _endAppForUpdate;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _initServices());
   }
 
   @override
   void dispose() {
     _exitWindow?.cancel();
+    if (UpdateRestart.endApp == _endAppForUpdate) {
+      UpdateRestart.endApp = null;
+    }
+    if (_windowListenerAttached) {
+      _windowListenerAttached = false;
+      try {
+        windowManager.removeListener(this);
+      } catch (_) {}
+      if (_preventCloseActive) {
+        _preventCloseActive = false;
+        unawaited(_setPreventCloseSafe(false));
+      }
+    }
     super.dispose();
+  }
+
+  Future<void> _setPreventCloseSafe(bool prevent) async {
+    try {
+      await windowManager.setPreventClose(prevent);
+    } catch (_) {}
+  }
+
+  Future<void> _destroyWindowSafe() async {
+    _preventCloseActive = false;
+    await _setPreventCloseSafe(false);
+    try {
+      await windowManager.destroy();
+    } catch (_) {}
+  }
+
+  void _syncPreventClose() {
+    if (!isDesktop || !_windowListenerAttached || !mounted) return;
+    final bg = ref.read(backgroundUpdateProvider);
+    final hasReadyAtQuit = bg is BackgroundReady && bg.atQuit;
+    final hasEditorGuard = ref.read(unsavedEditorGuardProvider) != null;
+    final shouldPrevent = hasReadyAtQuit || hasEditorGuard;
+    if (shouldPrevent == _preventCloseActive) return;
+    _preventCloseActive = shouldPrevent;
+    unawaited(_setPreventCloseSafe(shouldPrevent));
+  }
+
+  @override
+  Future<void> onWindowClose() async {
+    if (!isDesktop || !_windowListenerAttached || _closingWindow) return;
+    _closingWindow = true;
+    try {
+      if (!await confirmDiscardBeforeLeaving(ref)) return;
+      await QuitUpdate.run();
+      await _destroyWindowSafe();
+    } finally {
+      _closingWindow = false;
+    }
+  }
+
+  Future<bool> _endAppForUpdate(Future<void> Function() launch) async {
+    if (_closingWindow) return false;
+    _closingWindow = true;
+    var launched = false;
+    try {
+      await launch();
+      launched = true;
+      await _destroyWindowSafe();
+      return true;
+    } finally {
+      if (!launched) _closingWindow = false;
+    }
   }
 
   Future<void> _initServices() async {
@@ -85,7 +166,39 @@ class _AppShellState extends ConsumerState<AppShell> {
     // still settles, and the listener below is set up all the same.
     await ref.read(authProvider.notifier).initialize();
     await ref.read(subscriptionProvider.notifier).initialize();
-    if (mounted && AuthService.instance.sessionJustEnded) _askToSignInAgain();
+    if (!mounted) return;
+    if (AuthService.instance.sessionJustEnded) _askToSignInAgain();
+
+    if (ref.read(inAppUpdateSupportedProvider)) {
+      ref.listenManual(autoUpdateStartProvider, (prev, next) {
+        if (next != null && mounted) {
+          ref.read(autoUpdateStartProvider.notifier).set(null);
+          showUpdateDialog(context, next, autoStart: true);
+        }
+      });
+      ref.listenManual(backgroundUpdateProvider, (_, _) => _syncPreventClose());
+      ref.listenManual(unsavedEditorGuardProvider, (_, _) => _syncPreventClose());
+
+      // Kick desktop updater check & background updater.
+      ref.read(updateBannerProvider);
+      ref.read(backgroundUpdateProvider);
+      _syncPreventClose();
+
+      final pendingAuto = ref.read(autoUpdateStartProvider);
+      if (pendingAuto != null && mounted) {
+        ref.read(autoUpdateStartProvider.notifier).set(null);
+        unawaited(showUpdateDialog(context, pendingAuto, autoStart: true));
+      }
+
+      unawaited(() async {
+        final last = await ref
+            .read(lastUpdateProvider.future)
+            .catchError((_) => null);
+        if (last != null && mounted) {
+          showLastUpdateResult(context, ref, last);
+        }
+      }());
+    }
 
     ref.listenManual(authProvider, (prev, next) {
       if (next.error == AuthError.sessionEnded) {
@@ -582,31 +695,39 @@ class _DesktopShellLayout extends StatelessWidget {
                       child: Scaffold(
                         key: scaffoldKey,
                         backgroundColor: pageTheme.scaffoldBackgroundColor,
-                        body: Stack(
+                        body: Column(
                           children: [
-                            Positioned.fill(child: child),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: Space.lg,
-                              child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: Motion.base,
-                                  switchInCurve: Motion.emphasized,
-                                  switchOutCurve: Motion.standard,
-                                  transitionBuilder: (child, animation) =>
-                                      FadeTransition(
-                                        opacity: animation,
-                                        child: SlideTransition(
-                                          position: Tween<Offset>(
-                                            begin: const Offset(0, 0.4),
-                                            end: Offset.zero,
-                                          ).animate(animation),
-                                          child: child,
-                                        ),
+                            const UpdateBanner(),
+                            Expanded(
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(child: child),
+                                  Positioned(
+                                    left: 0,
+                                    right: 0,
+                                    bottom: Space.lg,
+                                    child: Center(
+                                      child: AnimatedSwitcher(
+                                        duration: Motion.base,
+                                        switchInCurve: Motion.emphasized,
+                                        switchOutCurve: Motion.standard,
+                                        transitionBuilder: (child, animation) =>
+                                            FadeTransition(
+                                              opacity: animation,
+                                              child: SlideTransition(
+                                                position: Tween<Offset>(
+                                                  begin: const Offset(0, 0.4),
+                                                  end: Offset.zero,
+                                                ).animate(animation),
+                                                child: child,
+                                              ),
+                                            ),
+                                        child: selectionBar ??
+                                            const SizedBox.shrink(),
                                       ),
-                                  child: selectionBar ?? const SizedBox.shrink(),
-                                ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],

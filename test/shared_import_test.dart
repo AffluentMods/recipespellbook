@@ -136,11 +136,15 @@ void main() {
     const blockedText = 'This site blocks automatic recipe imports. '
         'Copy the recipe text from the page and paste it here instead.';
 
-    /// Shares [_link] from a site that refuses every request.
+    /// Shares [_link] from a site that refuses every request, then chooses
+    /// Paste recipe text from the restricted-site rescue sheet.
     Future<AppDatabase> shareBlocked(WidgetTester tester) async {
       final db = await twoCookbooks(tester);
       await http.runWithClient(() async {
         await share(tester, db, const SharedImport(text: _link));
+        await settleUntil(tester, () => find.text('Paste Recipe Text').evaluate().isNotEmpty);
+        await settle(tester);
+        await tester.tap(find.text('Paste Recipe Text'));
         await settleUntil(tester, () => find.text(blockedText).evaluate().isNotEmpty);
       }, () => MockClient((_) async => http.Response('nope', 403)));
       await settle(tester);

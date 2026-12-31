@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:uuid/uuid.dart';
 
 import '../database/database.dart';
+import '../models/recipe_extras.dart';
+import '../models/recipe_pair.dart';
 import 'community_cookbook_fingerprint.dart';
 import 'community_service.dart';
 import 'image_service.dart';
@@ -287,6 +289,110 @@ class CommunityRecipeWriter {
           ));
     }
   }
+
+  /// Writes mutual "At home | Chef" pairs among the recipes at [indexes] using
+  /// [recipeIdAt] to resolve publication indices to local recipe ids.
+  ///
+  /// Only mutual, opposite-role pairs where both halves are in [indexes] and
+  /// exist as live local recipes (and belong to [expectedCookbookId] when
+  /// provided) are written. When [touchedIndexes] is provided, at least one
+  /// half of the pair must be in [touchedIndexes] so unrelated cookbook
+  /// updates do not re-pair recipes the user deliberately unpaired. Preserves
+  /// all other `extrasJson` fields (`myNotes`, `cookLog`, `photos`,
+  /// `videoUrl`, unknown keys) and never overwrites an existing valid pair on
+  /// either recipe.
+  Future<void> writePairs(
+    List<CommunityRecipe> recipes,
+    Iterable<int> indexes,
+    String? Function(int index) recipeIdAt, {
+    String? expectedCookbookId,
+    Set<int>? touchedIndexes,
+  }) async {
+    final selected = {
+      for (final i in indexes)
+        if (i >= 0 && i < recipes.length) i,
+    };
+    if (selected.length < 2) return;
+
+    for (final i in selected) {
+      final pairA = recipes[i].pair;
+      if (pairA == null) continue;
+      final j = pairA.withIndex;
+      if (j <= i || !selected.contains(j)) continue;
+      if (touchedIndexes != null &&
+          !touchedIndexes.contains(i) &&
+          !touchedIndexes.contains(j)) {
+        continue;
+      }
+      final pairB = recipes[j].pair;
+      if (pairB == null || pairB.withIndex != i || pairB.role == pairA.role) {
+        continue;
+      }
+
+      final idA = recipeIdAt(i);
+      final idB = recipeIdAt(j);
+      if (idA == null || idB == null || idA == idB) continue;
+
+      final rowA = await (db.select(db.recipes)
+            ..where((r) => r.id.equals(idA) & r.deletedAt.isNull()))
+          .getSingleOrNull();
+      final rowB = await (db.select(db.recipes)
+            ..where((r) => r.id.equals(idB) & r.deletedAt.isNull()))
+          .getSingleOrNull();
+      if (rowA == null ||
+          rowB == null ||
+          rowA.deletedAt != null ||
+          rowB.deletedAt != null) {
+        continue;
+      }
+      if (expectedCookbookId != null &&
+          (rowA.cookbookId != expectedCookbookId ||
+              rowB.cookbookId != expectedCookbookId)) {
+        continue;
+      }
+
+      final extrasA = RecipeExtras.parse(rowA.extrasJson);
+      final extrasB = RecipeExtras.parse(rowB.extrasJson);
+      if (await _hasValidExistingPair(idA, extrasA) ||
+          await _hasValidExistingPair(idB, extrasB)) {
+        continue;
+      }
+
+      final now = DateTime.now();
+      final nextA = extrasA
+          .copyWith(pair: () => RecipePair(withId: idB, role: pairA.role))
+          .encode();
+      final nextB = extrasB
+          .copyWith(pair: () => RecipePair(withId: idA, role: pairB.role))
+          .encode();
+
+      await (db.update(db.recipes)..where((r) => r.id.equals(idA))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(nextA),
+          updatedAt: drift.Value(now),
+        ),
+      );
+      await (db.update(db.recipes)..where((r) => r.id.equals(idB))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(nextB),
+          updatedAt: drift.Value(now),
+        ),
+      );
+    }
+  }
+
+  Future<bool> _hasValidExistingPair(String recipeId, RecipeExtras extras) async {
+    final claim = extras.pair;
+    if (claim == null || claim.withId == recipeId) return false;
+    final partner = await (db.select(db.recipes)
+          ..where((r) => r.id.equals(claim.withId) & r.deletedAt.isNull()))
+        .getSingleOrNull();
+    if (partner == null) return false;
+    final partnerClaim = RecipeExtras.parse(partner.extrasJson).pair;
+    return partnerClaim != null &&
+        partnerClaim.withId == recipeId &&
+        partnerClaim.role != claim.role;
+  }
 }
 
 /// Start of the id of a cookbook made by downloading only some recipes of a
@@ -417,11 +523,19 @@ Future<Map<int, String>> _writeRecipes(
     ingredientIdsByIndex[i] = written.ingredientIds;
   }
 
-  // Restore recipe links (ingredient→sub-recipe references)
+  // Restore recipe links (ingredient -> sub-recipe references)
   for (final i in indexes) {
     final sourceRecipeId = recipeIdByIndex[i];
     if (sourceRecipeId == null) continue;
     await writer.writeLinks(recipes[i], sourceRecipeId, ingredientIdsByIndex[i]!, (j) => recipeIdByIndex[j]);
   }
+
+  // Restore mutual "At home | Chef" pairs among the written recipes.
+  await writer.writePairs(
+    recipes,
+    indexes,
+    (j) => recipeIdByIndex[j],
+    expectedCookbookId: cookbookId,
+  );
   return recipeIdByIndex;
 }

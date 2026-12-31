@@ -11,11 +11,13 @@ import 'package:image_picker/image_picker.dart';
 import '../../utils/platform_utils.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../data/nutrition_data.dart';
 import '../../database/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/imported_recipe.dart';
 import '../../services/backup_zip.dart';
+import '../../services/browser_page_extract.dart';
 import '../../services/export_import_service.dart';
 import '../../services/imported_recipe_saver.dart';
 import '../../services/recipe_file_importers/file_import_dispatcher.dart';
@@ -30,6 +32,7 @@ import '../../services/shared_import.dart';
 import '../../services/video_recipe_import.dart';
 import '../screens/book_scan/book_scan_entry.dart';
 import '../screens/import/ai_import_screen.dart';
+import '../screens/import/browser_import_screen.dart';
 import '../screens/import/choose_import_cookbook.dart';
 import '../screens/import/import_guides_screen.dart';
 import '../screens/import/import_preview_screen.dart';
@@ -102,6 +105,142 @@ String friendlyImportError(Object e, AppLocalizations l10n) {
     return l10n.importNoRecipeAtLink;
   }
   return l10n.addRecipeLinkUnreadable;
+}
+
+/// Choice picked by the user from [showWebImportRescueSheet].
+enum WebImportRescueAction {
+  openInAppBrowser,
+  openExternalBrowser,
+  pasteText,
+  extractWithAi,
+}
+
+/// Whether [problem] can be rescued via the browser, pasted text, or AI sheet.
+bool isRescuableWebImportProblem(WebImportProblem problem) =>
+    problem == WebImportProblem.blocked ||
+    problem == WebImportProblem.needsLogin ||
+    problem == WebImportProblem.rateLimited ||
+    problem == WebImportProblem.noRecipe;
+
+/// Presents a one-tap rescue sheet when a website blocks direct import, asks
+/// for a login, rate-limits requests, or renders its recipe only in JavaScript.
+Future<WebImportRescueAction?> showWebImportRescueSheet(
+  BuildContext context, {
+  required WebImportProblem problem,
+}) {
+  return Responsive.showAdaptiveSheet<WebImportRescueAction>(
+    context,
+    builder: (ctx) => _WebImportRescueSheet(problem: problem),
+  );
+}
+
+class _WebImportRescueSheet extends StatelessWidget {
+  final WebImportProblem problem;
+  const _WebImportRescueSheet({required this.problem});
+
+  String _title(AppLocalizations l10n) => switch (problem) {
+        WebImportProblem.needsLogin => l10n.webRescueTitleNeedsLogin,
+        WebImportProblem.noRecipe => l10n.webRescueTitleNoRecipe,
+        _ => l10n.webRescueTitleBlocked,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final inApp = supportsInAppBrowser;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: SheetPresentation.surfaceRadius(context),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              Space.xl,
+              Space.md,
+              Space.xl,
+              Space.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SheetHandle(top: 0, bottom: Space.sm),
+                SheetTitle(
+                  _title(l10n),
+                  subtitle: inApp
+                      ? l10n.webRescueBodyInApp
+                      : l10n.webRescueBodyDesktop,
+                  inset: false,
+                ),
+                const SizedBox(height: Space.md),
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(
+                    context,
+                    inApp
+                        ? WebImportRescueAction.openInAppBrowser
+                        : WebImportRescueAction.openExternalBrowser,
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.accent,
+                    foregroundColor: c.onAccent,
+                    minimumSize: const Size(0, 50),
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: Icon(
+                    inApp
+                        ? Icons.public_rounded
+                        : Icons.open_in_browser_rounded,
+                  ),
+                  label: Text(
+                    inApp
+                        ? l10n.webRescueOpenInAppBrowser
+                        : l10n.webRescueOpenExternalBrowser,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(height: Space.sm),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(
+                    context,
+                    WebImportRescueAction.pasteText,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: const Icon(Icons.content_paste_rounded),
+                  label: Text(l10n.webRescuePasteText),
+                ),
+                const SizedBox(height: Space.sm),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(
+                    context,
+                    WebImportRescueAction.extractWithAi,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  label: Text(l10n.webRescueExtractWithAi),
+                ),
+                const SizedBox(height: Space.xs),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.cancel),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 // ============ IMPORT SHEET ============
@@ -407,11 +546,16 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
     var failure = l10n.importNoRecipeAtLink;
     final cancellation = _begin(l10n.importProgress);
     var recipes = const <ImportedRecipe>[];
-    var blocked = false;
+    WebImportProblem? problem;
+    var threwNonWebError = false;
     try {
       recipes = await RecipeImportEngine.parseAllFromUrl(url);
     } catch (e) {
-      blocked = e is WebImportException && e.problem == WebImportProblem.blocked;
+      if (e is WebImportException) {
+        problem = e.problem;
+      } else {
+        threwNonWebError = true;
+      }
       failure = friendlyImportError(e, l10n);
     }
     if (_stopped(cancellation)) return dropFolder();
@@ -426,10 +570,80 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
       return;
     }
     dropFolder();
-    // The page opens in a browser, only not for the app: its text can come
-    // in by hand.
-    if (blocked && _onTop) return _importFromText(message: l10n.importBlockedPasteHere, sourceUrl: url);
+    // Sites that block direct requests, ask for login, rate-limit, or render
+    // recipes via JavaScript offer a one-tap rescue flow.
+    final rescueProblem =
+        !threwNonWebError ? (problem ?? WebImportProblem.noRecipe) : null;
+    if (rescueProblem != null &&
+        isRescuableWebImportProblem(rescueProblem) &&
+        _onTop) {
+      await _handleWebImportRescue(url, problem: rescueProblem);
+      return;
+    }
     _showError(failure);
+  }
+
+  /// Launches the built-in browser importer (iOS, Android, macOS) and routes
+  /// extracted recipes or visible text into the preview or AI importer.
+  Future<void> _importFromBrowser({String? initialUrl}) async {
+    if (!supportsInAppBrowser || !_onTop) return;
+    final outcome = await Navigator.of(context).push<BrowserImportOutcome>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => BrowserImportScreen(initialUrl: initialUrl),
+      ),
+    );
+    if (outcome == null || !mounted) return;
+    if (outcome.hasRecipes) {
+      await _showImportPreview(outcome.recipes, sourceUrl: outcome.sourceUrl);
+      return;
+    }
+    if (outcome.hasAiText) {
+      _openAiImport(text: outcome.aiText, sourceUrl: outcome.sourceUrl);
+    }
+  }
+
+  /// Offers one-tap recovery when a recipe URL could not be fetched directly.
+  Future<void> _handleWebImportRescue(
+    String url, {
+    required WebImportProblem problem,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showWebImportRescueSheet(context, problem: problem);
+    if (action == null || !mounted) return;
+    switch (action) {
+      case WebImportRescueAction.openInAppBrowser:
+        await _importFromBrowser(initialUrl: url);
+        return;
+      case WebImportRescueAction.openExternalBrowser:
+        final uri = parseAllowedBrowserUrl(url);
+        if (uri == null || !isAllowedBrowserNavigation(uri)) {
+          _showError(l10n.browserImportInvalidUrl);
+          return;
+        }
+        var launched = false;
+        try {
+          launched = await launchUrl(
+            uri,
+            mode: LaunchMode.externalApplication,
+          );
+        } catch (_) {
+          launched = false;
+        }
+        if (!launched && mounted) {
+          _showError(l10n.webRescueOpenBrowserFailed);
+        }
+        return;
+      case WebImportRescueAction.pasteText:
+        await _importFromText(
+          message: l10n.importBlockedPasteHere,
+          sourceUrl: url,
+        );
+        return;
+      case WebImportRescueAction.extractWithAi:
+        _openAiImport(sourceUrl: url);
+        return;
+    }
   }
 
   /// Reads the recipe of a YouTube, TikTok or Instagram video from its
@@ -1483,6 +1697,13 @@ class _ImportRecipeSheetState extends ConsumerState<_ImportRecipeSheet> {
                   TouchGroup(
                     margin: EdgeInsets.zero,
                     children: [
+                      if (supportsInAppBrowser)
+                        TouchRow(
+                          icon: Icons.public_rounded,
+                          title: l10n.addSheetBrowseWeb,
+                          subtitle: l10n.addSheetBrowseWebSub,
+                          onTap: _importFromBrowser,
+                        ),
                       if (supportsOcr)
                         TouchRow(
                           icon: Icons.photo_camera_outlined,

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:recipespellbook/l10n/app_localizations.dart';
 import '../../../database/database.dart';
 import '../../../models/recipe_filter.dart';
+import '../../../models/recipe_pair.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/pantry_cooking_provider.dart';
@@ -224,12 +225,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       countFor: (filter) {
         final taxonomy = ref.read(recipeTaxonomyProvider);
         final allergies = ref.read(recipeAllergyCheckProvider);
+        final pairs =
+            ref.read(recipePairsProvider).valueOrNull ?? const <String, ResolvedRecipePair>{};
         final seen = <String>{};
-        return found
-            .where((d) =>
-                filter.matches(d, taxonomy, allergies: allergies) &&
-                seen.add(RecipeSimilarity.copyKey(d.recipe.title, d.ingredients)))
-            .length;
+        final matched = [
+          for (final d in found)
+            if (filter.matches(d, taxonomy, allergies: allergies) &&
+                seen.add(
+                  '${RecipeSimilarity.copyKey(d.recipe.title, d.ingredients)}|${pairs[d.recipe.id]?.role.wire ?? ''}',
+                ))
+              d.recipe,
+        ];
+        return collapsePairedRecipes(
+          recipes: matched,
+          pairs: pairs,
+          idOf: (r) => r.id,
+          titleOf: (r) => r.title,
+        ).length;
       },
     );
   }
@@ -569,8 +581,8 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     });
   }
 
-  void _selectAll() {
-    setState(() => _selectedIds.addAll(_visible.map((r) => r.id)));
+  void _selectAll(List<CollapsedRecipeEntry<Recipe>> entries) {
+    setState(() => _selectedIds.addAll(entries.map((e) => e.id)));
   }
 
   Future<void> _bulkFavorite() async {
@@ -756,9 +768,14 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     ];
   }
 
-  Widget _wrapDraggableSearchRecipe(BuildContext context, Recipe recipe, Widget child) {
+  Widget _wrapDraggableSearchRecipe(
+    BuildContext context,
+    Recipe recipe,
+    Widget child, {
+    String? displayTitleOverride,
+  }) {
     final c = context.appColors;
-    final cleanTitle = normalizeTitle(recipe.title).title;
+    final cleanTitle = normalizeTitle(displayTitleOverride ?? recipe.title).title;
     return Draggable<RecipeDragPayload>(
       data: RecipeDragPayload.recipe(recipe),
       dragAnchorStrategy: pointerDragAnchorStrategy,
@@ -802,9 +819,17 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final pantry = ref.watch(pantryProvider).valueOrNull;
+    final pairs =
+        ref.watch(recipePairsProvider).valueOrNull ?? const <String, ResolvedRecipePair>{};
     // The match is worked out only once its chip is chosen.
     if (_filter == _Filter.pantry) ref.watch(pantryMatchesProvider);
-    final results = _visible;
+    final entries = collapsePairedRecipes(
+      recipes: _visible,
+      pairs: pairs,
+      idOf: (r) => r.id,
+      titleOf: (r) => r.title,
+    );
+    final shownRecipes = [for (final e in entries) e.recipe];
     final side = widget.desktop ? Space.lg : Space.xl;
     void choose(_Filter f) {
       _exitSelection();
@@ -851,19 +876,19 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                       IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: AppLocalizations.of(context)!.selectionClear,
-                onPressed: _exitSelection,
+                        onPressed: _exitSelection,
                       ),
                       Expanded(
                         child: Text(
-                          l10n.selectAllBar(_selectedIds.length, results.length),
+                          l10n.selectAllBar(_selectedIds.length, entries.length),
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       TextButton(
-                        onPressed: _selectedIds.length == results.length
+                        onPressed: _selectedIds.length == entries.length
                             ? _exitSelection
-                            : _selectAll,
-                        child: Text(_selectedIds.length == results.length
+                            : () => _selectAll(entries),
+                        child: Text(_selectedIds.length == entries.length
                             ? l10n.communityDeselectAllRecipes
                             : l10n.communitySelectAllRecipes),
                       ),
@@ -898,18 +923,19 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                 child: ListView.builder(
                   padding: EdgeInsets.fromLTRB(0, 4, 0, _isSelecting ? 80 : Space.xxxl),
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: results.length + 1,
+                  itemCount: entries.length + 1,
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return Padding(
                         padding: EdgeInsets.fromLTRB(side, Space.sm, side, Space.xs),
                         child: Text(
-                          l10n.countRecipes(results.length),
+                          l10n.countRecipes(entries.length),
                           style: TextStyle(fontSize: 14, color: context.appColors.textTertiary),
                         ),
                       );
                     }
-                    final recipe = results[index - 1];
+                    final entry = entries[index - 1];
+                    final recipe = entry.recipe;
                     final selected = _selectedIds.contains(recipe.id);
                     if (widget.desktop) {
                       return _wrapDraggableSearchRecipe(
@@ -918,9 +944,11 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                         RecipeListRow(
                           key: ValueKey(recipe.id),
                           recipe: recipe,
-                          active: recipe.id == widget.activeId && !_isSelecting,
+                          active: entry.containsId(widget.activeId) && !_isSelecting,
                           selecting: _isSelecting,
                           selected: selected,
+                          isCollapsedPair: entry.isCollapsedPair,
+                          displayTitleOverride: entry.displayTitleOverride,
                           contextItems: [
                             ...?widget.contextItems?.call(recipe),
                             ContextMenuItem(
@@ -932,9 +960,10 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                               },
                             ),
                           ],
-                          onTap: () => _tap(recipe, results),
+                          onTap: () => _tap(recipe, shownRecipes),
                           onLongPress: () => _enterSelection(recipe.id),
                         ),
+                        displayTitleOverride: entry.displayTitleOverride,
                       );
                     }
                     return _SearchResultCard(
@@ -942,7 +971,9 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                       recipe: recipe,
                       isSelecting: _isSelecting,
                       isSelected: selected,
-                      onTap: () => _tap(recipe, results),
+                      isCollapsedPair: entry.isCollapsedPair,
+                      displayTitleOverride: entry.displayTitleOverride,
+                      onTap: () => _tap(recipe, shownRecipes),
                       onLongPress: () => _enterSelection(recipe.id),
                     );
                   },
@@ -1022,6 +1053,8 @@ class _SearchResultCard extends ConsumerWidget {
   final Recipe recipe;
   final bool isSelecting;
   final bool isSelected;
+  final bool isCollapsedPair;
+  final String? displayTitleOverride;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
@@ -1030,6 +1063,8 @@ class _SearchResultCard extends ConsumerWidget {
     required this.recipe,
     this.isSelecting = false,
     this.isSelected = false,
+    this.isCollapsedPair = false,
+    this.displayTitleOverride,
     this.onTap,
     this.onLongPress,
   });
@@ -1077,7 +1112,7 @@ class _SearchResultCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        normalizeTitle(recipe.title).title,
+                        normalizeTitle(displayTitleOverride ?? recipe.title).title,
                         style: TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600, color: c.textPrimary),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -1091,10 +1126,11 @@ class _SearchResultCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
-                      if (pair != null || meta.isNotEmpty) ...[
+                      if (isCollapsedPair || pair != null || meta.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         VersionMetaLine(
                           role: pair?.role,
+                          isCollapsedPair: isCollapsedPair,
                           meta: meta,
                           style: TextStyle(fontSize: 14, color: c.textTertiary),
                         ),

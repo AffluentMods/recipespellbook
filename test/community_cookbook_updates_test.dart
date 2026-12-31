@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:recipespellbook/database/database.dart';
+import 'package:recipespellbook/models/recipe_extras.dart';
+import 'package:recipespellbook/models/recipe_pair.dart';
 import 'package:recipespellbook/services/auth_service.dart';
 import 'package:recipespellbook/services/community_cookbook_fingerprint.dart';
 import 'package:recipespellbook/services/community_cookbook_updates.dart';
@@ -26,7 +28,8 @@ Map<String, dynamic> _recipe(
   List<String> ingredients = const ['salt'],
   List<String> steps = const ['Cook it.'],
   String? photo,
-  Map<int, int> links = const {}, // ingredient index → recipe index
+  Map<int, int> links = const {}, // ingredient index -> recipe index
+  Map<String, dynamic>? pair,
 }) =>
     {
       'title': title,
@@ -42,6 +45,7 @@ Map<String, dynamic> _recipe(
       'recipeLinks': [
         for (final l in links.entries) {'ingredientIndex': l.key, 'linkedRecipeIndex': l.value, 'scale': 1},
       ],
+      if (pair != null) 'pair': pair,
     };
 
 /// The community API as far as update checks go.
@@ -668,6 +672,262 @@ void _updates() {
       final fetchesBefore = photoFetches.length;
       await withServer(() => updates.retryMissingPhotos(id));
       expect(photoFetches.length, fetchesBefore, reason: 'nothing left to try');
+    });
+  });
+
+  group('At home | Chef pairs', () {
+    test('adding a pair upstream flags an update and apply pairs existing recipes while keeping myNotes and manual pairs', () async {
+      // v1: downloaded without any pairs.
+      server.publish('pubpairs', 'Bistro Classics', [
+        _recipe('Short Ribs (At Home)'),
+        _recipe('Short Ribs'),
+        _recipe('Ramen (At Home)'),
+        _recipe('Ramen'),
+      ], version: 1);
+      final id = await download('pubpairs');
+
+      final ribsHomeBefore = await recipeTitled(id, 'Short Ribs (At Home)');
+      final ribsChefBefore = await recipeTitled(id, 'Short Ribs');
+      final ramenHomeBefore = await recipeTitled(id, 'Ramen (At Home)');
+      final ramenChefBefore = await recipeTitled(id, 'Ramen');
+
+      // User adds personal myNotes on Short Ribs (At Home) and creates a manual
+      // pair on Ramen with their own chosen roles.
+      await (db.update(db.recipes)..where((r) => r.id.equals(ribsHomeBefore.id))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(
+            const RecipeExtras(myNotes: 'Braise 30 min longer').encode(),
+          ),
+        ),
+      );
+      await (db.update(db.recipes)..where((r) => r.id.equals(ramenHomeBefore.id))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(
+            RecipeExtras(
+              myNotes: 'Extra tare',
+              pair: RecipePair(withId: ramenChefBefore.id, role: PairRole.chef),
+            ).encode(),
+          ),
+        ),
+      );
+      await (db.update(db.recipes)..where((r) => r.id.equals(ramenChefBefore.id))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(
+            RecipeExtras(
+              pair: RecipePair(withId: ramenHomeBefore.id, role: PairRole.home),
+            ).encode(),
+          ),
+        ),
+      );
+
+      // v2: publisher adds pairs to Short Ribs and Ramen without changing text.
+      server.publish('pubpairs', 'Bistro Classics', [
+        _recipe('Short Ribs (At Home)', pair: {'withIndex': 1, 'as': 'home'}),
+        _recipe('Short Ribs', pair: {'withIndex': 0, 'as': 'chef'}),
+        _recipe('Ramen (At Home)', pair: {'withIndex': 3, 'as': 'home'}),
+        _recipe('Ramen', pair: {'withIndex': 2, 'as': 'chef'}),
+      ], version: 2);
+
+      // checkAll must detect the new pairs via fingerprint change.
+      expect(await withServer(() => updates.checkAll(force: true)), 1);
+      final plan = await withServer(() => updates.planFor(id));
+      expect(plan, isNotNull);
+      expect(plan!.hasChanges, isTrue);
+      expect(plan.changed.map((c) => c.title), containsAll(['Short Ribs (At Home)', 'Short Ribs']));
+
+      final result = await updates.apply(plan);
+      expect(result, isNotNull);
+
+      final ribsHomeAfter = await recipeTitled(id, 'Short Ribs (At Home)');
+      final ribsChefAfter = await recipeTitled(id, 'Short Ribs');
+      final ramenHomeAfter = await recipeTitled(id, 'Ramen (At Home)');
+      final ramenChefAfter = await recipeTitled(id, 'Ramen');
+
+      // Short Ribs paired in place and kept user's myNotes.
+      final ribsHomeExtras = RecipeExtras.parse(ribsHomeAfter.extrasJson);
+      expect(ribsHomeExtras.myNotes, 'Braise 30 min longer');
+      expect(ribsHomeExtras.pair, RecipePair(withId: ribsChefBefore.id, role: PairRole.home));
+      expect(
+        RecipeExtras.parse(ribsChefAfter.extrasJson).pair,
+        RecipePair(withId: ribsHomeBefore.id, role: PairRole.chef),
+      );
+
+      // Ramen kept the user's existing manual pair and myNotes untouched.
+      final ramenHomeExtras = RecipeExtras.parse(ramenHomeAfter.extrasJson);
+      expect(ramenHomeExtras.myNotes, 'Extra tare');
+      expect(ramenHomeExtras.pair, RecipePair(withId: ramenChefBefore.id, role: PairRole.chef));
+      expect(
+        RecipeExtras.parse(ramenChefAfter.extrasJson).pair,
+        RecipePair(withId: ramenHomeBefore.id, role: PairRole.home),
+      );
+    });
+
+    test('updating a cookbook when the author removes pairs does not wipe user pairs', () async {
+      server.publish('pubunpair', 'Paired Book', [
+        _recipe('Soup (At Home)', pair: {'withIndex': 1, 'as': 'home'}),
+        _recipe('Soup', pair: {'withIndex': 0, 'as': 'chef'}),
+        _recipe('Salad A'),
+        _recipe('Salad B'),
+      ], version: 1);
+      final id = await download('pubunpair');
+
+      final saladA = await recipeTitled(id, 'Salad A');
+      final saladB = await recipeTitled(id, 'Salad B');
+      // User manually pairs Salad A <-> Salad B.
+      await (db.update(db.recipes)..where((r) => r.id.equals(saladA.id))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(
+            RecipeExtras(pair: RecipePair(withId: saladB.id, role: PairRole.home)).encode(),
+          ),
+        ),
+      );
+      await (db.update(db.recipes)..where((r) => r.id.equals(saladB.id))).write(
+        RecipesCompanion(
+          extrasJson: drift.Value(
+            RecipeExtras(pair: RecipePair(withId: saladA.id, role: PairRole.chef)).encode(),
+          ),
+        ),
+      );
+
+      // v2: author republishes with NO pairs and edits Salad A description.
+      server.publish('pubunpair', 'Paired Book', [
+        _recipe('Soup (At Home)', description: 'Updated'),
+        _recipe('Soup', description: 'Updated'),
+        _recipe('Salad A', description: 'Crisper'),
+        _recipe('Salad B'),
+      ], version: 2);
+
+      final plan = await withServer(() => updates.planFor(id));
+      expect(plan, isNotNull);
+      expect(plan!.hasChanges, isTrue);
+      await updates.apply(plan);
+
+      final saladAAfter = await recipeTitled(id, 'Salad A');
+      final saladBAfter = await recipeTitled(id, 'Salad B');
+      final soupHomeAfter = await recipeTitled(id, 'Soup (At Home)');
+      final soupChefAfter = await recipeTitled(id, 'Soup');
+
+      // Manual pair survives an update with no pairs.
+      expect(
+        RecipeExtras.parse(saladAAfter.extrasJson).pair,
+        RecipePair(withId: saladB.id, role: PairRole.home),
+      );
+      expect(
+        RecipeExtras.parse(saladBAfter.extrasJson).pair,
+        RecipePair(withId: saladA.id, role: PairRole.chef),
+      );
+      // Previously downloaded pair also is not wiped when upstream drops pair.
+      expect(
+        RecipeExtras.parse(soupHomeAfter.extrasJson).pair,
+        RecipePair(withId: soupChefAfter.id, role: PairRole.home),
+      );
+      expect(
+        RecipeExtras.parse(soupChefAfter.extrasJson).pair,
+        RecipePair(withId: soupHomeAfter.id, role: PairRole.chef),
+      );
+    });
+
+    test('moving a recipe to another cookbook after planFor and before apply prevents cross-cookbook pairing', () async {
+      server.publish('pubmove', 'Bistro', [
+        _recipe('Steak (At Home)'),
+        _recipe('Steak'),
+      ], version: 1);
+      final id = await download('pubmove');
+
+      await db.into(db.cookbooks).insert(
+            CookbooksCompanion.insert(id: 'other_cb', name: 'Other'),
+          );
+
+      // v2 adds a pair between Steak (At Home) and Steak.
+      server.publish('pubmove', 'Bistro', [
+        _recipe('Steak (At Home)', pair: {'withIndex': 1, 'as': 'home'}),
+        _recipe('Steak', pair: {'withIndex': 0, 'as': 'chef'}),
+      ], version: 2);
+
+      final plan = await withServer(() => updates.planFor(id));
+      expect(plan, isNotNull);
+      expect(plan!.hasChanges, isTrue);
+
+      // After previewing the plan, the user moves Steak to another cookbook.
+      final steakChef = await recipeTitled(id, 'Steak');
+      final steakHome = await recipeTitled(id, 'Steak (At Home)');
+      await (db.update(db.recipes)..where((r) => r.id.equals(steakChef.id))).write(
+        const RecipesCompanion(cookbookId: drift.Value('other_cb')),
+      );
+
+      await updates.apply(plan);
+
+      final homeAfter = await (db.select(db.recipes)..where((r) => r.id.equals(steakHome.id))).getSingle();
+      final chefAfter = await (db.select(db.recipes)..where((r) => r.id.equals(steakChef.id))).getSingle();
+      expect(RecipeExtras.parse(homeAfter.extrasJson).pair, isNull);
+      expect(RecipeExtras.parse(chefAfter.extrasJson).pair, isNull);
+    });
+
+    test('deliberately unpairing downloaded recipes is preserved across unrelated updates', () async {
+      server.publish('pubunpairkeep', 'Classics', [
+        _recipe('Tart (At Home)', pair: {'withIndex': 1, 'as': 'home'}),
+        _recipe('Tart', pair: {'withIndex': 0, 'as': 'chef'}),
+        _recipe('Bread'),
+      ], version: 1);
+      final id = await download('pubunpairkeep');
+
+      final tartHome = await recipeTitled(id, 'Tart (At Home)');
+      final tartChef = await recipeTitled(id, 'Tart');
+      expect(
+        RecipeExtras.parse(tartHome.extrasJson).pair,
+        RecipePair(withId: tartChef.id, role: PairRole.home),
+      );
+
+      // User deliberately unpairs Tart (At Home) and Tart.
+      await (db.update(db.recipes)..where((r) => r.id.equals(tartHome.id))).write(
+        const RecipesCompanion(extrasJson: drift.Value(null)),
+      );
+      await (db.update(db.recipes)..where((r) => r.id.equals(tartChef.id))).write(
+        const RecipesCompanion(extrasJson: drift.Value(null)),
+      );
+
+      // v2 only updates unrelated Bread; Tart pair is unchanged upstream.
+      server.publish('pubunpairkeep', 'Classics', [
+        _recipe('Tart (At Home)', pair: {'withIndex': 1, 'as': 'home'}),
+        _recipe('Tart', pair: {'withIndex': 0, 'as': 'chef'}),
+        _recipe('Bread', description: 'Crustier bake'),
+      ], version: 2);
+
+      final planV2 = await withServer(() => updates.planFor(id));
+      expect(planV2, isNotNull);
+      expect(planV2!.changed.map((c) => c.title), ['Bread']);
+      await updates.apply(planV2);
+
+      final tartHomeV2 = await recipeTitled(id, 'Tart (At Home)');
+      final tartChefV2 = await recipeTitled(id, 'Tart');
+      expect(RecipeExtras.parse(tartHomeV2.extrasJson).pair, isNull);
+      expect(RecipeExtras.parse(tartChefV2.extrasJson).pair, isNull);
+
+      // v3 adds a brand-new (At Home) partner for Bread -> pairs cleanly.
+      server.publish('pubunpairkeep', 'Classics', [
+        _recipe('Tart (At Home)', pair: {'withIndex': 1, 'as': 'home'}),
+        _recipe('Tart', pair: {'withIndex': 0, 'as': 'chef'}),
+        _recipe('Bread', description: 'Crustier bake', pair: {'withIndex': 3, 'as': 'chef'}),
+        _recipe('Bread (At Home)', pair: {'withIndex': 2, 'as': 'home'}),
+      ], version: 3);
+
+      final planV3 = await withServer(() => updates.planFor(id));
+      expect(planV3, isNotNull);
+      await updates.apply(planV3!);
+
+      // Tart stays unpaired while Bread <-> Bread (At Home) gets paired.
+      final tartHomeV3 = await recipeTitled(id, 'Tart (At Home)');
+      final breadChefV3 = await recipeTitled(id, 'Bread');
+      final breadHomeV3 = await recipeTitled(id, 'Bread (At Home)');
+      expect(RecipeExtras.parse(tartHomeV3.extrasJson).pair, isNull);
+      expect(
+        RecipeExtras.parse(breadHomeV3.extrasJson).pair,
+        RecipePair(withId: breadChefV3.id, role: PairRole.home),
+      );
+      expect(
+        RecipeExtras.parse(breadChefV3.extrasJson).pair,
+        RecipePair(withId: breadHomeV3.id, role: PairRole.chef),
+      );
     });
   });
 }

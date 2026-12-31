@@ -11,6 +11,7 @@ import '../../utils/platform_utils.dart';
 import '../widgets/command_palette.dart';
 import '../widgets/keycap.dart';
 import '../widgets/new_recipe_dialog.dart';
+import '../widgets/update_pill.dart';
 import 'shell_navigation.dart';
 
 /// Height of the unified Kitchen Table desktop title bar.
@@ -204,6 +205,7 @@ class _DesktopTitleBarState extends ConsumerState<DesktopTitleBar>
                 },
               ),
             ),
+            const UpdatePill(),
             _AddRecipeButton(
               key: const ValueKey('desktop-title-add-recipe'),
               label: addLabel,

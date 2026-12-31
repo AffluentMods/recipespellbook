@@ -9,6 +9,7 @@ import 'recipe_screen.dart';
 import '../cookbooks/cookbook_update_sheet.dart';
 import '../../../database/database.dart';
 import '../../../models/recipe_filter.dart';
+import '../../../models/recipe_pair.dart';
 import '../../../providers/cookbook_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/recipe_pairs_provider.dart';
@@ -87,6 +88,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   bool _isSelecting = false;
   final Set<String> _selectedIds = {};
   List<Recipe> _currentVisibleRecipes = [];
+  List<CollapsedRecipeEntry<Recipe>> _currentVisibleEntries = [];
 
   /// Last plainly-clicked / toggled recipe — the anchor for Shift-click ranges.
   String? _anchorId;
@@ -124,7 +126,16 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       onChanged: (filter) {
         if (mounted) setState(() => _filter = filter);
       },
-      countFor: (filter) => _narrow(_allHere, filter: filter).length,
+      countFor: (filter) {
+        final pairs =
+            ref.read(recipePairsProvider).valueOrNull ?? const <String, ResolvedRecipePair>{};
+        return collapsePairedRecipes(
+          recipes: _narrow(_allHere, filter: filter),
+          pairs: pairs,
+          idOf: (r) => r.id,
+          titleOf: (r) => r.title,
+        ).length;
+      },
     );
   }
 
@@ -502,14 +513,16 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     _openRecipe(context, id);
   }
 
-  /// The recipes of this page, narrowed and sorted, given to [builder].
+  /// The recipes of this page, narrowed, sorted, and pair-collapsed, given to [builder].
   Widget _recipesBody(
     Stream<List<Recipe>> recipeStream,
     String cookbookId,
-    Widget Function(List<Recipe> recipes) builder, {
+    Widget Function(List<CollapsedRecipeEntry<Recipe>> entries) builder, {
     /// Put above the recipes, and kept when none of them match.
     Widget Function(List<Recipe> all)? header,
   }) {
+    final pairs =
+        ref.watch(recipePairsProvider).valueOrNull ?? const <String, ResolvedRecipePair>{};
     return StreamBuilder<List<Recipe>>(
       stream: recipeStream,
       builder: (context, snapshot) {
@@ -534,8 +547,15 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         // A search shows the best match first, unless an order was chosen.
         final searching = _searchQuery.trim().isNotEmpty;
         final recipes = searching && _sort == _SortMode.aToZ ? found : _sortRecipes(found);
-        _currentVisibleRecipes = recipes;
-        if (recipes.isEmpty) {
+        final entries = collapsePairedRecipes(
+          recipes: recipes,
+          pairs: pairs,
+          idOf: (r) => r.id,
+          titleOf: (r) => r.title,
+        );
+        _currentVisibleEntries = entries;
+        _currentVisibleRecipes = [for (final e in entries) e.recipe];
+        if (entries.isEmpty) {
           return framed(_EmptyState(
             title: widget.title,
             isSearching: searching || !_filter.isEmpty || chip != null,
@@ -546,7 +566,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             canEdit: _canEditCookbook(cookbookId),
           ));
         }
-        return framed(builder(recipes));
+        return framed(builder(entries));
       },
     );
   }
@@ -581,15 +601,19 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   /// Active recipe shown in the desktop detail pane: explicit user selection,
   /// else the first visible recipe unless the user closed the detail pane.
-  String? _effectiveSelectedId(List<Recipe> recipes) {
+  String? _effectiveSelectedId(List<CollapsedRecipeEntry<Recipe>> entries) {
     if (_selectedRecipeId != null) return _selectedRecipeId;
-    if (_detailClosedByUser || recipes.isEmpty) return null;
-    return recipes.first.id;
+    if (_detailClosedByUser || entries.isEmpty) return null;
+    return entries.first.id;
   }
 
-  Widget _wrapDraggableRecipe(Recipe recipe, Widget child) {
+  Widget _wrapDraggableRecipe(
+    Recipe recipe,
+    Widget child, {
+    String? displayTitleOverride,
+  }) {
     final c = context.appColors;
-    final cleanTitle = normalizeTitle(recipe.title).title;
+    final cleanTitle = normalizeTitle(displayTitleOverride ?? recipe.title).title;
     return Draggable<RecipeDragPayload>(
       data: RecipeDragPayload.recipe(recipe),
       dragAnchorStrategy: pointerDragAnchorStrategy,
@@ -722,6 +746,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             .firstOrNull
         : null;
 
+    final pairs =
+        ref.watch(recipePairsProvider).valueOrNull ?? const <String, ResolvedRecipePair>{};
+
     Widget keys(Widget child) => Focus(
           focusNode: _listFocusNode,
           autofocus: true,
@@ -757,16 +784,23 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                 final recipes = searching && _sort == _SortMode.aToZ
                     ? found
                     : _sortRecipes(found);
-                _currentVisibleRecipes = recipes;
+                final entries = collapsePairedRecipes(
+                  recipes: recipes,
+                  pairs: pairs,
+                  idOf: (r) => r.id,
+                  titleOf: (r) => r.title,
+                );
+                _currentVisibleEntries = entries;
+                _currentVisibleRecipes = [for (final e in entries) e.recipe];
 
                 final effectiveSelectedId = Responsive.useTwoPane(context)
-                    ? _effectiveSelectedId(recipes)
+                    ? _effectiveSelectedId(entries)
                     : _selectedRecipeId;
 
                 Widget listContent;
                 if (waiting || loadingIndex) {
                   listContent = const Center(child: CircularProgressIndicator());
-                } else if (recipes.isEmpty) {
+                } else if (entries.isEmpty) {
                   listContent = _EmptyState(
                     title: widget.title,
                     isSearching: searching || !_filter.isEmpty || _chip != null,
@@ -801,23 +835,29 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                           crossAxisSpacing: gap,
                           mainAxisSpacing: gap,
                         ),
-                        itemCount: recipes.length,
+                        itemCount: entries.length,
                         itemBuilder: (context, i) {
-                          final r = recipes[i];
+                          final entry = entries[i];
+                          final r = entry.recipe;
                           return _wrapDraggableRecipe(
                             r,
                             RecipePhotoTile(
                               key: ValueKey(r.id),
                               recipe: r,
-                              active: r.id == effectiveSelectedId && !_isSelecting,
+                              active:
+                                  entry.containsId(effectiveSelectedId) &&
+                                      !_isSelecting,
                               selecting: _isSelecting,
                               selected: _selectedIds.contains(r.id),
+                              isCollapsedPair: entry.isCollapsedPair,
+                              displayTitleOverride: entry.displayTitleOverride,
                               contextItems: _recipeContextItems(context, r),
                               onTap: () => _onDesktopTap(r.id),
                               onToggleFavorite: () => ref
                                   .read(recipeDaoProvider)
                                   .toggleFavorite(r.id, !r.isFavorite),
                             ),
+                            displayTitleOverride: entry.displayTitleOverride,
                           );
                         },
                       );
@@ -827,20 +867,26 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                   listContent = ListView.builder(
                     key: const PageStorageKey('recipe_rows_desktop'),
                     padding: const EdgeInsets.only(bottom: 16),
-                    itemCount: recipes.length,
+                    itemCount: entries.length,
                     itemBuilder: (context, i) {
-                      final r = recipes[i];
+                      final entry = entries[i];
+                      final r = entry.recipe;
                       return _wrapDraggableRecipe(
                         r,
                         RecipeListRow(
                           key: ValueKey(r.id),
                           recipe: r,
-                          active: r.id == effectiveSelectedId && !_isSelecting,
+                          active:
+                              entry.containsId(effectiveSelectedId) &&
+                                  !_isSelecting,
                           selecting: _isSelecting,
                           selected: _selectedIds.contains(r.id),
+                          isCollapsedPair: entry.isCollapsedPair,
+                          displayTitleOverride: entry.displayTitleOverride,
                           contextItems: _recipeContextItems(context, r),
                           onTap: () => _onDesktopTap(r.id),
                         ),
+                        displayTitleOverride: entry.displayTitleOverride,
                       );
                     },
                   );
@@ -877,7 +923,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              l10n.recipeCount(recipes.length),
+                              l10n.recipeCount(entries.length),
                               style: TextStyle(
                                 fontSize: 13.5,
                                 color: c.textTertiary,
@@ -930,13 +976,15 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   /// Move the desktop master-detail selection through the ordered visible list.
   void _moveSelection(int delta) {
-    final ids = _currentVisibleRecipes.map((r) => r.id).toList();
-    if (ids.isEmpty) return;
-    final activeId = _effectiveSelectedId(_currentVisibleRecipes);
-    final current = activeId == null ? -1 : ids.indexOf(activeId);
-    final next = (current + delta).clamp(0, ids.length - 1);
+    final entries = _currentVisibleEntries;
+    if (entries.isEmpty) return;
+    final activeId = _effectiveSelectedId(entries);
+    final current = activeId == null
+        ? -1
+        : entries.indexWhere((e) => e.containsId(activeId));
+    final next = (current + delta).clamp(0, entries.length - 1);
     setState(() {
-      _selectedRecipeId = ids[next];
+      _selectedRecipeId = entries[next].id;
       _detailClosedByUser = false;
     });
   }
@@ -962,7 +1010,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         node.hasPrimaryFocus &&
         (event.logicalKey == LogicalKeyboardKey.enter ||
             event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
-      final id = _effectiveSelectedId(_currentVisibleRecipes);
+      final id = _effectiveSelectedId(_currentVisibleEntries);
       if (id != null) {
         _openRecipe(context, id);
         return KeyEventResult.handled;
@@ -1024,18 +1072,29 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       AppSnackbar.info(context, l10n.bookScanReadOnly);
       return false;
     }
-    final ids = _currentVisibleRecipes.map((r) => r.id).toList();
-    final idx = ids.indexOf(id);
+    final entries = _currentVisibleEntries;
+    final entryIdx = entries.indexWhere((e) => e.containsId(id));
     final pair = ref.read(recipePairsProvider).valueOrNull?[id];
     await dao.moveToTrash(id);
     if (!mounted) return true;
     if (_selectedRecipeId == id) {
-      final remaining = ids.where((rid) => rid != id).toList();
-      setState(() {
-        _selectedRecipeId = remaining.isEmpty
-            ? null
-            : remaining[idx.clamp(0, remaining.length - 1)];
-      });
+      String? nextId;
+      if (entryIdx >= 0) {
+        final entry = entries[entryIdx];
+        if (entry.isCollapsedPair) {
+          // The other half stays live and replaces this collapsed row.
+          nextId = entry.id == id ? entry.partnerId : entry.id;
+        } else {
+          final remaining = entries
+              .where((e) => e.id != id)
+              .map((e) => e.id)
+              .toList();
+          nextId = remaining.isEmpty
+              ? null
+              : remaining[entryIdx.clamp(0, remaining.length - 1)];
+        }
+      }
+      setState(() => _selectedRecipeId = nextId);
     }
     final message = pair == null
         ? l10n.countRecipesMovedToTrash(1)
@@ -1058,7 +1117,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       await _bulkDelete(context);
       return;
     }
-    final id = _effectiveSelectedId(_currentVisibleRecipes);
+    final id = _effectiveSelectedId(_currentVisibleEntries);
     if (id == null) return;
     await _trashWithUndo(id);
   }
@@ -1407,7 +1466,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   /// Touch layouts: rows, picture cards or big cards. Long-press starts
   /// multi-select; while selecting a tap toggles.
-  Widget _buildList(List<Recipe> recipes) {
+  Widget _buildList(List<CollapsedRecipeEntry<Recipe>> entries) {
     final wide = Responsive.useNavRail(context);
     final side = wide ? Space.xxl : Space.xl;
     void tap(Recipe r) => _isSelecting ? _toggleSelection(r.id) : _openRecipe(context, r.id);
@@ -1422,28 +1481,37 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
         key: const PageStorageKey('recipe_list_small'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(side - Space.sm, Space.xs, side - Space.sm, Space.xxxl),
-        itemCount: recipes.length,
-        itemBuilder: (context, i) => RecipeListRow(
-          key: ValueKey(recipes[i].id),
-          recipe: recipes[i],
-          large: true,
-          selecting: _isSelecting,
-          selected: _selectedIds.contains(recipes[i].id),
-          contextItems: _recipeContextItems(context, recipes[i]),
-          onTap: () => tap(recipes[i]),
-          onLongPress: () => longPress(recipes[i]),
-        ),
+        itemCount: entries.length,
+        itemBuilder: (context, i) {
+          final entry = entries[i];
+          final r = entry.recipe;
+          return RecipeListRow(
+            key: ValueKey(r.id),
+            recipe: r,
+            large: true,
+            selecting: _isSelecting,
+            selected: _selectedIds.contains(r.id),
+            isCollapsedPair: entry.isCollapsedPair,
+            displayTitleOverride: entry.displayTitleOverride,
+            contextItems: _recipeContextItems(context, r),
+            onTap: () => tap(r),
+            onLongPress: () => longPress(r),
+          );
+        },
       );
     }
+    final byId = {for (final e in entries) e.id: e};
     return RecipeCardGrid(
       storageKey: _viewSize == _ViewSize.large ? 'recipe_grid_large' : 'recipe_grid_medium',
-      recipes: recipes,
+      recipes: [for (final e in entries) e.recipe],
       physics: const AlwaysScrollableScrollPhysics(),
       maxTileWidth: _viewSize == _ViewSize.large ? 440 : (wide ? 230 : 250),
       gap: wide ? Space.lg : Space.md,
       padding: EdgeInsets.fromLTRB(side, Space.xs, side, Space.xxxl),
       selecting: _isSelecting,
       selectedIds: _selectedIds,
+      isCollapsedPairBuilder: (r) => byId[r.id]?.isCollapsedPair ?? false,
+      displayTitleBuilder: (r) => byId[r.id]?.displayTitleOverride,
       contextItemsBuilder: _recipeContextItems,
       onTap: tap,
       onLongPress: longPress,
