@@ -2,7 +2,7 @@ name: recipespellbook
 description: "An advanced recipe app for all uses."
 publish_to: 'none'
 
-version: 2.8.0+79
+version: 2.9.0+80
 
 environment:
   sdk: ^3.10.7
